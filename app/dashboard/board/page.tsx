@@ -1,0 +1,777 @@
+"use client";
+import { useEffect, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { LoadingScreen } from "@/components/ui/loading";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+
+import Navbar from "@/components/navbar2";
+
+import { cn } from "@/lib/utils";
+import Board from "../componenets/board";
+import { Calendar } from "lucide-react";
+import { BoardFinanceProvider } from "../componenets/BoardFinanceContext";
+
+export default function DashboardBoardPage() {
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [user, setUser] = useState<any>(null);
+  const [timeWindowDisplay, setTimeWindowDisplay] =
+    useState<string>("Loading...");
+  const [dataStatus, setDataStatus] = useState<string>("checking");
+  const [isPublicView, setIsPublicView] = useState(false);
+  const router = useRouter();
+
+  // Function to calculate time window display from database data
+  const calculateTimeWindow = useCallback((data: { [key: string]: any[] }) => {
+    const periods = Object.keys(data);
+    if (periods.length === 0) return "No data available";
+
+    // Sort periods chronologically
+    periods.sort((a, b) => {
+      const [aMonth, aYear] = a.split("-");
+      const [bMonth, bYear] = b.split("-");
+
+      if (aYear !== bYear) {
+        return parseInt(aYear) - parseInt(bYear);
+      }
+
+      const monthOrder = {
+        january: 0,
+        february: 1,
+        march: 2,
+        april: 3,
+        may: 4,
+        june: 5,
+        july: 6,
+        august: 7,
+        september: 8,
+        october: 9,
+        november: 10,
+        december: 11,
+      };
+
+      return (
+        monthOrder[aMonth.toLowerCase() as keyof typeof monthOrder] -
+        monthOrder[bMonth.toLowerCase() as keyof typeof monthOrder]
+      );
+    });
+
+    const firstPeriod = periods[0];
+    const lastPeriod = periods[periods.length - 1];
+
+    // Format the display
+    const formatPeriod = (period: string) => {
+      const [month, year] = period.split("-");
+      const monthName = month.charAt(0).toUpperCase() + month.slice(1);
+      return `${monthName} ${year}`;
+    };
+
+    if (firstPeriod === lastPeriod) {
+      return formatPeriod(firstPeriod);
+    } else {
+      return `${formatPeriod(firstPeriod)} - ${formatPeriod(lastPeriod)}`;
+    }
+  }, []);
+
+  // Add a more robust time window update mechanism
+  const updateTimeWindowFromBoardData = useCallback(() => {
+    const boardDataStatus = document.getElementById("board-data-status");
+    if (boardDataStatus && boardDataStatus.dataset.financialData) {
+      try {
+        const financialData = JSON.parse(boardDataStatus.dataset.financialData);
+        if (Object.keys(financialData).length > 0) {
+          const timeWindow = calculateTimeWindow(financialData);
+          console.log("Robust update - Calculated time window:", timeWindow);
+          setTimeWindowDisplay(timeWindow);
+          setDataStatus("loaded");
+          return true; // Successfully updated
+        }
+      } catch (error) {
+        console.error("Error in robust time window update:", error);
+        setDataStatus("error");
+      }
+    }
+    return false; // Failed to update
+  }, [calculateTimeWindow]);
+
+  // Add a global function that can be called from the board component
+  useEffect(() => {
+    (window as any).updateBoardTimeWindow = (data: any) => {
+      if (data && Object.keys(data).length > 0) {
+        try {
+          const timeWindow = calculateTimeWindow(data);
+          console.log("Global update - Calculated time window:", timeWindow);
+          setTimeWindowDisplay(timeWindow);
+          setDataStatus("loaded");
+        } catch (error) {
+          console.error("Error in global time window update:", error);
+          setDataStatus("error");
+        }
+      }
+    };
+
+    return () => {
+      delete (window as any).updateBoardTimeWindow;
+    };
+  }, [calculateTimeWindow]);
+
+  // Listen for public view toggle events
+  useEffect(() => {
+    const handlePublicViewToggle = () => {
+      console.log("📢 Board page received toggle-public-view event");
+      setIsPublicView((prev) => !prev);
+    };
+
+    window.addEventListener("toggle-public-view", handlePublicViewToggle);
+    return () => {
+      window.removeEventListener("toggle-public-view", handlePublicViewToggle);
+    };
+  }, []);
+
+  // Immediate check for data when component mounts
+  useEffect(() => {
+    // Set initial status
+    setDataStatus("checking");
+
+    // Try to update time window immediately when component mounts
+    const immediateUpdate = () => {
+      if (updateTimeWindowFromBoardData()) {
+        console.log("Immediate time window update successful");
+      } else {
+        // If immediate update fails, try again after a short delay
+        setTimeout(() => {
+          updateTimeWindowFromBoardData();
+        }, 1000);
+      }
+    };
+
+    immediateUpdate();
+
+    // Also try to check for data in the DOM immediately
+    const checkForDataImmediately = () => {
+      const boardDataStatus = document.getElementById("board-data-status");
+      if (boardDataStatus) {
+        const periods = boardDataStatus.dataset.periods;
+        const hasData = boardDataStatus.dataset.financialData;
+        if (periods && parseInt(periods) > 0 && hasData) {
+          console.log("Data found immediately, updating time window...");
+          updateTimeWindowFromBoardData();
+          return true;
+        }
+      }
+      return false;
+    };
+
+    // Try immediate check
+    if (!checkForDataImmediately()) {
+      // If no data found immediately, set up more frequent checks
+      console.log("No data found immediately, setting up frequent checks...");
+
+      // Set up a more aggressive check for the first few seconds
+      const aggressiveChecks = [50, 150, 300, 600, 1200];
+      aggressiveChecks.forEach((delay) => {
+        setTimeout(() => {
+          if (checkForDataImmediately()) {
+            console.log(`Data found at ${delay}ms delay`);
+          }
+        }, delay);
+      });
+    }
+
+    // Set up a MutationObserver to watch for changes in the board data status
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        if (
+          mutation.type === "attributes" &&
+          mutation.attributeName === "data-financialData"
+        ) {
+          console.log("Board data status changed, updating time window...");
+          setTimeout(() => {
+            updateTimeWindowFromBoardData();
+          }, 100);
+        }
+      });
+    });
+
+    const boardDataStatus = document.getElementById("board-data-status");
+    if (boardDataStatus) {
+      observer.observe(boardDataStatus, {
+        attributes: true,
+        attributeFilter: ["data-financialData", "data-loading", "data-periods"],
+      });
+    }
+
+    // Add a more frequent check for the first few seconds
+    const initialChecks = [100, 500, 1000, 2000, 3000];
+    initialChecks.forEach((delay) => {
+      setTimeout(() => {
+        updateTimeWindowFromBoardData();
+      }, delay);
+    });
+
+    // Also add a check that runs when the DOM is ready
+    const checkWhenDOMReady = () => {
+      if (
+        document.readyState === "interactive" ||
+        document.readyState === "complete"
+      ) {
+        console.log("DOM ready, checking for board data...");
+        checkForDataImmediately();
+      }
+    };
+
+    // Check immediately and also listen for DOM ready
+    checkWhenDOMReady();
+    document.addEventListener("DOMContentLoaded", checkWhenDOMReady);
+
+    // Also check if the board component has loaded and has data
+    const checkBoardData = () => {
+      const boardDataStatus = document.getElementById("board-data-status");
+      if (boardDataStatus) {
+        const periods = boardDataStatus.dataset.periods;
+        const hasData = boardDataStatus.dataset.financialData;
+        if (periods && parseInt(periods) > 0 && hasData) {
+          console.log("Board data found on mount, updating time window...");
+          updateTimeWindowFromBoardData();
+        }
+      }
+    };
+
+    // Check immediately and after a delay
+    checkBoardData();
+    setTimeout(checkBoardData, 1500);
+
+    // Also listen for window load event to catch late-loading data
+    const handleWindowLoad = () => {
+      console.log("Window loaded, checking for board data...");
+      setTimeout(() => {
+        checkBoardData();
+        updateTimeWindowFromBoardData();
+      }, 500);
+    };
+
+    if (document.readyState === "complete") {
+      handleWindowLoad();
+    } else {
+      window.addEventListener("load", handleWindowLoad);
+    }
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("load", handleWindowLoad);
+      document.removeEventListener("DOMContentLoaded", checkWhenDOMReady);
+    };
+  }, [updateTimeWindowFromBoardData]);
+
+  // Listen for data status updates from the board
+  useEffect(() => {
+    const updateDataStatus = () => {
+      const statusElement = document.getElementById("data-status-display");
+      if (statusElement) {
+        // Check if board data is available
+        const boardDataStatus = document.getElementById("board-data-status");
+        if (boardDataStatus) {
+          const isLoading = boardDataStatus.dataset.loading === "true";
+          const hasError = boardDataStatus.dataset.error;
+          const periods = boardDataStatus.dataset.periods;
+
+          if (isLoading) {
+            statusElement.innerHTML = `
+              <div class="flex items-center space-x-2 text-sm text-blue-600">
+                <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Loading financial data...</span>
+              </div>
+            `;
+            setTimeWindowDisplay("Loading...");
+            setDataStatus("loading");
+          } else if (hasError) {
+            statusElement.innerHTML = `
+              <div class="flex items-center space-x-2 text-sm text-red-600">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>Error: ${hasError}</span>
+              </div>
+            `;
+            setTimeWindowDisplay("Data unavailable");
+            setDataStatus("error");
+          } else if (periods && parseInt(periods) > 0) {
+            statusElement.innerHTML = `
+              <div class="flex items-center space-x-2 text-sm text-green-600">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Data loaded: ${periods} periods</span>
+              </div>
+            `;
+            setDataStatus("loaded");
+
+            // Calculate time window from the board data
+            if (boardDataStatus.dataset.financialData) {
+              try {
+                const financialData = JSON.parse(
+                  boardDataStatus.dataset.financialData
+                );
+                if (Object.keys(financialData).length > 0) {
+                  const timeWindow = calculateTimeWindow(financialData);
+                  console.log(
+                    "Main update - Calculated time window:",
+                    timeWindow
+                  );
+                  setTimeWindowDisplay(timeWindow);
+                  setDataStatus("loaded");
+                } else {
+                  setTimeWindowDisplay(`Data loaded: ${periods} periods`);
+                  setDataStatus("loaded");
+                }
+              } catch (error) {
+                console.error(
+                  "Error parsing financial data in main update:",
+                  error
+                );
+                setTimeWindowDisplay(`Data loaded: ${periods} periods`);
+                setDataStatus("error");
+              }
+            } else {
+              setTimeWindowDisplay(`Data loaded: ${periods} periods`);
+              setDataStatus("loaded");
+            }
+          }
+        }
+      }
+    };
+
+    // Update status immediately and then set up an interval
+    updateDataStatus();
+    const interval = setInterval(updateDataStatus, 1000);
+
+    return () => clearInterval(interval);
+  }, [calculateTimeWindow]);
+
+  // Listen for financial data changes to update time window
+  useEffect(() => {
+    const updateTimeWindow = () => {
+      const boardDataStatus = document.getElementById("board-data-status");
+      if (boardDataStatus && boardDataStatus.dataset.financialData) {
+        try {
+          const financialData = JSON.parse(
+            boardDataStatus.dataset.financialData
+          );
+          if (Object.keys(financialData).length > 0) {
+            const timeWindow = calculateTimeWindow(financialData);
+            console.log("Calculated time window:", timeWindow);
+            setTimeWindowDisplay(timeWindow);
+            setDataStatus("loaded");
+          }
+        } catch (error) {
+          console.error("Error parsing financial data:", error);
+        }
+      }
+    };
+
+    // Update time window immediately and then set up an interval
+    updateTimeWindow();
+    const interval = setInterval(updateTimeWindow, 1000); // Check every second for faster updates
+
+    // Also try to update immediately when the effect runs
+    setTimeout(() => {
+      updateTimeWindowFromBoardData();
+    }, 100);
+
+    // Add an additional immediate check after a short delay
+    setTimeout(() => {
+      updateTimeWindowFromBoardData();
+    }, 500);
+
+    return () => clearInterval(interval);
+  }, [calculateTimeWindow, updateTimeWindowFromBoardData]);
+
+  // Listen for save status updates from the board
+  useEffect(() => {
+    const updateSaveStatus = () => {
+      const saveStatusElement = document.getElementById("save-status-display");
+      const saveButton = document.getElementById("save-board-button");
+      const saveIcon = document.getElementById("save-icon");
+      const saveText = document.getElementById("save-text");
+
+      if (saveStatusElement && saveButton && saveIcon && saveText) {
+        // Check if board save status is available
+        const boardSaveStatus = document.getElementById("board-save-status");
+        if (boardSaveStatus) {
+          const isSaving = boardSaveStatus.dataset.saving === "true";
+          const saveStatus = boardSaveStatus.dataset.status;
+          const hasError = boardSaveStatus.dataset.error;
+
+          if (isSaving) {
+            saveStatusElement.innerHTML = `
+              <div class="flex items-center space-x-2 text-sm text-blue-600">
+                <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Saving board...</span>
+              </div>
+            `;
+            (saveButton as HTMLButtonElement).disabled = true;
+            saveButton.className =
+              "inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-400 bg-gray-100 cursor-not-allowed";
+            saveText.textContent = "Saving...";
+          } else if (hasError) {
+            saveStatusElement.innerHTML = `
+              <div class="flex items-center space-x-2 text-sm text-red-600">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>Save failed</span>
+              </div>
+            `;
+            (saveButton as HTMLButtonElement).disabled = false;
+            saveButton.className =
+              "inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
+            saveText.textContent = "Save Board";
+          } else if (saveStatus === "saved") {
+            saveStatusElement.innerHTML = `
+              <div class="flex items-center space-x-2 text-sm text-green-600">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Board saved!</span>
+              </div>
+            `;
+            (saveButton as HTMLButtonElement).disabled = false;
+            saveButton.className =
+              "inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
+            saveText.textContent = "Save Board";
+          } else {
+            saveStatusElement.innerHTML = `
+              <div class="text-sm text-gray-500">
+              </div>
+            `;
+            (saveButton as HTMLButtonElement).disabled = false;
+            saveButton.className =
+              "inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
+            saveText.textContent = "Save Board";
+          }
+        }
+      }
+    };
+
+    // Update save status immediately and then set up an interval
+    updateSaveStatus();
+    const interval = setInterval(updateSaveStatus, 500);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const checkProfileStatus = async () => {
+      try {
+        // Fetch profile status from API
+        const response = await fetch("/api/user-profile/status");
+
+        // If not authenticated, redirect to login
+        if (response.status === 401) {
+          router.push("/log-in");
+          return;
+        }
+
+        const data = await response.json();
+
+        // If not authenticated, redirect to login
+        if (!data.authenticated) {
+          router.push("/log-in");
+          return;
+        }
+
+        // If setup is required, redirect to onboarding
+        if (data.setupRequired) {
+          router.push("/onboarding?setup=required");
+          return;
+        }
+
+        // If profile is not complete, redirect to onboarding
+        if (!data.profileCompleted) {
+          router.push("/onboarding");
+          return;
+        }
+
+        // Fetch user details
+        const userResponse = await fetch("/api/user");
+        if (!userResponse.ok) {
+          throw new Error("Failed to fetch user details");
+        }
+
+        const userData = await userResponse.json();
+        setUser(userData.user);
+        setIsLoading(false);
+      } catch (err) {
+        console.error("Error checking profile status:", err);
+        setError("Failed to load dashboard. Please try again.");
+        setIsLoading(false);
+      }
+    };
+
+    checkProfileStatus();
+  }, [router]);
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="text-center">
+          <p className="text-red-600">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-4 bg-[#3788d8] hover:bg-[#3265b8] text-white font-medium py-2 px-4 rounded-md transition-colors"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-screen flex-col">
+      <Navbar />
+      <div className="flex flex-1 overflow-hidden">
+        <main className="flex-1 overflow-auto bg-gray-50">
+          <div className="max-w-full relative">
+            {/* Unified Sticky Header */}
+            <div className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
+              <div className="px-6 py-4">
+                {/* Main Title and Description */}
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                      Visual Board
+                    </h1>
+                  </div>
+
+                  <div className="flex items-center space-x-3">
+                    <div className="flex items-center text-sm text-gray-500">
+                      <Calendar className="h-4 w-4 mr-2" />
+                      <span>
+                        Data Range:{" "}
+                        {dataStatus === "checking" ? (
+                          <span className="text-blue-600">
+                            Checking for data...
+                          </span>
+                        ) : dataStatus === "loading" ? (
+                          <span className="text-blue-600">Loading...</span>
+                        ) : dataStatus === "error" ? (
+                          <span className="text-red-600">Data unavailable</span>
+                        ) : dataStatus === "loaded" ? (
+                          timeWindowDisplay === "Loading..." ? (
+                            <span className="text-blue-600">
+                              Processing data...
+                            </span>
+                          ) : timeWindowDisplay === "Data unavailable" ? (
+                            <span className="text-red-600">
+                              Data unavailable
+                            </span>
+                          ) : timeWindowDisplay === "No data available" ? (
+                            <span className="text-gray-600">
+                              No data available
+                            </span>
+                          ) : (
+                            timeWindowDisplay
+                          )
+                        ) : (
+                          <span className="text-gray-600">Checking...</span>
+                        )}
+                      </span>
+                    </div>
+
+                    {/* Dashboard Controls */}
+                    <div className="flex items-center space-x-3 ml-4">
+                      {/* Save Status Display */}
+                      <div
+                        id="save-status-display"
+                        className="text-sm text-gray-500"
+                      ></div>
+
+                      {/* <button
+                        className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                        onClick={() => {
+                          // This will be connected to the board's refresh function
+                          const event = new CustomEvent("refresh-dashboard");
+                          window.dispatchEvent(event);
+                        }}
+                      >
+                        <svg
+                          className="h-4 w-4 mr-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          ></circle>
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                          ></path>
+                        </svg>
+                        Refresh
+                      </button> */}
+
+                      <button
+                        id="public-view-toggle"
+                        className={cn(
+                          "inline-flex items-center px-3 py-2 border shadow-sm text-sm leading-4 font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2",
+                          isPublicView
+                            ? "border-red-300 text-red-700 bg-red-50 hover:bg-red-100 focus:ring-red-500"
+                            : "border-green-300 text-green-700 bg-green-50 hover:bg-green-100 focus:ring-green-500"
+                        )}
+                        onClick={() => {
+                          console.log("🔘 Public view button clicked");
+                          // This will be connected to the board's public view toggle function
+                          const event = new CustomEvent("toggle-public-view");
+                          window.dispatchEvent(event);
+                          console.log("📤 Dispatched toggle-public-view event");
+                        }}
+                      >
+                        {isPublicView ? (
+                          <svg
+                            className="h-4 w-4 mr-2"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
+                            />
+                          </svg>
+                        ) : (
+                          <svg
+                            className="h-4 w-4 mr-2"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                            />
+                            <path
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                            />
+                          </svg>
+                        )}
+                        <span id="public-view-text">
+                          {isPublicView ? "Exit Public View" : "Public View"}
+                        </span>
+                      </button>
+
+                      <button
+                        className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-[#0074C7] hover:bg-[#0056a3] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                        onClick={() => {
+                          // This will be connected to the board's add element function
+                          const event = new CustomEvent("add-element");
+                          window.dispatchEvent(event);
+                        }}
+                      >
+                        <svg
+                          className="h-4 w-4 mr-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M12 4v16m8-8H4"
+                          ></path>
+                        </svg>
+                        Add Element
+                      </button>
+
+                      <button
+                        id="save-board-button"
+                        className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                        onClick={() => {
+                          // This will be connected to the board's save function
+                          const event = new CustomEvent("save-board");
+                          window.dispatchEvent(event);
+                        }}
+                      >
+                        <svg
+                          id="save-icon"
+                          className="h-4 w-4 mr-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+                          ></path>
+                        </svg>
+                        <span id="save-text">Save Board</span>
+                      </button>
+
+                      <button
+                        className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                        onClick={() => {
+                          // This will be connected to the board's share function
+                          const event = new CustomEvent("share-board");
+                          window.dispatchEvent(event);
+                        }}
+                      >
+                        <svg
+                          className="h-4 w-4 mr-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"
+                          ></path>
+                        </svg>
+                        Share Board
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Visual Board Dashboard */}
+            <div>
+              <BoardFinanceProvider>
+                <Board isPublicView={isPublicView} />
+              </BoardFinanceProvider>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}

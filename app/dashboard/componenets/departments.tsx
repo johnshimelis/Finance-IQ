@@ -1,0 +1,41 @@
+import ClientDepartmentsExample from '@/app/components/ClientDepartmentsExample';
+import React from 'react';
+import { FeedbackButton } from "@/components/ui/feedback-button";
+
+const Departments = () => {
+  return (
+    <div className="mx-auto max-w-7xl">
+      <div className="mb-6">
+        <div className="flex items-center gap-2">
+          <h1 className="text-3xl font-medium text-gray-800">Departments</h1>
+          <FeedbackButton 
+            feedbackType="component"
+            targetId="departments-display-feature"
+            targetName="Departments display feature"
+            variant="outline"
+            size="sm"
+            iconOnly
+          />
+        </div>
+        <div className="mt-4 flex items-center justify-between">
+          <div className="text-sm text-gray-500">
+            <span>View </span>
+            <span className="font-medium text-gray-800">Main & Sub Departments</span>
+            <span> for </span>
+            <span className="font-medium text-gray-800">Company Structure</span>
+          </div>
+          
+          <div className="text-sm text-gray-500">
+            <span>Updated </span>
+            <span className="font-medium text-gray-800">Yesterday</span>
+            <span> at </span>
+            <span className="font-medium text-gray-800">3:30 PM</span>
+          </div>
+        </div>
+      </div>
+      <ClientDepartmentsExample />
+    </div>
+  );
+};
+
+export default Departments; 

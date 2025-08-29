@@ -1,0 +1,285 @@
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { TrendingUp, BarChart3, PieChart, DollarSign } from "lucide-react";
+import Image from "next/image";
+import { createClient } from "@/utils/supabase/client"
+import { useEffect, useState } from "react"
+
+export default function HeroSection() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  
+  useEffect(() => {
+    const checkAuthStatus = async () => {
+      const supabase = createClient()
+      const { data } = await supabase.auth.getSession()
+      setIsLoggedIn(!! data.session)
+    }
+    
+    checkAuthStatus()       
+  }, [])
+  return (
+    <section className="bg-[#081D40] py-2 md:py-10 px-4 overflow-hidden">
+      <div className="container mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div className="space-y-8">
+
+          <h1 className="text-4xl md:text-5xl xl:text-6xl font-bold text-white leading-tight">
+            NetSuite Financial Reporting & AI-Powered Insights
+          </h1>
+
+          <p className="text-white/80 text-lg md:text-xl leading-relaxed max-w-2xl">
+            Effortlessly transform your NetSuite data into real-time dashboards,
+            board-ready reports, and CFO-level insights — in minutes, not days.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4">
+            
+            {!isLoggedIn && <Button asChild className="bg-[#FFC615] hover:bg-[#FFC615]/90 text-gray-900 border-none px-8 py-6 text-lg font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl">
+              <a href="/sign-up">
+                Start Free Trial
+              </a>
+            </Button>}
+            {!isLoggedIn && <Button
+              asChild
+              variant="outline"
+              className="bg-[#0074C7] text-white hover:bg-[#0074C7]/90 px-8 py-6 text-lg font-semibold border-none rounded-lg transition-all duration-200"
+            >
+              <a href="/sign-up">
+                View Demo
+              </a>
+            </Button>}
+          </div>
+
+          {/* Professional FP&A Features */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-8">
+            <div className="group relative bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-xl hover:shadow-[#3788d8]/20 hover:-translate-y-1 overflow-hidden">
+              {/* Animated background glow */}
+              <div className="absolute inset-0 bg-gradient-to-r from-[#3788d8]/10 via-transparent to-[#3265b8]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              <div className="relative z-10 flex items-start space-x-3">
+                {/* Premium Icon Container */}
+                <div className="relative flex-shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3788d8] via-[#3265b8] to-[#2c5aa0] flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:shadow-[#3788d8]/40 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3">
+                    <BarChart3 className="h-5 w-5 text-white" />
+                  </div>
+                  {/* Animated pulse ring */}
+                  <div className="absolute inset-0 rounded-xl border-2 border-[#3788d8]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                </div>
+                
+                <div>
+                  <h3 className="text-white font-semibold text-base mb-1 group-hover:text-[#FFC615] transition-colors duration-300">
+                    Real-Time P&L Analysis
+                  </h3>
+                  <p className="text-white/80 text-xs leading-relaxed group-hover:text-white/90 transition-colors duration-300">
+                    Automated variance reporting with <strong>drill-down</strong> capabilities
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="group relative bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-xl hover:shadow-[#3788d8]/20 hover:-translate-y-1 overflow-hidden">
+              {/* Animated background glow */}
+              <div className="absolute inset-0 bg-gradient-to-r from-[#3265b8]/10 via-transparent to-[#3788d8]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              <div className="relative z-10 flex items-start space-x-3">
+                {/* Premium Icon Container */}
+                <div className="relative flex-shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3788d8] via-[#3265b8] to-[#2c5aa0] flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:shadow-[#3788d8]/40 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3">
+                    <PieChart className="h-5 w-5 text-white" />
+                  </div>
+                  {/* Animated pulse ring */}
+                  <div className="absolute inset-0 rounded-xl border-2 border-[#3788d8]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                </div>
+                
+                <div>
+                  <h3 className="text-white font-semibold text-base mb-1 group-hover:text-[#FFC615] transition-colors duration-300">
+                    Rolling Forecasts
+                  </h3>
+                  <p className="text-white/80 text-xs leading-relaxed group-hover:text-white/90 transition-colors duration-300">
+                    Dynamic <strong>13-week</strong> cash flow and budget modeling
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="group relative bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-xl hover:shadow-[#3788d8]/20 hover:-translate-y-1 overflow-hidden">
+              {/* Animated background glow */}
+              <div className="absolute inset-0 bg-gradient-to-r from-[#FFC615]/5 via-transparent to-[#3788d8]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              <div className="relative z-10 flex items-start space-x-3">
+                {/* Premium Icon Container */}
+                <div className="relative flex-shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3788d8] via-[#3265b8] to-[#2c5aa0] flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:shadow-[#3788d8]/40 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3">
+                    <DollarSign className="h-5 w-5 text-white" />
+                  </div>
+                  {/* Animated pulse ring */}
+                  <div className="absolute inset-0 rounded-xl border-2 border-[#3788d8]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                </div>
+                
+                <div>
+                  <h3 className="text-white font-semibold text-base mb-1 group-hover:text-[#FFC615] transition-colors duration-300">
+                    Executive Dashboards
+                  </h3>
+                  <p className="text-white/80 text-xs leading-relaxed group-hover:text-white/90 transition-colors duration-300">
+                    Board-ready KPIs with <strong>automated</strong> commentary
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="group relative bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-xl hover:shadow-[#3788d8]/20 hover:-translate-y-1 overflow-hidden">
+              {/* Animated background glow */}
+              <div className="absolute inset-0 bg-gradient-to-r from-[#2c5aa0]/10 via-transparent to-[#3788d8]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              <div className="relative z-10 flex items-start space-x-3">
+                {/* Premium Icon Container */}
+                <div className="relative flex-shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3788d8] via-[#3265b8] to-[#2c5aa0] flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:shadow-[#3788d8]/40 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3">
+                    <TrendingUp className="h-5 w-5 text-white" />
+                  </div>
+                  {/* Animated pulse ring */}
+                  <div className="absolute inset-0 rounded-xl border-2 border-[#3788d8]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                </div>
+                
+                <div>
+                  <h3 className="text-white font-semibold text-base mb-1 group-hover:text-[#FFC615] transition-colors duration-300">
+                    Scenario Planning
+                  </h3>
+                  <p className="text-white/80 text-xs leading-relaxed group-hover:text-white/90 transition-colors duration-300">
+                    Multi-dimensional <strong>what-if</strong> analysis and modeling
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="relative">
+          <FinancialDashboardPreview />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FinancialDashboardPreview() {
+  return (
+    <div className="relative w-full h-[600px] md:h-[700px]">
+      {/* Background Grid */}
+      <div className="absolute inset-0 opacity-10">
+        <div className="grid grid-cols-12 gap-1 h-full">
+          {Array.from({ length: 144 }).map((_, i) => (
+            <div key={i} className="bg-[#3788d8] rounded-sm"></div>
+          ))}
+        </div>
+      </div>
+
+      {/* Large Oracle NetSuite Logo - Prominent Display */}
+      <div className="absolute top-0 right-0 bg-white rounded-2xl p-6 md:p-8 shadow-2xl border border-gray-200 z-10">
+        <div className="flex flex-col items-center space-y-2">
+          <Image
+            src="/netsuite-logo.svg"
+            alt="Oracle NetSuite"
+            width={280}
+            height={80}
+            className="h-12 md:h-16 w-auto"
+          />
+          <div className="text-center">
+            <div className="text-[#3788d8] font-bold text-base md:text-lg">
+              Powered by Oracle
+            </div>
+            <div className="text-gray-600 text-xs md:text-sm">
+              Enterprise ERP Integration
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Revenue Chart */}
+      <Card className="absolute top-[120px] left-0 w-[280px] md:w-[320px] p-4 md:p-6 shadow-2xl bg-white/95 backdrop-blur-sm border-l-4 border-l-[#3788d8]">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-base md:text-lg font-semibold text-gray-800">Revenue Analysis</h3>
+          <div className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+            Live Data
+          </div>
+        </div>
+        <div className="relative w-full h-[140px] md:h-[160px] overflow-hidden rounded-lg">
+          <Image
+            src="/revenue.png"
+            alt="Revenue Chart"
+            fill
+            className="object-cover object-center"
+            sizes="(max-width: 768px) 280px, 320px"
+          />
+        </div>
+        <div className="mt-3 text-center">
+          <div className="text-sm text-gray-600">Current Month Performance</div>
+          <div className="text-lg font-bold text-[#3788d8]">↗ 12.5% Growth</div>
+        </div>
+      </Card>
+
+      {/* Profitability Chart */}
+      <Card className="absolute top-[320px] right-0 w-[300px] md:w-[340px] p-4 md:p-6 shadow-2xl bg-white/95 backdrop-blur-sm border-l-4 border-l-[#3788d8]">
+        <h3 className="text-base md:text-lg font-semibold text-gray-800 mb-4">
+          Profitability Analysis
+        </h3>
+        <div className="relative w-full h-[140px] md:h-[160px] overflow-hidden rounded-lg">
+          <Image
+            src="/profitability.png"
+            alt="Profitability Chart"
+            fill
+            className="object-cover object-center"
+            sizes="(max-width: 768px) 300px, 340px"
+          />
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-4 text-sm">
+          <div className="text-center">
+            <div className="text-[#3788d8] font-bold text-lg">68%</div>
+            <div className="text-gray-600 text-xs">Gross Margin</div>
+          </div>
+          <div className="text-center">
+            <div className="text-[#3788d8] font-bold text-lg">18%</div>
+            <div className="text-gray-600 text-xs">Net Margin</div>
+          </div>
+        </div>
+      </Card>
+
+      {/* AI Chat Interface Overlay */}
+      <Card className="absolute bottom-4 left-4 right-4 bg-white rounded-lg shadow-2xl p-3 md:p-4 border border-gray-200">
+        <div className="flex items-start space-x-3">
+          <div className="w-8 h-8 bg-[#3788d8] rounded-full flex items-center justify-center flex-shrink-0">
+            <svg
+              className="w-4 h-4 text-white"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7z" />
+            </svg>
+          </div>
+          <div className="flex-1">
+            <div className="bg-gray-100 rounded-lg p-3 mb-2">
+              <p className="text-gray-800 text-sm">
+                💬 "Why did gross margin drop last month?"
+              </p>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="flex space-x-1">
+                <div className="w-2 h-2 bg-[#3788d8] rounded-full animate-bounce"></div>
+                <div
+                  className="w-2 h-2 bg-[#3265b8] rounded-full animate-bounce"
+                  style={{ animationDelay: "0.1s" }}
+                ></div>
+                <div
+                  className="w-2 h-2 bg-[#3788d8] rounded-full animate-bounce"
+                  style={{ animationDelay: "0.2s" }}
+                ></div>
+              </div>
+              <span className="text-gray-500 text-xs">
+                AI analyzing your data...
+              </span>
+            </div>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+}

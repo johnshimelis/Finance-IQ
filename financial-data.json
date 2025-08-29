@@ -1,0 +1,4017 @@
+{
+    "success": true,
+    "data": {
+        "id": "84bcc46e-34b7-46f7-952c-e28f9e2e916c",
+        "user_id": "69b78bfe-69bf-4afb-9ef6-2738965b3b27",
+        "company_name": "nor",
+        "date_range": "April 2024 - November 2024",
+        "start_date": "april-2024",
+        "end_date": "november-2024",
+        "last_updated": "Just now (22nd July 2025 12:37am)",
+        "financial_data": {
+            "may-2024": [
+                {
+                    "links": [],
+                    "balance": "807953.53",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 2",
+                    "account_type": "Bank",
+                    "account_number": "1011"
+                },
+                {
+                    "links": [],
+                    "balance": "-1279535.57095",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accrued Expenses",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2210"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accounts Payable - Trade",
+                    "account_type": "AcctPay",
+                    "account_number": "2010"
+                },
+                {
+                    "links": [],
+                    "balance": "1611529.98865",
+                    "statement": "Balance Sheet",
+                    "account_name": "Other Receivables",
+                    "account_type": "AcctRec",
+                    "account_number": "1130"
+                },
+                {
+                    "links": [],
+                    "balance": "-4560709.6281",
+                    "statement": "Balance Sheet",
+                    "account_name": "Capital Stock",
+                    "account_type": "Equity",
+                    "account_number": "3510"
+                },
+                {
+                    "links": [],
+                    "balance": "2015817.0208",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking UK",
+                    "account_type": "Bank",
+                    "account_number": "1018"
+                },
+                {
+                    "links": [],
+                    "balance": "1668414.57805",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory in Stock",
+                    "account_type": "OthCurrAsset",
+                    "account_number": "1210"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory Received Not Billed",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2220"
+                },
+                {
+                    "links": [],
+                    "balance": "316577.28",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 1",
+                    "account_type": "Bank",
+                    "account_number": "1010"
+                },
+                {
+                    "links": [],
+                    "balance": "1520.8205",
+                    "statement": "Income Statement",
+                    "account_name": "Google Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6755"
+                },
+                {
+                    "links": [],
+                    "balance": "976.828",
+                    "statement": "Income Statement",
+                    "account_name": "Market Research Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6756"
+                },
+                {
+                    "links": [],
+                    "balance": "2404.4531",
+                    "statement": "Income Statement",
+                    "account_name": "Marketing Events",
+                    "account_type": "Expense",
+                    "account_number": "6757"
+                },
+                {
+                    "links": [],
+                    "balance": "1577.92445",
+                    "statement": "Income Statement",
+                    "account_name": "Social Media Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6760"
+                },
+                {
+                    "links": [],
+                    "balance": "966.0885",
+                    "statement": "Income Statement",
+                    "account_name": "Gas",
+                    "account_type": "Expense",
+                    "account_number": "6616"
+                },
+                {
+                    "links": [],
+                    "balance": "1610.13295",
+                    "statement": "Income Statement",
+                    "account_name": "Workers Compensation",
+                    "account_type": "Expense",
+                    "account_number": "6312"
+                },
+                {
+                    "links": [],
+                    "balance": "214.6927",
+                    "statement": "Income Statement",
+                    "account_name": "Travel - Other",
+                    "account_type": "Expense",
+                    "account_number": "6465"
+                },
+                {
+                    "links": [],
+                    "balance": "2391.04555",
+                    "statement": "Income Statement",
+                    "account_name": "Building Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6611"
+                },
+                {
+                    "links": [],
+                    "balance": "1427.65875",
+                    "statement": "Income Statement",
+                    "account_name": "Design",
+                    "account_type": "Expense",
+                    "account_number": "6752"
+                },
+                {
+                    "links": [],
+                    "balance": "2705.01815",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Advertising",
+                    "account_type": "Expense",
+                    "account_number": "6751"
+                },
+                {
+                    "links": [],
+                    "balance": "1763.10035",
+                    "statement": "Income Statement",
+                    "account_name": "Equipment Rental",
+                    "account_type": "Expense",
+                    "account_number": "6620"
+                },
+                {
+                    "links": [],
+                    "balance": "3381.2811",
+                    "statement": "Income Statement",
+                    "account_name": "Internet",
+                    "account_type": "Expense",
+                    "account_number": "6672"
+                },
+                {
+                    "links": [],
+                    "balance": "2361.52875",
+                    "statement": "Income Statement",
+                    "account_name": "Parking & Tolls",
+                    "account_type": "Expense",
+                    "account_number": "6450"
+                },
+                {
+                    "links": [],
+                    "balance": "3434.93495",
+                    "statement": "Income Statement",
+                    "account_name": "Train - Subway",
+                    "account_type": "Expense",
+                    "account_number": "6455"
+                },
+                {
+                    "links": [],
+                    "balance": "2683.53915",
+                    "statement": "Income Statement",
+                    "account_name": "Disability",
+                    "account_type": "Expense",
+                    "account_number": "6313"
+                },
+                {
+                    "links": [],
+                    "balance": "-1081444.91535",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Services",
+                    "account_type": "Income",
+                    "account_number": "4210"
+                },
+                {
+                    "links": [],
+                    "balance": "5640.7946",
+                    "statement": "Income Statement",
+                    "account_name": "Liability",
+                    "account_type": "Expense",
+                    "account_number": "6311"
+                },
+                {
+                    "links": [],
+                    "balance": "35624.06435",
+                    "statement": "Income Statement",
+                    "account_name": "Commission Expense",
+                    "account_type": "Expense",
+                    "account_number": "6070"
+                },
+                {
+                    "links": [],
+                    "balance": "5313.42445",
+                    "statement": "Income Statement",
+                    "account_name": "Professional Fees",
+                    "account_type": "Expense",
+                    "account_number": "6470"
+                },
+                {
+                    "links": [],
+                    "balance": "4508.3648",
+                    "statement": "Income Statement",
+                    "account_name": "Online Fees",
+                    "account_type": "Expense",
+                    "account_number": "6674"
+                },
+                {
+                    "links": [],
+                    "balance": "3686.0983",
+                    "statement": "Income Statement",
+                    "account_name": "Accomodations",
+                    "account_type": "Expense",
+                    "account_number": "6420"
+                },
+                {
+                    "links": [],
+                    "balance": "2198.4974",
+                    "statement": "Income Statement",
+                    "account_name": "Cellular",
+                    "account_type": "Expense",
+                    "account_number": "6673"
+                },
+                {
+                    "links": [],
+                    "balance": "-190843.21565",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Products",
+                    "account_type": "Income",
+                    "account_number": "4310"
+                },
+                {
+                    "links": [],
+                    "balance": "148528.74715",
+                    "statement": "Income Statement",
+                    "account_name": "Salaries & Wages",
+                    "account_type": "Expense",
+                    "account_number": "6210"
+                },
+                {
+                    "links": [],
+                    "balance": "1502.7816",
+                    "statement": "Income Statement",
+                    "account_name": "Entertainment",
+                    "account_type": "Expense",
+                    "account_number": "6467"
+                },
+                {
+                    "links": [],
+                    "balance": "12387.2801",
+                    "statement": "Income Statement",
+                    "account_name": "Payroll Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6230"
+                },
+                {
+                    "links": [],
+                    "balance": "676.17295",
+                    "statement": "Income Statement",
+                    "account_name": "Other Utilities",
+                    "account_type": "Expense",
+                    "account_number": "6640"
+                },
+                {
+                    "links": [],
+                    "balance": "758.91345",
+                    "statement": "Income Statement",
+                    "account_name": "Direct Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6754"
+                },
+                {
+                    "links": [],
+                    "balance": "601.1301",
+                    "statement": "Income Statement",
+                    "account_name": "Public Relations",
+                    "account_type": "Expense",
+                    "account_number": "6759"
+                },
+                {
+                    "links": [],
+                    "balance": "4033.35335",
+                    "statement": "Income Statement",
+                    "account_name": "Training Expense",
+                    "account_type": "Expense",
+                    "account_number": "6260"
+                },
+                {
+                    "links": [],
+                    "balance": "2576.1878",
+                    "statement": "Income Statement",
+                    "account_name": "Meals - Employees",
+                    "account_type": "Expense",
+                    "account_number": "6440"
+                },
+                {
+                    "links": [],
+                    "balance": "429.35175",
+                    "statement": "Income Statement",
+                    "account_name": "Mileage",
+                    "account_type": "Expense",
+                    "account_number": "6445"
+                },
+                {
+                    "links": [],
+                    "balance": "5361.70855",
+                    "statement": "Income Statement",
+                    "account_name": "Outside Services",
+                    "account_type": "Expense",
+                    "account_number": "6480"
+                },
+                {
+                    "links": [],
+                    "balance": "2146.83605",
+                    "statement": "Income Statement",
+                    "account_name": "Recruitment Costs",
+                    "account_type": "Expense",
+                    "account_number": "6090"
+                },
+                {
+                    "links": [],
+                    "balance": "883.20975",
+                    "statement": "Income Statement",
+                    "account_name": "Bank Service Charges",
+                    "account_type": "Expense",
+                    "account_number": "6330"
+                },
+                {
+                    "links": [],
+                    "balance": "725.84925",
+                    "statement": "Income Statement",
+                    "account_name": "Promotional Product",
+                    "account_type": "Expense",
+                    "account_number": "6758"
+                },
+                {
+                    "links": [],
+                    "balance": "632799.51635",
+                    "statement": "Income Statement",
+                    "account_name": "3rd Party Contracting",
+                    "account_type": "COGS",
+                    "account_number": "5210"
+                },
+                {
+                    "links": [],
+                    "balance": "271199.78025",
+                    "statement": "Income Statement",
+                    "account_name": "Cost of Sales",
+                    "account_type": "COGS",
+                    "account_number": "5110"
+                },
+                {
+                    "links": [],
+                    "balance": "5635.42485",
+                    "statement": "Income Statement",
+                    "account_name": "Regular Service",
+                    "account_type": "Expense",
+                    "account_number": "6671"
+                },
+                {
+                    "links": [],
+                    "balance": "3005.5832",
+                    "statement": "Income Statement",
+                    "account_name": "Taxi & Car Rental",
+                    "account_type": "Expense",
+                    "account_number": "6460"
+                },
+                {
+                    "links": [],
+                    "balance": "1202.22655",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Marketing Agency",
+                    "account_type": "Expense",
+                    "account_number": "6753"
+                },
+                {
+                    "links": [],
+                    "balance": "887.9284",
+                    "statement": "Income Statement",
+                    "account_name": "Dues & Subscriptions",
+                    "account_type": "Expense",
+                    "account_number": "6320"
+                },
+                {
+                    "links": [],
+                    "balance": "4257.1678",
+                    "statement": "Income Statement",
+                    "account_name": "Airfare",
+                    "account_type": "Expense",
+                    "account_number": "6430"
+                },
+                {
+                    "links": [],
+                    "balance": "21825",
+                    "statement": "Income Statement",
+                    "account_name": "Rent Expense",
+                    "account_type": "Expense",
+                    "account_number": "6610"
+                },
+                {
+                    "links": [],
+                    "balance": "1127.0937",
+                    "statement": "Income Statement",
+                    "account_name": "Sponsorship",
+                    "account_type": "Expense",
+                    "account_number": "6761"
+                },
+                {
+                    "links": [],
+                    "balance": "1449.1041",
+                    "statement": "Income Statement",
+                    "account_name": "Electricity",
+                    "account_type": "Expense",
+                    "account_number": "6614"
+                },
+                {
+                    "links": [],
+                    "balance": "1932.14335",
+                    "statement": "Income Statement",
+                    "account_name": "Garbage Removal",
+                    "account_type": "Expense",
+                    "account_number": "6612"
+                },
+                {
+                    "links": [],
+                    "balance": "4723.03385",
+                    "statement": "Income Statement",
+                    "account_name": "Contributions",
+                    "account_type": "Expense",
+                    "account_number": "6350"
+                },
+                {
+                    "links": [],
+                    "balance": "482.95925",
+                    "statement": "Income Statement",
+                    "account_name": "Repairs & Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6630"
+                },
+                {
+                    "links": [],
+                    "balance": "3220.24225",
+                    "statement": "Income Statement",
+                    "account_name": "Sick Leave",
+                    "account_type": "Expense",
+                    "account_number": "6235"
+                },
+                {
+                    "links": [],
+                    "balance": "6762.43855",
+                    "statement": "Income Statement",
+                    "account_name": "Computer - Office Expense",
+                    "account_type": "Expense",
+                    "account_number": "6655"
+                },
+                {
+                    "links": [],
+                    "balance": "-44776.67585",
+                    "statement": "Net Income"
+                },
+                {
+                    "links": [],
+                    "balance": "-490493.84675",
+                    "statement": "Retained Earnings"
+                }
+            ],
+            "july-2024": [
+                {
+                    "links": [],
+                    "balance": "792225.17",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 2",
+                    "account_type": "Bank",
+                    "account_number": "1011"
+                },
+                {
+                    "links": [],
+                    "balance": "-4560709.6281",
+                    "statement": "Balance Sheet",
+                    "account_name": "Capital Stock",
+                    "account_type": "Equity",
+                    "account_number": "3510"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accounts Payable - Trade",
+                    "account_type": "AcctPay",
+                    "account_number": "2010"
+                },
+                {
+                    "links": [],
+                    "balance": "1759967.59665",
+                    "statement": "Balance Sheet",
+                    "account_name": "Other Receivables",
+                    "account_type": "AcctRec",
+                    "account_number": "1130"
+                },
+                {
+                    "links": [],
+                    "balance": "-1371229.4702",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accrued Expenses",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2210"
+                },
+                {
+                    "links": [],
+                    "balance": "1989562.2571",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking UK",
+                    "account_type": "Bank",
+                    "account_number": "1018"
+                },
+                {
+                    "links": [],
+                    "balance": "1768654.13675",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory in Stock",
+                    "account_type": "OthCurrAsset",
+                    "account_number": "1210"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory Received Not Billed",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2220"
+                },
+                {
+                    "links": [],
+                    "balance": "296659.01",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 1",
+                    "account_type": "Bank",
+                    "account_number": "1010"
+                },
+                {
+                    "links": [],
+                    "balance": "1811.25125",
+                    "statement": "Income Statement",
+                    "account_name": "Google Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6755"
+                },
+                {
+                    "links": [],
+                    "balance": "2863.62795",
+                    "statement": "Income Statement",
+                    "account_name": "Marketing Events",
+                    "account_type": "Expense",
+                    "account_number": "6757"
+                },
+                {
+                    "links": [],
+                    "balance": "1879.26295",
+                    "statement": "Income Statement",
+                    "account_name": "Social Media Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6760"
+                },
+                {
+                    "links": [],
+                    "balance": "1057.4982",
+                    "statement": "Income Statement",
+                    "account_name": "Dues & Subscriptions",
+                    "account_type": "Expense",
+                    "account_number": "6320"
+                },
+                {
+                    "links": [],
+                    "balance": "1150.56995",
+                    "statement": "Income Statement",
+                    "account_name": "Gas",
+                    "account_type": "Expense",
+                    "account_number": "6616"
+                },
+                {
+                    "links": [],
+                    "balance": "255.69565",
+                    "statement": "Income Statement",
+                    "account_name": "Travel - Other",
+                    "account_type": "Expense",
+                    "account_number": "6465"
+                },
+                {
+                    "links": [],
+                    "balance": "1700.2679",
+                    "statement": "Income Statement",
+                    "account_name": "Design",
+                    "account_type": "Expense",
+                    "account_number": "6752"
+                },
+                {
+                    "links": [],
+                    "balance": "2847.626",
+                    "statement": "Income Statement",
+                    "account_name": "Building Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6611"
+                },
+                {
+                    "links": [],
+                    "balance": "2099.7865",
+                    "statement": "Income Statement",
+                    "account_name": "Equipment Rental",
+                    "account_type": "Expense",
+                    "account_number": "6620"
+                },
+                {
+                    "links": [],
+                    "balance": "4026.978",
+                    "statement": "Income Statement",
+                    "account_name": "Internet",
+                    "account_type": "Expense",
+                    "account_number": "6672"
+                },
+                {
+                    "links": [],
+                    "balance": "3221.5844",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Advertising",
+                    "account_type": "Expense",
+                    "account_number": "6751"
+                },
+                {
+                    "links": [],
+                    "balance": "1917.61325",
+                    "statement": "Income Statement",
+                    "account_name": "Workers Compensation",
+                    "account_type": "Expense",
+                    "account_number": "6312"
+                },
+                {
+                    "links": [],
+                    "balance": "-1135949.71675",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Services",
+                    "account_type": "Income",
+                    "account_number": "4210"
+                },
+                {
+                    "links": [],
+                    "balance": "4090.8885",
+                    "statement": "Income Statement",
+                    "account_name": "Train - Subway",
+                    "account_type": "Expense",
+                    "account_number": "6455"
+                },
+                {
+                    "links": [],
+                    "balance": "37419.5276",
+                    "statement": "Income Statement",
+                    "account_name": "Commission Expense",
+                    "account_type": "Expense",
+                    "account_number": "6070"
+                },
+                {
+                    "links": [],
+                    "balance": "6718.00095",
+                    "statement": "Income Statement",
+                    "account_name": "Liability",
+                    "account_type": "Expense",
+                    "account_number": "6311"
+                },
+                {
+                    "links": [],
+                    "balance": "3196.0142",
+                    "statement": "Income Statement",
+                    "account_name": "Disability",
+                    "account_type": "Expense",
+                    "account_number": "6313"
+                },
+                {
+                    "links": [],
+                    "balance": "2812.48755",
+                    "statement": "Income Statement",
+                    "account_name": "Parking & Tolls",
+                    "account_type": "Expense",
+                    "account_number": "6450"
+                },
+                {
+                    "links": [],
+                    "balance": "6328.08425",
+                    "statement": "Income Statement",
+                    "account_name": "Professional Fees",
+                    "account_type": "Expense",
+                    "account_number": "6470"
+                },
+                {
+                    "links": [],
+                    "balance": "5369.28945",
+                    "statement": "Income Statement",
+                    "account_name": "Online Fees",
+                    "account_type": "Expense",
+                    "account_number": "6674"
+                },
+                {
+                    "links": [],
+                    "balance": "-200461.71135",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Products",
+                    "account_type": "Income",
+                    "account_number": "4310"
+                },
+                {
+                    "links": [],
+                    "balance": "4390.0223",
+                    "statement": "Income Statement",
+                    "account_name": "Accomodations",
+                    "account_type": "Expense",
+                    "account_number": "6420"
+                },
+                {
+                    "links": [],
+                    "balance": "155601.5452",
+                    "statement": "Income Statement",
+                    "account_name": "Salaries & Wages",
+                    "account_type": "Expense",
+                    "account_number": "6210"
+                },
+                {
+                    "links": [],
+                    "balance": "2618.3929",
+                    "statement": "Income Statement",
+                    "account_name": "Cellular",
+                    "account_type": "Expense",
+                    "account_number": "6673"
+                },
+                {
+                    "links": [],
+                    "balance": "14684.1635",
+                    "statement": "Income Statement",
+                    "account_name": "Payroll Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6230"
+                },
+                {
+                    "links": [],
+                    "balance": "805.3336",
+                    "statement": "Income Statement",
+                    "account_name": "Other Utilities",
+                    "account_type": "Expense",
+                    "account_number": "6640"
+                },
+                {
+                    "links": [],
+                    "balance": "1789.7486",
+                    "statement": "Income Statement",
+                    "account_name": "Entertainment",
+                    "account_type": "Expense",
+                    "account_number": "6467"
+                },
+                {
+                    "links": [],
+                    "balance": "903.8351",
+                    "statement": "Income Statement",
+                    "account_name": "Direct Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6754"
+                },
+                {
+                    "links": [],
+                    "balance": "715.9129",
+                    "statement": "Income Statement",
+                    "account_name": "Public Relations",
+                    "account_type": "Expense",
+                    "account_number": "6759"
+                },
+                {
+                    "links": [],
+                    "balance": "3068.14955",
+                    "statement": "Income Statement",
+                    "account_name": "Meals - Employees",
+                    "account_type": "Expense",
+                    "account_number": "6440"
+                },
+                {
+                    "links": [],
+                    "balance": "2556.7919",
+                    "statement": "Income Statement",
+                    "account_name": "Recruitment Costs",
+                    "account_type": "Expense",
+                    "account_number": "6090"
+                },
+                {
+                    "links": [],
+                    "balance": "279019.1007",
+                    "statement": "Income Statement",
+                    "account_name": "Cost of Sales",
+                    "account_type": "COGS",
+                    "account_number": "5110"
+                },
+                {
+                    "links": [],
+                    "balance": "651044.511",
+                    "statement": "Income Statement",
+                    "account_name": "3rd Party Contracting",
+                    "account_type": "COGS",
+                    "account_number": "5210"
+                },
+                {
+                    "links": [],
+                    "balance": "4803.58955",
+                    "statement": "Income Statement",
+                    "account_name": "Training Expense",
+                    "account_type": "Expense",
+                    "account_number": "6260"
+                },
+                {
+                    "links": [],
+                    "balance": "864.4545",
+                    "statement": "Income Statement",
+                    "account_name": "Promotional Product",
+                    "account_type": "Expense",
+                    "account_number": "6758"
+                },
+                {
+                    "links": [],
+                    "balance": "511.35765",
+                    "statement": "Income Statement",
+                    "account_name": "Mileage",
+                    "account_type": "Expense",
+                    "account_number": "6445"
+                },
+                {
+                    "links": [],
+                    "balance": "1051.85655",
+                    "statement": "Income Statement",
+                    "account_name": "Bank Service Charges",
+                    "account_type": "Expense",
+                    "account_number": "6330"
+                },
+                {
+                    "links": [],
+                    "balance": "6385.6047",
+                    "statement": "Income Statement",
+                    "account_name": "Outside Services",
+                    "account_type": "Expense",
+                    "account_number": "6480"
+                },
+                {
+                    "links": [],
+                    "balance": "6711.6009",
+                    "statement": "Income Statement",
+                    "account_name": "Regular Service",
+                    "account_type": "Expense",
+                    "account_number": "6671"
+                },
+                {
+                    "links": [],
+                    "balance": "3579.54085",
+                    "statement": "Income Statement",
+                    "account_name": "Taxi & Car Rental",
+                    "account_type": "Expense",
+                    "account_number": "6460"
+                },
+                {
+                    "links": [],
+                    "balance": "1431.79215",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Marketing Agency",
+                    "account_type": "Expense",
+                    "account_number": "6753"
+                },
+                {
+                    "links": [],
+                    "balance": "1163.35005",
+                    "statement": "Income Statement",
+                    "account_name": "Market Research Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6756"
+                },
+                {
+                    "links": [],
+                    "balance": "5070.15565",
+                    "statement": "Income Statement",
+                    "account_name": "Airfare",
+                    "account_type": "Expense",
+                    "account_number": "6430"
+                },
+                {
+                    "links": [],
+                    "balance": "1725.8381",
+                    "statement": "Income Statement",
+                    "account_name": "Electricity",
+                    "account_type": "Expense",
+                    "account_number": "6614"
+                },
+                {
+                    "links": [],
+                    "balance": "2301.1399",
+                    "statement": "Income Statement",
+                    "account_name": "Garbage Removal",
+                    "account_type": "Expense",
+                    "account_number": "6612"
+                },
+                {
+                    "links": [],
+                    "balance": "5624.95145",
+                    "statement": "Income Statement",
+                    "account_name": "Contributions",
+                    "account_type": "Expense",
+                    "account_number": "6350"
+                },
+                {
+                    "links": [],
+                    "balance": "3835.19285",
+                    "statement": "Income Statement",
+                    "account_name": "Sick Leave",
+                    "account_type": "Expense",
+                    "account_number": "6235"
+                },
+                {
+                    "links": [],
+                    "balance": "1342.31145",
+                    "statement": "Income Statement",
+                    "account_name": "Sponsorship",
+                    "account_type": "Expense",
+                    "account_number": "6761"
+                },
+                {
+                    "links": [],
+                    "balance": "575.16815",
+                    "statement": "Income Statement",
+                    "account_name": "Repairs & Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6630"
+                },
+                {
+                    "links": [],
+                    "balance": "24007.5",
+                    "statement": "Income Statement",
+                    "account_name": "Rent Expense",
+                    "account_type": "Expense",
+                    "account_number": "6610"
+                },
+                {
+                    "links": [],
+                    "balance": "8053.84235",
+                    "statement": "Income Statement",
+                    "account_name": "Computer - Office Expense",
+                    "account_type": "Expense",
+                    "account_number": "6655"
+                },
+                {
+                    "links": [],
+                    "balance": "-49408.61955",
+                    "statement": "Net Income"
+                },
+                {
+                    "links": [],
+                    "balance": "-576311.8331",
+                    "statement": "Retained Earnings"
+                }
+            ],
+            "june-2024": [
+                {
+                    "links": [],
+                    "balance": "819753.35",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 2",
+                    "account_type": "Bank",
+                    "account_number": "1011"
+                },
+                {
+                    "links": [],
+                    "balance": "-1259165.0046",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accrued Expenses",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2210"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accounts Payable - Trade",
+                    "account_type": "AcctPay",
+                    "account_number": "2010"
+                },
+                {
+                    "links": [],
+                    "balance": "1598544.58315",
+                    "statement": "Balance Sheet",
+                    "account_name": "Other Receivables",
+                    "account_type": "AcctRec",
+                    "account_number": "1130"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory Received Not Billed",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2220"
+                },
+                {
+                    "links": [],
+                    "balance": "1647507.9433",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory in Stock",
+                    "account_type": "OthCurrAsset",
+                    "account_number": "1210"
+                },
+                {
+                    "links": [],
+                    "balance": "-4560709.6281",
+                    "statement": "Balance Sheet",
+                    "account_name": "Capital Stock",
+                    "account_type": "Equity",
+                    "account_number": "3510"
+                },
+                {
+                    "links": [],
+                    "balance": "331198.16",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 1",
+                    "account_type": "Bank",
+                    "account_number": "1010"
+                },
+                {
+                    "links": [],
+                    "balance": "2048591.0489",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking UK",
+                    "account_type": "Bank",
+                    "account_number": "1018"
+                },
+                {
+                    "links": [],
+                    "balance": "1454.98325",
+                    "statement": "Income Statement",
+                    "account_name": "Google Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6755"
+                },
+                {
+                    "links": [],
+                    "balance": "934.54335",
+                    "statement": "Income Statement",
+                    "account_name": "Market Research Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6756"
+                },
+                {
+                    "links": [],
+                    "balance": "2300.3697",
+                    "statement": "Income Statement",
+                    "account_name": "Marketing Events",
+                    "account_type": "Expense",
+                    "account_number": "6757"
+                },
+                {
+                    "links": [],
+                    "balance": "924.25035",
+                    "statement": "Income Statement",
+                    "account_name": "Gas",
+                    "account_type": "Expense",
+                    "account_number": "6616"
+                },
+                {
+                    "links": [],
+                    "balance": "849.49765",
+                    "statement": "Income Statement",
+                    "account_name": "Dues & Subscriptions",
+                    "account_type": "Expense",
+                    "account_number": "6320"
+                },
+                {
+                    "links": [],
+                    "balance": "3234.91305",
+                    "statement": "Income Statement",
+                    "account_name": "Internet",
+                    "account_type": "Expense",
+                    "account_number": "6672"
+                },
+                {
+                    "links": [],
+                    "balance": "2587.9399",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Advertising",
+                    "account_type": "Expense",
+                    "account_number": "6751"
+                },
+                {
+                    "links": [],
+                    "balance": "1365.86",
+                    "statement": "Income Statement",
+                    "account_name": "Design",
+                    "account_type": "Expense",
+                    "account_number": "6752"
+                },
+                {
+                    "links": [],
+                    "balance": "1686.759",
+                    "statement": "Income Statement",
+                    "account_name": "Equipment Rental",
+                    "account_type": "Expense",
+                    "account_number": "6620"
+                },
+                {
+                    "links": [],
+                    "balance": "1540.4318",
+                    "statement": "Income Statement",
+                    "account_name": "Workers Compensation",
+                    "account_type": "Expense",
+                    "account_number": "6312"
+                },
+                {
+                    "links": [],
+                    "balance": "2287.5496",
+                    "statement": "Income Statement",
+                    "account_name": "Building Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6611"
+                },
+                {
+                    "links": [],
+                    "balance": "205.39715",
+                    "statement": "Income Statement",
+                    "account_name": "Travel - Other",
+                    "account_type": "Expense",
+                    "account_number": "6465"
+                },
+                {
+                    "links": [],
+                    "balance": "-1092259.3608",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Services",
+                    "account_type": "Income",
+                    "account_number": "4210"
+                },
+                {
+                    "links": [],
+                    "balance": "2259.295",
+                    "statement": "Income Statement",
+                    "account_name": "Parking & Tolls",
+                    "account_type": "Expense",
+                    "account_number": "6450"
+                },
+                {
+                    "links": [],
+                    "balance": "3286.27075",
+                    "statement": "Income Statement",
+                    "account_name": "Train - Subway",
+                    "account_type": "Expense",
+                    "account_number": "6455"
+                },
+                {
+                    "links": [],
+                    "balance": "4313.20285",
+                    "statement": "Income Statement",
+                    "account_name": "Online Fees",
+                    "account_type": "Expense",
+                    "account_number": "6674"
+                },
+                {
+                    "links": [],
+                    "balance": "5396.6678",
+                    "statement": "Income Statement",
+                    "account_name": "Liability",
+                    "account_type": "Expense",
+                    "account_number": "6311"
+                },
+                {
+                    "links": [],
+                    "balance": "2567.40755",
+                    "statement": "Income Statement",
+                    "account_name": "Disability",
+                    "account_type": "Expense",
+                    "account_number": "6313"
+                },
+                {
+                    "links": [],
+                    "balance": "35980.2987",
+                    "statement": "Income Statement",
+                    "account_name": "Commission Expense",
+                    "account_type": "Expense",
+                    "account_number": "6070"
+                },
+                {
+                    "links": [],
+                    "balance": "5083.42375",
+                    "statement": "Income Statement",
+                    "account_name": "Professional Fees",
+                    "account_type": "Expense",
+                    "account_number": "6470"
+                },
+                {
+                    "links": [],
+                    "balance": "-192751.6541",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Products",
+                    "account_type": "Income",
+                    "account_number": "4310"
+                },
+                {
+                    "links": [],
+                    "balance": "155601.5452",
+                    "statement": "Income Statement",
+                    "account_name": "Salaries & Wages",
+                    "account_type": "Expense",
+                    "account_number": "6210"
+                },
+                {
+                    "links": [],
+                    "balance": "2103.22325",
+                    "statement": "Income Statement",
+                    "account_name": "Cellular",
+                    "account_type": "Expense",
+                    "account_number": "6673"
+                },
+                {
+                    "links": [],
+                    "balance": "3526.5608",
+                    "statement": "Income Statement",
+                    "account_name": "Accomodations",
+                    "account_type": "Expense",
+                    "account_number": "6420"
+                },
+                {
+                    "links": [],
+                    "balance": "13833.02655",
+                    "statement": "Income Statement",
+                    "account_name": "Payroll Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6230"
+                },
+                {
+                    "links": [],
+                    "balance": "726.0653",
+                    "statement": "Income Statement",
+                    "account_name": "Direct Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6754"
+                },
+                {
+                    "links": [],
+                    "balance": "575.10675",
+                    "statement": "Income Statement",
+                    "account_name": "Public Relations",
+                    "account_type": "Expense",
+                    "account_number": "6759"
+                },
+                {
+                    "links": [],
+                    "balance": "1437.76005",
+                    "statement": "Income Statement",
+                    "account_name": "Entertainment",
+                    "account_type": "Expense",
+                    "account_number": "6467"
+                },
+                {
+                    "links": [],
+                    "balance": "646.88315",
+                    "statement": "Income Statement",
+                    "account_name": "Other Utilities",
+                    "account_type": "Expense",
+                    "account_number": "6640"
+                },
+                {
+                    "links": [],
+                    "balance": "5129.62995",
+                    "statement": "Income Statement",
+                    "account_name": "Outside Services",
+                    "account_type": "Expense",
+                    "account_number": "6480"
+                },
+                {
+                    "links": [],
+                    "balance": "3858.79675",
+                    "statement": "Income Statement",
+                    "account_name": "Training Expense",
+                    "account_type": "Expense",
+                    "account_number": "6260"
+                },
+                {
+                    "links": [],
+                    "balance": "2464.69215",
+                    "statement": "Income Statement",
+                    "account_name": "Meals - Employees",
+                    "account_type": "Expense",
+                    "account_number": "6440"
+                },
+                {
+                    "links": [],
+                    "balance": "410.7843",
+                    "statement": "Income Statement",
+                    "account_name": "Mileage",
+                    "account_type": "Expense",
+                    "account_number": "6445"
+                },
+                {
+                    "links": [],
+                    "balance": "636523.6904",
+                    "statement": "Income Statement",
+                    "account_name": "3rd Party Contracting",
+                    "account_type": "COGS",
+                    "account_number": "5210"
+                },
+                {
+                    "links": [],
+                    "balance": "272795.8855",
+                    "statement": "Income Statement",
+                    "account_name": "Cost of Sales",
+                    "account_type": "COGS",
+                    "account_number": "5110"
+                },
+                {
+                    "links": [],
+                    "balance": "694.4379",
+                    "statement": "Income Statement",
+                    "account_name": "Promotional Product",
+                    "account_type": "Expense",
+                    "account_number": "6758"
+                },
+                {
+                    "links": [],
+                    "balance": "5391.5263",
+                    "statement": "Income Statement",
+                    "account_name": "Regular Service",
+                    "account_type": "Expense",
+                    "account_number": "6671"
+                },
+                {
+                    "links": [],
+                    "balance": "2053.9415",
+                    "statement": "Income Statement",
+                    "account_name": "Recruitment Costs",
+                    "account_type": "Expense",
+                    "account_number": "6090"
+                },
+                {
+                    "links": [],
+                    "balance": "844.9736",
+                    "statement": "Income Statement",
+                    "account_name": "Bank Service Charges",
+                    "account_type": "Expense",
+                    "account_number": "6330"
+                },
+                {
+                    "links": [],
+                    "balance": "6469.7361",
+                    "statement": "Income Statement",
+                    "account_name": "Computer - Office Expense",
+                    "account_type": "Expense",
+                    "account_number": "6655"
+                },
+                {
+                    "links": [],
+                    "balance": "1150.17985",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Marketing Agency",
+                    "account_type": "Expense",
+                    "account_number": "6753"
+                },
+                {
+                    "links": [],
+                    "balance": "4072.9028",
+                    "statement": "Income Statement",
+                    "account_name": "Airfare",
+                    "account_type": "Expense",
+                    "account_number": "6430"
+                },
+                {
+                    "links": [],
+                    "balance": "1509.61645",
+                    "statement": "Income Statement",
+                    "account_name": "Social Media Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6760"
+                },
+                {
+                    "links": [],
+                    "balance": "24007.5",
+                    "statement": "Income Statement",
+                    "account_name": "Rent Expense",
+                    "account_type": "Expense",
+                    "account_number": "6610"
+                },
+                {
+                    "links": [],
+                    "balance": "4518.59",
+                    "statement": "Income Statement",
+                    "account_name": "Contributions",
+                    "account_type": "Expense",
+                    "account_number": "6350"
+                },
+                {
+                    "links": [],
+                    "balance": "1078.2898",
+                    "statement": "Income Statement",
+                    "account_name": "Sponsorship",
+                    "account_type": "Expense",
+                    "account_number": "6761"
+                },
+                {
+                    "links": [],
+                    "balance": "1386.40235",
+                    "statement": "Income Statement",
+                    "account_name": "Electricity",
+                    "account_type": "Expense",
+                    "account_number": "6614"
+                },
+                {
+                    "links": [],
+                    "balance": "1848.5107",
+                    "statement": "Income Statement",
+                    "account_name": "Garbage Removal",
+                    "account_type": "Expense",
+                    "account_number": "6612"
+                },
+                {
+                    "links": [],
+                    "balance": "462.092",
+                    "statement": "Income Statement",
+                    "account_name": "Repairs & Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6630"
+                },
+                {
+                    "links": [],
+                    "balance": "3080.8736",
+                    "statement": "Income Statement",
+                    "account_name": "Sick Leave",
+                    "account_type": "Expense",
+                    "account_number": "6235"
+                },
+                {
+                    "links": [],
+                    "balance": "2875.47645",
+                    "statement": "Income Statement",
+                    "account_name": "Taxi & Car Rental",
+                    "account_type": "Expense",
+                    "account_number": "6460"
+                },
+                {
+                    "links": [],
+                    "balance": "-45673.2542",
+                    "statement": "Net Income"
+                },
+                {
+                    "links": [],
+                    "balance": "-534373.94425",
+                    "statement": "Retained Earnings"
+                }
+            ],
+            "april-2024": [
+                {
+                    "links": [],
+                    "balance": "778081.59",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 2",
+                    "account_type": "Bank",
+                    "account_number": "1011"
+                },
+                {
+                    "links": [],
+                    "balance": "-1322309.32425",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accrued Expenses",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2210"
+                },
+                {
+                    "links": [],
+                    "balance": "1708466.1697",
+                    "statement": "Balance Sheet",
+                    "account_name": "Other Receivables",
+                    "account_type": "AcctRec",
+                    "account_number": "1130"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accounts Payable - Trade",
+                    "account_type": "AcctPay",
+                    "account_number": "2010"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory Received Not Billed",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2220"
+                },
+                {
+                    "links": [],
+                    "balance": "1940073.2604",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking UK",
+                    "account_type": "Bank",
+                    "account_number": "1018"
+                },
+                {
+                    "links": [],
+                    "balance": "-4560709.6281",
+                    "statement": "Balance Sheet",
+                    "account_name": "Capital Stock",
+                    "account_type": "Equity",
+                    "account_number": "3510"
+                },
+                {
+                    "links": [],
+                    "balance": "1712313.93485",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory in Stock",
+                    "account_type": "OthCurrAsset",
+                    "account_number": "1210"
+                },
+                {
+                    "links": [],
+                    "balance": "279354.52",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 1",
+                    "account_type": "Bank",
+                    "account_number": "1010"
+                },
+                {
+                    "links": [],
+                    "balance": "3306.18045",
+                    "statement": "Income Statement",
+                    "account_name": "Marketing Events",
+                    "account_type": "Expense",
+                    "account_number": "6757"
+                },
+                {
+                    "links": [],
+                    "balance": "1220.9368",
+                    "statement": "Income Statement",
+                    "account_name": "Dues & Subscriptions",
+                    "account_type": "Expense",
+                    "account_number": "6320"
+                },
+                {
+                    "links": [],
+                    "balance": "1328.371",
+                    "statement": "Income Statement",
+                    "account_name": "Gas",
+                    "account_type": "Expense",
+                    "account_number": "6616"
+                },
+                {
+                    "links": [],
+                    "balance": "2169.6984",
+                    "statement": "Income Statement",
+                    "account_name": "Social Media Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6760"
+                },
+                {
+                    "links": [],
+                    "balance": "5853.71955",
+                    "statement": "Income Statement",
+                    "account_name": "Airfare",
+                    "account_type": "Expense",
+                    "account_number": "6430"
+                },
+                {
+                    "links": [],
+                    "balance": "3719.48245",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Advertising",
+                    "account_type": "Expense",
+                    "account_number": "6751"
+                },
+                {
+                    "links": [],
+                    "balance": "1963.0524",
+                    "statement": "Income Statement",
+                    "account_name": "Design",
+                    "account_type": "Expense",
+                    "account_number": "6752"
+                },
+                {
+                    "links": [],
+                    "balance": "3287.74505",
+                    "statement": "Income Statement",
+                    "account_name": "Building Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6611"
+                },
+                {
+                    "links": [],
+                    "balance": "2424.2939",
+                    "statement": "Income Statement",
+                    "account_name": "Equipment Rental",
+                    "account_type": "Expense",
+                    "account_number": "6620"
+                },
+                {
+                    "links": [],
+                    "balance": "4649.34215",
+                    "statement": "Income Statement",
+                    "account_name": "Internet",
+                    "account_type": "Expense",
+                    "account_number": "6672"
+                },
+                {
+                    "links": [],
+                    "balance": "295.1883",
+                    "statement": "Income Statement",
+                    "account_name": "Travel - Other",
+                    "account_type": "Expense",
+                    "account_number": "6465"
+                },
+                {
+                    "links": [],
+                    "balance": "2213.96955",
+                    "statement": "Income Statement",
+                    "account_name": "Workers Compensation",
+                    "account_type": "Expense",
+                    "account_number": "6312"
+                },
+                {
+                    "links": [],
+                    "balance": "6199.1162",
+                    "statement": "Income Statement",
+                    "account_name": "Online Fees",
+                    "account_type": "Expense",
+                    "account_number": "6674"
+                },
+                {
+                    "links": [],
+                    "balance": "-1175483.57545",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Services",
+                    "account_type": "Income",
+                    "account_number": "4210"
+                },
+                {
+                    "links": [],
+                    "balance": "7306.08415",
+                    "statement": "Income Statement",
+                    "account_name": "Professional Fees",
+                    "account_type": "Expense",
+                    "account_number": "6470"
+                },
+                {
+                    "links": [],
+                    "balance": "4723.1174",
+                    "statement": "Income Statement",
+                    "account_name": "Train - Subway",
+                    "account_type": "Expense",
+                    "account_number": "6455"
+                },
+                {
+                    "links": [],
+                    "balance": "7756.25695",
+                    "statement": "Income Statement",
+                    "account_name": "Liability",
+                    "account_type": "Expense",
+                    "account_number": "6311"
+                },
+                {
+                    "links": [],
+                    "balance": "3689.9347",
+                    "statement": "Income Statement",
+                    "account_name": "Disability",
+                    "account_type": "Expense",
+                    "account_number": "6313"
+                },
+                {
+                    "links": [],
+                    "balance": "3247.15225",
+                    "statement": "Income Statement",
+                    "account_name": "Parking & Tolls",
+                    "account_type": "Expense",
+                    "account_number": "6450"
+                },
+                {
+                    "links": [],
+                    "balance": "38721.82695",
+                    "statement": "Income Statement",
+                    "account_name": "Commission Expense",
+                    "account_type": "Expense",
+                    "account_number": "6070"
+                },
+                {
+                    "links": [],
+                    "balance": "3023.2581",
+                    "statement": "Income Statement",
+                    "account_name": "Cellular",
+                    "account_type": "Expense",
+                    "account_number": "6673"
+                },
+                {
+                    "links": [],
+                    "balance": "162674.3196",
+                    "statement": "Income Statement",
+                    "account_name": "Salaries & Wages",
+                    "account_type": "Expense",
+                    "account_number": "6210"
+                },
+                {
+                    "links": [],
+                    "balance": "-207438.28915",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Products",
+                    "account_type": "Income",
+                    "account_number": "4310"
+                },
+                {
+                    "links": [],
+                    "balance": "5068.51405",
+                    "statement": "Income Statement",
+                    "account_name": "Accomodations",
+                    "account_type": "Expense",
+                    "account_number": "6420"
+                },
+                {
+                    "links": [],
+                    "balance": "1043.523",
+                    "statement": "Income Statement",
+                    "account_name": "Direct Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6754"
+                },
+                {
+                    "links": [],
+                    "balance": "929.7897",
+                    "statement": "Income Statement",
+                    "account_name": "Other Utilities",
+                    "account_type": "Expense",
+                    "account_number": "6640"
+                },
+                {
+                    "links": [],
+                    "balance": "2066.3654",
+                    "statement": "Income Statement",
+                    "account_name": "Entertainment",
+                    "account_type": "Expense",
+                    "account_number": "6467"
+                },
+                {
+                    "links": [],
+                    "balance": "826.5367",
+                    "statement": "Income Statement",
+                    "account_name": "Public Relations",
+                    "account_type": "Expense",
+                    "account_number": "6759"
+                },
+                {
+                    "links": [],
+                    "balance": "14409.44215",
+                    "statement": "Income Statement",
+                    "account_name": "Payroll Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6230"
+                },
+                {
+                    "links": [],
+                    "balance": "7748.8666",
+                    "statement": "Income Statement",
+                    "account_name": "Regular Service",
+                    "account_type": "Expense",
+                    "account_number": "6671"
+                },
+                {
+                    "links": [],
+                    "balance": "2951.96395",
+                    "statement": "Income Statement",
+                    "account_name": "Recruitment Costs",
+                    "account_type": "Expense",
+                    "account_number": "6090"
+                },
+                {
+                    "links": [],
+                    "balance": "998.04695",
+                    "statement": "Income Statement",
+                    "account_name": "Promotional Product",
+                    "account_type": "Expense",
+                    "account_number": "6758"
+                },
+                {
+                    "links": [],
+                    "balance": "5545.97575",
+                    "statement": "Income Statement",
+                    "account_name": "Training Expense",
+                    "account_type": "Expense",
+                    "account_number": "6260"
+                },
+                {
+                    "links": [],
+                    "balance": "7372.5027",
+                    "statement": "Income Statement",
+                    "account_name": "Outside Services",
+                    "account_type": "Expense",
+                    "account_number": "6480"
+                },
+                {
+                    "links": [],
+                    "balance": "3542.34055",
+                    "statement": "Income Statement",
+                    "account_name": "Meals - Employees",
+                    "account_type": "Expense",
+                    "account_number": "6440"
+                },
+                {
+                    "links": [],
+                    "balance": "590.41025",
+                    "statement": "Income Statement",
+                    "account_name": "Mileage",
+                    "account_type": "Expense",
+                    "account_number": "6445"
+                },
+                {
+                    "links": [],
+                    "balance": "284339.41365",
+                    "statement": "Income Statement",
+                    "account_name": "Cost of Sales",
+                    "account_type": "COGS",
+                    "account_number": "5110"
+                },
+                {
+                    "links": [],
+                    "balance": "1214.4358",
+                    "statement": "Income Statement",
+                    "account_name": "Bank Service Charges",
+                    "account_type": "Expense",
+                    "account_number": "6330"
+                },
+                {
+                    "links": [],
+                    "balance": "663458.62275",
+                    "statement": "Income Statement",
+                    "account_name": "3rd Party Contracting",
+                    "account_type": "COGS",
+                    "account_number": "5210"
+                },
+                {
+                    "links": [],
+                    "balance": "9298.61065",
+                    "statement": "Income Statement",
+                    "account_name": "Computer - Office Expense",
+                    "account_type": "Expense",
+                    "account_number": "6655"
+                },
+                {
+                    "links": [],
+                    "balance": "4132.7508",
+                    "statement": "Income Statement",
+                    "account_name": "Taxi & Car Rental",
+                    "account_type": "Expense",
+                    "account_number": "6460"
+                },
+                {
+                    "links": [],
+                    "balance": "1343.12805",
+                    "statement": "Income Statement",
+                    "account_name": "Market Research Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6756"
+                },
+                {
+                    "links": [],
+                    "balance": "2091.18085",
+                    "statement": "Income Statement",
+                    "account_name": "Google Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6755"
+                },
+                {
+                    "links": [],
+                    "balance": "1653.10705",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Marketing Agency",
+                    "account_type": "Expense",
+                    "account_number": "6753"
+                },
+                {
+                    "links": [],
+                    "balance": "6494.3045",
+                    "statement": "Income Statement",
+                    "account_name": "Contributions",
+                    "account_type": "Expense",
+                    "account_number": "6350"
+                },
+                {
+                    "links": [],
+                    "balance": "21825",
+                    "statement": "Income Statement",
+                    "account_name": "Rent Expense",
+                    "account_type": "Expense",
+                    "account_number": "6610"
+                },
+                {
+                    "links": [],
+                    "balance": "4427.9291",
+                    "statement": "Income Statement",
+                    "account_name": "Sick Leave",
+                    "account_type": "Expense",
+                    "account_number": "6235"
+                },
+                {
+                    "links": [],
+                    "balance": "1549.78405",
+                    "statement": "Income Statement",
+                    "account_name": "Sponsorship",
+                    "account_type": "Expense",
+                    "account_number": "6761"
+                },
+                {
+                    "links": [],
+                    "balance": "664.1555",
+                    "statement": "Income Statement",
+                    "account_name": "Repairs & Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6630"
+                },
+                {
+                    "links": [],
+                    "balance": "1992.5565",
+                    "statement": "Income Statement",
+                    "account_name": "Electricity",
+                    "account_type": "Expense",
+                    "account_number": "6614"
+                },
+                {
+                    "links": [],
+                    "balance": "2656.742",
+                    "statement": "Income Statement",
+                    "account_name": "Garbage Removal",
+                    "account_type": "Expense",
+                    "account_number": "6612"
+                },
+                {
+                    "links": [],
+                    "balance": "-52912.8193",
+                    "statement": "Net Income"
+                },
+                {
+                    "links": [],
+                    "balance": "-429444.884",
+                    "statement": "Retained Earnings"
+                }
+            ],
+            "august-2024": [
+                {
+                    "links": [],
+                    "balance": "771529.27",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 2",
+                    "account_type": "Bank",
+                    "account_number": "1011"
+                },
+                {
+                    "links": [],
+                    "balance": "1893921.47905",
+                    "statement": "Balance Sheet",
+                    "account_name": "Other Receivables",
+                    "account_type": "AcctRec",
+                    "account_number": "1130"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accounts Payable - Trade",
+                    "account_type": "AcctPay",
+                    "account_number": "2010"
+                },
+                {
+                    "links": [],
+                    "balance": "-200000",
+                    "statement": "Balance Sheet",
+                    "account_name": "Retained Earnings",
+                    "account_type": "Equity",
+                    "account_number": "3700"
+                },
+                {
+                    "links": [],
+                    "balance": "-4560709.6281",
+                    "statement": "Balance Sheet",
+                    "account_name": "Capital Stock",
+                    "account_type": "Equity",
+                    "account_number": "3510"
+                },
+                {
+                    "links": [],
+                    "balance": "-1440703.78355",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accrued Expenses",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2210"
+                },
+                {
+                    "links": [],
+                    "balance": "1948289.2704",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking UK",
+                    "account_type": "Bank",
+                    "account_number": "1018"
+                },
+                {
+                    "links": [],
+                    "balance": "1847666.54145",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory in Stock",
+                    "account_type": "OthCurrAsset",
+                    "account_number": "1210"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory Received Not Billed",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2220"
+                },
+                {
+                    "links": [],
+                    "balance": "460660.2",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 1",
+                    "account_type": "Bank",
+                    "account_number": "1010"
+                },
+                {
+                    "links": [],
+                    "balance": "10000",
+                    "statement": "Balance Sheet",
+                    "account_name": "Trade Receivables",
+                    "account_type": "AcctRec",
+                    "account_number": "1110"
+                },
+                {
+                    "links": [],
+                    "balance": "6388.7971",
+                    "statement": "Income Statement",
+                    "account_name": "Airfare",
+                    "account_type": "Expense",
+                    "account_number": "6430"
+                },
+                {
+                    "links": [],
+                    "balance": "1332.51855",
+                    "statement": "Income Statement",
+                    "account_name": "Dues & Subscriptions",
+                    "account_type": "Expense",
+                    "account_number": "6320"
+                },
+                {
+                    "links": [],
+                    "balance": "1449.80655",
+                    "statement": "Income Statement",
+                    "account_name": "Gas",
+                    "account_type": "Expense",
+                    "account_number": "6616"
+                },
+                {
+                    "links": [],
+                    "balance": "4059.44015",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Advertising",
+                    "account_type": "Expense",
+                    "account_number": "6751"
+                },
+                {
+                    "links": [],
+                    "balance": "2142.4822",
+                    "statement": "Income Statement",
+                    "account_name": "Design",
+                    "account_type": "Expense",
+                    "account_number": "6752"
+                },
+                {
+                    "links": [],
+                    "balance": "5074.3111",
+                    "statement": "Income Statement",
+                    "account_name": "Internet",
+                    "account_type": "Expense",
+                    "account_number": "6672"
+                },
+                {
+                    "links": [],
+                    "balance": "322.1953",
+                    "statement": "Income Statement",
+                    "account_name": "Travel - Other",
+                    "account_type": "Expense",
+                    "account_number": "6465"
+                },
+                {
+                    "links": [],
+                    "balance": "3588.2412",
+                    "statement": "Income Statement",
+                    "account_name": "Building Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6611"
+                },
+                {
+                    "links": [],
+                    "balance": "2645.88695",
+                    "statement": "Income Statement",
+                    "account_name": "Equipment Rental",
+                    "account_type": "Expense",
+                    "account_number": "6620"
+                },
+                {
+                    "links": [],
+                    "balance": "2416.32515",
+                    "statement": "Income Statement",
+                    "account_name": "Workers Compensation",
+                    "account_type": "Expense",
+                    "account_number": "6312"
+                },
+                {
+                    "links": [],
+                    "balance": "8465.22995",
+                    "statement": "Income Statement",
+                    "account_name": "Liability",
+                    "account_type": "Expense",
+                    "account_number": "6311"
+                },
+                {
+                    "links": [],
+                    "balance": "4027.22435",
+                    "statement": "Income Statement",
+                    "account_name": "Disability",
+                    "account_type": "Expense",
+                    "account_number": "6313"
+                },
+                {
+                    "links": [],
+                    "balance": "3543.97005",
+                    "statement": "Income Statement",
+                    "account_name": "Parking & Tolls",
+                    "account_type": "Expense",
+                    "account_number": "6450"
+                },
+                {
+                    "links": [],
+                    "balance": "5154.8356",
+                    "statement": "Income Statement",
+                    "account_name": "Train - Subway",
+                    "account_type": "Expense",
+                    "account_number": "6455"
+                },
+                {
+                    "links": [],
+                    "balance": "7973.89055",
+                    "statement": "Income Statement",
+                    "account_name": "Professional Fees",
+                    "account_type": "Expense",
+                    "account_number": "6470"
+                },
+                {
+                    "links": [],
+                    "balance": "39664.68645",
+                    "statement": "Income Statement",
+                    "account_name": "Commission Expense",
+                    "account_type": "Expense",
+                    "account_number": "6070"
+                },
+                {
+                    "links": [],
+                    "balance": "6765.7448",
+                    "statement": "Income Statement",
+                    "account_name": "Online Fees",
+                    "account_type": "Expense",
+                    "account_number": "6674"
+                },
+                {
+                    "links": [],
+                    "balance": "-1204106.70845",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Services",
+                    "account_type": "Income",
+                    "account_number": "4210"
+                },
+                {
+                    "links": [],
+                    "balance": "163381.6095",
+                    "statement": "Income Statement",
+                    "account_name": "Salaries & Wages",
+                    "account_type": "Expense",
+                    "account_number": "6210"
+                },
+                {
+                    "links": [],
+                    "balance": "3299.5874",
+                    "statement": "Income Statement",
+                    "account_name": "Cellular",
+                    "account_type": "Expense",
+                    "account_number": "6673"
+                },
+                {
+                    "links": [],
+                    "balance": "-212489.41165",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Products",
+                    "account_type": "Income",
+                    "account_number": "4310"
+                },
+                {
+                    "links": [],
+                    "balance": "5531.7833",
+                    "statement": "Income Statement",
+                    "account_name": "Accomodations",
+                    "account_type": "Expense",
+                    "account_number": "6420"
+                },
+                {
+                    "links": [],
+                    "balance": "1138.9182",
+                    "statement": "Income Statement",
+                    "account_name": "Direct Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6754"
+                },
+                {
+                    "links": [],
+                    "balance": "902.087",
+                    "statement": "Income Statement",
+                    "account_name": "Public Relations",
+                    "account_type": "Expense",
+                    "account_number": "6759"
+                },
+                {
+                    "links": [],
+                    "balance": "2255.26615",
+                    "statement": "Income Statement",
+                    "account_name": "Entertainment",
+                    "account_type": "Expense",
+                    "account_number": "6467"
+                },
+                {
+                    "links": [],
+                    "balance": "16198.5346",
+                    "statement": "Income Statement",
+                    "account_name": "Payroll Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6230"
+                },
+                {
+                    "links": [],
+                    "balance": "1014.82095",
+                    "statement": "Income Statement",
+                    "account_name": "Other Utilities",
+                    "account_type": "Expense",
+                    "account_number": "6640"
+                },
+                {
+                    "links": [],
+                    "balance": "1089.2973",
+                    "statement": "Income Statement",
+                    "account_name": "Promotional Product",
+                    "account_type": "Expense",
+                    "account_number": "6758"
+                },
+                {
+                    "links": [],
+                    "balance": "8046.39725",
+                    "statement": "Income Statement",
+                    "account_name": "Outside Services",
+                    "account_type": "Expense",
+                    "account_number": "6480"
+                },
+                {
+                    "links": [],
+                    "balance": "6052.95235",
+                    "statement": "Income Statement",
+                    "account_name": "Training Expense",
+                    "account_type": "Expense",
+                    "account_number": "6260"
+                },
+                {
+                    "links": [],
+                    "balance": "3221.77475",
+                    "statement": "Income Statement",
+                    "account_name": "Recruitment Costs",
+                    "account_type": "Expense",
+                    "account_number": "6090"
+                },
+                {
+                    "links": [],
+                    "balance": "3866.1317",
+                    "statement": "Income Statement",
+                    "account_name": "Meals - Employees",
+                    "account_type": "Expense",
+                    "account_number": "6440"
+                },
+                {
+                    "links": [],
+                    "balance": "644.35695",
+                    "statement": "Income Statement",
+                    "account_name": "Mileage",
+                    "account_type": "Expense",
+                    "account_number": "6445"
+                },
+                {
+                    "links": [],
+                    "balance": "1325.43375",
+                    "statement": "Income Statement",
+                    "account_name": "Bank Service Charges",
+                    "account_type": "Expense",
+                    "account_number": "6330"
+                },
+                {
+                    "links": [],
+                    "balance": "8457.1785",
+                    "statement": "Income Statement",
+                    "account_name": "Regular Service",
+                    "account_type": "Expense",
+                    "account_number": "6671"
+                },
+                {
+                    "links": [],
+                    "balance": "288007.1001",
+                    "statement": "Income Statement",
+                    "account_name": "Cost of Sales",
+                    "account_type": "COGS",
+                    "account_number": "5110"
+                },
+                {
+                    "links": [],
+                    "balance": "672016.59145",
+                    "statement": "Income Statement",
+                    "account_name": "3rd Party Contracting",
+                    "account_type": "COGS",
+                    "account_number": "5210"
+                },
+                {
+                    "links": [],
+                    "balance": "4510.47865",
+                    "statement": "Income Statement",
+                    "account_name": "Taxi & Car Rental",
+                    "account_type": "Expense",
+                    "account_number": "6460"
+                },
+                {
+                    "links": [],
+                    "balance": "2368.00645",
+                    "statement": "Income Statement",
+                    "account_name": "Social Media Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6760"
+                },
+                {
+                    "links": [],
+                    "balance": "3608.39165",
+                    "statement": "Income Statement",
+                    "account_name": "Marketing Events",
+                    "account_type": "Expense",
+                    "account_number": "6757"
+                },
+                {
+                    "links": [],
+                    "balance": "1465.90945",
+                    "statement": "Income Statement",
+                    "account_name": "Market Research Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6756"
+                },
+                {
+                    "links": [],
+                    "balance": "2282.3068",
+                    "statement": "Income Statement",
+                    "account_name": "Google Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6755"
+                },
+                {
+                    "links": [],
+                    "balance": "1804.184",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Marketing Agency",
+                    "account_type": "Expense",
+                    "account_number": "6753"
+                },
+                {
+                    "links": [],
+                    "balance": "24007.5",
+                    "statement": "Income Statement",
+                    "account_name": "Rent Expense",
+                    "account_type": "Expense",
+                    "account_number": "6610"
+                },
+                {
+                    "links": [],
+                    "balance": "2174.698",
+                    "statement": "Income Statement",
+                    "account_name": "Electricity",
+                    "account_type": "Expense",
+                    "account_number": "6614"
+                },
+                {
+                    "links": [],
+                    "balance": "2899.6131",
+                    "statement": "Income Statement",
+                    "account_name": "Garbage Removal",
+                    "account_type": "Expense",
+                    "account_number": "6612"
+                },
+                {
+                    "links": [],
+                    "balance": "7087.90645",
+                    "statement": "Income Statement",
+                    "account_name": "Contributions",
+                    "account_type": "Expense",
+                    "account_number": "6350"
+                },
+                {
+                    "links": [],
+                    "balance": "4832.67395",
+                    "statement": "Income Statement",
+                    "account_name": "Sick Leave",
+                    "account_type": "Expense",
+                    "account_number": "6235"
+                },
+                {
+                    "links": [],
+                    "balance": "1691.4337",
+                    "statement": "Income Statement",
+                    "account_name": "Sponsorship",
+                    "account_type": "Expense",
+                    "account_number": "6761"
+                },
+                {
+                    "links": [],
+                    "balance": "724.81145",
+                    "statement": "Income Statement",
+                    "account_name": "Repairs & Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6630"
+                },
+                {
+                    "links": [],
+                    "balance": "10148.5222",
+                    "statement": "Income Statement",
+                    "account_name": "Computer - Office Expense",
+                    "account_type": "Expense",
+                    "account_number": "6655"
+                },
+                {
+                    "links": [],
+                    "balance": "-55524.27705",
+                    "statement": "Net Income"
+                },
+                {
+                    "links": [],
+                    "balance": "-619604.79515",
+                    "statement": "Retained Earnings"
+                }
+            ],
+            "october-2024": [
+                {
+                    "links": [],
+                    "balance": "652419.98",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 2",
+                    "account_type": "Bank",
+                    "account_number": "1011"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accounts Payable - Trade",
+                    "account_type": "AcctPay",
+                    "account_number": "2010"
+                },
+                {
+                    "links": [],
+                    "balance": "2526604.39185",
+                    "statement": "Balance Sheet",
+                    "account_name": "Other Receivables",
+                    "account_type": "AcctRec",
+                    "account_number": "1130"
+                },
+                {
+                    "links": [],
+                    "balance": "1691659.83305",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking UK",
+                    "account_type": "Bank",
+                    "account_number": "1018"
+                },
+                {
+                    "links": [],
+                    "balance": "-790000",
+                    "statement": "Balance Sheet",
+                    "account_name": "Trade Receivables",
+                    "account_type": "AcctRec",
+                    "account_number": "1110"
+                },
+                {
+                    "links": [],
+                    "balance": "-200000",
+                    "statement": "Balance Sheet",
+                    "account_name": "Retained Earnings",
+                    "account_type": "Equity",
+                    "account_number": "3700"
+                },
+                {
+                    "links": [],
+                    "balance": "2221821.67195",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory in Stock",
+                    "account_type": "OthCurrAsset",
+                    "account_number": "1210"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory Received Not Billed",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2220"
+                },
+                {
+                    "links": [],
+                    "balance": "1111515.66",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 1",
+                    "account_type": "Bank",
+                    "account_number": "1010"
+                },
+                {
+                    "links": [],
+                    "balance": "-1780891.47475",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accrued Expenses",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2210"
+                },
+                {
+                    "links": [],
+                    "balance": "-4560709.6281",
+                    "statement": "Balance Sheet",
+                    "account_name": "Capital Stock",
+                    "account_type": "Equity",
+                    "account_number": "3510"
+                },
+                {
+                    "links": [],
+                    "balance": "4657.9158",
+                    "statement": "Income Statement",
+                    "account_name": "Social Media Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6760"
+                },
+                {
+                    "links": [],
+                    "balance": "12566.85895",
+                    "statement": "Income Statement",
+                    "account_name": "Airfare",
+                    "account_type": "Expense",
+                    "account_number": "6430"
+                },
+                {
+                    "links": [],
+                    "balance": "2621.11385",
+                    "statement": "Income Statement",
+                    "account_name": "Dues & Subscriptions",
+                    "account_type": "Expense",
+                    "account_number": "6320"
+                },
+                {
+                    "links": [],
+                    "balance": "5204.4966",
+                    "statement": "Income Statement",
+                    "account_name": "Equipment Rental",
+                    "account_type": "Expense",
+                    "account_number": "6620"
+                },
+                {
+                    "links": [],
+                    "balance": "4214.29165",
+                    "statement": "Income Statement",
+                    "account_name": "Design",
+                    "account_type": "Expense",
+                    "account_number": "6752"
+                },
+                {
+                    "links": [],
+                    "balance": "4752.98195",
+                    "statement": "Income Statement",
+                    "account_name": "Workers Compensation",
+                    "account_type": "Expense",
+                    "account_number": "6312"
+                },
+                {
+                    "links": [],
+                    "balance": "7985.0028",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Advertising",
+                    "account_type": "Expense",
+                    "account_number": "6751"
+                },
+                {
+                    "links": [],
+                    "balance": "633.7128",
+                    "statement": "Income Statement",
+                    "account_name": "Travel - Other",
+                    "account_type": "Expense",
+                    "account_number": "6465"
+                },
+                {
+                    "links": [],
+                    "balance": "9981.251",
+                    "statement": "Income Statement",
+                    "account_name": "Internet",
+                    "account_type": "Expense",
+                    "account_number": "6672"
+                },
+                {
+                    "links": [],
+                    "balance": "7058.1674",
+                    "statement": "Income Statement",
+                    "account_name": "Building Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6611"
+                },
+                {
+                    "links": [],
+                    "balance": "15684.81715",
+                    "statement": "Income Statement",
+                    "account_name": "Professional Fees",
+                    "account_type": "Expense",
+                    "account_number": "6470"
+                },
+                {
+                    "links": [],
+                    "balance": "16651.2733",
+                    "statement": "Income Statement",
+                    "account_name": "Liability",
+                    "account_type": "Expense",
+                    "account_number": "6311"
+                },
+                {
+                    "links": [],
+                    "balance": "7921.63325",
+                    "statement": "Income Statement",
+                    "account_name": "Disability",
+                    "account_type": "Expense",
+                    "account_number": "6313"
+                },
+                {
+                    "links": [],
+                    "balance": "-1417474.4469",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Services",
+                    "account_type": "Income",
+                    "account_number": "4210"
+                },
+                {
+                    "links": [],
+                    "balance": "46693.2778",
+                    "statement": "Income Statement",
+                    "account_name": "Commission Expense",
+                    "account_type": "Expense",
+                    "account_number": "6070"
+                },
+                {
+                    "links": [],
+                    "balance": "6971.0254",
+                    "statement": "Income Statement",
+                    "account_name": "Parking & Tolls",
+                    "account_type": "Expense",
+                    "account_number": "6450"
+                },
+                {
+                    "links": [],
+                    "balance": "10139.6867",
+                    "statement": "Income Statement",
+                    "account_name": "Train - Subway",
+                    "account_type": "Expense",
+                    "account_number": "6455"
+                },
+                {
+                    "links": [],
+                    "balance": "13308.338",
+                    "statement": "Income Statement",
+                    "account_name": "Online Fees",
+                    "account_type": "Expense",
+                    "account_number": "6674"
+                },
+                {
+                    "links": [],
+                    "balance": "6491.164",
+                    "statement": "Income Statement",
+                    "account_name": "Cellular",
+                    "account_type": "Expense",
+                    "account_number": "6673"
+                },
+                {
+                    "links": [],
+                    "balance": "-250142.55555",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Products",
+                    "account_type": "Income",
+                    "account_number": "4310"
+                },
+                {
+                    "links": [],
+                    "balance": "155601.5452",
+                    "statement": "Income Statement",
+                    "account_name": "Salaries & Wages",
+                    "account_type": "Expense",
+                    "account_number": "6210"
+                },
+                {
+                    "links": [],
+                    "balance": "10881.15575",
+                    "statement": "Income Statement",
+                    "account_name": "Accomodations",
+                    "account_type": "Expense",
+                    "account_number": "6420"
+                },
+                {
+                    "links": [],
+                    "balance": "2240.2418",
+                    "statement": "Income Statement",
+                    "account_name": "Direct Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6754"
+                },
+                {
+                    "links": [],
+                    "balance": "1774.45295",
+                    "statement": "Income Statement",
+                    "account_name": "Public Relations",
+                    "account_type": "Expense",
+                    "account_number": "6759"
+                },
+                {
+                    "links": [],
+                    "balance": "19033.95695",
+                    "statement": "Income Statement",
+                    "account_name": "Payroll Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6230"
+                },
+                {
+                    "links": [],
+                    "balance": "1996.2082",
+                    "statement": "Income Statement",
+                    "account_name": "Other Utilities",
+                    "account_type": "Expense",
+                    "account_number": "6640"
+                },
+                {
+                    "links": [],
+                    "balance": "4436.12055",
+                    "statement": "Income Statement",
+                    "account_name": "Entertainment",
+                    "account_type": "Expense",
+                    "account_number": "6467"
+                },
+                {
+                    "links": [],
+                    "balance": "2607.1652",
+                    "statement": "Income Statement",
+                    "account_name": "Bank Service Charges",
+                    "account_type": "Expense",
+                    "account_number": "6330"
+                },
+                {
+                    "links": [],
+                    "balance": "2142.6349",
+                    "statement": "Income Statement",
+                    "account_name": "Promotional Product",
+                    "account_type": "Expense",
+                    "account_number": "6758"
+                },
+                {
+                    "links": [],
+                    "balance": "15827.4282",
+                    "statement": "Income Statement",
+                    "account_name": "Outside Services",
+                    "account_type": "Expense",
+                    "account_number": "6480"
+                },
+                {
+                    "links": [],
+                    "balance": "11906.2155",
+                    "statement": "Income Statement",
+                    "account_name": "Training Expense",
+                    "account_type": "Expense",
+                    "account_number": "6260"
+                },
+                {
+                    "links": [],
+                    "balance": "6337.27895",
+                    "statement": "Income Statement",
+                    "account_name": "Recruitment Costs",
+                    "account_type": "Expense",
+                    "account_number": "6090"
+                },
+                {
+                    "links": [],
+                    "balance": "724429.24375",
+                    "statement": "Income Statement",
+                    "account_name": "3rd Party Contracting",
+                    "account_type": "COGS",
+                    "account_number": "5210"
+                },
+                {
+                    "links": [],
+                    "balance": "310469.6846",
+                    "statement": "Income Statement",
+                    "account_name": "Cost of Sales",
+                    "account_type": "COGS",
+                    "account_number": "5110"
+                },
+                {
+                    "links": [],
+                    "balance": "7604.78185",
+                    "statement": "Income Statement",
+                    "account_name": "Meals - Employees",
+                    "account_type": "Expense",
+                    "account_number": "6440"
+                },
+                {
+                    "links": [],
+                    "balance": "1267.46925",
+                    "statement": "Income Statement",
+                    "account_name": "Mileage",
+                    "account_type": "Expense",
+                    "account_number": "6445"
+                },
+                {
+                    "links": [],
+                    "balance": "16635.425",
+                    "statement": "Income Statement",
+                    "account_name": "Regular Service",
+                    "account_type": "Expense",
+                    "account_number": "6671"
+                },
+                {
+                    "links": [],
+                    "balance": "7097.78815",
+                    "statement": "Income Statement",
+                    "account_name": "Marketing Events",
+                    "account_type": "Expense",
+                    "account_number": "6757"
+                },
+                {
+                    "links": [],
+                    "balance": "2883.46285",
+                    "statement": "Income Statement",
+                    "account_name": "Market Research Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6756"
+                },
+                {
+                    "links": [],
+                    "balance": "4489.34075",
+                    "statement": "Income Statement",
+                    "account_name": "Google Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6755"
+                },
+                {
+                    "links": [],
+                    "balance": "3548.88225",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Marketing Agency",
+                    "account_type": "Expense",
+                    "account_number": "6753"
+                },
+                {
+                    "links": [],
+                    "balance": "2851.7999",
+                    "statement": "Income Statement",
+                    "account_name": "Gas",
+                    "account_type": "Expense",
+                    "account_number": "6616"
+                },
+                {
+                    "links": [],
+                    "balance": "5703.55615",
+                    "statement": "Income Statement",
+                    "account_name": "Garbage Removal",
+                    "account_type": "Expense",
+                    "account_number": "6612"
+                },
+                {
+                    "links": [],
+                    "balance": "4277.69485",
+                    "statement": "Income Statement",
+                    "account_name": "Electricity",
+                    "account_type": "Expense",
+                    "account_number": "6614"
+                },
+                {
+                    "links": [],
+                    "balance": "1425.82495",
+                    "statement": "Income Statement",
+                    "account_name": "Repairs & Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6630"
+                },
+                {
+                    "links": [],
+                    "balance": "9505.9639",
+                    "statement": "Income Statement",
+                    "account_name": "Sick Leave",
+                    "account_type": "Expense",
+                    "account_number": "6235"
+                },
+                {
+                    "links": [],
+                    "balance": "3327.087",
+                    "statement": "Income Statement",
+                    "account_name": "Sponsorship",
+                    "account_type": "Expense",
+                    "account_number": "6761"
+                },
+                {
+                    "links": [],
+                    "balance": "13942.0508",
+                    "statement": "Income Statement",
+                    "account_name": "Contributions",
+                    "account_type": "Expense",
+                    "account_number": "6350"
+                },
+                {
+                    "links": [],
+                    "balance": "24007.5",
+                    "statement": "Income Statement",
+                    "account_name": "Rent Expense",
+                    "account_type": "Expense",
+                    "account_number": "6610"
+                },
+                {
+                    "links": [],
+                    "balance": "8872.21745",
+                    "statement": "Income Statement",
+                    "account_name": "Taxi & Car Rental",
+                    "account_type": "Expense",
+                    "account_number": "6460"
+                },
+                {
+                    "links": [],
+                    "balance": "19962.452",
+                    "statement": "Income Statement",
+                    "account_name": "Computer - Office Expense",
+                    "account_type": "Expense",
+                    "account_number": "6655"
+                },
+                {
+                    "links": [],
+                    "balance": "-76993.36445",
+                    "statement": "Net Income"
+                },
+                {
+                    "links": [],
+                    "balance": "-718433.7051",
+                    "statement": "Retained Earnings"
+                }
+            ],
+            "november-2024": [
+                {
+                    "links": [],
+                    "balance": "646942.76",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 2",
+                    "account_type": "Bank",
+                    "account_number": "1011"
+                },
+                {
+                    "links": [],
+                    "balance": "-4560709.6281",
+                    "statement": "Balance Sheet",
+                    "account_name": "Capital Stock",
+                    "account_type": "Equity",
+                    "account_number": "3510"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accounts Payable - Trade",
+                    "account_type": "AcctPay",
+                    "account_number": "2010"
+                },
+                {
+                    "links": [],
+                    "balance": "2605044.62385",
+                    "statement": "Balance Sheet",
+                    "account_name": "Other Receivables",
+                    "account_type": "AcctRec",
+                    "account_number": "1130"
+                },
+                {
+                    "links": [],
+                    "balance": "-200000",
+                    "statement": "Balance Sheet",
+                    "account_name": "Retained Earnings",
+                    "account_type": "Equity",
+                    "account_number": "3700"
+                },
+                {
+                    "links": [],
+                    "balance": "1696779.34855",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking UK",
+                    "account_type": "Bank",
+                    "account_number": "1018"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory Received Not Billed",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2220"
+                },
+                {
+                    "links": [],
+                    "balance": "-1190000",
+                    "statement": "Balance Sheet",
+                    "account_name": "Trade Receivables",
+                    "account_type": "AcctRec",
+                    "account_number": "1110"
+                },
+                {
+                    "links": [],
+                    "balance": "-1763126.67835",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accrued Expenses",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2210"
+                },
+                {
+                    "links": [],
+                    "balance": "1504540.13",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 1",
+                    "account_type": "Bank",
+                    "account_number": "1010"
+                },
+                {
+                    "links": [],
+                    "balance": "2203589.37105",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory in Stock",
+                    "account_type": "OthCurrAsset",
+                    "account_number": "1210"
+                },
+                {
+                    "links": [],
+                    "balance": "5550.2722",
+                    "statement": "Income Statement",
+                    "account_name": "Social Media Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6760"
+                },
+                {
+                    "links": [],
+                    "balance": "3123.2695",
+                    "statement": "Income Statement",
+                    "account_name": "Dues & Subscriptions",
+                    "account_type": "Expense",
+                    "account_number": "6320"
+                },
+                {
+                    "links": [],
+                    "balance": "14974.41215",
+                    "statement": "Income Statement",
+                    "account_name": "Airfare",
+                    "account_type": "Expense",
+                    "account_number": "6430"
+                },
+                {
+                    "links": [],
+                    "balance": "6201.56485",
+                    "statement": "Income Statement",
+                    "account_name": "Equipment Rental",
+                    "account_type": "Expense",
+                    "account_number": "6620"
+                },
+                {
+                    "links": [],
+                    "balance": "11893.4351",
+                    "statement": "Income Statement",
+                    "account_name": "Internet",
+                    "account_type": "Expense",
+                    "account_number": "6672"
+                },
+                {
+                    "links": [],
+                    "balance": "755.13595",
+                    "statement": "Income Statement",
+                    "account_name": "Travel - Other",
+                    "account_type": "Expense",
+                    "account_number": "6465"
+                },
+                {
+                    "links": [],
+                    "balance": "9514.73935",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Advertising",
+                    "account_type": "Expense",
+                    "account_number": "6751"
+                },
+                {
+                    "links": [],
+                    "balance": "5021.6784",
+                    "statement": "Income Statement",
+                    "account_name": "Design",
+                    "account_type": "Expense",
+                    "account_number": "6752"
+                },
+                {
+                    "links": [],
+                    "balance": "8410.3624",
+                    "statement": "Income Statement",
+                    "account_name": "Building Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6611"
+                },
+                {
+                    "links": [],
+                    "balance": "5663.52645",
+                    "statement": "Income Statement",
+                    "account_name": "Workers Compensation",
+                    "account_type": "Expense",
+                    "account_number": "6312"
+                },
+                {
+                    "links": [],
+                    "balance": "8306.5191",
+                    "statement": "Income Statement",
+                    "account_name": "Parking & Tolls",
+                    "account_type": "Expense",
+                    "account_number": "6450"
+                },
+                {
+                    "links": [],
+                    "balance": "12082.2225",
+                    "statement": "Income Statement",
+                    "account_name": "Train - Subway",
+                    "account_type": "Expense",
+                    "account_number": "6455"
+                },
+                {
+                    "links": [],
+                    "balance": "49961.8054",
+                    "statement": "Income Statement",
+                    "account_name": "Commission Expense",
+                    "account_type": "Expense",
+                    "account_number": "6070"
+                },
+                {
+                    "links": [],
+                    "balance": "18689.6823",
+                    "statement": "Income Statement",
+                    "account_name": "Professional Fees",
+                    "account_type": "Expense",
+                    "account_number": "6470"
+                },
+                {
+                    "links": [],
+                    "balance": "19841.2586",
+                    "statement": "Income Statement",
+                    "account_name": "Liability",
+                    "account_type": "Expense",
+                    "account_number": "6311"
+                },
+                {
+                    "links": [],
+                    "balance": "9439.23985",
+                    "statement": "Income Statement",
+                    "account_name": "Disability",
+                    "account_type": "Expense",
+                    "account_number": "6313"
+                },
+                {
+                    "links": [],
+                    "balance": "15857.90225",
+                    "statement": "Income Statement",
+                    "account_name": "Online Fees",
+                    "account_type": "Expense",
+                    "account_number": "6674"
+                },
+                {
+                    "links": [],
+                    "balance": "-1499180.01165",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Services",
+                    "account_type": "Income",
+                    "account_number": "4210"
+                },
+                {
+                    "links": [],
+                    "balance": "7734.86795",
+                    "statement": "Income Statement",
+                    "account_name": "Cellular",
+                    "account_type": "Expense",
+                    "account_number": "6673"
+                },
+                {
+                    "links": [],
+                    "balance": "171161.6738",
+                    "statement": "Income Statement",
+                    "account_name": "Salaries & Wages",
+                    "account_type": "Expense",
+                    "account_number": "6210"
+                },
+                {
+                    "links": [],
+                    "balance": "12965.74625",
+                    "statement": "Income Statement",
+                    "account_name": "Accomodations",
+                    "account_type": "Expense",
+                    "account_number": "6420"
+                },
+                {
+                    "links": [],
+                    "balance": "-267652.51665",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Products",
+                    "account_type": "Income",
+                    "account_number": "4310"
+                },
+                {
+                    "links": [],
+                    "balance": "2378.61575",
+                    "statement": "Income Statement",
+                    "account_name": "Other Utilities",
+                    "account_type": "Expense",
+                    "account_number": "6640"
+                },
+                {
+                    "links": [],
+                    "balance": "5285.95165",
+                    "statement": "Income Statement",
+                    "account_name": "Entertainment",
+                    "account_type": "Expense",
+                    "account_number": "6467"
+                },
+                {
+                    "links": [],
+                    "balance": "21258.7898",
+                    "statement": "Income Statement",
+                    "account_name": "Payroll Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6230"
+                },
+                {
+                    "links": [],
+                    "balance": "2669.4368",
+                    "statement": "Income Statement",
+                    "account_name": "Direct Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6754"
+                },
+                {
+                    "links": [],
+                    "balance": "2114.39885",
+                    "statement": "Income Statement",
+                    "account_name": "Public Relations",
+                    "account_type": "Expense",
+                    "account_number": "6759"
+                },
+                {
+                    "links": [],
+                    "balance": "19822.40305",
+                    "statement": "Income Statement",
+                    "account_name": "Regular Service",
+                    "account_type": "Expense",
+                    "account_number": "6671"
+                },
+                {
+                    "links": [],
+                    "balance": "9061.65505",
+                    "statement": "Income Statement",
+                    "account_name": "Meals - Employees",
+                    "account_type": "Expense",
+                    "account_number": "6440"
+                },
+                {
+                    "links": [],
+                    "balance": "1510.2719",
+                    "statement": "Income Statement",
+                    "account_name": "Mileage",
+                    "account_type": "Expense",
+                    "account_number": "6445"
+                },
+                {
+                    "links": [],
+                    "balance": "3106.63915",
+                    "statement": "Income Statement",
+                    "account_name": "Bank Service Charges",
+                    "account_type": "Expense",
+                    "account_number": "6330"
+                },
+                {
+                    "links": [],
+                    "balance": "2553.13165",
+                    "statement": "Income Statement",
+                    "account_name": "Promotional Product",
+                    "account_type": "Expense",
+                    "account_number": "6758"
+                },
+                {
+                    "links": [],
+                    "balance": "18859.5805",
+                    "statement": "Income Statement",
+                    "account_name": "Outside Services",
+                    "account_type": "Expense",
+                    "account_number": "6480"
+                },
+                {
+                    "links": [],
+                    "balance": "14187.1431",
+                    "statement": "Income Statement",
+                    "account_name": "Training Expense",
+                    "account_type": "Expense",
+                    "account_number": "6260"
+                },
+                {
+                    "links": [],
+                    "balance": "317985.4017",
+                    "statement": "Income Statement",
+                    "account_name": "Cost of Sales",
+                    "account_type": "COGS",
+                    "account_number": "5110"
+                },
+                {
+                    "links": [],
+                    "balance": "7551.38315",
+                    "statement": "Income Statement",
+                    "account_name": "Recruitment Costs",
+                    "account_type": "Expense",
+                    "account_number": "6090"
+                },
+                {
+                    "links": [],
+                    "balance": "741965.9182",
+                    "statement": "Income Statement",
+                    "account_name": "3rd Party Contracting",
+                    "account_type": "COGS",
+                    "account_number": "5210"
+                },
+                {
+                    "links": [],
+                    "balance": "23786.7702",
+                    "statement": "Income Statement",
+                    "account_name": "Computer - Office Expense",
+                    "account_type": "Expense",
+                    "account_number": "6655"
+                },
+                {
+                    "links": [],
+                    "balance": "10571.9606",
+                    "statement": "Income Statement",
+                    "account_name": "Taxi & Car Rental",
+                    "account_type": "Expense",
+                    "account_number": "6460"
+                },
+                {
+                    "links": [],
+                    "balance": "8457.56175",
+                    "statement": "Income Statement",
+                    "account_name": "Marketing Events",
+                    "account_type": "Expense",
+                    "account_number": "6757"
+                },
+                {
+                    "links": [],
+                    "balance": "3435.87335",
+                    "statement": "Income Statement",
+                    "account_name": "Market Research Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6756"
+                },
+                {
+                    "links": [],
+                    "balance": "5349.39215",
+                    "statement": "Income Statement",
+                    "account_name": "Google Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6755"
+                },
+                {
+                    "links": [],
+                    "balance": "4228.76405",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Marketing Agency",
+                    "account_type": "Expense",
+                    "account_number": "6753"
+                },
+                {
+                    "links": [],
+                    "balance": "3398.1286",
+                    "statement": "Income Statement",
+                    "account_name": "Gas",
+                    "account_type": "Expense",
+                    "account_number": "6616"
+                },
+                {
+                    "links": [],
+                    "balance": "11327.08655",
+                    "statement": "Income Statement",
+                    "account_name": "Sick Leave",
+                    "account_type": "Expense",
+                    "account_number": "6235"
+                },
+                {
+                    "links": [],
+                    "balance": "3964.46715",
+                    "statement": "Income Statement",
+                    "account_name": "Sponsorship",
+                    "account_type": "Expense",
+                    "account_number": "6761"
+                },
+                {
+                    "links": [],
+                    "balance": "16613.07185",
+                    "statement": "Income Statement",
+                    "account_name": "Contributions",
+                    "account_type": "Expense",
+                    "account_number": "6350"
+                },
+                {
+                    "links": [],
+                    "balance": "24007.5",
+                    "statement": "Income Statement",
+                    "account_name": "Rent Expense",
+                    "account_type": "Expense",
+                    "account_number": "6610"
+                },
+                {
+                    "links": [],
+                    "balance": "1698.9893",
+                    "statement": "Income Statement",
+                    "account_name": "Repairs & Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6630"
+                },
+                {
+                    "links": [],
+                    "balance": "5097.1879",
+                    "statement": "Income Statement",
+                    "account_name": "Electricity",
+                    "account_type": "Expense",
+                    "account_number": "6614"
+                },
+                {
+                    "links": [],
+                    "balance": "6796.2472",
+                    "statement": "Income Statement",
+                    "account_name": "Garbage Removal",
+                    "account_type": "Expense",
+                    "account_number": "6612"
+                },
+                {
+                    "links": [],
+                    "balance": "-70639.493",
+                    "statement": "Net Income"
+                },
+                {
+                    "links": [],
+                    "balance": "-801780.941",
+                    "statement": "Retained Earnings"
+                }
+            ],
+            "september-2024": [
+                {
+                    "links": [],
+                    "balance": "2171376.7122",
+                    "statement": "Balance Sheet",
+                    "account_name": "Other Receivables",
+                    "account_type": "AcctRec",
+                    "account_number": "1130"
+                },
+                {
+                    "links": [],
+                    "balance": "720268.31",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 2",
+                    "account_type": "Bank",
+                    "account_number": "1011"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accounts Payable - Trade",
+                    "account_type": "AcctPay",
+                    "account_number": "2010"
+                },
+                {
+                    "links": [],
+                    "balance": "2021133.78195",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory in Stock",
+                    "account_type": "OthCurrAsset",
+                    "account_number": "1210"
+                },
+                {
+                    "links": [],
+                    "balance": "-200000",
+                    "statement": "Balance Sheet",
+                    "account_name": "Retained Earnings",
+                    "account_type": "Equity",
+                    "account_number": "3700"
+                },
+                {
+                    "links": [],
+                    "balance": "-4560709.6281",
+                    "statement": "Balance Sheet",
+                    "account_name": "Capital Stock",
+                    "account_type": "Equity",
+                    "account_number": "3510"
+                },
+                {
+                    "links": [],
+                    "balance": "0",
+                    "statement": "Balance Sheet",
+                    "account_name": "Inventory Received Not Billed",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2220"
+                },
+                {
+                    "links": [],
+                    "balance": "-1600061.3907",
+                    "statement": "Balance Sheet",
+                    "account_name": "Accrued Expenses",
+                    "account_type": "OthCurrLiab",
+                    "account_number": "2210"
+                },
+                {
+                    "links": [],
+                    "balance": "796455.01",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking - Sub 1",
+                    "account_type": "Bank",
+                    "account_number": "1010"
+                },
+                {
+                    "links": [],
+                    "balance": "1836964.2742",
+                    "statement": "Balance Sheet",
+                    "account_name": "Checking UK",
+                    "account_type": "Bank",
+                    "account_number": "1018"
+                },
+                {
+                    "links": [],
+                    "balance": "-390000",
+                    "statement": "Balance Sheet",
+                    "account_name": "Trade Receivables",
+                    "account_type": "AcctRec",
+                    "account_number": "1110"
+                },
+                {
+                    "links": [],
+                    "balance": "4650.18675",
+                    "statement": "Income Statement",
+                    "account_name": "Marketing Events",
+                    "account_type": "Expense",
+                    "account_number": "6757"
+                },
+                {
+                    "links": [],
+                    "balance": "8233.36395",
+                    "statement": "Income Statement",
+                    "account_name": "Airfare",
+                    "account_type": "Expense",
+                    "account_number": "6430"
+                },
+                {
+                    "links": [],
+                    "balance": "1868.39205",
+                    "statement": "Income Statement",
+                    "account_name": "Gas",
+                    "account_type": "Expense",
+                    "account_number": "6616"
+                },
+                {
+                    "links": [],
+                    "balance": "4624.26005",
+                    "statement": "Income Statement",
+                    "account_name": "Building Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6611"
+                },
+                {
+                    "links": [],
+                    "balance": "2761.0668",
+                    "statement": "Income Statement",
+                    "account_name": "Design",
+                    "account_type": "Expense",
+                    "account_number": "6752"
+                },
+                {
+                    "links": [],
+                    "balance": "3113.9722",
+                    "statement": "Income Statement",
+                    "account_name": "Workers Compensation",
+                    "account_type": "Expense",
+                    "account_number": "6312"
+                },
+                {
+                    "links": [],
+                    "balance": "415.19005",
+                    "statement": "Income Statement",
+                    "account_name": "Travel - Other",
+                    "account_type": "Expense",
+                    "account_number": "6465"
+                },
+                {
+                    "links": [],
+                    "balance": "6539.34035",
+                    "statement": "Income Statement",
+                    "account_name": "Internet",
+                    "account_type": "Expense",
+                    "account_number": "6672"
+                },
+                {
+                    "links": [],
+                    "balance": "5231.46555",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Advertising",
+                    "account_type": "Expense",
+                    "account_number": "6751"
+                },
+                {
+                    "links": [],
+                    "balance": "3409.8054",
+                    "statement": "Income Statement",
+                    "account_name": "Equipment Rental",
+                    "account_type": "Expense",
+                    "account_number": "6620"
+                },
+                {
+                    "links": [],
+                    "balance": "42837.86315",
+                    "statement": "Income Statement",
+                    "account_name": "Commission Expense",
+                    "account_type": "Expense",
+                    "account_number": "6070"
+                },
+                {
+                    "links": [],
+                    "balance": "10276.12445",
+                    "statement": "Income Statement",
+                    "account_name": "Professional Fees",
+                    "account_type": "Expense",
+                    "account_number": "6470"
+                },
+                {
+                    "links": [],
+                    "balance": "10909.2903",
+                    "statement": "Income Statement",
+                    "account_name": "Liability",
+                    "account_type": "Expense",
+                    "account_number": "6311"
+                },
+                {
+                    "links": [],
+                    "balance": "5189.9761",
+                    "statement": "Income Statement",
+                    "account_name": "Disability",
+                    "account_type": "Expense",
+                    "account_number": "6313"
+                },
+                {
+                    "links": [],
+                    "balance": "-1300435.2779",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Services",
+                    "account_type": "Income",
+                    "account_number": "4210"
+                },
+                {
+                    "links": [],
+                    "balance": "6643.13445",
+                    "statement": "Income Statement",
+                    "account_name": "Train - Subway",
+                    "account_type": "Expense",
+                    "account_number": "6455"
+                },
+                {
+                    "links": [],
+                    "balance": "8719.13835",
+                    "statement": "Income Statement",
+                    "account_name": "Online Fees",
+                    "account_type": "Expense",
+                    "account_number": "6674"
+                },
+                {
+                    "links": [],
+                    "balance": "4567.1642",
+                    "statement": "Income Statement",
+                    "account_name": "Parking & Tolls",
+                    "account_type": "Expense",
+                    "account_number": "6450"
+                },
+                {
+                    "links": [],
+                    "balance": "4252.44235",
+                    "statement": "Income Statement",
+                    "account_name": "Cellular",
+                    "account_type": "Expense",
+                    "account_number": "6673"
+                },
+                {
+                    "links": [],
+                    "balance": "-229488.58455",
+                    "statement": "Income Statement",
+                    "account_name": "Revenue - Products",
+                    "account_type": "Income",
+                    "account_number": "4310"
+                },
+                {
+                    "links": [],
+                    "balance": "178941.77175",
+                    "statement": "Income Statement",
+                    "account_name": "Salaries & Wages",
+                    "account_type": "Expense",
+                    "account_number": "6210"
+                },
+                {
+                    "links": [],
+                    "balance": "7128.9325",
+                    "statement": "Income Statement",
+                    "account_name": "Accomodations",
+                    "account_type": "Expense",
+                    "account_number": "6420"
+                },
+                {
+                    "links": [],
+                    "balance": "18630.68325",
+                    "statement": "Income Statement",
+                    "account_name": "Payroll Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6230"
+                },
+                {
+                    "links": [],
+                    "balance": "1307.7848",
+                    "statement": "Income Statement",
+                    "account_name": "Other Utilities",
+                    "account_type": "Expense",
+                    "account_number": "6640"
+                },
+                {
+                    "links": [],
+                    "balance": "1467.73445",
+                    "statement": "Income Statement",
+                    "account_name": "Direct Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6754"
+                },
+                {
+                    "links": [],
+                    "balance": "1162.5576",
+                    "statement": "Income Statement",
+                    "account_name": "Public Relations",
+                    "account_type": "Expense",
+                    "account_number": "6759"
+                },
+                {
+                    "links": [],
+                    "balance": "2906.35035",
+                    "statement": "Income Statement",
+                    "account_name": "Entertainment",
+                    "account_type": "Expense",
+                    "account_number": "6467"
+                },
+                {
+                    "links": [],
+                    "balance": "299213.3304",
+                    "statement": "Income Statement",
+                    "account_name": "Cost of Sales",
+                    "account_type": "COGS",
+                    "account_number": "5110"
+                },
+                {
+                    "links": [],
+                    "balance": "7800.49325",
+                    "statement": "Income Statement",
+                    "account_name": "Training Expense",
+                    "account_type": "Expense",
+                    "account_number": "6260"
+                },
+                {
+                    "links": [],
+                    "balance": "4151.97415",
+                    "statement": "Income Statement",
+                    "account_name": "Recruitment Costs",
+                    "account_type": "Expense",
+                    "account_number": "6090"
+                },
+                {
+                    "links": [],
+                    "balance": "1708.10955",
+                    "statement": "Income Statement",
+                    "account_name": "Bank Service Charges",
+                    "account_type": "Expense",
+                    "account_number": "6330"
+                },
+                {
+                    "links": [],
+                    "balance": "10369.5446",
+                    "statement": "Income Statement",
+                    "account_name": "Outside Services",
+                    "account_type": "Expense",
+                    "account_number": "6480"
+                },
+                {
+                    "links": [],
+                    "balance": "1403.7684",
+                    "statement": "Income Statement",
+                    "account_name": "Promotional Product",
+                    "account_type": "Expense",
+                    "account_number": "6758"
+                },
+                {
+                    "links": [],
+                    "balance": "698164.3994",
+                    "statement": "Income Statement",
+                    "account_name": "3rd Party Contracting",
+                    "account_type": "COGS",
+                    "account_number": "5210"
+                },
+                {
+                    "links": [],
+                    "balance": "10898.92635",
+                    "statement": "Income Statement",
+                    "account_name": "Regular Service",
+                    "account_type": "Expense",
+                    "account_number": "6671"
+                },
+                {
+                    "links": [],
+                    "balance": "830.3901",
+                    "statement": "Income Statement",
+                    "account_name": "Mileage",
+                    "account_type": "Expense",
+                    "account_number": "6445"
+                },
+                {
+                    "links": [],
+                    "balance": "4982.35425",
+                    "statement": "Income Statement",
+                    "account_name": "Meals - Employees",
+                    "account_type": "Expense",
+                    "account_number": "6440"
+                },
+                {
+                    "links": [],
+                    "balance": "13078.6207",
+                    "statement": "Income Statement",
+                    "account_name": "Computer - Office Expense",
+                    "account_type": "Expense",
+                    "account_number": "6655"
+                },
+                {
+                    "links": [],
+                    "balance": "1889.1536",
+                    "statement": "Income Statement",
+                    "account_name": "Market Research Expenses",
+                    "account_type": "Expense",
+                    "account_number": "6756"
+                },
+                {
+                    "links": [],
+                    "balance": "2941.2415",
+                    "statement": "Income Statement",
+                    "account_name": "Google Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6755"
+                },
+                {
+                    "links": [],
+                    "balance": "2325.1152",
+                    "statement": "Income Statement",
+                    "account_name": "Digital Marketing Agency",
+                    "account_type": "Expense",
+                    "account_number": "6753"
+                },
+                {
+                    "links": [],
+                    "balance": "1717.2586",
+                    "statement": "Income Statement",
+                    "account_name": "Dues & Subscriptions",
+                    "account_type": "Expense",
+                    "account_number": "6320"
+                },
+                {
+                    "links": [],
+                    "balance": "3051.7112",
+                    "statement": "Income Statement",
+                    "account_name": "Social Media Marketing",
+                    "account_type": "Expense",
+                    "account_number": "6760"
+                },
+                {
+                    "links": [],
+                    "balance": "2802.56625",
+                    "statement": "Income Statement",
+                    "account_name": "Electricity",
+                    "account_type": "Expense",
+                    "account_number": "6614"
+                },
+                {
+                    "links": [],
+                    "balance": "2179.788",
+                    "statement": "Income Statement",
+                    "account_name": "Sponsorship",
+                    "account_type": "Expense",
+                    "account_number": "6761"
+                },
+                {
+                    "links": [],
+                    "balance": "934.1142",
+                    "statement": "Income Statement",
+                    "account_name": "Repairs & Maintenance",
+                    "account_type": "Expense",
+                    "account_number": "6630"
+                },
+                {
+                    "links": [],
+                    "balance": "6227.9344",
+                    "statement": "Income Statement",
+                    "account_name": "Sick Leave",
+                    "account_type": "Expense",
+                    "account_number": "6235"
+                },
+                {
+                    "links": [],
+                    "balance": "9134.3384",
+                    "statement": "Income Statement",
+                    "account_name": "Contributions",
+                    "account_type": "Expense",
+                    "account_number": "6350"
+                },
+                {
+                    "links": [],
+                    "balance": "24007.5",
+                    "statement": "Income Statement",
+                    "account_name": "Rent Expense",
+                    "account_type": "Expense",
+                    "account_number": "6610"
+                },
+                {
+                    "links": [],
+                    "balance": "3736.7741",
+                    "statement": "Income Statement",
+                    "account_name": "Garbage Removal",
+                    "account_type": "Expense",
+                    "account_number": "6612"
+                },
+                {
+                    "links": [],
+                    "balance": "5812.74435",
+                    "statement": "Income Statement",
+                    "account_name": "Taxi & Car Rental",
+                    "account_type": "Expense",
+                    "account_number": "6460"
+                },
+                {
+                    "links": [],
+                    "balance": "-64773.7203",
+                    "statement": "Net Income"
+                },
+                {
+                    "links": [],
+                    "balance": "-665879.62895",
+                    "statement": "Retained Earnings"
+                }
+            ]
+        },
+        "created_at": "2025-07-02T06:29:49.558+00:00",
+        "updated_at": "2025-07-21T21:38:17.355046+00:00",
+        "instance_id": null
+    }
+}

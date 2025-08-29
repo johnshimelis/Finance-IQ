@@ -1,0 +1,294 @@
+"use client";
+
+import { ChevronDown, LogOut, User, UserCog, Menu, X } from "lucide-react";
+import Link from "next/link";
+import { useState, useRef, useEffect } from "react";
+import { createClient } from "@/utils/supabase/client";
+import { useRouter } from "next/navigation";
+import NetSuiteInstanceSelector from "@/app/components/NetSuiteInstanceSelector";
+import { NotificationIcon } from "@/app/components/NotificationIcon";
+import { useOptimisticNavigation } from "@/app/context/OptimisticNavigationContext";
+
+export default function Navbar() {
+  const [activeTab, setActiveTab] = useState("ANALYSIS");
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const [displayName, setDisplayName] = useState("");
+  const userMenuRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  
+  // Use optimistic navigation for instant feedback
+  const { optimisticPathname, setOptimisticPathname, isNavigating } = useOptimisticNavigation();
+
+  // Fetch user data when component
+  // 
+  // 
+  //  mounts
+  useEffect(() => {
+    const fetchUser = async () => {
+      const supabase = createClient();
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        setUser(data.session.user);
+
+        // Extract username from email (everything before @)
+        const email = data.session.user.email || "";
+        const username = email.split("@")[0];
+        setDisplayName(username);
+
+        // Calculate trial period
+        const createdDate = new Date(data.session.user.created_at);
+        const currentDate = new Date();
+        const trialDays = 14;
+        const trialEndDate = new Date(createdDate);
+        trialEndDate.setDate(createdDate.getDate() + trialDays);
+
+        if (currentDate <= trialEndDate) {
+          const remainingDays = Math.ceil(
+            (trialEndDate.getTime() - currentDate.getTime()) /
+              (1000 * 60 * 60 * 24)
+          );
+          setDisplayName(`${username} (${remainingDays} days left)`);
+        } else {
+          setDisplayName(`${username} (Trial expired)`);
+        }
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  // Set active tab based on current route (using optimistic pathname for instant updates)
+  useEffect(() => {
+    const path = optimisticPathname;
+    if (path.includes("/settings")) {
+      setActiveTab("SETTINGS");
+    } else if (path.includes("/finance-report")) {
+      setActiveTab("REPORTS");
+    } else if (path.includes("/forecast")) {
+      setActiveTab("FORECAST");
+    } else if (path.includes("/budget")) {
+      setActiveTab("BUDGET");
+    } else if (path.includes("/tables")) {
+      setActiveTab("TABLES");
+    } else if (path.includes("/board")) {
+      setActiveTab("DASHBOARD");
+    } else if (path === "/dashboard" || path === "/") {
+      setActiveTab("ANALYSIS");
+    } else {
+      setActiveTab("ANALYSIS");
+    }
+  }, [optimisticPathname]);
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        userMenuRef.current &&
+        !userMenuRef.current.contains(event.target as Node)
+      ) {
+        setUserMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const handleSignOut = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    setUserMenuOpen(false);
+    router.push("/log-in"); // Redirect to login page
+  };
+
+  const toggleUserMenu = () => {
+    setUserMenuOpen(!userMenuOpen);
+  };
+
+  const toggleMobileMenu = () => {
+    setMobileMenuOpen(!mobileMenuOpen);
+  };
+
+
+
+  // Get the href for each tab
+  const getTabHref = (tab: string) => {
+    switch (tab) {
+      case "ANALYSIS":
+        return "/dashboard";
+      case "DASHBOARD":
+        return "/dashboard/board";
+      case "SETTINGS":
+        return "/dashboard/settings";
+      case "TABLES":
+        return "/dashboard/tables";
+      case "REPORTS":
+        return "/finance-report";
+      case "FORECAST":
+        return "/dashboard/forecast";
+      case "BUDGET":
+        return "/dashboard/budget";
+      default:
+        return "/dashboard";
+    }
+  };
+
+  const handleTabClick = (tab: string) => {
+    setActiveTab(tab);
+    setMobileMenuOpen(false); // Close mobile menu when tab is clicked
+  };
+
+  const navItems = [
+    "ANALYSIS",
+    "DASHBOARD",
+    "TABLES",
+    "SETTINGS",
+    "REPORTS",
+    "FORECAST",
+    "BUDGET",
+  ];
+
+  return (
+    <header className="relative flex h-14 items-center justify-between bg-[#081D40] px-4 text-white">
+      {/* Navigation Progress Bar */}
+      {isNavigating && (
+        <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#0074C7]/20 overflow-hidden">
+          <div className="h-full bg-gradient-to-r from-[#0074C7] to-[#59C1E8] animate-pulse"></div>
+        </div>
+      )}
+      <div className="flex items-center">
+        <Link href="/" className="flex items-center">
+          <span className="mr-2 font-bold text-lg">
+            Finance<span className="text-[#FFC615]">IQ</span>
+          </span>
+        </Link>
+
+        {/* NetSuite Instance Selector */}
+        <div className="ml-4 hidden md:block">
+          <NetSuiteInstanceSelector />
+        </div>
+
+        {/* Desktop Navigation */}
+        <nav className="ml-8 hidden md:block">
+          <ul className="flex space-x-6">
+            {navItems.map((tab) => (
+              <li key={tab}>
+                <Link
+                  href={getTabHref(tab)}
+                  prefetch={true}
+                  onClick={() => {
+                    handleTabClick(tab);
+                    setOptimisticPathname(getTabHref(tab));
+                  }}
+                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                    activeTab === tab
+                      ? "bg-[#0074C7] text-white"
+                      : "text-gray-300 hover:text-[#FFC615] hover:bg-[#0074C7]/20"
+                  } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
+                >
+                  {tab}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* Mobile Menu Button */}
+        <button
+          onClick={toggleMobileMenu}
+          className="ml-4 md:hidden p-2 rounded-md hover:bg-[#0074C7]/20 transition-colors"
+          aria-label="Toggle mobile menu"
+        >
+          {mobileMenuOpen ? (
+            <X className="h-5 w-5" />
+          ) : (
+            <Menu className="h-5 w-5" />
+          )}
+        </button>
+      </div>
+
+      <div className="flex items-center space-x-4">
+        <NotificationIcon />
+        {user && (
+          <div className="hidden sm:block text-xs text-[#59C1E8]">
+            {displayName.includes("days left")
+              ? displayName.split("(")[1].replace(")", "")
+              : "Trial expired"}
+          </div>
+        )}
+        <div className="relative" ref={userMenuRef}>
+          <button
+            onClick={toggleUserMenu}
+            className="flex items-center justify-center rounded-full h-8 w-8 bg-[#0074C7] hover:bg-[#59C1E8] transition-colors"
+            aria-label="User menu"
+          >
+            <User className="h-5 w-5" />
+          </button>
+
+          {userMenuOpen && (
+            <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-[#081D40] border border-[#0074C7]/20 ring-1 ring-black ring-opacity-5 z-[999999999]">
+              <div className="py-1">
+                {user && (
+                  <div className="px-4 py-2 text-sm text-[#59C1E8] border-b border-[#0074C7]/20">
+                    <p className="font-medium truncate">{displayName}</p>
+                  </div>
+                )}
+                <Link
+                  href="/profile"
+                  className="flex items-center px-4 py-2 text-sm text-gray-300 hover:bg-[#0074C7]/20 hover:text-[#FFC615] transition-colors"
+                  onClick={() => setUserMenuOpen(false)}
+                >
+                  <UserCog className="mr-2 h-4 w-4" />
+                  <span>Edit Profile</span>
+                </Link>
+                <button
+                  onClick={handleSignOut}
+                  className="flex w-full items-center px-4 py-2 text-sm text-gray-300 hover:bg-[#0074C7]/20 hover:text-[#FFC615] transition-colors"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Mobile Navigation Menu */}
+      {mobileMenuOpen && (
+        <div className="absolute top-14 left-0 right-0 bg-[#081D40] border-t border-[#0074C7]/20 md:hidden z-[999999999]">
+          <nav className="px-4 py-2">
+            <ul className="space-y-2">
+              <li className="ml-4  md:block">
+                <NetSuiteInstanceSelector />
+              </li>
+              {navItems.map((tab) => (
+                <li key={tab}>
+                  <Link
+                    href={getTabHref(tab)}
+                    prefetch={true}
+                    onClick={() => {
+                      handleTabClick(tab);
+                      setOptimisticPathname(getTabHref(tab));
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                      activeTab === tab
+                        ? "bg-[#0074C7] text-white"
+                        : "text-gray-300 hover:text-[#FFC615] hover:bg-[#0074C7]/20"
+                    } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
+                  >
+                    {tab}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}

@@ -1,0 +1,141 @@
+"use client"
+
+import { cn } from "@/lib/utils";
+import { ArrowUp, ArrowDown } from "lucide-react";
+
+// Define KPI interface to match the one in kpi-dashboard.tsx
+interface KPI {
+  name: string;
+  result: string;
+  status: string;
+  direction: string;
+  percentile: number | null;
+  alert?: boolean;
+  comparisonValue?: string;
+  difference?: string;
+}
+
+interface CashFlowSectionProps {
+  data: KPI[];
+  period: string;
+  onKpiClick: (kpi: KPI) => void;
+  isComparing?: boolean;
+  comparisonPeriod?: string;
+}
+
+export function CashFlowSection({ 
+  data, 
+  period, 
+  onKpiClick,
+  isComparing = false,
+  comparisonPeriod = ''
+}: CashFlowSectionProps) {
+  // Check if we're comparing with Target
+  const isTargetComparison = comparisonPeriod === "Target";
+  
+  return (
+    <div>
+      {/* Section Header */}
+      <div className="border-b bg-gray-50 px-4 py-2">
+        <div className="flex items-center">
+          <div
+            className="mr-2 flex h-6 w-6 items-center justify-center rounded text-xs font-bold text-white bg-pink-500"
+          >
+            E
+          </div>
+          <span className="font-medium text-gray-700">CASH FLOW</span>
+          
+          {/* Standard period display when not comparing */}
+          {period && !isComparing && (
+            <div className="ml-auto text-center text-xs font-medium">
+              <div>{period}</div>
+            </div>
+          )}
+          
+          {/* Three-column header when comparing */}
+          {period && isComparing && (
+            <div className="ml-auto w-[450px] grid grid-cols-3 gap-4 text-center text-xs font-medium">
+              <div>{period}</div>
+              <div>{isTargetComparison ? "Target" : comparisonPeriod}</div>
+              <div>Difference</div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Section Data */}
+      {data.map((item, index) => (
+        <div
+          key={index}
+          className={cn(
+            "border-b py-4 text-sm cursor-pointer hover:bg-gray-100 transition-colors",
+            index % 2 === 0 ? "bg-white" : "bg-gray-50",
+          )}
+          onClick={() => onKpiClick(item)}
+        >
+          {/* Metric Name and Result */}
+          <div className="flex items-center px-8">
+            {/* Metric Name - on the left */}
+            <div className="flex items-center flex-1">
+              {item.alert && <div className="mr-2 h-2 w-2 rounded-full bg-red-500"></div>}
+              <div className="font-medium">{item.name}</div>
+            </div>
+            
+            {/* Three-column layout for values when comparing */}
+            {isComparing && item.comparisonValue ? (
+              <div className="w-[450px] grid grid-cols-3 gap-4">
+                {/* Current month value */}
+                <div className="text-center">
+                  <span className="font-medium text-lg">{item.result}</span>
+                </div>
+                
+                {/* Comparison month value */}
+                <div className="text-center">
+                  <span className="font-medium text-lg text-gray-600">
+                    {isTargetComparison ? "—" : item.comparisonValue}
+                  </span>
+                </div>
+                
+                {/* Difference */}
+                <div className="text-center">
+                  {!isTargetComparison && item.difference && (
+                    <span className={`font-medium text-lg ${item.difference.startsWith('+') ? 'text-[#0074C7]' : 'text-red-500'}`}>
+                      {item.difference}
+                    </span>
+                  )}
+                  {isTargetComparison && (
+                    <span className="font-medium text-lg text-gray-400">—</span>
+                  )}
+                </div>
+              </div>
+            ) : (
+              /* Standard single-column layout when not comparing */
+              <div className="w-[300px] flex">
+                {/* Indicator column - fixed position */}
+                <div className="w-[60px] flex justify-center">
+                  <div 
+                    className={cn(
+                      "flex items-center justify-center w-7 h-7 rounded-full",
+                      item.status === "positive" ? "bg-[#0074C7]/10" : "bg-red-100"
+                    )}
+                  >
+                    {item.direction === "up" ? (
+                      <ArrowUp className={cn("h-3 w-3", item.status === "positive" ? "text-[#0074C7]" : "text-red-600")} />
+                    ) : (
+                      <ArrowDown className={cn("h-3 w-3", item.status === "positive" ? "text-[#0074C7]" : "text-red-600")} />
+                    )}
+                  </div>
+                </div>
+                
+                {/* Value column */}
+                <div className="flex-1">
+                  <span className="font-medium text-lg">{item.result}</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+} 

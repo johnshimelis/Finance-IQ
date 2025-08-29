@@ -1,0 +1,125 @@
+import React from 'react'
+import { BalanceSheetBlock } from '../../types/blocks'
+import { Button } from '@/components/ui/button'
+import { Trash2, GripVertical } from 'lucide-react'
+import BalanceSheetSection from '../sections/BalanceSheetSection'
+import { type SelectedPeriod } from '../../utils/financialDataService'
+import { Permissions } from '../../types/permissions'
+import { useEffect } from 'react'
+
+
+interface BalanceSheetBlockComponentProps {
+  permissions: Permissions | null;
+  block: BalanceSheetBlock
+  onUpdate: (block: BalanceSheetBlock) => void
+  onDelete: (blockId: string) => void
+  isSelected?: boolean
+  onSelect?: () => void
+  onDragStart?: (e: React.DragEvent) => void
+  onDragOver?: (e: React.DragEvent) => void
+  onDrop?: (e: React.DragEvent) => void
+  isDragging?: boolean
+  reportData: any
+  onContentChange: (field: string, value: string) => void
+  financialData: any
+  selectedPeriod: SelectedPeriod
+  loggedIn?: boolean
+}
+
+export default function BalanceSheetBlockComponent({
+  permissions,
+  block,
+  onUpdate,
+  onDelete,
+  isSelected = false,
+  onSelect,
+  onDragStart,
+  onDragOver,
+  onDrop,
+  isDragging = false,
+  reportData,
+  onContentChange,
+  financialData,
+  selectedPeriod,
+  loggedIn = true
+}: BalanceSheetBlockComponentProps) {
+  const canEdit = permissions?.canEdit;
+
+  // Function to handle data updates from the section
+  const handleDataUpdate = React.useCallback((tableData: any[]) => {
+    const prev = block.tableData ?? []
+    try {
+      if (JSON.stringify(prev) === JSON.stringify(tableData)) return
+    } catch {}
+    // Always update the block when table data changes to ensure it is saved
+    console.log('Balance Sheet Block: Updating block with table data:', tableData.length, 'rows')
+    onUpdate({ ...block, tableData })
+  }, [block, onUpdate])
+
+  useEffect(() => {
+    console.log("Balance Sheet Block Debug:", {
+      blockId: block.id,
+      hasTableData: !!block.tableData,
+      tableDataLength: block.tableData?.length || 0,
+      tableDataSample: block.tableData?.slice(0, 2) // Show first 2 items
+    });
+    console.log("financialData in balancesheert line 48", financialData);
+    console.log("block incomestatement line 49", block);
+    console.log("reportData in balancesheert line 50", reportData);
+    console.log("selectedPeriod in balancesheert line 51", selectedPeriod);
+
+  }, [block, financialData, reportData, selectedPeriod]);
+
+  return (
+    <div
+      className={`group relative p-4 rounded-lg border-2 transition-all ${
+        isSelected 
+          ? 'border-blue-500 bg-blue-50' 
+          : 'border-transparent hover:border-gray-200 hover:bg-gray-50'
+      } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
+      onClick={onSelect}
+      draggable
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
+    >
+      <div className="flex items-start gap-3">
+        { loggedIn && canEdit && <div
+          className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
+          onMouseDown={(e) => e.stopPropagation()}
+        >
+          <GripVertical className="w-4 h-4 text-gray-400" />
+        </div>
+        }
+
+        <div className="flex-1">
+          <BalanceSheetSection
+            canEdit={canEdit}
+            loggedIn={loggedIn}
+            reportData={reportData}
+            onContentChange={onContentChange}
+            selectedPeriod={selectedPeriod}
+            onDataUpdate={handleDataUpdate}
+            savedTableData={block.tableData}
+          />
+        </div>
+
+        <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+          { loggedIn && canEdit &&
+          <Button 
+            size="sm"
+            variant="ghost"
+            onClick={(e) => {
+              e.stopPropagation()
+              onDelete(block.id)
+            }}
+            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+          >
+            <Trash2 className="w-4 h-4" />
+          </Button>
+          }
+        </div>
+      </div>
+    </div>
+  )
+} 

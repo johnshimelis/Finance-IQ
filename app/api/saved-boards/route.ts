@@ -1,0 +1,613 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/utils/supabase/server";
+import { randomUUID } from "crypto";
+
+export type SavedBoard = {
+  id?: string;
+  user_id: string;
+  board_name: string;
+  description?: string;
+  category: string;
+  board_config: any;
+  elements: any[];
+  layout_config: any;
+  period_config: any;
+  instance_id?: string;
+  is_public?: boolean;
+  public_key?: string;
+  is_template?: boolean;
+  thumbnail_url?: string;
+  tags?: string[];
+  created_at?: string;
+  updated_at?: string;
+  last_accessed_at?: string;
+  user_permission?: {
+    role: "owner" | "editor" | "viewer";
+    can_share: boolean;
+    can_edit: boolean;
+    can_duplicate: boolean;
+  };
+  is_shared?: boolean;
+};
+
+// GET: Fetch saved boards for a user
+export async function GET(request: NextRequest) {
+  try {
+    const searchParams = request.nextUrl.searchParams;
+    const userId = searchParams.get("userId");
+    const boardId = searchParams.get("boardId");
+
+    console.log(
+      "[API /api/saved-boards][GET] userId =",
+      userId,
+      "boardId =",
+      boardId
+    );
+
+    if (boardId) {
+      // Get specific board
+      const supabase = await createClient();
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError || !user) {
+        return NextResponse.json(
+          { error: "Authentication required" },
+          { status: 401 }
+        );
+      }
+
+      const { data: board, error } = await supabase
+        .from("saved_boards")
+        .select("*")
+        .eq("id", boardId)
+        .single();
+
+      if (error) {
+        if (error.code === "PGRST116") {
+          return NextResponse.json(
+            {
+              success: false,
+              error: "Board not found",
+            },
+            { status: 404 }
+          );
+        }
+        console.error(
+          "[API /api/saved-boards][GET] error fetching board:",
+          error.message
+        );
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Failed to fetch board",
+          },
+          { status: 500 }
+        );
+      }
+
+      // Check if user can access this board
+      if (board.user_id !== user.id && !board.is_public) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Access denied",
+          },
+          { status: 403 }
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        data: board,
+      });
+    }
+
+    if (!userId) {
+      return NextResponse.json(
+        { error: "User ID is required" },
+        { status: 400 }
+      );
+    }
+
+    // Authenticate the request
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 }
+      );
+    }
+
+    // Ensure the user can only access their own data
+    if (user.id !== userId) {
+      return NextResponse.json(
+        { error: "Unauthorized to access this data" },
+        { status: 403 }
+      );
+    }
+
+    // Fetch user's own saved boards
+    const { data: ownBoards, error: ownBoardsError } = await supabase
+      .from("saved_boards")
+      .select("*")
+      .eq("user_id", userId)
+      .order("updated_at", { ascending: false });
+
+    if (ownBoardsError) {
+      console.error(
+        "[API /api/saved-boards][GET] error fetching own boards:",
+        ownBoardsError.message
+      );
+      return NextResponse.json(
+        {
+          success: false,
+          error: ownBoardsError.message,
+        },
+        { status: 500 }
+      );
+    }
+
+    // Fetch boards where user has permissions (invited to)
+    // Step 1: Filter board_shares by shared_with_user_id
+    const { data: shares, error: sharesError } = await supabase
+      .from("board_shares")
+      .select("*")
+      .eq("shared_with_user_id", user.id);
+
+    // Step 2: If we have shares, fetch the actual boards from saved_boards
+    let processedSharedBoards: any[] = [];
+    if (shares && !sharesError && shares.length > 0) {
+      const boardIds = shares.map((s) => s.board_id);
+      const { data: sharedBoardsData, error: sharedBoardsError } =
+        await supabase
+          .from("saved_boards")
+          .select("*")
+          .in("id", boardIds)
+          .order("updated_at", { ascending: false });
+
+      if (sharedBoardsError) {
+        console.error(
+          "[API /api/saved-boards][GET] error fetching shared boards data:",
+          sharedBoardsError.message
+        );
+      } else if (sharedBoardsData) {
+        // Create a map of shares by board ID for quick lookup
+        const sharesMap = new Map();
+        shares.forEach(
+          (share: {
+            board_id: string;
+            can_view?: boolean;
+            can_edit?: boolean;
+            can_duplicate?: boolean;
+          }) => {
+            sharesMap.set(share.board_id, share);
+          }
+        );
+
+        // Process shared boards with their permissions
+        processedSharedBoards = sharedBoardsData.map((board) => {
+          const share = sharesMap.get(board.id);
+          return {
+            ...board,
+            user_permission: {
+              role: share?.can_edit ? "editor" : "viewer",
+              can_share: share?.can_duplicate || false,
+              can_edit: share?.can_edit || false,
+              can_duplicate: share?.can_duplicate || false,
+            },
+            is_shared: true, // Flag to indicate this is a shared board
+          };
+        });
+      }
+    }
+
+    // Combine own boards and shared boards
+    const allBoards = [
+      ...(ownBoards || []).map((board) => ({
+        ...board,
+        user_permission: {
+          role: "owner",
+          can_share: true,
+          can_edit: true,
+          can_duplicate: true,
+        },
+        is_shared: false,
+      })),
+      ...processedSharedBoards,
+    ];
+
+    // Sort by updated_at (most recent first)
+    allBoards.sort((a, b) => {
+      const dateA = new Date(a.updated_at || a.created_at || 0);
+      const dateB = new Date(b.updated_at || b.created_at || 0);
+      return dateB.getTime() - dateA.getTime();
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: allBoards,
+    });
+  } catch (error: any) {
+    console.error("[API /api/saved-boards][GET] fatal error:", error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: error.message || "Internal server error",
+      },
+      { status: 500 }
+    );
+  }
+}
+
+// POST: Create a new saved board
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const {
+      boardName,
+      description,
+      elements,
+      periodConfig,
+      boardConfig,
+      layoutConfig,
+      instanceId,
+      is_public = false,
+      is_template = false,
+      thumbnail_url,
+      tags = [],
+    } = body;
+
+    console.log("[API /api/saved-boards][POST] incoming payload summary =", {
+      boardName,
+      elementsCount: Array.isArray(elements) ? elements.length : 0,
+      hasPeriodConfig: !!periodConfig,
+      hasLayoutConfig: !!layoutConfig,
+    });
+
+    // Validate required fields
+    if (!boardName || !elements) {
+      return NextResponse.json(
+        { error: "Board name and elements are required" },
+        { status: 400 }
+      );
+    }
+
+    // Authenticate the request
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      console.error("[API /api/saved-boards][POST] auth error:", authError);
+      return NextResponse.json(
+        { error: "Authentication required", authError: authError?.message },
+        { status: 401 }
+      );
+    }
+
+    console.log("[API /api/saved-boards][POST] auth user =", user.id);
+
+    // Prepare insert data with proper public_key handling
+    const insertData: any = {
+      user_id: user.id,
+      board_name: boardName,
+      description: description || "",
+      elements: elements,
+      period_config: periodConfig || {},
+      board_config: boardConfig || {},
+      layout_config: layoutConfig || {},
+      instance_id: instanceId || null,
+      category: "dashboard",
+      is_public,
+      is_template,
+      thumbnail_url,
+      tags,
+    };
+
+    // Add public_key if making the board public
+    if (is_public) {
+      insertData.public_key = randomUUID();
+    }
+
+    // Create the board
+    const { data: board, error } = await supabase
+      .from("saved_boards")
+      .insert(insertData)
+      .select()
+      .single();
+
+    if (error) {
+      console.error("[API /api/saved-boards][POST] error:", error);
+      console.error("[API /api/saved-boards][POST] error details:", {
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+        code: error.code
+      });
+      return NextResponse.json(
+        {
+          success: false,
+          error: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code
+        },
+        { status: 500 }
+      );
+    }
+
+    console.log("[API /api/saved-boards][POST] created id =", board?.id);
+
+    return NextResponse.json({
+      success: true,
+      data: board,
+    });
+  } catch (error: any) {
+    console.error("[API /api/saved-boards][POST] fatal error:", error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: error.message || "Internal server error",
+      },
+      { status: 500 }
+    );
+  }
+}
+
+// PUT: Update an existing saved board
+export async function PUT(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { boardId, ...updateData } = body;
+
+    console.log(
+      "[API /api/saved-boards][PUT] boardId =",
+      boardId,
+      "update keys =",
+      Object.keys(updateData)
+    );
+
+    if (!boardId) {
+      return NextResponse.json(
+        { error: "Board ID is required for updates" },
+        { status: 400 }
+      );
+    }
+
+    // Authenticate the request
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 }
+      );
+    }
+
+    console.log("[API /api/saved-boards][PUT] auth user =", user.id);
+
+    // Check if user owns this board
+    const { data: existingBoard, error: fetchError } = await supabase
+      .from("saved_boards")
+      .select("user_id")
+      .eq("id", boardId)
+      .single();
+
+    if (fetchError || !existingBoard) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Board not found",
+        },
+        { status: 404 }
+      );
+    }
+
+    if (existingBoard.user_id !== user.id) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Access denied",
+        },
+        { status: 403 }
+      );
+    }
+
+    // Handle public_key generation when making a board public
+    if (updateData.is_public && !updateData.public_key) {
+      updateData.public_key = randomUUID();
+    }
+
+    // Remove public_key when making a board private
+    if (updateData.is_public === false) {
+      updateData.public_key = null;
+    }
+
+    // Map camelCase field names to snake_case for database
+    const mappedUpdateData: any = {};
+
+    // Map each field to its database column name
+    if (updateData.boardName !== undefined)
+      mappedUpdateData.board_name = updateData.boardName;
+    if (updateData.description !== undefined)
+      mappedUpdateData.description = updateData.description;
+    if (updateData.elements !== undefined)
+      mappedUpdateData.elements = updateData.elements;
+    if (updateData.periodConfig !== undefined)
+      mappedUpdateData.period_config = updateData.periodConfig;
+    if (updateData.boardConfig !== undefined)
+      mappedUpdateData.board_config = updateData.boardConfig;
+    if (updateData.layoutConfig !== undefined)
+      mappedUpdateData.layout_config = updateData.layoutConfig;
+    if (updateData.instanceId !== undefined)
+      mappedUpdateData.instance_id = updateData.instanceId;
+    if (updateData.is_public !== undefined)
+      mappedUpdateData.is_public = updateData.is_public;
+    if (updateData.is_template !== undefined)
+      mappedUpdateData.is_template = updateData.is_template;
+    if (updateData.thumbnail_url !== undefined)
+      mappedUpdateData.thumbnail_url = updateData.thumbnail_url;
+    if (updateData.tags !== undefined) mappedUpdateData.tags = updateData.tags;
+    if (updateData.public_key !== undefined)
+      mappedUpdateData.public_key = updateData.public_key;
+
+    console.log(
+      "[API /api/saved-boards][PUT] mapped update data keys =",
+      Object.keys(mappedUpdateData)
+    );
+
+    // Update the board
+    const { data: board, error } = await supabase
+      .from("saved_boards")
+      .update(mappedUpdateData)
+      .eq("id", boardId)
+      .eq("user_id", user.id) // Extra safety check
+      .select()
+      .single();
+
+    if (error) {
+      console.error("[API /api/saved-boards][PUT] error:", error.message);
+      return NextResponse.json(
+        {
+          success: false,
+          error: error.message,
+        },
+        { status: 500 }
+      );
+    }
+
+    if (!board) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Board not found or access denied",
+        },
+        { status: 404 }
+      );
+    }
+
+    console.log("[API /api/saved-boards][PUT] updated id =", board.id);
+
+    return NextResponse.json({
+      success: true,
+      data: board,
+    });
+  } catch (error: any) {
+    console.error("[API /api/saved-boards][PUT] fatal error:", error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: error.message || "Internal server error",
+      },
+      { status: 500 }
+    );
+  }
+}
+
+// DELETE: Delete a saved board
+export async function DELETE(request: NextRequest) {
+  try {
+    const searchParams = request.nextUrl.searchParams;
+    const boardId = searchParams.get("boardId");
+
+    console.log("[API /api/saved-boards][DELETE] boardId =", boardId);
+
+    if (!boardId) {
+      return NextResponse.json(
+        { error: "Board ID is required" },
+        { status: 400 }
+      );
+    }
+
+    // Authenticate the request
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 }
+      );
+    }
+
+    console.log("[API /api/saved-boards][DELETE] auth user =", user.id);
+
+    // Check if user owns this board
+    const { data: existingBoard, error: fetchError } = await supabase
+      .from("saved_boards")
+      .select("user_id")
+      .eq("id", boardId)
+      .single();
+
+    if (fetchError || !existingBoard) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Board not found",
+        },
+        { status: 404 }
+      );
+    }
+
+    if (existingBoard.user_id !== user.id) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Access denied",
+        },
+        { status: 403 }
+      );
+    }
+
+    // Delete the board
+    const { error } = await supabase
+      .from("saved_boards")
+      .delete()
+      .eq("id", boardId)
+      .eq("user_id", user.id); // Extra safety check
+
+    if (error) {
+      console.error("[API /api/saved-boards][DELETE] error:", error.message);
+      return NextResponse.json(
+        {
+          success: false,
+          error: error.message,
+        },
+        { status: 500 }
+      );
+    }
+
+    console.log("[API /api/saved-boards][DELETE] deleted id =", boardId);
+
+    return NextResponse.json({
+      success: true,
+      message: "Board deleted successfully",
+    });
+  } catch (error: any) {
+    console.error("[API /api/saved-boards][DELETE] fatal error:", error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: error.message || "Internal server error",
+      },
+      { status: 500 }
+    );
+  }
+}

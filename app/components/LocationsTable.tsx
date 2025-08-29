@@ -1,0 +1,270 @@
+'use client';
+
+import { useState } from 'react';
+
+interface Location {
+  id: string;
+  name: string;
+  parent?: string;
+  parent_name?: string;
+  links?: any[];
+}
+
+interface LocationsTableProps {
+  data: {
+    items: Location[];
+    count: number;
+    hasMore: boolean;
+    links: any[];
+  } | null;
+  loading: boolean;
+  error: string | null; 
+}
+
+export default function LocationsTable({ data, loading, error }: LocationsTableProps) {
+  const [viewMode, setViewMode] = useState<'table' | 'json'>('table');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [activeTab, setActiveTab] = useState<'all' | 'main' | 'sub'>('all');
+
+  if (loading) {
+    return (
+      <div className="w-full p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
+        <div className="animate-pulse flex space-x-4">
+          <div className="flex-1 space-y-6 py-1">
+            <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+            <div className="space-y-3">
+              <div className="grid grid-cols-3 gap-4">
+                <div className="h-4 bg-gray-200 rounded col-span-1"></div>
+                <div className="h-4 bg-gray-200 rounded col-span-1"></div>
+                <div className="h-4 bg-gray-200 rounded col-span-1"></div>
+              </div>
+              <div className="h-4 bg-gray-200 rounded"></div>
+              <div className="h-4 bg-gray-200 rounded"></div>
+              <div className="h-4 bg-gray-200 rounded"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="w-full p-4 bg-white rounded-lg border border-red-200 text-red-500 shadow-sm">
+        <h2 className="text-lg font-medium mb-2">Error Loading Locations</h2>
+        <p>{error}</p>
+      </div>
+    );
+  }
+
+  if (!data || !data.items || data.items.length === 0) {
+    return (
+      <div className="w-full p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
+        <h2 className="text-lg font-medium text-gray-800">No locations data available</h2>
+      </div>
+    );
+  }
+
+  // Filter locations based on active tab
+  const filteredLocations = data.items.filter(location => {
+    if (activeTab === 'all') return true;
+    if (activeTab === 'main') return !location.parent;
+    if (activeTab === 'sub') return !!location.parent;
+    return true;
+  });
+
+  // Pagination logic
+  const totalPages = Math.ceil(filteredLocations.length / itemsPerPage);
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentItems = filteredLocations.slice(indexOfFirstItem, indexOfLastItem);
+
+  // Pagination controls
+  const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+  const nextPage = () => setCurrentPage(prev => Math.min(prev + 1, totalPages));
+  const prevPage = () => setCurrentPage(prev => Math.max(prev - 1, 1));
+
+  return (
+    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+      <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+        <h2 className="text-lg font-medium text-gray-800">LOCATIONS</h2>
+        <div className="flex space-x-2">
+          <button
+            onClick={() => setViewMode('table')}
+            className={`px-3 py-1 text-sm rounded-md ${
+              viewMode === 'table'
+                ? 'bg-blue-500 text-white'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            Table View
+          </button>
+          <button
+            onClick={() => setViewMode('json')}
+            className={`px-3 py-1 text-sm rounded-md ${
+              viewMode === 'json'
+                ? 'bg-blue-500 text-white'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            JSON View
+          </button>
+        </div>
+      </div>
+
+      {viewMode === 'table' ? (
+        <>
+          <div className="px-6 py-3 bg-gray-50 border-b border-gray-200">
+            <div className="flex items-center">
+              <div className="flex space-x-1">
+                <button
+                  onClick={() => {
+                    setActiveTab('all');
+                    setCurrentPage(1);
+                  }}
+                  className={`px-3 py-1 text-sm rounded-md ${
+                    activeTab === 'all'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-white text-gray-700 hover:bg-gray-100'
+                  }`}
+                >
+                  All
+                </button>
+                <button
+                  onClick={() => {
+                    setActiveTab('main');
+                    setCurrentPage(1);
+                  }}
+                  className={`px-3 py-1 text-sm rounded-md ${
+                    activeTab === 'main'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-white text-gray-700 hover:bg-gray-100'
+                  }`}
+                >
+                  Main Locations
+                </button>
+                <button
+                  onClick={() => {
+                    setActiveTab('sub');
+                    setCurrentPage(1);
+                  }}
+                  className={`px-3 py-1 text-sm rounded-md ${
+                    activeTab === 'sub'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-white text-gray-700 hover:bg-gray-100'
+                  }`}
+                >
+                  Sub Locations
+                </button>
+              </div>
+
+              <div className="ml-auto flex items-center space-x-2">
+                <span className="text-sm text-gray-500">Show:</span>
+                <select 
+                  value={itemsPerPage} 
+                  onChange={(e) => {
+                    setItemsPerPage(Number(e.target.value));
+                    setCurrentPage(1);
+                  }}
+                  className="text-sm border border-gray-300 rounded p-1"
+                >
+                  <option value={10}>10</option>
+                  <option value={20}>20</option>
+                  <option value={50}>50</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="border-b border-gray-200 bg-gray-50 text-left text-sm font-medium text-gray-500">
+                  <th className="px-6 py-3">Location Name</th>
+                  <th className="px-6 py-3">Parent Location</th>
+                  <th className="px-6 py-3">Type</th>
+                </tr>
+              </thead>
+              <tbody>
+                {currentItems.map((location) => (
+                  <tr
+                    key={location.id}
+                    className="border-b border-gray-200 text-sm text-gray-700 last:border-0 hover:bg-gray-50"
+                  >
+                    <td className="px-6 py-4 font-medium">{location.name}</td>
+                    <td className="px-6 py-4">{location.parent_name || '-'}</td>
+                    <td className="px-6 py-4">
+                      <span className={`px-2 py-1 rounded-full text-xs ${
+                        !location.parent 
+                          ? 'bg-blue-100 text-blue-800' 
+                          : 'bg-purple-100 text-purple-800'
+                      }`}>
+                        {!location.parent ? 'Main Location' : 'Sub Location'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="px-6 py-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
+            <div className="text-sm text-gray-500">
+              Showing {indexOfFirstItem + 1}-{Math.min(indexOfLastItem, filteredLocations.length)} of {filteredLocations.length} locations
+            </div>
+            <div className="flex space-x-1">
+              <button
+                onClick={prevPage}
+                disabled={currentPage === 1}
+                className="px-3 py-1 rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Previous
+              </button>
+              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                // Show 5 pages max, centered around current page
+                let pageNum;    
+                if (totalPages <= 5) {
+                  pageNum = i + 1;
+                } else if (currentPage <= 3) {
+                  pageNum = i + 1;
+                } else if (currentPage >= totalPages - 2) {
+                  pageNum = totalPages - 4 + i;
+                } else {
+                  pageNum = currentPage - 2 + i;
+                }
+                
+                return (
+                  <button
+                    key={pageNum}
+                    onClick={() => paginate(pageNum)}
+                    className={`w-8 h-8 flex items-center justify-center rounded ${
+                      currentPage === pageNum
+                        ? 'bg-blue-500 text-white'
+                        : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-100'
+                    }`}
+                  >
+                    {pageNum}
+                  </button> 
+                );
+              })}
+              <button
+                onClick={nextPage}
+                disabled={currentPage === totalPages}
+                className="px-3 py-1 rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className="p-4">
+          <pre className="bg-gray-50 p-4 rounded overflow-auto text-xs max-h-[500px]">
+            {JSON.stringify(data, null, 2)}
+          </pre>
+        </div>
+      )}
+    </div>
+  );
+} 

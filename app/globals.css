@@ -1,0 +1,33 @@
+/* React Grid Layout CSS imports */
+@import "react-grid-layout/css/styles.css";
+@import "react-resizable/css/styles.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --fathom-teal: #4ecdc4;
+  --fathom-navy: #0f1e36;
+  --fathom-navy-light: #152642;
+}
+
+body {
+  @apply antialiased;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-black;
+  }
+}
+
+@layer components {
+  .nav-link {
+    @apply relative px-3 py-2 text-white hover:text-fathom-teal transition-colors;
+  }
+
+  .nav-link-arrow {
+    @apply ml-1 inline-block;
+  }
+}
