@@ -21,6 +21,24 @@ export default function DashboardBoardPage() {
   const [isPublicView, setIsPublicView] = useState(false);
   const router = useRouter();
 
+  useEffect(() => {
+    const handleClickOutside = (event: any) => {
+      const menu = document.getElementById("mobile-menu");
+      const button = event.target.closest("button");
+
+      if (
+        menu &&
+        !menu.contains(event.target as Node) &&
+        !button?.contains(event.target as Node)
+      ) {
+        menu.classList.add("hidden");
+      }
+    };
+
+    document.addEventListener("click", handleClickOutside);
+    return () => document.removeEventListener("click", handleClickOutside);
+  }, []);
+
   // Function to calculate time window display from database data
   const calculateTimeWindow = useCallback((data: { [key: string]: any[] }) => {
     const periods = Object.keys(data);
@@ -544,219 +562,383 @@ export default function DashboardBoardPage() {
         <main className="flex-1 overflow-auto bg-gray-50">
           <div className="max-w-full relative">
             {/* Unified Sticky Header */}
-            <div className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
-              <div className="px-6 py-4">
+            <div className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm ">
+              <div className="px-4 sm:px-6 py-4 ">
                 {/* Main Title and Description */}
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                <div className="flex items-center justify-between mb-4 lg:space-y-0 ">
+                  <div className="flex items-center gap-10 flex-1">
+                    <h1 className="text-md sm:text-3xl font-bold text-gray-900">
                       Visual Board
                     </h1>
                   </div>
 
-                  <div className="flex items-center space-x-3">
-                    <div className="flex items-center text-sm text-gray-500">
-                      <Calendar className="h-4 w-4 mr-2" />
-                      <span>
-                        Data Range:{" "}
-                        {dataStatus === "checking" ? (
-                          <span className="text-blue-600">
-                            Checking for data...
-                          </span>
-                        ) : dataStatus === "loading" ? (
-                          <span className="text-blue-600">Loading...</span>
-                        ) : dataStatus === "error" ? (
-                          <span className="text-red-600">Data unavailable</span>
-                        ) : dataStatus === "loaded" ? (
-                          timeWindowDisplay === "Loading..." ? (
+                  {/* Desktop and Tablet Layout */}
+                  <div className="flex items-center justify-end lg:space-x-3 lg:space-y-0 flex-[2]">
+                    {/* Dashboard Controls */}
+                    <div className="flex items-center space-x-3 ml-4">
+                      {/* Data Range */}
+                      <div className="flex items-center text-xs sm:text-sm text-gray-500">
+                        <Calendar className="h-4 w-4 mr-2" />
+                        <span>
+                          Data Range: <br className="sm:hidden" />
+                          {dataStatus === "checking" ? (
                             <span className="text-blue-600">
-                              Processing data...
+                              Checking for data...
                             </span>
-                          ) : timeWindowDisplay === "Data unavailable" ? (
+                          ) : dataStatus === "loading" ? (
+                            <span className="text-blue-600">Loading...</span>
+                          ) : dataStatus === "error" ? (
                             <span className="text-red-600">
                               Data unavailable
                             </span>
-                          ) : timeWindowDisplay === "No data available" ? (
-                            <span className="text-gray-600">
-                              No data available
-                            </span>
+                          ) : dataStatus === "loaded" ? (
+                            timeWindowDisplay === "Loading..." ? (
+                              <span className="text-blue-600">
+                                Processing data...
+                              </span>
+                            ) : timeWindowDisplay === "Data unavailable" ? (
+                              <span className="text-red-600">
+                                Data unavailable
+                              </span>
+                            ) : timeWindowDisplay === "No data available" ? (
+                              <span className="text-gray-600">
+                                No data available
+                              </span>
+                            ) : (
+                              timeWindowDisplay
+                            )
                           ) : (
-                            timeWindowDisplay
-                          )
-                        ) : (
-                          <span className="text-gray-600">Checking...</span>
-                        )}
-                      </span>
-                    </div>
-
-                    {/* Dashboard Controls */}
-                    <div className="flex items-center space-x-3 ml-4">
-                      {/* Save Status Display */}
-                      <div
-                        id="save-status-display"
-                        className="text-sm text-gray-500"
-                      ></div>
-
-                      {/* <button
-                        className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                        onClick={() => {
-                          // This will be connected to the board's refresh function
-                          const event = new CustomEvent("refresh-dashboard");
-                          window.dispatchEvent(event);
-                        }}
-                      >
-                        <svg
-                          className="h-4 w-4 mr-2"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          ></path>
-                        </svg>
-                        Refresh
-                      </button> */}
-
-                      <button
-                        id="public-view-toggle"
-                        className={cn(
-                          "inline-flex items-center px-3 py-2 border shadow-sm text-sm leading-4 font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2",
-                          isPublicView
-                            ? "border-red-300 text-red-700 bg-red-50 hover:bg-red-100 focus:ring-red-500"
-                            : "border-green-300 text-green-700 bg-green-50 hover:bg-green-100 focus:ring-green-500"
-                        )}
-                        onClick={() => {
-                          console.log("🔘 Public view button clicked");
-                          // This will be connected to the board's public view toggle function
-                          const event = new CustomEvent("toggle-public-view");
-                          window.dispatchEvent(event);
-                          console.log("📤 Dispatched toggle-public-view event");
-                        }}
-                      >
-                        {isPublicView ? (
-                          <svg
-                            className="h-4 w-4 mr-2"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              stroke="currentColor"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
-                            />
-                          </svg>
-                        ) : (
-                          <svg
-                            className="h-4 w-4 mr-2"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              stroke="currentColor"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                            <path
-                              stroke="currentColor"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                            />
-                          </svg>
-                        )}
-                        <span id="public-view-text">
-                          {isPublicView ? "Exit Public View" : "Public View"}
+                            <span className="text-gray-600">Checking...</span>
+                          )}
                         </span>
-                      </button>
+                      </div>
+                      {/* Mobile: Primary button + overflow menu */}
+                      <div className="flex items-center gap-2 md:hidden">
+                        <div className="relative">
+                          <button
+                            className="inline-flex items-center px-2 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                            onClick={() => {
+                              const menu =
+                                document.getElementById("mobile-menu");
+                              menu?.classList.toggle("hidden");
+                            }}
+                          >
+                            <svg
+                              className="h-4 w-4"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke="currentColor"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M12 6h.01M12 12h.01M12 18h.01"
+                              ></path>
+                            </svg>
+                          </button>
 
-                      <button
-                        className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-[#0074C7] hover:bg-[#0056a3] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                        onClick={() => {
-                          // This will be connected to the board's add element function
-                          const event = new CustomEvent("add-element");
-                          window.dispatchEvent(event);
-                        }}
-                      >
-                        <svg
-                          className="h-4 w-4 mr-2"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            stroke="currentColor"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M12 4v16m8-8H4"
-                          ></path>
-                        </svg>
-                        Add Element
-                      </button>
+                          <div
+                            id="mobile-menu"
+                            className="hidden absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-50"
+                          >
+                            <div className="py-1">
+                              {/* Save Status Display - hide on mobile */}
+                              <div
+                                id="save-status-display"
+                                className="text-sm text-gray-500 hidden sm:block"
+                              ></div>
+                              <button
+                                className="flex items-center w-full px-4 py-2 text-sm text-left text-[#0074C7] hover:bg-gray-50 "
+                                onClick={() => {
+                                  const event = new CustomEvent("add-element");
+                                  window.dispatchEvent(event);
+                                  document
+                                    .getElementById("mobile-menu")
+                                    ?.classList.add("hidden");
+                                }}
+                              >
+                                <svg
+                                  className="h-4 w-4 mr-3"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    stroke="currentColor"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M12 4v16m8-8H4"
+                                  ></path>
+                                </svg>
+                                Add Element
+                              </button>
+                              <button
+                                className={cn(
+                                  "flex items-center w-full px-4 py-2 text-sm text-left hover:bg-gray-50",
+                                  isPublicView
+                                    ? "text-red-700"
+                                    : "text-green-700",
+                                )}
+                                onClick={() => {
+                                  const event = new CustomEvent(
+                                    "toggle-public-view",
+                                  );
+                                  window.dispatchEvent(event);
+                                  document
+                                    .getElementById("mobile-menu")
+                                    ?.classList.add("hidden");
+                                }}
+                              >
+                                {isPublicView ? (
+                                  <svg
+                                    className="h-4 w-4 mr-3"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      stroke="currentColor"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
+                                    ></path>
+                                  </svg>
+                                ) : (
+                                  <svg
+                                    className="h-4 w-4 mr-3"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      stroke="currentColor"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                    ></path>
+                                    <path
+                                      stroke="currentColor"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                    ></path>
+                                  </svg>
+                                )}
+                                {isPublicView
+                                  ? "Exit Public View"
+                                  : "Public View"}
+                              </button>
 
-                      <button
-                        id="save-board-button"
-                        className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                        onClick={() => {
-                          // This will be connected to the board's save function
-                          const event = new CustomEvent("save-board");
-                          window.dispatchEvent(event);
-                        }}
-                      >
-                        <svg
-                          id="save-icon"
-                          className="h-4 w-4 mr-2"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            stroke="currentColor"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
-                          ></path>
-                        </svg>
-                        <span id="save-text">Save Board</span>
-                      </button>
+                              <button
+                                className="flex items-center w-full px-4 py-2 text-sm text-left text-gray-700 hover:bg-gray-50"
+                                onClick={() => {
+                                  const event = new CustomEvent("save-board");
+                                  window.dispatchEvent(event);
+                                  document
+                                    .getElementById("mobile-menu")
+                                    ?.classList.add("hidden");
+                                }}
+                              >
+                                <svg
+                                  className="h-4 w-4 mr-3"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    stroke="currentColor"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+                                  ></path>
+                                </svg>
+                                Save Board
+                              </button>
 
-                      <button
-                        className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                        onClick={() => {
-                          // This will be connected to the board's share function
-                          const event = new CustomEvent("share-board");
-                          window.dispatchEvent(event);
-                        }}
-                      >
-                        <svg
-                          className="h-4 w-4 mr-2"
-                          fill="none"
-                          viewBox="0 0 24 24"
+                              <button
+                                className="flex items-center w-full px-4 py-2 text-sm text-left text-gray-700 hover:bg-gray-50"
+                                onClick={() => {
+                                  const event = new CustomEvent("share-board");
+                                  window.dispatchEvent(event);
+                                  document
+                                    .getElementById("mobile-menu")
+                                    ?.classList.add("hidden");
+                                }}
+                              >
+                                <svg
+                                  className="h-4 w-4 mr-3"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    stroke="currentColor"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"
+                                  ></path>
+                                </svg>
+                                Share Board
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Desktop: All buttons visible */}
+                      <div className="hidden md:flex items-center space-x-3">
+                        <button
+                          id="public-view-toggle"
+                          className={cn(
+                            "inline-flex items-center px-3 py-2 border shadow-sm text-sm leading-4 font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2",
+                            isPublicView
+                              ? "border-red-300 text-red-700 bg-red-50 hover:bg-red-100 focus:ring-red-500"
+                              : "border-green-300 text-green-700 bg-green-50 hover:bg-green-100 focus:ring-green-500",
+                          )}
+                          onClick={() => {
+                            console.log("🔘 Public view button clicked");
+                            const event = new CustomEvent("toggle-public-view");
+                            window.dispatchEvent(event);
+                            console.log(
+                              "📤 Dispatched toggle-public-view event",
+                            );
+                          }}
                         >
-                          <path
-                            stroke="currentColor"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"
-                          ></path>
-                        </svg>
-                        Share Board
-                      </button>
+                          {/* Your existing public view button content */}
+                          {isPublicView ? (
+                            <svg
+                              className="h-4 w-4 mr-2"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke="currentColor"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
+                              ></path>
+                            </svg>
+                          ) : (
+                            <svg
+                              className="h-4 w-4 mr-2"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke="currentColor"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                              ></path>
+                              <path
+                                stroke="currentColor"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                              ></path>
+                            </svg>
+                          )}
+                          <span id="public-view-text">
+                            {isPublicView ? (
+                              <>
+                                Exit
+                                <span className="max-lg:hidden">
+                                  {" "}
+                                  Public View
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                Public
+                                <span className="max-lg:hidden"> View</span>
+                              </>
+                            )}
+                          </span>
+                        </button>
+
+                        {/* Keep your existing Add Element, Save, and Share buttons exactly as they are */}
+                        <button
+                          className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-[#0074C7] hover:bg-[#0056a3] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                          onClick={() => {
+                            const event = new CustomEvent("add-element");
+                            window.dispatchEvent(event);
+                          }}
+                        >
+                          <svg
+                            className="h-4 w-4 mr-2"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M12 4v16m8-8H4"
+                            ></path>
+                          </svg>
+                          <span>
+                            Add <span className="max-lg:hidden">Element</span>
+                          </span>
+                        </button>
+
+                        <button
+                          id="save-board-button"
+                          className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                          onClick={() => {
+                            const event = new CustomEvent("save-board");
+                            window.dispatchEvent(event);
+                          }}
+                        >
+                          <svg
+                            id="save-icon"
+                            className="h-4 w-4 mr-2"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+                            ></path>
+                          </svg>
+                          <span id="save-text">
+                            Save
+                            <span className="max-lg:hidden"> Board</span>
+                          </span>
+                        </button>
+
+                        <button
+                          className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                          onClick={() => {
+                            const event = new CustomEvent("share-board");
+                            window.dispatchEvent(event);
+                          }}
+                        >
+                          <svg
+                            className="h-4 w-4 mr-2"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"
+                            ></path>
+                          </svg>
+                          Share
+                          <span className="max-lg:hidden"> Board</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
