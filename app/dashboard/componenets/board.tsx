@@ -704,6 +704,7 @@ export default function Board({
   const [cols, setCols] = useState(defaultCols);
   const [rowHeight, setRowHeight] = useState(defaultRowHeight);
   const [resizeConfig, setResizeConfig] = useState(defaultResizeConfig);
+  const [layouts, setLayouts] = useState({});
 
   // Sync local public view state with props
   useEffect(() => {
@@ -724,6 +725,7 @@ export default function Board({
         description: boardData?.description || "Financial dashboard board",
         elements: elements,
         periodConfig: selectedPeriod,
+        layouts:layouts,
         boardConfig: {
           layoutMode,
           showHiddenElements,
@@ -809,47 +811,7 @@ export default function Board({
   };
 
   // Convert elements to grid layout format
-  const layouts = useMemo(() => {
-    console.log("🔄 Recalculating layouts for", elements.length, "elements");
 
-    // Create grid layout for all elements (including public view)
-    const gridLayout = elements.map((element) => {
-      // Find the block option to get element-specific constraints
-      const blockOption = blockOptions.find((opt) => opt.type === element.type);
-
-      return {
-        i: element.id,
-        x: element.gridPosition.x,
-        y: element.gridPosition.y,
-        w: element.width,
-        h: element.height,
-        // Use element-specific constraints if available, fallback to global constraints
-        minW: element.minWidth || blockOption?.minWidth || resizeConfig.minW,
-        minH: element.minHeight || blockOption?.minHeight || resizeConfig.minH,
-        maxW: element.maxWidth || blockOption?.maxWidth || resizeConfig.maxW,
-        maxH: element.maxHeight || blockOption?.maxHeight || resizeConfig.maxH,
-        isDraggable: !localIsPublicView,
-        isResizable: !localIsPublicView,
-      };
-    });
-
-    const result = {
-      lg: gridLayout,
-      md: gridLayout,
-      sm: gridLayout,
-      xs: gridLayout,
-      xxs: gridLayout,
-    };
-
-    console.log(
-      "🔄 Layouts updated:",
-      Object.keys(result).map(
-        (key) => `${key}: ${result[key as keyof typeof result].length} items`
-      )
-    );
-
-    return result;
-  }, [elements, localIsPublicView]);
 
   // Handle drop functionality
   const handleDrop = useCallback(
@@ -1514,6 +1476,23 @@ export default function Board({
     const validatedElements = validateInitialLayout(kpiAnalyticsElements);
 
     setElements(validatedElements);
+
+    // Generate and set the default layout
+    const generatedLayout = validatedElements.map(el => ({
+      i: el.id,
+      x: el.gridPosition.x,
+      y: el.gridPosition.y,
+      w: el.width,
+      h: el.height,
+    }));
+    setLayouts({
+      lg: generatedLayout,
+      md: generatedLayout,
+      sm: generatedLayout,
+      xs: generatedLayout,
+      xxs: generatedLayout,
+    });
+
     setHasInitialized(true);
 
     console.log(
@@ -1585,6 +1564,29 @@ export default function Board({
               validatedElements.length,
               "validated saved elements"
             );
+
+            // If the saved board has a layouts object, use it.
+            // Otherwise, generate a default one from the elements.
+            if (savedBoard.layouts && Object.keys(savedBoard.layouts).length > 0) {
+              setLayouts(savedBoard.layouts);
+              console.log("🎨 Loaded saved layouts");
+            } else {
+              console.log("🎨 No saved layouts found, generating from elements...");
+              const generatedLayout = savedBoard.elements.map(el => ({
+                i: el.id,
+                x: el.gridPosition.x,
+                y: el.gridPosition.y,
+                w: el.width,
+                h: el.height,
+              }));
+              setLayouts({
+                lg: generatedLayout,
+                md: generatedLayout,
+                sm: generatedLayout,
+                xs: generatedLayout,
+                xxs: generatedLayout,
+              });
+            }
           }
 
           // Load saved period configuration
@@ -3523,7 +3525,9 @@ export default function Board({
                       breakpoints={breakpoints}
                       cols={cols}
                       rowHeight={rowHeight}
-                      onLayoutChange={handleLayoutChange}
+                      onLayoutChange={(layout, allLayouts) => {
+                           setLayouts(allLayouts);
+                         }}
                       onResizeStart={handleResizeStart}
                       onResize={handleResizeWithSnap}
                       onResizeStop={handleResizeStop}
