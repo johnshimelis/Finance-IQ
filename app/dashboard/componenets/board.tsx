@@ -725,7 +725,7 @@ export default function Board({
         description: boardData?.description || "Financial dashboard board",
         elements: elements,
         periodConfig: selectedPeriod,
-        layouts:layouts,
+        layouts: layouts,
         boardConfig: {
           layoutMode,
           showHiddenElements,
@@ -811,7 +811,6 @@ export default function Board({
   };
 
   // Convert elements to grid layout format
-
 
   // Handle drop functionality
   const handleDrop = useCallback(
@@ -1478,7 +1477,7 @@ export default function Board({
     setElements(validatedElements);
 
     // Generate and set the default layout
-    const generatedLayout = validatedElements.map(el => ({
+    const generatedLayout = validatedElements.map((el) => ({
       i: el.id,
       x: el.gridPosition.x,
       y: el.gridPosition.y,
@@ -1567,18 +1566,21 @@ export default function Board({
 
             // If the saved board has a layouts object, use it.
             // Otherwise, generate a default one from the elements.
-            if (savedBoard.layouts && Object.keys(savedBoard.layouts).length > 0) {
+            if (
+              savedBoard.layouts &&
+              Object.keys(savedBoard.layouts).length > 0
+            ) {
               setLayouts(savedBoard.layouts);
-              console.log("🎨 Loaded saved layouts");
             } else {
-              console.log("🎨 No saved layouts found, generating from elements...");
-              const generatedLayout = savedBoard.elements.map(el => ({
-                i: el.id,
-                x: el.gridPosition.x,
-                y: el.gridPosition.y,
-                w: el.width,
-                h: el.height,
-              }));
+              const generatedLayout = savedBoard.elements.map(
+                (el: BoardElement) => ({
+                  i: el.id,
+                  x: el.gridPosition.x,
+                  y: el.gridPosition.y,
+                  w: el.width,
+                  h: el.height,
+                })
+              );
               setLayouts({
                 lg: generatedLayout,
                 md: generatedLayout,
@@ -3526,8 +3528,8 @@ export default function Board({
                       cols={cols}
                       rowHeight={rowHeight}
                       onLayoutChange={(layout, allLayouts) => {
-                           setLayouts(allLayouts);
-                         }}
+                        setLayouts(allLayouts);
+                      }}
                       onResizeStart={handleResizeStart}
                       onResize={handleResizeWithSnap}
                       onResizeStop={handleResizeStop}
