@@ -312,7 +312,9 @@ export default function DashboardKPIEfficiencyTable({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <p className="text-gray-500">No financial data available</p>
+            <p className="text-muted-foreground">
+              No financial data available
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -340,8 +342,8 @@ export default function DashboardKPIEfficiencyTable({
                 onClick={() => handleKPIToggle(kpiId)}
                 className={`px-2 py-1 text-xs rounded ${
                   selectedKPIs.includes(kpiId)
-                    ? "bg-cyan-100 text-cyan-700"
-                    : "bg-gray-100 text-gray-500"
+                    ? "bg-cyan-100 dark:bg-cyan-900/20 text-cyan-700 dark:text-cyan-300"
+                    : "bg-secondary dark:bg-gray-600 text-muted-foreground"
                 }`}
               >
                 {kpiId === "assetTurnover"
@@ -375,7 +377,7 @@ export default function DashboardKPIEfficiencyTable({
                 <div className="text-lg font-bold text-cyan-600">
                   {summaryStats[kpiId]?.average}
                 </div>
-                <div className="text-xs text-gray-500">
+                <div className="text-xs text-muted-foreground">
                   {kpiId === "assetTurnover"
                     ? "Asset Turnover"
                     : kpiId === "inventoryTurnover"
@@ -433,7 +435,10 @@ export default function DashboardKPIEfficiencyTable({
               </thead>
               <tbody>
                 {tableData.map((row, index) => (
-                  <tr key={row.period} className="border-b hover:bg-gray-50">
+                  <tr
+                    key={row.period}
+                    className="border-b hover:bg-muted"
+                  >
                     <td className="py-2 font-medium">{row.period}</td>
                     {selectedKPIs.includes("assetTurnover") && (
                       <td className="text-right py-2">
@@ -482,7 +487,7 @@ export default function DashboardKPIEfficiencyTable({
           </div>
         )}
 
-        <div className="mt-4 text-xs text-gray-500 text-center">
+        <div className="mt-4 text-xs text-muted-foreground text-center">
           Data from {tableData.length} periods across the selected time range
         </div>
       </CardContent>

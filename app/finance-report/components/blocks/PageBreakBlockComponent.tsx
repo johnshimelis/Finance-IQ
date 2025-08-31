@@ -44,7 +44,7 @@ export default function PageBreakBlockComponent({
   return (
     <div
       className={`group relative py-2 transition-all duration-200 cursor-pointer ${
-        isSelected ? 'bg-blue-50 rounded' : 'hover:bg-gray-50 rounded'
+        isSelected ? 'bg-blue-50 dark:bg-blue-900/20 rounded' : 'hover:bg-muted rounded'
       } ${isDragging ? 'opacity-50' : ''} ${isInColumn ? 'mx-2' : ''}`}
       onClick={onSelect}
       onDragOver={onDragOver}
@@ -58,11 +58,11 @@ export default function PageBreakBlockComponent({
         <Button
           variant="ghost"
           size="sm"
-          className="h-5 w-5 p-0 hover:bg-gray-200"
+          className="h-5 w-5 p-0 hover:bg-secondary"
           draggable
           onDragStart={onDragStart}
         >
-          <GripVertical className="h-3 w-3 text-gray-400" />
+          <GripVertical className="h-3 w-3 text-muted-foreground" />
         </Button>
         <Button
           variant="ghost"
@@ -82,11 +82,11 @@ export default function PageBreakBlockComponent({
       {/* Simple line with centered text */}
       <div className="flex items-center justify-center py-3">
         <div className="flex items-center w-full">
-          <div className="flex-1 border-t border-gray-300"></div>
+          <div className="flex-1 border-t border-border"></div>
           <div className="px-4">
-            <span className="text-xs italic text-gray-400 font-light">page break</span>
+            <span className="text-xs italic text-muted-foreground font-light">page break</span>
           </div>
-          <div className="flex-1 border-t border-gray-300"></div>
+          <div className="flex-1 border-t border-border"></div>
         </div>
       </div>
 
@@ -98,7 +98,7 @@ export default function PageBreakBlockComponent({
             placeholder="Optional label..."
             value={block.label || ''}
             onChange={(e) => handleLabelChange(e.target.value)}
-            className="w-full text-xs text-gray-500 bg-transparent border-none outline-none placeholder-gray-300 text-center italic"
+            className="w-full text-xs text-muted-foreground bg-transparent border-none outline-none placeholder-gray-300 text-center italic"
             onClick={(e) => e.stopPropagation()}
           />
         </div>

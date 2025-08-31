@@ -410,7 +410,9 @@ export default function DashboardKPIEfficiencyChart({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <p className="text-gray-500">No financial data available</p>
+            <p className="text-muted-foreground">
+              No financial data available
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -438,8 +440,8 @@ export default function DashboardKPIEfficiencyChart({
                 onClick={() => handleKPIToggle(kpiId)}
                 className={`px-2 py-1 text-xs rounded ${
                   selectedKPIs.includes(kpiId)
-                    ? "bg-cyan-100 text-cyan-700"
-                    : "bg-gray-100 text-gray-500"
+                    ? "bg-cyan-100 dark:bg-cyan-900/20 text-cyan-700 dark:text-cyan-300"
+                    : "bg-secondary dark:bg-gray-600 text-muted-foreground"
                 }`}
               >
                 {kpiId === "assetTurnover"
@@ -472,25 +474,33 @@ export default function DashboardKPIEfficiencyChart({
               <div className="text-2xl font-bold text-cyan-600">
                 {summaryStats.average}
               </div>
-              <div className="text-xs text-gray-500">Average</div>
+              <div className="text-xs text-muted-foreground">
+                Average
+              </div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-green-600 dark:text-green-400">
                 {summaryStats.max}
               </div>
-              <div className="text-xs text-gray-500">Peak</div>
+              <div className="text-xs text-muted-foreground">
+                Peak
+              </div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-red-600">
+              <div className="text-2xl font-bold text-red-600 dark:text-red-400">
                 {summaryStats.min}
               </div>
-              <div className="text-xs text-gray-500">Low</div>
+              <div className="text-xs text-muted-foreground">
+                Low
+              </div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-orange-600">
                 {summaryStats.trend}%
               </div>
-              <div className="text-xs text-gray-500">Trend</div>
+              <div className="text-xs text-muted-foreground">
+                Trend
+              </div>
             </div>
           </div>
         )}
@@ -506,7 +516,7 @@ export default function DashboardKPIEfficiencyChart({
           />
         </div>
 
-        <div className="mt-4 text-xs text-gray-500 text-center">
+        <div className="mt-4 text-xs text-muted-foreground text-center">
           Data from {summaryStats?.periods || 0} periods across the selected
           time range
         </div>

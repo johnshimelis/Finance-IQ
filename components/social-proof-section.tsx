@@ -67,7 +67,7 @@ export default function SocialProofSection() {
           </Link>
         </div>
 
-        <hr className="border-gray-200 mb-16" />
+        <hr className="border-border mb-16" />
 
         {/* Testimonial */}
         <div className="max-w-3xl mx-auto text-center">
@@ -98,12 +98,12 @@ export default function SocialProofSection() {
                 alt="Tricia O'Connor"
                 width={64}
                 height={64}
-                className="rounded-full bg-gray-200"
+                className="rounded-full bg-secondary"
               />
             </div>
             <div className="text-left">
               <p className="font-medium text-xl text-fathom-navy italic">Tricia O'Connor</p>
-              <p className="text-gray-600">Founder, O'Connor CPA Firm</p>
+              <p className="text-muted-foreground">Founder, O'Connor CPA Firm</p>
             </div>
           </div>
         </div>

@@ -218,7 +218,9 @@ export default function DashboardQuarterlyTable({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <p className="text-gray-500">No financial data available</p>
+            <p className="text-muted-foreground">
+              No financial data available
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -235,28 +237,36 @@ export default function DashboardQuarterlyTable({
         {summaryStats && tableConfig?.showSummary !== false && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <div className="text-center">
-              <div className="text-2xl font-bold text-blue-600">
+              <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                 {summaryStats.totalRevenue}
               </div>
-              <div className="text-xs text-gray-500">Total Revenue</div>
+              <div className="text-xs text-muted-foreground">
+                Total Revenue
+              </div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-green-600 dark:text-green-400">
                 {summaryStats.totalNetIncome}
               </div>
-              <div className="text-xs text-gray-500">Total Net Income</div>
+              <div className="text-xs text-muted-foreground">
+                Total Net Income
+              </div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-purple-600">
+              <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
                 {summaryStats.avgRevenue}
               </div>
-              <div className="text-xs text-gray-500">Avg Revenue</div>
+              <div className="text-xs text-muted-foreground">
+                Avg Revenue
+              </div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-orange-600">
+              <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
                 {summaryStats.revenueGrowth}%
               </div>
-              <div className="text-xs text-gray-500">Revenue Growth</div>
+              <div className="text-xs text-muted-foreground">
+                Revenue Growth
+              </div>
             </div>
           </div>
         )}
@@ -281,7 +291,7 @@ export default function DashboardQuarterlyTable({
                 {quarterlyData.map((quarter, index) => (
                   <tr
                     key={quarter.quarter}
-                    className="border-b hover:bg-gray-50"
+                    className="border-b hover:bg-muted"
                   >
                     <td className="py-2 font-medium">{quarter.quarter}</td>
                     <td className="text-right py-2">
@@ -290,7 +300,7 @@ export default function DashboardQuarterlyTable({
                     <td className="text-right py-2">
                       {formatCurrency(quarter.cogs)}
                     </td>
-                    <td className="text-right py-2 text-green-600 font-medium">
+                    <td className="text-right py-2 text-green-600 dark:text-green-400 font-medium">
                       {formatCurrency(quarter.grossProfit)}
                     </td>
                     <td className="text-right py-2">
@@ -299,8 +309,8 @@ export default function DashboardQuarterlyTable({
                     <td
                       className={`text-right py-2 font-medium ${
                         quarter.netIncome >= 0
-                          ? "text-green-600"
-                          : "text-red-600"
+                          ? "text-green-600 dark:text-green-400"
+                          : "text-red-600 dark:text-red-400"
                       }`}
                     >
                       {formatCurrency(quarter.netIncome)}
@@ -321,7 +331,7 @@ export default function DashboardQuarterlyTable({
           </div>
         )}
 
-        <div className="mt-4 text-xs text-gray-500 text-center">
+        <div className="mt-4 text-xs text-muted-foreground text-center">
           Data from {quarterlyData.length} quarters across the selected time
           range
         </div>

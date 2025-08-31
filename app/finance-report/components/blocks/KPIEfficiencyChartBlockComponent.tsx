@@ -371,16 +371,16 @@ export default function KPIEfficiencyChartBlockComponent({
       const dataPoint = rowsToRender.find(dp => dp.period === label)
       
       return (
-        <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
-          <p className="font-medium text-gray-900 mb-2">{label}</p>
+        <div className="bg-white p-3 border border-border rounded-lg shadow-lg">
+          <p className="font-medium text-foreground mb-2">{label}</p>
           {payload.map((entry: any, index: number) => (
             <div key={index} className="flex items-center space-x-2 text-sm">
               <div 
                 className="w-3 h-3 rounded-full" 
                 style={{ backgroundColor: entry.color }}
               />
-              <span className="text-gray-600">{entry.name}:</span>
-              <span className="font-medium text-gray-900">
+              <span className="text-muted-foreground">{entry.name}:</span>
+              <span className="font-medium text-foreground">
                 {formatValue(entry.value, entry.dataKey, dataPoint)}
               </span>
             </div>
@@ -482,15 +482,15 @@ export default function KPIEfficiencyChartBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-            <h2 className="text-base font-semibold text-gray-900">Chart Settings</h2>
+            <h2 className="text-base font-semibold text-foreground">Chart Settings</h2>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleCancelEdit}
-              className="h-8 w-8 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+              className="h-8 w-8 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-muted"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -501,20 +501,20 @@ export default function KPIEfficiencyChartBlockComponent({
             <div className="p-6 space-y-8">
               {/* Chart Title */}
               <div className="space-y-3">
-                <Label className="text-sm font-medium text-gray-700">Title</Label>
+                <Label className="text-sm font-medium text-foreground">Title</Label>
                 <Input
                   value={previewData.title}
                   onChange={(e) => updatePreviewData('title', e.target.value)}
                   placeholder="Chart title"
-                  className="h-9 text-sm border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  className="h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
               {/* Series */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium text-gray-700">Series</Label>
-                  <span className="text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded">
+                  <Label className="text-sm font-medium text-foreground">Series</Label>
+                  <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
                     {previewData.metrics.filter(m => m.enabled).length} of {previewData.metrics.length} selected
                   </span>
                 </div>
@@ -523,8 +523,8 @@ export default function KPIEfficiencyChartBlockComponent({
                   {previewData.metrics.map((metric) => (
                     <div key={metric.id} className={`p-4 border rounded-lg transition-all ${
                       metric.enabled 
-                        ? 'border-gray-200 bg-white' 
-                        : 'border-gray-100 bg-gray-50/50'
+                        ? 'border-border bg-white' 
+                        : 'border-gray-100 bg-muted/50'
                     }`}>
                       {/* Metric Header */}
                       <div className="flex items-center justify-between mb-4">
@@ -532,12 +532,12 @@ export default function KPIEfficiencyChartBlockComponent({
                           <Popover>
                             <PopoverTrigger asChild>
                               <button
-                                className="w-6 h-6 rounded border border-gray-300 hover:border-gray-400 transition-colors"
+                                className="w-6 h-6 rounded border border-border hover:border-gray-400 transition-colors"
                                 style={{ backgroundColor: metric.enabled ? metric.color : '#e5e7eb' }}
                                 disabled={!metric.enabled}
                               />
                             </PopoverTrigger>
-                            <PopoverContent className="w-40 p-3 bg-white border border-gray-200 shadow-lg" side="right" align="start" sideOffset={10}>
+                            <PopoverContent className="w-40 p-3 bg-white border border-border shadow-lg" side="right" align="start" sideOffset={10}>
                               <div className="grid grid-cols-4 gap-1.5">
                                 {chartColors.map((color) => (
                                   <button
@@ -556,7 +556,7 @@ export default function KPIEfficiencyChartBlockComponent({
                                     className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
                                       metric.color === color.value 
                                         ? 'border-gray-900 ring-2 ring-blue-500' 
-                                        : 'border-gray-300'
+                                        : 'border-border'
                                     }`}
                                     style={{ backgroundColor: color.color }}
                                     title={color.label}
@@ -566,10 +566,10 @@ export default function KPIEfficiencyChartBlockComponent({
                             </PopoverContent>
                           </Popover>
                           <div>
-                            <div className="text-sm font-medium text-gray-900">
+                            <div className="text-sm font-medium text-foreground">
                               {metric.label}
                             </div>
-                            <div className="text-xs text-gray-500">Efficiency metric</div>
+                            <div className="text-xs text-muted-foreground">Efficiency metric</div>
                           </div>
                         </div>
                         {/* Custom iOS-style Toggle */}
@@ -577,7 +577,7 @@ export default function KPIEfficiencyChartBlockComponent({
                           onClick={() => updateMetric(metric.id, { enabled: !metric.enabled })}
                           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                             metric.enabled 
-                              ? 'bg-green-500' 
+                              ? 'bg-green-50 dark:bg-green-900/200' 
                               : 'bg-gray-400'
                           }`}
                         >
@@ -593,15 +593,15 @@ export default function KPIEfficiencyChartBlockComponent({
                       {metric.enabled && (
                         <div className="space-y-3">
                           <div className="flex items-center space-x-3">
-                            <Label className="text-xs text-gray-500 uppercase tracking-wide w-16">Chart Type</Label>
+                            <Label className="text-xs text-muted-foreground uppercase tracking-wide w-16">Chart Type</Label>
                             <Select
                               value={metric.chartType}
                               onValueChange={(value) => updateMetric(metric.id, { chartType: value as 'line' | 'bar' | 'area' })}
                             >
-                              <SelectTrigger className="h-8 w-28 text-sm border-gray-200">
+                              <SelectTrigger className="h-8 w-28 text-sm border-border">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                              <SelectContent className="bg-white border border-border shadow-lg">
                                 {chartTypeOptions.map((option) => {
                                   const IconComponent = option.icon
                                   return (
@@ -623,15 +623,15 @@ export default function KPIEfficiencyChartBlockComponent({
                 </div>
               </div>
 
-              <div className="h-px bg-gray-200" />
+              <div className="h-px bg-secondary" />
 
               {/* Date Range */}
               <div className="space-y-4">
-                <Label className="text-sm font-medium text-gray-700">Date Range</Label>
+                <Label className="text-sm font-medium text-foreground">Date Range</Label>
                 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label className="text-xs text-gray-500 uppercase tracking-wide">From</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">From</Label>
                     <Select
                       value={previewData.dateRange.startMonth || ''}
                       onValueChange={(value) => updatePreviewData('dateRange', {
@@ -639,10 +639,10 @@ export default function KPIEfficiencyChartBlockComponent({
                         startMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="Start month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                      <SelectContent className="bg-white border border-border shadow-lg">
                         {availableMonths.map((month) => (
                           <SelectItem key={month.key} value={month.key}>
                             {month.label}
@@ -653,7 +653,7 @@ export default function KPIEfficiencyChartBlockComponent({
                   </div>
                   
                   <div className="space-y-2">
-                    <Label className="text-xs text-gray-500 uppercase tracking-wide">To</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">To</Label>
                     <Select
                       value={previewData.dateRange.endMonth || ''}
                       onValueChange={(value) => updatePreviewData('dateRange', {
@@ -661,10 +661,10 @@ export default function KPIEfficiencyChartBlockComponent({
                         endMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="End month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                      <SelectContent className="bg-white border border-border shadow-lg">
                         {availableMonths.map((month) => (
                           <SelectItem key={month.key} value={month.key}>
                             {month.label}
@@ -676,20 +676,20 @@ export default function KPIEfficiencyChartBlockComponent({
                 </div>
               </div>
 
-              <div className="h-px bg-gray-200" />
+              <div className="h-px bg-secondary" />
 
               {/* Display Options */}
               <div className="space-y-4">
-                <Label className="text-sm font-medium text-gray-700">Display Options</Label>
+                <Label className="text-sm font-medium text-foreground">Display Options</Label>
                 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Legend</span>
+                    <span className="text-sm text-muted-foreground">Legend</span>
                     <button
                       onClick={() => updatePreviewData('showLegend', !previewData.showLegend)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                         previewData.showLegend 
-                          ? 'bg-green-500' 
+                          ? 'bg-green-50 dark:bg-green-900/200' 
                           : 'bg-gray-400'
                       }`}
                     >
@@ -702,12 +702,12 @@ export default function KPIEfficiencyChartBlockComponent({
                   </div>
                   
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Grid lines</span>
+                    <span className="text-sm text-muted-foreground">Grid lines</span>
                     <button
                       onClick={() => updatePreviewData('showGrid', !previewData.showGrid)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                         previewData.showGrid 
-                          ? 'bg-green-500' 
+                          ? 'bg-green-50 dark:bg-green-900/200' 
                           : 'bg-gray-400'
                       }`}
                     >
@@ -735,7 +735,7 @@ export default function KPIEfficiencyChartBlockComponent({
               <Button 
                 variant="outline" 
                 onClick={handleCancelEdit}
-                className="flex-1 h-9 text-sm font-medium border-gray-200 text-gray-700 hover:bg-gray-50"
+                className="flex-1 h-9 text-sm font-medium border-border text-foreground hover:bg-muted"
               >
                 Cancel
               </Button>
@@ -751,7 +751,7 @@ export default function KPIEfficiencyChartBlockComponent({
     <>
       <div
         className={`group relative rounded-lg border bg-white transition-all duration-200 ${
-          isSelected ? 'ring-2 ring-blue-500 border-blue-200' : 'border-gray-200 hover:border-gray-300'
+          isSelected ? 'ring-2 ring-blue-500 border-blue-200 dark:border-blue-800' : 'border-border hover:border-border'
         } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}
         onDragStart={onDragStart}
@@ -765,11 +765,11 @@ export default function KPIEfficiencyChartBlockComponent({
         <div className="flex items-center justify-between p-4 border-b border-gray-100">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
-              <BarChart3 className="w-4 h-4 text-blue-600" />
+              <BarChart3 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h3 className="text-sm font-medium text-gray-900">{previewData.title}</h3>
-              <p className="text-xs text-gray-500">Efficiency metrics chart</p>
+              <h3 className="text-sm font-medium text-foreground">{previewData.title}</h3>
+              <p className="text-xs text-muted-foreground">Efficiency metrics chart</p>
             </div>
           </div>
           
@@ -781,7 +781,7 @@ export default function KPIEfficiencyChartBlockComponent({
               size="sm"
               variant="ghost"
               onClick={handleEdit}
-              className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50"
+              className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
               title="Edit chart settings"
             >
               <Edit className="w-4 h-4" />
@@ -790,7 +790,7 @@ export default function KPIEfficiencyChartBlockComponent({
               size="sm"
               variant="ghost"
               onClick={handleDelete}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
               title="Delete chart"
             >
               <Trash2 className="w-4 h-4" />
@@ -808,15 +808,15 @@ export default function KPIEfficiencyChartBlockComponent({
           {/* Chart content - directly implemented instead of using KPIEfficiencyChartSection */}
           <div className="space-y-4">
             {/* <div>
-              <h3 className="text-lg font-semibold text-gray-900">{previewData.title}</h3>
-              <p className="text-sm text-gray-600">{previewData.description}</p>
+              <h3 className="text-lg font-semibold text-foreground">{previewData.title}</h3>
+              <p className="text-sm text-muted-foreground">{previewData.description}</p>
             </div> */}
             
             {/* Chart */}
             <div className="h-96">
               {rowsToRender.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full text-gray-500">
-                  <BarChart3 className="h-12 w-12 mb-2 text-gray-400" />
+                <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
+                  <BarChart3 className="h-12 w-12 mb-2 text-muted-foreground" />
                   <p>No efficiency data available for the selected period</p>
                 </div>
               ) : (

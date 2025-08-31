@@ -252,14 +252,14 @@ export default function DashboardAccountsPayableDaysKPI({
     if (apDays <= 30)
       return {
         rating: "Excellent",
-        color: "text-green-600",
+        color: "text-green-600 dark:text-green-400",
         bg: "bg-green-100",
       };
     if (apDays <= 45)
-      return { rating: "Good", color: "text-blue-600", bg: "bg-blue-100" };
+      return { rating: "Good", color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-100" };
     if (apDays <= 60)
-      return { rating: "Fair", color: "text-yellow-600", bg: "bg-yellow-100" };
-    return { rating: "Poor", color: "text-red-600", bg: "bg-red-100" };
+      return { rating: "Fair", color: "text-yellow-600 dark:text-yellow-400", bg: "bg-yellow-100" };
+    return { rating: "Poor", color: "text-red-600 dark:text-red-400", bg: "bg-red-100" };
   };
 
   if (!financialData || !aggregatedMetrics) {
@@ -270,7 +270,7 @@ export default function DashboardAccountsPayableDaysKPI({
           <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="text-center text-gray-500 py-8">
+          <div className="text-center text-muted-foreground py-8">
             No accounts payable data available for the selected time period
           </div>
         </CardContent>
@@ -293,26 +293,26 @@ export default function DashboardAccountsPayableDaysKPI({
         <div className="space-y-6">
           {/* Main KPI Display - Aggregated */}
           <div className="text-center">
-            <div className="text-4xl font-bold text-gray-900 mb-2">
+            <div className="text-4xl font-bold text-foreground mb-2">
               {aggregatedMetrics.aggregatedAPDays.toFixed(1)}
             </div>
-            <div className="text-lg text-gray-600 mb-3">Days (Aggregated)</div>
+            <div className="text-lg text-muted-foreground mb-3">Days (Aggregated)</div>
             <div
               className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${performance.bg} ${performance.color}`}
             >
               {performance.rating}
             </div>
-            <div className="text-sm text-gray-500 mt-2">
+            <div className="text-sm text-muted-foreground mt-2">
               Across {aggregatedMetrics.periodCount} periods
             </div>
           </div>
 
           {/* Period Range */}
-          <div className="p-3 bg-gray-50 rounded-lg text-center">
-            <div className="text-sm font-medium text-gray-600 mb-1">
+          <div className="p-3 bg-muted dark:bg-gray-800 rounded-lg text-center">
+            <div className="text-sm font-medium text-muted-foreground mb-1">
               Time Period
             </div>
-            <div className="text-sm text-gray-900">
+            <div className="text-sm text-foreground">
               {aggregatedMetrics.startDate.toLocaleDateString("en-US", {
                 month: "short",
                 year: "numeric",
@@ -327,32 +327,32 @@ export default function DashboardAccountsPayableDaysKPI({
 
           {/* Trend Analysis */}
           {trendAnalysis && (
-            <div className="p-4 bg-gray-50 rounded-lg">
+            <div className="p-4 bg-muted rounded-lg">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">
+                <span className="text-sm font-medium text-muted-foreground">
                   Trend Analysis (First Half vs Second Half)
                 </span>
                 <div className="flex items-center gap-2">
                   {trendAnalysis.trend === "up" && (
-                    <TrendingUp className="h-4 w-4 text-red-600" />
+                    <TrendingUp className="h-4 w-4 text-red-600 dark:text-red-400" />
                   )}
                   {trendAnalysis.trend === "down" && (
-                    <TrendingDown className="h-4 w-4 text-green-600" />
+                    <TrendingDown className="h-4 w-4 text-green-600 dark:text-green-400" />
                   )}
                   {trendAnalysis.trend === "stable" && (
-                    <Minus className="h-4 w-4 text-gray-400" />
+                    <Minus className="h-4 w-4 text-muted-foreground" />
                   )}
                 </div>
               </div>
               <div
                 className={`text-lg font-semibold ${
-                  trendAnalysis.change >= 0 ? "text-red-600" : "text-green-600"
+                  trendAnalysis.change >= 0 ? "text-red-600 dark:text-red-400" : "text-green-600 dark:text-green-400"
                 }`}
               >
                 {trendAnalysis.change >= 0 ? "+" : ""}
                 {trendAnalysis.change.toFixed(1)} days
               </div>
-              <div className="text-sm text-gray-500">
+              <div className="text-sm text-muted-foreground">
                 {trendAnalysis.changePercent >= 0 ? "+" : ""}
                 {trendAnalysis.changePercent.toFixed(1)}% change
               </div>
@@ -361,16 +361,16 @@ export default function DashboardAccountsPayableDaysKPI({
 
           {/* Aggregated Key Metrics */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-3 bg-blue-50 rounded-lg">
-              <div className="text-sm font-medium text-blue-600 mb-1">
+            <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+              <div className="text-sm font-medium text-blue-600 dark:text-blue-400 mb-1">
                 Total AP Balance
               </div>
               <div className="text-lg font-semibold text-blue-900">
                 {formatCurrency(aggregatedMetrics.totalAccountsPayable)}
               </div>
             </div>
-            <div className="p-3 bg-green-50 rounded-lg">
-              <div className="text-sm font-medium text-green-600 mb-1">
+            <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+              <div className="text-sm font-medium text-green-600 dark:text-green-400 mb-1">
                 Total COGS
               </div>
               <div className="text-lg font-semibold text-green-900">
@@ -432,7 +432,7 @@ export default function DashboardAccountsPayableDaysKPI({
 
           {/* Trend Chart Data */}
           <div>
-            <h3 className="text-sm font-medium text-gray-700 mb-2">
+            <h3 className="text-sm font-medium text-foreground mb-2">
               AP Days Trend (All Periods)
             </h3>
             <div className="space-y-2">
@@ -441,23 +441,23 @@ export default function DashboardAccountsPayableDaysKPI({
                   key={index}
                   className="flex items-center justify-between text-sm"
                 >
-                  <span className="text-gray-600">
+                  <span className="text-muted-foreground">
                     {item.date.toLocaleDateString("en-US", {
                       month: "short",
                       year: "2-digit",
                     })}
                   </span>
                   <div className="flex items-center gap-2">
-                    <div className="w-20 bg-gray-200 rounded-full h-2">
+                    <div className="w-20 bg-secondary rounded-full h-2">
                       <div
                         className={`h-2 rounded-full ${
                           item.apDays <= 30
-                            ? "bg-green-500"
+                            ? "bg-green-50 dark:bg-green-900/200"
                             : item.apDays <= 45
-                            ? "bg-blue-500"
+                            ? "bg-blue-50 dark:bg-blue-900/200"
                             : item.apDays <= 60
-                            ? "bg-yellow-500"
-                            : "bg-red-500"
+                            ? "bg-yellow-50 dark:bg-yellow-900/200"
+                            : "bg-red-50 dark:bg-red-900/200"
                         }`}
                         style={{
                           width: `${Math.min((item.apDays / 90) * 100, 100)}%`,
@@ -474,8 +474,8 @@ export default function DashboardAccountsPayableDaysKPI({
           </div>
 
           {/* Insights */}
-          <div className="p-3 bg-blue-50 rounded-lg">
-            <h3 className="text-sm font-medium text-blue-800 mb-2">
+          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+            <h3 className="text-sm font-medium text-blue-800 dark:text-blue-300 mb-2">
               Key Insights
             </h3>
             <div className="text-sm text-blue-700 space-y-1">
@@ -511,8 +511,8 @@ export default function DashboardAccountsPayableDaysKPI({
           </div>
 
           {/* Recommendations */}
-          <div className="p-3 bg-yellow-50 rounded-lg">
-            <h3 className="text-sm font-medium text-yellow-800 mb-2">
+          <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+            <h3 className="text-sm font-medium text-yellow-800 dark:text-yellow-300 mb-2">
               Recommendations
             </h3>
             <div className="text-sm text-yellow-700 space-y-1">

@@ -45,7 +45,7 @@ export function NotificationIcon() {
       case 'info':
         return <Info className="w-4 h-4 text-blue-500" />;
       default:
-        return <Info className="w-4 h-4 text-gray-500" />;
+        return <Info className="w-4 h-4 text-muted-foreground" />;
     }
   };
 
@@ -60,41 +60,41 @@ export function NotificationIcon() {
       case 'network':
         return <Wifi className="w-3 h-3 text-green-500" />;
       case 'system':
-        return <Settings className="w-3 h-3 text-gray-500" />;
+        return <Settings className="w-3 h-3 text-muted-foreground" />;
       default:
-        return <Info className="w-3 h-3 text-gray-400" />;
+        return <Info className="w-3 h-3 text-muted-foreground" />;
     }
   };
 
   const getTypeColor = (type: string) => {
     switch (type) {
       case 'error':
-        return 'text-red-600 bg-red-50 border-red-200';
+        return 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800';
       case 'warning':
-        return 'text-yellow-600 bg-yellow-50 border-yellow-200';
+        return 'text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800';
       case 'success':
-        return 'text-green-600 bg-green-50 border-green-200';
+        return 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800';
       case 'info':
-        return 'text-blue-600 bg-blue-50 border-blue-200';
+        return 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800';
       default:
-        return 'text-gray-600 bg-gray-50 border-gray-200';
+        return 'text-muted-foreground bg-muted border-border';
     }
   };
 
   const getCategoryColor = (category?: string) => {
     switch (category) {
       case 'netsuite':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-blue-100 text-blue-800 dark:text-blue-300';
       case 'data':
         return 'bg-purple-100 text-purple-800';
       case 'auth':
         return 'bg-orange-100 text-orange-800';
       case 'network':
-        return 'bg-green-100 text-green-800';
+        return 'bg-green-100 text-green-800 dark:text-green-300';
       case 'system':
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-secondary text-foreground';
       default:
-        return 'bg-gray-100 text-gray-600';
+        return 'bg-secondary text-muted-foreground';
     }
   };
 
@@ -148,15 +148,15 @@ export function NotificationIcon() {
       </Button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-96 bg-white rounded-lg shadow-xl border border-gray-200 max-h-96 overflow-hidden z-[999999999]">
-          <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50">
-            <h3 className="font-semibold text-gray-900">Notifications</h3>
+        <div className="absolute right-0 mt-2 w-96 bg-card rounded-lg shadow-xl border border-border max-h-96 overflow-hidden z-[999999999]">
+          <div className="flex items-center justify-between p-4 border-b border-border bg-muted">
+            <h3 className="font-semibold text-foreground">Notifications</h3>
             <div className="flex items-center space-x-2">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={markAllAsRead}
-                className="text-xs text-gray-600 hover:text-gray-900"
+                className="text-xs text-muted-foreground hover:text-foreground"
               >
                 Mark all read
               </Button>
@@ -164,7 +164,7 @@ export function NotificationIcon() {
                 variant="ghost"
                 size="sm"
                 onClick={clearNotifications}
-                className="text-xs text-red-600 hover:text-red-700"
+                className="text-xs text-red-600 dark:text-red-400 hover:text-red-700"
               >
                 Clear all
               </Button>
@@ -172,7 +172,7 @@ export function NotificationIcon() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setIsOpen(false)}
-                className="text-xs text-gray-600 hover:text-gray-900"
+                className="text-xs text-muted-foreground hover:text-foreground"
               >
                 <X className="w-4 h-4" />
               </Button>
@@ -180,7 +180,7 @@ export function NotificationIcon() {
           </div>
 
           {/* Category Filter Tabs */}
-          <div className="flex items-center space-x-1 p-2 border-b border-gray-200 bg-gray-25">
+          <div className="flex items-center space-x-1 p-2 border-b border-border bg-gray-25">
             {categories.map((category) => {
               const count = category.key ? getCategoryCount(category.key) : allNotifications.length;
               const unreadCount = category.key ? getUnreadCategoryCount(category.key) : getUnreadCount();
@@ -192,7 +192,7 @@ export function NotificationIcon() {
                   className={`flex items-center space-x-1 px-2 py-1 rounded text-xs font-medium transition-colors ${
                     activeFilter === category.key
                       ? 'bg-blue-100 text-blue-700'
-                      : 'text-gray-600 hover:bg-gray-100'
+                      : 'text-muted-foreground hover:bg-secondary'
                   }`}
                 >
                   {category.icon}
@@ -209,7 +209,7 @@ export function NotificationIcon() {
 
           <div className="max-h-80 overflow-y-auto">
             {notifications.length === 0 ? (
-              <div className="p-6 text-center text-gray-500">
+              <div className="p-6 text-center text-muted-foreground">
                 <Bell className="w-8 h-8 mx-auto mb-2 text-gray-300" />
                 <p>{activeFilter ? `No ${activeFilter} notifications` : 'No notifications'}</p>
               </div>
@@ -217,8 +217,8 @@ export function NotificationIcon() {
               notifications.map((notification: Notification) => (
                 <div
                   key={notification.id}
-                  className={`p-4 border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer ${
-                    !notification.read ? 'bg-blue-50' : ''
+                  className={`p-4 border-b border-gray-100 hover:bg-muted transition-colors cursor-pointer ${
+                    !notification.read ? 'bg-blue-50 dark:bg-blue-900/20' : ''
                   }`}
                   onClick={() => markAsRead(notification.id)}
                 >
@@ -242,12 +242,12 @@ export function NotificationIcon() {
                             </Badge>
                           )}
                         </div>
-                        <span className="text-xs text-gray-400">
+                        <span className="text-xs text-muted-foreground">
                           {formatTime(notification.timestamp)}
                         </span>
                       </div>
                       <div className="flex items-center justify-between mt-1">
-                        <p className="text-sm text-gray-600 flex-1 mr-3">
+                        <p className="text-sm text-muted-foreground flex-1 mr-3">
                           {notification.message}
                         </p>
                         {notification.action && (

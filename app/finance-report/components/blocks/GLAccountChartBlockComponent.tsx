@@ -171,14 +171,14 @@ export default function GLAccountChartBlockComponent({
       // If we're in a board context (no onUpdate function), show a simplified view
       if (!onUpdate) {
         return (
-          <div className="flex flex-col items-center justify-center h-full bg-gray-50 rounded-lg border-2 border-dashed border-gray-200 p-4">
-            <div className="text-center text-gray-500">
+          <div className="flex flex-col items-center justify-center h-full bg-muted rounded-lg border-2 border-dashed border-border p-4">
+            <div className="text-center text-muted-foreground">
               <BarChart3 className="h-8 w-8 mx-auto mb-2 opacity-50" />
               <h3 className="text-sm font-medium mb-1">
                 {block.title || "GL Account Chart"}
               </h3>
               <p className="text-xs">GL account analysis and trends</p>
-              <p className="text-xs mt-2 text-gray-400">
+              <p className="text-xs mt-2 text-muted-foreground">
                 Configure in report editor for full functionality
               </p>
             </div>
@@ -187,8 +187,8 @@ export default function GLAccountChartBlockComponent({
       }
 
       return (
-        <div className="flex items-center justify-center h-full bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
-          <div className="text-center text-gray-500">
+        <div className="flex items-center justify-center h-full bg-muted rounded-lg border-2 border-dashed border-border">
+          <div className="text-center text-muted-foreground">
             <Loader2 className="h-8 w-8 mx-auto mb-2 animate-spin opacity-50" />
             <p className="text-sm">Loading financial data...</p>
           </div>
@@ -752,7 +752,7 @@ export default function GLAccountChartBlockComponent({
           />
 
           {/* Right Sidebar */}
-          <div className="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+          <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
             {showMetricsView ? (
               // Metrics Selection View
               <div className="flex flex-col h-full">
@@ -763,11 +763,11 @@ export default function GLAccountChartBlockComponent({
                       variant="ghost"
                       size="sm"
                       onClick={() => setShowMetricsView(false)}
-                      className="h-8 w-8 p-0 mr-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                      className="h-8 w-8 p-0 mr-2 text-muted-foreground hover:text-foreground hover:bg-muted"
                     >
                       <ArrowLeft className="h-4 w-4" />
                     </Button>
-                    <h2 className="text-base font-semibold text-gray-900">
+                    <h2 className="text-base font-semibold text-foreground">
                       Add Metrics
                     </h2>
                   </div>
@@ -775,7 +775,7 @@ export default function GLAccountChartBlockComponent({
                     variant="ghost"
                     size="sm"
                     onClick={handleCancelEdit}
-                    className="h-8 w-8 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-muted"
                   >
                     <X className="h-4 w-4" />
                   </Button>
@@ -787,7 +787,7 @@ export default function GLAccountChartBlockComponent({
                     {/* Search Bar */}
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Search className="h-4 w-4 text-gray-400" />
+                        <Search className="h-4 w-4 text-muted-foreground" />
                       </div>
                       <Input
                         type="text"
@@ -818,7 +818,7 @@ export default function GLAccountChartBlockComponent({
                             });
                           }
                         }}
-                        className="pl-10 h-9 text-sm border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 w-full"
+                        className="pl-10 h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500 w-full"
                       />
                     </div>
 
@@ -836,10 +836,10 @@ export default function GLAccountChartBlockComponent({
                         }
                         className="space-y-2"
                       >
-                        <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 rounded-lg transition-colors">
+                        <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-lg transition-colors">
                           <div className="flex items-center">
                             <span>Income Statement</span>
-                            <span className="ml-2 text-xs text-gray-500">
+                            <span className="ml-2 text-xs text-muted-foreground">
                               {
                                 filterMetrics(
                                   getGLAccountGroups().incomeStatement.filter(
@@ -855,9 +855,9 @@ export default function GLAccountChartBlockComponent({
                             </span>
                           </div>
                           {expandedSections.incomeStatement ? (
-                            <ChevronDown className="w-4 h-4 text-gray-500" />
+                            <ChevronDown className="w-4 h-4 text-muted-foreground" />
                           ) : (
-                            <ChevronRight className="w-4 h-4 text-gray-500" />
+                            <ChevronRight className="w-4 h-4 text-muted-foreground" />
                           )}
                         </CollapsibleTrigger>
                         <CollapsibleContent className="pl-4 space-y-1">
@@ -887,8 +887,8 @@ export default function GLAccountChartBlockComponent({
                                 }}
                                 className={`text-left w-full px-3 py-2 text-sm rounded-lg transition-colors ${
                                   isAlreadyAdded
-                                    ? "text-blue-600 cursor-pointer bg-blue-50/50"
-                                    : "text-gray-600 hover:bg-gray-50 hover:text-blue-600 cursor-pointer"
+                                    ? "text-blue-600 dark:text-blue-400 cursor-pointer bg-blue-50 dark:bg-blue-900/20/50"
+                                    : "text-muted-foreground hover:bg-muted hover:text-blue-600 dark:text-blue-400 cursor-pointer"
                                 }`}
                                 title={
                                   isAlreadyAdded
@@ -899,7 +899,7 @@ export default function GLAccountChartBlockComponent({
                                 <div className="flex items-center justify-between">
                                   <span>{groupDef.label}</span>
                                   {isAlreadyAdded && (
-                                    <X className="h-4 w-4 text-blue-600 hover:text-blue-800" />
+                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:text-blue-300" />
                                   )}
                                 </div>
                               </button>
@@ -923,10 +923,10 @@ export default function GLAccountChartBlockComponent({
                         }
                         className="space-y-2"
                       >
-                        <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 rounded-lg transition-colors">
+                        <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-lg transition-colors">
                           <div className="flex items-center">
                             <span>Balance Sheet</span>
-                            <span className="ml-2 text-xs text-gray-500">
+                            <span className="ml-2 text-xs text-muted-foreground">
                               {
                                 filterMetrics(
                                   getGLAccountGroups().balanceSheet.filter(
@@ -942,9 +942,9 @@ export default function GLAccountChartBlockComponent({
                             </span>
                           </div>
                           {expandedSections.balanceSheet ? (
-                            <ChevronDown className="w-4 h-4 text-gray-500" />
+                            <ChevronDown className="w-4 h-4 text-muted-foreground" />
                           ) : (
-                            <ChevronRight className="w-4 h-4 text-gray-500" />
+                            <ChevronRight className="w-4 h-4 text-muted-foreground" />
                           )}
                         </CollapsibleTrigger>
                         <CollapsibleContent className="pl-4 space-y-1">
@@ -974,8 +974,8 @@ export default function GLAccountChartBlockComponent({
                                 }}
                                 className={`text-left w-full px-3 py-2 text-sm rounded-lg transition-colors ${
                                   isAlreadyAdded
-                                    ? "text-blue-600 cursor-pointer bg-blue-50/50"
-                                    : "text-gray-600 hover:bg-gray-50 hover:text-blue-600 cursor-pointer"
+                                    ? "text-blue-600 dark:text-blue-400 cursor-pointer bg-blue-50 dark:bg-blue-900/20/50"
+                                    : "text-muted-foreground hover:bg-muted hover:text-blue-600 dark:text-blue-400 cursor-pointer"
                                 }`}
                                 title={
                                   isAlreadyAdded
@@ -986,7 +986,7 @@ export default function GLAccountChartBlockComponent({
                                 <div className="flex items-center justify-between">
                                   <span>{groupDef.label}</span>
                                   {isAlreadyAdded && (
-                                    <X className="h-4 w-4 text-blue-600 hover:text-blue-800" />
+                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:text-blue-300" />
                                   )}
                                 </div>
                               </button>
@@ -1010,10 +1010,10 @@ export default function GLAccountChartBlockComponent({
                         }
                         className="space-y-2"
                       >
-                        <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 rounded-lg transition-colors">
+                        <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-lg transition-colors">
                           <div className="flex items-center">
                             <span>Chart of Accounts</span>
-                            <span className="ml-2 text-xs text-gray-500">
+                            <span className="ml-2 text-xs text-muted-foreground">
                               {
                                 filterMetrics(
                                   getGLAccountGroups().chartOfAccounts.filter(
@@ -1029,9 +1029,9 @@ export default function GLAccountChartBlockComponent({
                             </span>
                           </div>
                           {expandedSections.chartOfAccounts ? (
-                            <ChevronDown className="w-4 h-4 text-gray-500" />
+                            <ChevronDown className="w-4 h-4 text-muted-foreground" />
                           ) : (
-                            <ChevronRight className="w-4 h-4 text-gray-500" />
+                            <ChevronRight className="w-4 h-4 text-muted-foreground" />
                           )}
                         </CollapsibleTrigger>
                         <CollapsibleContent className="pl-4 space-y-1">
@@ -1061,8 +1061,8 @@ export default function GLAccountChartBlockComponent({
                                 }}
                                 className={`text-left w-full px-3 py-2 text-sm rounded-lg transition-colors ${
                                   isAlreadyAdded
-                                    ? "text-blue-600 cursor-pointer bg-blue-50/50"
-                                    : "text-gray-600 hover:bg-gray-50 hover:text-blue-600 cursor-pointer"
+                                    ? "text-blue-600 dark:text-blue-400 cursor-pointer bg-blue-50 dark:bg-blue-900/20/50"
+                                    : "text-muted-foreground hover:bg-muted hover:text-blue-600 dark:text-blue-400 cursor-pointer"
                                 }`}
                                 title={
                                   isAlreadyAdded
@@ -1073,7 +1073,7 @@ export default function GLAccountChartBlockComponent({
                                 <div className="flex items-center justify-between">
                                   <span>{groupDef.label}</span>
                                   {isAlreadyAdded && (
-                                    <X className="h-4 w-4 text-blue-600 hover:text-blue-800" />
+                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:text-blue-300" />
                                   )}
                                 </div>
                               </button>
@@ -1094,7 +1094,7 @@ export default function GLAccountChartBlockComponent({
                       !sectionHasSearchResults(
                         getGLAccountGroups().chartOfAccounts
                       ) && (
-                        <div className="text-center py-8 text-gray-500">
+                        <div className="text-center py-8 text-muted-foreground">
                           <p>No metrics found matching "{searchQuery}"</p>
                         </div>
                       )}
@@ -1107,8 +1107,8 @@ export default function GLAccountChartBlockComponent({
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
                   <div className="flex items-center gap-2">
-                    <Folder className="h-5 w-5 text-blue-600" />
-                    <h2 className="text-base font-semibold text-gray-900">
+                    <Folder className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                    <h2 className="text-base font-semibold text-foreground">
                       GL Account Chart Settings
                     </h2>
                   </div>
@@ -1116,7 +1116,7 @@ export default function GLAccountChartBlockComponent({
                     variant="ghost"
                     size="sm"
                     onClick={handleCancelEdit}
-                    className="h-8 w-8 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-muted"
                   >
                     <X className="h-4 w-4" />
                   </Button>
@@ -1127,7 +1127,7 @@ export default function GLAccountChartBlockComponent({
                   <div className="p-6 space-y-8">
                     {/* Chart Title */}
                     <div className="space-y-3">
-                      <Label className="text-sm font-medium text-gray-700">
+                      <Label className="text-sm font-medium text-foreground">
                         Title
                       </Label>
                       <Input
@@ -1136,17 +1136,17 @@ export default function GLAccountChartBlockComponent({
                           updatePreviewData("title", e.target.value)
                         }
                         placeholder="GL Account chart title"
-                        className="h-9 text-sm border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                        className="h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                       />
                     </div>
 
                     {/* GL Account Groups */}
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <Label className="text-sm font-medium text-gray-700">
+                        <Label className="text-sm font-medium text-foreground">
                           GL Account Groups
                         </Label>
-                        <span className="text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded">
+                        <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
                           {previewData.groups.filter((g) => g.enabled).length}{" "}
                           selected
                         </span>
@@ -1158,8 +1158,8 @@ export default function GLAccountChartBlockComponent({
                             key={group.id}
                             className={`p-4 border rounded-lg transition-all ${
                               group.enabled
-                                ? "border-blue-200 bg-white"
-                                : "border-gray-100 bg-gray-50/50"
+                                ? "border-blue-200 dark:border-blue-800 bg-white"
+                                : "border-gray-100 bg-muted/50"
                             }`}
                           >
                             {/* Group Header */}
@@ -1168,7 +1168,7 @@ export default function GLAccountChartBlockComponent({
                                 <Popover>
                                   <PopoverTrigger asChild>
                                     <button
-                                      className="w-6 h-6 rounded border border-gray-300 hover:border-gray-400 transition-colors"
+                                      className="w-6 h-6 rounded border border-border hover:border-gray-400 transition-colors"
                                       style={{
                                         backgroundColor: group.enabled
                                           ? group.color
@@ -1178,7 +1178,7 @@ export default function GLAccountChartBlockComponent({
                                     />
                                   </PopoverTrigger>
                                   <PopoverContent
-                                    className="w-40 p-3 bg-white border border-gray-200 shadow-lg"
+                                    className="w-40 p-3 bg-white border border-border shadow-lg"
                                     side="right"
                                     align="start"
                                     sideOffset={10}
@@ -1195,7 +1195,7 @@ export default function GLAccountChartBlockComponent({
                                           className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
                                             group.color === color.value
                                               ? "border-gray-900 ring-2 ring-blue-500"
-                                              : "border-gray-300"
+                                              : "border-border"
                                           }`}
                                           style={{
                                             backgroundColor: color.color,
@@ -1207,10 +1207,10 @@ export default function GLAccountChartBlockComponent({
                                   </PopoverContent>
                                 </Popover>
                                 <div>
-                                  <div className="text-sm font-medium text-gray-900">
+                                  <div className="text-sm font-medium text-foreground">
                                     {group.label}
                                   </div>
-                                  <div className="text-xs text-gray-500 capitalize">
+                                  <div className="text-xs text-muted-foreground capitalize">
                                     {group.category
                                       .replace(/([A-Z])/g, " $1")
                                       .trim()}
@@ -1227,7 +1227,7 @@ export default function GLAccountChartBlockComponent({
                                   }
                                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                                     group.enabled
-                                      ? "bg-blue-500"
+                                      ? "bg-blue-50 dark:bg-blue-900/200"
                                       : "bg-gray-400"
                                   }`}
                                 >
@@ -1244,7 +1244,7 @@ export default function GLAccountChartBlockComponent({
                                   size="sm"
                                   variant="ghost"
                                   onClick={() => removeGroup(group.id)}
-                                  className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                                  className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
                                 >
                                   <X className="w-3 h-3" />
                                 </Button>
@@ -1255,7 +1255,7 @@ export default function GLAccountChartBlockComponent({
                             {group.enabled && (
                               <div className="space-y-3">
                                 <div className="flex items-center space-x-3">
-                                  <Label className="text-xs text-gray-500 uppercase tracking-wide w-16">
+                                  <Label className="text-xs text-muted-foreground uppercase tracking-wide w-16">
                                     Chart Type
                                   </Label>
                                   <Select
@@ -1269,10 +1269,10 @@ export default function GLAccountChartBlockComponent({
                                       })
                                     }
                                   >
-                                    <SelectTrigger className="h-8 w-28 text-sm border-gray-200">
+                                    <SelectTrigger className="h-8 w-28 text-sm border-border">
                                       <SelectValue />
                                     </SelectTrigger>
-                                    <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                                    <SelectContent className="bg-white border border-border shadow-lg">
                                       {chartTypeOptions.map((option) => {
                                         const IconComponent = option.icon;
                                         return (
@@ -1299,7 +1299,7 @@ export default function GLAccountChartBlockComponent({
                       {/* Add Metrics Button */}
                       <Button
                         variant="outline"
-                        className="w-full border-dashed border-gray-300 hover:border-blue-500 hover:bg-blue-50 text-gray-600 hover:text-blue-600"
+                        className="w-full border-dashed border-border hover:border-blue-500 hover:bg-blue-50 dark:bg-blue-900/20 text-muted-foreground hover:text-blue-600 dark:text-blue-400"
                         onClick={() => setShowMetricsView(true)}
                       >
                         <Plus className="w-4 h-4 mr-2" />
@@ -1307,17 +1307,17 @@ export default function GLAccountChartBlockComponent({
                       </Button>
                     </div>
 
-                    <div className="h-px bg-gray-200" />
+                    <div className="h-px bg-secondary" />
 
                     {/* Date Range */}
                     <div className="space-y-4">
-                      <Label className="text-sm font-medium text-gray-700">
+                      <Label className="text-sm font-medium text-foreground">
                         Date Range
                       </Label>
 
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
-                          <Label className="text-xs text-gray-500 uppercase tracking-wide">
+                          <Label className="text-xs text-muted-foreground uppercase tracking-wide">
                             From
                           </Label>
                           <Select
@@ -1329,10 +1329,10 @@ export default function GLAccountChartBlockComponent({
                               })
                             }
                           >
-                            <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                               <SelectValue placeholder="Start month" />
                             </SelectTrigger>
-                            <SelectContent className="bg-white border border-gray-200 shadow-lg max-h-[200px] overflow-y-auto">
+                            <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
                               {getAvailableMonths().map((month) => (
                                 <SelectItem
                                   key={month!.value}
@@ -1345,7 +1345,7 @@ export default function GLAccountChartBlockComponent({
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-xs text-gray-500 uppercase tracking-wide">
+                          <Label className="text-xs text-muted-foreground uppercase tracking-wide">
                             To
                           </Label>
                           <Select
@@ -1357,10 +1357,10 @@ export default function GLAccountChartBlockComponent({
                               })
                             }
                           >
-                            <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                               <SelectValue placeholder="End month" />
                             </SelectTrigger>
-                            <SelectContent className="bg-white border border-gray-200 shadow-lg max-h-[200px] overflow-y-auto">
+                            <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
                               {getAvailableMonths().map((month) => (
                                 <SelectItem
                                   key={month!.value}
@@ -1375,17 +1375,17 @@ export default function GLAccountChartBlockComponent({
                       </div>
                     </div>
 
-                    <div className="h-px bg-gray-200" />
+                    <div className="h-px bg-secondary" />
 
                     {/* Display Options */}
                     <div className="space-y-4">
-                      <Label className="text-sm font-medium text-gray-700">
+                      <Label className="text-sm font-medium text-foreground">
                         Display Options
                       </Label>
 
                       <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                          <span className="text-sm text-gray-600">Legend</span>
+                          <span className="text-sm text-muted-foreground">Legend</span>
                           <button
                             onClick={() =>
                               updatePreviewData(
@@ -1395,7 +1395,7 @@ export default function GLAccountChartBlockComponent({
                             }
                             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                               previewData.showLegend
-                                ? "bg-blue-500"
+                                ? "bg-blue-50 dark:bg-blue-900/200"
                                 : "bg-gray-400"
                             }`}
                           >
@@ -1410,7 +1410,7 @@ export default function GLAccountChartBlockComponent({
                         </div>
 
                         <div className="flex items-center justify-between">
-                          <span className="text-sm text-gray-600">
+                          <span className="text-sm text-muted-foreground">
                             Grid lines
                           </span>
                           <button
@@ -1422,7 +1422,7 @@ export default function GLAccountChartBlockComponent({
                             }
                             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                               previewData.showGrid
-                                ? "bg-blue-500"
+                                ? "bg-blue-50 dark:bg-blue-900/200"
                                 : "bg-gray-400"
                             }`}
                           >
@@ -1441,7 +1441,7 @@ export default function GLAccountChartBlockComponent({
                 </div>
 
                 {/* Footer */}
-                <div className="flex justify-between gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50">
+                <div className="flex justify-between gap-3 px-6 py-4 border-t border-gray-100 bg-muted">
                   <Button
                     variant="outline"
                     onClick={handleCancelEdit}
@@ -1530,10 +1530,10 @@ export default function GLAccountChartBlockComponent({
       <div
         className={`group relative p-4 rounded-lg border-2 transition-all ${
           isSelected
-            ? "border-blue-500 bg-blue-50"
+            ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
             : isDropTarget
-            ? "border-green-400 bg-green-50 border-dashed"
-            : "border-transparent hover:border-gray-200 hover:bg-gray-50"
+            ? "border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed"
+            : "border-transparent hover:border-border hover:bg-muted"
         } ${isDragging ? "opacity-50 transform scale-95" : ""}`}
         onClick={onSelect}
         draggable
@@ -1546,7 +1546,7 @@ export default function GLAccountChartBlockComponent({
         {/* Drag handle */}
         <div className="absolute top-2 left-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
           <div className="flex-shrink-0 cursor-grab active:cursor-grabbing">
-            <GripVertical className="w-4 h-4 text-gray-400" />
+            <GripVertical className="w-4 h-4 text-muted-foreground" />
           </div>
         </div>
 
@@ -1556,27 +1556,27 @@ export default function GLAccountChartBlockComponent({
             variant="ghost"
             size="sm"
             onClick={handleEdit}
-            className="h-8 w-8 p-0 hover:bg-gray-100"
+            className="h-8 w-8 p-0 hover:bg-secondary"
           >
-            <Edit className="h-4 w-4 text-gray-500" />
+            <Edit className="h-4 w-4 text-muted-foreground" />
           </Button>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => onDelete(block.id)}
-            className="h-8 w-8 p-0 hover:bg-gray-100"
+            className="h-8 w-8 p-0 hover:bg-secondary"
           >
-            <Trash2 className="h-4 w-4 text-gray-500" />
+            <Trash2 className="h-4 w-4 text-muted-foreground" />
           </Button>
         </div>
 
         {/* Chart */}
         <div className="min-h-[300px]">
           {isLoading ? (
-            <div className="flex items-center justify-center h-[300px] bg-gray-50 rounded-lg">
+            <div className="flex items-center justify-center h-[300px] bg-muted rounded-lg">
               <div className="flex flex-col items-center gap-3">
                 <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-muted-foreground">
                   Loading GL account data...
                 </p>
               </div>
@@ -1599,14 +1599,14 @@ export default function GLAccountChartBlockComponent({
     // Fallback render for board context
     if (!onUpdate) {
       return (
-        <div className="flex flex-col items-center justify-center h-full bg-gray-50 rounded-lg border-2 border-dashed border-gray-200 p-4">
-          <div className="text-center text-gray-500">
+        <div className="flex flex-col items-center justify-center h-full bg-muted rounded-lg border-2 border-dashed border-border p-4">
+          <div className="text-center text-muted-foreground">
             <BarChart3 className="h-8 w-8 mx-auto mb-2 opacity-50" />
             <h3 className="text-sm font-medium mb-1">
               {block.title || "GL Account Chart"}
             </h3>
             <p className="text-xs">GL account analysis and trends</p>
-            <p className="text-xs mt-2 text-gray-400">
+            <p className="text-xs mt-2 text-muted-foreground">
               Configure in report editor for full functionality
             </p>
           </div>
@@ -1616,7 +1616,7 @@ export default function GLAccountChartBlockComponent({
 
     // Error fallback for report context
     return (
-      <div className="flex flex-col items-center justify-center h-full bg-red-50 rounded-lg border-2 border-dashed border-red-200 p-4">
+      <div className="flex flex-col items-center justify-center h-full bg-red-50 dark:bg-red-900/20 rounded-lg border-2 border-dashed border-red-200 dark:border-red-800 p-4">
         <div className="text-center text-red-500">
           <AlertCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
           <h3 className="text-sm font-medium mb-1">Error Loading Chart</h3>

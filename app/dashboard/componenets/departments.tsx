@@ -7,7 +7,7 @@ const Departments = () => {
     <div className="mx-auto max-w-7xl">
       <div className="mb-6">
         <div className="flex items-center gap-2">
-          <h1 className="text-3xl font-medium text-gray-800">Departments</h1>
+          <h1 className="text-3xl font-medium text-foreground">Departments</h1>
           <FeedbackButton 
             feedbackType="component"
             targetId="departments-display-feature"
@@ -18,18 +18,18 @@ const Departments = () => {
           />
         </div>
         <div className="mt-4 flex items-center justify-between">
-          <div className="text-sm text-gray-500">
+          <div className="text-sm text-muted-foreground">
             <span>View </span>
-            <span className="font-medium text-gray-800">Main & Sub Departments</span>
+            <span className="font-medium text-foreground">Main & Sub Departments</span>
             <span> for </span>
-            <span className="font-medium text-gray-800">Company Structure</span>
+            <span className="font-medium text-foreground">Company Structure</span>
           </div>
           
-          <div className="text-sm text-gray-500">
+          <div className="text-sm text-muted-foreground">
             <span>Updated </span>
-            <span className="font-medium text-gray-800">Yesterday</span>
+            <span className="font-medium text-foreground">Yesterday</span>
             <span> at </span>
-            <span className="font-medium text-gray-800">3:30 PM</span>
+            <span className="font-medium text-foreground">3:30 PM</span>
           </div>
         </div>
       </div>

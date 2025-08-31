@@ -79,7 +79,7 @@ export default function NetSuiteInstanceSelector() {
           </span>
         </div>
         <ChevronDown 
-          className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${
+          className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${
             isOpen ? 'rotate-180' : ''
           }`} 
         />
@@ -88,7 +88,7 @@ export default function NetSuiteInstanceSelector() {
       {/* Dropdown Menu */}
       {isOpen && (
         <div className="absolute top-full left-0 mt-1 w-full min-w-[240px] bg-[#081D40] rounded-md shadow-lg border border-gray-600 z-[999999999] py-1">
-          <div className="px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wide border-b border-gray-600">
+          <div className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wide border-b border-gray-600">
             NetSuite Instances
           </div>
           
@@ -118,7 +118,7 @@ export default function NetSuiteInstanceSelector() {
           ))}
           
           {instances.length === 0 && (
-            <div className="px-3 py-2 text-sm text-gray-400">
+            <div className="px-3 py-2 text-sm text-muted-foreground">
               No NetSuite instances found
             </div>
           )}

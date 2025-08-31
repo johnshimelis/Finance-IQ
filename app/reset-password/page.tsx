@@ -71,7 +71,7 @@ export default function ResetPasswordPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
         <div className="text-center">
-          <p className="text-gray-600">Loading...</p>
+          <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
     );
@@ -97,7 +97,7 @@ export default function ResetPasswordPage() {
             <h1 className="text-3xl font-bold text-[#101d41] mb-2">
               {isSuccess ? "Password Updated" : "Create New Password"}
             </h1>
-            <p className="text-gray-600">
+            <p className="text-muted-foreground">
               {isSuccess 
                 ? "Your password has been successfully updated" 
                 : "Please enter your new password"}
@@ -106,7 +106,7 @@ export default function ResetPasswordPage() {
 
           {isSuccess ? (
             <div className="text-center space-y-6">
-              <p className="text-gray-700">
+              <p className="text-foreground">
                 You will be redirected to the login page in a moment.
               </p>
               <div className="mt-6">
@@ -128,7 +128,7 @@ export default function ResetPasswordPage() {
                     name="password"
                     type="password"
                     placeholder="New Password"
-                    className="border-gray-300 rounded-md p-3 h-12 w-full"
+                    className="border-border rounded-md p-3 h-12 w-full"
                     required
                   />
                 </div>
@@ -138,7 +138,7 @@ export default function ResetPasswordPage() {
                     name="confirmPassword"
                     type="password"
                     placeholder="Confirm New Password"
-                    className="border-gray-300 rounded-md p-3 h-12 w-full"
+                    className="border-border rounded-md p-3 h-12 w-full"
                     required
                   />
                 </div>

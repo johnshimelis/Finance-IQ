@@ -173,7 +173,7 @@ export function FeedbackButton({
 
       {/* Feedback Dialog */}
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="sm:max-w-[500px] bg-white">
+        <DialogContent className="sm:max-w-[500px] bg-background">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <MessageSquare className="h-5 w-5 text-blue-500" />
@@ -194,10 +194,10 @@ export function FeedbackButton({
               />
             </div>
             {/* Feedback Tips */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
               <div className="flex items-center gap-2 mb-2">
-                <Lightbulb className="h-4 w-4 text-blue-600" />
-                <span className="text-sm font-medium text-blue-800">Tips for great feedback:</span>
+                <Lightbulb className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                <span className="text-sm font-medium text-blue-800 dark:text-blue-300">Tips for great feedback:</span>
               </div>
               <ul className="text-sm text-blue-700 space-y-1">
                 <li className="flex items-start gap-2">
@@ -240,15 +240,15 @@ export function FeedbackButton({
 
       {/* Success Dialog */}
       <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
-        <DialogContent className="sm:max-w-md bg-white">
+        <DialogContent className="sm:max-w-md bg-background">
           <div className="text-center py-6">
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="w-8 h-8 text-green-600" />
+              <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
             </div>
-            <DialogTitle className="text-lg font-medium text-gray-800 mb-2">
+            <DialogTitle className="text-lg font-medium text-foreground mb-2">
               Thank You!
             </DialogTitle>
-            <DialogDescription className="text-gray-600">
+            <DialogDescription className="text-muted-foreground">
               Your feedback has been submitted successfully. We appreciate your input and will review it shortly.
             </DialogDescription>
           </div>
@@ -265,15 +265,15 @@ export function FeedbackButton({
 
       {/* Error Dialog */}
       <Dialog open={showErrorDialog} onOpenChange={setShowErrorDialog}>
-        <DialogContent className="sm:max-w-md bg-white">
+        <DialogContent className="sm:max-w-md bg-background">
           <div className="text-center py-6">
             <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <AlertCircle className="w-8 h-8 text-red-600" />
+              <AlertCircle className="w-8 h-8 text-red-600 dark:text-red-400" />
             </div>
-            <DialogTitle className="text-lg font-medium text-gray-800 mb-2">
+            <DialogTitle className="text-lg font-medium text-foreground mb-2">
               Submission Failed
             </DialogTitle>
-            <DialogDescription className="text-gray-600">
+            <DialogDescription className="text-muted-foreground">
               We couldn't submit your feedback. Please try again or contact support if the issue persists.
             </DialogDescription>
           </div>
@@ -281,7 +281,7 @@ export function FeedbackButton({
             <Button 
               variant="outline"
               onClick={() => setShowErrorDialog(false)}
-              className="border-gray-300 text-gray-700 hover:bg-gray-50"
+              className="border-border text-foreground hover:bg-muted"
             >
               Close
             </Button>

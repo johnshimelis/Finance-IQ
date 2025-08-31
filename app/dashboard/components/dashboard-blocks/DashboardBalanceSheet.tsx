@@ -255,7 +255,9 @@ export default function DashboardBalanceSheet({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <p className="text-gray-500">No financial data available</p>
+            <p className="text-muted-foreground">
+              No financial data available
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -269,7 +271,7 @@ export default function DashboardBalanceSheet({
         <CardDescription>
           {description}
           {periodInfo && (
-            <span className="block text-sm text-gray-500 mt-1">
+            <span className="block text-sm text-muted-foreground mt-1">
               {periodInfo.count} periods from {periodInfo.startDate} to{" "}
               {periodInfo.endDate}
             </span>
@@ -280,30 +282,32 @@ export default function DashboardBalanceSheet({
         <div className="space-y-6">
           {/* Assets Section */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Assets</h3>
+            <h3 className="text-lg font-semibold text-foreground mb-3">
+              Assets
+            </h3>
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-foreground">
                   Current Assets
                 </span>
-                <span className="text-lg font-semibold text-blue-600">
+                <span className="text-lg font-semibold text-blue-600 dark:text-blue-400">
                   {formatCurrency(balanceSheetData.assets.current)}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-foreground">
                   Non-Current Assets
                 </span>
-                <span className="text-lg font-semibold text-blue-600">
+                <span className="text-lg font-semibold text-blue-600 dark:text-blue-400">
                   {formatCurrency(balanceSheetData.assets.nonCurrent)}
                 </span>
               </div>
               <div className="border-t-2 border-blue-300 pt-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-lg font-bold text-gray-900">
+                  <span className="text-lg font-bold text-foreground">
                     Total Assets
                   </span>
-                  <span className="text-xl font-bold text-blue-600">
+                  <span className="text-xl font-bold text-blue-600 dark:text-blue-400">
                     {formatCurrency(balanceSheetData.assets.total)}
                   </span>
                 </div>
@@ -313,32 +317,32 @@ export default function DashboardBalanceSheet({
 
           {/* Liabilities Section */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">
+            <h3 className="text-lg font-semibold text-foreground mb-3">
               Liabilities
             </h3>
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-foreground">
                   Current Liabilities
                 </span>
-                <span className="text-lg font-semibold text-red-600">
+                <span className="text-lg font-semibold text-red-600 dark:text-red-400">
                   {formatCurrency(balanceSheetData.liabilities.current)}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-foreground">
                   Non-Current Liabilities
                 </span>
-                <span className="text-lg font-semibold text-red-600">
+                <span className="text-lg font-semibold text-red-600 dark:text-red-400">
                   {formatCurrency(balanceSheetData.liabilities.nonCurrent)}
                 </span>
               </div>
               <div className="border-t-2 border-red-300 pt-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-lg font-bold text-gray-900">
+                  <span className="text-lg font-bold text-foreground">
                     Total Liabilities
                   </span>
-                  <span className="text-xl font-bold text-red-600">
+                  <span className="text-xl font-bold text-red-600 dark:text-red-400">
                     {formatCurrency(balanceSheetData.liabilities.total)}
                   </span>
                 </div>
@@ -348,17 +352,19 @@ export default function DashboardBalanceSheet({
 
           {/* Equity Section */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Equity</h3>
+            <h3 className="text-lg font-semibold text-foreground mb-3">
+              Equity
+            </h3>
             <div className="border-t-2 border-green-300 pt-3">
               <div className="flex justify-between items-center">
-                <span className="text-lg font-bold text-gray-900">
+                <span className="text-lg font-bold text-foreground">
                   Total Equity
                 </span>
                 <span
                   className={`text-xl font-bold ${
                     balanceSheetData.equity.total >= 0
-                      ? "text-green-600"
-                      : "text-red-600"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {balanceSheetData.equity.total >= 0 ? "" : "("}
@@ -370,12 +376,16 @@ export default function DashboardBalanceSheet({
           </div>
 
           {/* Financial Ratios */}
-          <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-            <h4 className="font-medium text-gray-900 mb-3">Financial Ratios</h4>
+          <div className="mt-6 p-4 bg-muted dark:bg-gray-800 rounded-lg">
+            <h4 className="font-medium text-foreground mb-3">
+              Financial Ratios
+            </h4>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-gray-600">Current Ratio:</span>
-                <span className="ml-2 font-medium">
+                <span className="text-muted-foreground">
+                  Current Ratio:
+                </span>
+                <span className="ml-2 font-medium text-foreground">
                   {balanceSheetData.liabilities.current > 0
                     ? (
                         balanceSheetData.assets.current /
@@ -385,8 +395,10 @@ export default function DashboardBalanceSheet({
                 </span>
               </div>
               <div>
-                <span className="text-gray-600">Debt-to-Equity:</span>
-                <span className="ml-2 font-medium">
+                <span className="text-muted-foreground">
+                  Debt-to-Equity:
+                </span>
+                <span className="ml-2 font-medium text-foreground">
                   {balanceSheetData.equity.total > 0
                     ? (
                         balanceSheetData.liabilities.total /
@@ -396,8 +408,10 @@ export default function DashboardBalanceSheet({
                 </span>
               </div>
               <div>
-                <span className="text-gray-600">Asset Turnover:</span>
-                <span className="ml-2 font-medium">
+                <span className="text-muted-foreground">
+                  Asset Turnover:
+                </span>
+                <span className="ml-2 font-medium text-foreground">
                   {balanceSheetData.assets.total > 0
                     ? (
                         balanceSheetData.assets.total /
@@ -407,8 +421,10 @@ export default function DashboardBalanceSheet({
                 </span>
               </div>
               <div>
-                <span className="text-gray-600">Working Capital:</span>
-                <span className="ml-2 font-medium">
+                <span className="text-muted-foreground">
+                  Working Capital:
+                </span>
+                <span className="ml-2 font-medium text-foreground">
                   {formatCurrency(
                     balanceSheetData.assets.current -
                       balanceSheetData.liabilities.current
@@ -419,12 +435,14 @@ export default function DashboardBalanceSheet({
           </div>
 
           {/* Summary Statistics */}
-          <div className="mt-4 p-4 bg-blue-50 rounded-lg">
-            <h4 className="font-medium text-blue-900 mb-3">Period Summary</h4>
+          <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+            <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-3">
+              Period Summary
+            </h4>
             {/* Data availability note */}
             {(balanceSheetData.assets.total === 0 ||
               balanceSheetData.liabilities.total === 0) && (
-              <div className="mb-3 p-2 bg-amber-50 border border-amber-200 rounded text-amber-700 text-xs">
+              <div className="mb-3 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded text-amber-700 dark:text-amber-300 text-xs">
                 Note: Some account types may not be available in the current
                 data.
                 {balanceSheetData.assets.total === 0 &&
@@ -436,36 +454,44 @@ export default function DashboardBalanceSheet({
             )}
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-blue-700">Total Assets:</span>
-                <span className="ml-2 font-medium text-blue-900">
+                <span className="text-blue-700 dark:text-blue-300">
+                  Total Assets:
+                </span>
+                <span className="ml-2 font-medium text-blue-900 dark:text-blue-100">
                   {formatCurrency(balanceSheetData.assets.total)}
                 </span>
               </div>
               <div>
-                <span className="text-blue-700">Total Liabilities:</span>
-                <span className="ml-2 font-medium text-blue-900">
+                <span className="text-blue-700 dark:text-blue-300">
+                  Total Liabilities:
+                </span>
+                <span className="ml-2 font-medium text-blue-900 dark:text-blue-100">
                   {formatCurrency(balanceSheetData.liabilities.total)}
                 </span>
               </div>
               <div>
-                <span className="text-blue-700">Total Equity:</span>
+                <span className="text-blue-700 dark:text-blue-300">
+                  Total Equity:
+                </span>
                 <span
                   className={`ml-2 font-medium ${
                     balanceSheetData.equity.total >= 0
-                      ? "text-green-700"
-                      : "text-red-700"
+                      ? "text-green-700 dark:text-green-400"
+                      : "text-red-700 dark:text-red-400"
                   }`}
                 >
                   {formatCurrency(balanceSheetData.equity.total)}
                 </span>
               </div>
               <div>
-                <span className="text-blue-700">Net Worth:</span>
+                <span className="text-blue-700 dark:text-blue-300">
+                  Net Worth:
+                </span>
                 <span
                   className={`ml-2 font-medium ${
                     balanceSheetData.equity.total >= 0
-                      ? "text-green-700"
-                      : "text-red-700"
+                      ? "text-green-700 dark:text-green-400"
+                      : "text-red-700 dark:text-red-400"
                   }`}
                 >
                   {formatCurrency(balanceSheetData.equity.total)}

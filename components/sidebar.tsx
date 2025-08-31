@@ -35,6 +35,7 @@ export default function Sidebar({
   activeView = "kpi",
 }: SidebarProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [hoverTimeout, setHoverTimeout] = useState<NodeJS.Timeout | null>(null);
 
   const handleViewChange = (view: DashboardView) => {
     if (onViewChange) {
@@ -84,35 +85,46 @@ export default function Sidebar({
     <aside
       className={`${
         isExpanded ? "w-56" : "w-16"
-      } flex-shrink-0 border-r border-gray-200 bg-white transition-all duration-300 ease-in-out relative group`}
-      onMouseEnter={() => setIsExpanded(true)}
-      onMouseLeave={() => setIsExpanded(false)}
+      } flex-shrink-0 border-r border-border bg-white dark:bg-gray-800 transition-all duration-300 ease-in-out relative group`}
+      onMouseEnter={() => {
+        if (hoverTimeout) {
+          clearTimeout(hoverTimeout);
+          setHoverTimeout(null);
+        }
+        setIsExpanded(true);
+      }}
+      onMouseLeave={() => {
+        const timeout = setTimeout(() => setIsExpanded(false), 300);
+        setHoverTimeout(timeout);
+      }}
+      onFocus={() => setIsExpanded(true)}
+      onBlur={() => setIsExpanded(false)}
     >
       <div className="h-full flex flex-col">
         {/* Header */}
         <div
           className={`${
             isExpanded ? "px-4 py-4" : "px-4 py-4"
-          } border-b border-gray-200 flex items-center justify-center`}
+          } border-b border-border flex items-center justify-center`}
         >
           {isExpanded ? (
             <div className="flex items-center justify-between w-full">
-              <h1 className="text-sm font-semibold text-[#081D40] truncate">
+              <h1 className="text-sm font-semibold text-[#081D40] dark:text-white truncate">
                 Analytics
               </h1>
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="p-1 rounded-md hover:bg-gray-100 transition-colors"
+                className="p-1 rounded-md hover:bg-secondary transition-colors"
               >
-                <ChevronLeft className="h-4 w-4 text-gray-500" />
+                <ChevronLeft className="h-4 w-4 text-muted-foreground" />
               </button>
             </div>
           ) : (
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="p-1 rounded-md hover:bg-gray-100 transition-colors"
+              className="p-1 rounded-md hover:bg-secondary transition-colors"
             >
-              <ChevronRight className="h-4 w-4 text-gray-500" />
+              <ChevronRight className="h-4 w-4 text-muted-foreground" />
             </button>
           )}
         </div>
@@ -138,7 +150,7 @@ export default function Sidebar({
                       ${
                         isActive
                           ? "bg-gradient-to-r from-[#0074C7] to-[#0074C7]/90 text-white shadow-lg shadow-[#0074C7]/25"
-                          : "text-gray-600 hover:bg-gray-50 hover:text-[#081D40] hover:shadow-sm"
+                          : "text-muted-foreground hover:bg-muted hover:text-[#081D40] dark:hover:text-white hover:shadow-sm"
                       }
                     `}
                     title={!isExpanded ? item.label : undefined}
@@ -154,7 +166,7 @@ export default function Sidebar({
                         ${
                           isActive
                             ? "text-white drop-shadow-sm"
-                            : "text-gray-500 group-hover/item:text-[#0074C7]"
+                            : "text-muted-foreground group-hover/item:text-[#0074C7] dark:group-hover/item:text-blue-400"
                         }
                       `}
                     />
@@ -193,7 +205,7 @@ export default function Sidebar({
 
         {/* Tooltip for collapsed state */}
         {!isExpanded && (
-          <div className="px-2 py-3 border-t border-gray-200">
+          <div className="px-2 py-3 border-t border-border">
             <div className="flex justify-center">
               <div className="w-2 h-2 bg-[#0074C7] rounded-full animate-pulse"></div>
             </div>

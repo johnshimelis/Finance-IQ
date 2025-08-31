@@ -43,7 +43,7 @@ export default function BudgetFilters({
                 <SelectTrigger className="w-full sm:w-32 border-[#0074C7]/20 bg-white">
                   <SelectValue placeholder="Select year" />
                 </SelectTrigger>
-                <SelectContent className="bg-white">
+                <SelectContent className="bg-card">
                   {availableYears.map(year => (
                     <SelectItem key={year} value={year}>
                       {year}
@@ -60,7 +60,7 @@ export default function BudgetFilters({
                 <SelectTrigger className="w-full sm:w-40 border-[#0074C7]/20 bg-white">
                   <SelectValue placeholder="Select type" />
                 </SelectTrigger>
-                <SelectContent className="bg-white">
+                <SelectContent className="bg-card">
                   <SelectItem value="accounts">By Account</SelectItem>
                   <SelectItem value="departments">By Department</SelectItem>
                   <SelectItem value="timeline">By Class</SelectItem>

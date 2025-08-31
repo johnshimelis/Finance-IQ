@@ -67,7 +67,7 @@ const reportTemplates: ReportTemplate[] = [
     category: 'standard',
     estimatedTime: '5 min',
     features: ['Income Statement', 'Balance Sheet', 'Cash Flow', 'Key Metrics', 'Executive Summary'],
-    color: 'bg-blue-50 border-blue-200',
+    color: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800',
     blocks: ['executiveSummary', 'metrics', 'incomeStatement', 'balanceSheet', 'cashFlow', 'futureOutlook']
   },
   {
@@ -100,7 +100,7 @@ const reportTemplates: ReportTemplate[] = [
     category: 'analysis',
     estimatedTime: '4 min',
     features: ['Revenue Charts', 'Growth Analysis', 'Revenue Breakdown', 'Trend Analysis'],
-    color: 'bg-green-50 border-green-200',
+    color: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
     blocks: ['executiveSummary', 'financialAnalysis', 'revenueChart', 'customTable', 'graph']
   },
   {
@@ -111,7 +111,7 @@ const reportTemplates: ReportTemplate[] = [
     category: 'analysis',
     estimatedTime: '4 min',
     features: ['Cash Flow Statement', 'Activity Breakdown', 'Liquidity Analysis', 'Working Capital'],
-    color: 'bg-yellow-50 border-yellow-200',
+    color: 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800',
     blocks: ['executiveSummary', 'cashFlow', 'metrics', 'customTable', 'futureOutlook']
   },
   {
@@ -226,13 +226,13 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {variant === 'destructive' ? (
-              <AlertTriangle className="w-5 h-5 text-red-600" />
+              <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
             ) : (
               <AlertCircle className="w-5 h-5 text-[#0074C7]" />
             )}
             {title}
           </DialogTitle>
-          <DialogDescription className="text-gray-600">
+          <DialogDescription className="text-muted-foreground">
             {description}
           </DialogDescription>
         </DialogHeader>
@@ -241,7 +241,7 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
             variant="outline" 
             onClick={onClose}
             disabled={isLoading}
-            className="bg-white"
+            className="bg-card"
           >
             {cancelText}
           </Button>
@@ -557,7 +557,7 @@ export default function FinanceReportDashboard({
       category: savedReport.category as any || 'custom',
       estimatedTime: savedReport.estimated_time || '5-10 minutes',
       features: ['Custom Layout', 'Pre-configured', 'Saved Settings'],
-      color: savedReport.color || 'bg-blue-50 border-blue-200',
+      color: savedReport.color || 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800',
       blocks: savedReport.blocks.map(block => block.type) || []
     }
     onSelectTemplate(templateFromSaved)
@@ -600,13 +600,13 @@ export default function FinanceReportDashboard({
           className={cn(
             "py-1.5 text-center text-xs",
             inRange ? "cursor-pointer" : "cursor-not-allowed opacity-40",
-            pendingPeriod.month === m.num ? "bg-[#0074C7]/10" : inRange ? "hover:bg-gray-50" : "",
-            !hasData && inRange ? "text-gray-400" : ""
+            pendingPeriod.month === m.num ? "bg-[#0074C7]/10" : inRange ? "hover:bg-muted" : "",
+            !hasData && inRange ? "text-muted-foreground" : ""
           )}
         >
           {m.name}
           {!hasData && inRange && (
-            <span className="block text-[8px] text-gray-400">no data</span>
+            <span className="block text-[8px] text-muted-foreground">no data</span>
           )}
         </div>
       )
@@ -678,14 +678,14 @@ export default function FinanceReportDashboard({
 
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-white border-b border-border">
         <div className="max-w-7xl mx-auto px-6 py-8">
           <div className="flex justify-between items-start">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">Financial Reports</h1>
+                <h1 className="text-3xl font-bold text-foreground mb-2">Financial Reports</h1>
                 <FeedbackButton 
                   feedbackType="component"
                   targetId="finance-report-builder"
@@ -695,15 +695,15 @@ export default function FinanceReportDashboard({
                   iconOnly
                 />
               </div>
-              <p className="text-gray-600 text-lg">
+              <p className="text-muted-foreground text-lg">
                 Choose a report template to get started with your financial analysis
               </p>
             </div>
             <div className="text-right">
-              <div className="text-sm text-gray-500 mb-1">Current Period</div>
+              <div className="text-sm text-muted-foreground mb-1">Current Period</div>
               <div className="relative date-picker-container">
                 <div
-                  className="text-lg font-semibold text-gray-900 border-b-2 border-dashed border-gray-400 hover:border-[#0074C7] cursor-pointer transition-colors duration-200 inline-block"
+                  className="text-lg font-semibold text-foreground border-b-2 border-dashed border-gray-400 hover:border-[#0074C7] cursor-pointer transition-colors duration-200 inline-block"
                   onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
                 >
                   {getSelectedPeriodText()}
@@ -711,13 +711,13 @@ export default function FinanceReportDashboard({
                 
                 {/* Date Picker dropdown */}
                 { isDatePickerOpen && (
-                  <div className="absolute top-full right-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-10 flex flex-col w-[320px]">
+                  <div className="absolute top-full right-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
                     {/* View toggle */}
-                    <div className="flex border-b border-gray-200">
+                    <div className="flex border-b border-border">
                       <button
                         className={cn(
                           "flex-1 py-1.5 text-xs",
-                          pendingPeriod.viewMode === 'monthly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-gray-50"
+                          pendingPeriod.viewMode === 'monthly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
                         )}
                         onClick={() => handleViewModeChange('monthly')}
                       >
@@ -726,7 +726,7 @@ export default function FinanceReportDashboard({
                       <button
                         className={cn(
                           "flex-1 py-1.5 text-xs",
-                          pendingPeriod.viewMode === 'quarterly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-gray-50"
+                          pendingPeriod.viewMode === 'quarterly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
                         )}
                         onClick={() => handleViewModeChange('quarterly')}
                       >
@@ -737,13 +737,13 @@ export default function FinanceReportDashboard({
                     {/* Selection area */}
                     <div className="flex">
                       {/* Year selection (left column) */}
-                      <div className="w-[35%] border-r border-gray-200 max-h-64 overflow-y-auto py-1">
+                      <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
                         {availableYears.map((yearVal) => (
                           <div 
                             key={yearVal}
                             onClick={() => handleYearChange(yearVal.toString())}
                             className={cn(
-                              "py-1.5 px-3 cursor-pointer hover:bg-gray-50 flex items-center text-xs",
+                              "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
                               parseInt(pendingPeriod.year) === yearVal && "bg-[#0074C7]/10 relative"
                             )}
                           >
@@ -778,7 +778,7 @@ export default function FinanceReportDashboard({
                                   className={cn(
                                     "py-2 px-2 text-center text-xs rounded",
                                     inRange ? "cursor-pointer" : "cursor-not-allowed opacity-40",
-                                    pendingPeriod.activeQuarter === q ? "bg-[#0074C7]/10" : inRange ? "hover:bg-gray-50" : ""
+                                    pendingPeriod.activeQuarter === q ? "bg-[#0074C7]/10" : inRange ? "hover:bg-muted" : ""
                                   )}
                                 >
                                   {getQuarterName(q)}
@@ -802,14 +802,14 @@ export default function FinanceReportDashboard({
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Navigation Tabs */}
         <div className="flex items-center justify-between mb-8">
-          <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg">
+          <div className="flex space-x-1 bg-secondary p-1 rounded-lg">
             <button
               onClick={() => setActiveTab('templates')}
               className={cn(
                 "px-6 py-2 rounded-md text-sm font-medium transition-colors",
                 activeTab === 'templates'
                   ? "bg-white text-[#0074C7] shadow-sm"
-                  : "text-gray-600 hover:text-gray-900"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               <div className="flex items-center gap-2">
@@ -823,7 +823,7 @@ export default function FinanceReportDashboard({
                 "px-6 py-2 rounded-md text-sm font-medium transition-colors",
                 activeTab === 'saved'
                   ? "bg-white text-[#0074C7] shadow-sm"
-                  : "text-gray-600 hover:text-gray-900"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               <div className="flex items-center gap-2">
@@ -845,10 +845,10 @@ export default function FinanceReportDashboard({
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">
+                  <p className="text-sm font-medium text-muted-foreground">
                     {activeTab === 'templates' ? 'Templates Available' : 'Saved Reports'}
                   </p>
-                  <p className="text-2xl font-bold text-gray-900">
+                  <p className="text-2xl font-bold text-foreground">
                     {activeTab === 'templates' ? reportTemplates.length : savedReports.length}
                   </p>
                 </div>
@@ -865,8 +865,8 @@ export default function FinanceReportDashboard({
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Avg. Creation Time</p>
-                  <p className="text-2xl font-bold text-gray-900">4 min</p>
+                  <p className="text-sm font-medium text-muted-foreground">Avg. Creation Time</p>
+                  <p className="text-2xl font-bold text-foreground">4 min</p>
                 </div>
                 <Clock className="w-8 h-8 text-[#0074C7]" />
               </div>
@@ -877,10 +877,10 @@ export default function FinanceReportDashboard({
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">
+                  <p className="text-sm font-medium text-muted-foreground">
                     {activeTab === 'templates' ? 'Report Categories' : 'Recent Activity'}
                   </p>
-                  <p className="text-2xl font-bold text-gray-900">
+                  <p className="text-2xl font-bold text-foreground">
                     {activeTab === 'templates' ? '4' : 'Active'}
                   </p>
                 </div>
@@ -897,8 +897,8 @@ export default function FinanceReportDashboard({
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Current Period</p>
-                  <p className="text-lg font-bold text-gray-900">{selectedPeriod.viewMode}</p>
+                  <p className="text-sm font-medium text-muted-foreground">Current Period</p>
+                  <p className="text-lg font-bold text-foreground">{selectedPeriod.viewMode}</p>
                 </div>
                 <Calendar className="w-8 h-8 text-[#0074C7]" />
               </div>
@@ -914,7 +914,7 @@ export default function FinanceReportDashboard({
               <div key={category} className="mb-12">
                 <div className="flex items-center gap-3 mb-6">
                   {categoryIcons[category as keyof typeof categoryIcons]}
-                  <h2 className="text-2xl font-bold text-gray-900">
+                  <h2 className="text-2xl font-bold text-foreground">
                     {categoryLabels[category as keyof typeof categoryLabels]}
                     {category === 'standard' && ' & Custom'}
                   </h2>
@@ -924,17 +924,17 @@ export default function FinanceReportDashboard({
               {/* Add Create from Scratch card to the Standard Reports section */}
               {category === 'standard' && (
                 <Card 
-                  className="cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-blue-50 border-blue-200 finance-report-card"
+                  className="cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 finance-report-card"
                   onClick={onCreateFromScratch}
                 >
                   <CardHeader className="pb-4">
                     <div className="space-y-3">
                       <div className="flex items-start justify-between">
                         <div className="flex items-start gap-3 flex-1 min-w-0">
-                          <div className="p-2 bg-white rounded-lg shadow-sm flex-shrink-0 mt-0.5">
+                          <div className="p-2 bg-card rounded-lg shadow-sm flex-shrink-0 mt-0.5">
                             <FileText className="w-6 h-6" />
                           </div>
-                          <CardTitle className="text-lg font-semibold text-gray-900 break-words leading-tight">
+                          <CardTitle className="text-lg font-semibold text-foreground break-words leading-tight">
                             Blank Financial Report
                           </CardTitle>
                         </div>
@@ -943,7 +943,7 @@ export default function FinanceReportDashboard({
                         <Badge variant="outline" className="text-xs flex-1 justify-center">
                           Unlimited time
                         </Badge>
-                        <Badge variant="secondary" className="text-xs flex-1 justify-center bg-blue-50">
+                        <Badge variant="secondary" className="text-xs flex-1 justify-center bg-blue-50 dark:bg-blue-900/20">
                           custom
                         </Badge>
                       </div>
@@ -952,7 +952,7 @@ export default function FinanceReportDashboard({
                   
                   <CardContent className="pt-0">
                     {/* Display description */}
-                    <p className="text-gray-600 text-sm mb-4 line-clamp-2">Start with a blank canvas and build your financial report exactly how you want it. Add any blocks you need - charts, tables, text, metrics, and more.</p>
+                    <p className="text-muted-foreground text-sm mb-4 line-clamp-2">Start with a blank canvas and build your financial report exactly how you want it. Add any blocks you need - charts, tables, text, metrics, and more.</p>
                     
                     <div className="space-y-4">
                       {/* Features */}
@@ -964,7 +964,7 @@ export default function FinanceReportDashboard({
                       </div>
                       
                       {/* Stats */}
-                      <div className="flex items-center gap-4 text-sm text-gray-600">
+                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
                         <div className="flex items-center gap-1">
                           <BookOpen className="w-4 h-4" />
                           <span>Unlimited blocks</span>
@@ -976,7 +976,7 @@ export default function FinanceReportDashboard({
                       </div>
                       
                       {/* Button */}
-                      <Button className="w-full bg-transparent hover:bg-gray-50/50 border border-gray-200">
+                      <Button className="w-full bg-transparent hover:bg-muted/50 border border-border">
                         <FolderOpen className="w-4 h-4 mr-2" />
                         Create Report
                       </Button>
@@ -999,7 +999,7 @@ export default function FinanceReportDashboard({
                           <div className={`p-2 rounded-lg ${template.color} flex-shrink-0 mt-0.5`}>
                             {template.icon}
                           </div>
-                          <CardTitle className="text-lg font-semibold text-gray-900 break-words leading-tight">
+                          <CardTitle className="text-lg font-semibold text-foreground break-words leading-tight">
                             {template.name}
                           </CardTitle>
                         </div>
@@ -1018,7 +1018,7 @@ export default function FinanceReportDashboard({
                   <CardContent className="pt-0">
                     {/* Display template description */}
                     {template.description ? (
-                      <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+                      <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
                         {template.description}
 
                       </p>
@@ -1041,7 +1041,7 @@ export default function FinanceReportDashboard({
                       </div>
 
                       {/* Stats */}
-                      <div className="flex items-center gap-4 text-sm text-gray-600">
+                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
                         <div className="flex items-center gap-1">
                           <BookOpen className="w-4 h-4" />
                           <span>{template.blocks.length} blocks</span>
@@ -1054,7 +1054,7 @@ export default function FinanceReportDashboard({
 
                       {/* Use Template Button */}
                       <Button
-                        className="w-full bg-transparent hover:bg-gray-50/50 border border-gray-200"
+                        className="w-full bg-transparent hover:bg-muted/50 border border-border"
                         onClick={(e) => {
                           e.stopPropagation();
                           onSelectTemplate(template);
@@ -1081,14 +1081,14 @@ export default function FinanceReportDashboard({
           <div className="mb-12">
             <div className="flex items-center gap-3 mb-6">
               <BookOpen className="w-5 h-5" />
-              <h2 className="text-2xl font-bold text-gray-900">Your Saved Reports</h2>
+              <h2 className="text-2xl font-bold text-foreground">Your Saved Reports</h2>
             </div>
 
             {savedReportsLoading ? (
               <div className="flex items-center justify-center py-16">
                 <div className="flex flex-col items-center gap-4">
                   <div className="w-8 h-8 border-2 border-[#0074C7] border-t-transparent rounded-full animate-spin"></div>
-                  <p className="text-gray-600">Loading your saved reports...</p>
+                  <p className="text-muted-foreground">Loading your saved reports...</p>
                 </div>
               </div>
             ) : savedReportsError ? (
@@ -1096,18 +1096,18 @@ export default function FinanceReportDashboard({
                 <div className="flex flex-col items-center gap-4 text-center">
                   <AlertCircle className="w-12 h-12 text-red-500" />
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">Error Loading Reports</h3>
-                    <p className="text-gray-600">{savedReportsError}</p>
+                    <h3 className="text-lg font-semibold text-foreground mb-2">Error Loading Reports</h3>
+                    <p className="text-muted-foreground">{savedReportsError}</p>
                   </div>
                 </div>
               </div>
             ) : savedReports.length === 0 ? (
               <div className="text-center py-12">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gray-100 mb-4">
-                  <FileText className="w-6 h-6 text-gray-600" />
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-secondary mb-4">
+                  <FileText className="w-6 h-6 text-muted-foreground" />
                 </div>
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No saved reports yet</h3>
-                <p className="text-gray-500 mb-4">
+                <h3 className="text-lg font-medium text-foreground mb-2">No saved reports yet</h3>
+                <p className="text-muted-foreground mb-4">
                   Create and save your first report to see it here
                 </p>
                 <Button onClick={onCreateFromScratch}>
@@ -1120,17 +1120,17 @@ export default function FinanceReportDashboard({
                   <Card 
                     key={report.id} 
                     className={`relative group cursor-pointer transition-all hover:shadow-lg hover:scale-[1.02] finance-report-card ${
-                      report.color || 'bg-blue-50 border-blue-200'
+                      report.color || 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
                     }`}
                   >
                     <CardHeader className="pb-4">
                       <div className="space-y-3">
                         <div className="flex items-start justify-between">
                           <div className="flex items-start gap-3 flex-1 min-w-0">
-                            <div className={`p-2 rounded-lg ${report.color || 'bg-blue-50'} flex-shrink-0 mt-0.5`}>
+                            <div className={`p-2 rounded-lg ${report.color || 'bg-blue-50 dark:bg-blue-900/20'} flex-shrink-0 mt-0.5`}>
                               {categoryIcons[report.category as keyof typeof categoryIcons] || <FileText className="w-6 h-6 text-[#0074C7]" />}
                             </div>
-                            <CardTitle className="text-lg font-semibold text-gray-900 break-words leading-tight">
+                            <CardTitle className="text-lg font-semibold text-foreground break-words leading-tight">
                               {report.report_name}
                             </CardTitle>
                           </div>
@@ -1150,7 +1150,7 @@ export default function FinanceReportDashboard({
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="opacity-0 group-hover:opacity-100 transition-opacity text-red-600 hover:text-red-700 bg-transparent hover:bg-transparent"
+                              className="opacity-0 group-hover:opacity-100 transition-opacity text-red-600 dark:text-red-400 hover:text-red-700 bg-transparent hover:bg-transparent"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleDeleteSavedReport(report.id!, report.report_name);
@@ -1165,7 +1165,7 @@ export default function FinanceReportDashboard({
                           <Badge variant="outline" className="text-xs flex-1 justify-center">
                             {report.estimated_time}
                           </Badge>
-                          <Badge variant="secondary" className={`text-xs flex-1 justify-center ${report.color || 'bg-blue-50'}`}>
+                          <Badge variant="secondary" className={`text-xs flex-1 justify-center ${report.color || 'bg-blue-50 dark:bg-blue-900/20'}`}>
                             {categoryLabels[report.category as keyof typeof categoryLabels] || 'Custom Report'}
                           </Badge>
                         </div>
@@ -1175,7 +1175,7 @@ export default function FinanceReportDashboard({
                     <CardContent className="pt-0" onClick={() => handleLoadSavedReport(report)}>
                       {/* Display description if available */}
                       {report.description ? (
-                        <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+                        <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
                           {report.description}
                         </p>
                       ) : (
@@ -1190,7 +1190,7 @@ export default function FinanceReportDashboard({
                               <Badge 
                                 key={tag} 
                                 variant="secondary" 
-                                className={`text-xs ${report.color || 'bg-blue-50'}`}
+                                className={`text-xs ${report.color || 'bg-blue-50 dark:bg-blue-900/20'}`}
                               >
                                 {tag}
                               </Badge>
@@ -1199,7 +1199,7 @@ export default function FinanceReportDashboard({
                         )}
 
                         {/* Stats */}
-                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
                           <div className="flex items-center gap-1">
                             <BookOpen className="w-4 h-4" />
                             <span>{report.blocks?.length || 0} blocks</span>
@@ -1212,7 +1212,7 @@ export default function FinanceReportDashboard({
 
                         {/* Open Button */}
                         <Button
-                          className="w-full bg-transparent hover:bg-gray-50/50 border border-gray-200"
+                          className="w-full bg-transparent hover:bg-muted/50 border border-border"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleLoadSavedReport(report);

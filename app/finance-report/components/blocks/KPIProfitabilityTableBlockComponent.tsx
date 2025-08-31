@@ -286,15 +286,15 @@ export default function KPIProfitabilityTableBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-            <h2 className="text-base font-semibold text-gray-900">Table Settings</h2>
+            <h2 className="text-base font-semibold text-foreground">Table Settings</h2>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleCancelEdit}
-              className="h-8 w-8 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+              className="h-8 w-8 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-muted"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -305,24 +305,24 @@ export default function KPIProfitabilityTableBlockComponent({
             <div className="p-6 space-y-8">
               {/* Table Title */}
               <div className="space-y-3">
-                <Label className="text-sm font-medium text-gray-700">Title</Label>
+                <Label className="text-sm font-medium text-foreground">Title</Label>
                 <Input
                   value={previewData.title}
                   onChange={(e) => updatePreviewData('title', e.target.value)}
                   placeholder="Table title"
-                  className="h-9 text-sm border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  className="h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
-              <div className="h-px bg-gray-200" />
+              <div className="h-px bg-secondary" />
 
               {/* Date Range */}
               <div className="space-y-4">
-                <Label className="text-sm font-medium text-gray-700">Date Range</Label>
+                <Label className="text-sm font-medium text-foreground">Date Range</Label>
                 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label className="text-xs text-gray-500 uppercase tracking-wide">From</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">From</Label>
                     <Select
                       value={previewData.dateRange.startMonth || ''}
                       onValueChange={(value) => updatePreviewData('dateRange', {
@@ -330,15 +330,15 @@ export default function KPIProfitabilityTableBlockComponent({
                         startMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="Start month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-gray-200 shadow-lg max-h-[200px] overflow-y-auto">
+                      <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
                         <div className="sticky top-0 p-2 bg-white border-b border-gray-100">
                           <input
                             type="text"
                             placeholder="Search months..."
-                            className="w-full px-2 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:border-blue-500"
+                            className="w-full px-2 py-1 text-xs border border-border rounded focus:outline-none focus:border-blue-500"
                             onChange={(e) => {
                               // Filter logic will be handled by the search
                               const searchTerm = e.target.value.toLowerCase()
@@ -358,7 +358,7 @@ export default function KPIProfitabilityTableBlockComponent({
                           <SelectItem 
                             key={month!.value} 
                             value={month!.value}
-                            className="bg-white hover:bg-blue-50 focus:bg-blue-50 cursor-pointer"
+                            className="bg-white hover:bg-blue-50 dark:bg-blue-900/20 focus:bg-blue-50 dark:bg-blue-900/20 cursor-pointer"
                             data-month-item
                           >
                             {month!.label}
@@ -368,7 +368,7 @@ export default function KPIProfitabilityTableBlockComponent({
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs text-gray-500 uppercase tracking-wide">To</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">To</Label>
                     <Select
                       value={previewData.dateRange.endMonth || ''}
                       onValueChange={(value) => updatePreviewData('dateRange', {
@@ -376,15 +376,15 @@ export default function KPIProfitabilityTableBlockComponent({
                         endMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="End month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-gray-200 shadow-lg max-h-[200px] overflow-y-auto">
+                      <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
                         <div className="sticky top-0 p-2 bg-white border-b border-gray-100">
                           <input
                             type="text"
                             placeholder="Search months..."
-                            className="w-full px-2 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:border-blue-500"
+                            className="w-full px-2 py-1 text-xs border border-border rounded focus:outline-none focus:border-blue-500"
                             onChange={(e) => {
                               // Filter logic will be handled by the search
                               const searchTerm = e.target.value.toLowerCase()
@@ -404,7 +404,7 @@ export default function KPIProfitabilityTableBlockComponent({
                           <SelectItem 
                             key={month!.value} 
                             value={month!.value}
-                            className="bg-white hover:bg-blue-50 focus:bg-blue-50 cursor-pointer"
+                            className="bg-white hover:bg-blue-50 dark:bg-blue-900/20 focus:bg-blue-50 dark:bg-blue-900/20 cursor-pointer"
                             data-month-item-end
                           >
                             {month!.label}
@@ -418,7 +418,7 @@ export default function KPIProfitabilityTableBlockComponent({
                 {/* Data range info and quick actions */}
                 {getAvailableMonths().length > 0 && (
                   <div className="space-y-2">
-                    <div className="text-xs text-gray-500 bg-gray-50 px-3 py-2 rounded">
+                    <div className="text-xs text-muted-foreground bg-muted px-3 py-2 rounded">
                       📊 Data available: {getAvailableMonths()[0]!.label} — {getAvailableMonths()[getAvailableMonths().length - 1]!.label}
                     </div>
                     <div className="flex gap-2">
@@ -427,7 +427,7 @@ export default function KPIProfitabilityTableBlockComponent({
                           startMonth: getAvailableMonths()[0]!.value,
                           endMonth: getAvailableMonths()[getAvailableMonths().length - 1]!.value
                         })}
-                        className="text-xs px-2 py-1 bg-blue-50 text-blue-600 rounded hover:bg-blue-100 transition-colors"
+                        className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded hover:bg-blue-100 transition-colors"
                       >
                         Full Range
                       </button>
@@ -455,7 +455,7 @@ export default function KPIProfitabilityTableBlockComponent({
                             })
                           }
                         }}
-                        className="text-xs px-2 py-1 bg-green-50 text-green-600 rounded hover:bg-green-100 transition-colors"
+                        className="text-xs px-2 py-1 bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 rounded hover:bg-green-100 transition-colors"
                       >
                         Last 6 Months
                       </button>
@@ -464,20 +464,20 @@ export default function KPIProfitabilityTableBlockComponent({
                 )}
               </div>
 
-              <div className="h-px bg-gray-200" />
+              <div className="h-px bg-secondary" />
 
               {/* Display Options */}
               <div className="space-y-4">
-                <Label className="text-sm font-medium text-gray-700">Display Options</Label>
+                <Label className="text-sm font-medium text-foreground">Display Options</Label>
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Show data table</span>
+                    <span className="text-sm text-muted-foreground">Show data table</span>
                     <button
                       onClick={() => updatePreviewData('showTable', !previewData.showTable)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                         previewData.showTable 
-                          ? 'bg-green-500' 
+                          ? 'bg-green-50 dark:bg-green-900/200' 
                           : 'bg-gray-400'
                       }`}
                     >
@@ -505,7 +505,7 @@ export default function KPIProfitabilityTableBlockComponent({
               <Button 
                 variant="outline" 
                 onClick={handleCancelEdit}
-                className="flex-1 h-9 text-sm font-medium border-gray-200 text-gray-700 hover:bg-gray-50"
+                className="flex-1 h-9 text-sm font-medium border-border text-foreground hover:bg-muted"
               >
                 Cancel
               </Button>
@@ -571,7 +571,7 @@ export default function KPIProfitabilityTableBlockComponent({
     <>
       <div
         className={`group relative rounded-lg border bg-white transition-all duration-200 ${
-          isSelected ? 'ring-2 ring-blue-500 border-blue-200' : 'border-gray-200 hover:border-gray-300'
+          isSelected ? 'ring-2 ring-blue-500 border-blue-200 dark:border-blue-800' : 'border-border hover:border-border'
         } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}
         onDragStart={onDragStart}
@@ -583,11 +583,11 @@ export default function KPIProfitabilityTableBlockComponent({
         <div className="flex items-center justify-between p-4 border-b border-gray-100">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
-              <Table className="w-4 h-4 text-green-600" />
+              <Table className="w-4 h-4 text-green-600 dark:text-green-400" />
             </div>
             <div>
-              <h3 className="text-sm font-medium text-gray-900">{previewData.title}</h3>
-              <p className="text-xs text-gray-500">Profitability metrics table</p>
+              <h3 className="text-sm font-medium text-foreground">{previewData.title}</h3>
+              <p className="text-xs text-muted-foreground">Profitability metrics table</p>
             </div>
           </div>
 
@@ -599,7 +599,7 @@ export default function KPIProfitabilityTableBlockComponent({
               size="sm"
               variant="ghost"
               onClick={handleEdit}
-              className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50"
+              className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
               title="Edit table settings"
             >
               <Edit className="w-4 h-4" />
@@ -608,7 +608,7 @@ export default function KPIProfitabilityTableBlockComponent({
               size="sm"
               variant="ghost"
               onClick={handleDelete}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
               title="Delete table"
             >
               <Trash2 className="w-4 h-4" />

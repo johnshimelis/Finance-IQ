@@ -363,7 +363,7 @@ export default function NetSuitePage() {
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
-      <main className="flex-1 p-8 bg-gray-50">
+      <main className="flex-1 p-8 bg-muted">
         <div className="max-w-6xl mx-auto space-y-8">
           <div className="flex justify-between items-center">
             <h1 className="text-3xl font-bold">NetSuite Integration</h1>
@@ -428,7 +428,7 @@ export default function NetSuitePage() {
             
             <CardContent className="space-y-4">
               {error && (
-                <div className="p-3 text-sm text-red-600 bg-red-50 rounded-md">
+                <div className="p-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 rounded-md">
                   {error}
                 </div>
               )}
@@ -482,7 +482,7 @@ export default function NetSuitePage() {
                 </Button>
               )}
 
-              <div className="text-xs text-gray-500 space-y-1">
+              <div className="text-xs text-muted-foreground space-y-1">
                 <p>• Uses OAuth 2.0 for secure authentication</p>
                 <p>• No passwords stored</p>
                 <p>• Automatically refreshes tokens</p>
@@ -560,7 +560,7 @@ export default function NetSuitePage() {
                   {Object.entries(syncedData).map(([dataType, data]) => (
                     <div key={dataType} className="border rounded-lg p-4">
                       <h3 className="font-semibold capitalize mb-2">{dataType} ({data.length} records)</h3>
-                      <div className="bg-gray-50 rounded p-3 max-h-40 overflow-y-auto">
+                      <div className="bg-muted rounded p-3 max-h-40 overflow-y-auto">
                         <pre className="text-xs">
                           {JSON.stringify(data.slice(0, 3), null, 2)}
                           {data.length > 3 && '\n... and ' + (data.length - 3) + ' more records'}

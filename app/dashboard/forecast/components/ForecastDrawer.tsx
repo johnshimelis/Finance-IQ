@@ -26,9 +26,9 @@ class DrawerErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="p-6 text-center">
-          <div className="text-gray-400 mb-4 text-4xl">⚠️</div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Something went wrong</h3>
-          <p className="text-sm text-gray-600 mb-4">
+          <div className="text-muted-foreground mb-4 text-4xl">⚠️</div>
+          <h3 className="text-lg font-semibold text-foreground mb-2">Something went wrong</h3>
+          <p className="text-sm text-muted-foreground mb-4">
             There was an error loading the drawer content.
           </p>
           <button
@@ -165,7 +165,7 @@ export default function ForecastDrawer({
       {/* Right Side Drawer - Only render when open */}
       {isOpen && (
         <div 
-          className="w-96 bg-white shadow-xl border-l border-gray-200 transform transition-transform duration-300 ease-in-out translate-x-0"
+          className="w-96 bg-card shadow-xl border-l border-border transform transition-transform duration-300 ease-in-out translate-x-0"
           style={{ 
             height: 'calc(100vh - 64px)', // Subtract navbar height
             minHeight: 'calc(100vh - 64px)' // Ensure minimum height
@@ -173,21 +173,21 @@ export default function ForecastDrawer({
         >
           <DrawerErrorBoundary>
             {/* Header */}
-            <div className="border-b border-gray-200 bg-gray-50 p-4">
+            <div className="border-b border-border bg-muted p-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">
+                <h2 className="text-lg font-semibold text-foreground">
                   {selectedCellData?.accountName}
                 </h2>
                 <button 
                   onClick={() => onOpenChange(false)}
-                  className="rounded-md p-1 hover:bg-gray-100"
+                  className="rounded-md p-1 hover:bg-secondary"
                 >
-                  <svg className="h-5 w-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
               </div>
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-muted-foreground">
                 {getAccountDescription()}
               </div>
             </div>
@@ -197,8 +197,8 @@ export default function ForecastDrawer({
                 <div className="space-y-6">
                   {/* Chart */}
                   <div className="space-y-3">
-                    <h3 className="text-sm font-medium text-gray-900">Trend Analysis</h3>
-                    <p className="text-xs text-gray-600">{getTrendDescription()}</p>
+                    <h3 className="text-sm font-medium text-foreground">Trend Analysis</h3>
+                    <p className="text-xs text-muted-foreground">{getTrendDescription()}</p>
                     <div className="h-48 w-full">
                       {(() => {
                         try {
@@ -276,7 +276,7 @@ export default function ForecastDrawer({
                               <div className="flex items-center justify-center gap-6 text-xs">
                                 <div className="flex items-center gap-2">
                                   <div className="w-4 h-0.5 bg-[#0074C7]"></div>
-                                  <span className="text-gray-600">Actual</span>
+                                  <span className="text-muted-foreground">Actual</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                   <svg width="16" height="2" className="overflow-visible">
@@ -290,7 +290,7 @@ export default function ForecastDrawer({
                                       strokeDasharray="3 2"
                                     />
                                   </svg>
-                                  <span className="text-gray-600">Forecasted</span>
+                                  <span className="text-muted-foreground">Forecasted</span>
                                 </div>
                               </div>
                             </div>
@@ -298,11 +298,11 @@ export default function ForecastDrawer({
                         } catch (error) {
                           console.warn('Chart rendering failed:', error)
                           return (
-                            <div className="h-full w-full flex items-center justify-center bg-gray-50 rounded-lg border border-gray-200">
+                            <div className="h-full w-full flex items-center justify-center bg-muted rounded-lg border border-border">
                               <div className="text-center">
-                                <div className="text-gray-400 mb-2">📊</div>
-                                <p className="text-sm text-gray-600">Chart unavailable</p>
-                                <p className="text-xs text-gray-500">Data visualization temporarily disabled</p>
+                                <div className="text-muted-foreground mb-2">📊</div>
+                                <p className="text-sm text-muted-foreground">Chart unavailable</p>
+                                <p className="text-xs text-muted-foreground">Data visualization temporarily disabled</p>
                               </div>
                             </div>
                           )
@@ -313,18 +313,18 @@ export default function ForecastDrawer({
 
                   {/* Baseline Information */}
                   <div className="space-y-3">
-                    <h3 className="text-sm font-medium text-gray-900">Baseline</h3>
-                    <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+                    <h3 className="text-sm font-medium text-foreground">Baseline</h3>
+                    <div className="rounded-lg border border-border bg-muted p-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-gray-600">Current Value</span>
-                        <span className="text-lg font-semibold text-gray-900">
+                        <span className="text-sm text-muted-foreground">Current Value</span>
+                        <span className="text-lg font-semibold text-foreground">
                           {formatCurrency(selectedCellData.value || 0)}
                         </span>
                       </div>
                       {!selectedCellData.isHistorical && (
                         <div className="mt-2 flex items-center justify-between">
-                          <span className="text-sm text-gray-600">Forecast Period</span>
-                          <span className="text-sm font-medium text-blue-600">{selectedCellData.period}</span>
+                          <span className="text-sm text-muted-foreground">Forecast Period</span>
+                          <span className="text-sm font-medium text-blue-600 dark:text-blue-400">{selectedCellData.period}</span>
                         </div>
                       )}
                     </div>
@@ -332,34 +332,34 @@ export default function ForecastDrawer({
 
                   {/* Account Details */}
                   <div className="space-y-3">
-                    <h3 className="text-sm font-medium text-gray-900">Account Details</h3>
+                    <h3 className="text-sm font-medium text-foreground">Account Details</h3>
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between">
-                        <span className="text-gray-600">Account Type:</span>
-                        <span className="font-medium text-gray-900">{selectedCellData.accountType}</span>
+                        <span className="text-muted-foreground">Account Type:</span>
+                        <span className="font-medium text-foreground">{selectedCellData.accountType}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-600">Category:</span>
-                        <span className="font-medium text-gray-900">{selectedCellData.accountName}</span>
+                        <span className="text-muted-foreground">Category:</span>
+                        <span className="font-medium text-foreground">{selectedCellData.accountName}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-600">Data Type:</span>
-                        <span className="font-medium text-gray-900">
+                        <span className="text-muted-foreground">Data Type:</span>
+                        <span className="font-medium text-foreground">
                           {selectedCellData.isHistorical ? 'Historical Values' : 'Forecasted Values'}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-600">Statement:</span>
-                        <span className="font-medium text-gray-900">{getTabTitle()}</span>
+                        <span className="text-muted-foreground">Statement:</span>
+                        <span className="font-medium text-foreground">{getTabTitle()}</span>
                       </div>
                     </div>
                   </div>
                   {/* Tab-specific additional information */}
                   {tabType === 'balance-sheet' && (
                     <div className="space-y-3">
-                      <h3 className="text-sm font-medium text-gray-900">Balance Sheet Impact</h3>
-                      <div className="rounded-lg border border-gray-200 bg-blue-50 p-4">
-                        <p className="text-sm text-blue-800">
+                      <h3 className="text-sm font-medium text-foreground">Balance Sheet Impact</h3>
+                      <div className="rounded-lg border border-border bg-blue-50 dark:bg-blue-900/20 p-4">
+                        <p className="text-sm text-blue-800 dark:text-blue-300">
                           Balance sheet accounts are calculated based on historical data and changes from the income statement. 
                           Forecast values represent projected balances based on business operations.
                         </p>
@@ -372,10 +372,10 @@ export default function ForecastDrawer({
 
             
 
-            <div className="border-t border-gray-200 bg-gray-50 p-4">
+            <div className="border-t border-border bg-muted p-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-gray-900">Total</span>
-                <span className="text-lg font-semibold text-gray-900">
+                <span className="text-sm font-medium text-foreground">Total</span>
+                <span className="text-lg font-semibold text-foreground">
                   {formatCurrency(selectedCellData?.value || 0)}
                 </span>
               </div>

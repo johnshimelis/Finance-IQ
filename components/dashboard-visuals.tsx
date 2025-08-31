@@ -141,9 +141,9 @@ export default function DashboardVisuals() {
         </div>
 
         <div className="mt-4 space-y-2">
-          <div className="h-2 bg-gray-100 rounded"></div>
-          <div className="h-2 bg-gray-100 rounded"></div>
-          <div className="h-2 bg-gray-100 rounded"></div>
+          <div className="h-2 bg-secondary rounded"></div>
+          <div className="h-2 bg-secondary rounded"></div>
+          <div className="h-2 bg-secondary rounded"></div>
         </div>
       </Card>
 
@@ -196,11 +196,11 @@ export default function DashboardVisuals() {
       <Card className="absolute bg-white top-[250px] left-[50px] w-[180px] p-4 shadow-lg">
         <div className="flex items-center">
           <div className="w-8 h-8 rounded-md bg-green-100 flex items-center justify-center mr-3">
-            <Check className="h-5 w-5 text-green-600" />
+            <Check className="h-5 w-5 text-green-600 dark:text-green-400" />
           </div>
           <div>
             <h3 className="text-base font-medium">15 KPIs</h3>
-            <p className="text-xs text-gray-500">on target</p>
+            <p className="text-xs text-muted-foreground">on target</p>
           </div>
         </div>
       </Card>
@@ -209,15 +209,15 @@ export default function DashboardVisuals() {
       <Card className="absolute bg-white top-[350px] right-[50px] w-[220px] p-4 shadow-lg">
         <h3 className="text-sm font-medium mb-3">Top 10 Expenses</h3>
         <div className="space-y-2 text-xs">
-          <div className="flex justify-between bg-gray-50 p-1">
+          <div className="flex justify-between bg-muted p-1">
             <span>Salaries & Wages</span>
             <span className="font-medium">$93,118</span>
           </div>
-          <div className="flex justify-between bg-gray-50 p-1">
+          <div className="flex justify-between bg-muted p-1">
             <span>Shipping Fees</span>
             <span className="font-medium">$64,531</span>
           </div>
-          <div className="flex justify-between bg-gray-50 p-1">
+          <div className="flex justify-between bg-muted p-1">
             <span>Rent</span>
             <span className="font-medium">$45,681</span>
           </div>

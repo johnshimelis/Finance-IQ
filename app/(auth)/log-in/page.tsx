@@ -61,7 +61,7 @@ function LoginForm() {
           name="email"
           type="email"
           placeholder="Email Address"
-          className="border-gray-300 rounded-md p-3 h-12 w-full"
+          className="border-border rounded-md p-3 h-12 w-full"
           disabled={isSubmitting}
           required
         />
@@ -70,7 +70,7 @@ function LoginForm() {
           name="password"
           type="password"
           placeholder="Password"
-          className="border-gray-300 rounded-md p-3 h-12 w-full"
+          className="border-border rounded-md p-3 h-12 w-full"
           disabled={isSubmitting}
           required
         />
@@ -83,7 +83,7 @@ function LoginForm() {
             />
             <label
               htmlFor="remember"
-              className="text-sm text-gray-600 cursor-pointer"
+              className="text-sm text-muted-foreground cursor-pointer"
             >
               Remember me
             </label>
@@ -107,7 +107,7 @@ function LoginForm() {
       </form>
 
       <div className="mt-6 text-center">
-        <p className="text-gray-600 text-sm md:text-base">
+        <p className="text-muted-foreground text-sm md:text-base">
           Don't have an account?{" "}
           <Link 
             href="/sign-up" 
@@ -138,7 +138,7 @@ export default function LoginPage() {
             <h1 className="text-2xl md:text-3xl font-bold text-[#101d41] mb-2">
               Log In to Your Account
             </h1>
-            <p className="text-gray-600 text-sm md:text-base">
+            <p className="text-muted-foreground text-sm md:text-base">
               Welcome back to FinanceIQ
             </p>
           </div>
@@ -148,7 +148,7 @@ export default function LoginPage() {
               <div className="flex items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin" />
               </div>
-              <p className="text-gray-700">Loading...</p>
+              <p className="text-foreground">Loading...</p>
             </div>
           }>
             <LoginForm />
@@ -167,7 +167,7 @@ export default function LoginPage() {
               <div className="lg:w-1/2 text-white mb-8 lg:mb-0">
                 {/* Badge */}
                 <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1 text-xs font-medium text-white/80 mb-4">
-                  <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+                  <div className="w-1.5 h-1.5 bg-blue-50 dark:bg-blue-900/200 rounded-full"></div>
                   SECURE ACCESS
                 </div>
                 
@@ -184,7 +184,7 @@ export default function LoginPage() {
                 {/* Feature List */}
                 <div className="space-y-2 mb-6">
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 rounded-full bg-blue-500 flex items-center justify-center">
+                    <div className="w-4 h-4 rounded-full bg-blue-50 dark:bg-blue-900/200 flex items-center justify-center">
                       <svg className="w-2 h-2 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
@@ -192,7 +192,7 @@ export default function LoginPage() {
                     <span className="text-white/90 font-medium text-sm">Real-time financial data</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 rounded-full bg-blue-500 flex items-center justify-center">
+                    <div className="w-4 h-4 rounded-full bg-blue-50 dark:bg-blue-900/200 flex items-center justify-center">
                       <svg className="w-2 h-2 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
@@ -200,7 +200,7 @@ export default function LoginPage() {
                     <span className="text-white/90 font-medium text-sm">AI-powered insights</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 rounded-full bg-blue-500 flex items-center justify-center">
+                    <div className="w-4 h-4 rounded-full bg-blue-50 dark:bg-blue-900/200 flex items-center justify-center">
                       <svg className="w-2 h-2 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
@@ -215,10 +215,10 @@ export default function LoginPage() {
               <div className="lg:w-1/2 relative">
                 <div className="relative max-w-lg mx-auto">
                   {/* Main Dashboard Card - Cash Flow */}
-                  <div className="bg-white rounded-lg shadow-xl p-4 transform rotate-2 hover:rotate-0 transition-transform duration-300">
+                  <div className="bg-card rounded-lg shadow-xl p-4 transform rotate-2 hover:rotate-0 transition-transform duration-300">
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                      <span className="font-semibold text-gray-800 text-sm">Cash Flow Analysis</span>
+                      <div className="w-2 h-2 bg-green-50 dark:bg-green-900/200 rounded-full"></div>
+                      <span className="font-semibold text-foreground text-sm">Cash Flow Analysis</span>
                     </div>
                     <div className="relative w-full h-24 overflow-hidden rounded">
                       <Image
@@ -234,8 +234,8 @@ export default function LoginPage() {
                   {/* Secondary Cards */}
                   <div className="absolute -top-2 -right-2 bg-white rounded shadow-lg p-3 transform -rotate-3 hover:rotate-0 transition-transform duration-300">
                     <div className="flex items-center gap-1 mb-1">
-                      <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
-                      <span className="text-xs font-semibold text-gray-700">Balance Sheet</span>
+                      <div className="w-1.5 h-1.5 bg-blue-50 dark:bg-blue-900/200 rounded-full"></div>
+                      <span className="text-xs font-semibold text-foreground">Balance Sheet</span>
                     </div>
                     <div className="relative h-12 w-16 overflow-hidden rounded">
                       <Image
@@ -250,8 +250,8 @@ export default function LoginPage() {
                   
                   <div className="absolute -bottom-4 -left-2 bg-white rounded shadow-lg p-3 transform rotate-3 hover:rotate-0 transition-transform duration-300">
                     <div className="flex items-center gap-1 mb-1">
-                      <div className="w-1.5 h-1.5 bg-yellow-500 rounded-full"></div>
-                      <span className="text-xs font-semibold text-gray-700">Income Statement</span>
+                      <div className="w-1.5 h-1.5 bg-yellow-50 dark:bg-yellow-900/200 rounded-full"></div>
+                      <span className="text-xs font-semibold text-foreground">Income Statement</span>
                     </div>
                     <div className="relative h-12 w-16 overflow-hidden rounded">
                       <Image

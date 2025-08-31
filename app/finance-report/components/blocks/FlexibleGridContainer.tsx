@@ -110,7 +110,7 @@ const StackingDropZone: React.FC<StackingDropZoneProps> = ({
       }}
     >
       {isActive && (
-        <div className={`text-blue-600 font-semibold text-center transition-all ${isHovering ? 'scale-110' : ''}`}>
+        <div className={`text-blue-600 dark:text-blue-400 font-semibold text-center transition-all ${isHovering ? 'scale-110' : ''}`}>
           <div className="text-lg">📚</div>
           <div className="text-sm">{label}</div>
         </div>
@@ -153,7 +153,7 @@ const SideBySideDropZone: React.FC<{
       }}
     >
       {isActive && (
-        <div className={`text-blue-600 font-bold text-center transition-all ${isHovering ? 'scale-110' : ''}`}>
+        <div className={`text-blue-600 dark:text-blue-400 font-bold text-center transition-all ${isHovering ? 'scale-110' : ''}`}>
           <div className="text-xs">Side</div>
           <div className="text-lg">↔</div>
         </div>

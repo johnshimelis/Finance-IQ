@@ -7,7 +7,7 @@ const UnifiedDashboardSection = () => {
     <div className="mx-auto max-w-7xl">
       <div className="mb-6">
         <div className="flex items-center gap-2">
-          <h1 className="text-3xl font-medium text-gray-800">Unified Dashboard</h1>
+          <h1 className="text-3xl font-medium text-foreground">Unified Dashboard</h1>
           <FeedbackButton 
             feedbackType="component"
             targetId="unified-dashboard-display-feature"
@@ -18,15 +18,15 @@ const UnifiedDashboardSection = () => {
           />
         </div>
         <div className="mt-4 flex items-center justify-between">
-          <div className="text-sm text-gray-500">
+          <div className="text-sm text-muted-foreground">
             <span>View </span>
-            <span className="font-medium text-gray-800">All Financial Categories</span>
+            <span className="font-medium text-foreground">All Financial Categories</span>
             <span> in a </span>
-            <span className="font-medium text-gray-800">Single Interface</span>
+            <span className="font-medium text-foreground">Single Interface</span>
           </div>
-          <div className="text-sm text-gray-500">
+          <div className="text-sm text-muted-foreground">
             <span>Click on each section to </span> 
-            <span className="font-medium text-gray-800">expand or collapse</span>
+            <span className="font-medium text-foreground">expand or collapse</span>
           </div>
         </div>
       </div>

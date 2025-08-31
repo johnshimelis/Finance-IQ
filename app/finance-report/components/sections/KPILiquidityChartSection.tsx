@@ -302,7 +302,7 @@ export default function KPILiquidityChartSection({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white p-3 border border-gray-200 shadow-md rounded-md">
+        <div className="bg-white p-3 border border-border shadow-md rounded-md">
           <p className="font-medium text-sm">{label}</p>
           {payload.map((entry: any, index: number) => {
             // Get the value and format it with proper type checking
@@ -325,8 +325,8 @@ export default function KPILiquidityChartSection({
   const renderChart = () => {
     if (!metricsData.length) {
       return (
-        <div className="flex items-center justify-center h-64 bg-gray-50 rounded-md">
-          <p className="text-gray-500">No data available</p>
+        <div className="flex items-center justify-center h-64 bg-muted rounded-md">
+          <p className="text-muted-foreground">No data available</p>
         </div>
       )
     }
@@ -575,7 +575,7 @@ export default function KPILiquidityChartSection({
           canEdit={canEdit}
           initialValue={title}
           onSave={(value: string) => onContentChange('kpiLiquidityChartTitle', value)}
-          className="text-2xl font-semibold text-gray-900"
+          className="text-2xl font-semibold text-foreground"
           isTitle={true}
           richText={false}
         />
@@ -584,7 +584,7 @@ export default function KPILiquidityChartSection({
           canEdit={canEdit}
           initialValue={description}
           onSave={(value: string) => onContentChange('kpiLiquidityChartDescription', value)}
-          className="text-base text-gray-700"
+          className="text-base text-foreground"
           isTitle={false}
           richText={false}
         />

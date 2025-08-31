@@ -125,8 +125,8 @@ export default function ColumnWrapperComponent({
     <div
       className={`group relative p-4 rounded-lg border transition-all ${
         isSelected 
-          ? 'border-blue-500 bg-blue-50/20' 
-          : 'border-gray-200 hover:border-gray-300'
+          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20/20' 
+          : 'border-border hover:border-border'
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable={true}
@@ -187,7 +187,7 @@ export default function ColumnWrapperComponent({
             key={index}
             className={`min-h-[100px] rounded-lg p-2 transition-colors ${
               showColumnDropZones 
-                ? 'border-2 border-dashed border-blue-300 bg-blue-50/20' 
+                ? 'border-2 border-dashed border-blue-300 bg-blue-50 dark:bg-blue-900/20/20' 
                 : ''
             }`}
             onDrop={(e) => handleColumnDrop(e, index)}
@@ -205,7 +205,7 @@ export default function ColumnWrapperComponent({
                   {/* Remove from column button */}
                   {isSelected && (
                     <button
-                      className="absolute -top-2 -right-2 bg-white shadow border rounded-full w-5 h-5 flex items-center justify-center text-xs z-10"
+                      className="absolute -top-2 -right-2 bg-card shadow border rounded-full w-5 h-5 flex items-center justify-center text-xs z-10"
                       onClick={(e) => {
                         e.stopPropagation()
                         if (onRemoveFromColumn) {
@@ -222,7 +222,7 @@ export default function ColumnWrapperComponent({
 
               {/* Drop zone indicator */}
               {showColumnDropZones && (block.columns[index] || []).length === 0 && (
-                <div className="text-center text-gray-400 text-sm py-4">
+                <div className="text-center text-muted-foreground text-sm py-4">
                   Drop block here
                 </div>
               )}

@@ -1109,7 +1109,7 @@ export default function FinancialDashboard() {
           className="w-full px-4 py-3 text-left flex items-center justify-between"
         >
           <div className="flex items-center">
-            <Settings className="h-4 w-4 mr-2 text-blue-600" />
+            <Settings className="h-4 w-4 mr-2 text-blue-600 dark:text-blue-400" />
             <span className="font-medium">Account Classification Guide</span>
           </div>
           <svg 
@@ -1122,7 +1122,7 @@ export default function FinancialDashboard() {
             strokeWidth="2" 
             strokeLinecap="round" 
             strokeLinejoin="round"
-            className={`text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+            className={`text-muted-foreground transition-transform ${isOpen ? 'rotate-180' : ''}`}
           >
             <path d="M19 9l-7 7-7-7" />
           </svg>
@@ -1133,13 +1133,13 @@ export default function FinancialDashboard() {
             {/* Tabs */}
             <div className="flex border-b">
               <button 
-                className={`px-4 py-2 text-sm font-medium ${tab === 'mapping' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600'}`}
+                className={`px-4 py-2 text-sm font-medium ${tab === 'mapping' ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600' : 'text-muted-foreground'}`}
                 onClick={() => setTab('mapping')}
               >
                 Classification Mapping
               </button>
               <button 
-                className={`px-4 py-2 text-sm font-medium ${tab === 'calculations' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600'}`}
+                className={`px-4 py-2 text-sm font-medium ${tab === 'calculations' ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600' : 'text-muted-foreground'}`}
                 onClick={() => setTab('calculations')}
               >
                 KPI Calculations
@@ -1148,14 +1148,14 @@ export default function FinancialDashboard() {
             
             {tab === 'mapping' && (
               <div className="px-4 py-3 text-sm">
-                <p className="mb-2 text-gray-600">
+                <p className="mb-2 text-muted-foreground">
                   The KPIs and metrics are based on your account classifications from the Account Reclassification settings.
                 </p>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
                   <div>
                     <h4 className="font-medium mb-1">Income Statement Classifications</h4>
-                    <ul className="text-xs space-y-1 text-gray-600">
+                    <ul className="text-xs space-y-1 text-muted-foreground">
                       <li className="flex items-center">
                         <span className="w-2 h-2 bg-blue-600 rounded-full mr-2"></span>
                         <span>Income → Revenue, Gross Profit</span>
@@ -1177,7 +1177,7 @@ export default function FinancialDashboard() {
                   
                   <div>
                     <h4 className="font-medium mb-1">Balance Sheet Classifications</h4>
-                    <ul className="text-xs space-y-1 text-gray-600">
+                    <ul className="text-xs space-y-1 text-muted-foreground">
                       <li className="flex items-center">
                         <span className="w-2 h-2 bg-green-600 rounded-full mr-2"></span>
                         <span>Cash & Equivalents → Cash Flow</span>
@@ -1187,7 +1187,7 @@ export default function FinancialDashboard() {
                         <span>Accounts Receivable → AR Days, DSO</span>
                       </li>
                       <li className="flex items-center">
-                        <span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                        <span className="w-2 h-2 bg-blue-50 dark:bg-blue-900/200 rounded-full mr-2"></span>
                         <span>Current Assets → Inventory, Working Capital</span>
                       </li>
                       <li className="flex items-center">
@@ -1209,49 +1209,49 @@ export default function FinancialDashboard() {
                 <h4 className="font-medium mb-2">KPI Calculation Methods</h4>
                 
                 <div className="space-y-3">
-                  <div className="p-2 bg-gray-50 rounded">
+                  <div className="p-2 bg-muted rounded">
                     <p className="font-medium">Gross Profit</p>
-                    <p className="text-xs text-gray-600 mt-1">Revenue - Cost of Goods Sold</p>
+                    <p className="text-xs text-muted-foreground mt-1">Revenue - Cost of Goods Sold</p>
                   </div>
                   
-                  <div className="p-2 bg-gray-50 rounded">
+                  <div className="p-2 bg-muted rounded">
                     <p className="font-medium">Operating Profit</p>
-                    <p className="text-xs text-gray-600 mt-1">Revenue - COGS - Operating Expenses</p>
+                    <p className="text-xs text-muted-foreground mt-1">Revenue - COGS - Operating Expenses</p>
                   </div>
                   
-                  <div className="p-2 bg-gray-50 rounded">
+                  <div className="p-2 bg-muted rounded">
                     <p className="font-medium">Net Profit</p>
-                    <p className="text-xs text-gray-600 mt-1">Operating Profit + Other Income - Other Expenses</p>
+                    <p className="text-xs text-muted-foreground mt-1">Operating Profit + Other Income - Other Expenses</p>
                   </div>
                   
-                  <div className="p-2 bg-gray-50 rounded">
+                  <div className="p-2 bg-muted rounded">
                     <p className="font-medium">AR Days</p>
-                    <p className="text-xs text-gray-600 mt-1">(Accounts Receivable / Revenue) × 365</p>
+                    <p className="text-xs text-muted-foreground mt-1">(Accounts Receivable / Revenue) × 365</p>
                   </div>
                   
-                  <div className="p-2 bg-gray-50 rounded">
+                  <div className="p-2 bg-muted rounded">
                     <p className="font-medium">Days Sales Outstanding (DSO)</p>
-                    <p className="text-xs text-gray-600 mt-1">(Accounts Receivable / (Revenue / 30))</p>
+                    <p className="text-xs text-muted-foreground mt-1">(Accounts Receivable / (Revenue / 30))</p>
                   </div>
                   
-                  <div className="p-2 bg-gray-50 rounded">
+                  <div className="p-2 bg-muted rounded">
                     <p className="font-medium">Cash Conversion Cycle</p>
-                    <p className="text-xs text-gray-600 mt-1">Days Inventory Outstanding + DSO - Days Payable Outstanding</p>
-                    <p className="text-xs text-gray-500 mt-1">• DIO = Inventory / (COGS / 365)</p>
-                    <p className="text-xs text-gray-500">• DPO = Accounts Payable / (COGS / 365)</p>
+                    <p className="text-xs text-muted-foreground mt-1">Days Inventory Outstanding + DSO - Days Payable Outstanding</p>
+                    <p className="text-xs text-muted-foreground mt-1">• DIO = Inventory / (COGS / 365)</p>
+                    <p className="text-xs text-muted-foreground">• DPO = Accounts Payable / (COGS / 365)</p>
                   </div>
                   
-                  <div className="p-2 bg-gray-50 rounded">
+                  <div className="p-2 bg-muted rounded">
                     <p className="font-medium">Working Capital</p>
-                    <p className="text-xs text-gray-600 mt-1">Current Assets - Current Liabilities</p>
+                    <p className="text-xs text-muted-foreground mt-1">Current Assets - Current Liabilities</p>
                   </div>
                 </div>
               </div>
             )}
             
-            <div className="px-4 py-3 text-xs bg-gray-50 border-t">
-              <p className="font-medium text-gray-700">How this works:</p>
-              <p className="text-gray-600 mt-1">When you change your account classifications in Account Reclassification, these KPIs will automatically update to reflect those changes in your financial dashboard.</p>
+            <div className="px-4 py-3 text-xs bg-muted border-t">
+              <p className="font-medium text-foreground">How this works:</p>
+              <p className="text-muted-foreground mt-1">When you change your account classifications in Account Reclassification, these KPIs will automatically update to reflect those changes in your financial dashboard.</p>
             </div>
           </div>
         )}
@@ -1324,14 +1324,14 @@ export default function FinancialDashboard() {
 
   // Render dashboard content
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-muted dark:bg-gray-900">
       {/* Page Loading Screen - Shows during initial page load */}
       {isPageLoading && (
         <div className="fixed inset-0 bg-white z-50 flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-lg font-medium text-gray-700">Loading Financial Dashboard</p>
-            <p className="text-sm text-gray-500 mt-2">Please wait while we prepare your financial data...</p>
+            <p className="text-lg font-medium text-foreground">Loading Financial Dashboard</p>
+            <p className="text-sm text-muted-foreground mt-2">Please wait while we prepare your financial data...</p>
           </div>
         </div>
       )}
@@ -1341,7 +1341,7 @@ export default function FinancialDashboard() {
         <div className="fixed inset-0 bg-white bg-opacity-80 flex items-center justify-center z-50">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">Loading financial data...</p>
+            <p className="text-muted-foreground">Loading financial data...</p>
           </div>
         </div>
       )}
@@ -1368,7 +1368,7 @@ export default function FinancialDashboard() {
               {isDatePickerOpen && (
                 <div className="absolute top-full left-0 mt-1 bg-white border rounded-md shadow-lg z-50 min-w-[250px]">
                   <div className="p-3">
-                    <label className="text-xs font-medium text-gray-700 mb-2 block">Select Year</label>
+                    <label className="text-xs font-medium text-foreground mb-2 block">Select Year</label>
                     <div className="grid grid-cols-4 gap-2">
                       {availableYears.map((yearOption) => (
                         <div
@@ -1379,7 +1379,7 @@ export default function FinancialDashboard() {
                           }}
                           className={cn(
                             "py-2 text-center text-xs cursor-pointer rounded",
-                            year === yearOption.toString() ? "bg-blue-50 text-blue-600 font-medium" : "hover:bg-gray-50"
+                            year === yearOption.toString() ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium" : "hover:bg-muted"
                           )}
                         >
                           {yearOption}
@@ -1423,7 +1423,7 @@ export default function FinancialDashboard() {
                         onClick={() => loadView(view.id)}
                         className={cn(
                           "flex items-center justify-between",
-                          selectedView === view.id ? "font-medium bg-gray-100 dark:bg-gray-800" : ""
+                          selectedView === view.id ? "font-medium bg-secondary" : ""
                         )}
                       >
                         <span>{view.name}</span>
@@ -1447,7 +1447,7 @@ export default function FinancialDashboard() {
                             onClick={() => loadView(view.id)}
                             className={cn(
                               "flex items-center justify-between group",
-                              selectedView === view.id ? "font-medium bg-gray-100 dark:bg-gray-800" : ""
+                              selectedView === view.id ? "font-medium bg-secondary" : ""
                             )}
                           >
                             <span>{view.name}</span>
@@ -1466,7 +1466,7 @@ export default function FinancialDashboard() {
                                   deleteSavedView(view.id);
                                 }}
                               >
-                                <svg className="h-3 w-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <svg className="h-3 w-3 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                 </svg>
                               </Button>
@@ -1506,13 +1506,13 @@ export default function FinancialDashboard() {
             return (
               <div
                 key={id}
-                className="flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-md border group relative hover:bg-gray-50"
+                className="flex items-center gap-1 bg-secondary px-2 py-1 rounded-md border group relative hover:bg-muted"
                 style={{ borderLeftColor: getMetricColor(id), borderLeftWidth: '3px' }}
               >
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">{label}</span>
                   {classification && (
-                    <span className="text-xs text-gray-500">{classification}</span>
+                    <span className="text-xs text-muted-foreground">{classification}</span>
                   )}
                 </div>
                 
@@ -1520,7 +1520,7 @@ export default function FinancialDashboard() {
                 <div className="flex items-center ml-2">
                   <button 
                     onClick={() => toggleChartType(id)}
-                    className="p-1 rounded hover:bg-gray-200"
+                    className="p-1 rounded hover:bg-secondary"
                     title={`Current: ${chartType} chart - Click to change`}
                   >
                     {chartType === "line" && <LineChart className="h-3 w-3" />}
@@ -1544,7 +1544,7 @@ export default function FinancialDashboard() {
                           onClick={() => setChartType(id, type.id)}
                           className={cn(
                             "flex items-center gap-2",
-                            chartType === type.id ? "font-medium bg-gray-100" : ""
+                            chartType === type.id ? "font-medium bg-secondary" : ""
                           )}
                         >
                           <type.icon className="h-4 w-4" />
@@ -1558,7 +1558,7 @@ export default function FinancialDashboard() {
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="h-5 w-5 p-0 text-gray-400 hover:text-gray-700 ml-1"
+                  className="h-5 w-5 p-0 text-muted-foreground hover:text-foreground ml-1"
                   onClick={() => removeMetric(id)}
                 >
                   ×
@@ -1624,7 +1624,7 @@ export default function FinancialDashboard() {
         {/* Trends Section Header */}
         <div className="px-4 py-3 bg-white border-b">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Trends</h2>
+            <h2 className="text-lg font-semibold text-foreground">Trends</h2>
             <FeedbackButton 
               feedbackType="component"
               targetId="trends-analysis-feature"
@@ -1634,7 +1634,7 @@ export default function FinancialDashboard() {
               iconOnly
             />
           </div>
-          <div className="text-sm text-gray-500">
+          <div className="text-sm text-muted-foreground">
             {showAllYears ? "Monthly data across all available years" : `Monthly data for ${year}`}
           </div>
         </div>

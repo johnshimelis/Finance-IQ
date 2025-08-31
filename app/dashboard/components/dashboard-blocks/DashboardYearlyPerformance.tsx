@@ -173,7 +173,7 @@ export default function DashboardYearlyPerformance({
           <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="text-center text-gray-500 py-8">
+          <div className="text-center text-muted-foreground py-8">
             No yearly financial data available for the selected time period
           </div>
         </CardContent>
@@ -205,8 +205,8 @@ export default function DashboardYearlyPerformance({
         <div className="space-y-6">
           {/* Summary Metrics */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 bg-blue-50 rounded-lg">
-              <div className="text-sm font-medium text-blue-600 mb-1">
+            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+              <div className="text-sm font-medium text-blue-600 dark:text-blue-400 mb-1">
                 Current Year Revenue
               </div>
               <div className="text-2xl font-bold text-blue-900">
@@ -215,7 +215,7 @@ export default function DashboardYearlyPerformance({
               {previousYear && (
                 <div
                   className={`text-sm ${
-                    revenueGrowth >= 0 ? "text-green-600" : "text-red-600"
+                    revenueGrowth >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {revenueGrowth >= 0 ? "+" : ""}
@@ -223,8 +223,8 @@ export default function DashboardYearlyPerformance({
                 </div>
               )}
             </div>
-            <div className="p-4 bg-green-50 rounded-lg">
-              <div className="text-sm font-medium text-green-600 mb-1">
+            <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+              <div className="text-sm font-medium text-green-600 dark:text-green-400 mb-1">
                 Current Year Profit
               </div>
               <div className="text-2xl font-bold text-green-900">
@@ -233,7 +233,7 @@ export default function DashboardYearlyPerformance({
               {previousYear && (
                 <div
                   className={`text-sm ${
-                    profitGrowth >= 0 ? "text-green-600" : "text-red-600"
+                    profitGrowth >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {profitGrowth >= 0 ? "+" : ""}
@@ -270,7 +270,7 @@ export default function DashboardYearlyPerformance({
               </thead>
               <tbody>
                 {yearlyData.map((year) => (
-                  <tr key={year.year} className="border-b hover:bg-gray-50">
+                  <tr key={year.year} className="border-b hover:bg-muted">
                     <td className="py-2 font-medium">{year.year}</td>
                     <td className="py-2 text-right">
                       {formatCurrency(year.revenue)}
@@ -280,7 +280,7 @@ export default function DashboardYearlyPerformance({
                     </td>
                     <td
                       className={`py-2 text-right font-medium ${
-                        year.profit >= 0 ? "text-green-600" : "text-red-600"
+                        year.profit >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
                       }`}
                     >
                       {formatCurrency(year.profit)}

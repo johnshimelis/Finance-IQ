@@ -11,8 +11,8 @@ export default function FinancialAnalysisText({
 }: FinancialAnalysisTextProps) {
   return (
     <div className="py-3 space-y-2">
-      {title && <h3 className="text-lg font-semibold text-gray-700">{title}</h3>}
-      <div className="text-gray-600 text-base">
+      {title && <h3 className="text-lg font-semibold text-foreground">{title}</h3>}
+      <div className="text-muted-foreground text-base">
         {children}
       </div>
     </div>

@@ -86,7 +86,7 @@ export default function BudgetAnalysisPage() {
   const currentView = getCurrentViewData()
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       <Navbar />
       <BlurryFeature 
         message="Budget page under construction" 

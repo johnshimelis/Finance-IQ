@@ -528,12 +528,12 @@ export default function GLAccountComparisonBlockComponent({
     const comparisonData = getComparisonData()
     if (!comparisonData.length) {
       return (
-        <Card className="bg-white shadow-sm">
+        <Card className="bg-card shadow-sm">
           <CardContent className="flex items-center justify-center h-64">
             <div className="text-center">
-              <BarChart3 className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-500">No accounts selected for comparison</p>
-              <p className="text-sm text-gray-400 mt-1">Add accounts to see the comparison chart</p>
+              <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">No accounts selected for comparison</p>
+              <p className="text-sm text-muted-foreground mt-1">Add accounts to see the comparison chart</p>
             </div>
           </CardContent>
         </Card>
@@ -547,30 +547,30 @@ export default function GLAccountComparisonBlockComponent({
     }))
 
     return (
-      <Card className="bg-white shadow-sm">
+      <Card className="bg-card shadow-sm">
         <CardHeader className="pb-2">
-          <CardTitle className="text-lg font-semibold text-gray-900">
+          <CardTitle className="text-lg font-semibold text-foreground">
             {previewData.title}
           </CardTitle>
 
           <div className="mt-3 flex items-center gap-4 text-sm">
             <div className="flex items-center gap-2">
-              <span className="text-gray-500">Current Period:</span>
-              <span className="font-medium text-gray-900">
+              <span className="text-muted-foreground">Current Period:</span>
+              <span className="font-medium text-foreground">
                 {getCurrentPeriod() ? getCurrentPeriod().replace('-', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) : 'Not selected'}
               </span>
             </div>
             {previewData.comparisonMode !== 'none' && (
               <div className="flex items-center gap-2">
-                <span className="text-gray-500">vs</span>
-                <span className="font-medium text-gray-700">
+                <span className="text-muted-foreground">vs</span>
+                <span className="font-medium text-foreground">
                   {(() => {
                     const currentPeriod = getCurrentPeriod()
                     const comparisonPeriod = getComparisonPeriod(currentPeriod, previewData.comparisonMode)
                     return comparisonPeriod ? comparisonPeriod.replace('-', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) : 'Not available'
                   })()}
                 </span>
-                <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                <span className="text-xs text-muted-foreground bg-secondary px-2 py-1 rounded">
                   {previewData.comparisonMode}
                 </span>
               </div>
@@ -586,7 +586,7 @@ export default function GLAccountComparisonBlockComponent({
                   className="w-3 h-3 rounded-full"
                   style={{ backgroundColor: item.color }}
                 />
-                <span className="text-xs text-gray-600 font-medium">{item.label}</span>
+                <span className="text-xs text-muted-foreground font-medium">{item.label}</span>
               </div>
             ))}
           </div>
@@ -606,16 +606,16 @@ export default function GLAccountComparisonBlockComponent({
           {previewData.showValues && (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
               {comparisonData.map((item) => (
-                <div key={item.id} className={`bg-gray-50 rounded-lg p-3 text-center relative ${
+                <div key={item.id} className={`bg-muted rounded-lg p-3 text-center relative ${
                   previewData.comparisonMode !== 'none' ? 'pt-6' : ''
                 }`}>
                   {/* Thumbs up/down icon in top right corner */}
                   {previewData.comparisonMode !== 'none' && (
                     <div className="absolute top-2 right-2">
                       {item.changePercent > 0 ? (
-                        <ThumbsUp className="h-4 w-4 text-green-600" />
+                        <ThumbsUp className="h-4 w-4 text-green-600 dark:text-green-400" />
                       ) : item.changePercent < 0 ? (
-                        <ThumbsDown className="h-4 w-4 text-red-600" />
+                        <ThumbsDown className="h-4 w-4 text-red-600 dark:text-red-400" />
                       ) : (
                         <div className="h-4 w-4 rounded-full bg-gray-400" />
                       )}
@@ -627,19 +627,19 @@ export default function GLAccountComparisonBlockComponent({
                       className="w-2 h-2 rounded-full"
                       style={{ backgroundColor: item.color }}
                     />
-                    <span className="text-xs font-medium text-gray-700 truncate">{item.label}</span>
+                    <span className="text-xs font-medium text-foreground truncate">{item.label}</span>
                   </div>
-                  <div className="text-sm font-semibold text-gray-900">
+                  <div className="text-sm font-semibold text-foreground">
                     {formatCurrency(item.currentValue)}
                   </div>
                   {previewData.comparisonMode !== 'none' && (
                     <div className="flex items-center justify-center gap-1 mt-1">
-                      <span className="text-xs text-gray-500">vs {formatCurrency(item.previousValue)}</span>
+                      <span className="text-xs text-muted-foreground">vs {formatCurrency(item.previousValue)}</span>
                       {previewData.showPercentages && (
                         <span className={`text-xs px-1 py-0.5 rounded font-medium ${
                           item.changePercent > 0 ? 'bg-green-100 text-green-700' :
                           item.changePercent < 0 ? 'bg-red-100 text-red-700' :
-                          'bg-gray-100 text-gray-700'
+                          'bg-secondary text-foreground'
                         }`}>
                           {item.changePercent > 0 ? '+' : ''}{item.changePercent.toFixed(1)}%
                         </span>
@@ -673,7 +673,7 @@ export default function GLAccountComparisonBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
           {showAccountsView ? (
             // Accounts Selection View
             <div className="flex flex-col h-full">
@@ -684,17 +684,17 @@ export default function GLAccountComparisonBlockComponent({
                     variant="ghost"
                     size="sm"
                     onClick={() => setShowAccountsView(false)}
-                    className="h-8 w-8 p-0 mr-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                    className="h-8 w-8 p-0 mr-2 text-muted-foreground hover:text-foreground hover:bg-muted"
                   >
                     <ArrowLeft className="h-4 w-4" />
                   </Button>
-                  <h2 className="text-base font-semibold text-gray-900">Add Accounts</h2>
+                  <h2 className="text-base font-semibold text-foreground">Add Accounts</h2>
                 </div>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={handleCancelEdit}
-                  className="h-8 w-8 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+                  className="h-8 w-8 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-muted"
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -706,14 +706,14 @@ export default function GLAccountComparisonBlockComponent({
                   {/* Search Bar */}
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Search className="h-4 w-4 text-gray-400" />
+                      <Search className="h-4 w-4 text-muted-foreground" />
                     </div>
                     <Input
                       type="text"
                       placeholder="Search accounts..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10 h-9 text-sm border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 w-full"
+                      className="pl-10 h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500 w-full"
                     />
                   </div>
                 </div>
@@ -738,17 +738,17 @@ export default function GLAccountComparisonBlockComponent({
                           }}
                           className={`text-left w-full px-3 py-2 text-sm rounded-lg transition-colors ${
                             isAlreadyAdded 
-                              ? 'text-blue-600 cursor-pointer bg-blue-50/50' 
-                              : 'text-gray-600 hover:bg-gray-50 hover:text-blue-600 cursor-pointer'
+                              ? 'text-blue-600 dark:text-blue-400 cursor-pointer bg-blue-50 dark:bg-blue-900/20/50' 
+                              : 'text-muted-foreground hover:bg-muted hover:text-blue-600 dark:text-blue-400 cursor-pointer'
                           }`}
                           title={isAlreadyAdded ? 'Click to remove' : 'Click to add'}
                         >
                           <div className="flex items-center justify-between">
                             <span>{account.label}</span>
                             {isAlreadyAdded ? (
-                              <X className="h-4 w-4 text-blue-600 hover:text-blue-800" />
+                              <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:text-blue-300" />
                             ) : (
-                              <Plus className="h-4 w-4 text-blue-600" />
+                              <Plus className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                             )}
                           </div>
                         </button>
@@ -757,14 +757,14 @@ export default function GLAccountComparisonBlockComponent({
 
                     {/* No Results Message */}
                     {searchQuery.trim() && filteredAccounts.length === 0 && (
-                      <div className="text-center py-8 text-gray-500">
+                      <div className="text-center py-8 text-muted-foreground">
                         <p>No accounts found matching "{searchQuery}"</p>
                       </div>
                     )}
 
                     {/* No Accounts Available Message */}
                     {!searchQuery.trim() && filteredAccounts.length === 0 && (
-                      <div className="text-center py-8 text-gray-500">
+                      <div className="text-center py-8 text-muted-foreground">
                         <p>No accounts available</p>
                       </div>
                     )}
@@ -778,14 +778,14 @@ export default function GLAccountComparisonBlockComponent({
               {/* Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
                 <div className="flex items-center gap-2">
-                  <BarChart3 className="h-5 w-5 text-blue-600" />
-                  <h2 className="text-base font-semibold text-gray-900">GL Account Comparison Settings</h2>
+                  <BarChart3 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                  <h2 className="text-base font-semibold text-foreground">GL Account Comparison Settings</h2>
                 </div>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={handleCancelEdit}
-                  className="h-8 w-8 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+                  className="h-8 w-8 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-muted"
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -796,26 +796,26 @@ export default function GLAccountComparisonBlockComponent({
             <div className="p-6 space-y-8">
               {/* Chart Title */}
               <div className="space-y-3">
-                <Label className="text-sm font-medium text-gray-700">Title</Label>
+                <Label className="text-sm font-medium text-foreground">Title</Label>
                 <Input
                   value={previewData.title}
                   onChange={(e) => updatePreviewData('title', e.target.value)}
                   placeholder="GL Account comparison title"
-                  className="h-9 text-sm border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  className="h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
               {/* Comparison Mode */}
               <div className="space-y-3">
-                <Label className="text-sm font-medium text-gray-700">Comparison Mode</Label>
+                <Label className="text-sm font-medium text-foreground">Comparison Mode</Label>
                 <Select
                   value={previewData.comparisonMode}
                   onValueChange={(value: 'previous' | 'next' | 'none') => updatePreviewData('comparisonMode', value)}
                 >
-                  <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                  <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                     <SelectValue placeholder="Select comparison mode" />
                   </SelectTrigger>
-                  <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                  <SelectContent className="bg-white border border-border shadow-lg">
                     <SelectItem value="previous">Previous Period</SelectItem>
                     <SelectItem value="next">Next Period</SelectItem>
                     <SelectItem value="none">No Comparison</SelectItem>
@@ -826,8 +826,8 @@ export default function GLAccountComparisonBlockComponent({
               {/* Selected Accounts */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium text-gray-700">Selected Accounts</Label>
-                  <span className="text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded">
+                  <Label className="text-sm font-medium text-foreground">Selected Accounts</Label>
+                  <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
                     {previewData.accounts.filter(acc => acc.enabled).length} selected
                   </span>
                 </div>
@@ -836,21 +836,21 @@ export default function GLAccountComparisonBlockComponent({
                   {previewData.accounts.map((account) => (
                     <div key={account.id} className={`p-4 border rounded-lg transition-all ${
                       account.enabled 
-                        ? 'border-blue-200 bg-white' 
-                        : 'border-gray-100 bg-gray-50/50'
+                        ? 'border-blue-200 dark:border-blue-800 bg-white' 
+                        : 'border-gray-100 bg-muted/50'
                     }`}>
                       {/* Account Header */}
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-3">
                           <div
-                            className="w-6 h-6 rounded border border-gray-300 hover:border-gray-400 transition-colors cursor-pointer"
+                            className="w-6 h-6 rounded border border-border hover:border-gray-400 transition-colors cursor-pointer"
                             style={{ backgroundColor: account.enabled ? account.color : '#e5e7eb' }}
                             onClick={() => {
                               // Color picker logic would go here
                             }}
                           />
                           <div>
-                            <div className="text-sm font-medium text-gray-900">
+                            <div className="text-sm font-medium text-foreground">
                               {account.label}
                             </div>
                           </div>
@@ -861,7 +861,7 @@ export default function GLAccountComparisonBlockComponent({
                             onClick={() => updateAccount(account.id, { enabled: !account.enabled })}
                             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                               account.enabled 
-                                ? 'bg-blue-500' 
+                                ? 'bg-blue-50 dark:bg-blue-900/200' 
                                 : 'bg-gray-400'
                             }`}
                           >
@@ -876,7 +876,7 @@ export default function GLAccountComparisonBlockComponent({
                             size="sm"
                             variant="ghost"
                             onClick={() => removeAccount(account.id)}
-                            className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                            className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
                           >
                             <X className="w-3 h-3" />
                           </Button>
@@ -889,7 +889,7 @@ export default function GLAccountComparisonBlockComponent({
                 {/* Add Accounts Button */}
                 <Button 
                   variant="outline" 
-                  className="w-full border-dashed border-gray-300 hover:border-blue-500 hover:bg-blue-50 text-gray-600 hover:text-blue-600"
+                  className="w-full border-dashed border-border hover:border-blue-500 hover:bg-blue-50 dark:bg-blue-900/20 text-muted-foreground hover:text-blue-600 dark:text-blue-400"
                   onClick={() => setShowAccountsView(true)}
                 >
                   <Plus className="w-4 h-4 mr-2" />
@@ -897,20 +897,20 @@ export default function GLAccountComparisonBlockComponent({
                 </Button>
               </div>
 
-              <div className="h-px bg-gray-200" />
+              <div className="h-px bg-secondary" />
 
               {/* Display Options */}
               <div className="space-y-4">
-                <Label className="text-sm font-medium text-gray-700">Display Options</Label>
+                <Label className="text-sm font-medium text-foreground">Display Options</Label>
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Show Values</span>
+                    <span className="text-sm text-muted-foreground">Show Values</span>
                     <button
                       onClick={() => updatePreviewData('showValues', !previewData.showValues)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                         previewData.showValues 
-                          ? 'bg-blue-500' 
+                          ? 'bg-blue-50 dark:bg-blue-900/200' 
                           : 'bg-gray-400'
                       }`}
                     >
@@ -923,12 +923,12 @@ export default function GLAccountComparisonBlockComponent({
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Show Percentages</span>
+                    <span className="text-sm text-muted-foreground">Show Percentages</span>
                     <button
                       onClick={() => updatePreviewData('showPercentages', !previewData.showPercentages)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                         previewData.showPercentages 
-                          ? 'bg-blue-500' 
+                          ? 'bg-blue-50 dark:bg-blue-900/200' 
                           : 'bg-gray-400'
                       }`}
                     >
@@ -946,15 +946,15 @@ export default function GLAccountComparisonBlockComponent({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
-                      <Label className="text-xs text-gray-500 uppercase tracking-wide">Sort By</Label>
+                      <Label className="text-xs text-muted-foreground uppercase tracking-wide">Sort By</Label>
                       <Select
                         value={previewData.sortBy}
                         onValueChange={(value: 'value' | 'name' | 'change') => updatePreviewData('sortBy', value)}
                       >
-                        <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                        <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                        <SelectContent className="bg-white border border-border shadow-lg">
                           <SelectItem value="value">Value</SelectItem>
                           <SelectItem value="change">Change</SelectItem>
                           <SelectItem value="name">Name</SelectItem>
@@ -962,15 +962,15 @@ export default function GLAccountComparisonBlockComponent({
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs text-gray-500 uppercase tracking-wide">Order</Label>
+                      <Label className="text-xs text-muted-foreground uppercase tracking-wide">Order</Label>
                       <Select
                         value={previewData.sortOrder}
                         onValueChange={(value: 'asc' | 'desc') => updatePreviewData('sortOrder', value)}
                       >
-                        <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                        <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                        <SelectContent className="bg-white border border-border shadow-lg">
                           <SelectItem value="desc">High to Low</SelectItem>
                           <SelectItem value="asc">Low to High</SelectItem>
                         </SelectContent>
@@ -983,7 +983,7 @@ export default function GLAccountComparisonBlockComponent({
           </div>
 
           {/* Footer */}
-          <div className="flex justify-between gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50">
+          <div className="flex justify-between gap-3 px-6 py-4 border-t border-gray-100 bg-muted">
             <Button
               variant="outline"
               onClick={handleCancelEdit}
@@ -1011,10 +1011,10 @@ export default function GLAccountComparisonBlockComponent({
     <div
       className={`group relative p-4 rounded-lg border-2 transition-all ${
         isSelected 
-          ? 'border-blue-500 bg-blue-50' 
+          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
           : isDropTarget
-          ? 'border-green-400 bg-green-50 border-dashed'
-          : 'border-transparent hover:border-gray-200 hover:bg-gray-50'
+          ? 'border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed'
+          : 'border-transparent hover:border-border hover:bg-muted'
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable
@@ -1028,7 +1028,7 @@ export default function GLAccountComparisonBlockComponent({
       <div className="absolute top-2 left-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
         <div className="flex-shrink-0 cursor-grab active:cursor-grabbing">
           {loggedIn && canEdit &&
-          <GripVertical className="w-4 h-4 text-gray-400" />
+          <GripVertical className="w-4 h-4 text-muted-foreground" />
           }
         </div>
       </div>
@@ -1041,15 +1041,15 @@ export default function GLAccountComparisonBlockComponent({
           variant="ghost"
           size="sm"
           onClick={handleEdit}
-          className="h-8 w-8 p-0 hover:bg-gray-100 bg-white/80 backdrop-blur-sm"
+          className="h-8 w-8 p-0 hover:bg-secondary bg-white/80 backdrop-blur-sm"
         >
-          <Edit className="h-4 w-4 text-gray-600" />
+          <Edit className="h-4 w-4 text-muted-foreground" />
         </Button>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => onDelete(block.id)}
-          className="h-8 w-8 p-0 hover:bg-red-50 bg-white/80 backdrop-blur-sm text-red-600"
+          className="h-8 w-8 p-0 hover:bg-red-50 dark:bg-red-900/20 bg-white/80 backdrop-blur-sm text-red-600 dark:text-red-400"
         >
           <Trash2 className="h-4 w-4" />
         </Button>
@@ -1063,10 +1063,10 @@ export default function GLAccountComparisonBlockComponent({
       {/* Chart */}
       <div className="min-h-[300px]">
         {isLoading ? (
-          <div className="flex items-center justify-center h-[300px] bg-gray-50 rounded-lg">
+          <div className="flex items-center justify-center h-[300px] bg-muted rounded-lg">
             <div className="flex flex-col items-center gap-3">
               <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-              <p className="text-sm text-gray-600">Loading GL account data...</p>
+              <p className="text-sm text-muted-foreground">Loading GL account data...</p>
             </div>
           </div>
         ) : (

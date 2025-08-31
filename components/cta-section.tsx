@@ -61,7 +61,7 @@ export default function CTASection() {
                 <div className="bg-white rounded-xl p-4 border border-[#3788d8]/20">
                   <div className="flex items-center gap-2 mb-3">
                     <div className="w-4 h-4 bg-[#3788d8] rounded-full"></div>
-                    <span className="text-base font-medium text-gray-900">Revenue</span>
+                    <span className="text-base font-medium text-foreground">Revenue</span>
                   </div>
                   <Image
                     src="/revenue.png"
@@ -78,7 +78,7 @@ export default function CTASection() {
                 <div className="bg-white rounded-xl p-4 border border-[#FFC615]/30">
                   <div className="flex items-center gap-2 mb-3">
                     <div className="w-4 h-4 bg-[#FFC615] rounded-full"></div>
-                    <span className="text-base font-medium text-gray-900">Expenses</span>
+                    <span className="text-base font-medium text-foreground">Expenses</span>
                   </div>
                   <Image
                     src="/expenses.png"
@@ -95,7 +95,7 @@ export default function CTASection() {
                 <div className="bg-white rounded-xl p-4 border border-[#3265b8]/20">
                   <div className="flex items-center gap-2 mb-3">
                     <div className="w-4 h-4 bg-[#3265b8] rounded-full"></div>
-                    <span className="text-base font-medium text-gray-900">Profitability</span>
+                    <span className="text-base font-medium text-foreground">Profitability</span>
                   </div>
                   <Image
                     src="/profitability.png"

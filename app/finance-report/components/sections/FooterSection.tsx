@@ -15,13 +15,13 @@ export default function FooterSection() {
           <EditableContent
             initialValue="This report was generated using FinanceIQ - Professional Financial Analytics Platform"
             onSave={() => {}} // Read-only for now
-            className="text-base text-gray-500"
+            className="text-base text-muted-foreground"
             richText={true}
           />
           <EditableContent
             initialValue="© 2024 FinanceIQ. All rights reserved."
             onSave={() => {}} // Read-only for now
-            className="text-base text-gray-500"
+            className="text-base text-muted-foreground"
             richText={true}
           />
         </div>

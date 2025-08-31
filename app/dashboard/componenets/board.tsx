@@ -282,7 +282,7 @@ const blockOptions = [
     label: "Revenue Chart",
     description: "Visual revenue growth trends",
     icon: "LineChart",
-    category: "analysis",
+    category: "analytics",
     defaultWidth: 8,
     defaultHeight: 4,
     minWidth: 4,
@@ -295,7 +295,7 @@ const blockOptions = [
     label: "COGS Chart",
     description: "Cost of goods sold trends and analysis",
     icon: "Package",
-    category: "analysis",
+    category: "analytics",
     defaultWidth: 6,
     defaultHeight: 4,
     minWidth: 4,
@@ -308,7 +308,7 @@ const blockOptions = [
     label: "Expenses Chart",
     description: "Operating expenses trends and analysis",
     icon: "Receipt",
-    category: "analysis",
+    category: "analytics",
     defaultWidth: 6,
     defaultHeight: 4,
     minWidth: 4,
@@ -321,7 +321,7 @@ const blockOptions = [
     label: "Profitability Graph",
     description: "Revenue vs costs breakeven analysis",
     icon: "TrendingUp",
-    category: "analysis",
+    category: "analytics",
     defaultWidth: 8,
     defaultHeight: 5,
     minWidth: 4,
@@ -1196,7 +1196,7 @@ export default function Board({
         width: 6,
         height: 4,
         gridPosition: { x: 0, y: 21 },
-        category: "analysis",
+        category: "analytics",
         isVisible: true,
         layout: "comfortable",
       },
@@ -1210,7 +1210,7 @@ export default function Board({
         width: 6,
         height: 4,
         gridPosition: { x: 6, y: 21 },
-        category: "analysis",
+        category: "analytics",
         isVisible: true,
         layout: "comfortable",
       },
@@ -1224,7 +1224,7 @@ export default function Board({
         width: 12,
         height: 4,
         gridPosition: { x: 0, y: 25 },
-        category: "analysis",
+        category: "analytics",
         isVisible: true,
         layout: "comfortable",
       },
@@ -1326,7 +1326,7 @@ export default function Board({
         width: 6,
         height: 4,
         gridPosition: { x: 0, y: 2 },
-        category: "analysis",
+        category: "analytics",
         isVisible: true,
         layout: "comfortable",
       },
@@ -1340,7 +1340,7 @@ export default function Board({
         width: 6,
         height: 4,
         gridPosition: { x: 6, y: 2 },
-        category: "analysis",
+        category: "analytics",
         isVisible: true,
         layout: "comfortable",
       },
@@ -1356,7 +1356,7 @@ export default function Board({
         width: 8,
         height: 4,
         gridPosition: { x: 0, y: 6 },
-        category: "analysis",
+        category: "analytics",
         isVisible: true,
         layout: "comfortable",
       },
@@ -2757,8 +2757,8 @@ export default function Board({
     return (
       <Suspense
         fallback={
-          <div className="flex items-center justify-center h-full bg-gray-100 rounded-lg">
-            <div className="text-center text-gray-500">
+          <div className="flex items-center justify-center h-full bg-secondary rounded-lg">
+            <div className="text-center text-muted-foreground dark:text-muted-foreground">
               <BarChart3 className="h-8 w-8 mx-auto mb-2 opacity-50" />
               <p className="text-sm">Loading...</p>
             </div>
@@ -3078,7 +3078,7 @@ export default function Board({
   const categoryLabels = {
     content: "Content",
     financial: "Financial Data",
-    analysis: "Analysis & Charts",
+    analytics: "Analytics",
     "gl-accounts": "GL Accounts",
     kpi: "KPI Analytics",
   };
@@ -3213,7 +3213,7 @@ export default function Board({
         }
       `}</style>
       <div
-        className={`board-container relative min-h-screen bg-gray-50 ${
+        className={`board-container relative min-h-screen bg-muted dark:bg-gray-900 ${
           localIsPublicView ? "public-view-mode" : ""
         }`}
       >
@@ -3267,11 +3267,11 @@ export default function Board({
         <div className="p-6">
           {/* Save Status Indicator */}
           {!localIsPublicView && (
-            <div className="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+            <div className="mb-4 p-3 border rounded-lg">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   {saveStatus === "saving" && (
-                    <div className="flex items-center text-blue-600 text-sm">
+                    <div className="flex items-center text-blue-600 dark:text-blue-400 text-sm">
                       <svg
                         className="h-4 w-4 mr-2 animate-spin"
                         fill="none"
@@ -3295,7 +3295,7 @@ export default function Board({
                     </div>
                   )}
                   {saveStatus === "saved" && (
-                    <div className="flex items-center text-green-600 text-sm">
+                    <div className="flex items-center text-green-600 dark:text-green-400 text-sm">
                       <svg
                         className="h-4 w-4 mr-2"
                         fill="none"
@@ -3312,7 +3312,7 @@ export default function Board({
                     </div>
                   )}
                   {saveStatus === "error" && (
-                    <div className="flex items-center text-red-600 text-sm">
+                    <div className="flex items-center text-red-600 dark:text-red-400 text-sm">
                       <svg
                         className="h-4 w-4 mr-2"
                         fill="none"
@@ -3329,7 +3329,7 @@ export default function Board({
                     </div>
                   )}
                   {saveStatus === "idle" && (
-                    <div className="text-gray-500 text-sm"></div>
+                    <div className="text-muted-foreground text-sm"></div>
                   )}
                 </div>
                 <div className="flex items-center space-x-4">
@@ -3355,7 +3355,9 @@ export default function Board({
                     </svg>
                     Refresh Constraints
                   </Button> */}
-                  <div className="text-xs text-gray-400">Ctrl+S to save</div>
+                  <div className="text-xs text-muted-foreground">
+                    Ctrl+S to save
+                  </div>
                 </div>
               </div>
             </div>
@@ -3368,7 +3370,7 @@ export default function Board({
                 {/* Sophisticated loading animation with three dots */}
                 <div className="relative w-16 h-16">
                   {/* Outer ring */}
-                  <div className="absolute inset-0 rounded-full border-2 border-gray-200"></div>
+                  <div className="absolute inset-0 rounded-full border-2 border-border"></div>
 
                   {/* Animated ring */}
                   <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[#0074C7] border-r-[#59C1E8] animate-spin"></div>
@@ -3423,8 +3425,8 @@ export default function Board({
           {errorFinancialData && (
             <div className="flex items-center justify-center h-64">
               <div className="text-center">
-                <AlertCircle className="h-12 w-12 text-red-600 mx-auto mb-4" />
-                <p className="text-red-600 mb-4">
+                <AlertCircle className="h-12 w-12 text-red-600 dark:text-red-400 mx-auto mb-4" />
+                <p className="text-red-600 dark:text-red-400 mb-4">
                   Failed to load financial data
                 </p>
                 <Button onClick={refreshFinancialData} variant="outline">
@@ -3482,7 +3484,7 @@ export default function Board({
                         return (
                           <div
                             key={element.id}
-                            className="absolute bg-white border border-green-200 rounded-lg shadow-md overflow-hidden"
+                            className="absolute bg-white border border-green-200 dark:border-green-800 dark:border-green-800 rounded-lg shadow-md overflow-hidden"
                             style={{
                               left: `${left}%`,
                               top: `${top}px`,
@@ -3565,13 +3567,13 @@ export default function Board({
                       {elements.map((element) => (
                         <div
                           key={element.id}
-                          className="group relative bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
+                          className="group relative bg-white dark:bg-gray-800 border border-border rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
                           data-element-id={element.id}
                           data-testid={`element-${element.id}`}
                         >
                           {/* Element Header */}
                           <div className="absolute top-2 right-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-auto">
-                            <div className="flex items-center space-x-1 bg-white/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-gray-200">
+                            <div className="flex items-center space-x-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
                               {/* Element Controls */}
                               <div className="flex items-center space-x-1">
                                 {!localIsPublicView && (
@@ -3581,7 +3583,7 @@ export default function Board({
                                     onClick={() =>
                                       handleEditElement(element.id)
                                     }
-                                    className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                                    className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
                                     title="Edit"
                                   >
                                     <Edit3 className="h-3 w-3" />
@@ -3610,7 +3612,7 @@ export default function Board({
                                       e.preventDefault();
                                       e.stopPropagation();
                                     }}
-                                    className="h-6 w-6 p-0 text-xs hover:bg-red-50 hover:text-blue-600 transition-colors"
+                                    className="h-6 w-6 p-0 text-xs hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 hover:text-red-600 dark:text-red-400 dark:hover:text-red-400 transition-colors"
                                     title="Delete"
                                   >
                                     <Trash2 className="h-3 w-3" />
@@ -3620,8 +3622,8 @@ export default function Board({
 
                               {/* Size Controls */}
                               {!localIsPublicView && (
-                                <div className="flex items-center space-x-1 border-l border-gray-200 pl-1">
-                                  <div className="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded mb-1 text-center">
+                                <div className="flex items-center space-x-1 border-l border-border pl-1">
+                                  <div className="text-xs text-muted-foreground bg-secondary dark:bg-gray-600 px-2 py-1 rounded mb-1 text-center">
                                     {element.width}×{element.height}
                                   </div>
                                   <div className="flex items-center gap-1">
@@ -3631,7 +3633,7 @@ export default function Board({
                                       onClick={() =>
                                         quickResizeElement(element.id, "small")
                                       }
-                                      className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                                      className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
                                       title="Small (3×2)"
                                     >
                                       S
@@ -3642,7 +3644,7 @@ export default function Board({
                                       onClick={() =>
                                         quickResizeElement(element.id, "medium")
                                       }
-                                      className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                                      className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
                                       title="Medium (6×4)"
                                     >
                                       M
@@ -3653,7 +3655,7 @@ export default function Board({
                                       onClick={() =>
                                         quickResizeElement(element.id, "large")
                                       }
-                                      className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                                      className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
                                       title="Large (8×6)"
                                     >
                                       L
@@ -3664,7 +3666,7 @@ export default function Board({
                                       onClick={() =>
                                         quickResizeElement(element.id, "wide")
                                       }
-                                      className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                                      className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
                                       title="Wide (10×3)"
                                     >
                                       W
@@ -3675,7 +3677,7 @@ export default function Board({
                                       onClick={() =>
                                         quickResizeElement(element.id, "tall")
                                       }
-                                      className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                                      className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
                                       title="Tall (4×8)"
                                     >
                                       T
@@ -3685,8 +3687,8 @@ export default function Board({
                               )}
 
                               {/* Size Constraints Info */}
-                              <div className="flex items-center space-x-1 border-l border-gray-200 pl-1">
-                                <div className="text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded">
+                              <div className="flex items-center space-x-1 border-l border-border pl-1">
+                                <div className="text-xs text-muted-foreground dark:text-muted-foreground bg-muted px-2 py-1 rounded">
                                   <span className="font-medium">
                                     Constraints:
                                   </span>
@@ -3706,8 +3708,8 @@ export default function Board({
                           {/* Drag Handle - Floating above the component */}
                           {!localIsPublicView && (
                             <div className="absolute top-2 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 drag-handle cursor-move">
-                              <div className="bg-white/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-gray-200">
-                                <Move className="h-4 w-4 text-gray-400 hover:text-blue-600" />
+                              <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
+                                <Move className="h-4 w-4 text-muted-foreground hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400" />
                               </div>
                             </div>
                           )}
@@ -3741,13 +3743,13 @@ export default function Board({
               ) : (
                 <div className="text-center py-16">
                   <div className="max-w-md mx-auto">
-                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-gray-100 mb-4">
-                      <Plus className="h-6 w-6 text-gray-400" />
+                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-secondary mb-4">
+                      <Plus className="h-6 w-6 text-muted-foreground" />
                     </div>
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">
+                    <h3 className="text-lg font-medium text-foreground mb-2">
                       No elements yet
                     </h3>
-                    <p className="text-sm text-gray-500 mb-6">
+                    <p className="text-sm text-muted-foreground mb-6">
                       Get started by adding your first financial dashboard
                       element.
                     </p>
@@ -3768,9 +3770,11 @@ export default function Board({
         {/* Enhanced Add Element Modal - Matching Report Editor */}
         {isAddingElement && !localIsPublicView && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-6 max-w-4xl w-full mx-4 max-h-[90vh] overflow-hidden">
+            <div className="bg-card rounded-lg p-6 max-w-4xl w-full mx-4 max-h-[90vh] overflow-hidden">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold">Add New Element</h3>
+                <h3 className="text-lg font-semibold text-foreground">
+                  Add New Element
+                </h3>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -3788,7 +3792,7 @@ export default function Board({
                   placeholder="Search for elements..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring bg-background text-foreground"
                 />
               </div>
 
@@ -3797,7 +3801,7 @@ export default function Board({
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="px-3 py-2 text-sm border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring bg-background text-foreground"
                 >
                   <option value="all">All Categories</option>
                   {Object.entries(categoryLabels).map(([key, label]) => (
@@ -3813,7 +3817,7 @@ export default function Board({
                 {Object.entries(groupedBlockOptions).map(
                   ([category, options]) => (
                     <div key={category} className="mb-6">
-                      <h4 className="text-sm font-semibold text-gray-700 mb-3 px-2 py-1 bg-gray-100 rounded">
+                      <h4 className="text-sm font-semibold text-foreground mb-3 px-2 py-1 bg-secondary rounded">
                         {categoryLabels[
                           category as keyof typeof categoryLabels
                         ] || category}
@@ -3834,34 +3838,34 @@ export default function Board({
                               disabled={isDisabled}
                               className={`flex flex-col items-start p-4 border-2 rounded-lg transition-colors text-left ${
                                 isDisabled
-                                  ? "border-gray-100 bg-gray-50 cursor-not-allowed opacity-50"
-                                  : "border-gray-200 hover:border-blue-300 hover:bg-blue-50"
+                                  ? "border-gray-100 bg-muted cursor-not-allowed opacity-50"
+                                  : "border-border hover:border-blue-300 hover:bg-blue-50 dark:bg-blue-900/20"
                               }`}
                             >
                               <div className="flex items-center gap-3 mb-3">
                                 <div
                                   className={`p-2 rounded-lg ${
-                                    isDisabled ? "bg-gray-200" : "bg-gray-100"
+                                    isDisabled ? "bg-secondary" : "bg-secondary"
                                   }`}
                                 >
                                   <IconComponent
                                     className={`h-5 w-5 ${
                                       isDisabled
-                                        ? "text-gray-400"
-                                        : "text-gray-600"
+                                        ? "text-muted-foreground"
+                                        : "text-muted-foreground"
                                     }`}
                                   />
                                 </div>
                                 <div
                                   className={`text-sm font-medium ${
                                     isDisabled
-                                      ? "text-gray-400"
-                                      : "text-gray-900"
+                                      ? "text-muted-foreground"
+                                      : "text-foreground"
                                   }`}
                                 >
                                   {option.label}
                                   {isDisabled && (
-                                    <span className="ml-2 text-xs text-gray-400 bg-gray-200 px-2 py-1 rounded">
+                                    <span className="ml-2 text-xs text-muted-foreground bg-secondary px-2 py-1 rounded">
                                       Added
                                     </span>
                                   )}
@@ -3869,7 +3873,9 @@ export default function Board({
                               </div>
                               <p
                                 className={`text-xs leading-relaxed ${
-                                  isDisabled ? "text-gray-400" : "text-gray-600"
+                                  isDisabled
+                                    ? "text-muted-foreground"
+                                    : "text-muted-foreground"
                                 }`}
                               >
                                 {option.description}
@@ -3877,8 +3883,8 @@ export default function Board({
                               <div
                                 className={`mt-2 text-xs px-2 py-1 rounded ${
                                   isDisabled
-                                    ? "text-gray-400 bg-gray-200"
-                                    : "text-blue-600 bg-blue-50"
+                                    ? "text-muted-foreground bg-secondary"
+                                    : "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20"
                                 }`}
                               >
                                 {option.defaultWidth}×{option.defaultHeight}{" "}
@@ -3908,10 +3914,10 @@ export default function Board({
         {/* Share Board Modal */}
         {isSharing && !localIsPublicView && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="w-[700px] max-w-[90vw] mx-4 bg-white shadow-2xl border-2 border-blue-200 rounded-lg">
+            <div className="w-[700px] max-w-[90vw] mx-4 bg-card shadow-2xl border-2 border-blue-200 dark:border-blue-800 dark:border-blue-400 rounded-lg">
               <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-xl font-semibold text-gray-900">
+                  <h3 className="text-xl font-semibold text-foreground">
                     Share Board
                   </h3>
                   <Button variant="ghost" size="icon" onClick={closeSharePopup}>
@@ -3921,7 +3927,7 @@ export default function Board({
 
                 {/* Access Control Section */}
                 <div className="mb-6">
-                  <Label className="text-sm font-medium text-gray-700 mb-3 block">
+                  <Label className="text-sm font-medium text-foreground mb-3 block">
                     Who has access
                   </Label>
                   <RadioGroup
@@ -3936,7 +3942,7 @@ export default function Board({
                         htmlFor="restricted"
                         className="flex items-center gap-2 cursor-pointer"
                       >
-                        <Lock className="w-4 h-4 text-gray-600" />
+                        <Lock className="w-4 h-4 text-muted-foreground" />
                         <span className="text-sm">
                           Restricted - Only people you invite
                         </span>
@@ -3948,7 +3954,7 @@ export default function Board({
                         htmlFor="public"
                         className="flex items-center gap-2 cursor-pointer"
                       >
-                        <Globe className="w-4 h-4 text-gray-600" />
+                        <Globe className="w-4 h-4 text-muted-foreground" />
                         <span className="text-sm">
                           Public - Anyone with the link can view
                         </span>
@@ -3960,9 +3966,9 @@ export default function Board({
                 {/* Success Message for Public Boards */}
                 {boardMadePublic && (
                   <div className="mb-6">
-                    <Alert className="border-green-200 bg-green-50">
-                      <Globe className="h-4 w-4 text-green-600" />
-                      <AlertDescription className="text-green-800">
+                    <Alert className="border-green-200 dark:border-green-800 dark:border-green-800 bg-green-50 dark:bg-green-900/20">
+                      <Globe className="h-4 w-4 text-green-600 dark:text-green-400" />
+                      <AlertDescription className="text-green-800 dark:text-green-300 dark:text-green-300">
                         <strong>Success!</strong> Your board is now public.
                         Anyone with the link can view it without signing in.
                       </AlertDescription>
@@ -3973,7 +3979,7 @@ export default function Board({
                 {/* User Management Section - Only show for restricted mode */}
                 {shareMode === "restricted" && (
                   <div className="mb-6">
-                    <Label className="text-sm font-medium text-gray-700 mb-3 block">
+                    <Label className="text-sm font-medium text-foreground mb-3 block">
                       Invite people
                     </Label>
                     <div className="space-y-4">
@@ -4028,14 +4034,14 @@ export default function Board({
                                 variant="ghost"
                                 size="icon"
                                 onClick={() => removeUser(index)}
-                                className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
                               >
                                 <X className="w-4 h-4" />
                               </Button>
                             )}
                           </div>
                           {validateEmail(user.email) && (
-                            <div className="flex items-center gap-1 text-red-600 text-xs">
+                            <div className="flex items-center gap-1 text-red-600 dark:text-red-400 text-xs">
                               <AlertCircle className="w-3 h-3" />
                               <span>{validateEmail(user.email)}</span>
                             </div>
@@ -4134,27 +4140,27 @@ export default function Board({
         {/* Delete Confirmation Modal */}
         {deleteConfirmation.isOpen && !localIsPublicView && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4 shadow-xl border border-gray-200">
+            <div className="bg-card rounded-lg p-6 max-w-md w-full mx-4 shadow-xl border border-border">
               <div className="flex items-center space-x-3 mb-4">
                 <div className="flex-shrink-0">
                   <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-                    <Trash2 className="h-5 w-5 text-red-600" />
+                    <Trash2 className="h-5 w-5 text-red-600 dark:text-red-400" />
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">
+                  <h3 className="text-lg font-semibold text-foreground text-foreground">
                     Delete Element
                   </h3>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-muted-foreground">
                     This action cannot be undone
                   </p>
                 </div>
               </div>
 
               <div className="mb-6">
-                <p className="text-gray-700">
+                <p className="text-foreground dark:text-gray-300">
                   Are you sure you want to delete{" "}
-                  <span className="font-medium text-gray-900">
+                  <span className="font-medium text-foreground">
                     "{deleteConfirmation.elementTitle}"
                   </span>
                   ?
@@ -4171,7 +4177,7 @@ export default function Board({
                       elementTitle: null,
                     });
                   }}
-                  className="border-gray-300 text-gray-700 hover:bg-gray-50"
+                  className="border-border text-foreground hover:bg-muted"
                 >
                   Cancel
                 </Button>

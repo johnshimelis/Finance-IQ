@@ -117,7 +117,7 @@ export default function GridMediaBlockComponent({
     
     if (isEditing) {
       return (
-        <div className="bg-white rounded-lg shadow-sm p-4 border-2 border-blue-300 h-full">
+        <div className="bg-card rounded-lg shadow-sm p-4 border-2 border-blue-300 h-full">
           <div className="space-y-3">
             {/* Preview */}
             <img 
@@ -167,7 +167,7 @@ export default function GridMediaBlockComponent({
     
     return (
       <div 
-        className="bg-white rounded-lg shadow-sm h-full overflow-hidden transition-all hover:shadow-md cursor-pointer"
+        className="bg-card rounded-lg shadow-sm h-full overflow-hidden transition-all hover:shadow-md cursor-pointer"
         onClick={() => setEditingItemId(item.id)}
       >
         <div className="relative">
@@ -190,7 +190,7 @@ export default function GridMediaBlockComponent({
         </div>
         {item.caption && (
           <div className="p-3">
-            <p className="text-sm text-gray-700">{item.caption}</p>
+            <p className="text-sm text-foreground">{item.caption}</p>
           </div>
         )}
       </div>
@@ -227,7 +227,7 @@ export default function GridMediaBlockComponent({
             Add Media Item
           </Button>
         ) : (
-          <div className="bg-gray-50 p-4 rounded-lg border">
+          <div className="bg-muted p-4 rounded-lg border">
             <h4 className="text-sm font-medium mb-3">Add New Media Item</h4>
             
             {/* Image Upload */}

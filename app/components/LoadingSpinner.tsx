@@ -39,11 +39,11 @@ export function LoadingSpinner() {
 
   return (
     <div className={cn(
-      "fixed bottom-4 right-4 bg-white shadow-lg rounded-md py-2 px-4 flex items-center gap-2 transition-all duration-300 z-50",
+      "fixed bottom-4 right-4 bg-card shadow-lg rounded-md py-2 px-4 flex items-center gap-2 transition-all duration-300 z-50",
       visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
     )}>
       <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
-      {/* <span className="text-sm text-gray-700">
+      {/* <span className="text-sm text-foreground">
         {loadingMessage || "Loading..."}
       </span> */}
     </div>

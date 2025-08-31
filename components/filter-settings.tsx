@@ -60,44 +60,44 @@ export default function ClassificationSettings() {
 
   return (
     <div className="p-4 bg-white min-h-screen">
-      <h2 className="text-xl font-bold text-gray-800 mb-4">Classification Settings</h2>
-      <p className="text-sm text-gray-600 mb-4">Configure default classifications for account types. Each account type can have multiple classifications, but only one default.</p>
+      <h2 className="text-xl font-bold text-foreground mb-4">Classification Settings</h2>
+      <p className="text-sm text-muted-foreground mb-4">Configure default classifications for account types. Each account type can have multiple classifications, but only one default.</p>
       
       <div className="space-y-2">
         {Object.entries(classificationData).map(([type, items]) => (
-          <div key={type} className="border border-gray-200 rounded-md shadow-sm">
+          <div key={type} className="border border-border rounded-md shadow-sm">
             <button
               onClick={() => toggleSection(type)}
-              className="w-full flex items-center justify-between px-4 py-3 bg-gray-50 hover:bg-gray-100 transition-colors duration-150"
+              className="w-full flex items-center justify-between px-4 py-3 bg-muted hover:bg-secondary transition-colors duration-150"
             >
               <div className="flex items-center">
                 {collapsed[type] ? 
                   <ChevronRightIcon className="w-5 h-5 mr-2 text-indigo-500" /> : 
                   <ChevronDownIcon className="w-5 h-5 mr-2 text-indigo-500" />   
                 }
-                <span className="text-base font-semibold text-gray-800">{type}</span>
+                <span className="text-base font-semibold text-foreground">{type}</span>
               </div>
               <span className="text-sm text-indigo-600 font-medium">{collapsed[type] ? 'Expand' : 'Collapse'}</span>
             </button>
             {!collapsed[type] && (
               <div className="p-2 bg-white">
                 <table className="w-full table-auto text-sm">
-                  <thead className="bg-gray-50">
+                  <thead className="bg-muted">
                     <tr>
-                      <th className="px-3 py-2 text-left font-medium text-gray-700 border-b">Name</th>
-                      <th className="px-3 py-2 text-left font-medium text-gray-700 border-b">Abbrev.</th>
-                      <th className="px-3 py-2 text-left font-medium text-gray-700 border-b">Default</th>
+                      <th className="px-3 py-2 text-left font-medium text-foreground border-b">Name</th>
+                      <th className="px-3 py-2 text-left font-medium text-foreground border-b">Abbrev.</th>
+                      <th className="px-3 py-2 text-left font-medium text-foreground border-b">Default</th>
                       <th className="px-3 py-2 border-b"></th>
                     </tr>
                   </thead>
                   <tbody>
                     {items.map(item => (
-                      <tr key={item.abbreviation} className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-150">
-                        <td className="px-3 py-2 text-gray-800">{item.name}</td>
-                        <td className="px-3 py-2 text-gray-800 font-medium">{item.abbreviation}</td>
+                      <tr key={item.abbreviation} className="border-b border-gray-100 hover:bg-muted transition-colors duration-150">
+                        <td className="px-3 py-2 text-foreground">{item.name}</td>
+                        <td className="px-3 py-2 text-foreground font-medium">{item.abbreviation}</td>
                         <td className="px-3 py-2">
                           {defaults[type] === item.abbreviation ? (
-                            <span className="inline-block px-2 py-1 text-xs font-medium text-green-800 bg-green-100 rounded-md">Default</span>
+                            <span className="inline-block px-2 py-1 text-xs font-medium text-green-800 dark:text-green-300 bg-green-100 rounded-md">Default</span>
                           ) : (
                             <button 
                               onClick={() => setDefault(type, item.abbreviation)} 

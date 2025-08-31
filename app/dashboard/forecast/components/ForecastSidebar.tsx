@@ -85,13 +85,13 @@ export default function ForecastSidebar({
     }).format(Math.abs(value))
   }
   return (
-    <div className={`fixed top-16 w-80 bg-white border-r border-gray-200 h-[calc(100vh-4rem)] overflow-y-auto shadow-2xl z-[999999] transform transition-transform duration-300 ease-in-out ${
+    <div className={`fixed top-16 w-80 bg-white border-r border-border h-[calc(100vh-4rem)] overflow-y-auto shadow-2xl z-[999999] transform transition-transform duration-300 ease-in-out ${
       isSidebarExpanded ? "left-56" : "left-16"
     }`} style={{ transform: isOpen ? 'translateX(0)' : 'translateX(-100%)' }}>
       {/* Header */}
-      <div className="p-6 border-b border-gray-200">
+      <div className="p-6 border-b border-border">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">Forecast Tools</h2>
+          <h2 className="text-lg font-semibold text-foreground">Forecast Tools</h2>
           <Button variant="ghost" size="sm" onClick={handleClose}>
             ×
           </Button>
@@ -99,8 +99,8 @@ export default function ForecastSidebar({
         {selectedAccount && (
           <div className="mt-4">
             <Badge variant="outline" className="mb-2">{selectedAccount.category}</Badge>
-            <h3 className="font-medium text-gray-900">{selectedAccount.name}</h3>
-            <p className="text-sm text-gray-600">
+            <h3 className="font-medium text-foreground">{selectedAccount.name}</h3>
+            <p className="text-sm text-muted-foreground">
               Last value: {formatCurrency(selectedAccount.lastValue)}
             </p>
           </div>
@@ -125,7 +125,7 @@ export default function ForecastSidebar({
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium text-gray-700">
+                    <label className="text-sm font-medium text-foreground">
                       Growth Rate (%)
                     </label>
                     <Input
@@ -135,12 +135,12 @@ export default function ForecastSidebar({
                       className="mt-1"
                       placeholder="5"
                     />
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs text-muted-foreground mt-1">
                       Positive for growth, negative for decline
                     </p>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-700">
+                    <label className="text-sm font-medium text-foreground">
                       Forecast Periods
                     </label>
                     <Input
@@ -152,8 +152,8 @@ export default function ForecastSidebar({
                     />
                   </div>
                   {/* Preview */}
-                  <div className="bg-gray-50 rounded-lg p-3">
-                    <h4 className="text-sm font-medium text-gray-900 mb-2">Preview</h4>
+                  <div className="bg-muted rounded-lg p-3">
+                    <h4 className="text-sm font-medium text-foreground mb-2">Preview</h4>
                     <div className="space-y-1">
                       {Array.from({ length: Math.min(periods, 3) }, (_, i) => {
                         const projectedValue = selectedAccount.lastValue * Math.pow(1 + growthRate / 100, i + 1)
@@ -165,7 +165,7 @@ export default function ForecastSidebar({
                         )
                       })}
                       {periods > 3 && (
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-muted-foreground">
                           ... and {periods - 3} more periods
                         </div>
                       )}
@@ -189,7 +189,7 @@ export default function ForecastSidebar({
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium text-gray-700">
+                    <label className="text-sm font-medium text-foreground">
                       Method
                     </label>
                     <Select value={forecastMethod} onValueChange={(value: any) => setForecastMethod(value)}>
@@ -272,11 +272,11 @@ export default function ForecastSidebar({
         </div>
       ) : (
         <div className="p-6 text-center">
-          <div className="text-gray-400 mb-4">
+          <div className="text-muted-foreground mb-4">
             <Calculator className="h-12 w-12 mx-auto" />
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No Account Selected</h3>
-          <p className="text-sm text-gray-600">
+          <h3 className="text-lg font-medium text-foreground mb-2">No Account Selected</h3>
+          <p className="text-sm text-muted-foreground">
             Click on any account in the forecast table to access forecasting tools and apply growth rates or statistical models.
           </p>
         </div>

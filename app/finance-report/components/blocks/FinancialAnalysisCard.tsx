@@ -1,16 +1,16 @@
-import React from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import EditableContent from '../EditableContent'
-import { FinancialAnalysisItem } from '../../types/blocks'
-import { Trash2, GripVertical } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import React from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import EditableContent from "../EditableContent";
+import { FinancialAnalysisItem } from "../../types/blocks";
+import { Trash2, GripVertical } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface FinancialAnalysisCardProps {
-  item: FinancialAnalysisItem
-  onUpdate: (updatedItem: FinancialAnalysisItem) => void
-  onDelete: (id: string) => void
-  isDragging?: boolean
-  isSingleItem?: boolean
+  item: FinancialAnalysisItem;
+  onUpdate: (updatedItem: FinancialAnalysisItem) => void;
+  onDelete: (id: string) => void;
+  isDragging?: boolean;
+  isSingleItem?: boolean;
 }
 
 export default function FinancialAnalysisCard({
@@ -18,7 +18,7 @@ export default function FinancialAnalysisCard({
   onUpdate,
   onDelete,
   isDragging = false,
-  isSingleItem = false
+  isSingleItem = false,
 }: FinancialAnalysisCardProps) {
   const handleUpdateItem = (updates: Partial<FinancialAnalysisItem>) => {
     onUpdate({ ...item, ...updates });
@@ -26,33 +26,36 @@ export default function FinancialAnalysisCard({
 
   // Determine if the card should be displayed as full width
   const isFullWidth = isSingleItem || item.columnIndex === 0;
-  
+
   // Calculate a slight height difference for the second card when in vertical mode
   const isSecondCard = item.rowIndex === 1 && !isSingleItem;
 
   return (
-    <Card 
+    <Card
       className={`group h-full relative transition-all duration-150 
-        ${isDragging 
-          ? 'border-gray-300 opacity-50 shadow-lg scale-95' 
-          : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
+        ${
+          isDragging
+            ? "border-border opacity-50 shadow-lg scale-95"
+            : "border-border hover:border-border dark:hover:border-gray-500 hover:shadow-sm"
         }
-        ${isSingleItem ? 'bg-white shadow-sm max-w-4xl mx-auto' : ''}
-        ${isSecondCard ? 'mt-2' : ''}
+        ${
+          isSingleItem
+            ? "bg-white dark:bg-gray-800 shadow-sm max-w-4xl mx-auto"
+            : ""
+        }
+        ${isSecondCard ? "mt-2" : ""}
       `}
     >
       {/* Drag handle */}
-      <div 
-        className="absolute top-2 left-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center"
-      >
-        <div 
-          className="flex items-center justify-center h-8 w-8 rounded-full bg-gray-100 hover:bg-gray-200 cursor-grab active:cursor-grabbing"
+      <div className="absolute top-2 left-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center">
+        <div
+          className="flex items-center justify-center h-8 w-8 rounded-full bg-secondary hover:bg-secondary cursor-grab active:cursor-grabbing"
           title="Drag to reorder"
         >
-          <GripVertical className="w-4 h-4 text-gray-600" />
+          <GripVertical className="w-4 h-4 text-muted-foreground" />
         </div>
       </div>
-      
+
       {/* Delete button */}
       <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity flex">
         <Button
@@ -62,16 +65,16 @@ export default function FinancialAnalysisCard({
             e.stopPropagation();
             onDelete(item.id);
           }}
-          className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+          className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
           title="Delete card"
         >
           <Trash2 className="w-4 h-4" />
         </Button>
       </div>
-      
+
       {/* Card content with padding to accommodate the buttons */}
-      <CardHeader className={`pb-2 ${isSingleItem ? 'pt-12' : 'pt-10'}`}>
-        <CardTitle className="text-fathom-navy">
+      <CardHeader className={`pb-2 ${isSingleItem ? "pt-12" : "pt-10"}`}>
+        <CardTitle className="text-fathom-navy dark:text-gray-100">
           <EditableContent
             initialValue={item.title}
             onSave={(value) => handleUpdateItem({ title: value })}
@@ -100,5 +103,5 @@ export default function FinancialAnalysisCard({
         />
       </CardContent>
     </Card>
-  )
-} 
+  );
+}

@@ -135,10 +135,10 @@ export default function PublicReportPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-muted flex items-center justify-center">
         <div className="text-center">
           <LoadingSpinner />
-          <p className="mt-4 text-gray-600">Loading report...</p>
+          <p className="mt-4 text-muted-foreground">Loading report...</p>
         </div>
       </div>
     )
@@ -146,12 +146,12 @@ export default function PublicReportPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-muted flex items-center justify-center">
         <div className="max-w-md mx-auto text-center">
           <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-          <h1 className="text-xl font-semibold text-gray-900 mb-2">Report Not Found</h1>
-          <p className="text-gray-600 mb-4">{error}</p>
-          <p className="text-sm text-gray-500">
+          <h1 className="text-xl font-semibold text-foreground mb-2">Report Not Found</h1>
+          <p className="text-muted-foreground mb-4">{error}</p>
+          <p className="text-sm text-muted-foreground">
             This link may be invalid or the report is no longer publicly accessible.
           </p>
         </div>
@@ -161,7 +161,7 @@ export default function PublicReportPage() {
 
   if (!reportData) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-muted flex items-center justify-center">
         <div className="text-center">
           <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
           <AlertDescription>No report data available</AlertDescription>
@@ -173,7 +173,7 @@ export default function PublicReportPage() {
   const { report } = reportData
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       {/* Public Navigation Bar - Matching existing navbar theme */}
       <nav className="w-full bg-[#081D40] py-4 px-4">
         <div className="container mx-auto flex items-center">

@@ -66,7 +66,7 @@ export default function ClientDataFetchExample() {
         <button
           onClick={handleFetch}
           disabled={loading}
-          className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50"
+          className="px-4 py-2 bg-blue-50 dark:bg-blue-900/200 text-white rounded hover:bg-blue-600 disabled:opacity-50"
         >
           GET Request
         </button>
@@ -74,21 +74,21 @@ export default function ClientDataFetchExample() {
         <button
           onClick={handlePostRequest}
           disabled={loading}
-          className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-50"
+          className="px-4 py-2 bg-green-50 dark:bg-green-900/200 text-white rounded hover:bg-green-600 disabled:opacity-50"
         >
           POST Request
         </button>
         
         <button
           onClick={reset}
-          className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600"
+          className="px-4 py-2 bg-muted0 text-white rounded hover:bg-gray-600"
         >
           Reset
         </button>
       </div>
 
       {loading && (
-        <div className="mt-4 p-3 bg-blue-50 text-blue-700 rounded">
+        <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 text-blue-700 rounded">
           Loading...
         </div>
       )}
@@ -102,7 +102,7 @@ export default function ClientDataFetchExample() {
       {data && (
         <div className="mt-4 p-4 border rounded">
           <h3 className="font-semibold text-lg">Response Data:</h3>
-          <pre className="mt-2 bg-gray-50 p-2 rounded overflow-auto text-xs">
+          <pre className="mt-2 bg-muted p-2 rounded overflow-auto text-xs">
             {JSON.stringify(data, null, 2)}
           </pre>
         </div>

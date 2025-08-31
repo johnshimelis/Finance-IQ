@@ -18,7 +18,7 @@ export default function DateSyncIndicator({ className }: DateSyncIndicatorProps)
       year, month, viewMode, activeQuarter
     });
     return (
-      <div className="p-3 rounded-lg border-2 border-gray-200 bg-gray-50 text-gray-500">
+      <div className="p-3 rounded-lg border-2 border-border bg-muted text-muted-foreground">
         <span>Date context not fully initialized...</span>
       </div>
     );
@@ -52,13 +52,13 @@ export default function DateSyncIndicator({ className }: DateSyncIndicatorProps)
   const getSourceColor = (source: string | null) => {
     switch (source) {
       case 'kpi-dashboard':
-        return 'text-blue-600 bg-blue-50 border-blue-200';
+        return 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800';
       case 'financials':
-        return 'text-green-600 bg-green-50 border-green-200';
+        return 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800';
       case 'profitability':
         return 'text-purple-600 bg-purple-50 border-purple-200';
       default:
-        return 'text-gray-600 bg-gray-50 border-gray-200';
+        return 'text-muted-foreground bg-muted border-border';
     }
   };
 
@@ -104,7 +104,7 @@ export default function DateSyncIndicator({ className }: DateSyncIndicatorProps)
           <CheckCircle className="w-5 h-5 text-green-500" />
           <span className="font-medium">Date Synchronized</span>
         </div>
-        <span className="text-gray-400">•</span>
+        <span className="text-muted-foreground">•</span>
         <div className="flex items-center gap-2">
           <Calendar className="w-4 h-4" />
           <span className="font-medium">
@@ -114,7 +114,7 @@ export default function DateSyncIndicator({ className }: DateSyncIndicatorProps)
             }
           </span>
         </div>
-        <span className="text-gray-400">•</span>
+        <span className="text-muted-foreground">•</span>
         <div className="flex items-center gap-1">
           <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
             {isInitialized ? 'Initialized' : 'Loading...'}
@@ -124,18 +124,18 @@ export default function DateSyncIndicator({ className }: DateSyncIndicatorProps)
       
       <div className="flex items-center gap-3 text-sm">
         <div className="flex items-center gap-2">
-          <span className="text-gray-500">Last updated from</span>
+          <span className="text-muted-foreground">Last updated from</span>
           <div className="flex items-center gap-1">
             <span className="text-lg">{getSourceIcon(updateSource)}</span>
-            <span className={cn("font-medium", updateSource ? 'text-current' : 'text-gray-600')}>
+            <span className={cn("font-medium", updateSource ? 'text-current' : 'text-muted-foreground')}>
               {getSourceLabel(updateSource)}
             </span>
           </div>
         </div>
-        <span className="text-gray-400">•</span>
+        <span className="text-muted-foreground">•</span>
         <div className="flex items-center gap-1">
           <Clock className="w-4 h-4" />
-          <span className="text-gray-500">
+          <span className="text-muted-foreground">
             {new Date(lastUpdated).toLocaleTimeString()}
           </span>
         </div>

@@ -135,7 +135,7 @@ export default function BoardBlockRenderer({
   // Render sparkline function - defined at the top for reuse across all cases
   const renderSparkline = (values: number[] = []) => {
     if (!values || values.length < 2) {
-      return <div className="h-8 bg-gray-100 rounded opacity-50" />;
+      return <div className="h-8 bg-secondary dark:bg-gray-700 rounded opacity-50" />;
     }
 
     const min = Math.min(...values);
@@ -908,9 +908,9 @@ export default function BoardBlockRenderer({
         };
 
         return (
-          <div className="w-full h-full p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
-            <div className="flex items-center justify-between border-b border-gray-200 pb-2 mb-2">
-              <div className="text-xs font-semibold tracking-wider text-gray-500 uppercase">
+          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm">
+            <div className="flex items-center justify-between border-b border-border pb-2 mb-2">
+              <div className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 {metricBlock.title || "Metric"}
               </div>
 
@@ -922,7 +922,7 @@ export default function BoardBlockRenderer({
                     onUpdate({ ...element });
                   }
                 }}
-                className="text-xs text-gray-400 hover:text-blue-600 transition-colors"
+                className="text-xs text-muted-foreground hover:text-blue-600 dark:text-blue-400 transition-colors"
                 title="Refresh metric data"
               >
                 <svg
@@ -957,7 +957,7 @@ export default function BoardBlockRenderer({
                     onUpdate(updatedElement);
                   }
                 }}
-                className="w-full text-xs px-2 py-1 border border-gray-300 rounded bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full text-xs px-2 py-1 border border-input rounded bg-secondary text-secondary-foreground focus:outline-none focus:ring-1 focus:ring-blue-500"
               >
                 <option value="revenue">Revenue</option>
                 <option value="gross_profit">Gross Profit</option>
@@ -981,7 +981,7 @@ export default function BoardBlockRenderer({
               </select>
 
               {/* Help text for selected metric type */}
-              <div className="text-xs text-gray-500 mt-1">
+              <div className="text-xs text-muted-foreground mt-1">
                 {(() => {
                   const metricType = element.data?.metricType || "revenue";
                   const helpTexts: { [key: string]: string } = {
@@ -1021,7 +1021,7 @@ export default function BoardBlockRenderer({
               </div>
             </div>
 
-            <div className="text-2xl font-semibold text-gray-900 mb-2">
+            <div className="text-2xl font-semibold text-foreground mb-2">
               {formatValue(
                 metricData.value,
                 metricData.format,
@@ -1031,7 +1031,7 @@ export default function BoardBlockRenderer({
 
             {/* Loading indicator for data processing */}
             {!contextFinancialData && (
-              <div className="text-xs text-gray-400 mb-2 flex items-center gap-1">
+              <div className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
                 <svg
                   className="w-3 h-3 animate-spin"
                   fill="none"
@@ -1057,7 +1057,7 @@ export default function BoardBlockRenderer({
 
             {/* Data source and period indicator */}
             {contextFinancialData && (
-              <div className="text-xs text-gray-500 mb-2">
+              <div className="text-xs text-muted-foreground mb-2">
                 <span className="font-medium">Data:</span>{" "}
                 {Object.keys(contextFinancialData).length} periods
                 {contextPeriod && (
@@ -1073,16 +1073,18 @@ export default function BoardBlockRenderer({
                 <span
                   className={`inline-flex items-center gap-1 ${
                     metricData.delta.tone === "negative"
-                      ? "text-red-600"
+                      ? "text-red-600 dark:text-red-400"
                       : metricData.delta.tone === "neutral"
-                      ? "text-gray-600"
-                      : "text-green-600"
+                      ? "text-muted-foreground"
+                      : "text-green-600 dark:text-green-400"
                   }`}
                 >
                   {metricData.delta.direction === "down" ? "↓" : "↑"}
                   {metricData.delta.value}
                 </span>
-                <span className="text-gray-500">from last period</span>
+                <span className="text-muted-foreground">
+                  from last period
+                </span>
               </div>
             )}
             <div className="mt-auto">
@@ -1090,7 +1092,7 @@ export default function BoardBlockRenderer({
             </div>
 
             {/* Metric summary */}
-            <div className="mt-3 text-xs text-gray-600 border-t border-gray-100 pt-2">
+            <div className="mt-3 text-xs text-muted-foreground border-t border-gray-900 pt-2">
               <div className="font-medium mb-1">Summary:</div>
               <div className="leading-relaxed">
                 {(() => {
@@ -1572,9 +1574,9 @@ export default function BoardBlockRenderer({
         const metrics = calculateGroupedMetrics();
 
         return (
-          <div className="w-full h-full p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
-            <div className="flex items-center justify-between border-b border-gray-200 pb-2 mb-4">
-              <div className="text-sm font-semibold text-gray-700">
+          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm">
+            <div className="flex items-center justify-between border-b border-border pb-2 mb-4">
+              <div className="text-sm font-semibold text-foreground">
                 {groupedMetricsBlock.title || "Key Financial Metrics"}
               </div>
 
@@ -1597,7 +1599,7 @@ export default function BoardBlockRenderer({
                     onUpdate(updatedElement);
                   }
                 }}
-                className="text-xs px-2 py-1 border border-gray-300 rounded bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 mr-2"
+                className="text-xs px-2 py-1 border border-input rounded bg-secondary text-secondary-foreground focus:outline-none focus:ring-1 focus:ring-blue-500 mr-2"
                 title="Select metrics to display"
               >
                 <option value="revenue,profit,cash,assets">
@@ -1619,7 +1621,7 @@ export default function BoardBlockRenderer({
               </select>
 
               {/* Help text for metric presets */}
-              <div className="text-xs text-gray-500 mt-1 mb-3">
+              <div className="text-xs text-muted-foreground mt-1 mb-3">
                 <span className="font-medium">Presets:</span> Choose from
                 predefined metric combinations or customize individual metrics
                 below
@@ -1627,7 +1629,7 @@ export default function BoardBlockRenderer({
 
               {/* Custom metric selector */}
               <div className="mb-3">
-                <div className="text-xs font-medium text-gray-700 mb-2">
+                <div className="text-xs font-medium text-foreground mb-2">
                   Custom Metrics:
                 </div>
                 <div className="grid grid-cols-4 gap-2">
@@ -1692,9 +1694,9 @@ export default function BoardBlockRenderer({
                             }
                           }
                         }}
-                        className="w-3 h-3 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                        className="w-3 h-3 text-blue-600 dark:text-blue-400 border-border rounded focus:ring-blue-500"
                       />
-                      <span className="text-gray-600 capitalize">
+                      <span className="text-muted-foreground capitalize">
                         {metric.replace(/_/g, " ")}
                       </span>
                     </label>
@@ -1709,7 +1711,7 @@ export default function BoardBlockRenderer({
                     onUpdate({ ...element });
                   }
                 }}
-                className="text-xs text-gray-400 hover:text-blue-600 transition-colors"
+                className="text-xs text-muted-foreground hover:text-blue-600 dark:text-blue-400 transition-colors"
                 title="Refresh metrics data"
               >
                 <svg
@@ -1730,7 +1732,7 @@ export default function BoardBlockRenderer({
 
             {/* Data source indicator */}
             {/* {groupedContextFinancialData && (
-              <div className="text-xs text-gray-500 mb-3">
+              <div className="text-xs text-muted-foreground mb-3">
                 <span className="font-medium">Data:</span>{" "}
                 {Object.keys(groupedContextFinancialData).length} periods
                 {groupedContextPeriod && (
@@ -1747,12 +1749,12 @@ export default function BoardBlockRenderer({
               {metrics.map((metric, index) => (
                 <div
                   key={metric.id}
-                  className="text-center p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors"
+                  className="text-center p-3 bg-muted rounded-lg border border-border hover:border-blue-300 transition-colors"
                 >
-                  <div className="text-lg font-semibold text-gray-900 mb-1">
+                  <div className="text-lg font-semibold text-foreground mb-1">
                     {metric.value}
                   </div>
-                  <div className="text-xs text-gray-600 mb-2 capitalize">
+                  <div className="text-xs text-muted-foreground mb-2 capitalize">
                     {metric.label}
                   </div>
 
@@ -1761,10 +1763,10 @@ export default function BoardBlockRenderer({
                     <span
                       className={`inline-flex items-center gap-1 ${
                         metric.trend === "up"
-                          ? "text-green-600"
+                          ? "text-green-600 dark:text-green-400"
                           : metric.trend === "down"
-                          ? "text-red-600"
-                          : "text-gray-600"
+                          ? "text-red-600 dark:text-red-400"
+                          : "text-muted-foreground"
                       }`}
                     >
                       {metric.trend === "up"
@@ -1810,7 +1812,7 @@ export default function BoardBlockRenderer({
             </div>
 
             {/* Summary */}
-            <div className="mt-4 text-xs text-gray-600 border-t border-gray-100 pt-3">
+            <div className="mt-4 text-xs text-muted-foreground border-t border-gray-100 pt-3">
               <div className="font-medium mb-1">Summary:</div>
               <div className="leading-relaxed">
                 {`Displaying ${metrics.length} key financial metrics across ${
@@ -2135,10 +2137,10 @@ export default function BoardBlockRenderer({
         return (
           <div className="w-full h-full p-4">
             <div className="space-y-2">
-              <div className="text-lg font-semibold text-gray-900">
+              <div className="text-lg font-semibold text-foreground">
                 Future Outlook
               </div>
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-muted-foreground">
                 {futureOutlookBlock.content ||
                   "Looking ahead, we anticipate continued growth in our core markets with projected revenue increases of 15-20% in the next fiscal year. Our investment in R&D and market expansion positions us well for capturing new opportunities."}
               </div>
@@ -2152,10 +2154,10 @@ export default function BoardBlockRenderer({
         return (
           <div className="w-full h-full p-4">
             <div className="space-y-2">
-              <div className="text-lg font-semibold text-gray-900">
+              <div className="text-lg font-semibold text-foreground">
                 Executive Summary
               </div>
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-muted-foreground">
                 {executiveSummaryBlock.content ||
                   "Our company has demonstrated strong financial performance this quarter with revenue growth of 12.3% and improved profit margins. Key achievements include expanding market share in our core segments and optimizing operational efficiency."}
               </div>
@@ -2167,21 +2169,25 @@ export default function BoardBlockRenderer({
         // For board view, render only the analysis without wrapper
         const financialAnalysisBlock = block as FinancialAnalysisBlock;
         return (
-          <div className="w-full h-full p-4">
+          <div className="w-full h-full bg-card text-card-foreground border border-border rounded-lg shadow-sm p-4">
             <div className="space-y-2">
-              <div className="text-lg font-semibold text-gray-900">
+              <div className="text-lg font-semibold text-foreground">
                 Financial Analysis
               </div>
               <div className="text-sm space-y-1">
-                <div className="p-2 bg-gray-50 rounded">
-                  <div className="font-medium">Revenue Growth</div>
-                  <div className="text-gray-600">
+                <div className="p-2 bg-muted rounded">
+                  <div className="font-medium text-foreground">
+                    Revenue Growth
+                  </div>
+                  <div className="text-muted-foreground">
                     Strong quarterly performance with 12.3% growth
                   </div>
                 </div>
-                <div className="p-2 bg-gray-50 rounded">
-                  <div className="font-medium">Cost Management</div>
-                  <div className="text-gray-600">
+                <div className="p-2 bg-muted rounded">
+                  <div className="font-medium text-foreground">
+                    Cost Management
+                  </div>
+                  <div className="text-muted-foreground">
                     Improved efficiency and 3.3% margin improvement
                   </div>
                 </div>
@@ -2245,7 +2251,7 @@ export default function BoardBlockRenderer({
         const pageBreakBlock = block as PageBreakBlock;
         return (
           <div className="w-full h-full flex items-center justify-center p-4">
-            <div className="text-center text-gray-400">
+            <div className="text-center text-muted-foreground">
               <div className="text-lg font-medium mb-2">Page Break</div>
               <div className="text-sm">
                 {pageBreakBlock.label || "Page Break"}
@@ -2258,7 +2264,7 @@ export default function BoardBlockRenderer({
         // For board view, render only the footer without wrapper
         const footerBlock = block as FooterBlock;
         return (
-          <div className="w-full h-full flex items-center justify-center p-4 text-center text-sm text-gray-600">
+          <div className="w-full h-full flex items-center justify-center p-4 text-center text-sm text-muted-foreground">
             <div>
               <div className="font-medium mb-1">
                 {footerBlock.companyText || "FinanceIQ Analytics"}
@@ -3008,9 +3014,9 @@ export default function BoardBlockRenderer({
         };
 
         return (
-          <div className="w-full h-full p-4 bg-white rounded-lg border border-gray-200 shadow-sm overflow-auto">
-            <div className="flex items-center justify-between border-b border-gray-200 pb-2 mb-4">
-              <div className="text-sm font-semibold text-gray-700">
+          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm overflow-auto">
+            <div className="flex items-center justify-between border-b border-border pb-2 mb-4">
+              <div className="text-sm font-semibold text-foreground">
                 {yearlyPerformanceBlock.title || "Yearly Performance Analysis"}
               </div>
 
@@ -3021,7 +3027,7 @@ export default function BoardBlockRenderer({
                     onUpdate({ ...element });
                   }
                 }}
-                className="text-xs text-gray-400 hover:text-blue-600 transition-colors"
+                className="text-xs text-muted-foreground hover:text-blue-600 dark:text-blue-400 transition-colors"
                 title="Refresh yearly performance data"
               >
                 <svg
@@ -3042,17 +3048,17 @@ export default function BoardBlockRenderer({
 
             {/* Year comparison header */}
             <div className="text-center mb-4">
-              <div className="text-lg font-bold text-gray-900 mb-1">
+              <div className="text-lg font-bold text-foreground mb-1">
                 {yearlyData.currentYear} vs {yearlyData.previousYear}
               </div>
-              <div className="text-xs text-gray-500">
+              <div className="text-xs text-muted-foreground">
                 Comprehensive Year-over-Year Financial Performance Analysis
               </div>
             </div>
 
             {/* Data source indicator */}
             {yearlyContextFinancialData && (
-              <div className="text-xs text-gray-500 mb-3 text-center">
+              <div className="text-xs text-muted-foreground mb-3 text-center">
                 <span className="font-medium">Data Source:</span>{" "}
                 {Object.keys(yearlyContextFinancialData).length} periods across{" "}
                 {Object.keys(yearlyData).length} years
@@ -3069,26 +3075,26 @@ export default function BoardBlockRenderer({
             <div className="space-y-4 mb-4">
               {/* Revenue & Profitability Section */}
               <div>
-                <div className="text-xs font-semibold text-gray-700 mb-2 uppercase tracking-wide">
+                <div className="text-xs font-semibold text-foreground mb-2 uppercase tracking-wide">
                   Revenue & Profitability
                 </div>
                 <div className="grid grid-cols-1 gap-2">
                   {yearlyData.metrics.slice(0, 7).map((metric, index) => (
                     <div
                       key={metric.name}
-                      className="p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors"
+                      className="p-3 bg-muted rounded-lg border border-border hover:border-blue-300 transition-colors"
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <div className="text-sm font-medium text-gray-700">
+                        <div className="text-sm font-medium text-foreground">
                           {metric.name}
                         </div>
                         <div
                           className={`text-xs px-2 py-1 rounded-full ${
                             metric.trend === "up"
-                              ? "bg-green-100 text-green-800"
+                              ? "bg-green-100 text-green-800 dark:text-green-300"
                               : metric.trend === "down"
                               ? "bg-red-100 text-red-800"
-                              : "bg-gray-100 text-gray-800"
+                              : "bg-secondary text-foreground"
                           }`}
                         >
                           {metric.change}
@@ -3097,18 +3103,18 @@ export default function BoardBlockRenderer({
 
                       <div className="grid grid-cols-2 gap-4 text-sm">
                         <div className="text-center">
-                          <div className="text-xs text-gray-500 mb-1">
+                          <div className="text-xs text-muted-foreground mb-1">
                             {yearlyData.previousYear}
                           </div>
-                          <div className="font-semibold text-gray-900">
+                          <div className="font-semibold text-foreground">
                             {formatYearlyValue(metric.previous, metric.format)}
                           </div>
                         </div>
                         <div className="text-center">
-                          <div className="text-xs text-gray-500 mb-1">
+                          <div className="text-xs text-muted-foreground mb-1">
                             {yearlyData.currentYear}
                           </div>
-                          <div className="font-semibold text-gray-900">
+                          <div className="font-semibold text-foreground">
                             {formatYearlyValue(metric.current, metric.format)}
                           </div>
                         </div>
@@ -3119,10 +3125,10 @@ export default function BoardBlockRenderer({
                         <span
                           className={`text-xs font-medium ${
                             metric.trend === "up"
-                              ? "text-green-600"
+                              ? "text-green-600 dark:text-green-400"
                               : metric.trend === "down"
-                              ? "text-red-600"
-                              : "text-gray-600"
+                              ? "text-red-600 dark:text-red-400"
+                              : "text-muted-foreground"
                           }`}
                         >
                           {metric.trend === "up"
@@ -3140,26 +3146,26 @@ export default function BoardBlockRenderer({
 
               {/* Balance Sheet Section */}
               <div>
-                <div className="text-xs font-semibold text-gray-700 mb-2 uppercase tracking-wide">
+                <div className="text-xs font-semibold text-foreground mb-2 uppercase tracking-wide">
                   Balance Sheet & Financial Position
                 </div>
                 <div className="grid grid-cols-1 gap-2">
                   {yearlyData.metrics.slice(7, 11).map((metric, index) => (
                     <div
                       key={metric.name}
-                      className="p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors"
+                      className="p-3 bg-muted rounded-lg border border-border hover:border-blue-300 transition-colors"
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <div className="text-sm font-medium text-gray-700">
+                        <div className="text-sm font-medium text-foreground">
                           {metric.name}
                         </div>
                         <div
                           className={`text-xs px-2 py-1 rounded-full ${
                             metric.trend === "up"
-                              ? "bg-green-100 text-green-800"
+                              ? "bg-green-100 text-green-800 dark:text-green-300"
                               : metric.trend === "down"
                               ? "bg-red-100 text-red-800"
-                              : "bg-gray-100 text-gray-800"
+                              : "bg-secondary text-foreground"
                           }`}
                         >
                           {metric.change}
@@ -3168,18 +3174,18 @@ export default function BoardBlockRenderer({
 
                       <div className="grid grid-cols-2 gap-4 text-sm">
                         <div className="text-center">
-                          <div className="text-xs text-gray-500 mb-1">
+                          <div className="text-xs text-muted-foreground mb-1">
                             {yearlyData.previousYear}
                           </div>
-                          <div className="font-semibold text-gray-900">
+                          <div className="font-semibold text-foreground">
                             {formatYearlyValue(metric.previous, metric.format)}
                           </div>
                         </div>
                         <div className="text-center">
-                          <div className="text-xs text-gray-500 mb-1">
+                          <div className="text-xs text-muted-foreground mb-1">
                             {yearlyData.currentYear}
                           </div>
-                          <div className="font-semibold text-gray-900">
+                          <div className="font-semibold text-foreground">
                             {formatYearlyValue(metric.current, metric.format)}
                           </div>
                         </div>
@@ -3190,10 +3196,10 @@ export default function BoardBlockRenderer({
                         <span
                           className={`text-xs font-medium ${
                             metric.trend === "up"
-                              ? "text-green-600"
+                              ? "text-green-600 dark:text-green-400"
                               : metric.trend === "down"
-                              ? "text-red-600"
-                              : "text-gray-600"
+                              ? "text-red-600 dark:text-red-400"
+                              : "text-muted-foreground"
                           }`}
                         >
                           {metric.trend === "up"
@@ -3211,26 +3217,26 @@ export default function BoardBlockRenderer({
 
               {/* Financial Ratios & Performance Section */}
               <div>
-                <div className="text-xs font-semibold text-gray-700 mb-2 uppercase tracking-wide">
+                <div className="text-xs font-semibold text-foreground mb-2 uppercase tracking-wide">
                   Financial Ratios & Performance
                 </div>
                 <div className="grid grid-cols-1 gap-2">
                   {yearlyData.metrics.slice(11).map((metric, index) => (
                     <div
                       key={metric.name}
-                      className="p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors"
+                      className="p-3 bg-muted dark:bg-gray-800 rounded-lg border border-border hover:border-blue-300 dark:hover:border-blue-400 transition-colors"
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <div className="text-sm font-medium text-gray-700">
+                        <div className="text-sm font-medium text-foreground">
                           {metric.name}
                         </div>
                         <div
                           className={`text-xs px-2 py-1 rounded-full ${
                             metric.trend === "up"
-                              ? "bg-green-100 text-green-800"
+                              ? "bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-300 dark:text-green-300"
                               : metric.trend === "down"
-                              ? "bg-red-100 text-red-800"
-                              : "bg-gray-100 text-gray-800"
+                              ? "bg-red-100 dark:bg-red-900/20 text-red-800 dark:text-red-300"
+                              : "bg-secondary dark:bg-gray-600 text-foreground dark:text-gray-300"
                           }`}
                         >
                           {metric.change}
@@ -3239,18 +3245,18 @@ export default function BoardBlockRenderer({
 
                       <div className="grid grid-cols-2 gap-4 text-sm">
                         <div className="text-center">
-                          <div className="text-xs text-gray-500 mb-1">
+                          <div className="text-xs text-muted-foreground mb-1">
                             {yearlyData.previousYear}
                           </div>
-                          <div className="font-semibold text-gray-900">
+                          <div className="font-semibold text-foreground">
                             {formatYearlyValue(metric.previous, metric.format)}
                           </div>
                         </div>
                         <div className="text-center">
-                          <div className="text-xs text-gray-500 mb-1">
+                          <div className="text-xs text-muted-foreground mb-1">
                             {yearlyData.currentYear}
                           </div>
-                          <div className="font-semibold text-gray-900">
+                          <div className="font-semibold text-foreground">
                             {formatYearlyValue(metric.current, metric.format)}
                           </div>
                         </div>
@@ -3261,10 +3267,10 @@ export default function BoardBlockRenderer({
                         <span
                           className={`text-xs font-medium ${
                             metric.trend === "up"
-                              ? "text-green-600"
+                              ? "text-green-600 dark:text-green-400"
                               : metric.trend === "down"
-                              ? "text-red-600"
-                              : "text-gray-600"
+                              ? "text-red-600 dark:text-red-400"
+                              : "text-muted-foreground"
                           }`}
                         >
                           {metric.trend === "up"
@@ -3282,12 +3288,14 @@ export default function BoardBlockRenderer({
             </div>
 
             {/* Performance summary */}
-            <div className="mt-4 text-xs text-gray-600 border-t border-gray-100 pt-3">
-              <div className="font-medium mb-2">Executive Summary:</div>
-              <div className="leading-relaxed text-gray-700">
+            <div className="mt-4 text-xs text-muted-foreground dark:text-muted-foreground border-t border-gray-100 dark:border-gray-600 pt-3">
+              <div className="font-medium mb-2 text-foreground">
+                Executive Summary:
+              </div>
+              <div className="leading-relaxed text-foreground">
                 {yearlyData.summary}
               </div>
-              <div className="mt-2 text-gray-500">
+              <div className="mt-2 text-muted-foreground">
                 Analysis generated on {new Date().toLocaleDateString()} | Data
                 covers {yearlyData.previousYear}-{yearlyData.currentYear} fiscal
                 periods
@@ -3506,9 +3514,9 @@ export default function BoardBlockRenderer({
         const arDaysData = calculateARDays();
 
         return (
-          <div className="w-full h-full p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
-            <div className="flex items-center justify-between border-b border-gray-200 pb-2 mb-4">
-              <div className="text-sm font-semibold text-gray-700">
+          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm">
+            <div className="flex items-center justify-between border-b border-border pb-2 mb-4">
+              <div className="text-sm font-semibold text-foreground">
                 {arDaysBlock.title || "Accounts Receivable Days"}
               </div>
 
@@ -3519,7 +3527,7 @@ export default function BoardBlockRenderer({
                     onUpdate({ ...element });
                   }
                 }}
-                className="text-xs text-gray-400 hover:text-blue-600 transition-colors"
+                className="text-xs text-muted-foreground hover:text-blue-600 dark:text-blue-400 transition-colors"
                 title="Refresh AR days data"
               >
                 <svg
@@ -3538,13 +3546,13 @@ export default function BoardBlockRenderer({
               </button>
             </div>
 
-            <div className="text-2xl font-semibold text-gray-900 mb-2">
+            <div className="text-2xl font-semibold text-foreground mb-2">
               {arDaysData.value.toFixed(0)} days
             </div>
 
             {/* Data source indicator */}
             {/* {arContextFinancialData && (
-              <div className="text-xs text-gray-500 mb-3">
+              <div className="text-xs text-muted-foreground mb-3">
                 <span className="font-medium">Data:</span>{" "}
                 {Object.keys(arContextFinancialData).length} periods
                 {arContextPeriod && (
@@ -3560,14 +3568,14 @@ export default function BoardBlockRenderer({
                 <span
                   className={`inline-flex items-center gap-1 ${
                     arDaysData.delta.tone === "positive"
-                      ? "text-green-600"
-                      : "text-red-600"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {arDaysData.delta.direction === "up" ? "↑" : "↓"}
                   {arDaysData.delta.value} days
                 </span>
-                <span className="text-gray-500">from previous period</span>
+                <span className="text-muted-foreground">from previous period</span>
               </div>
             )} */}
 
@@ -3777,9 +3785,9 @@ export default function BoardBlockRenderer({
         const inventoryDaysData = calculateInventoryDays();
 
         return (
-          <div className="w-full h-full p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
-            <div className="flex items-center justify-between border-b border-gray-200 pb-2 mb-4">
-              <div className="text-sm font-semibold text-gray-700">
+          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm">
+            <div className="flex items-center justify-between border-b border-border pb-2 mb-4">
+              <div className="text-sm font-semibold text-foreground">
                 {inventoryDaysBlock.title || "Inventory Days"}
               </div>
 
@@ -3790,7 +3798,7 @@ export default function BoardBlockRenderer({
                     onUpdate({ ...element });
                   }
                 }}
-                className="text-xs text-gray-400 hover:text-blue-600 transition-colors"
+                className="text-xs text-muted-foreground hover:text-blue-600 dark:text-blue-400 transition-colors"
                 title="Refresh inventory days data"
               >
                 <svg
@@ -3809,13 +3817,13 @@ export default function BoardBlockRenderer({
               </button>
             </div>
 
-            <div className="text-2xl font-semibold text-gray-900 mb-2">
+            <div className="text-2xl font-semibold text-foreground mb-2">
               {inventoryDaysData.value.toFixed(0)} days
             </div>
 
             {/* Data source indicator */}
             {/* {inventoryContextFinancialData && (
-              <div className="text-xs text-gray-500 mb-3">
+              <div className="text-xs text-muted-foreground mb-3">
                 <span className="font-medium">Data:</span>{" "}
                 {Object.keys(inventoryContextFinancialData).length} periods
                 {inventoryContextPeriod && (
@@ -3832,14 +3840,14 @@ export default function BoardBlockRenderer({
                 <span
                   className={`inline-flex items-center gap-1 ${
                     inventoryDaysData.delta.tone === "positive"
-                      ? "text-green-600"
-                      : "text-red-600"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {inventoryDaysData.delta.direction === "up" ? "↑" : "↓"}
                   {inventoryDaysData.delta.value} days
                 </span>
-                <span className="text-gray-500">from previous period</span>
+                <span className="text-muted-foreground">from previous period</span>
               </div>
             )} */}
 
@@ -4047,9 +4055,9 @@ export default function BoardBlockRenderer({
         const apDaysData = calculateAPDays();
 
         return (
-          <div className="w-full h-full p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
-            <div className="flex items-center justify-between border-b border-gray-200 pb-2 mb-4">
-              <div className="text-sm font-semibold text-gray-700">
+          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm">
+            <div className="flex items-center justify-between border-b border-border pb-2 mb-4">
+              <div className="text-sm font-semibold text-foreground">
                 {apDaysBlock.title || "Accounts Payable Days"}
               </div>
 
@@ -4060,7 +4068,7 @@ export default function BoardBlockRenderer({
                     onUpdate({ ...element });
                   }
                 }}
-                className="text-xs text-gray-400 hover:text-blue-600 transition-colors"
+                className="text-xs text-muted-foreground hover:text-blue-600 dark:text-blue-400 transition-colors"
                 title="Refresh AP days data"
               >
                 <svg
@@ -4079,13 +4087,13 @@ export default function BoardBlockRenderer({
               </button>
             </div>
 
-            <div className="text-2xl font-semibold text-gray-900 mb-2">
+            <div className="text-2xl font-semibold text-foreground mb-2">
               {apDaysData.value.toFixed(0)} days
             </div>
 
             {/* Data source indicator
             {apContextFinancialData && (
-              <div className="text-xs text-gray-500 mb-3">
+              <div className="text-xs text-muted-foreground mb-3">
                 <span className="font-medium">Data:</span>{" "}
                 {Object.keys(apContextFinancialData).length} periods
                 {apContextPeriod && (
@@ -4101,14 +4109,14 @@ export default function BoardBlockRenderer({
                 <span
                   className={`inline-flex items-center gap-1 ${
                     apDaysData.delta.tone === "positive"
-                      ? "text-green-600"
-                      : "text-red-600"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {apDaysData.delta.direction === "up" ? "↑" : "↓"}
                   {apDaysData.delta.value} days
                 </span>
-                <span className="text-gray-500">from previous period</span>
+                <span className="text-muted-foreground">from previous period</span>
               </div>
             )} */}
 
@@ -4317,9 +4325,9 @@ export default function BoardBlockRenderer({
         const assetTurnoverData = calculateAssetTurnover();
 
         return (
-          <div className="w-full h-full p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
-            <div className="flex items-center justify-between border-b border-gray-200 pb-2 mb-4">
-              <div className="text-sm font-semibold text-gray-700">
+          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm">
+            <div className="flex items-center justify-between border-b border-border pb-2 mb-4">
+              <div className="text-sm font-semibold text-foreground">
                 {assetTurnoverBlock.title || "Asset Turnover"}
               </div>
 
@@ -4330,7 +4338,7 @@ export default function BoardBlockRenderer({
                     onUpdate({ ...element });
                   }
                 }}
-                className="text-xs text-gray-400 hover:text-blue-600 transition-colors"
+                className="text-xs text-muted-foreground hover:text-blue-600 dark:text-blue-400 transition-colors"
                 title="Refresh asset turnover data"
               >
                 <svg
@@ -4349,13 +4357,13 @@ export default function BoardBlockRenderer({
               </button>
             </div>
 
-            <div className="text-2xl font-semibold text-gray-900 mb-2">
+            <div className="text-2xl font-semibold text-foreground mb-2">
               {assetTurnoverData.value.toFixed(2)}
             </div>
 
             {/* Data source indicator
             {assetTurnoverContextFinancialData && (
-              <div className="text-xs text-gray-500 mb-3">
+              <div className="text-xs text-muted-foreground mb-3">
                 <span className="font-medium">Data:</span>{" "}
                 {Object.keys(assetTurnoverContextFinancialData).length} periods
                 {assetTurnoverContextPeriod && (
@@ -4372,14 +4380,14 @@ export default function BoardBlockRenderer({
                 <span
                   className={`inline-flex items-center gap-1 ${
                     assetTurnoverData.delta.tone === "positive"
-                      ? "text-green-600"
-                      : "text-red-600"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {assetTurnoverData.delta.direction === "up" ? "↑" : "↓"}
                   {assetTurnoverData.delta.value}
                 </span>
-                <span className="text-gray-500">from previous period</span>
+                <span className="text-muted-foreground">from previous period</span>
               </div>
             )} */}
 
@@ -4448,8 +4456,10 @@ export default function BoardBlockRenderer({
 
       default:
         return (
-          <div className="flex items-center justify-center h-full bg-gray-100 rounded-lg">
-            <p className="text-gray-500">Unknown block type: {element.type}</p>
+          <div className="flex items-center justify-center h-full bg-muted rounded-lg">
+            <p className="text-muted-foreground">
+              Unknown block type: {element.type}
+            </p>
           </div>
         );
     }

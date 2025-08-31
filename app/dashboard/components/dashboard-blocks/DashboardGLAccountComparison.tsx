@@ -215,7 +215,9 @@ export default function DashboardGLAccountComparison({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <p className="text-gray-500">No financial data available</p>
+            <p className="text-muted-foreground">
+              No financial data available
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -236,8 +238,8 @@ export default function DashboardGLAccountComparison({
                   onClick={() => handleComparisonTypeChange(type)}
                   className={`px-2 py-1 text-xs rounded ${
                     comparisonType === type
-                      ? "bg-blue-100 text-blue-700"
-                      : "bg-gray-100 text-gray-500"
+                      ? "bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300"
+                      : "bg-secondary dark:bg-gray-600 text-muted-foreground"
                   }`}
                 >
                   {type === "balance"
@@ -263,8 +265,8 @@ export default function DashboardGLAccountComparison({
                 onClick={() => handleAccountToggle(accountName)}
                 className={`px-2 py-1 text-xs rounded ${
                   selectedAccounts.includes(accountName)
-                    ? "bg-cyan-100 text-cyan-700"
-                    : "bg-gray-100 text-gray-500"
+                    ? "bg-cyan-100 dark:bg-cyan-900/20 text-cyan-700 dark:text-cyan-300"
+                    : "bg-secondary dark:bg-gray-600 text-muted-foreground"
                 }`}
               >
                 {accountName.length > 20
@@ -284,7 +286,7 @@ export default function DashboardGLAccountComparison({
                     parseFloat(summaryStats[accountName]?.average || "0")
                   )}
                 </div>
-                <div className="text-xs text-gray-500 truncate">
+                <div className="text-xs text-muted-foreground truncate">
                   {accountName.length > 15
                     ? accountName.substring(0, 15) + "..."
                     : accountName}
@@ -311,7 +313,10 @@ export default function DashboardGLAccountComparison({
               </thead>
               <tbody>
                 {comparisonData.map((row) => (
-                  <tr key={row.period} className="border-b hover:bg-gray-50">
+                  <tr
+                    key={row.period}
+                    className="border-b hover:bg-muted"
+                  >
                     <td className="py-2 font-medium">{row.period}</td>
                     {selectedAccounts.map((accountName) => {
                       const accountData = row.accounts[accountName];
@@ -322,21 +327,21 @@ export default function DashboardGLAccountComparison({
                         switch (comparisonType) {
                           case "balance":
                             displayValue = accountData.balance;
-                            displayClass = "text-gray-900";
+                            displayClass = "text-foreground";
                             break;
                           case "change":
                             displayValue = accountData.change;
                             displayClass =
                               accountData.change >= 0
-                                ? "text-green-600"
-                                : "text-red-600";
+                                ? "text-green-600 dark:text-green-400"
+                                : "text-red-600 dark:text-red-400";
                             break;
                           case "percentage":
                             displayValue = accountData.percentage;
                             displayClass =
                               accountData.percentage >= 0
-                                ? "text-green-600"
-                                : "text-red-600";
+                                ? "text-green-600 dark:text-green-400"
+                                : "text-red-600 dark:text-red-400";
                             break;
                         }
                       }
@@ -359,7 +364,7 @@ export default function DashboardGLAccountComparison({
           </div>
         )}
 
-        <div className="mt-4 text-xs text-gray-500 text-center">
+        <div className="mt-4 text-xs text-muted-foreground text-center">
           Data from {comparisonData.length} periods across the selected time
           range
         </div>

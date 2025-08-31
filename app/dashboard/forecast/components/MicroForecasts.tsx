@@ -248,7 +248,7 @@ const MicroForecasts: React.FC<MicroForecastsProps> = ({
           width: isExpanded ? "calc(100vw - 4rem)" : "20rem"
         }}
       >
-        <div className="header p-4 flex items-center justify-between border-b border-gray-200 flex-shrink-0">
+        <div className="header p-4 flex items-center justify-between border-b border-border flex-shrink-0">
           <h4>Microforecasts</h4>
           <div className="flex items-center gap-2">
             <button
@@ -264,7 +264,7 @@ const MicroForecasts: React.FC<MicroForecastsProps> = ({
           </div>
         </div>
 
-        <div className="controls p-4 border-b border-gray-200 flex-shrink-0">
+        <div className="controls p-4 border-b border-border flex-shrink-0">
           {showSearch ? (
             <div className="flex w-full">
               <Search size={16} />
@@ -277,7 +277,7 @@ const MicroForecasts: React.FC<MicroForecastsProps> = ({
                 className="
                     flex-1
                     px-3 py-2
-                    focus:outline-none focus:ring-0 focus:border-gray-300
+                    focus:outline-none focus:ring-0 focus:border-border
                     placeholder-gray-400
                   "
               />
@@ -285,7 +285,7 @@ const MicroForecasts: React.FC<MicroForecastsProps> = ({
                 onClick={handleSearchToggle}
                 className="
                     px-4 py-2
-                    hover:bg-gray-100
+                    hover:bg-secondary
                     focus:outline-none
                   "
               >
@@ -296,10 +296,10 @@ const MicroForecasts: React.FC<MicroForecastsProps> = ({
             <div className="flex justify-between items-center gap-2">
               <div className="min-w-[12rem]">
                 <Select value={category} onValueChange={(val) => setCategory(val)}>
-                  <SelectTrigger className="h-9 bg-white border border-gray-300 text-sm text-gray-700 hover:border-gray-400">
+                  <SelectTrigger className="h-9 bg-white border border-border text-sm text-foreground hover:border-gray-400">
                     <SelectValue placeholder="All Categories" />
                   </SelectTrigger>
-                  <SelectContent className="bg-white">
+                  <SelectContent className="bg-card">
                     {categories.map((cat) => (
                       <SelectItem key={cat} value={cat}>
                         {cat}
@@ -311,7 +311,7 @@ const MicroForecasts: React.FC<MicroForecastsProps> = ({
 
               <button
                 onClick={handleSearchToggle}
-                className="p-1 hover:bg-gray-100 flex-shrink-0 rounded"
+                className="p-1 hover:bg-secondary flex-shrink-0 rounded"
                 title="Show Search"
               >
                 <Search size={16} />
@@ -321,7 +321,7 @@ const MicroForecasts: React.FC<MicroForecastsProps> = ({
         </div>
 
         <div
-          className="body flex-1 overflow-y-auto bg-gray-100"
+          className="body flex-1 overflow-y-auto bg-secondary"
           style={{
             minHeight: 0,
           }}
@@ -338,7 +338,7 @@ const MicroForecasts: React.FC<MicroForecastsProps> = ({
                 }, {} as Record<string, MicroForecastItem[]>)
               ).map(([cat, categoryItems]) => (
                 <div key={cat} className="mb-6">
-                  <p className="text-md text-gray-800 mb-3 pb-2">{cat}</p>
+                  <p className="text-md text-foreground mb-3 pb-2">{cat}</p>
                   <div className="space-y-2">
                     {categoryItems.map((item) =>
                       isExpanded ? (
@@ -352,8 +352,8 @@ const MicroForecasts: React.FC<MicroForecastsProps> = ({
                               <div className="col-span-2 font-medium truncate">
                                 {item.title}
                               </div>
-                              <div className="col-span-1 flex items-center text-sm text-gray-500 gap-1">
-                                <Calendar size={14} className="text-gray-500" />
+                              <div className="col-span-1 flex items-center text-sm text-muted-foreground gap-1">
+                                <Calendar size={14} className="text-muted-foreground" />
                                 <small>Starting: {item.date}</small>
                               </div>
                               <div className="col-span-1">
@@ -370,17 +370,17 @@ const MicroForecasts: React.FC<MicroForecastsProps> = ({
                                 </Badge>
                               </div>
                               <button 
-                                className="col-span-1 flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700"
+                                className="col-span-1 flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700"
                                 onClick={(e) => handleViewClick(item, e)}
                               >
                                 <Eye size={16} />
                                 View
                               </button>
-                              <button className="col-span-1 flex justify-end text-gray-500">
+                              <button className="col-span-1 flex justify-end text-muted-foreground">
                                 {expandedRows.has(item.id) ? (
-                                  <ChevronDown className="h-4 w-4 text-gray-600" />
+                                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
                                 ) : (
-                                  <ChevronRight className="h-4 w-4 text-gray-600" />
+                                  <ChevronRight className="h-4 w-4 text-muted-foreground" />
                                 )}
                               </button>
                             </div>
@@ -397,12 +397,12 @@ const MicroForecasts: React.FC<MicroForecastsProps> = ({
                                   <div className="grid grid-cols-6 items-center gap-4">
                                     <div className="col-span-2 font-medium truncate text-sm flex items-center gap-2">
                                       <div className="flex items-center justify-center w-5 h-5 bg-blue-100 rounded-full">
-                                        <BarChart3 size={12} className="text-blue-600" />
+                                        <BarChart3 size={12} className="text-blue-600 dark:text-blue-400" />
                                       </div>
                                       {child.title}
                                     </div>
-                                      <div className="col-span-1 flex items-center text-sm text-gray-500 gap-1">
-                                        {/* <Calendar size={12} className="text-gray-500" />  */}
+                                      <div className="col-span-1 flex items-center text-sm text-muted-foreground gap-1">
+                                        {/* <Calendar size={12} className="text-muted-foreground" />  */}
                                         <small>Starting: {child.date}</small>
                                       </div>
                                     <div className="col-span-1">
@@ -419,7 +419,7 @@ const MicroForecasts: React.FC<MicroForecastsProps> = ({
                                         {child.status}
                                       </Badge>
                                     </div>
-                                    {/* <button className="col-span-1 flex items-center gap-1 text-sm text-blue-600">
+                                    {/* <button className="col-span-1 flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400">
                                       <Eye size={14} />
                                       View
                                     </button> */}
@@ -438,11 +438,11 @@ const MicroForecasts: React.FC<MicroForecastsProps> = ({
                           onClick={(e) => handleViewClick(item, e)}
 
                         >
-                          <h5 className="font-semibold text-gray-900">
+                          <h5 className="font-semibold text-foreground">
                             {item.title}
                           </h5>
                           <div className="flex items-center justify-between mt-2">
-                            <small className="text-gray-500">
+                            <small className="text-muted-foreground">
                               on {item.date}
                             </small>
                           </div>
@@ -453,7 +453,7 @@ const MicroForecasts: React.FC<MicroForecastsProps> = ({
                 </div>
               ))
             ) : (
-              <p className="text-center text-gray-500">
+              <p className="text-center text-muted-foreground">
                 No microforecasts found.
               </p>
             )}

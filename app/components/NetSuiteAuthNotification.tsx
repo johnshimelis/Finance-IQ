@@ -56,11 +56,11 @@ export function NetSuiteAuthNotification({
     switch (type) {
       case 'error':
         return {
-          bg: 'bg-red-50 border-red-200',
+          bg: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
           icon: 'text-red-500',
           text: 'text-red-800',
           button: 'bg-red-600 hover:bg-red-700 text-white',
-          secondaryButton: 'border-red-300 text-red-700 hover:bg-red-50'
+          secondaryButton: 'border-red-300 text-red-700 hover:bg-red-50 dark:bg-red-900/20'
         };
       case 'warning':
         return {
@@ -72,11 +72,11 @@ export function NetSuiteAuthNotification({
         };
       default:
         return {
-          bg: 'bg-blue-50 border-blue-200',
+          bg: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800',
           icon: 'text-blue-500',
-          text: 'text-blue-800',
+          text: 'text-blue-800 dark:text-blue-300',
           button: 'bg-blue-600 hover:bg-blue-700 text-white',
-          secondaryButton: 'border-blue-300 text-blue-700 hover:bg-blue-50'
+          secondaryButton: 'border-blue-300 text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20'
         };
     }
   };
@@ -121,7 +121,7 @@ export function NetSuiteAuthNotification({
                       transition={{ duration: 1, ease: 'linear' }}
                     />
                   </div>
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-muted-foreground">
                     {timeLeft}s
                   </span>
                 </div>

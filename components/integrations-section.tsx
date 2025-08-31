@@ -11,7 +11,7 @@ export default function IntegrationsSection() {
             <h2 className="text-3xl md:text-4xl font-bold text-fathom-navy mb-6"> 
               Connect to your favorite accounting software
             </h2>
-            <p className="text-gray-700 text-lg mb-8">
+            <p className="text-foreground text-lg mb-8">
               FianaceIQ integrates directly with leading accounting platforms. Making it easy to get started, stay
               connected and get more out of your financial data.
             </p>
@@ -23,7 +23,7 @@ export default function IntegrationsSection() {
 
           <div className="space-y-4">
             {/* Google Sheets */}
-            <Card className="bg-white shadow-sm hover:shadow-md transition-shadow">
+            <Card className="bg-card shadow-sm hover:shadow-md transition-shadow">
               <CardContent className="p-4 flex items-center">
                 <div className="w-10 h-10 mr-4 flex-shrink-0">
                   <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -37,12 +37,12 @@ export default function IntegrationsSection() {
                     <path d="M16 24H20V26H16V24Z" fill="#34A853" />
                   </svg>
                 </div>
-                <div className="text-xl font-medium text-gray-800">Google Sheets</div>
+                <div className="text-xl font-medium text-foreground">Google Sheets</div>
               </CardContent>
             </Card>
 
             {/* QuickBooks Desktop */}
-            <Card className="bg-white shadow-sm hover:shadow-md transition-shadow">
+            <Card className="bg-card shadow-sm hover:shadow-md transition-shadow">
               <CardContent className="p-4 flex items-center">
                 <div className="w-10 h-10 mr-4 flex-shrink-0">
                   <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -54,12 +54,12 @@ export default function IntegrationsSection() {
                     <path d="M21 15H19V21H25V19H21V15Z" fill="#2CA01C" />
                   </svg>
                 </div>
-                <div className="text-xl font-medium text-gray-800">QuickBooks Desktop</div>
+                <div className="text-xl font-medium text-foreground">QuickBooks Desktop</div>
               </CardContent>
             </Card>
 
             {/* MYOB */}
-            <Card className="bg-white shadow-sm hover:shadow-md transition-shadow">
+            <Card className="bg-card shadow-sm hover:shadow-md transition-shadow">
               <CardContent className="p-4 flex items-center">
                 <div className="w-10 h-10 mr-4 flex-shrink-0">
                   <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -74,12 +74,12 @@ export default function IntegrationsSection() {
                     />
                   </svg>
                 </div>
-                <div className="text-xl font-medium text-gray-800">MYOB</div>
+                <div className="text-xl font-medium text-foreground">MYOB</div>
               </CardContent>
             </Card>
 
             {/* Sage */}
-            <Card className="bg-white shadow-sm hover:shadow-md transition-shadow">
+            <Card className="bg-card shadow-sm hover:shadow-md transition-shadow">
               <CardContent className="p-4 flex items-center">
                 <div className="w-10 h-10 mr-4 flex-shrink-0">
                   <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -98,12 +98,12 @@ export default function IntegrationsSection() {
                     />
                   </svg>
                 </div>
-                <div className="text-xl font-medium text-gray-800">Sage</div>
+                <div className="text-xl font-medium text-foreground">Sage</div>
               </CardContent>
             </Card>
 
             {/* QuickBooks Online */}
-            <Card className="bg-white shadow-sm hover:shadow-md transition-shadow">
+            <Card className="bg-card shadow-sm hover:shadow-md transition-shadow">
               <CardContent className="p-4 flex items-center">
                 <div className="w-10 h-10 mr-4 flex-shrink-0">
                   <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -115,7 +115,7 @@ export default function IntegrationsSection() {
                     <path d="M21 15H19V21H25V19H21V15Z" fill="#2CA01C" />
                   </svg>
                 </div>
-                <div className="text-xl font-medium text-gray-800">Quickbooks Online</div>
+                <div className="text-xl font-medium text-foreground">Quickbooks Online</div>
               </CardContent>
             </Card>
           </div>

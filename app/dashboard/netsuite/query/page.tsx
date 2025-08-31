@@ -207,12 +207,12 @@ export default function NetSuiteQueryPage() {
           {data.length > 0 && (
             <div className="overflow-x-auto border rounded-lg">
               <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+                <thead className="bg-muted">
                   <tr>
                     {Object.keys(data[0]).map((key) => (
                       <th
                         key={key}
-                        className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-4 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider"
                       >
                         {key}
                       </th>
@@ -221,11 +221,11 @@ export default function NetSuiteQueryPage() {
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {data.slice(0, 100).map((row: any, index: number) => (
-                    <tr key={index} className="hover:bg-gray-50">
+                    <tr key={index} className="hover:bg-muted">
                       {Object.values(row).map((value: any, cellIndex: number) => (
                         <td
                           key={cellIndex}
-                          className="px-4 py-2 text-sm text-gray-900 max-w-xs truncate"
+                          className="px-4 py-2 text-sm text-foreground max-w-xs truncate"
                           title={String(value)}
                         >
                           {value !== null && value !== undefined ? String(value) : '-'}
@@ -236,7 +236,7 @@ export default function NetSuiteQueryPage() {
                 </tbody>
               </table>
               {data.length > 100 && (
-                <div className="px-4 py-2 bg-gray-50 text-sm text-gray-600 text-center">
+                <div className="px-4 py-2 bg-muted text-sm text-muted-foreground text-center">
                   Showing first 100 rows of {data.length} total results
                 </div>
               )}
@@ -257,7 +257,7 @@ export default function NetSuiteQueryPage() {
             </Badge>
           )}
         </div>
-        <pre className="bg-gray-50 p-4 rounded-lg text-sm overflow-x-auto">
+        <pre className="bg-muted p-4 rounded-lg text-sm overflow-x-auto">
           {JSON.stringify(data, null, 2)}
         </pre>
       </div>
@@ -267,18 +267,18 @@ export default function NetSuiteQueryPage() {
   return (
     <div className="flex flex-col h-screen">
       <Navbar />
-      <div className="flex-1 overflow-auto bg-gray-50 p-6">
+      <div className="flex-1 overflow-auto bg-muted p-6">
         <div className="max-w-7xl mx-auto space-y-6">
           {/* Header */}
-          <div className="bg-white border border-gray-200 rounded-lg shadow-sm">
+          <div className="bg-white border border-border rounded-lg shadow-sm">
             <div className="px-6 py-4">
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-[#0074C7]/10 rounded-lg">
                   <Database className="w-5 h-5 text-[#0074C7]" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-semibold text-gray-900">NetSuite Query Tool</h1>
-                  <p className="text-sm text-gray-600">Execute SuiteQL queries directly against your NetSuite data</p>
+                  <h1 className="text-xl font-semibold text-foreground">NetSuite Query Tool</h1>
+                  <p className="text-sm text-muted-foreground">Execute SuiteQL queries directly against your NetSuite data</p>
                 </div>
               </div>
             </div>
@@ -296,9 +296,9 @@ export default function NetSuiteQueryPage() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {sampleQueries.map((sample, index) => (
-                    <div key={index} className="border rounded-lg p-3 hover:bg-gray-50 cursor-pointer">
-                      <h4 className="font-medium text-sm text-gray-900 mb-1">{sample.name}</h4>
-                      <p className="text-xs text-gray-600 mb-2">{sample.description}</p>
+                    <div key={index} className="border rounded-lg p-3 hover:bg-muted cursor-pointer">
+                      <h4 className="font-medium text-sm text-foreground mb-1">{sample.name}</h4>
+                      <p className="text-xs text-muted-foreground mb-2">{sample.description}</p>
                       <Button
                         variant="outline"
                         size="sm"
@@ -361,7 +361,7 @@ export default function NetSuiteQueryPage() {
                     className="min-h-[200px] font-mono text-sm"
                     disabled={loading}
                   />
-                  <div className="mt-2 text-xs text-gray-500">
+                  <div className="mt-2 text-xs text-muted-foreground">
                     Enter a valid SuiteQL query. Use LIMIT to control result size for better performance.
                   </div>
                 </CardContent>
@@ -369,8 +369,8 @@ export default function NetSuiteQueryPage() {
 
               {/* Error Display */}
               {error && (
-                <Alert className="border-red-200 bg-red-50">
-                  <AlertCircle className="h-4 w-4 text-red-600" />
+                <Alert className="border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20">
+                  <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
                   <AlertDescription className="text-red-800">
                     <strong>Query Error:</strong> {error}
                   </AlertDescription>
@@ -382,7 +382,7 @@ export default function NetSuiteQueryPage() {
                 <Card>
                   <CardHeader>
                     <CardTitle className="text-lg flex items-center space-x-2">
-                      <CheckCircle className="w-5 h-5 text-green-600" />
+                      <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
                       <span>Query Results</span>
                     </CardTitle>
                   </CardHeader>
@@ -396,9 +396,9 @@ export default function NetSuiteQueryPage() {
               {!loading && !error && !results && (
                 <Card>
                   <CardContent className="text-center py-12">
-                    <Database className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">Ready to Execute</h3>
-                    <p className="text-gray-600">
+                    <Database className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-foreground mb-2">Ready to Execute</h3>
+                    <p className="text-muted-foreground">
                       Enter a SuiteQL query above and click "Execute Query" to see results
                     </p>
                   </CardContent>

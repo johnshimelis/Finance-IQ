@@ -26,10 +26,10 @@ export default function ForecastHeader({
   isReforecasting = false
 }: ForecastHeaderProps) {
   return (
-    <div className="sticky top-0 z-30 bg-gray-50 border-b border-gray-200 p-8 pb-4">
+    <div className="sticky top-0 z-30 bg-muted border-b border-border p-8 pb-4">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <h1 className="text-3xl font-bold text-gray-900">Forecast</h1>
+          <h1 className="text-3xl font-bold text-foreground">Forecast</h1>
           <FeedbackButton 
             feedbackType="component"
             targetId="forecast-tool"

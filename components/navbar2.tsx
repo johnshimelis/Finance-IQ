@@ -153,7 +153,7 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="relative flex h-14 items-center justify-between bg-[#081D40] px-4 text-white">
+    <header className="relative flex h-14 items-center justify-between bg-[#081D40] dark:bg-gray-900 px-4 text-white dark:text-gray-100">
       {/* Navigation Progress Bar */}
       {isNavigating && (
         <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#0074C7]/20 overflow-hidden">
@@ -186,8 +186,8 @@ export default function Navbar() {
                   }}
                   className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                     activeTab === tab
-                      ? "bg-[#0074C7] text-white"
-                      : "text-gray-300 hover:text-[#FFC615] hover:bg-[#0074C7]/20"
+                      ? "bg-[#0074C7] dark:bg-blue-600 text-white"
+                      : "text-gray-300 dark:text-gray-300 hover:text-[#FFC615] dark:hover:text-yellow-400 hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20"
                   } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
                 >
                   {tab}
@@ -200,7 +200,7 @@ export default function Navbar() {
         {/* Mobile Menu Button */}
         <button
           onClick={toggleMobileMenu}
-          className="ml-4 md:hidden p-2 rounded-md hover:bg-[#0074C7]/20 transition-colors"
+          className="ml-4 md:hidden p-2 rounded-md hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20 transition-colors"
           aria-label="Toggle mobile menu"
         >
           {mobileMenuOpen ? (
@@ -223,23 +223,23 @@ export default function Navbar() {
         <div className="relative" ref={userMenuRef}>
           <button
             onClick={toggleUserMenu}
-            className="flex items-center justify-center rounded-full h-8 w-8 bg-[#0074C7] hover:bg-[#59C1E8] transition-colors"
+            className="flex items-center justify-center rounded-full h-8 w-8 bg-[#0074C7] dark:bg-blue-600 hover:bg-[#59C1E8] dark:hover:bg-blue-700 transition-colors"
             aria-label="User menu"
           >
             <User className="h-5 w-5" />
           </button>
 
           {userMenuOpen && (
-            <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-[#081D40] border border-[#0074C7]/20 ring-1 ring-black ring-opacity-5 z-[999999999]">
+            <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-[#081D40] dark:bg-gray-800 border border-[#0074C7]/20 dark:border-gray-600 ring-1 ring-black dark:ring-gray-700 ring-opacity-5 z-[999999999]">
               <div className="py-1">
                 {user && (
-                  <div className="px-4 py-2 text-sm text-[#59C1E8] border-b border-[#0074C7]/20">
+                  <div className="px-4 py-2 text-sm text-[#59C1E8] dark:text-blue-400 border-b border-[#0074C7]/20 dark:border-gray-600">
                     <p className="font-medium truncate">{displayName}</p>
                   </div>
                 )}
                 <Link
                   href="/profile"
-                  className="flex items-center px-4 py-2 text-sm text-gray-300 hover:bg-[#0074C7]/20 hover:text-[#FFC615] transition-colors"
+                  className="flex items-center px-4 py-2 text-sm text-gray-300 dark:text-gray-300 hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20 hover:text-[#FFC615] dark:hover:text-yellow-400 transition-colors"
                   onClick={() => setUserMenuOpen(false)}
                 >
                   <UserCog className="mr-2 h-4 w-4" />
@@ -247,7 +247,7 @@ export default function Navbar() {
                 </Link>
                 <button
                   onClick={handleSignOut}
-                  className="flex w-full items-center px-4 py-2 text-sm text-gray-300 hover:bg-[#0074C7]/20 hover:text-[#FFC615] transition-colors"
+                  className="flex w-full items-center px-4 py-2 text-sm text-gray-300 dark:text-gray-300 hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20 hover:text-[#FFC615] dark:hover:text-yellow-400 transition-colors"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Sign Out</span>
@@ -260,7 +260,7 @@ export default function Navbar() {
 
       {/* Mobile Navigation Menu */}
       {mobileMenuOpen && (
-        <div className="absolute top-14 left-0 right-0 bg-[#081D40] border-t border-[#0074C7]/20 md:hidden z-[999999999]">
+        <div className="absolute top-14 left-0 right-0 bg-[#081D40] dark:bg-gray-800 border-t border-[#0074C7]/20 dark:border-gray-600 md:hidden z-[999999999]">
           <nav className="px-4 py-2">
             <ul className="space-y-2">
               <li className="ml-4  md:block">
@@ -277,8 +277,8 @@ export default function Navbar() {
                     }}
                     className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                       activeTab === tab
-                        ? "bg-[#0074C7] text-white"
-                        : "text-gray-300 hover:text-[#FFC615] hover:bg-[#0074C7]/20"
+                        ? "bg-[#0074C7] dark:bg-blue-600 text-white"
+                        : "text-gray-300 dark:text-gray-300 hover:text-[#FFC615] dark:hover:text-yellow-400 hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20"
                     } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
                   >
                     {tab}

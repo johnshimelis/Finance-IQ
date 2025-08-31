@@ -483,12 +483,12 @@ export default function COGSChartBlockComponent({
         />
 
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <div className="flex items-center gap-2">
-              <Package className="h-5 w-5 text-red-600" />
-              <h2 className="text-base font-semibold text-gray-900">
+              <Package className="h-5 w-5 text-red-600 dark:text-red-400" />
+              <h2 className="text-base font-semibold text-foreground">
                 COGS Chart Settings
               </h2>
             </div>
@@ -496,7 +496,7 @@ export default function COGSChartBlockComponent({
               variant="ghost"
               size="sm"
               onClick={handleCancelEdit}
-              className="h-8 w-8 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+              className="h-8 w-8 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-muted"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -507,24 +507,24 @@ export default function COGSChartBlockComponent({
             <div className="p-6 space-y-8">
               {/* Chart Title */}
               <div className="space-y-3">
-                <Label className="text-sm font-medium text-gray-700">
+                <Label className="text-sm font-medium text-foreground">
                   Title
                 </Label>
                 <Input
                   value={previewData.title}
                   onChange={(e) => updatePreviewData("title", e.target.value)}
                   placeholder="COGS chart title"
-                  className="h-9 text-sm border-gray-200 focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                  className="h-9 text-sm border-border focus:border-red-500 focus:ring-1 focus:ring-red-500"
                 />
               </div>
 
               {/* Series */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium text-gray-700">
+                  <Label className="text-sm font-medium text-foreground">
                     COGS Metrics
                   </Label>
-                  <span className="text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded">
+                  <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
                     {previewData.metrics.filter((m) => m.enabled).length} of{" "}
                     {previewData.metrics.length} selected
                   </span>
@@ -536,8 +536,8 @@ export default function COGSChartBlockComponent({
                       key={metric.id}
                       className={`p-4 border rounded-lg transition-all ${
                         metric.enabled
-                          ? "border-red-200 bg-white"
-                          : "border-gray-100 bg-gray-50/50"
+                          ? "border-red-200 dark:border-red-800 bg-white"
+                          : "border-gray-100 bg-muted/50"
                       }`}
                     >
                       {/* Metric Header */}
@@ -546,7 +546,7 @@ export default function COGSChartBlockComponent({
                           <Popover>
                             <PopoverTrigger asChild>
                               <button
-                                className="w-6 h-6 rounded border border-gray-300 hover:border-gray-400 transition-colors"
+                                className="w-6 h-6 rounded border border-border hover:border-gray-400 transition-colors"
                                 style={{
                                   backgroundColor: metric.enabled
                                     ? metric.color
@@ -556,7 +556,7 @@ export default function COGSChartBlockComponent({
                               />
                             </PopoverTrigger>
                             <PopoverContent
-                              className="w-40 p-3 bg-white border border-gray-200 shadow-lg"
+                              className="w-40 p-3 bg-white border border-border shadow-lg"
                               side="right"
                               align="start"
                               sideOffset={10}
@@ -573,7 +573,7 @@ export default function COGSChartBlockComponent({
                                     className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
                                       metric.color === color.value
                                         ? "border-gray-900 ring-2 ring-red-500"
-                                        : "border-gray-300"
+                                        : "border-border"
                                     }`}
                                     style={{ backgroundColor: color.color }}
                                     title={color.label}
@@ -583,10 +583,10 @@ export default function COGSChartBlockComponent({
                             </PopoverContent>
                           </Popover>
                           <div>
-                            <div className="text-sm font-medium text-gray-900">
+                            <div className="text-sm font-medium text-foreground">
                               {metric.label}
                             </div>
-                            <div className="text-xs text-gray-500">
+                            <div className="text-xs text-muted-foreground">
                               {metric.id === "cogs"
                                 ? "Total cost of goods sold"
                                 : metric.id === "cogsPercentage"
@@ -603,7 +603,7 @@ export default function COGSChartBlockComponent({
                             })
                           }
                           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 ${
-                            metric.enabled ? "bg-red-500" : "bg-gray-400"
+                            metric.enabled ? "bg-red-50 dark:bg-red-900/200" : "bg-gray-400"
                           }`}
                         >
                           <span
@@ -618,7 +618,7 @@ export default function COGSChartBlockComponent({
                       {metric.enabled && (
                         <div className="space-y-3">
                           <div className="flex items-center space-x-3">
-                            <Label className="text-xs text-gray-500 uppercase tracking-wide w-16">
+                            <Label className="text-xs text-muted-foreground uppercase tracking-wide w-16">
                               Chart Type
                             </Label>
                             <Select
@@ -629,10 +629,10 @@ export default function COGSChartBlockComponent({
                                 })
                               }
                             >
-                              <SelectTrigger className="h-8 w-28 text-sm border-gray-200">
+                              <SelectTrigger className="h-8 w-28 text-sm border-border">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                              <SelectContent className="bg-white border border-border shadow-lg">
                                 {chartTypeOptions.map((option) => {
                                   const IconComponent = option.icon;
                                   return (
@@ -657,17 +657,17 @@ export default function COGSChartBlockComponent({
                 </div>
               </div>
 
-              <div className="h-px bg-gray-200" />
+              <div className="h-px bg-secondary" />
 
               {/* Date Range */}
               <div className="space-y-4">
-                <Label className="text-sm font-medium text-gray-700">
+                <Label className="text-sm font-medium text-foreground">
                   Date Range
                 </Label>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label className="text-xs text-gray-500 uppercase tracking-wide">
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">
                       From
                     </Label>
                     <Select
@@ -679,15 +679,15 @@ export default function COGSChartBlockComponent({
                         })
                       }
                     >
-                      <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-red-500 focus:ring-1 focus:ring-red-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-red-500 focus:ring-1 focus:ring-red-500">
                         <SelectValue placeholder="Start month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-gray-200 shadow-lg max-h-[200px] overflow-y-auto">
+                      <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
                         <div className="sticky top-0 p-2 bg-white border-b border-gray-100">
                           <input
                             type="text"
                             placeholder="Search months..."
-                            className="w-full px-2 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:border-red-500"
+                            className="w-full px-2 py-1 text-xs border border-border rounded focus:outline-none focus:border-red-500"
                             onChange={(e) => {
                               // Filter logic will be handled by the search
                               const searchTerm = e.target.value.toLowerCase();
@@ -710,7 +710,7 @@ export default function COGSChartBlockComponent({
                           <SelectItem
                             key={month!.value}
                             value={month!.value}
-                            className="bg-white hover:bg-red-50 focus:bg-red-50 cursor-pointer"
+                            className="bg-white hover:bg-red-50 dark:bg-red-900/20 focus:bg-red-50 dark:bg-red-900/20 cursor-pointer"
                             data-cogs-month-item
                           >
                             {month!.label}
@@ -720,7 +720,7 @@ export default function COGSChartBlockComponent({
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs text-gray-500 uppercase tracking-wide">
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">
                       To
                     </Label>
                     <Select
@@ -732,15 +732,15 @@ export default function COGSChartBlockComponent({
                         })
                       }
                     >
-                      <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-red-500 focus:ring-1 focus:ring-red-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-red-500 focus:ring-1 focus:ring-red-500">
                         <SelectValue placeholder="End month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-gray-200 shadow-lg max-h-[200px] overflow-y-auto">
+                      <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
                         <div className="sticky top-0 p-2 bg-white border-b border-gray-100">
                           <input
                             type="text"
                             placeholder="Search months..."
-                            className="w-full px-2 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:border-red-500"
+                            className="w-full px-2 py-1 text-xs border border-border rounded focus:outline-none focus:border-red-500"
                             onChange={(e) => {
                               // Filter logic will be handled by the search
                               const searchTerm = e.target.value.toLowerCase();
@@ -763,7 +763,7 @@ export default function COGSChartBlockComponent({
                           <SelectItem
                             key={month!.value}
                             value={month!.value}
-                            className="bg-white hover:bg-red-50 focus:bg-red-50 cursor-pointer"
+                            className="bg-white hover:bg-red-50 dark:bg-red-900/20 focus:bg-red-50 dark:bg-red-900/20 cursor-pointer"
                             data-cogs-month-item-end
                           >
                             {month!.label}
@@ -777,7 +777,7 @@ export default function COGSChartBlockComponent({
                 {/* Data range info and quick actions */}
                 {getAvailableMonths().length > 0 && (
                   <div className="space-y-2">
-                    <div className="text-xs text-gray-500 bg-gray-50 px-3 py-2 rounded">
+                    <div className="text-xs text-muted-foreground bg-muted px-3 py-2 rounded">
                       📊 Data available: {getAvailableMonths()[0]!.label} —{" "}
                       {
                         getAvailableMonths()[getAvailableMonths().length - 1]!
@@ -795,7 +795,7 @@ export default function COGSChartBlockComponent({
                               ]!.value,
                           })
                         }
-                        className="text-xs px-2 py-1 bg-red-50 text-red-600 rounded hover:bg-red-100 transition-colors"
+                        className="text-xs px-2 py-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded hover:bg-red-100 transition-colors"
                       >
                         Full Range
                       </button>
@@ -841,23 +841,23 @@ export default function COGSChartBlockComponent({
                 )}
               </div>
 
-              <div className="h-px bg-gray-200" />
+              <div className="h-px bg-secondary" />
 
               {/* Display Options */}
               <div className="space-y-4">
-                <Label className="text-sm font-medium text-gray-700">
+                <Label className="text-sm font-medium text-foreground">
                   Display Options
                 </Label>
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Legend</span>
+                    <span className="text-sm text-muted-foreground">Legend</span>
                     <button
                       onClick={() =>
                         updatePreviewData("showLegend", !previewData.showLegend)
                       }
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 ${
-                        previewData.showLegend ? "bg-red-500" : "bg-gray-400"
+                        previewData.showLegend ? "bg-red-50 dark:bg-red-900/200" : "bg-gray-400"
                       }`}
                     >
                       <span
@@ -871,13 +871,13 @@ export default function COGSChartBlockComponent({
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Grid lines</span>
+                    <span className="text-sm text-muted-foreground">Grid lines</span>
                     <button
                       onClick={() =>
                         updatePreviewData("showGrid", !previewData.showGrid)
                       }
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 ${
-                        previewData.showGrid ? "bg-red-500" : "bg-gray-400"
+                        previewData.showGrid ? "bg-red-50 dark:bg-red-900/200" : "bg-gray-400"
                       }`}
                     >
                       <span
@@ -891,7 +891,7 @@ export default function COGSChartBlockComponent({
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Summary cards</span>
+                    <span className="text-sm text-muted-foreground">Summary cards</span>
                     <button
                       onClick={() =>
                         updatePreviewData(
@@ -900,7 +900,7 @@ export default function COGSChartBlockComponent({
                         )
                       }
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 ${
-                        previewData.showSummary ? "bg-red-500" : "bg-gray-400"
+                        previewData.showSummary ? "bg-red-50 dark:bg-red-900/200" : "bg-gray-400"
                       }`}
                     >
                       <span
@@ -918,7 +918,7 @@ export default function COGSChartBlockComponent({
           </div>
 
           {/* Footer */}
-          <div className="flex justify-between gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50">
+          <div className="flex justify-between gap-3 px-6 py-4 border-t border-gray-100 bg-muted">
             <Button
               variant="outline"
               onClick={handleCancelEdit}

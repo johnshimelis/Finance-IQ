@@ -22,14 +22,14 @@ const sidebarCategories = [
     key: 'content',
     label: 'Content',
     icon: Type,
-    color: 'text-blue-600 hover:bg-blue-50',
+    color: 'text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:bg-blue-900/20',
     description: 'Text, banners, summaries'
   },
   {
     key: 'metrics',
     label: 'Financial Metrics',
     icon: Calculator,
-    color: 'text-green-600 hover:bg-green-50',
+    color: 'text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20',
     description: 'KPIs and financial ratios'
   },
   {
@@ -75,7 +75,7 @@ export default function MiniSidebar({
   selectedCategory 
 }: MiniSidebarProps) {
   return (
-    <div className="w-16 bg-gray-50 border-r border-gray-200 h-full transition-all duration-300">
+    <div className="w-16 bg-muted border-r border-border h-full transition-all duration-300">
       <div className="flex flex-col h-full">
 
 
@@ -97,8 +97,8 @@ export default function MiniSidebar({
                       className={cn(
                         "w-12 h-10 p-0 rounded-md border border-transparent transition-all duration-200",
                         isSelected 
-                          ? "bg-white border-gray-200 shadow-sm" 
-                          : "text-gray-500 hover:text-gray-700 hover:bg-white hover:border-gray-200"
+                          ? "bg-white border-border shadow-sm" 
+                          : "text-muted-foreground hover:text-foreground hover:bg-white hover:border-border"
                       )}
                     >
                       <IconComponent className={cn(
@@ -110,7 +110,7 @@ export default function MiniSidebar({
                   <TooltipContent side="right" className="ml-2">
                     <div>
                       <div className="font-medium text-sm">{category.label}</div>
-                      <div className="text-xs text-gray-500 mt-1 max-w-32 leading-tight">{category.description}</div>
+                      <div className="text-xs text-muted-foreground mt-1 max-w-32 leading-tight">{category.description}</div>
                     </div>
                   </TooltipContent>
                 </Tooltip>
@@ -120,8 +120,8 @@ export default function MiniSidebar({
         </div>
 
         {/* Footer indicator */}
-        <div className="p-3 border-t border-gray-200">
-          <div className="w-10 h-2 bg-gray-200 rounded-full flex items-center justify-center">
+        <div className="p-3 border-t border-border">
+          <div className="w-10 h-2 bg-secondary rounded-full flex items-center justify-center">
             <div className="w-1 h-1 bg-gray-400 rounded-full"></div>
           </div>
         </div>

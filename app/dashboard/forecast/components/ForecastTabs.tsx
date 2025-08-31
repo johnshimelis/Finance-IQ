@@ -60,10 +60,10 @@ export default function ForecastTabs({
   forecastData
 }: ForecastTabsProps) {
   return (
-    <div className="sticky top-[120px] z-20 bg-white border-b border-gray-200 px-8 py-4">
+    <div className="sticky top-[120px] z-20 bg-white border-b border-border px-8 py-4">
       <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'profit-loss' | 'balance-sheet' | 'cash-flow')} className="w-full h-full flex flex-col">
         <div className="flex items-center justify-between flex-shrink-0">
-          <TabsList className="bg-gray-100 p-1 rounded-lg">
+          <TabsList className="bg-secondary p-1 rounded-lg">
             <TabsTrigger 
               value="profit-loss" 
               className="text-sm font-medium px-4 py-2 rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm"
@@ -85,7 +85,7 @@ export default function ForecastTabs({
           </TabsList>
 
           {/* Range Controls */}
-          <div className="flex items-center gap-2 text-sm text-gray-600">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <span>Showing</span>
             <RangeTypeDropdown 
               value={rangeType} 
@@ -96,7 +96,7 @@ export default function ForecastTabs({
               <button
                 type="button"
                 onClick={() => setIsFiscalRangePickerOpen(!isFiscalRangePickerOpen)}
-                className="action action-link action-link--dashed smart-text-button flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900 px-2 py-1 rounded border-gray-300 hover:border-gray-400 transition-colors"
+                className="action action-link action-link--dashed smart-text-button flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground px-2 py-1 rounded border-border hover:border-gray-400 transition-colors"
               >
                 {selectedFiscalMonth} {selectedFiscalYear.split('/')[1]}
                 <ChevronDown className="h-3 w-3" />

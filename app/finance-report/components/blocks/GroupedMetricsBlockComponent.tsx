@@ -33,14 +33,14 @@ const metricDefinitions = {
     label: 'Revenue',
     icon: DollarSign,
     format: 'currency',
-    color: 'text-green-600',
+    color: 'text-green-600 dark:text-green-400',
     category: 'profitability' as MetricCategory
   },
   'gross-profit': {
     label: 'Gross Profit',
     icon: Calculator,
     format: 'currency',
-    color: 'text-blue-600',
+    color: 'text-blue-600 dark:text-blue-400',
     category: 'profitability' as MetricCategory
   },
   'operating-profit': {
@@ -61,7 +61,7 @@ const metricDefinitions = {
     label: 'Expense Ratio',
     icon: Activity,
     format: 'percentage',
-    color: 'text-red-600',
+    color: 'text-red-600 dark:text-red-400',
     category: 'efficiency' as MetricCategory
   }
 }
@@ -284,7 +284,7 @@ export default function GroupedMetricsBlockComponent({
           <Button
             size="sm"
             variant="outline"
-            className="h-8 w-8 p-0 bg-white shadow rounded-full"
+            className="h-8 w-8 p-0 bg-card shadow rounded-full"
             onClick={(e) => {
               e.stopPropagation()
               setShowSettings(!showSettings)
@@ -296,7 +296,7 @@ export default function GroupedMetricsBlockComponent({
           <Button
             size="sm"
             variant="outline"
-            className="h-8 w-8 p-0 bg-white shadow rounded-full"
+            className="h-8 w-8 p-0 bg-card shadow rounded-full"
             onClick={(e) => {
               e.stopPropagation()
               onDelete(block.id)
@@ -311,7 +311,7 @@ export default function GroupedMetricsBlockComponent({
       <div className="bg-white rounded-lg border shadow-sm p-4">
         {/* Header */}
         <div className="mb-4 flex justify-between items-center">
-          <h3 className="text-lg font-semibold text-gray-900">{block.title || "Financial Metrics"}</h3>
+          <h3 className="text-lg font-semibold text-foreground">{block.title || "Financial Metrics"}</h3>
 
           {/* Layout Controls - Only show when selected */}
           {isSelected && (
@@ -321,7 +321,7 @@ export default function GroupedMetricsBlockComponent({
                 variant="ghost"
                 className={cn(
                   "h-7 w-7 p-0",
-                  block.layout === 'grid' && "bg-blue-50 text-blue-600"
+                  block.layout === 'grid' && "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
                 )}
                 onClick={(e) => {
                   e.stopPropagation()
@@ -336,7 +336,7 @@ export default function GroupedMetricsBlockComponent({
                 variant="ghost"
                 className={cn(
                   "h-7 w-7 p-0",
-                  block.layout === 'row' && "bg-blue-50 text-blue-600"
+                  block.layout === 'row' && "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
                 )}
                 onClick={(e) => {
                   e.stopPropagation()
@@ -370,11 +370,11 @@ export default function GroupedMetricsBlockComponent({
             // Get category for styling
             const category = getMetricCategory(metricType)
             const categoryColors = {
-              profitability: { bg: "bg-green-50", icon: "text-green-600", iconBg: "bg-green-100" },
-              efficiency: { bg: "bg-blue-50", icon: "text-blue-600", iconBg: "bg-blue-100" },
+              profitability: { bg: "bg-green-50 dark:bg-green-900/20", icon: "text-green-600 dark:text-green-400", iconBg: "bg-green-100" },
+              efficiency: { bg: "bg-blue-50 dark:bg-blue-900/20", icon: "text-blue-600 dark:text-blue-400", iconBg: "bg-blue-100" },
               liquidity: { bg: "bg-purple-50", icon: "text-purple-600", iconBg: "bg-purple-100" },
               growth: { bg: "bg-orange-50", icon: "text-orange-600", iconBg: "bg-orange-100" },
-              default: { bg: "bg-gray-50", icon: "text-gray-600", iconBg: "bg-gray-100" }
+              default: { bg: "bg-muted", icon: "text-muted-foreground", iconBg: "bg-secondary" }
             }
             
             const colors = categoryColors[category] || categoryColors.default
@@ -396,11 +396,11 @@ export default function GroupedMetricsBlockComponent({
                     <div className={cn("p-2 rounded-full", colors.iconBg)}>
                       <IconComponent className={cn("h-4 w-4", colors.icon)} />
                     </div>
-                    <div className="text-sm font-medium text-gray-700">{metric.label}</div>
+                    <div className="text-sm font-medium text-foreground">{metric.label}</div>
                   </div>
                   
                   <div className={cn(
-                    "font-bold text-gray-900",
+                    "font-bold text-foreground",
                     block.layout === 'row' ? "text-xl ml-auto" : "text-2xl mt-1"
                   )}>
                     {formatValue(value, metric.format)}
@@ -411,21 +411,21 @@ export default function GroupedMetricsBlockComponent({
           })}
         </div>
         
-        <div className="mt-3 text-xs text-gray-500 text-right">
+        <div className="mt-3 text-xs text-muted-foreground text-right">
           {selectedPeriod.month}/{selectedPeriod.year}
         </div>
         
         {/* Settings Panel */}
         {showSettings && (
-          <div className="mt-4 pt-4 border-t border-gray-200">
+          <div className="mt-4 pt-4 border-t border-border">
             <div className="mb-3">
               <h4 className="text-sm font-medium mb-2">Select metrics to display:</h4>
               <div className="grid grid-cols-2 gap-2">
                 {Object.entries(metricsByCategory).map(([category, metrics]) => (
                   <div key={category} className="space-y-1">
-                    <h5 className="text-xs font-semibold text-gray-500 uppercase">{category}</h5>
+                    <h5 className="text-xs font-semibold text-muted-foreground uppercase">{category}</h5>
                     {metrics.map(([key, def]) => (
-                      <label key={key} className="flex items-center gap-1 hover:bg-gray-50 px-2 py-1 rounded">
+                      <label key={key} className="flex items-center gap-1 hover:bg-muted px-2 py-1 rounded">
                         <input
                           type="checkbox"
                           checked={(block.metricsToShow || []).includes(key)}

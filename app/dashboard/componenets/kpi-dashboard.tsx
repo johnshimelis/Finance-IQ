@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useEffect, useRef, useState, useCallback } from "react"
+import { useEffect, useRef, useState, useCallback } from "react";
 import {
   AlertCircle,
   ArrowDown,
@@ -22,24 +22,28 @@ import {
   ThumbsUp,
   User,
   Users,
-} from "lucide-react"
+} from "lucide-react";
 
-import { cn } from "@/lib/utils"
-import { KpiDetailModal } from "./kpi-detail-modal"
-import { FeedbackButton } from "@/components/ui/feedback-button"
-import { ProfitabilitySection } from "./profitability-section"
-import { LiquiditySection } from "./liquidity-section"
-import { EfficiencySection } from "./efficiency-section"
-import { CashFlowSection } from "./cash-flow-section"
-import { GrowthSection } from "./growth-section"
-import { getData } from "@/app/actions/getData"
-import { createClient } from "@/utils/supabase/client"
-import { calculateProfitabilityMetrics, formatCurrency, formatPercentage } from "../utils/profitabilityUtils";
+import { cn } from "@/lib/utils";
+import { KpiDetailModal } from "./kpi-detail-modal";
+import { FeedbackButton } from "@/components/ui/feedback-button";
+import { ProfitabilitySection } from "./profitability-section";
+import { LiquiditySection } from "./liquidity-section";
+import { EfficiencySection } from "./efficiency-section";
+import { CashFlowSection } from "./cash-flow-section";
+import { GrowthSection } from "./growth-section";
+import { getData } from "@/app/actions/getData";
+import { createClient } from "@/utils/supabase/client";
+import {
+  calculateProfitabilityMetrics,
+  formatCurrency,
+  formatPercentage,
+} from "../utils/profitabilityUtils";
 import { calculateLiquidityMetrics } from "../utils/liquidityUtils";
 import { calculateEfficiencyMetrics } from "../utils/efficiencyUtils";
 import { calculateGrowthMetrics } from "../utils/growthUtils";
-import { 
-  calculateTotalIncomeBalance, 
+import {
+  calculateTotalIncomeBalance,
   calculateTotalCOGSBalance,
   calculateTotalExpenseBalance,
   calculateTotalAccountsReceivableBalance,
@@ -47,12 +51,11 @@ import {
   getAccountsReceivableEntries,
   getBankAccountEntries,
   calculateNetCashFlow,
-  formatCashFlow
+  formatCashFlow,
 } from "../utils/cashFlowUtils";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { useDateContext } from "@/app/context/DateContext";
 import DateSyncIndicator from "@/app/components/DateSyncIndicator";
-
 
 // Define KPI interface
 interface KPI {
@@ -73,7 +76,7 @@ const kpiData: Record<string, KPI[]> = {
   efficiency: [],
   cashFlow: [],
   growth: [],
-}
+};
 
 // Define KPI calculation functions
 interface KPICalculationResult {
@@ -87,8 +90,10 @@ interface KPICalculationResult {
 }
 
 // Function to calculate metrics from financial data
-function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Record<string, KPICalculationResult[]> {
-
+function calculateKPIMetrics(
+  currentData: any[],
+  previousData: any[] = []
+): Record<string, KPICalculationResult[]> {
   // Default response if no data
   if (!currentData?.length) {
     return { ...kpiData };
@@ -102,20 +107,28 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
     const liquidityMetrics = calculateLiquidityMetrics(currentData);
 
     // Calculate efficiency metrics using our new utility
-    const efficiencyMetrics = calculateEfficiencyMetrics(currentData, previousData);
+    const efficiencyMetrics = calculateEfficiencyMetrics(
+      currentData,
+      previousData
+    );
 
     // Calculate growth metrics using our new utility
     const growthMetrics = calculateGrowthMetrics(currentData, previousData);
 
     // Calculate Net Cash Flow
     const netCashFlow = calculateNetCashFlow(currentData, previousData);
-    const prevNetCashFlow = previousData?.length > 0 ? calculateNetCashFlow(previousData, []) : 0;
+    const prevNetCashFlow =
+      previousData?.length > 0 ? calculateNetCashFlow(previousData, []) : 0;
 
     // Calculate previous period liquidity metrics for comparison
-    const prevLiquidityMetrics = previousData?.length ? calculateLiquidityMetrics(previousData) : null;
+    const prevLiquidityMetrics = previousData?.length
+      ? calculateLiquidityMetrics(previousData)
+      : null;
 
     // Calculate previous period efficiency metrics for comparison
-    const prevEfficiencyMetrics = previousData?.length ? calculateEfficiencyMetrics(previousData) : null;
+    const prevEfficiencyMetrics = previousData?.length
+      ? calculateEfficiencyMetrics(previousData)
+      : null;
 
     // Calculate key balance totals - ensure values are properly signed
     const revenue = Math.abs(calculateTotalIncomeBalance(currentData)); // Revenue should be positive
@@ -124,17 +137,25 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
     const cashBalance = Math.abs(calculateTotalBankAccountBalance(currentData)); // Cash should be positive
 
     // For previous period comparisons (if available)
-    const prevRevenue = previousData?.length ? Math.abs(calculateTotalIncomeBalance(previousData)) : 0;
-    const prevCogs = previousData?.length ? Math.abs(calculateTotalCOGSBalance(previousData)) : 0;
-    const prevExpenses = previousData?.length ? Math.abs(calculateTotalExpenseBalance(previousData)) : 0;
-    
+    const prevRevenue = previousData?.length
+      ? Math.abs(calculateTotalIncomeBalance(previousData))
+      : 0;
+    const prevCogs = previousData?.length
+      ? Math.abs(calculateTotalCOGSBalance(previousData))
+      : 0;
+    const prevExpenses = previousData?.length
+      ? Math.abs(calculateTotalExpenseBalance(previousData))
+      : 0;
+
     // Get account receivable and current assets/liabilities entries
-    const accountsReceivable = Math.abs(calculateTotalAccountsReceivableBalance(currentData));
-    
+    const accountsReceivable = Math.abs(
+      calculateTotalAccountsReceivableBalance(currentData)
+    );
+
     // Total current assets & liabilities
     const totalCurrentAssets = liquidityMetrics.currentAssets;
     const totalCurrentLiabilities = liquidityMetrics.currentLiabilities;
-    
+
     // Calculate total assets (simplified estimate)
     const totalAssets = totalCurrentAssets * 1.5; // Estimate: current assets + fixed assets
     const totalEquity = totalAssets - totalCurrentLiabilities; // Simplified equity calculation
@@ -142,20 +163,21 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
     // Calculate profitability metrics according to spreadsheet formulas
     // 1. Gross Profit = Revenue - COGS
     const grossProfit = revenue - cogs; // COGS as positive value here
-    
+
     // 2. Gross Profit Margin (%) = (Gross Profit / Revenue) * 100
     const grossProfitMargin = revenue !== 0 ? (grossProfit / revenue) * 100 : 0;
-    
+
     // 3. Operating Income (Operating Profit) = Gross Profit - Operating Expenses
     const operatingIncome = grossProfit - expenses; // Expenses as positive value
-    
+
     // 4. Operating Profit Margin (%) = (Operating Profit / Revenue) * 100
-    const operatingProfitMargin = revenue !== 0 ? (operatingIncome / revenue) * 100 : 0;
-    
+    const operatingProfitMargin =
+      revenue !== 0 ? (operatingIncome / revenue) * 100 : 0;
+
     // 5. Net Income = Revenue - COGS - Operating Expenses + Other Income - Other Expenses - Taxes
     // Simplified: Net Income = Operating Income (ignoring other income/expenses/taxes for demo)
     const netIncome = operatingIncome;
-    
+
     // 6. Net Income Margin (%) = (Net Income / Revenue) * 100
     const netIncomeMargin = revenue !== 0 ? (netIncome / revenue) * 100 : 0;
 
@@ -166,31 +188,35 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
     // Helper function to determine direction and status
     const getDirectionAndStatus = (current: number, previous: number) => {
       const isIncreasing = current > previous;
-      
+
       // For most financial metrics, an increase is positive
       return {
         direction: isIncreasing ? "up" : "down",
-        status: isIncreasing ? "positive" : "negative"
+        status: isIncreasing ? "positive" : "negative",
       };
     };
 
     // Helper function to determine direction and status for margins specifically
     const getMarginDirectionAndStatus = (current: number, previous: number) => {
       const isIncreasing = current > previous;
-      
+
       // For margin metrics, we want to be consistent with the raw values
       return {
         direction: isIncreasing ? "up" : "down",
-        status: isIncreasing ? "positive" : "negative"
+        status: isIncreasing ? "positive" : "negative",
       };
     };
 
     // Helper function to determine direction and status for ratios
     // For ratios like current ratio, higher is generally better
-    const getRatioDirectionAndStatus = (current: number, previous: number, targetThreshold: number = 1) => {
+    const getRatioDirectionAndStatus = (
+      current: number,
+      previous: number,
+      targetThreshold: number = 1
+    ) => {
       const isIncreasing = current > previous;
       const isAboveTarget = current >= targetThreshold;
-      
+
       // For liquidity ratios:
       // 1. Arrow Direction: Up if increasing, Down if decreasing
       // 2. Status: Positive if above target OR if increasing from previous period
@@ -200,7 +226,11 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
         // For liquidity metrics, status determines arrow color
         // If arrow is pointing down (decreasing), status should be negative (red)
         // If above target and increasing, status should be positive (green)
-        status: isIncreasing ? (isAboveTarget ? "positive" : "negative") : "negative"
+        status: isIncreasing
+          ? isAboveTarget
+            ? "positive"
+            : "negative"
+          : "negative",
       };
     };
 
@@ -221,8 +251,12 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
       {
         name: "Gross Profit Margin (%)",
         result: formatPercentage(grossProfitMargin),
-        ...getMarginDirectionAndStatus(grossProfitMargin, prevGrossProfit > 0 && prevRevenue > 0 ? 
-          (prevGrossProfit / prevRevenue) * 100 : 0),
+        ...getMarginDirectionAndStatus(
+          grossProfitMargin,
+          prevGrossProfit > 0 && prevRevenue > 0
+            ? (prevGrossProfit / prevRevenue) * 100
+            : 0
+        ),
         percentile: 3,
       },
       {
@@ -234,8 +268,12 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
       {
         name: "Operating Profit Margin (%)",
         result: formatPercentage(operatingProfitMargin),
-        ...getMarginDirectionAndStatus(operatingProfitMargin, prevOperatingIncome > 0 && prevRevenue > 0 ? 
-          (prevOperatingIncome / prevRevenue) * 100 : 0),
+        ...getMarginDirectionAndStatus(
+          operatingProfitMargin,
+          prevOperatingIncome > 0 && prevRevenue > 0
+            ? (prevOperatingIncome / prevRevenue) * 100
+            : 0
+        ),
         percentile: 4,
       },
       {
@@ -247,8 +285,12 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
       {
         name: "Net Income Margin (%)",
         result: formatPercentage(netIncomeMargin),
-        ...getMarginDirectionAndStatus(netIncomeMargin, prevOperatingIncome > 0 && prevRevenue > 0 ? 
-          (prevOperatingIncome / prevRevenue) * 100 : 0),
+        ...getMarginDirectionAndStatus(
+          netIncomeMargin,
+          prevOperatingIncome > 0 && prevRevenue > 0
+            ? (prevOperatingIncome / prevRevenue) * 100
+            : 0
+        ),
         percentile: 4,
       },
     ];
@@ -259,11 +301,11 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
         name: "Cash on Hand",
         result: liquidityMetrics.cashOnHand,
         ...getDirectionAndStatus(
-          liquidityMetrics.cashBalance, 
+          liquidityMetrics.cashBalance,
           prevLiquidityMetrics ? prevLiquidityMetrics.cashBalance : 0
         ),
         percentile: liquidityMetrics.cashBalance > 100000 ? 4 : 2,
-        alert: liquidityMetrics.cashBalance < 10000
+        alert: liquidityMetrics.cashBalance < 10000,
       },
       {
         name: "Cash Ratio",
@@ -273,9 +315,14 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
           prevLiquidityMetrics ? prevLiquidityMetrics.cashRatio : 0,
           0.5 // Target threshold for cash ratio (0.5:1 is minimum acceptable)
         ),
-        percentile: liquidityMetrics.cashRatio > 1 ? 5 : 
-                    liquidityMetrics.cashRatio > 0.8 ? 4 : 
-                    liquidityMetrics.cashRatio > 0.5 ? 3 : 2,
+        percentile:
+          liquidityMetrics.cashRatio > 1
+            ? 5
+            : liquidityMetrics.cashRatio > 0.8
+            ? 4
+            : liquidityMetrics.cashRatio > 0.5
+            ? 3
+            : 2,
       },
       {
         name: "Current Ratio",
@@ -285,11 +332,17 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
           prevLiquidityMetrics ? prevLiquidityMetrics.currentRatio : 0,
           1.5 // Target threshold for current ratio (1.5:1 is generally healthy)
         ),
-        percentile: liquidityMetrics.currentRatio > 2.5 ? 5 : 
-                    liquidityMetrics.currentRatio > 2 ? 4 : 
-                    liquidityMetrics.currentRatio > 1.5 ? 3 : 
-                    liquidityMetrics.currentRatio > 1 ? 2 : 1,
-        alert: liquidityMetrics.currentRatio < 1 // Alert if below 1:1
+        percentile:
+          liquidityMetrics.currentRatio > 2.5
+            ? 5
+            : liquidityMetrics.currentRatio > 2
+            ? 4
+            : liquidityMetrics.currentRatio > 1.5
+            ? 3
+            : liquidityMetrics.currentRatio > 1
+            ? 2
+            : 1,
+        alert: liquidityMetrics.currentRatio < 1, // Alert if below 1:1
       },
       {
         name: "Quick Ratio",
@@ -299,11 +352,17 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
           prevLiquidityMetrics ? prevLiquidityMetrics.quickRatio : 0,
           1.0 // Target threshold for quick ratio (1:1 is minimum acceptable)
         ),
-        percentile: liquidityMetrics.quickRatio > 1.5 ? 5 : 
-                    liquidityMetrics.quickRatio > 1 ? 4 : 
-                    liquidityMetrics.quickRatio > 0.8 ? 3 : 
-                    liquidityMetrics.quickRatio > 0.5 ? 2 : 1,
-        alert: liquidityMetrics.quickRatio < 0.5 // Alert if below 0.5:1
+        percentile:
+          liquidityMetrics.quickRatio > 1.5
+            ? 5
+            : liquidityMetrics.quickRatio > 1
+            ? 4
+            : liquidityMetrics.quickRatio > 0.8
+            ? 3
+            : liquidityMetrics.quickRatio > 0.5
+            ? 2
+            : 1,
+        alert: liquidityMetrics.quickRatio < 0.5, // Alert if below 0.5:1
       },
     ];
 
@@ -313,31 +372,43 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
         name: "Asset Turnover",
         result: efficiencyMetrics.assetTurnoverFormatted,
         ...getDirectionAndStatus(
-          efficiencyMetrics.assetTurnover, 
+          efficiencyMetrics.assetTurnover,
           prevEfficiencyMetrics ? prevEfficiencyMetrics.assetTurnover : 0
         ),
-        percentile: efficiencyMetrics.assetTurnover > 1.0 ? 5 : 
-                   efficiencyMetrics.assetTurnover > 0.8 ? 4 : 
-                   efficiencyMetrics.assetTurnover > 0.5 ? 3 : 
-                   efficiencyMetrics.assetTurnover > 0.3 ? 2 : 1,
+        percentile:
+          efficiencyMetrics.assetTurnover > 1.0
+            ? 5
+            : efficiencyMetrics.assetTurnover > 0.8
+            ? 4
+            : efficiencyMetrics.assetTurnover > 0.5
+            ? 3
+            : efficiencyMetrics.assetTurnover > 0.3
+            ? 2
+            : 1,
       },
       {
         name: "Return on Equity",
         result: efficiencyMetrics.returnOnEquityFormatted,
         ...getDirectionAndStatus(
-          efficiencyMetrics.returnOnEquity, 
+          efficiencyMetrics.returnOnEquity,
           prevEfficiencyMetrics ? prevEfficiencyMetrics.returnOnEquity : 0
         ),
-        percentile: efficiencyMetrics.returnOnEquity > 30 ? 5 : 
-                   efficiencyMetrics.returnOnEquity > 25 ? 4 : 
-                   efficiencyMetrics.returnOnEquity > 20 ? 3 : 
-                   efficiencyMetrics.returnOnEquity > 10 ? 2 : 1,
-      }
+        percentile:
+          efficiencyMetrics.returnOnEquity > 30
+            ? 5
+            : efficiencyMetrics.returnOnEquity > 25
+            ? 4
+            : efficiencyMetrics.returnOnEquity > 20
+            ? 3
+            : efficiencyMetrics.returnOnEquity > 10
+            ? 2
+            : 1,
+      },
     ];
-    
+
     // For the first month (when no previous data available), force indicators to show increasing
     if (!prevEfficiencyMetrics) {
-      updatedEfficiency.forEach(kpi => {
+      updatedEfficiency.forEach((kpi) => {
         kpi.direction = "up";
         kpi.status = "positive";
       });
@@ -350,17 +421,23 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
         result: formatCashFlow(netCashFlow),
         direction: netCashFlow > prevNetCashFlow ? "up" : "down",
         status: netCashFlow > prevNetCashFlow ? "positive" : "negative",
-        percentile: netCashFlow > 100000 ? 5 : 
-                           netCashFlow > 75000 ? 4 : 
-                           netCashFlow > 50000 ? 3 : 
-                           netCashFlow > 25000 ? 2 : 1,
-        alert: netCashFlow < 0
-      }
+        percentile:
+          netCashFlow > 100000
+            ? 5
+            : netCashFlow > 75000
+            ? 4
+            : netCashFlow > 50000
+            ? 3
+            : netCashFlow > 25000
+            ? 2
+            : 1,
+        alert: netCashFlow < 0,
+      },
     ];
-    
+
     // For the first month (when no previous data available), force indicators to show increasing
     if (previousData.length === 0) {
-      updatedCashFlow.forEach(kpi => {
+      updatedCashFlow.forEach((kpi) => {
         kpi.direction = "up";
         kpi.status = "positive";
         kpi.alert = false; // Remove any alerts for first month
@@ -381,10 +458,16 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
         result: growthMetrics.revenueGrowthFormatted,
         direction: growthMetrics.revenueGrowthDirection,
         status: growthMetrics.revenueGrowthStatus,
-        percentile: growthMetrics.revenueGrowth > 10 ? 5 : 
-                   growthMetrics.revenueGrowth > 5 ? 4 : 
-                   growthMetrics.revenueGrowth > 0 ? 3 : 
-                   growthMetrics.revenueGrowth > -5 ? 2 : 1,
+        percentile:
+          growthMetrics.revenueGrowth > 10
+            ? 5
+            : growthMetrics.revenueGrowth > 5
+            ? 4
+            : growthMetrics.revenueGrowth > 0
+            ? 3
+            : growthMetrics.revenueGrowth > -5
+            ? 2
+            : 1,
       },
     ];
 
@@ -397,7 +480,7 @@ function calculateKPIMetrics(currentData: any[], previousData: any[] = []): Reco
       growth: updatedGrowth,
       activity: [], // No longer using demo data
       gearing: [], // No longer using demo data
-      customer: [] // No longer using demo data
+      customer: [], // No longer using demo data
     };
   } catch (error) {
     // Return demo data as fallback
@@ -410,34 +493,40 @@ function LoadingSpinner() {
   return (
     <div className="flex flex-col items-center justify-center py-12">
       <Loader2 className="h-12 w-12 animate-spin text-[#0074C7] mb-4" />
-      <p className="text-gray-600 font-medium">Loading financial data...</p>
+      <p className="text-muted-foreground font-medium">Loading financial data...</p>
     </div>
   );
 }
 
 export default function KPIDashboard() {
-  const [selectedKpi, setSelectedKpi] = useState<KPI | null>(null)
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [financialData, setFinancialData] = useState<any>(null)
-  const [monthlyData, setMonthlyData] = useState<Record<string, any>>({})
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [calculatedKpis, setCalculatedKpis] = useState<Record<string, KPI[]>>({...kpiData})
-  
+  const [selectedKpi, setSelectedKpi] = useState<KPI | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [financialData, setFinancialData] = useState<any>(null);
+  const [monthlyData, setMonthlyData] = useState<Record<string, any>>({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [calculatedKpis, setCalculatedKpis] = useState<Record<string, KPI[]>>({
+    ...kpiData,
+  });
+
   // New filter state
-  const [showingFilter, setShowingFilter] = useState(false)
-  const [compareFilter, setCompareFilter] = useState(false)
-  const [benchmarkFilter, setBenchmarkFilter] = useState(false)
-  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
-  
+  const [showingFilter, setShowingFilter] = useState(false);
+  const [compareFilter, setCompareFilter] = useState(false);
+  const [benchmarkFilter, setBenchmarkFilter] = useState(false);
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+
   // Selected filter values
-  const [selectedShowing, setSelectedShowing] = useState("All KPIs")
-  const [selectedCompare, setSelectedCompare] = useState("Previous Period")
-  const [selectedBenchmark, setSelectedBenchmark] = useState("Segmented Benchmark Group")
+  const [selectedShowing, setSelectedShowing] = useState("All KPIs");
+  const [selectedCompare, setSelectedCompare] = useState("Previous Period");
+  const [selectedBenchmark, setSelectedBenchmark] = useState(
+    "Segmented Benchmark Group"
+  );
 
   // State for comparison data
-  const [comparisonKpis, setComparisonKpis] = useState<Record<string, KPI[]>>({...kpiData})
-  const [isComparing, setIsComparing] = useState(false)
+  const [comparisonKpis, setComparisonKpis] = useState<Record<string, KPI[]>>({
+    ...kpiData,
+  });
+  const [isComparing, setIsComparing] = useState(false);
 
   // Get current date for default selections - only use current year
   const currentDate = new Date();
@@ -459,11 +548,11 @@ export default function KPIDashboard() {
     isInitialized,
     hasUserSetDate,
     preventOverride,
-    allowOverride
+    allowOverride,
   } = useDateContext();
 
   const [userId, setUserId] = useState("");
-  const {selectedInstance} = useNetSuiteInstance();
+  const { selectedInstance } = useNetSuiteInstance();
   const [availableYears, setAvailableYears] = useState<number[]>([]);
   // Check if no instance is selected
   const noInstanceSelected = !selectedInstance?.id;
@@ -479,24 +568,43 @@ export default function KPIDashboard() {
   const parseDateString = (dateString: string) => {
     if (!dateString) return null;
 
-    const [month, year] = dateString.split('-');
+    const [month, year] = dateString.split("-");
     const monthMap: Record<string, string> = {
-      'january': '01', 'february': '02', 'march': '03', 'april': '04',
-      'may': '05', 'june': '06', 'july': '07', 'august': '08',
-      'september': '09', 'october': '10', 'november': '11', 'december': '12'
+      january: "01",
+      february: "02",
+      march: "03",
+      april: "04",
+      may: "05",
+      june: "06",
+      july: "07",
+      august: "08",
+      september: "09",
+      october: "10",
+      november: "11",
+      december: "12",
     };
 
     return {
       month: monthMap[month.toLowerCase()],
-      year: year
+      year: year,
     };
   };
 
   // Get month name from month number
   const getMonthName = (monthNum: string) => {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June', 
-      'July', 'August', 'September', 'October', 'November', 'December'
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
     ];
     return months[parseInt(monthNum) - 1];
   };
@@ -504,10 +612,10 @@ export default function KPIDashboard() {
   // Get quarter name from quarter number
   const getQuarterName = (quarter: number) => {
     const quarters = {
-      1: 'Q1 (Jan-Mar)',
-      2: 'Q2 (Apr-Jun)',
-      3: 'Q3 (Jul-Sep)',
-      4: 'Q4 (Oct-Dec)'
+      1: "Q1 (Jan-Mar)",
+      2: "Q2 (Apr-Jun)",
+      3: "Q3 (Jul-Sep)",
+      4: "Q4 (Oct-Dec)",
     };
     return quarters[quarter as 1 | 2 | 3 | 4];
   };
@@ -533,83 +641,96 @@ export default function KPIDashboard() {
   }, [startDate, endDate, currentYear]);
 
   // Check if a month is in range for a specific year
-  const isMonthInRange = useCallback((monthNum: string, yearVal: string) => {
-    if (!startDate || !endDate) return true;
+  const isMonthInRange = useCallback(
+    (monthNum: string, yearVal: string) => {
+      if (!startDate || !endDate) return true;
 
-    const start = parseDateString(startDate);
-    const end = parseDateString(endDate);
+      const start = parseDateString(startDate);
+      const end = parseDateString(endDate);
 
-    if (!start || !end) return true;
+      if (!start || !end) return true;
 
-    const startYear = parseInt(start.year);
-    const endYear = parseInt(end.year);
-    const monthYear = parseInt(yearVal);
+      const startYear = parseInt(start.year);
+      const endYear = parseInt(end.year);
+      const monthYear = parseInt(yearVal);
 
-    // If year is outside range, all months are out of range
-    if (monthYear < startYear || monthYear > endYear) return false;
+      // If year is outside range, all months are out of range
+      if (monthYear < startYear || monthYear > endYear) return false;
 
-    // If it's the start year, check if month is >= start month
-    if (monthYear === startYear) {
-      return monthNum >= start.month;
-    }
+      // If it's the start year, check if month is >= start month
+      if (monthYear === startYear) {
+        return monthNum >= start.month;
+      }
 
-    // If it's the end year, check if month is <= end month
-    if (monthYear === endYear) {
-      return monthNum <= end.month;
-    }
+      // If it's the end year, check if month is <= end month
+      if (monthYear === endYear) {
+        return monthNum <= end.month;
+      }
 
-    // For years in between, all months are in range
-    return true;
-  }, [startDate, endDate]);
+      // For years in between, all months are in range
+      return true;
+    },
+    [startDate, endDate]
+  );
 
   // Check if a quarter is in range for a specific year
-  const isQuarterInRange = useCallback((quarter: number, yearVal: string) => {
-    if (!startDate || !endDate) return true;
+  const isQuarterInRange = useCallback(
+    (quarter: number, yearVal: string) => {
+      if (!startDate || !endDate) return true;
 
+      const start = parseDateString(startDate);
+      const end = parseDateString(endDate);
 
-    const start = parseDateString(startDate);
-    const end = parseDateString(endDate);
+      if (!start || !end) return true;
+      const startYear = parseInt(start.year);
+      const endYear = parseInt(end.year);
+      const currentYear = parseInt(yearVal);
 
-    if (!start || !end) return true;
-    const startYear = parseInt(start.year);
-    const endYear = parseInt(end.year);
-    const currentYear = parseInt(yearVal);
+      // If year is outside range, all quarters are out of range
+      if (currentYear < startYear || currentYear > endYear) return false;
 
-    // If year is outside range, all quarters are out of range
-    if (currentYear < startYear || currentYear > endYear) return false;
+      // Determine start and end quarters based on months
+      const getQuarterFromMonth = (month: string) => {
+        const monthNum = parseInt(month);
+        if (monthNum <= 3) return 1;
+        if (monthNum <= 6) return 2;
+        if (monthNum <= 9) return 3;
+        return 4;
+      };
 
-    // Determine start and end quarters based on months
-    const getQuarterFromMonth = (month: string) => {
-      const monthNum = parseInt(month);
-      if (monthNum <= 3) return 1;
-      if (monthNum <= 6) return 2;
-      if (monthNum <= 9) return 3;
-      return 4;
-    };
+      const startQuarter = getQuarterFromMonth(start.month);
+      const endQuarter = getQuarterFromMonth(end.month);
 
+      // For start year, check if quarter >= start quarter
+      if (currentYear === startYear && quarter < startQuarter) {
+        return false;
+      }
 
+      // For end year, check if quarter <= end quarter
+      if (currentYear === endYear && quarter > endQuarter) {
+        return false;
+      }
 
-    const startQuarter = getQuarterFromMonth(start.month);
-    const endQuarter = getQuarterFromMonth(end.month);
-
-    // For start year, check if quarter >= start quarter
-    if (currentYear === startYear && quarter < startQuarter) {
-      return false;
-    }
-
-    // For end year, check if quarter <= end quarter
-    if (currentYear === endYear && quarter > endQuarter) {
-      return false;
-    }
-    
-    return true;
-  }, [startDate, endDate]);
+      return true;
+    },
+    [startDate, endDate]
+  );
 
   // Get the month-year key in the format stored in Supabase (e.g., "january-2023")
   const getMonthYearKey = useCallback((numMonth: string, numYear: string) => {
     const monthNames = [
-      'january', 'february', 'march', 'april', 'may', 'june',
-      'july', 'august', 'september', 'october', 'november', 'december'
+      "january",
+      "february",
+      "march",
+      "april",
+      "may",
+      "june",
+      "july",
+      "august",
+      "september",
+      "october",
+      "november",
+      "december",
     ];
 
     const monthIndex = parseInt(numMonth) - 1;
@@ -620,55 +741,64 @@ export default function KPIDashboard() {
 
   // Handle month change
   const handleMonthChange = (value: string) => {
-    setMonth(value, 'kpi-dashboard');
+    setMonth(value, "kpi-dashboard");
   };
 
   // Handle year change
   const handleYearChange = (value: string) => {
-    setYear(value, 'kpi-dashboard');
+    setYear(value, "kpi-dashboard");
   };
 
   // Handle quarter change
   const handleQuarterChange = (quarter: 1 | 2 | 3 | 4) => {
-    setActiveQuarter(quarter, 'kpi-dashboard');
+    setActiveQuarter(quarter, "kpi-dashboard");
     // Set the first month of the quarter
     const quarterMonths = {
-      1: '01', // Jan-Mar (Q1)
-      2: '04', // Apr-Jun (Q2)
-      3: '07', // Jul-Sep (Q3)
-      4: '10'  // Oct-Dec (Q4)
+      1: "01", // Jan-Mar (Q1)
+      2: "04", // Apr-Jun (Q2)
+      3: "07", // Jul-Sep (Q3)
+      4: "10", // Oct-Dec (Q4)
     };
-    setMonth(quarterMonths[quarter], 'kpi-dashboard');
+    setMonth(quarterMonths[quarter], "kpi-dashboard");
   };
 
   // Prevent date override during initialization
   useEffect(() => {
-    console.log('🔍 KPI Dashboard - Override Prevention:', {
+    console.log("🔍 KPI Dashboard - Override Prevention:", {
       isInitialized,
       hasUserSetDate,
       currentYear: year,
       currentMonth: month,
       currentViewMode: viewMode,
-      currentQuarter: activeQuarter
+      currentQuarter: activeQuarter,
     });
 
     if (isInitialized && !hasUserSetDate) {
       preventOverride();
-      console.log('🔒 KPI Dashboard - Override Prevented');
+      console.log("🔒 KPI Dashboard - Override Prevented");
     } else {
       allowOverride();
-      console.log('🔓 KPI Dashboard - Override Allowed');
+      console.log("🔓 KPI Dashboard - Override Allowed");
     }
-  }, [isInitialized, hasUserSetDate, preventOverride, allowOverride, year, month, viewMode, activeQuarter]);
+  }, [
+    isInitialized,
+    hasUserSetDate,
+    preventOverride,
+    allowOverride,
+    year,
+    month,
+    viewMode,
+    activeQuarter,
+  ]);
 
   // Fetch user and financial data
   const fetchUserFinancialData = async () => {
-            // Don't fetch if no instance is selected
-        if (noInstanceSelected) {
-          setError('Please select a NetSuite instance to view KPI data');
-          setIsLoading(false);
-          return;
-        }
+    // Don't fetch if no instance is selected
+    if (noInstanceSelected) {
+      setError("Please select a NetSuite instance to view KPI data");
+      setIsLoading(false);
+      return;
+    }
 
     setIsLoading(true);
     setError(null);
@@ -683,14 +813,20 @@ export default function KPIDashboard() {
         setUserId(currentUserId);
         // Fetch financial data for this user and instance
         try {
-          const response = await fetch(`/api/financial-data?userId=${currentUserId}&instanceId=${selectedInstance.id}`);
+          const response = await fetch(
+            `/api/financial-data?userId=${currentUserId}&instanceId=${selectedInstance.id}`
+          );
           const userData = await response.json();
 
           if (userData.success && userData.data) {
             // Update date settings based on user data
             if (userData.data.start_date && userData.data.end_date) {
               // Set date range from user preferences
-              setDateRange(userData.data.start_date, userData.data.end_date, 'kpi-dashboard');
+              setDateRange(
+                userData.data.start_date,
+                userData.data.end_date,
+                "kpi-dashboard"
+              );
 
               // Only initialize dates if user hasn't set them yet
               if (!hasUserSetDate) {
@@ -699,12 +835,12 @@ export default function KPIDashboard() {
 
                 if (end) {
                   // Set to the end date (most recent) instead of start date
-                  setMonth(end.month, 'kpi-dashboard');
-                  setYear(end.year, 'kpi-dashboard');
+                  setMonth(end.month, "kpi-dashboard");
+                  setYear(end.year, "kpi-dashboard");
                 } else if (start) {
                   // Fallback to start date if end date parsing fails
-                  setMonth(start.month, 'kpi-dashboard');
-                  setYear(start.year, 'kpi-dashboard');
+                  setMonth(start.month, "kpi-dashboard");
+                  setYear(start.year, "kpi-dashboard");
                 }
               }
             }
@@ -714,16 +850,18 @@ export default function KPIDashboard() {
               setMonthlyData(userData.data.financial_data);
             }
           } else {
-            setError('No financial data found for the selected NetSuite instance. If you recently connected this instance, please sync your data in Settings.');
+            setError(
+              "No financial data found for the selected NetSuite instance. If you recently connected this instance, please sync your data in Settings."
+            );
           }
         } catch (error) {
-          setError('Failed to load financial data');
+          setError("Failed to load financial data");
         }
       } else {
-        setError('Authentication required');
+        setError("Authentication required");
       }
     } catch (error) {
-      setError('Failed to authenticate user');
+      setError("Failed to authenticate user");
     } finally {
       setIsLoading(false);
     }
@@ -734,16 +872,16 @@ export default function KPIDashboard() {
     let compMonth = month;
     let compYear = year;
     let compQuarter = activeQuarter;
-    
+
     if (selectedCompare === "Previous Period") {
-      if (viewMode === 'monthly') {
+      if (viewMode === "monthly") {
         // Get previous month
         const prevMonth = parseInt(month);
         if (prevMonth === 1) {
-          compMonth = '12';
+          compMonth = "12";
           compYear = (parseInt(year) - 1).toString();
         } else {
-          compMonth = (prevMonth - 1).toString().padStart(2, '0');
+          compMonth = (prevMonth - 1).toString().padStart(2, "0");
         }
       } else {
         // Get previous quarter
@@ -756,14 +894,14 @@ export default function KPIDashboard() {
         }
       }
     } else if (selectedCompare === "Next Period") {
-      if (viewMode === 'monthly') {
+      if (viewMode === "monthly") {
         // Get next month
         const nextMonth = parseInt(month);
         if (nextMonth === 12) {
-          compMonth = '01';
+          compMonth = "01";
           compYear = (parseInt(year) + 1).toString();
         } else {
-          compMonth = (nextMonth + 1).toString().padStart(2, '0');
+          compMonth = (nextMonth + 1).toString().padStart(2, "0");
         }
       } else {
         // Get next quarter
@@ -778,142 +916,159 @@ export default function KPIDashboard() {
     } else if (selectedCompare === "Previous Year") {
       compYear = (parseInt(year) - 1).toString();
     }
-    
-    return { 
-      month: compMonth, 
-      year: compYear, 
-      quarter: compQuarter 
+
+    return {
+      month: compMonth,
+      year: compYear,
+      quarter: compQuarter,
     };
   }, [month, year, activeQuarter, selectedCompare, viewMode]);
 
   // Calculate KPIs when month, year, or viewMode changes
   useEffect(() => {
-
-    
     if (Object.keys(monthlyData).length > 0) {
-      const periodKey = viewMode === 'monthly' 
-        ? getMonthYearKey(month, year)
-        : `Q${activeQuarter}-${year}`;
-      
+      const periodKey =
+        viewMode === "monthly"
+          ? getMonthYearKey(month, year)
+          : `Q${activeQuarter}-${year}`;
+
       // Get current period data
       const currentPeriodData = monthlyData[periodKey] || [];
 
       // Get previous period data for comparisons
       let previousPeriodData: any[] = [];
-      
-      if (viewMode === 'monthly') {
+
+      if (viewMode === "monthly") {
         // For monthly view, get previous month
         let prevMonth = parseInt(month) - 1;
         let prevYear = parseInt(year);
-        
+
         if (prevMonth === 0) {
           prevMonth = 12;
           prevYear -= 1;
         }
-        
-        const prevPeriodKey = getMonthYearKey(prevMonth.toString().padStart(2, '0'), prevYear.toString());
-        previousPeriodData = monthlyData[prevPeriodKey] || [];
 
+        const prevPeriodKey = getMonthYearKey(
+          prevMonth.toString().padStart(2, "0"),
+          prevYear.toString()
+        );
+        previousPeriodData = monthlyData[prevPeriodKey] || [];
       } else {
         // For quarterly view, get previous quarter
         let prevQuarter = activeQuarter - 1;
         let prevYear = parseInt(year);
-        
+
         if (prevQuarter === 0) {
           prevQuarter = 4;
           prevYear -= 1;
         }
-        
+
         const prevPeriodKey = `Q${prevQuarter}-${prevYear}`;
         previousPeriodData = monthlyData[prevPeriodKey] || [];
       }
-      
-      // Calculate KPIs with the data
-      const calculatedData = calculateKPIMetrics(currentPeriodData, previousPeriodData);
-      setCalculatedKpis(calculatedData);
-      
 
-      
+      // Calculate KPIs with the data
+      const calculatedData = calculateKPIMetrics(
+        currentPeriodData,
+        previousPeriodData
+      );
+      setCalculatedKpis(calculatedData);
+
       // Calculate comparison data if needed
       if (selectedCompare !== "Target") {
-        const { month: compMonth, year: compYear, quarter: compQuarter } = getComparisonPeriod();
-        
-        const comparisonPeriodKey = viewMode === 'monthly' 
-          ? getMonthYearKey(compMonth, compYear)
-          : `Q${compQuarter}-${compYear}`;
-        
+        const {
+          month: compMonth,
+          year: compYear,
+          quarter: compQuarter,
+        } = getComparisonPeriod();
 
-        
+        const comparisonPeriodKey =
+          viewMode === "monthly"
+            ? getMonthYearKey(compMonth, compYear)
+            : `Q${compQuarter}-${compYear}`;
+
         // Get comparison period data
         const comparisonPeriodData = monthlyData[comparisonPeriodKey] || [];
-        
+
         // Get previous period for comparison period
         let comparisonPreviousPeriodData: any[] = [];
-        
-        if (viewMode === 'monthly') {
+
+        if (viewMode === "monthly") {
           // For monthly view, get previous month
           let prevCompMonth = parseInt(compMonth) - 1;
           let prevCompYear = parseInt(compYear);
-          
+
           if (prevCompMonth === 0) {
             prevCompMonth = 12;
             prevCompYear -= 1;
           }
-          
-          const prevCompPeriodKey = getMonthYearKey(prevCompMonth.toString().padStart(2, '0'), prevCompYear.toString());
+
+          const prevCompPeriodKey = getMonthYearKey(
+            prevCompMonth.toString().padStart(2, "0"),
+            prevCompYear.toString()
+          );
           comparisonPreviousPeriodData = monthlyData[prevCompPeriodKey] || [];
         } else {
           // For quarterly view, get previous quarter
           let prevCompQuarter = compQuarter - 1;
           let prevCompYear = parseInt(compYear);
-          
+
           if (prevCompQuarter === 0) {
             prevCompQuarter = 4;
             prevCompYear -= 1;
           }
-          
+
           const prevCompPeriodKey = `Q${prevCompQuarter}-${prevCompYear}`;
           comparisonPreviousPeriodData = monthlyData[prevCompPeriodKey] || [];
         }
-        
+
         // Calculate KPIs for comparison period
         if (comparisonPeriodData.length > 0) {
-          const comparisonData = calculateKPIMetrics(comparisonPeriodData, comparisonPreviousPeriodData);
+          const comparisonData = calculateKPIMetrics(
+            comparisonPeriodData,
+            comparisonPreviousPeriodData
+          );
           setComparisonKpis(comparisonData);
           setIsComparing(true);
-
         } else {
-          setComparisonKpis({...kpiData});
+          setComparisonKpis({ ...kpiData });
           setIsComparing(false);
         }
       } else {
         // For target comparison, we don't need to fetch different data
         // but we want to mark as comparing for display purposes
         setIsComparing(true);
-        setComparisonKpis({...kpiData});
+        setComparisonKpis({ ...kpiData });
       }
     }
-  }, [month, year, viewMode, activeQuarter, monthlyData, selectedCompare, getComparisonPeriod, getMonthYearKey]);
+  }, [
+    month,
+    year,
+    viewMode,
+    activeQuarter,
+    monthlyData,
+    selectedCompare,
+    getComparisonPeriod,
+    getMonthYearKey,
+  ]);
 
   // Update available years when date range changes
   useEffect(() => {
     setAvailableYears(generateAvailableYears());
-  }, [startDate, endDate, generateAvailableYears]);    
-
-
+  }, [startDate, endDate, generateAvailableYears]);
 
   // Handle outside click to close date picker
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-      if (isDatePickerOpen && !target.closest('.date-picker-container')) {
+      if (isDatePickerOpen && !target.closest(".date-picker-container")) {
         setIsDatePickerOpen(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isDatePickerOpen]);
 
@@ -922,69 +1077,75 @@ export default function KPIDashboard() {
     if (selectedShowing === "All KPIs") {
       return calculatedKpis;
     }
-    
+
     // Filter to show only the selected category
     const filteredData: Record<string, KPI[]> = {};
     const category = selectedShowing.toLowerCase();
-    
+
     Object.entries(calculatedKpis).forEach(([key, kpis]) => {
       if (key.toLowerCase() === category) {
         filteredData[key] = kpis;
       }
     });
-    
+
     return filteredData;
   };
 
   const handleKpiClick = (kpi: KPI) => {
-    setSelectedKpi(kpi)
-    setIsModalOpen(true)
-  }
-  
+    setSelectedKpi(kpi);
+    setIsModalOpen(true);
+  };
+
   // Render month options with disabled state handling
   const renderMonthOptions = () => {
-  const months = [
-      { num: '01', name: 'Jan' },
-      { num: '02', name: 'Feb' },
-      { num: '03', name: 'Mar' },
-      { num: '04', name: 'Apr' },
-      { num: '05', name: 'May' },
-      { num: '06', name: 'Jun' },
-      { num: '07', name: 'Jul' },
-      { num: '08', name: 'Aug' },
-      { num: '09', name: 'Sep' },
-      { num: '10', name: 'Oct' },
-      { num: '11', name: 'Nov' },
-      { num: '12', name: 'Dec' },
+    const months = [
+      { num: "01", name: "Jan" },
+      { num: "02", name: "Feb" },
+      { num: "03", name: "Mar" },
+      { num: "04", name: "Apr" },
+      { num: "05", name: "May" },
+      { num: "06", name: "Jun" },
+      { num: "07", name: "Jul" },
+      { num: "08", name: "Aug" },
+      { num: "09", name: "Sep" },
+      { num: "10", name: "Oct" },
+      { num: "11", name: "Nov" },
+      { num: "12", name: "Dec" },
     ];
-    
+
     return months.map((m) => {
       // Check if the month is within the date range
       const inRange = isMonthInRange(m.num, year);
-      
+
       // Check if month is outside end date range
-      const isAfterEndDate = 
-        endDate && parseDateString(endDate) && 
-        ((parseInt(year) === parseInt(parseDateString(endDate)!.year) && m.num > parseDateString(endDate)!.month) || 
-        (parseInt(year) > parseInt(parseDateString(endDate)!.year)));
-      
+      const isAfterEndDate =
+        endDate &&
+        parseDateString(endDate) &&
+        ((parseInt(year) === parseInt(parseDateString(endDate)!.year) &&
+          m.num > parseDateString(endDate)!.month) ||
+          parseInt(year) > parseInt(parseDateString(endDate)!.year));
+
       // Disable if month is out of range or after end date
       const isDisabled = !inRange || isAfterEndDate;
-      
+
       return (
-        <div 
+        <div
           key={m.num}
           onClick={() => {
             if (!isDisabled) {
               handleMonthChange(m.num);
               setIsDatePickerOpen(false);
-        }
+            }
           }}
-                                  className={cn(
-                          "py-1.5 text-center text-xs",
-                          !isDisabled ? "cursor-pointer" : "cursor-not-allowed opacity-40",
-                          month === m.num ? "bg-[#0074C7]/10" : !isDisabled ? "hover:bg-gray-50" : ""
-                        )}
+          className={cn(
+            "py-1.5 text-center text-xs",
+            !isDisabled ? "cursor-pointer" : "cursor-not-allowed opacity-40",
+            month === m.num
+              ? "bg-[#0074C7]/10"
+              : !isDisabled
+              ? "hover:bg-muted"
+              : ""
+          )}
         >
           {m.name}
         </div>
@@ -997,10 +1158,14 @@ export default function KPIDashboard() {
     if (selectedCompare === "Target") {
       return "Target";
     }
-    
-    const { month: compMonth, year: compYear, quarter: compQuarter } = getComparisonPeriod();
-    
-    if (viewMode === 'monthly') {
+
+    const {
+      month: compMonth,
+      year: compYear,
+      quarter: compQuarter,
+    } = getComparisonPeriod();
+
+    if (viewMode === "monthly") {
       return `${getMonthName(compMonth)} ${compYear}`;
     } else {
       return `${getQuarterName(compQuarter)} ${compYear}`;
@@ -1012,53 +1177,67 @@ export default function KPIDashboard() {
     // Even when comparing with Target, we want to mark as comparing
     // so that the column headers display properly
     if (selectedCompare === "Target") {
-      return currentKpis.map(kpi => ({
+      return currentKpis.map((kpi) => ({
         ...kpi,
         comparisonValue: "Target", // Add placeholder for target
-        difference: "" // Empty difference for target
+        difference: "", // Empty difference for target
       }));
     }
-    
+
     if (!isComparing) {
       return currentKpis;
     }
-    
-    return currentKpis.map(kpi => {
-      const matchingCompKpi = comparisonKpis.find(comp => comp.name === kpi.name);
+
+    return currentKpis.map((kpi) => {
+      const matchingCompKpi = comparisonKpis.find(
+        (comp) => comp.name === kpi.name
+      );
       if (matchingCompKpi) {
         // Calculate difference for numeric values
         let difference = "";
-        
+
         // Extract numeric values (remove currency symbols, commas, % signs, etc.)
-        const currentValueStr = kpi.result.replace(/[$,€£%]/g, '');
-        const comparisonValueStr = matchingCompKpi.result.replace(/[$,€£%]/g, '');
-        
+        const currentValueStr = kpi.result.replace(/[$,€£%]/g, "");
+        const comparisonValueStr = matchingCompKpi.result.replace(
+          /[$,€£%]/g,
+          ""
+        );
+
         // Try to parse as numbers
         const currentValue = parseFloat(currentValueStr);
         const comparisonValue = parseFloat(comparisonValueStr);
-        
+
         // Only calculate difference if both are valid numbers
         if (!isNaN(currentValue) && !isNaN(comparisonValue)) {
           const diff = currentValue - comparisonValue;
-          
+
           // Format as currency if original value has currency symbol
-          if (kpi.result.includes('$') || kpi.result.includes('€') || kpi.result.includes('£')) {
-            difference = diff >= 0 ? `+$${Math.abs(diff).toFixed(2)}` : `-$${Math.abs(diff).toFixed(2)}`;
-          } 
+          if (
+            kpi.result.includes("$") ||
+            kpi.result.includes("€") ||
+            kpi.result.includes("£")
+          ) {
+            difference =
+              diff >= 0
+                ? `+$${Math.abs(diff).toFixed(2)}`
+                : `-$${Math.abs(diff).toFixed(2)}`;
+          }
           // Format as percentage if original value has % symbol
-          else if (kpi.result.includes('%')) {
-            difference = diff >= 0 ? `+${diff.toFixed(2)}%` : `${diff.toFixed(2)}%`;
+          else if (kpi.result.includes("%")) {
+            difference =
+              diff >= 0 ? `+${diff.toFixed(2)}%` : `${diff.toFixed(2)}%`;
           }
           // Otherwise just use the number
           else {
-            difference = diff >= 0 ? `+${diff.toFixed(2)}` : `${diff.toFixed(2)}`;
+            difference =
+              diff >= 0 ? `+${diff.toFixed(2)}` : `${diff.toFixed(2)}`;
           }
         }
-        
+
         return {
           ...kpi,
           comparisonValue: matchingCompKpi.result,
-          difference
+          difference,
         };
       }
       return kpi;
@@ -1067,22 +1246,44 @@ export default function KPIDashboard() {
 
   // Get filtered KPIs based on selected filter
   const filteredKPIs = getFilteredKPIs();
-  const profitabilityKPIs = selectedCompare === "Target" || (isComparing && selectedCompare !== "Target")
-    ? combineKpiData(calculatedKpis.profitability || [], comparisonKpis.profitability || [])
-    : calculatedKpis.profitability || [];
-  const liquidityKPIs = selectedCompare === "Target" || (isComparing && selectedCompare !== "Target")
-    ? combineKpiData(calculatedKpis.liquidity || [], comparisonKpis.liquidity || [])
-    : calculatedKpis.liquidity || [];
-  const efficiencyKPIs = selectedCompare === "Target" || (isComparing && selectedCompare !== "Target")
-    ? combineKpiData(calculatedKpis.efficiency || [], comparisonKpis.efficiency || [])
-    : calculatedKpis.efficiency || [];
-  const cashFlowKPIs = selectedCompare === "Target" || (isComparing && selectedCompare !== "Target")
-    ? combineKpiData(calculatedKpis.cashFlow || [], comparisonKpis.cashFlow || [])
-    : calculatedKpis.cashFlow || [];
-  const growthKPIs = selectedCompare === "Target" || (isComparing && selectedCompare !== "Target")
-    ? combineKpiData(calculatedKpis.growth || [], comparisonKpis.growth || [])
-    : calculatedKpis.growth || [];
-  
+  const profitabilityKPIs =
+    selectedCompare === "Target" ||
+    (isComparing && selectedCompare !== "Target")
+      ? combineKpiData(
+          calculatedKpis.profitability || [],
+          comparisonKpis.profitability || []
+        )
+      : calculatedKpis.profitability || [];
+  const liquidityKPIs =
+    selectedCompare === "Target" ||
+    (isComparing && selectedCompare !== "Target")
+      ? combineKpiData(
+          calculatedKpis.liquidity || [],
+          comparisonKpis.liquidity || []
+        )
+      : calculatedKpis.liquidity || [];
+  const efficiencyKPIs =
+    selectedCompare === "Target" ||
+    (isComparing && selectedCompare !== "Target")
+      ? combineKpiData(
+          calculatedKpis.efficiency || [],
+          comparisonKpis.efficiency || []
+        )
+      : calculatedKpis.efficiency || [];
+  const cashFlowKPIs =
+    selectedCompare === "Target" ||
+    (isComparing && selectedCompare !== "Target")
+      ? combineKpiData(
+          calculatedKpis.cashFlow || [],
+          comparisonKpis.cashFlow || []
+        )
+      : calculatedKpis.cashFlow || [];
+  const growthKPIs =
+    selectedCompare === "Target" ||
+    (isComparing && selectedCompare !== "Target")
+      ? combineKpiData(calculatedKpis.growth || [], comparisonKpis.growth || [])
+      : calculatedKpis.growth || [];
+
   // Create other KPIs object excluding the main categories
   const otherKPIs: Record<string, KPI[]> = { ...filteredKPIs };
   delete otherKPIs.profitability;
@@ -1092,26 +1293,30 @@ export default function KPIDashboard() {
   delete otherKPIs.growth;
 
   // Determine which sections should be visible based on the selected filter
-  const shouldShowProfitability = selectedShowing === "All KPIs" || selectedShowing === "Profitability";
-  const shouldShowLiquidity = selectedShowing === "All KPIs" || selectedShowing === "Liquidity";
-  const shouldShowEfficiency = selectedShowing === "All KPIs" || selectedShowing === "Efficiency";
-  const shouldShowCashFlow = selectedShowing === "All KPIs" || selectedShowing === "Cash Flow";
-  const shouldShowGrowth = selectedShowing === "All KPIs" || selectedShowing === "Growth";
+  const shouldShowProfitability =
+    selectedShowing === "All KPIs" || selectedShowing === "Profitability";
+  const shouldShowLiquidity =
+    selectedShowing === "All KPIs" || selectedShowing === "Liquidity";
+  const shouldShowEfficiency =
+    selectedShowing === "All KPIs" || selectedShowing === "Efficiency";
+  const shouldShowCashFlow =
+    selectedShowing === "All KPIs" || selectedShowing === "Cash Flow";
+  const shouldShowGrowth =
+    selectedShowing === "All KPIs" || selectedShowing === "Growth";
 
   return (
     <div className="flex h-screen flex-col">
       {/* Navbar */}
 
       <div className="flex flex-1 overflow-hidden">
-
         {/* Main Content */}
-        <main className="flex-1 overflow-auto bg-gray-50 p-6">
+        <main className="flex-1 overflow-auto bg-muted p-6">
           <div className="mx-auto max-w-7xl">
             {/* Header */}
             <div className="mb-6 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-semibold text-gray-800">KPIs</h1>
-                <FeedbackButton 
+                <h1 className="text-2xl font-semibold text-foreground">KPIs</h1>
+                <FeedbackButton
                   feedbackType="component"
                   targetId="kpi-feature"
                   targetName="KPI feature"
@@ -1121,7 +1326,7 @@ export default function KPIDashboard() {
                 />
               </div>
               <div className="flex items-center space-x-2">
-                <FeedbackButton 
+                <FeedbackButton
                   feedbackType="component"
                   targetId="date-selecting-component"
                   targetName="date selecting component"
@@ -1134,116 +1339,144 @@ export default function KPIDashboard() {
                   <div className="flex relative">
                     {/* Primary blue indicator bar */}
                     <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7] rounded-l-sm"></div>
-                    
+
                     {/* Date picker - single button */}
                     <button
-                      className="py-1.5 px-4 flex items-center gap-2 border border-gray-200 rounded-md w-full justify-between"
+                      className="py-1.5 px-4 flex items-center gap-2 border border-border rounded-md w-full justify-between"
                       onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
-                  >
+                    >
                       <div className="flex items-center">
                         <span className="text-xs">
-                          {viewMode === 'monthly' 
+                          {viewMode === "monthly"
                             ? `${getMonthName(month)} ${year}`
-                            : `${getQuarterName(activeQuarter)} ${year}`
-                        }
+                            : `${getQuarterName(activeQuarter)} ${year}`}
                         </span>
                       </div>
-                      <svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M2.5 4.5L6 8L9.5 4.5" stroke="#6B7280" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      <svg
+                        width="8"
+                        height="8"
+                        viewBox="0 0 12 12"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M2.5 4.5L6 8L9.5 4.5"
+                          stroke="#6B7280"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
                       </svg>
                     </button>
-                    
+
                     {/* Dropdown for year and month/quarter selection */}
                     {isDatePickerOpen && (
-                      <div className="absolute top-full right-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-10 flex flex-col w-[320px]">
+                      <div className="absolute top-full right-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
                         {/* View toggle */}
-                        <div className="flex border-b border-gray-200">
+                        <div className="flex border-b border-border">
                           <button
                             className={cn(
                               "flex-1 py-1.5 text-xs",
-                              viewMode === 'monthly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-gray-50"
+                              viewMode === "monthly"
+                                ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                                : "hover:bg-muted"
                             )}
-                            onClick={() => setViewMode('monthly', 'kpi-dashboard')}
+                            onClick={() =>
+                              setViewMode("monthly", "kpi-dashboard")
+                            }
                           >
                             Monthly View
                           </button>
                           <button
                             className={cn(
                               "flex-1 py-1.5 text-xs",
-                              viewMode === 'quarterly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-gray-50"
+                              viewMode === "quarterly"
+                                ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                                : "hover:bg-muted"
                             )}
-                            onClick={() => setViewMode('quarterly', 'kpi-dashboard')}
+                            onClick={() =>
+                              setViewMode("quarterly", "kpi-dashboard")
+                            }
                           >
-                            Quarterly View   
+                            Quarterly View
                           </button>
                         </div>
-                        
+
                         {/* Selection area */}
                         <div className="flex">
                           {/* Year selection (left column) */}
-                          <div className="w-[35%] border-r border-gray-200 max-h-64 overflow-y-auto py-1">
+                          <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
                             {availableYears.map((yearVal) => (
-                              <div 
+                              <div
                                 key={yearVal}
                                 onClick={() => {
                                   handleYearChange(yearVal.toString());
                                   // Don't close picker yet, let user select month first
                                 }}
                                 className={cn(
-                                  "py-1.5 px-3 cursor-pointer hover:bg-gray-50 flex items-center text-xs",
-                                  parseInt(year) === yearVal && "bg-[#0074C7]/10 relative"
+                                  "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
+                                  parseInt(year) === yearVal &&
+                                    "bg-[#0074C7]/10 relative"
                                 )}
-                          >
+                              >
                                 {parseInt(year) === yearVal && (
                                   <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7]"></div>
                                 )}
                                 <span>{yearVal}</span>
-                          </div>
+                              </div>
                             ))}
                           </div>
-                          
+
                           {/* Month/Quarter selection (right column) */}
                           <div className="w-[65%] py-1">
-                            {viewMode === 'monthly' ? (
+                            {viewMode === "monthly" ? (
                               <div className="grid grid-cols-3 gap-0.5">
                                 {renderMonthOptions()}
-                  </div>
+                              </div>
                             ) : (
                               <div className="grid grid-cols-2 gap-1 p-1">
                                 {[1, 2, 3, 4].map((q) => {
                                   // Check if quarter is in range
                                   const inRange = isQuarterInRange(q, year);
-                                  
+
                                   return (
-                                    <div 
+                                    <div
                                       key={q}
                                       onClick={() => {
                                         if (inRange) {
-                                          handleQuarterChange(q as 1 | 2 | 3 | 4);
+                                          handleQuarterChange(
+                                            q as 1 | 2 | 3 | 4
+                                          );
                                           setIsDatePickerOpen(false);
                                         }
                                       }}
                                       className={cn(
                                         "py-2 px-2 text-center text-xs rounded",
-                                        inRange ? "cursor-pointer" : "cursor-not-allowed opacity-40",
-                                        activeQuarter === q ? "bg-[#0074C7]/10" : inRange ? "hover:bg-gray-50" : ""
+                                        inRange
+                                          ? "cursor-pointer"
+                                          : "cursor-not-allowed opacity-40",
+                                        activeQuarter === q
+                                          ? "bg-[#0074C7]/10"
+                                          : inRange
+                                          ? "hover:bg-muted"
+                                          : ""
                                       )}
                                     >
                                       {getQuarterName(q)}
-                          </div>
+                                    </div>
                                   );
                                 })}
-                      </div>
-                    )}
-                  </div>
-                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     )}
                   </div>
                 </div>
               </div>
             </div>
-            
+
             {/* Date Synchronization Indicator */}
             {/* <div className="mb-4">
               <DateSyncIndicator />
@@ -1252,22 +1485,35 @@ export default function KPIDashboard() {
             {/* Filters */}
             <div className="mb-6 flex items-center justify-between rounded-md bg-white p-3 text-sm">
               <div className="flex items-center space-x-2">
-                <span className="text-gray-500">Showing:</span>
+                <span className="text-muted-foreground">
+                  Showing:
+                </span>
                 <div className="relative">
-                  <span 
-                    className="font-medium cursor-pointer flex items-center" 
+                  <span
+                    className="font-medium cursor-pointer flex items-center"
                     onClick={() => setShowingFilter(!showingFilter)}
                   >
                     {selectedShowing} <ChevronDown className="ml-1 h-3 w-3" />
                   </span>
-                  
+
                   {/* Showing filter dropdown */}
                   {showingFilter && (
-                    <div className="absolute top-full left-0 mt-1 w-40 rounded-md border bg-white shadow-lg z-10">
-                      {["All KPIs", "Profitability", "Liquidity", "Efficiency", "Cash Flow", "Growth", ].map((option) => (
-                        <div 
+                    <div className="absolute top-full left-0 mt-1 w-40 rounded-md border bg-card shadow-lg z-10">
+                      {[
+                        "All KPIs",
+                        "Profitability",
+                        "Liquidity",
+                        "Efficiency",
+                        "Cash Flow",
+                        "Growth",
+                      ].map((option) => (
+                        <div
                           key={option}
-                          className={`px-3 py-2 text-sm cursor-pointer hover:bg-gray-100 ${selectedShowing === option ? 'bg-gray-100 font-medium' : ''}`}
+                          className={`px-3 py-2 text-sm cursor-pointer hover:bg-secondary ${
+                            selectedShowing === option
+                              ? "bg-secondary font-medium"
+                              : ""
+                          }`}
                           onClick={() => {
                             setSelectedShowing(option);
                             setShowingFilter(false);
@@ -1279,36 +1525,44 @@ export default function KPIDashboard() {
                     </div>
                   )}
                 </div>
-                
-                <span className="text-gray-500">comparing with</span>
+
+                <span className="text-muted-foreground">
+                  comparing with
+                </span>
                 <div className="relative">
-                  <span 
-                    className="font-medium cursor-pointer flex items-center" 
+                  <span
+                    className="font-medium cursor-pointer flex items-center"
                     onClick={() => setCompareFilter(!compareFilter)}
                   >
                     {selectedCompare} <ChevronDown className="ml-1 h-3 w-3" />
                   </span>
-                  
+
                   {/* Compare filter dropdown */}
                   {compareFilter && (
-                    <div className="absolute top-full left-0 mt-1 w-40 rounded-md border bg-white shadow-lg z-10">
-                      {["Target", "Previous Period", "Next Period"].map((option) => (
-                        <div 
-                          key={option}
-                          className={`px-3 py-2 text-sm cursor-pointer hover:bg-gray-100 ${selectedCompare === option ? 'bg-gray-100 font-medium' : ''}`}
-                          onClick={() => {
-                            setSelectedCompare(option);
-                            setCompareFilter(false);
-                          }}
-                        >
-                          {option}
-                        </div>
-                      ))}
+                    <div className="absolute top-full left-0 mt-1 w-40 rounded-md border bg-card shadow-lg z-10">
+                      {["Target", "Previous Period", "Next Period"].map(
+                        (option) => (
+                          <div
+                            key={option}
+                            className={`px-3 py-2 text-sm cursor-pointer hover:bg-secondary ${
+                              selectedCompare === option
+                                ? "bg-secondary font-medium"
+                                : ""
+                            }`}
+                            onClick={() => {
+                              setSelectedCompare(option);
+                              setCompareFilter(false);
+                            }}
+                          >
+                            {option}
+                          </div>
+                        )
+                      )}
                     </div>
                   )}
                 </div>
-                
-                {/* <span className="text-gray-500">and</span>
+
+                {/* <span className="text-muted-foreground">and</span>
                 <div className="relative">
                   <span 
                     className="font-medium cursor-pointer flex items-center" 
@@ -1319,11 +1573,11 @@ export default function KPIDashboard() {
                   
                   {
                   {benchmarkFilter && (
-                    <div className="absolute top-full left-0 mt-1 w-52 rounded-md border bg-white shadow-lg z-10">
+                    <div className="absolute top-full left-0 mt-1 w-52 rounded-md border bg-card shadow-lg z-10">
                       {["Segmented Benchmark Group", "Industry Average", "Top Performers", "None"].map((option) => (
                         <div 
                           key={option}
-                          className={`px-3 py-2 text-sm cursor-pointer hover:bg-gray-100 ${selectedBenchmark === option ? 'bg-gray-100 font-medium' : ''}`}
+                          className={`px-3 py-2 text-sm cursor-pointer hover:bg-secondary ${selectedBenchmark === option ? 'bg-secondary font-medium' : ''}`}
                           onClick={() => {
                             setSelectedBenchmark(option);
                             setBenchmarkFilter(false);
@@ -1335,7 +1589,7 @@ export default function KPIDashboard() {
                     </div>
                   )}
                 </div> */}
-                <FeedbackButton 
+                <FeedbackButton
                   feedbackType="component"
                   targetId="filter-selector-component"
                   targetName="filter selector component"
@@ -1345,7 +1599,7 @@ export default function KPIDashboard() {
                   className="hidden md:inline-flex"
                 />
               </div>
-              
+
               {/* Calculate total alerts */}
               {(() => {
                 const totalAlerts = [
@@ -1354,13 +1608,15 @@ export default function KPIDashboard() {
                   ...efficiencyKPIs,
                   ...cashFlowKPIs,
                   ...growthKPIs,
-                  ...Object.values(otherKPIs).flat()
-                ].filter(kpi => kpi.alert).length;
-                
+                  ...Object.values(otherKPIs).flat(),
+                ].filter((kpi) => kpi.alert).length;
+
                 return totalAlerts > 0 ? (
                   <div className="flex items-center space-x-2 text-red-500">
                     <AlertCircle className="h-4 w-4" />
-                    <span className="font-medium">{totalAlerts} alert{totalAlerts !== 1 ? 's' : ''}</span>
+                    <span className="font-medium">
+                      {totalAlerts} alert{totalAlerts !== 1 ? "s" : ""}
+                    </span>
                   </div>
                 ) : null;
               })()}
@@ -1372,37 +1628,44 @@ export default function KPIDashboard() {
                 <LoadingSpinner />
               </div>
             )}
-            
+
             {/* No Instance Selected State */}
             {noInstanceSelected && !isLoading && !error && (
               <div className="overflow-hidden rounded-md border bg-white p-8 text-center">
                 <div className="flex flex-col items-center justify-center">
-                  <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                    <User className="w-6 h-6 text-gray-500" />
+                  <div className="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center mx-auto mb-4">
+                    <User className="w-6 h-6 text-muted-foreground" />
                   </div>
-                  <h3 className="text-lg font-medium text-gray-700 mb-2">No NetSuite Instance Selected</h3>
-                  <p className="text-gray-600 mb-4">
-                    Please select a NetSuite instance from the navbar to view KPI data.
+                  <h3 className="text-lg font-medium text-foreground mb-2">
+                    No NetSuite Instance Selected
+                  </h3>
+                  <p className="text-muted-foreground mb-4">
+                    Please select a NetSuite instance from the navbar to view
+                    KPI data.
                   </p>
-                  <p className="text-sm text-gray-500">
-                    KPI data is specific to each NetSuite instance and requires an active connection.
+                  <p className="text-sm text-muted-foreground">
+                    KPI data is specific to each NetSuite instance and requires
+                    an active connection.
                   </p>
                 </div>
               </div>
             )}
-            
+
             {/* Error State */}
             {error && !isLoading && (
               <div className="overflow-hidden rounded-md border bg-white p-8 text-center">
                 <div className="flex flex-col items-center justify-center">
                   <AlertCircle className="h-12 w-12 text-red-500 mb-4" />
                   <h3 className="text-lg font-medium text-red-500 mb-2">
-                    {noInstanceSelected ? 'No NetSuite Instance Selected' : 'Error Loading Data'}
+                    {noInstanceSelected
+                      ? "No NetSuite Instance Selected"
+                      : "Error Loading Data"}
                   </h3>
-                  <p className="text-gray-600">{error}</p>
+                  <p className="text-muted-foreground">{error}</p>
                   {noInstanceSelected && (
-                    <p className="text-sm text-gray-500 mt-2">
-                      Please select a NetSuite instance from the navbar to view KPI data.
+                    <p className="text-sm text-muted-foreground mt-2">
+                      Please select a NetSuite instance from the navbar to view
+                      KPI data.
                     </p>
                   )}
                 </div>
@@ -1413,13 +1676,13 @@ export default function KPIDashboard() {
             {!isLoading && !error && (
               <div className="overflow-hidden rounded-md border bg-white">
                 {/* Table Header */}
-                <div className="border-b py-3 text-center text-sm font-medium text-gray-600">
+                <div className="border-b py-3 text-center text-sm font-medium text-muted-foreground">
                   <div className="text-left pl-8 flex justify-between pr-8">
-                    <span>{
-                      viewMode === 'monthly' 
+                    <span>
+                      {viewMode === "monthly"
                         ? `${getMonthName(month)} ${year}`
-                        : `${getQuarterName(activeQuarter)} ${year}`
-                    }</span>
+                        : `${getQuarterName(activeQuarter)} ${year}`}
+                    </span>
                     {isComparing && selectedCompare !== "Target" && (
                       <span>Comparing with: {getComparisonPeriodName()}</span>
                     )}
@@ -1428,9 +1691,13 @@ export default function KPIDashboard() {
 
                 {/* Profitability Section - Only show if filter matches */}
                 {shouldShowProfitability && profitabilityKPIs.length > 0 && (
-                  <ProfitabilitySection 
-                    data={profitabilityKPIs} 
-                    period={viewMode === 'monthly' ? `${getMonthName(month)} ${year}` : `${getQuarterName(activeQuarter)} ${year}`}
+                  <ProfitabilitySection
+                    data={profitabilityKPIs}
+                    period={
+                      viewMode === "monthly"
+                        ? `${getMonthName(month)} ${year}`
+                        : `${getQuarterName(activeQuarter)} ${year}`
+                    }
                     onKpiClick={handleKpiClick}
                     isComparing={isComparing && selectedCompare !== "Target"}
                     comparisonPeriod={getComparisonPeriodName()}
@@ -1439,9 +1706,13 @@ export default function KPIDashboard() {
 
                 {/* Liquidity Section - Only show if filter matches */}
                 {shouldShowLiquidity && liquidityKPIs.length > 0 && (
-                  <LiquiditySection 
-                    data={liquidityKPIs} 
-                    period={viewMode === 'monthly' ? `${getMonthName(month)} ${year}` : `${getQuarterName(activeQuarter)} ${year}`}
+                  <LiquiditySection
+                    data={liquidityKPIs}
+                    period={
+                      viewMode === "monthly"
+                        ? `${getMonthName(month)} ${year}`
+                        : `${getQuarterName(activeQuarter)} ${year}`
+                    }
                     onKpiClick={handleKpiClick}
                     isComparing={isComparing && selectedCompare !== "Target"}
                     comparisonPeriod={getComparisonPeriodName()}
@@ -1450,9 +1721,13 @@ export default function KPIDashboard() {
 
                 {/* Efficiency Section - Only show if filter matches */}
                 {shouldShowEfficiency && efficiencyKPIs.length > 0 && (
-                  <EfficiencySection 
-                    data={efficiencyKPIs} 
-                    period={viewMode === 'monthly' ? `${getMonthName(month)} ${year}` : `${getQuarterName(activeQuarter)} ${year}`}
+                  <EfficiencySection
+                    data={efficiencyKPIs}
+                    period={
+                      viewMode === "monthly"
+                        ? `${getMonthName(month)} ${year}`
+                        : `${getQuarterName(activeQuarter)} ${year}`
+                    }
                     onKpiClick={handleKpiClick}
                     isComparing={isComparing && selectedCompare !== "Target"}
                     comparisonPeriod={getComparisonPeriodName()}
@@ -1461,9 +1736,13 @@ export default function KPIDashboard() {
 
                 {/* Cash Flow Section - Only show if filter matches */}
                 {shouldShowCashFlow && cashFlowKPIs.length > 0 && (
-                  <CashFlowSection 
-                    data={cashFlowKPIs} 
-                    period={viewMode === 'monthly' ? `${getMonthName(month)} ${year}` : `${getQuarterName(activeQuarter)} ${year}`}
+                  <CashFlowSection
+                    data={cashFlowKPIs}
+                    period={
+                      viewMode === "monthly"
+                        ? `${getMonthName(month)} ${year}`
+                        : `${getQuarterName(activeQuarter)} ${year}`
+                    }
                     onKpiClick={handleKpiClick}
                     isComparing={isComparing && selectedCompare !== "Target"}
                     comparisonPeriod={getComparisonPeriodName()}
@@ -1472,9 +1751,13 @@ export default function KPIDashboard() {
 
                 {/* Growth Section - Only show if filter matches */}
                 {shouldShowGrowth && growthKPIs.length > 0 && (
-                  <GrowthSection 
-                    data={growthKPIs} 
-                    period={viewMode === 'monthly' ? `${getMonthName(month)} ${year}` : `${getQuarterName(activeQuarter)} ${year}`}
+                  <GrowthSection
+                    data={growthKPIs}
+                    period={
+                      viewMode === "monthly"
+                        ? `${getMonthName(month)} ${year}`
+                        : `${getQuarterName(activeQuarter)} ${year}`
+                    }
                     onKpiClick={handleKpiClick}
                     isComparing={isComparing && selectedCompare !== "Target"}
                     comparisonPeriod={getComparisonPeriodName()}
@@ -1482,70 +1765,77 @@ export default function KPIDashboard() {
                 )}
 
                 {/* Render Other KPI Sections - Only if "All KPIs" is selected */}
-                {selectedShowing === "All KPIs" && Object.entries(otherKPIs).map(([category, kpis], index) => {
-                  // Skip sections with no data
-                  if (kpis.length === 0) return null;
-                  
-                  // Determine section letter and color based on category
-                  let letter = "";
-                  let color = "";
-                  
-                  switch(category.toLowerCase()) {
-                    case "activity":
-                      letter = "C";
-                      color = "bg-purple-500";
-                      break;
-                    case "efficiency":
-                      letter = "D";
-                      color = "bg-blue-500";
-                      break;
-                    case "cashflow":
-                    case "cash flow":
-                      letter = "E";
-                      color = "bg-pink-500";
-                      break;
-                    case "gearing":
-                      letter = "F";
-                      color = "bg-orange-500";
-                      break;
-                    case "growth":
-                      letter = "G";
-                      color = "bg-yellow-500";
-                      break;
-                    case "customer":
-                      letter = "H";
-                      color = "bg-blue-800";
-                      break;
-                    default:
-                      letter = String.fromCharCode(67 + index); // C, D, E, etc. (since A and B are used)
-                      color = "bg-gray-500";
-                  }
-                  
-                  return (
-                    <KpiSection
-                      key={category}
-                      letter={letter}
-                      title={category.toUpperCase()}
-                      color={color}
-                      data={kpis}
-                      period={viewMode === 'monthly' ? `${getMonthName(month)} ${year}` : `${getQuarterName(activeQuarter)} ${year}`}
-                      onKpiClick={handleKpiClick}
-                      isComparing={isComparing && selectedCompare !== "Target"}
-                      comparisonPeriod={getComparisonPeriodName()}
-                    />
-                  );
-                })}
+                {selectedShowing === "All KPIs" &&
+                  Object.entries(otherKPIs).map(([category, kpis], index) => {
+                    // Skip sections with no data
+                    if (kpis.length === 0) return null;
+
+                    // Determine section letter and color based on category
+                    let letter = "";
+                    let color = "";
+
+                    switch (category.toLowerCase()) {
+                      case "activity":
+                        letter = "C";
+                        color = "bg-purple-500";
+                        break;
+                      case "efficiency":
+                        letter = "D";
+                        color = "bg-blue-50 dark:bg-blue-900/200";
+                        break;
+                      case "cashflow":
+                      case "cash flow":
+                        letter = "E";
+                        color = "bg-pink-500";
+                        break;
+                      case "gearing":
+                        letter = "F";
+                        color = "bg-orange-500";
+                        break;
+                      case "growth":
+                        letter = "G";
+                        color = "bg-yellow-50 dark:bg-yellow-900/200";
+                        break;
+                      case "customer":
+                        letter = "H";
+                        color = "bg-blue-800";
+                        break;
+                      default:
+                        letter = String.fromCharCode(67 + index); // C, D, E, etc. (since A and B are used)
+                        color = "bg-muted0";
+                    }
+
+                    return (
+                      <KpiSection
+                        key={category}
+                        letter={letter}
+                        title={category.toUpperCase()}
+                        color={color}
+                        data={kpis}
+                        period={
+                          viewMode === "monthly"
+                            ? `${getMonthName(month)} ${year}`
+                            : `${getQuarterName(activeQuarter)} ${year}`
+                        }
+                        onKpiClick={handleKpiClick}
+                        isComparing={
+                          isComparing && selectedCompare !== "Target"
+                        }
+                        comparisonPeriod={getComparisonPeriodName()}
+                      />
+                    );
+                  })}
 
                 {/* Footer - only show if there are metrics with asterisks */}
-                {(profitabilityKPIs.some(kpi => kpi.name.includes('*')) ||
-                  liquidityKPIs.some(kpi => kpi.name.includes('*')) ||
-                  efficiencyKPIs.some(kpi => kpi.name.includes('*')) ||
-                  cashFlowKPIs.some(kpi => kpi.name.includes('*')) ||
-                  growthKPIs.some(kpi => kpi.name.includes('*')) ||
-                  Object.values(otherKPIs).some(section => 
-                    section.some(kpi => kpi.name.includes('*'))
+                {(profitabilityKPIs.some((kpi) => kpi.name.includes("*")) ||
+                  liquidityKPIs.some((kpi) => kpi.name.includes("*")) ||
+                  efficiencyKPIs.some((kpi) => kpi.name.includes("*")) ||
+                  cashFlowKPIs.some((kpi) => kpi.name.includes("*")) ||
+                  growthKPIs.some((kpi) => kpi.name.includes("*")) ||
+                  Object.values(otherKPIs).some((section) =>
+                    section.some((kpi) => kpi.name.includes("*"))
                   )) && (
-                  <div className="border-t p-3 text-xs text-gray-500">
+                  <div className="border-t p-3 text-xs text-muted-foreground">
                     * For this metric, a result below target is favorable
                   </div>
                 )}
@@ -1553,39 +1843,53 @@ export default function KPIDashboard() {
             )}
 
             {/* No Data State - Show when not loading, no error, but no visible KPIs */}
-            {!isLoading && !error && (
+            {!isLoading &&
+              !error &&
               // Check if there are no KPIs to display based on the current filter
-              ((selectedShowing === "All KPIs" && 
-                profitabilityKPIs.length === 0 && 
-                liquidityKPIs.length === 0 && 
-                efficiencyKPIs.length === 0 && 
-                cashFlowKPIs.length === 0 && 
-                growthKPIs.length === 0 && 
-                Object.values(otherKPIs).every(section => section.length === 0)) ||
-              (selectedShowing === "Profitability" && profitabilityKPIs.length === 0) ||
-              (selectedShowing === "Liquidity" && liquidityKPIs.length === 0) ||
-              (selectedShowing === "Efficiency" && efficiencyKPIs.length === 0) ||
-              (selectedShowing === "Cash Flow" && cashFlowKPIs.length === 0) ||
-              (selectedShowing === "Growth" && growthKPIs.length === 0))
-            ) && (
-              <div className="overflow-hidden rounded-md border bg-white p-8 text-center">
-                <div className="flex flex-col items-center justify-center py-8">
-                  <FileText className="h-12 w-12 text-gray-400 mb-4" />
-                  <h3 className="text-lg font-medium text-gray-700 mb-2">No Financial Data Available</h3>
-                  <p className="text-gray-500 max-w-md mx-auto">
-                    There is no financial data available for the selected period or filter. Please try selecting a different month, year, or filter option.
-                  </p>
+              ((selectedShowing === "All KPIs" &&
+                profitabilityKPIs.length === 0 &&
+                liquidityKPIs.length === 0 &&
+                efficiencyKPIs.length === 0 &&
+                cashFlowKPIs.length === 0 &&
+                growthKPIs.length === 0 &&
+                Object.values(otherKPIs).every(
+                  (section) => section.length === 0
+                )) ||
+                (selectedShowing === "Profitability" &&
+                  profitabilityKPIs.length === 0) ||
+                (selectedShowing === "Liquidity" &&
+                  liquidityKPIs.length === 0) ||
+                (selectedShowing === "Efficiency" &&
+                  efficiencyKPIs.length === 0) ||
+                (selectedShowing === "Cash Flow" &&
+                  cashFlowKPIs.length === 0) ||
+                (selectedShowing === "Growth" && growthKPIs.length === 0)) && (
+                <div className="overflow-hidden rounded-md border bg-white p-8 text-center">
+                  <div className="flex flex-col items-center justify-center py-8">
+                    <FileText className="h-12 w-12 text-muted-foreground mb-4" />
+                    <h3 className="text-lg font-medium text-foreground mb-2">
+                      No Financial Data Available
+                    </h3>
+                    <p className="text-muted-foreground max-w-md mx-auto">
+                      There is no financial data available for the selected
+                      period or filter. Please try selecting a different month,
+                      year, or filter option.
+                    </p>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
           </div>
         </main>
       </div>
 
       {/* KPI Detail Modal */}
-      <KpiDetailModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} kpi={selectedKpi} />
+      <KpiDetailModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        kpi={selectedKpi}
+      />
     </div>
-  )
+  );
 }
 
 // Define KpiSection props interface
@@ -1608,30 +1912,32 @@ function KpiSection({
   period,
   onKpiClick,
   isComparing = false,
-  comparisonPeriod = '',
+  comparisonPeriod = "",
 }: KpiSectionProps) {
   // Check if we're comparing with Target
   const isTargetComparison = comparisonPeriod === "Target";
-  
+
   return (
     <div>
       {/* Section Header */}
-      <div className="border-b bg-gray-50 px-4 py-2">
+      <div className="border-b dark:border-gray-600 bg-muted px-4 py-2">
         <div className="flex items-center">
           <div
             className={`mr-2 flex h-6 w-6 items-center justify-center rounded text-xs font-bold text-white ${color}`}
           >
             {letter}
           </div>
-          <span className="font-medium text-gray-700">{title}</span>
-          
+          <span className="font-medium text-foreground">
+            {title}
+          </span>
+
           {/* Standard period display when not comparing */}
           {period && !isComparing && (
             <div className="ml-auto text-center text-xs font-medium">
               <div>{period}</div>
             </div>
           )}
-          
+
           {/* Three-column header when comparing */}
           {period && isComparing && (
             <div className="ml-auto w-[450px] grid grid-cols-3 gap-4 text-center text-xs font-medium">
@@ -1648,8 +1954,10 @@ function KpiSection({
         <div
           key={index}
           className={cn(
-            "border-b py-4 text-sm cursor-pointer hover:bg-gray-100 transition-colors",
-            index % 2 === 0 ? "bg-white" : "bg-gray-50",
+            "border-b dark:border-gray-600 py-4 text-sm cursor-pointer hover:bg-secondary dark:hover:bg-gray-600 transition-colors",
+            index % 2 === 0
+              ? "bg-white dark:bg-gray-800"
+              : "bg-muted"
           )}
           onClick={() => onKpiClick(item)}
         >
@@ -1657,9 +1965,11 @@ function KpiSection({
           <div className="flex items-center px-8">
             {/* Metric Name - on the left */}
             <div className="flex items-center flex-1">
-            {item.alert && <div className="mr-2 h-2 w-2 rounded-full bg-red-500"></div>}
+              {item.alert && (
+                <div className="mr-2 h-2 w-2 rounded-full bg-red-50 dark:bg-red-900/200"></div>
+              )}
               <div className="font-medium">{item.name}</div>
-          </div>
+            </div>
 
             {/* Three-column layout for values when comparing */}
             {isComparing && item.comparisonValue ? (
@@ -1668,23 +1978,29 @@ function KpiSection({
                 <div className="text-center">
                   <span className="font-medium text-lg">{item.result}</span>
                 </div>
-                
+
                 {/* Comparison month value */}
                 <div className="text-center">
-                  <span className="font-medium text-lg text-gray-600">
+                  <span className="font-medium text-lg text-muted-foreground">
                     {isTargetComparison ? "—" : item.comparisonValue}
                   </span>
                 </div>
-                
+
                 {/* Difference */}
                 <div className="text-center">
                   {!isTargetComparison && item.difference && (
-                    <span className={`font-medium text-lg ${item.difference.startsWith('+') ? 'text-[#0074C7]' : 'text-red-500'}`}>
+                    <span
+                      className={`font-medium text-lg ${
+                        item.difference.startsWith("+")
+                          ? "text-[#0074C7]"
+                          : "text-red-500"
+                      }`}
+                    >
                       {item.difference}
                     </span>
                   )}
                   {isTargetComparison && (
-                    <span className="font-medium text-lg text-gray-400">—</span>
+                    <span className="font-medium text-lg text-muted-foreground">—</span>
                   )}
                 </div>
               </div>
@@ -1696,13 +2012,29 @@ function KpiSection({
                   <div
                     className={cn(
                       "flex items-center justify-center w-7 h-7 rounded-full",
-                      item.status === "positive" ? "bg-[#0074C7]/10" : "bg-red-100"
+                      item.status === "positive"
+                        ? "bg-[#0074C7]/10"
+                        : "bg-red-100"
                     )}
                   >
                     {item.direction === "up" ? (
-                      <ArrowUp className={cn("h-3 w-3", item.status === "positive" ? "text-[#0074C7]" : "text-red-600")} />
+                      <ArrowUp
+                        className={cn(
+                          "h-3 w-3",
+                          item.status === "positive"
+                            ? "text-[#0074C7]"
+                            : "text-red-600 dark:text-red-400"
+                        )}
+                      />
                     ) : (
-                      <ArrowDown className={cn("h-3 w-3", item.status === "positive" ? "text-[#0074C7]" : "text-red-600")} />
+                      <ArrowDown
+                        className={cn(
+                          "h-3 w-3",
+                          item.status === "positive"
+                            ? "text-[#0074C7]"
+                            : "text-red-600 dark:text-red-400"
+                        )}
+                      />
                     )}
                   </div>
                 </div>
@@ -1717,5 +2049,5 @@ function KpiSection({
         </div>
       ))}
     </div>
-  )
+  );
 }

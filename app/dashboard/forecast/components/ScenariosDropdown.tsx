@@ -115,12 +115,12 @@ export default function ScenariosDropdown({ onScenarioSelect, selectedScenario =
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="action action-button action-button--icon p-2 rounded-md hover:bg-gray-100 transition-colors flex items-center gap-2"
+        className="action action-button action-button--icon p-2 rounded-md hover:bg-secondary transition-colors flex items-center gap-2"
         title="Scenarios"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          className="h-5 w-5 text-gray-600"
+          className="h-5 w-5 text-muted-foreground"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -132,24 +132,24 @@ export default function ScenariosDropdown({ onScenarioSelect, selectedScenario =
             d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
           />
         </svg>
-        <span className="text-sm font-medium text-gray-700">
+        <span className="text-sm font-medium text-foreground">
           {getSelectedScenarioConfig().label}
         </span>
-        <ChevronDown className="h-4 w-4 text-gray-500" />
+        <ChevronDown className="h-4 w-4 text-muted-foreground" />
       </button>
       {isOpen && (
-        <div className="absolute top-full right-0 mt-1 w-64 bg-white border border-gray-200 rounded-md shadow-lg z-[9999]">
+        <div className="absolute top-full right-0 mt-1 w-64 bg-white border border-border rounded-md shadow-lg z-[9999]">
           <div className="py-1">
             {scenarios.map((scenario) => (
               <button
                 key={scenario.value}
                 onClick={() => handleScenarioSelect(scenario.value)}
-                className={`w-full text-left px-3 py-3 hover:bg-gray-50 transition-colors text-gray-700 ${
-                  selectedScenario === scenario.value ? 'bg-blue-50 border-l-4 border-blue-500' : ''
+                className={`w-full text-left px-3 py-3 hover:bg-muted transition-colors text-foreground ${
+                  selectedScenario === scenario.value ? 'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500' : ''
                 }`}
               >
-                <div className="font-semibold text-sm text-gray-900 mb-1">{scenario.label}</div>
-                <div className="text-xs text-gray-500">{scenario.description}</div>
+                <div className="font-semibold text-sm text-foreground mb-1">{scenario.label}</div>
+                <div className="text-xs text-muted-foreground">{scenario.description}</div>
               </button>
             ))}
           </div>

@@ -43,7 +43,7 @@ export default function ForgotPasswordPage() {
             <h1 className="text-3xl font-bold text-[#101d41] mb-2">
               {isSuccess ? "Check Your Email" : "Reset Your Password"}
             </h1>
-            <p className="text-gray-600">
+            <p className="text-muted-foreground">
               {isSuccess 
                 ? `We've sent a password reset link to ${userEmail}` 
                 : "Enter your email to receive a password reset link"}
@@ -52,10 +52,10 @@ export default function ForgotPasswordPage() {
 
           {isSuccess ? (
             <div className="text-center space-y-6">
-              <p className="text-gray-700">
+              <p className="text-foreground">
                 Please check your inbox and click the password reset link.
               </p>
-              <p className="text-gray-700">
+              <p className="text-foreground">
                 If you don't see the email, please check your spam folder.
               </p>
               <div className="mt-6">
@@ -76,7 +76,7 @@ export default function ForgotPasswordPage() {
                   name="email"
                   type="email"
                   placeholder="Email Address"
-                  className="border-gray-300 rounded-md p-3 h-12 w-full"
+                  className="border-border rounded-md p-3 h-12 w-full"
                   disabled={isSubmitting}
                   required
                 />
@@ -92,7 +92,7 @@ export default function ForgotPasswordPage() {
               </form>
 
               <div className="mt-6 text-center">
-                <p className="text-gray-600">
+                <p className="text-muted-foreground">
                   Remember your password?{" "}
                   <Link 
                     href="/log-in" 

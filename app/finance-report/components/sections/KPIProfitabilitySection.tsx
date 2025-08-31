@@ -260,15 +260,15 @@ export default function KPIProfitabilitySection({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
-          <p className="font-medium text-gray-900 mb-2">{label}</p>
+        <div className="bg-white p-3 border border-border rounded-lg shadow-lg">
+          <p className="font-medium text-foreground mb-2">{label}</p>
           {payload.map((entry: any, index: number) => (
             <div key={index} className="flex items-center space-x-2 text-sm">
               <div 
                 className="w-3 h-3 rounded-full" 
                 style={{ backgroundColor: entry.color }}
               />
-              <span className="text-gray-600">{entry.name}:</span>
+              <span className="text-muted-foreground">{entry.name}:</span>
               <span className="font-medium">
                 {entry.name.includes('Margin') 
                   ? `${entry.value.toFixed(1)}%` 
@@ -287,9 +287,9 @@ export default function KPIProfitabilitySection({
   const renderChart = () => {
     if (chartDataPoints.length === 0) {
       return (
-        <div className="h-64 flex items-center justify-center text-gray-500">
+        <div className="h-64 flex items-center justify-center text-muted-foreground">
           <div className="text-center">
-            <BarChart3 className="h-12 w-12 mx-auto mb-2 text-gray-400" />
+            <BarChart3 className="h-12 w-12 mx-auto mb-2 text-muted-foreground" />
             <p>No data available for the selected period</p>
           </div>
         </div>
@@ -360,11 +360,11 @@ export default function KPIProfitabilitySection({
         {/* Header Section */}
         <div className="text-center space-y-4">
           <div className="flex items-center justify-center space-x-2">
-            <TrendingUp className="h-5 w-5 text-green-600" />
+            <TrendingUp className="h-5 w-5 text-green-600 dark:text-green-400" />
             <EditableContent
               initialValue={title}
               onSave={(value: string) => onContentChange('kpiProfitabilityTitle', value)}
-              className="text-xl font-semibold text-gray-900"
+              className="text-xl font-semibold text-foreground"
               isTitle={true}
               richText={false}
             />
@@ -373,7 +373,7 @@ export default function KPIProfitabilitySection({
           <EditableContent
             initialValue={description}
             onSave={(value: string) => onContentChange('kpiProfitabilityDescription', value)}
-            className="text-gray-600"
+            className="text-muted-foreground"
             isTitle={false}
             richText={false}
           />
@@ -403,33 +403,33 @@ export default function KPIProfitabilitySection({
         <CardContent>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+              <thead className="bg-muted">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                     Period
                   </th>
                   {enabledMetrics.includes('revenue') && (
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">
                       Revenue
                     </th>
                   )}
                   {enabledMetrics.includes('grossProfit') && (
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">
                       Gross Profit
                     </th>
                   )}
                   {enabledMetrics.includes('operatingProfit') && (
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">
                       Operating Profit
                     </th>
                   )}
                   {enabledMetrics.includes('grossProfitMargin') && (
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">
                       Gross Margin
                     </th>
                   )}
                   {enabledMetrics.includes('operatingProfitMargin') && (
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">
                       Operating Margin
                     </th>
                   )}
@@ -437,32 +437,32 @@ export default function KPIProfitabilitySection({
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {chartDataPoints.map((dataPoint, index) => (
-                  <tr key={index} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                  <tr key={index} className="hover:bg-muted">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">
                       {dataPoint.period}
                     </td>
                     {enabledMetrics.includes('revenue') && (
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground text-right">
                         {formatCurrency(dataPoint.revenue)}
                       </td>
                     )}
                     {enabledMetrics.includes('grossProfit') && (
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground text-right">
                         {formatCurrency(dataPoint.grossProfit)}
                       </td>
                     )}
                     {enabledMetrics.includes('operatingProfit') && (
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground text-right">
                         {formatCurrency(dataPoint.operatingProfit)}
                       </td>
                     )}
                     {enabledMetrics.includes('grossProfitMargin') && (
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground text-right">
                         {formatPercentage(dataPoint.grossProfitMargin)}
                       </td>
                     )}
                     {enabledMetrics.includes('operatingProfitMargin') && (
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground text-right">
                         {formatPercentage(dataPoint.operatingProfitMargin)}
                       </td>
                     )}
@@ -472,8 +472,8 @@ export default function KPIProfitabilitySection({
             </table>
             
             {chartDataPoints.length === 0 && (
-              <div className="text-center py-8 text-gray-500">
-                <DollarSign className="h-12 w-12 mx-auto mb-2 text-gray-400" />
+              <div className="text-center py-8 text-muted-foreground">
+                <DollarSign className="h-12 w-12 mx-auto mb-2 text-muted-foreground" />
                 <p>No profitability data available for the selected period</p>
               </div>
             )}

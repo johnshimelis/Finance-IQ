@@ -153,7 +153,7 @@ export function withGridLayout<P extends object>(
 /*
 // Define your item renderer
 const renderMediaItem = (item, index) => (
-  <div className="bg-white rounded-lg shadow-sm p-4 h-full">
+  <div className="bg-card rounded-lg shadow-sm p-4 h-full">
     <img src={item.url} alt={item.alt} className="w-full h-auto" />
     <p className="mt-2">{item.caption}</p>
   </div>

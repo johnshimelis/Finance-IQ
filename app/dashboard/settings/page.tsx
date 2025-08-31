@@ -203,7 +203,7 @@ export default function SettingsPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white p-4">
         <div className="text-center max-w-md w-full">
-          <p className="text-red-600 mb-4">{error}</p>
+          <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
             className="w-full sm:w-auto bg-[#0074C7] hover:bg-[#081D40] text-white font-medium py-2 px-4 rounded-md transition-colors"
@@ -219,7 +219,7 @@ export default function SettingsPage() {
   if (isAutoSyncing) {
     return (
       <div className="fixed inset-0 bg-white/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div className="bg-white border border-gray-200 rounded-lg shadow-lg p-6 sm:p-8 max-w-md w-full mx-4">
+        <div className="bg-white border border-border rounded-lg shadow-lg p-6 sm:p-8 max-w-md w-full mx-4">
           <div className="flex flex-col items-center space-y-4">
             <div className="w-12 h-12 bg-[#0074C7] rounded-lg flex items-center justify-center">
               <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -241,7 +241,7 @@ export default function SettingsPage() {
             </div>
 
             <div className="w-full space-y-2">
-              <div className="w-full bg-gray-200 rounded-full h-2">
+              <div className="w-full bg-secondary rounded-full h-2">
                 <div
                   className="bg-[#0074C7] h-2 rounded-full transition-all duration-300"
                   style={{ width: `${autoSyncProgress}%` }}
@@ -265,7 +265,7 @@ export default function SettingsPage() {
           <div className="flex items-center justify-center min-h-[400px]">
             <div className="text-center">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0074C7] mx-auto mb-4"></div>
-              <p className="text-gray-600">Loading settings...</p>
+              <p className="text-muted-foreground">Loading settings...</p>
             </div>
           </div>
         ) : (

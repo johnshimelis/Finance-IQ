@@ -156,16 +156,16 @@ export default function TextBlockComponent({
     const getTextStyle = () => {
       const baseStyles = isInColumn
         ? {
-            heading1: "text-xl font-bold text-gray-900",
-            heading2: "text-lg font-bold text-gray-800",
-            heading3: "text-base font-semibold text-gray-800",
-            paragraph: "text-sm text-gray-700 whitespace-pre-wrap",
+            heading1: "text-xl font-bold text-foreground",
+            heading2: "text-lg font-bold text-foreground",
+            heading3: "text-base font-semibold text-foreground",
+            paragraph: "text-sm text-foreground whitespace-pre-wrap",
           }
         : {
-            heading1: "text-3xl font-bold text-gray-900",
-            heading2: "text-2xl font-bold text-gray-800",
-            heading3: "text-xl font-semibold text-gray-800",
-            paragraph: "text-base text-gray-700 whitespace-pre-wrap",
+            heading1: "text-3xl font-bold text-foreground",
+            heading2: "text-2xl font-bold text-foreground",
+            heading3: "text-xl font-semibold text-foreground",
+            paragraph: "text-base text-foreground whitespace-pre-wrap",
           };
 
       return baseStyles[style] || baseStyles.paragraph;
@@ -174,7 +174,7 @@ export default function TextBlockComponent({
     return (
       <div
         className={`cursor-pointer ${getTextStyle()} ${
-          content ? "" : "text-gray-400 italic"
+          content ? "" : "text-muted-foreground italic"
         }`}
         onClick={() => setIsEditing(true)}
       >
@@ -190,10 +190,10 @@ export default function TextBlockComponent({
           data-block-id={block.id} // Required for PDF generation
           className={`group relative p-4 rounded-lg border-2 transition-all ${
             isSelected
-              ? "border-blue-500 bg-blue-50"
+              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
               : isDropTarget
-              ? "border-green-400 bg-green-50 border-dashed"
-              : "border-transparent hover:border-gray-200 hover:bg-gray-50"
+              ? "border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed"
+              : "border-transparent hover:border-border hover:bg-muted"
           } ${isDragging ? "opacity-50 transform scale-95" : ""}`}
           onClick={onSelect}
           draggable
@@ -208,7 +208,7 @@ export default function TextBlockComponent({
               className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
               onMouseDown={(e) => e.stopPropagation()}
             >
-              <GripVertical className="w-4 h-4 text-gray-400" />
+              <GripVertical className="w-4 h-4 text-muted-foreground" />
             </div>
 
             <div className="flex-1">{renderContent()}</div>
@@ -221,7 +221,7 @@ export default function TextBlockComponent({
                   e.stopPropagation();
                   onDelete(block.id);
                 }}
-                className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
               >
                 <Trash2 className="w-4 h-4" />
               </Button>

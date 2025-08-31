@@ -155,7 +155,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
   return (
     <div
       ref={containerRef}
-      className="fixed z-50 bg-white rounded-lg shadow-2xl border border-gray-200 overflow-hidden min-w-[400px] max-w-[600px] animate-in command-palette"
+      className="fixed z-50 bg-card rounded-lg shadow-2xl border border-border overflow-hidden min-w-[400px] max-w-[600px] animate-in command-palette"
       style={{
         left: `${adjustedPosition.x}px`,
         top: `${adjustedPosition.y}px`,
@@ -163,8 +163,8 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
       }}
     >
       {/* Header with search input */}
-      <div className="flex items-center gap-3 p-3 border-b border-gray-200 bg-gray-50">
-        <div className="h-4 w-4 text-gray-600 text-sm font-mono">/</div>
+      <div className="flex items-center gap-3 p-3 border-b border-border bg-muted">
+        <div className="h-4 w-4 text-muted-foreground text-sm font-mono">/</div>
         <div className="flex-1">
           <input
             ref={inputRef}
@@ -172,12 +172,12 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
             placeholder="Type to search elements..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-transparent border-none outline-none text-sm placeholder-gray-500"
+            className="w-full bg-transparent border-none outline-none text-sm placeholder-muted-foreground text-foreground"
           />
         </div>
         <button
           onClick={onClose}
-          className="p-1 hover:bg-gray-200 rounded-md transition-colors text-gray-500"
+          className="p-1 hover:bg-accent rounded-md transition-colors text-muted-foreground"
         >
           ✕
         </button>
@@ -186,7 +186,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
       {/* Results */}
       <div className="max-h-64 overflow-y-auto">
         {filteredOptions.length === 0 ? (
-          <div className="p-4 text-center text-gray-500">
+          <div className="p-4 text-center text-muted-foreground">
             <p className="text-sm">No elements found</p>
             <p className="text-xs">Try a different search term</p>
           </div>
@@ -196,39 +196,39 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
               <button
                 key={option.type}
                 onClick={() => onSelect(option.type)}
-                className={`w-full flex items-center gap-3 p-2 rounded-md text-left transition-all duration-150 hover:bg-gray-50 ${
+                className={`w-full flex items-center gap-3 p-2 rounded-md text-left transition-all duration-150 hover:bg-accent ${
                   index === selectedIndex
-                    ? "bg-blue-50 border border-blue-200"
+                    ? "bg-accent border border-border"
                     : ""
                 }`}
                 onMouseEnter={() => setSelectedIndex(index)}
               >
                 {/* Icon */}
-                <div className="flex-shrink-0 w-8 h-8 bg-gray-100 rounded-md flex items-center justify-center text-gray-600 text-sm">
+                <div className="flex-shrink-0 w-8 h-8 bg-muted rounded-md flex items-center justify-center text-muted-foreground text-sm">
                   📄
                 </div>
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-medium text-gray-900 text-sm truncate">
+                    <h3 className="font-medium text-foreground text-sm truncate">
                       {option.label}
                     </h3>
-                    <span className="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700">
+                    <span className="px-2 py-1 text-xs font-medium rounded-full bg-secondary text-secondary-foreground">
                       {option.category}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-600 truncate">
+                  <p className="text-xs text-muted-foreground truncate">
                     {option.description}
                   </p>
-                  <div className="text-xs text-gray-500 mt-1">
+                  <div className="text-xs text-muted-foreground mt-1">
                     {option.defaultWidth}×{option.defaultHeight}
                   </div>
                 </div>
 
                 {/* Selection indicator */}
                 {index === selectedIndex && (
-                  <div className="flex-shrink-0 text-blue-600 text-xs">↵</div>
+                  <div className="flex-shrink-0 text-primary text-xs">↵</div>
                 )}
               </button>
             ))}
@@ -237,8 +237,8 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
       </div>
 
       {/* Footer */}
-      <div className="p-2 border-t border-gray-200 bg-gray-50">
-        <div className="flex items-center justify-between text-xs text-gray-500">
+      <div className="p-2 border-t border-border bg-muted">
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
           <div className="flex items-center gap-3">
             <span>↑↓ Navigate</span>
             <span>↵ Select</span>

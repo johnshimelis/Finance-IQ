@@ -123,7 +123,7 @@ export function NotificationTestPanel() {
           </Button>
         </div>
         
-        <div className="text-xs text-gray-500 pt-4 border-t">
+        <div className="text-xs text-muted-foreground pt-4 border-t">
           <p>This panel helps test the notification system. Check the notification icon in the navbar to see the results.</p>
           <p>Notifications are categorized and can be filtered by type (NetSuite, Data, Auth, Network, System).</p>
         </div>

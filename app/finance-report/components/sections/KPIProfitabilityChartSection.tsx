@@ -170,16 +170,16 @@ export default function KPIProfitabilityChartSection({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
-          <p className="font-medium text-gray-900 mb-2">{label}</p>
+        <div className="bg-white p-3 border border-border rounded-lg shadow-lg">
+          <p className="font-medium text-foreground mb-2">{label}</p>
           {payload.map((entry: any, index: number) => (
             <div key={index} className="flex items-center space-x-2 text-sm">
               <div 
                 className="w-3 h-3 rounded-full" 
                 style={{ backgroundColor: entry.color }}
               />
-              <span className="text-gray-600">{entry.name}:</span>
-              <span className="font-medium text-gray-900">
+              <span className="text-muted-foreground">{entry.name}:</span>
+              <span className="font-medium text-foreground">
                 {entry.dataKey.includes('Margin') || entry.dataKey.includes('margin') 
                   ? formatPercentage(entry.value)
                   : formatCurrency(entry.value)
@@ -197,8 +197,8 @@ export default function KPIProfitabilityChartSection({
   const renderChart = () => {
     if (dataToUse.length === 0) {
       return (
-        <div className="flex flex-col items-center justify-center h-64 text-gray-500">
-          <BarChart3 className="h-12 w-12 mb-2 text-gray-400" />
+        <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
+          <BarChart3 className="h-12 w-12 mb-2 text-muted-foreground" />
           <p>No profitability data available for the selected period</p>
         </div>
       )
@@ -358,13 +358,13 @@ export default function KPIProfitabilityChartSection({
       {/* Header Section */}
       {/* <div className="text-center space-y-4"> */}
         {/* <div className="flex items-center justify-center space-x-2">
-          <TrendingUp className="h-5 w-5 text-green-600" />
+          <TrendingUp className="h-5 w-5 text-green-600 dark:text-green-400" />
           <EditableContent
             loggedIn={loggedIn}
             canEdit={canEdit}
             initialValue={title}
             onSave={(value: string) => onContentChange('kpiProfitabilityChartTitle', value)}
-            className="text-xl font-semibold text-gray-900"
+            className="text-xl font-semibold text-foreground"
             isTitle={true}
             richText={false}
           />
@@ -375,7 +375,7 @@ export default function KPIProfitabilityChartSection({
           loggedIn={loggedIn}
           initialValue={description}
           onSave={(value: string) => onContentChange('kpiProfitabilityChartDescription', value)}
-          className="text-gray-600"
+          className="text-muted-foreground"
           isTitle={false}
           richText={false}
         />

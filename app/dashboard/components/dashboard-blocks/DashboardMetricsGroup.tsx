@@ -295,22 +295,22 @@ export default function DashboardMetricsGroup({
   const getTrendIcon = (trend: string) => {
     switch (trend) {
       case "up":
-        return <TrendingUp className="h-4 w-4 text-green-600" />;
+        return <TrendingUp className="h-4 w-4 text-green-600 dark:text-green-400" />;
       case "down":
-        return <TrendingDown className="h-4 w-4 text-red-600" />;
+        return <TrendingDown className="h-4 w-4 text-red-600 dark:text-red-400" />;
       default:
-        return <Minus className="h-4 w-4 text-gray-400" />;
+        return <Minus className="h-4 w-4 text-muted-foreground" />;
     }
   };
 
   const getTrendColor = (trend: string) => {
     switch (trend) {
       case "up":
-        return "text-green-600";
+        return "text-green-600 dark:text-green-400";
       case "down":
-        return "text-red-600";
+        return "text-red-600 dark:text-red-400";
       default:
-        return "text-gray-600";
+        return "text-muted-foreground";
     }
   };
 
@@ -322,7 +322,7 @@ export default function DashboardMetricsGroup({
           <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="text-center text-gray-500 py-8">
+          <div className="text-center text-muted-foreground py-8">
             No financial data available for the selected time period
           </div>
         </CardContent>
@@ -342,11 +342,11 @@ export default function DashboardMetricsGroup({
       <CardContent>
         <div className="space-y-6">
           {/* Period Summary */}
-          <div className="p-3 bg-blue-50 rounded-lg text-center">
-            <div className="text-sm font-medium text-blue-600 mb-1">
+          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-center">
+            <div className="text-sm font-medium text-blue-600 dark:text-blue-400 mb-1">
               Analysis Period
             </div>
-            <div className="text-sm text-blue-900">
+            <div className="text-sm text-blue-900 dark:text-blue-100">
               {aggregatedMetrics.startDate.toLocaleDateString("en-US", {
                 month: "short",
                 year: "numeric",
@@ -357,7 +357,7 @@ export default function DashboardMetricsGroup({
                 year: "numeric",
               })}
             </div>
-            <div className="text-xs text-blue-600 mt-1">
+            <div className="text-xs text-blue-600 dark:text-blue-400 mt-1">
               {aggregatedMetrics.periodCount} periods analyzed
             </div>
           </div>
@@ -365,20 +365,20 @@ export default function DashboardMetricsGroup({
           {/* Metrics Grid */}
           <div className="grid grid-cols-2 gap-4">
             {metrics.map((metric, index) => (
-              <div key={index} className="p-4 bg-gray-50 rounded-lg">
+              <div key={index} className="p-4 bg-secondary/50 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-gray-600">
+                  <span className="text-sm font-medium text-muted-foreground">
                     {metric.label}
                   </span>
                   {getTrendIcon(metric.trend)}
                 </div>
-                <div className="text-1xl font-bold text-gray-900 mb-1">
+                <div className="text-1xl font-bold text-foreground mb-1">
                   {formatValue(metric.value, metric.format)}
                 </div>
-                <div className="text-sm text-gray-600 mb-2">
+                <div className="text-sm text-muted-foreground mb-2">
                   Total across {metric.periodCount} periods
                 </div>
-                <div className="text-xs text-gray-500">
+                <div className="text-xs text-muted-foreground">
                   Avg: {formatValue(metric.averageValue, metric.format)} per
                   period
                 </div>
@@ -395,8 +395,8 @@ export default function DashboardMetricsGroup({
           </div>
 
           {/* Summary Insights */}
-          <div className="p-3 bg-green-50 rounded-lg">
-            <h3 className="text-sm font-medium text-green-800 mb-2">
+          <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+            <h3 className="text-sm font-medium text-green-800 dark:text-green-300 mb-2">
               Period Summary
             </h3>
             <div className="text-sm text-green-700 space-y-1">

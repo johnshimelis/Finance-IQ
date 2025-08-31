@@ -97,7 +97,7 @@ export default function FinanceReportPage() {
       category: savedReport.category as any || 'custom',
       estimatedTime: savedReport.estimated_time || '5 min',
       features: ['Saved Report', 'Pre-configured'],
-      color: 'bg-blue-50 border-blue-200',
+      color: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800',
       blocks: savedReport.blocks?.map(block => block.type) || []
     }
 
@@ -307,11 +307,11 @@ export default function FinanceReportPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-muted">
         <Navbar />
         <div className="pt-14 flex items-center justify-center min-h-screen">
           <div className="text-center">
-            <p className="text-red-600 mb-4">{error}</p>
+            <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
             <button 
               onClick={() => window.location.reload()}
               className="bg-[#0074C7] hover:bg-[#0074C7]/90 text-white font-medium py-2 px-4 rounded-md transition-colors"
@@ -326,11 +326,11 @@ export default function FinanceReportPage() {
 
   if (!initialPeriod) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-muted">
         <Navbar />
         <div className="pt-14 flex items-center justify-center min-h-screen">
           <div className="text-center">
-            <p className="text-gray-600">Preparing finance report...</p>
+            <p className="text-muted-foreground">Preparing finance report...</p>
           </div>
         </div>
       </div>
@@ -338,7 +338,7 @@ export default function FinanceReportPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       <Navbar />
       <main className="pt-0">
         <FinanceDataProvider initialFinancialData={financialData}>
@@ -361,7 +361,7 @@ export default function FinanceReportPage() {
             ) : (
               <div className="min-h-screen">
                 {/* Back to Dashboard Button */}
-                <div className="bg-white border-b border-gray-200 px-6 py-3">
+                <div className="bg-card border-b border-border px-6 py-3">
                   <div className="flex items-center gap-4">
                     <Button
                       variant="ghost"
@@ -371,12 +371,12 @@ export default function FinanceReportPage() {
                       <ArrowLeft className="w-4 h-4" />
                       Back to Dashboard
                     </Button>
-                    <div className="h-6 w-px bg-gray-300" />
+                    <div className="h-6 w-px bg-border" />
                     <div>
-                      <h2 className="font-semibold text-gray-900">
+                      <h2 className="font-semibold text-foreground">
                         {selectedTemplate?.name || 'Financial Report'}
                       </h2>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-muted-foreground">
                         {selectedTemplate?.description || 'Custom financial report'}
                       </p>
                     </div>

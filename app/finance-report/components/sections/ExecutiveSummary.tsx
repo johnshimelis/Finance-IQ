@@ -146,7 +146,7 @@ function EditableItem({
     return (
       <div className="group/editable relative">
         <div
-          className={`${className} ${isEditable && loggedIn ? 'cursor-pointer hover:bg-gray-50 hover:bg-opacity-50 transition-colors duration-200 p-1 rounded min-h-[2rem] pr-6' : 'p-1 rounded min-h-[2rem]'}`}
+          className={`${className} ${isEditable && loggedIn ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200 p-1 rounded min-h-[2rem] pr-6' : 'p-1 rounded min-h-[2rem]'}`}
           onClick={() => isEditable && loggedIn && handleEdit(field)}
           title={isEditable && loggedIn ? "Click to edit" : ""}
         >
@@ -156,7 +156,7 @@ function EditableItem({
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-1/2 -translate-y-1/2 right-1 h-5 w-5 p-0 bg-white/80 hover:bg-white border border-gray-200 shadow-sm opacity-0 group-hover/editable:opacity-100 transition-opacity duration-200"
+            className="absolute top-1/2 -translate-y-1/2 right-1 h-5 w-5 p-0 bg-white/80 hover:bg-white border border-border shadow-sm opacity-0 group-hover/editable:opacity-100 transition-opacity duration-200"
             onClick={() => handleEdit(field)}
             title="Edit this content"
           >

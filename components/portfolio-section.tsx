@@ -65,9 +65,9 @@ export default function PortfolioSection() {
             <div className="relative z-10">
               {/* <div className="bg-[#1A2A4A] p-2 rounded-t-lg flex items-center">
                  <div className="flex space-x-1.5 ml-1">
-                  <div className="w-2.5 h-2.5 rounded-full bg-red-500"></div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-green-500"></div>
+                  <div className="w-2.5 h-2.5 rounded-full bg-red-50 dark:bg-red-900/200"></div>
+                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-50 dark:bg-yellow-900/200"></div>
+                  <div className="w-2.5 h-2.5 rounded-full bg-green-50 dark:bg-green-900/200"></div>
                 </div> 
               </div> */}
               
@@ -82,7 +82,7 @@ export default function PortfolioSection() {
 
             {/* NetSuite Logo */}
             {/* <div className="absolute -left-4 top-1/3 z-20">
-              <div className="bg-white rounded-lg shadow-lg p-4 flex items-center transform -translate-x-1/4">
+              <div className="bg-card rounded-lg shadow-lg p-4 flex items-center transform -translate-x-1/4">
                 <Image
                    src="/netsuite-logo.svg"
                   alt="Oracle NetSuite"

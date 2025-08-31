@@ -406,7 +406,7 @@ export default React.memo(function QuarterlyTableSection({
         />
       
         {selectedPeriod && (
-          <div className="mt-2 text-xs text-gray-500">
+          <div className="mt-2 text-xs text-muted-foreground">
             Financial performance for {selectedPeriod.year}
           </div>
         )}

@@ -463,7 +463,7 @@ export default function BalanceSheetSection({
                       className={`
                         ${getRowStyling(r)}
                         ${index % 2 === 0 ? "" : ""}
-                        hover:bg-gray-50 transition-colors
+                        hover:bg-muted transition-colors
                       `}
                     >
                       <td
@@ -477,7 +477,7 @@ export default function BalanceSheetSection({
                                   r.level === 0 ? r.section! : r.id;
                                 toggleSection(sectionToToggle);
                               }}
-                              className="mr-3 inline-flex items-center text-black hover:text-gray-700 focus:outline-none transition-colors"
+                              className="mr-3 inline-flex items-center text-black hover:text-foreground focus:outline-none transition-colors"
                             >
                               {expandedSections[
                                 r.level === 0 ? r.section! : r.id

@@ -71,16 +71,16 @@ export default function DownloadModal({ isOpen, onClose, onDownload, allPeriods 
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[999999]">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[90vh] overflow-hidden px-6">
+      <div className="bg-card rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[90vh] overflow-hidden px-6">
         
         
         <div className="flex items-center justify-between mb-8">
-          <h2 className="text-xl font-semibold text-gray-900">Export Forecast Data</h2>
+          <h2 className="text-xl font-semibold text-foreground">Export Forecast Data</h2>
           <Button
             variant="ghost"
             size="sm"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600"
+            className="text-muted-foreground hover:text-foreground"
           >
             <X className="h-5 w-5" />
           </Button>
@@ -94,8 +94,8 @@ export default function DownloadModal({ isOpen, onClose, onDownload, allPeriods 
           <div className="bg-[#FFC615]/10 border border-[#FFC615]/20 rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
               <TrendingUp className="h-4 w-4 text-[#FFC615]" />
-              <span className="font-medium text-gray-900">Best Case Scenario</span>
-              <p className="text-sm text-gray-600">Rolling from <span className="font-medium text-gray-900">Mar 2025</span></p>
+              <span className="font-medium text-foreground">Best Case Scenario</span>
+              <p className="text-sm text-muted-foreground">Rolling from <span className="font-medium text-foreground">Mar 2025</span></p>
  
             </div>
           </div>
@@ -110,7 +110,7 @@ export default function DownloadModal({ isOpen, onClose, onDownload, allPeriods 
                   flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
                   ${rangeType === 'month' 
                     ? 'bg-[#0074C7] text-white shadow-lg shadow-[#0074C7]/25' 
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-[#081D40]'
+                    : 'bg-secondary text-muted-foreground hover:bg-secondary hover:text-[#081D40]'
                   }
                 `}
               >
@@ -122,7 +122,7 @@ export default function DownloadModal({ isOpen, onClose, onDownload, allPeriods 
                   flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
                   ${rangeType === 'quarter' 
                     ? 'bg-[#0074C7] text-white shadow-lg shadow-[#0074C7]/25' 
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-[#081D40]'
+                    : 'bg-secondary text-muted-foreground hover:bg-secondary hover:text-[#081D40]'
                   }
                 `}
               >
@@ -134,7 +134,7 @@ export default function DownloadModal({ isOpen, onClose, onDownload, allPeriods 
                   flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
                   ${rangeType === 'year' 
                     ? 'bg-[#0074C7] text-white shadow-lg shadow-[#0074C7]/25' 
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-[#081D40]'
+                    : 'bg-secondary text-muted-foreground hover:bg-secondary hover:text-[#081D40]'
                   }
                 `}
               >Year
@@ -143,7 +143,7 @@ export default function DownloadModal({ isOpen, onClose, onDownload, allPeriods 
           </div>
           {/* Financial Statements */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium text-gray-900">Financial Statements</Label>
+            <Label className="text-sm font-medium text-foreground">Financial Statements</Label>
             <div className="space-y-3">
               <div className="flex items-center space-x-3">
                 <Checkbox
@@ -194,13 +194,13 @@ export default function DownloadModal({ isOpen, onClose, onDownload, allPeriods 
           {/* Period Range */}
           <div className="space-y-3">
             <div>
-              <Label className="text-sm font-medium text-gray-900">Period Range</Label>
-              <p className="text-xs text-gray-600 mt-1">Select start and end periods for your report</p>
+              <Label className="text-sm font-medium text-foreground">Period Range</Label>
+              <p className="text-xs text-muted-foreground mt-1">Select start and end periods for your report</p>
             </div>
             <div className="space-y-6">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium text-gray-700">Start Period</Label>
+                  <Label className="text-sm font-medium text-foreground">Start Period</Label>
                   <span className="text-sm font-semibold text-[#0074C7] bg-[#0074C7]/10 px-2 py-1 rounded">
                     {startLabel}
                   </span>
@@ -217,7 +217,7 @@ export default function DownloadModal({ isOpen, onClose, onDownload, allPeriods 
               </div>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium text-gray-700">End Period</Label>
+                  <Label className="text-sm font-medium text-foreground">End Period</Label>
                   <span className="text-sm font-semibold text-[#0074C7] bg-[#0074C7]/10 px-2 py-1 rounded">
                     {endLabel}
                   </span>
@@ -233,7 +233,7 @@ export default function DownloadModal({ isOpen, onClose, onDownload, allPeriods 
                 </div>
               </div>
               {periodRange[0] >= periodRange[1] && (
-                <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
+                <div className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
                   ⚠️ Start period must be before end period
                 </div>
 
@@ -243,7 +243,7 @@ export default function DownloadModal({ isOpen, onClose, onDownload, allPeriods 
         </div>
 
         {/* Footer */}
-        <div className="flex gap-3 p-6 border-t border-gray-200 bg-gray-50">
+        <div className="flex gap-3 p-6 border-t border-border bg-muted">
           <Button
             onClick={handleDownload}
             disabled={periodRange[0] >= periodRange[1]}

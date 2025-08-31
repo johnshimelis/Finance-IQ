@@ -131,10 +131,10 @@ export default function PublicBoardPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-muted flex items-center justify-center">
         <div className="text-center">
           <LoadingScreen />
-          <p className="mt-4 text-gray-600">Loading board...</p>
+          <p className="mt-4 text-muted-foreground">Loading board...</p>
         </div>
       </div>
     );
@@ -144,16 +144,16 @@ export default function PublicBoardPage() {
     const isAuthError = error.includes("Authentication required") || error.includes("permission");
 
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-muted flex items-center justify-center">
         <div className="max-w-md mx-auto text-center">
           <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-          <h1 className="text-xl font-semibold text-gray-900 mb-2">
+          <h1 className="text-xl font-semibold text-foreground mb-2">
             {isAuthError ? "Access Required" : "Board Not Found"}
           </h1>
-          <p className="text-gray-600 mb-4">{error}</p>
+          <p className="text-muted-foreground mb-4">{error}</p>
           {isAuthError ? (
             <div className="space-y-2">
-              <p className="text-sm text-gray-500 mb-4">
+              <p className="text-sm text-muted-foreground mb-4">
                 Please sign in to access this private board.
               </p>
               <div className="flex space-x-2 justify-center">
@@ -168,7 +168,7 @@ export default function PublicBoardPage() {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               This link may be invalid or the board is no longer accessible.
             </p>
           )}
@@ -179,7 +179,7 @@ export default function PublicBoardPage() {
 
   if (!boardData) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-muted flex items-center justify-center">
         <div className="text-center">
           <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
           <AlertDescription>No board data available</AlertDescription>
@@ -189,7 +189,7 @@ export default function PublicBoardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       {/* Public Navigation Bar - Matching existing navbar theme */}
       <nav className="w-full bg-[#081D40] py-4 px-4">
         <div className="container mx-auto flex items-center">
@@ -224,15 +224,15 @@ export default function PublicBoardPage() {
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              <h1 className="text-3xl font-bold text-foreground mb-2">
                 {boardData.board_name}
               </h1>
               {boardData.description && (
-                <p className="text-gray-600">{boardData.description}</p>
+                <p className="text-muted-foreground">{boardData.description}</p>
               )}
             </div>
             <div className="flex items-center space-x-2">
-              <div className="flex items-center text-sm text-gray-500">
+              <div className="flex items-center text-sm text-muted-foreground">
                 <Lock className="h-4 w-4 mr-2" />
                 <span>Private View</span>
               </div>
@@ -241,7 +241,7 @@ export default function PublicBoardPage() {
         </div>
 
         {/* Public Board Content */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+        <div className="bg-card rounded-lg shadow-sm border border-border">
           <BoardFinanceProvider isPublicView={true} publicBoardData={boardData}>
             <Board
               isPublicView={true}

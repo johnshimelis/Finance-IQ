@@ -296,7 +296,9 @@ export default function DashboardRevenueChart({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <p className="text-gray-500">No financial data available</p>
+            <p className="text-muted-foreground">
+              No financial data available
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -315,8 +317,8 @@ export default function DashboardRevenueChart({
                 onClick={() => handleMetricToggle(metricId)}
                 className={`px-2 py-1 text-xs rounded ${
                   selectedMetrics.includes(metricId)
-                    ? "bg-blue-100 text-blue-700"
-                    : "bg-gray-100 text-gray-500"
+                    ? "bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300"
+                    : "bg-secondary dark:bg-gray-600 text-muted-foreground"
                 }`}
               >
                 {metricId === "revenue"
@@ -334,28 +336,36 @@ export default function DashboardRevenueChart({
         {summaryStats && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <div className="text-center">
-              <div className="text-1xl font-bold text-blue-600">
+              <div className="text-1xl font-bold text-blue-600 dark:text-blue-400">
                 {summaryStats.total}
               </div>
-              <div className="text-xs text-gray-500">Total</div>
+              <div className="text-xs text-muted-foreground">
+                Total
+              </div>
             </div>
             <div className="text-center">
-              <div className="text-1xl font-bold text-green-600">
+              <div className="text-1xl font-bold text-green-600 dark:text-green-400">
                 {summaryStats.average}
               </div>
-              <div className="text-xs text-gray-500">Average</div>
+              <div className="text-xs text-muted-foreground">
+                Average
+              </div>
             </div>
             <div className="text-center">
               <div className="text-1xl font-bold text-purple-600">
                 {summaryStats.max}
               </div>
-              <div className="text-xs text-gray-500">Peak</div>
+              <div className="text-xs text-muted-foreground">
+                Peak
+              </div>
             </div>
             <div className="text-center">
               <div className="text-1xl font-bold text-orange-600">
                 {summaryStats.growthRate}%
               </div>
-              <div className="text-xs text-gray-500">Growth</div>
+              <div className="text-xs text-muted-foreground">
+                Growth
+              </div>
             </div>
           </div>
         )}
@@ -370,7 +380,7 @@ export default function DashboardRevenueChart({
           />
         </div>
 
-        <div className="mt-4 text-xs text-gray-500 text-center">
+        <div className="mt-4 text-xs text-muted-foreground text-center">
           Data from {summaryStats?.periods || 0} periods across the selected
           time range
         </div>

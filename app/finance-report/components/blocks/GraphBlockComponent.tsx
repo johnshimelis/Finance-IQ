@@ -97,7 +97,7 @@ export default function GraphBlockComponent({
   const renderChart = () => {
     if (!data || data.length === 0) {
       return (
-        <div className="h-64 flex items-center justify-center text-gray-400 border-2 border-dashed border-gray-300 rounded">
+        <div className="h-64 flex items-center justify-center text-muted-foreground border-2 border-dashed border-border rounded">
           No data to display. Add data points to see the chart.
         </div>
       )
@@ -177,10 +177,10 @@ export default function GraphBlockComponent({
     <div
       className={`group relative p-4 rounded-lg border-2 transition-all ${
         isSelected 
-          ? 'border-blue-500 bg-blue-50' 
+          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
           : isDropTarget
-          ? 'border-green-400 bg-green-50 border-dashed'
-          : 'border-transparent hover:border-gray-200 hover:bg-gray-50'
+          ? 'border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed'
+          : 'border-transparent hover:border-border hover:bg-muted'
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable
@@ -195,7 +195,7 @@ export default function GraphBlockComponent({
           className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
           onMouseDown={(e) => e.stopPropagation()}
         >
-          <GripVertical className="w-4 h-4 text-gray-400" />
+          <GripVertical className="w-4 h-4 text-muted-foreground" />
         </div>
         
         <div className="flex-1">
@@ -214,14 +214,14 @@ export default function GraphBlockComponent({
                 <div>
                   <label className="block text-sm font-medium mb-2">Chart Type</label>
                   <Select value={chartType} onValueChange={(value: 'line' | 'bar' | 'pie' | 'area') => setChartType(value)}>
-                    <SelectTrigger className="bg-white">
+                    <SelectTrigger className="bg-card">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-white border border-gray-300 shadow-lg z-50">
-                      <SelectItem value="bar" className="bg-white hover:bg-gray-100">Bar Chart</SelectItem>
-                      <SelectItem value="line" className="bg-white hover:bg-gray-100">Line Chart</SelectItem>
-                      <SelectItem value="area" className="bg-white hover:bg-gray-100">Area Chart</SelectItem>
-                      <SelectItem value="pie" className="bg-white hover:bg-gray-100">Pie Chart</SelectItem>
+                    <SelectContent className="bg-white border border-border shadow-lg z-50">
+                      <SelectItem value="bar" className="bg-white hover:bg-secondary">Bar Chart</SelectItem>
+                      <SelectItem value="line" className="bg-white hover:bg-secondary">Line Chart</SelectItem>
+                      <SelectItem value="area" className="bg-white hover:bg-secondary">Area Chart</SelectItem>
+                      <SelectItem value="pie" className="bg-white hover:bg-secondary">Pie Chart</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -302,7 +302,7 @@ export default function GraphBlockComponent({
               </h3>
               {renderChart()}
               {(block.xAxisLabel || block.yAxisLabel) && (
-                <div className="mt-2 text-sm text-gray-600 flex justify-between">
+                <div className="mt-2 text-sm text-muted-foreground flex justify-between">
                   <span>{block.xAxisLabel}</span>
                   <span>{block.yAxisLabel}</span>
                 </div>
@@ -319,7 +319,7 @@ export default function GraphBlockComponent({
               e.stopPropagation()
               onDelete(block.id)
             }}
-            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
           >
             <Trash2 className="w-4 h-4" />
           </Button>

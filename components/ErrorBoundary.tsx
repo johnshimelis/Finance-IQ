@@ -98,10 +98,10 @@ export class ErrorBoundary extends Component<Props, State> {
                          this.state.error?.message?.includes('API')
 
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+        <div className="min-h-screen flex items-center justify-center bg-muted p-4">
           <div className="max-w-md w-full space-y-4">
-            <Alert className="border-red-200 bg-red-50">
-              <AlertCircle className="h-4 w-4 text-red-600" />
+            <Alert className="border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20">
+              <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
               <AlertTitle className="text-red-800">Something went wrong</AlertTitle>
               <AlertDescription className="text-red-700">
                 {isNetworkError && (
@@ -160,7 +160,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
 
             {process.env.NODE_ENV === 'development' && this.state.error && (
-              <details className="mt-4 p-3 bg-gray-100 rounded-lg text-sm">
+              <details className="mt-4 p-3 bg-secondary rounded-lg text-sm">
                 <summary className="cursor-pointer font-medium">Error Details (Development)</summary>
                 <pre className="mt-2 text-xs overflow-auto">
                   {this.state.error.stack}
