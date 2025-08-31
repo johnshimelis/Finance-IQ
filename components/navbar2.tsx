@@ -44,7 +44,7 @@ export default function Navbar() {
         if (currentDate <= trialEndDate) {
           const remainingDays = Math.ceil(
             (trialEndDate.getTime() - currentDate.getTime()) /
-              (1000 * 60 * 60 * 24)
+            (1000 * 60 * 60 * 24)
           );
           setDisplayName(`${username} (${remainingDays} days left)`);
         } else {
@@ -148,11 +148,7 @@ export default function Navbar() {
   ];
 
   return (
-<<<<<<< HEAD
     <header className="relative flex h-14 items-center justify-between bg-[#081D40] dark:bg-gray-900 px-4 text-white dark:text-gray-100">
-=======
-    <header className="relative flex h-14 items-center justify-between bg-[#081D40] px-2 sm:px-4 text-white">
->>>>>>> f7a8b4799202e725ed45eece4968b670209a83fe
       {/* Navigation Progress Bar */}
       {isNavigating && (
         <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#0074C7]/20 overflow-hidden">
@@ -183,11 +179,10 @@ export default function Navbar() {
                     handleTabClick(tab);
                     setOptimisticPathname(getTabHref(tab));
                   }}
-                  className={`px-2 2xl:px-3 py-2 rounded-md text-xs 2xl:text-sm font-medium transition-colors ${
-                    activeTab === tab
+                  className={`px-2 2xl:px-3 py-2 rounded-md text-xs 2xl:text-sm font-medium transition-colors ${activeTab === tab
                       ? "bg-[#0074C7] dark:bg-blue-600 text-white"
                       : "text-gray-300 dark:text-gray-300 hover:text-[#FFC615] dark:hover:text-yellow-400 hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20"
-                  } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
+                    } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
                 >
                   {tab}
                 </Link>
@@ -199,11 +194,7 @@ export default function Navbar() {
         {/* Mobile Menu Button - Only visible below 1080px (using lg breakpoint which is 1024px) */}
         <button
           onClick={toggleMobileMenu}
-<<<<<<< HEAD
           className="ml-4 md:hidden p-2 rounded-md hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20 transition-colors"
-=======
-          className="ml-2 lg:hidden p-2 rounded-md hover:bg-[#0074C7]/20 transition-colors"
->>>>>>> f7a8b4799202e725ed45eece4968b670209a83fe
           aria-label="Toggle mobile menu"
         >
           {mobileMenuOpen ? (
@@ -263,11 +254,7 @@ export default function Navbar() {
 
       {/* Mobile Navigation Menu - Only visible below 1080px (using lg breakpoint which is 1024px) when hamburger is open */}
       {mobileMenuOpen && (
-<<<<<<< HEAD
         <div className="absolute top-14 left-0 right-0 bg-[#081D40] dark:bg-gray-800 border-t border-[#0074C7]/20 dark:border-gray-600 md:hidden z-[999999999]">
-=======
-        <div className="absolute top-14 left-0 right-0 bg-[#081D40] border-t border-[#0074C7]/20 lg:hidden z-[999999999]">
->>>>>>> f7a8b4799202e725ed45eece4968b670209a83fe
           <nav className="px-4 py-2">
             <ul className="space-y-2">
               {navItems.map((tab) => (
@@ -280,11 +267,10 @@ export default function Navbar() {
                       setOptimisticPathname(getTabHref(tab));
                       setMobileMenuOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                      activeTab === tab
+                    className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors ${activeTab === tab
                         ? "bg-[#0074C7] dark:bg-blue-600 text-white"
                         : "text-gray-300 dark:text-gray-300 hover:text-[#FFC615] dark:hover:text-yellow-400 hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20"
-                    } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
+                      } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
                   >
                     {tab}
                   </Link>
