@@ -17,14 +17,11 @@ export default function Navbar() {
   const [displayName, setDisplayName] = useState("");
   const userMenuRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  
-  // Use optimistic navigation for instant feedback
-  const { optimisticPathname, setOptimisticPathname, isNavigating } = useOptimisticNavigation();
 
-  // Fetch user data when component
-  // 
-  // 
-  //  mounts
+  const { optimisticPathname, setOptimisticPathname, isNavigating } =
+    useOptimisticNavigation();
+
+
   useEffect(() => {
     const fetchUser = async () => {
       const supabase = createClient();
@@ -113,8 +110,6 @@ export default function Navbar() {
     setMobileMenuOpen(!mobileMenuOpen);
   };
 
-
-
   // Get the href for each tab
   const getTabHref = (tab: string) => {
     switch (tab) {
@@ -153,28 +148,32 @@ export default function Navbar() {
   ];
 
   return (
+<<<<<<< HEAD
     <header className="relative flex h-14 items-center justify-between bg-[#081D40] dark:bg-gray-900 px-4 text-white dark:text-gray-100">
+=======
+    <header className="relative flex h-14 items-center justify-between bg-[#081D40] px-2 sm:px-4 text-white">
+>>>>>>> f7a8b4799202e725ed45eece4968b670209a83fe
       {/* Navigation Progress Bar */}
       {isNavigating && (
         <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#0074C7]/20 overflow-hidden">
           <div className="h-full bg-gradient-to-r from-[#0074C7] to-[#59C1E8] animate-pulse"></div>
         </div>
       )}
-      <div className="flex items-center">
-        <Link href="/" className="flex items-center">
-          <span className="mr-2 font-bold text-lg">
+      <div className="flex items-center min-w-0 flex-1">
+        <Link href="/" className="flex items-center flex-shrink-0">
+          <span className="mr-2 xl:mr-4 font-bold text-lg">
             Finance<span className="text-[#FFC615]">IQ</span>
           </span>
         </Link>
 
-        {/* NetSuite Instance Selector */}
-        <div className="ml-4 hidden md:block">
+        {/* NetSuite Instance Selector - Only show on screens 640px and above */}
+        <div className="ml-2 xl:ml-4 hidden sm:block">
           <NetSuiteInstanceSelector />
         </div>
 
-        {/* Desktop Navigation */}
-        <nav className="ml-8 hidden md:block">
-          <ul className="flex space-x-6">
+        {/* Desktop Navigation - Only visible above 1080px (using lg breakpoint which is 1024px) */}
+        <nav className="ml-4 xl:ml-8 hidden lg:block">
+          <ul className="flex space-x-2 2xl:space-x-6">
             {navItems.map((tab) => (
               <li key={tab}>
                 <Link
@@ -184,7 +183,7 @@ export default function Navbar() {
                     handleTabClick(tab);
                     setOptimisticPathname(getTabHref(tab));
                   }}
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                  className={`px-2 2xl:px-3 py-2 rounded-md text-xs 2xl:text-sm font-medium transition-colors ${
                     activeTab === tab
                       ? "bg-[#0074C7] dark:bg-blue-600 text-white"
                       : "text-gray-300 dark:text-gray-300 hover:text-[#FFC615] dark:hover:text-yellow-400 hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20"
@@ -197,10 +196,14 @@ export default function Navbar() {
           </ul>
         </nav>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile Menu Button - Only visible below 1080px (using lg breakpoint which is 1024px) */}
         <button
           onClick={toggleMobileMenu}
+<<<<<<< HEAD
           className="ml-4 md:hidden p-2 rounded-md hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20 transition-colors"
+=======
+          className="ml-2 lg:hidden p-2 rounded-md hover:bg-[#0074C7]/20 transition-colors"
+>>>>>>> f7a8b4799202e725ed45eece4968b670209a83fe
           aria-label="Toggle mobile menu"
         >
           {mobileMenuOpen ? (
@@ -211,10 +214,10 @@ export default function Navbar() {
         </button>
       </div>
 
-      <div className="flex items-center space-x-4">
+      <div className="flex items-center space-x-2 xl:space-x-4 flex-shrink-0">
         <NotificationIcon />
         {user && (
-          <div className="hidden sm:block text-xs text-[#59C1E8]">
+          <div className="hidden sm:block text-xs text-[#59C1E8] truncate max-w-[100px] 2xl:max-w-[120px] 3xl:max-w-none">
             {displayName.includes("days left")
               ? displayName.split("(")[1].replace(")", "")
               : "Trial expired"}
@@ -258,14 +261,15 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Navigation Menu */}
+      {/* Mobile Navigation Menu - Only visible below 1080px (using lg breakpoint which is 1024px) when hamburger is open */}
       {mobileMenuOpen && (
+<<<<<<< HEAD
         <div className="absolute top-14 left-0 right-0 bg-[#081D40] dark:bg-gray-800 border-t border-[#0074C7]/20 dark:border-gray-600 md:hidden z-[999999999]">
+=======
+        <div className="absolute top-14 left-0 right-0 bg-[#081D40] border-t border-[#0074C7]/20 lg:hidden z-[999999999]">
+>>>>>>> f7a8b4799202e725ed45eece4968b670209a83fe
           <nav className="px-4 py-2">
             <ul className="space-y-2">
-              <li className="ml-4  md:block">
-                <NetSuiteInstanceSelector />
-              </li>
               {navItems.map((tab) => (
                 <li key={tab}>
                   <Link
@@ -274,6 +278,7 @@ export default function Navbar() {
                     onClick={() => {
                       handleTabClick(tab);
                       setOptimisticPathname(getTabHref(tab));
+                      setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                       activeTab === tab

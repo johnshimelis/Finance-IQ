@@ -818,12 +818,9 @@ export default function Board({
       // Handle drop logic here
       console.log("Drop handled:", { layout, item, e });
 
-      // Auto-save board after drop
-      if (boardData?.id && !localIsPublicView) {
-        debouncedAutoSave();
-      }
+      // Auto-save removed - only save when Save Board is pressed
     },
-    [boardData?.id, localIsPublicView]
+    []
   );
 
   const handleDropDragOver = useCallback((e: any) => {
@@ -919,6 +916,44 @@ export default function Board({
     resizeConfig,
   ]);
 
+  // Handle board reset to default positions
+  const handleResetBoard = useCallback(() => {
+    console.log("🔄 Resetting board to default layout...");
+
+    // Create default elements based on current board type
+    const defaultElements = createDefaultKPIAnalyticsElements();
+    const validatedElements = validateInitialLayout(defaultElements);
+
+    // Update elements with default positions and sizes
+    setElements(validatedElements);
+
+    // Reset layouts to default
+    const newLayouts: any = {};
+    ['lg', 'md', 'sm', 'xs', 'xxs'].forEach(breakpoint => {
+      newLayouts[breakpoint] = validatedElements.map((el: BoardElement) => ({
+        i: el.id,
+        x: el.gridPosition.x,
+        y: el.gridPosition.y,
+        w: el.width,
+        h: el.height,
+        minW: 2,
+        minH: 2,
+        maxW: 12,
+        maxH: 20,
+      }));
+    });
+    setLayouts(newLayouts);
+
+    // Force grid re-render
+    setGridKey(prev => prev + 1);
+
+    // Auto-save the reset board
+    setTimeout(() => {
+      saveBoard();
+    }, 100);
+
+  }, [setElements, setLayouts, setGridKey, saveBoard]);
+
   // Listen for header control events
   useEffect(() => {
     // const handleRefresh = () => {
@@ -967,8 +1002,8 @@ export default function Board({
                     u.role === "owner"
                       ? "owner"
                       : u.role === "editor"
-                      ? "editor"
-                      : "viewer",
+                        ? "editor"
+                        : "viewer",
                   can_edit: u.role === "owner" || u.role === "editor",
                   can_duplicate: u.role === "owner" || u.role === "editor",
                 };
@@ -1005,6 +1040,7 @@ export default function Board({
     window.addEventListener("add-element", handleAddElement);
     window.addEventListener("share-board", handleShareBoard);
     window.addEventListener("save-board", handleSaveBoard);
+    window.addEventListener("reset-board", handleResetBoard);
     window.addEventListener("toggle-public-view", handleTogglePublicView);
     // window.addEventListener("autoSaveBoard", handleAutoSaveBoard);
 
@@ -1013,6 +1049,7 @@ export default function Board({
       window.removeEventListener("add-element", handleAddElement);
       window.removeEventListener("share-board", handleShareBoard);
       window.removeEventListener("save-board", handleSaveBoard);
+      window.removeEventListener("reset-board", handleResetBoard);
       window.removeEventListener("toggle-public-view", handleTogglePublicView);
       // window.removeEventListener("autoSaveBoard", handleAutoSaveBoard);
     };
@@ -1020,6 +1057,7 @@ export default function Board({
     refreshFinancialData,
     setIsAddingElement,
     saveBoard,
+    handleResetBoard,
     handleTogglePublicView,
   ]);
 
@@ -1728,71 +1766,7 @@ export default function Board({
     loadUserSavedBoard,
   ]);
 
-  // Auto-save functionality for layout changes
-  const debouncedAutoSave = useCallback(
-    debounce(async () => {
-      if (!boardData?.id || localIsPublicView) return;
-
-      try {
-        console.log("🔄 Auto-saving board layout changes...");
-        console.log("🔗 Auto-save using instance ID:", boardData.instance_id);
-
-        const boardPayload = {
-          boardName: boardData.board_name || "Dashboard Board",
-          description: boardData.description || "Financial dashboard board",
-          elements: elements,
-          periodConfig: selectedPeriod,
-          boardConfig: {
-            layoutMode,
-            showHiddenElements,
-            selectedCategory,
-          },
-          layoutConfig: {
-            breakpoints,
-            cols,
-            rowHeight,
-            resizeConfig,
-          },
-          instanceId: boardData.instance_id || null,
-        };
-
-        const response = await fetch(`/api/saved-boards`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            boardId: boardData.id,
-            ...boardPayload,
-          }),
-        });
-
-        if (response.ok) {
-          const result = await response.json();
-          if (result.success) {
-            console.log("✅ Board auto-saved successfully");
-            // Update board data with latest changes
-            setBoardData(result.data);
-          }
-        }
-      } catch (error) {
-        console.error("❌ Auto-save failed:", error);
-      }
-    }, 1000), // 1 second delay
-    [
-      boardData?.id,
-      elements,
-      selectedPeriod,
-      layoutMode,
-      showHiddenElements,
-      selectedCategory,
-      breakpoints,
-      cols,
-      rowHeight,
-      resizeConfig,
-      localIsPublicView,
-    ]
-  );
+  // Auto-save functionality removed - board only saves when Save Board button is pressed
 
   // Debounce utility function
   function debounce<T extends (...args: any[]) => any>(
@@ -1863,8 +1837,7 @@ export default function Board({
     console.log(`Total elements: ${elements.length}`);
     elements.forEach((el: BoardElement, index: number) => {
       console.log(
-        `${index + 1}. ${el.title}: (${el.gridPosition.x}, ${
-          el.gridPosition.y
+        `${index + 1}. ${el.title}: (${el.gridPosition.x}, ${el.gridPosition.y
         }) size ${el.width}x${el.height}`
       );
     });
@@ -2117,10 +2090,7 @@ export default function Board({
     setElements((prev) => [...prev, newElement]);
     setIsAddingElement(false);
 
-    // Auto-save board after adding new element
-    if (boardData?.id && !localIsPublicView) {
-      debouncedAutoSave();
-    }
+    // Auto-save removed - only save when Save Board is pressed
   };
 
   // Edit existing element
@@ -2173,10 +2143,7 @@ export default function Board({
       setGridKey((prev) => prev + 1); // Force grid re-render
     }, 50);
 
-    // Auto-save board after deleting element
-    if (boardData?.id && !localIsPublicView) {
-      debouncedAutoSave();
-    }
+    // Auto-save removed - only save when Save Board is pressed
   };
 
   // Move element
@@ -2316,10 +2283,10 @@ export default function Board({
 
         if (
           element.gridPosition.x <
-            otherElement.gridPosition.x + otherElement.width &&
+          otherElement.gridPosition.x + otherElement.width &&
           element.gridPosition.x + width > otherElement.gridPosition.x &&
           element.gridPosition.y <
-            otherElement.gridPosition.y + otherElement.height &&
+          otherElement.gridPosition.y + otherElement.height &&
           element.gridPosition.y + height > otherElement.gridPosition.y
         ) {
           canResize = false;
@@ -2360,9 +2327,8 @@ export default function Board({
       };
 
       // Generate unique ID for duplicated element
-      const uniqueId = `${
-        elementToDuplicate.type
-      }-copy-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const uniqueId = `${elementToDuplicate.type
+        }-copy-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
       const newElement: BoardElement = {
         ...elementToDuplicate,
@@ -2822,10 +2788,7 @@ export default function Board({
     console.log("🔄 Updating elements from layout change:", newElements.length);
     setElements(newElements);
 
-    // Auto-save board after layout change
-    if (boardData?.id && !localIsPublicView) {
-      debouncedAutoSave();
-    }
+    // Auto-save removed - only save when Save Board is pressed
   };
 
   // Function to validate and fix layout to prevent overlap
@@ -2931,10 +2894,7 @@ export default function Board({
     setElements(newElements);
     console.log(`Drag complete: ${newItem.i} - final layout validated`);
 
-    // Auto-save board after drag operation
-    if (boardData?.id && !localIsPublicView) {
-      debouncedAutoSave();
-    }
+    // Auto-save removed - only save when Save Board is pressed
   };
 
   const handleResizeStop = (
@@ -2982,10 +2942,7 @@ export default function Board({
       `Resize complete: ${newItem.i} is now ${finalWidth}x${finalHeight} (constrained from ${newItem.w}x${newItem.h})`
     );
 
-    // Auto-save board after resize operation
-    if (boardData?.id && !localIsPublicView) {
-      debouncedAutoSave();
-    }
+    // Auto-save removed - only save when Save Board is pressed
   };
 
   // Enhanced resize with snap-to-grid and element-specific constraints
@@ -3213,9 +3170,8 @@ export default function Board({
         }
       `}</style>
       <div
-        className={`board-container relative min-h-screen bg-muted dark:bg-gray-900 ${
-          localIsPublicView ? "public-view-mode" : ""
-        }`}
+        className={`board-container relative min-h-screen bg-muted dark:bg-gray-900 ${localIsPublicView ? "public-view-mode" : ""
+          }`}
       >
         {/* Header Status and Controls - This will be populated by the unified header */}
         <div className="hidden">
@@ -3236,17 +3192,16 @@ export default function Board({
                 __html: `
                   console.log('Board data status updated:', {
                     loading: ${loadingFinancialData},
-                    error: ${
-                      errorFinancialData ? `'${errorFinancialData}'` : "null"
-                    },
+                    error: ${errorFinancialData ? `'${errorFinancialData}'` : "null"
+                  },
                     periods: ${Object.keys(financialData).length},
                     dataKeys: ${JSON.stringify(Object.keys(financialData))}
                   });
                   // Call global function to update time window
                   if (window.updateBoardTimeWindow) {
                     window.updateBoardTimeWindow(${JSON.stringify(
-                      financialData
-                    )});
+                    financialData
+                  )});
                   }
                 `,
               }}
@@ -3447,17 +3402,16 @@ export default function Board({
                     <div
                       className="relative w-full static-layout-container"
                       style={{
-                        height: `${
-                          Math.max(
-                            ...elements.map(
-                              (el) => el.gridPosition.y + el.height
-                            )
-                          ) *
-                            rowHeight +
+                        height: `${Math.max(
+                          ...elements.map(
+                            (el) => el.gridPosition.y + el.height
+                          )
+                        ) *
+                          rowHeight +
                           Math.max(...elements.map((el) => el.gridPosition.y)) *
-                            16 +
+                          16 +
                           100
-                        }px`,
+                          }px`,
                         minHeight: "600px",
                       }}
                     >
@@ -3826,7 +3780,7 @@ export default function Board({
                         {options.map((option) => {
                           const IconComponent =
                             iconComponents[
-                              option.icon as keyof typeof iconComponents
+                            option.icon as keyof typeof iconComponents
                             ] || BarChart3;
                           const isDisabled = option.isAlreadyAdded;
                           return (
@@ -3836,32 +3790,28 @@ export default function Board({
                                 !isDisabled && createNewElement(option.type)
                               }
                               disabled={isDisabled}
-                              className={`flex flex-col items-start p-4 border-2 rounded-lg transition-colors text-left ${
-                                isDisabled
-                                  ? "border-gray-100 bg-muted cursor-not-allowed opacity-50"
-                                  : "border-border hover:border-blue-300 hover:bg-blue-50 dark:bg-blue-900/20"
-                              }`}
+                              className={`flex flex-col items-start p-4 border-2 rounded-lg transition-colors text-left ${isDisabled
+                                ? "border-gray-100 bg-gray-50 cursor-not-allowed opacity-50"
+                                : "border-gray-200 hover:border-blue-300 hover:bg-blue-50"
+                                }`}
                             >
                               <div className="flex items-center gap-3 mb-3">
                                 <div
-                                  className={`p-2 rounded-lg ${
-                                    isDisabled ? "bg-secondary" : "bg-secondary"
-                                  }`}
+                                  className={`p-2 rounded-lg ${isDisabled ? "bg-gray-200" : "bg-gray-100"
+                                    }`}
                                 >
                                   <IconComponent
-                                    className={`h-5 w-5 ${
-                                      isDisabled
-                                        ? "text-muted-foreground"
-                                        : "text-muted-foreground"
-                                    }`}
+                                    className={`h-5 w-5 ${isDisabled
+                                      ? "text-gray-400"
+                                      : "text-gray-600"
+                                      }`}
                                   />
                                 </div>
                                 <div
-                                  className={`text-sm font-medium ${
-                                    isDisabled
-                                      ? "text-muted-foreground"
-                                      : "text-foreground"
-                                  }`}
+                                  className={`text-sm font-medium ${isDisabled
+                                    ? "text-gray-400"
+                                    : "text-gray-900"
+                                    }`}
                                 >
                                   {option.label}
                                   {isDisabled && (
@@ -3872,20 +3822,16 @@ export default function Board({
                                 </div>
                               </div>
                               <p
-                                className={`text-xs leading-relaxed ${
-                                  isDisabled
-                                    ? "text-muted-foreground"
-                                    : "text-muted-foreground"
-                                }`}
+                                className={`text-xs leading-relaxed ${isDisabled ? "text-gray-400" : "text-gray-600"
+                                  }`}
                               >
                                 {option.description}
                               </p>
                               <div
-                                className={`mt-2 text-xs px-2 py-1 rounded ${
-                                  isDisabled
-                                    ? "text-muted-foreground bg-secondary"
-                                    : "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20"
-                                }`}
+                                className={`mt-2 text-xs px-2 py-1 rounded ${isDisabled
+                                  ? "text-gray-400 bg-gray-200"
+                                  : "text-blue-600 bg-blue-50"
+                                  }`}
                               >
                                 {option.defaultWidth}×{option.defaultHeight}{" "}
                                 grid
@@ -3993,11 +3939,10 @@ export default function Board({
                               onChange={(e) =>
                                 updateUser(index, "email", e.target.value)
                               }
-                              className={`flex-1 ${
-                                validateEmail(user.email)
-                                  ? "border-red-300 focus:border-red-500 focus:ring-red-200"
-                                  : ""
-                              }`}
+                              className={`flex-1 ${validateEmail(user.email)
+                                ? "border-red-300 focus:border-red-500 focus:ring-red-200"
+                                : ""
+                                }`}
                             />
                             <Select
                               value={user.permission}

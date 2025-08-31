@@ -549,21 +549,15 @@ export default function ChartComponent({
       let newLeft = zoomState.left - dragDistance;
       let newRight = zoomState.right - dragDistance;
 
-      // Ensure we don't go out of bounds with resistance near edges
+      // Ensure we don't go out of bounds - prevent dragging beyond data boundaries completely
       if (newLeft < 0) {
-        // Apply resistance when dragging past the left edge
-        const overshoot = Math.abs(newLeft);
-        const resistance = 1 / (1 + overshoot * 10); // Resistance increases with overshoot
-        newLeft = -overshoot * resistance;
-        newRight = newLeft + currentRangeWidth;
+        newLeft = 0;
+        newRight = Math.min(currentRangeWidth, 1);
       }
 
       if (newRight > 1) {
-        // Apply resistance when dragging past the right edge
-        const overshoot = newRight - 1;
-        const resistance = 1 / (1 + overshoot * 10); // Resistance increases with overshoot
-        newRight = 1 + overshoot * resistance;
-        newLeft = newRight - currentRangeWidth;
+        newRight = 1;
+        newLeft = Math.max(1 - currentRangeWidth, 0);
       }
 
       // Set state directly without animation for responsive dragging
@@ -601,14 +595,14 @@ export default function ChartComponent({
       // Bounce back from left edge
       if (newLeft < 0) {
         newLeft = 0;
-        newRight = newLeft + currentRangeWidth;
+        newRight = Math.min(currentRangeWidth, 1);
         needsAnimation = true;
       }
 
       // Bounce back from right edge
       if (newRight > 1) {
         newRight = 1;
-        newLeft = newRight - currentRangeWidth;
+        newLeft = Math.max(1 - currentRangeWidth, 0);
         needsAnimation = true;
       }
 
@@ -626,12 +620,12 @@ export default function ChartComponent({
         // Ensure we don't go out of bounds after momentum
         if (newLeft < 0) {
           newLeft = 0;
-          newRight = newLeft + currentRangeWidth;
+          newRight = Math.min(currentRangeWidth, 1);
         }
 
         if (newRight > 1) {
           newRight = 1;
-          newLeft = newRight - currentRangeWidth;
+          newLeft = Math.max(1 - currentRangeWidth, 0);
         }
 
         needsAnimation = true;
@@ -850,19 +844,15 @@ export default function ChartComponent({
         let newLeft = zoomState.left - dragDistance;
         let newRight = zoomState.right - dragDistance;
 
-        // Apply edge resistance
+        // Prevent going out of bounds completely
         if (newLeft < 0) {
-          const overshoot = Math.abs(newLeft);
-          const resistance = 1 / (1 + overshoot * 10);
-          newLeft = -overshoot * resistance;
-          newRight = newLeft + currentRangeWidth;
+          newLeft = 0;
+          newRight = Math.min(currentRangeWidth, 1);
         }
 
         if (newRight > 1) {
-          const overshoot = newRight - 1;
-          const resistance = 1 / (1 + overshoot * 10);
-          newRight = 1 + overshoot * resistance;
-          newLeft = newRight - currentRangeWidth;
+          newRight = 1;
+          newLeft = Math.max(1 - currentRangeWidth, 0);
         }
 
         setZoomState({
