@@ -923,7 +923,7 @@ const CashFlowOverall = () => {
           className={cn(
             "py-1.5 text-center text-xs",
             !isDisabled ? "cursor-pointer" : "cursor-not-allowed opacity-40",
-            month === m.num ? "bg-[#0074C7]/10" : !isDisabled ? "hover:bg-gray-50" : ""
+            month === m.num ? "bg-[#0074C7]/10" : !isDisabled ? "hover:bg-muted" : ""
           )}
         >
           {m.name}
@@ -936,19 +936,19 @@ const CashFlowOverall = () => {
     <div className="relative min-h-[200px]">
       {/* Add date selector UI */}
       <div className="mb-6 flex justify-between items-center">
-        <h1 className="text-3xl font-medium text-gray-800">Cash Flow Statement</h1>
+        <h1 className="text-3xl font-medium text-foreground">Cash Flow Statement</h1>
         <div className="flex items-center gap-2 ml-auto">
           <div className={cn("relative date-picker-container mr-6", isLoadingData && "opacity-50 pointer-events-none")}>
             <div 
               className="text-center mb-1 cursor-pointer" 
               onClick={() => !isLoadingData && setIsDatePickerOpen(!isDatePickerOpen)}
             >
-              <span className="text-gray-400 text-xs">For the </span>
-              <span className="text-gray-800 text-xs font-medium">
+              <span className="text-muted-foreground text-xs">For the </span>
+              <span className="text-foreground text-xs font-medium">
                 {viewMode === 'monthly' ? 'Month' : 'Quarter'}
               </span>
-              <span className="text-gray-400 text-xs"> of </span>
-              <span className="text-gray-800 text-xs font-medium">
+              <span className="text-muted-foreground text-xs"> of </span>
+              <span className="text-foreground text-xs font-medium">
                 {viewMode === 'monthly' 
                   ? `${getMonthName(month)} ${year}`
                   : `${getQuarterName(activeQuarter)} ${year}`}
@@ -959,7 +959,7 @@ const CashFlowOverall = () => {
               <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7] rounded-l-sm"></div>
               
               <button
-                className="py-1.5 px-4 flex items-center gap-2 border border-gray-200 rounded-md w-full justify-between"
+                className="py-1.5 px-4 flex items-center gap-2 border border-border rounded-md w-full justify-between"
                 onClick={() => !isLoadingData && setIsDatePickerOpen(!isDatePickerOpen)}
                 disabled={isLoadingData}
               >
@@ -976,12 +976,12 @@ const CashFlowOverall = () => {
               </button>
               
               {isDatePickerOpen && !isLoadingData && (
-                <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-10 flex flex-col min-w-[320px] max-w-xs p-4">
-                  <div className="flex border-b border-gray-200">
+                <div className="absolute top-full left-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col min-w-[320px] max-w-xs p-4">
+                  <div className="flex border-b border-border">
                     <button
                       className={cn(
                         "flex-1 py-1.5 text-xs",
-                        viewMode === 'monthly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-gray-50"
+                        viewMode === 'monthly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
                       )}
                       onClick={() => setViewMode('monthly')}
                     >
@@ -991,7 +991,7 @@ const CashFlowOverall = () => {
                     <button
                       className={cn(
                         "flex-1 py-1.5 text-xs",
-                        viewMode === 'quarterly' ? "bg-blue-50 text-blue-600 font-medium" : "hover:bg-gray-50"
+                        viewMode === 'quarterly' ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium" : "hover:bg-muted"
                       )}
                       onClick={() => setViewMode('quarterly')}    
                     >
@@ -1001,13 +1001,13 @@ const CashFlowOverall = () => {
                   </div>
                   
                   <div className="flex">
-                    <div className="w-[35%] border-r border-gray-200 max-h-64 overflow-y-auto py-1">
+                    <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
                       {availableYears.map((yearVal) => (
                         <div 
                           key={yearVal}
                           onClick={() => handleYearChange(yearVal.toString())}
                           className={cn(
-                            "py-1.5 px-3 cursor-pointer hover:bg-gray-50 flex items-center text-xs",
+                            "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
                             parseInt(year) === yearVal && "bg-[#0074C7]/10 relative"
                           )}
                         >
@@ -1042,7 +1042,7 @@ const CashFlowOverall = () => {
                                 className={cn(
                                   "py-2 px-2 text-center text-xs rounded",
                                   inRange ? "cursor-pointer" : "cursor-not-allowed opacity-40",
-                                  activeQuarter === q ? "bg-green-50" : inRange ? "hover:bg-gray-50" : ""
+                                  activeQuarter === q ? "bg-green-50 dark:bg-green-900/20" : inRange ? "hover:bg-muted" : ""
                                 )}
                               >
                                 {getQuarterName(q)}    

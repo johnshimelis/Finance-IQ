@@ -3,7 +3,7 @@ import { Linkedin, Twitter, Mail } from "lucide-react"
 
 export default function Footer() {
   return (
-    <footer className="w-full bg-white border-t border-gray-200">
+    <footer className="w-full bg-white border-t border-border">
       <div className="container mx-auto px-4 py-8">
         <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
           {/* Brand Name */}
@@ -12,19 +12,19 @@ export default function Footer() {
           </div>
 
           {/* Copyright - Center */}
-          <div className="text-sm text-gray-500">
+          <div className="text-sm text-muted-foreground">
             © 2025 FinanceIQ. All rights reserved.
           </div>
 
           {/* Social Links */}
           <div className="flex space-x-4">
-            <Link href="#" className="text-gray-400 hover:text-[#0074C7] transition-colors">
+            <Link href="#" className="text-muted-foreground hover:text-[#0074C7] transition-colors">
               <Linkedin size={20} />
             </Link>
-            <Link href="#" className="text-gray-400 hover:text-[#0074C7] transition-colors">
+            <Link href="#" className="text-muted-foreground hover:text-[#0074C7] transition-colors">
               <Twitter size={20} />
             </Link>
-            <Link href="#" className="text-gray-400 hover:text-[#0074C7] transition-colors">
+            <Link href="#" className="text-muted-foreground hover:text-[#0074C7] transition-colors">
               <Mail size={20} />
             </Link>
           </div>

@@ -9,7 +9,7 @@ const Classes = () => {
 
       <div className="mb-6">
         <div className="flex items-center gap-2">
-          <h1 className="text-3xl font-medium text-gray-800">Classes</h1>
+          <h1 className="text-3xl font-medium text-foreground">Classes</h1>
           <FeedbackButton 
             feedbackType="component"
             targetId="classes-display-feature"
@@ -20,18 +20,18 @@ const Classes = () => {
           />
         </div>
         <div className="mt-4 flex items-center justify-between">
-          <div className="text-sm text-gray-500">
+          <div className="text-sm text-muted-foreground">
             <span> View </span>
-            <span className="font-medium text-gray-800">Main & Sub Classes</span>
+            <span className="font-medium text-foreground">Main & Sub Classes</span>
             <span> for </span> 
-            <span className="font-medium text-gray-800">Categorization</span>
+            <span className="font-medium text-foreground">Categorization</span>
           </div>
 
-          <div className="text-sm text-gray-500">
+          <div className="text-sm text-muted-foreground">
             <span>Updated </span>
-            <span className="font-medium text-gray-800">2 days ago</span>
+            <span className="font-medium text-foreground">2 days ago</span>
             <span> at </span>
-            <span className="font-medium text-gray-800">9:15 AM</span>
+            <span className="font-medium text-foreground">9:15 AM</span>
           </div>
         </div>
       </div>

@@ -221,7 +221,7 @@ export default function ResizableBlockWrapper({
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-6 px-2 text-xs bg-white shadow-sm border hover:bg-gray-50"
+                className="h-6 px-2 text-xs bg-card shadow-sm border hover:bg-muted"
                 onClick={handleResetToFullWidth}
                 title="Reset to full width"
               >
@@ -234,7 +234,7 @@ export default function ResizableBlockWrapper({
             <Button
               size="sm"
               variant="ghost"
-              className="h-6 w-6 p-0 bg-white shadow-sm border hover:bg-red-50 text-red-600"
+              className="h-6 w-6 p-0 bg-card shadow-sm border hover:bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400"
               onClick={handleDelete}
               title="Delete block"
             >
@@ -254,13 +254,13 @@ export default function ResizableBlockWrapper({
         <div
           className={cn(
             "absolute top-0 right-0 h-full w-3 cursor-ew-resize z-40",
-            "bg-blue-500/20 hover:bg-blue-500/30 transition-colors",
+            "bg-blue-50 dark:bg-blue-900/200/20 hover:bg-blue-50 dark:bg-blue-900/200/30 transition-colors",
             "flex items-center justify-center"
           )}
           onMouseDown={(e) => handleMouseDown(e, 'right')}
           title="Drag to resize width from right"
         >
-          <div className="w-1 h-8 bg-blue-500 rounded opacity-90"></div>
+          <div className="w-1 h-8 bg-blue-50 dark:bg-blue-900/200 rounded opacity-90"></div>
         </div>
       )}
       
@@ -269,13 +269,13 @@ export default function ResizableBlockWrapper({
         <div
           className={cn(
             "absolute top-0 left-0 h-full w-3 cursor-ew-resize z-40",
-            "bg-blue-500/20 hover:bg-blue-500/30 transition-colors",
+            "bg-blue-50 dark:bg-blue-900/200/20 hover:bg-blue-50 dark:bg-blue-900/200/30 transition-colors",
             "flex items-center justify-center"
           )}
           onMouseDown={(e) => handleMouseDown(e, 'left')}
           title="Drag to resize width from left"
         >
-          <div className="w-1 h-8 bg-blue-500 rounded opacity-90"></div>
+          <div className="w-1 h-8 bg-blue-50 dark:bg-blue-900/200 rounded opacity-90"></div>
         </div>
       )}
       

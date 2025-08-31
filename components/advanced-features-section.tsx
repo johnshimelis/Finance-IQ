@@ -34,7 +34,7 @@ export default function AdvancedFeaturesSection() {
               </div>
 
               <h3 className="text-2xl font-bold text-fathom-navy mb-4">Consolidations</h3>
-              <p className="text-gray-700 mb-6">
+              <p className="text-foreground mb-6">
                 Effortlessly consolidate financial results for multiple businesses with speed, flexibility, and
                 accuracy.
               </p>
@@ -67,7 +67,7 @@ export default function AdvancedFeaturesSection() {
               </div>
 
               <h3 className="text-2xl font-bold text-fathom-navy mb-4">Group benchmarking</h3>
-              <p className="text-gray-700 mb-6">
+              <p className="text-foreground mb-6">
                 Visually compare & rank your companies, clients or franchisees. Perfect for franchisees and head office.
               </p>
 

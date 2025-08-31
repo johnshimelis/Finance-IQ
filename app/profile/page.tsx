@@ -147,7 +147,7 @@ export default function ProfilePage() {
           <h1 className="text-2xl font-semibold text-[#081D40] mb-2">
             {isNewProfile ? 'Complete Your Profile' : 'Profile Settings'}
           </h1>
-          <p className="text-gray-600 text-sm">
+          <p className="text-muted-foreground text-sm">
             {isNewProfile 
               ? 'Please provide your details to get started'
               : 'Manage your account information'}
@@ -160,64 +160,64 @@ export default function ProfilePage() {
             <form onSubmit={handleSubmit} className="space-y-5">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <Label htmlFor="first_name" className="text-sm font-medium text-gray-700">First Name</Label>
+                <Label htmlFor="first_name" className="text-sm font-medium text-foreground">First Name</Label>
                 <Input
                   id="first_name"
                   name="first_name"
                   value={userData.first_name}
                   onChange={handleChange}
                   required
-                  className="border-gray-200 focus:border-[#0074C7] focus:ring-[#0074C7]/20 transition-all"
+                  className="border-border focus:border-[#0074C7] focus:ring-[#0074C7]/20 transition-all"
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="last_name" className="text-sm font-medium text-gray-700">Last Name</Label>
+                <Label htmlFor="last_name" className="text-sm font-medium text-foreground">Last Name</Label>
                 <Input
                   id="last_name"
                   name="last_name"
                   value={userData.last_name}
                   onChange={handleChange}
                   required
-                  className="border-gray-200 focus:border-[#0074C7] focus:ring-[#0074C7]/20 transition-all"
+                  className="border-border focus:border-[#0074C7] focus:ring-[#0074C7]/20 transition-all"
                 />
               </div>
             </div>
             
             <div className="space-y-1">
-              <Label htmlFor="email" className="text-sm font-medium text-gray-700">Email</Label>
+              <Label htmlFor="email" className="text-sm font-medium text-foreground">Email</Label>
               <Input
                 id="email"
                 type="email"
                 value={userData.email}
                 disabled
-                className="bg-gray-50 border-gray-200 text-gray-600"
+                className="bg-muted border-border text-muted-foreground"
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Email cannot be changed here. Contact support if needed.
               </p>
             </div>
             
             <div className="space-y-1">
-              <Label htmlFor="company_name" className="text-sm font-medium text-gray-700">Company Name</Label>
+              <Label htmlFor="company_name" className="text-sm font-medium text-foreground">Company Name</Label>
               <Input
                 id="company_name"
                 name="company_name"
                 value={userData.company_name}
                 onChange={handleChange}
                 required
-                className="border-gray-200 focus:border-[#0074C7] focus:ring-[#0074C7]/20 transition-all"
+                className="border-border focus:border-[#0074C7] focus:ring-[#0074C7]/20 transition-all"
               />
             </div>
             
             <div className="space-y-1">
-              <Label htmlFor="phone" className="text-sm font-medium text-gray-700">Phone <span className="text-gray-400 font-normal">(Optional)</span></Label>
+              <Label htmlFor="phone" className="text-sm font-medium text-foreground">Phone <span className="text-muted-foreground font-normal">(Optional)</span></Label>
               <Input
                 id="phone"
                 name="phone"
                 type="tel"
                 value={userData.phone || ''}
                 onChange={handleChange}
-                className="border-gray-200 focus:border-[#0074C7] focus:ring-[#0074C7]/20 transition-all"
+                className="border-border focus:border-[#0074C7] focus:ring-[#0074C7]/20 transition-all"
               />
             </div>
             

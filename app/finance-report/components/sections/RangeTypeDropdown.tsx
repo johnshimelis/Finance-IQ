@@ -11,7 +11,7 @@ interface RangeTypeDropdownProps {
 export default function RangeTypeDropdown({ value, onValueChange }: RangeTypeDropdownProps) {
   return (
     <Select value={value} onValueChange={onValueChange}>
-      <SelectTrigger className="w-24 h-6 text-xs border-none bg-transparent p-0 hover:bg-gray-100 rounded">
+      <SelectTrigger className="w-24 h-6 text-xs border-none bg-transparent p-0 hover:bg-secondary rounded">
         <SelectValue />
       </SelectTrigger>
       <SelectContent 

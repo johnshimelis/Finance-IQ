@@ -93,12 +93,12 @@ export default function PublicAccessToggle({
         <CardTitle className="flex items-center gap-2">
           {isPublic ? (
             <>
-              <Globe className="h-5 w-5 text-green-600" />
+              <Globe className="h-5 w-5 text-green-600 dark:text-green-400" />
               Public Access
             </>
           ) : (
             <>
-              <Lock className="h-5 w-5 text-gray-600" />
+              <Lock className="h-5 w-5 text-muted-foreground" />
               Private Access
             </>
           )}
@@ -126,9 +126,9 @@ export default function PublicAccessToggle({
 
         {isPublic && publicKey && (
           <div className="space-y-3">
-            <Alert className="border-green-200 bg-green-50">
-              <Globe className="h-4 w-4 text-green-600" />
-              <AlertDescription className="text-green-800">
+            <Alert className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20">
+              <Globe className="h-4 w-4 text-green-600 dark:text-green-400" />
+              <AlertDescription className="text-green-800 dark:text-green-300">
                 This report is now publicly accessible. Share the link below with anyone you want to view the report.
               </AlertDescription>
             </Alert>
@@ -165,9 +165,9 @@ export default function PublicAccessToggle({
               </div>
             </div>
 
-            <Alert className="border-yellow-200 bg-yellow-50">
-              <AlertTriangle className="h-4 w-4 text-yellow-600" />
-              <AlertDescription className="text-yellow-800 text-sm">
+            <Alert className="border-yellow-200 dark:border-yellow-800 bg-yellow-50 dark:bg-yellow-900/20">
+              <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
+              <AlertDescription className="text-yellow-800 dark:text-yellow-300 text-sm">
                 <strong>Note:</strong> Public reports can be viewed by anyone with the link. 
                 Make sure you only share this link with people you trust.
               </AlertDescription>
@@ -176,9 +176,9 @@ export default function PublicAccessToggle({
         )}
 
         {!isPublic && (
-          <Alert className="border-gray-200 bg-gray-50">
-            <Lock className="h-4 w-4 text-gray-600" />
-            <AlertDescription className="text-gray-800">
+          <Alert className="border-border bg-muted">
+            <Lock className="h-4 w-4 text-muted-foreground" />
+            <AlertDescription className="text-foreground">
               This report is private. Only you and users you specifically invite can access it.
             </AlertDescription>
           </Alert>

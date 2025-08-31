@@ -92,14 +92,14 @@ const BlockInsertButton: React.FC<BlockInsertButtonProps> = ({ onInsert }) => {
   return (
     <div className="block-insert-divider group relative py-1 -my-1">
       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-        <div className="h-px w-full bg-gray-200 group-hover:bg-blue-200"></div>
+        <div className="h-px w-full bg-secondary group-hover:bg-blue-200"></div>
         <div className="absolute flex items-center justify-center">
           <button 
             onClick={(e) => {
               e.stopPropagation();
               onInsert(e);
             }}
-            className="flex items-center justify-center h-6 w-6 rounded-full bg-blue-500 hover:bg-blue-600 text-white transition-colors"
+            className="flex items-center justify-center h-6 w-6 rounded-full bg-blue-50 dark:bg-blue-900/200 hover:bg-blue-600 text-white transition-colors"
             aria-label="Add block"
           >
             <Plus className="h-4 w-4" />
@@ -2344,7 +2344,7 @@ export default function BlockEditor({
             <div key={`section-${sectionIndex}`} className="space-y-4">
                   <div
                           contentEditable
-                          className="outline-none cursor-text min-h-[2rem] text-base text-gray-700 mt-4"
+                          className="outline-none cursor-text min-h-[2rem] text-base text-foreground mt-4"
                           onInput={handleTypingAreaInput}
                           onKeyDown={handleTypingAreaKeyDown}
                           style={{
@@ -2365,7 +2365,7 @@ export default function BlockEditor({
 
               <div
                     contentEditable
-                    className="outline-none cursor-text min-h-[2rem] text-base text-gray-700 mt-4"
+                    className="outline-none cursor-text min-h-[2rem] text-base text-foreground mt-4"
                     onInput={handleTypingAreaInput}
                     onKeyDown={handleTypingAreaKeyDown}
                     style={{
@@ -2384,7 +2384,7 @@ export default function BlockEditor({
 
                 <div
                       contentEditable
-                      className="outline-none cursor-text min-h-[2rem] text-base text-gray-700 mt-4"
+                      className="outline-none cursor-text min-h-[2rem] text-base text-foreground mt-4"
                       onInput={handleTypingAreaInput}
                       onKeyDown={handleTypingAreaKeyDown}
                       style={{
@@ -2424,7 +2424,7 @@ export default function BlockEditor({
   <div
         ref={typingAreaRef}
         contentEditable
-        className="outline-none cursor-text min-h-[2rem] text-base text-gray-700 mt-4"
+        className="outline-none cursor-text min-h-[2rem] text-base text-foreground mt-4"
         onInput={handleTypingAreaInput}
         onKeyDown={handleTypingAreaKeyDown}
         style={{
@@ -2444,7 +2444,7 @@ export default function BlockEditor({
 <div
       ref={typingAreaRef}
       contentEditable
-      className="outline-none cursor-text min-h-[2rem] text-base text-gray-700 mt-4"
+      className="outline-none cursor-text min-h-[2rem] text-base text-foreground mt-4"
       onInput={handleTypingAreaInput}
       onKeyDown={handleTypingAreaKeyDown}
       style={{

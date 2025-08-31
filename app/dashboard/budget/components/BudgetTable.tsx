@@ -57,16 +57,16 @@ export default function BudgetTable({
           <div className="min-w-full">
             <table className="w-full text-sm border-collapse table-fixed" style={{ minWidth: '1400px' }}>
               <thead>
-                <tr className="bg-gray-100">
-                  <th className="text-left p-3 font-semibold sticky left-0 bg-gray-100 border border-gray-300 w-80">
+                <tr className="bg-secondary">
+                  <th className="text-left p-3 font-semibold sticky left-0 bg-secondary border border-border w-80">
                     {getHeaderLabel()}
                   </th>
                   {monthOrder.map(month => (
-                    <th key={month} className="text-center p-3 font-semibold border border-gray-300 w-24">
+                    <th key={month} className="text-center p-3 font-semibold border border-border w-24">
                       <div className="truncate">{month}</div>
                     </th>
                   ))}
-                  <th className="text-center p-3 font-semibold border border-gray-300 w-32 bg-blue-50">
+                  <th className="text-center p-3 font-semibold border border-border w-32 bg-blue-50 dark:bg-blue-900/20">
                     <div className="truncate font-bold">TOTAL</div>
                   </th>
                 </tr>
@@ -79,14 +79,14 @@ export default function BudgetTable({
                     const itemTotal = Object.values(itemData).reduce((sum, amount) => sum + amount, 0)
                     
                     return (
-                      <tr key={item} className={`${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50`}>
-                        <td className="p-3 text-left sticky left-0 bg-inherit border border-gray-300 font-medium w-80">
+                      <tr key={item} className={`${index % 2 === 0 ? 'bg-white' : 'bg-muted'} hover:bg-blue-50 dark:bg-blue-900/20`}>
+                        <td className="p-3 text-left sticky left-0 bg-inherit border border-border font-medium w-80">
                           <div className="truncate pr-2" title={item}>
                             {item}
                           </div>
                         </td>
                         {monthOrder.map(month => (
-                          <td key={month} className="p-2 text-center border border-gray-300 w-24">
+                          <td key={month} className="p-2 text-center border border-border w-24">
                             <div className="truncate text-xs sm:text-sm">
                               {itemData[month] ? new Intl.NumberFormat('en-US', {
                                 minimumFractionDigits: 0,
@@ -95,7 +95,7 @@ export default function BudgetTable({
                             </div>
                           </td>
                         ))}
-                        <td className="p-2 text-center border border-gray-300 font-semibold bg-blue-50 w-32">
+                        <td className="p-2 text-center border border-border font-semibold bg-blue-50 dark:bg-blue-900/20 w-32">
                           <div className="truncate text-xs sm:text-sm font-bold">
                             {new Intl.NumberFormat('en-US', {
                               minimumFractionDigits: 0,
@@ -117,7 +117,7 @@ export default function BudgetTable({
               {getIcon()}
             </div>
             <h3 className="font-semibold text-[#081D40] mb-2 text-sm sm:text-base">No data available</h3>
-            <p className="text-gray-600 text-sm">No budget data found for the selected year.</p>
+            <p className="text-muted-foreground text-sm">No budget data found for the selected year.</p>
           </div>
         )}
       </CardContent>

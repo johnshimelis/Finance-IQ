@@ -90,7 +90,7 @@ export default function TablesPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
         <div className="text-center">
-          <p className="text-red-600">{error}</p>
+          <p className="text-red-600 dark:text-red-400">{error}</p>
           <button 
             onClick={() => window.location.reload()}
                           className="mt-4 bg-[#3788d8] hover:bg-[#3265b8] text-white font-medium py-2 px-4 rounded-md transition-colors"
@@ -107,12 +107,12 @@ export default function TablesPage() {
       <Navbar />
       <div className="flex flex-1 overflow-hidden">
       {/* <Sidebar onViewChange={setActiveView} activeView={activeView} /> */}
-        <main className="flex-1 overflow-auto bg-gray-50 p-6">
+        <main className="flex-1 overflow-auto bg-muted p-6">
           {isLoading ? (
             <div className="flex items-center justify-center min-h-[400px]">
               <div className="text-center">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0074C7] mx-auto mb-4"></div>
-                <p className="text-gray-600">Loading tables...</p>
+                <p className="text-muted-foreground">Loading tables...</p>
               </div>
             </div>
           ) : (

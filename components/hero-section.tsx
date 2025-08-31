@@ -33,7 +33,7 @@ export default function HeroSection() {
 
           <div className="flex flex-col sm:flex-row gap-4">
             
-            {!isLoggedIn && <Button asChild className="bg-[#FFC615] hover:bg-[#FFC615]/90 text-gray-900 border-none px-8 py-6 text-lg font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl">
+            {!isLoggedIn && <Button asChild className="bg-[#FFC615] hover:bg-[#FFC615]/90 text-foreground border-none px-8 py-6 text-lg font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl">
               <a href="/sign-up">
                 Start Free Trial
               </a>
@@ -174,7 +174,7 @@ function FinancialDashboardPreview() {
       </div>
 
       {/* Large Oracle NetSuite Logo - Prominent Display */}
-      <div className="absolute top-0 right-0 bg-white rounded-2xl p-6 md:p-8 shadow-2xl border border-gray-200 z-10">
+      <div className="absolute top-0 right-0 bg-white rounded-2xl p-6 md:p-8 shadow-2xl border border-border z-10">
         <div className="flex flex-col items-center space-y-2">
           <Image
             src="/netsuite-logo.svg"
@@ -187,7 +187,7 @@ function FinancialDashboardPreview() {
             <div className="text-[#3788d8] font-bold text-base md:text-lg">
               Powered by Oracle
             </div>
-            <div className="text-gray-600 text-xs md:text-sm">
+            <div className="text-muted-foreground text-xs md:text-sm">
               Enterprise ERP Integration
             </div>
           </div>
@@ -197,8 +197,8 @@ function FinancialDashboardPreview() {
       {/* Revenue Chart */}
       <Card className="absolute top-[120px] left-0 w-[280px] md:w-[320px] p-4 md:p-6 shadow-2xl bg-white/95 backdrop-blur-sm border-l-4 border-l-[#3788d8]">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base md:text-lg font-semibold text-gray-800">Revenue Analysis</h3>
-          <div className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+          <h3 className="text-base md:text-lg font-semibold text-foreground">Revenue Analysis</h3>
+          <div className="text-xs text-muted-foreground bg-secondary px-2 py-1 rounded">
             Live Data
           </div>
         </div>
@@ -212,14 +212,14 @@ function FinancialDashboardPreview() {
           />
         </div>
         <div className="mt-3 text-center">
-          <div className="text-sm text-gray-600">Current Month Performance</div>
+          <div className="text-sm text-muted-foreground">Current Month Performance</div>
           <div className="text-lg font-bold text-[#3788d8]">↗ 12.5% Growth</div>
         </div>
       </Card>
 
       {/* Profitability Chart */}
       <Card className="absolute top-[320px] right-0 w-[300px] md:w-[340px] p-4 md:p-6 shadow-2xl bg-white/95 backdrop-blur-sm border-l-4 border-l-[#3788d8]">
-        <h3 className="text-base md:text-lg font-semibold text-gray-800 mb-4">
+        <h3 className="text-base md:text-lg font-semibold text-foreground mb-4">
           Profitability Analysis
         </h3>
         <div className="relative w-full h-[140px] md:h-[160px] overflow-hidden rounded-lg">
@@ -234,17 +234,17 @@ function FinancialDashboardPreview() {
         <div className="mt-3 grid grid-cols-2 gap-4 text-sm">
           <div className="text-center">
             <div className="text-[#3788d8] font-bold text-lg">68%</div>
-            <div className="text-gray-600 text-xs">Gross Margin</div>
+            <div className="text-muted-foreground text-xs">Gross Margin</div>
           </div>
           <div className="text-center">
             <div className="text-[#3788d8] font-bold text-lg">18%</div>
-            <div className="text-gray-600 text-xs">Net Margin</div>
+            <div className="text-muted-foreground text-xs">Net Margin</div>
           </div>
         </div>
       </Card>
 
       {/* AI Chat Interface Overlay */}
-      <Card className="absolute bottom-4 left-4 right-4 bg-white rounded-lg shadow-2xl p-3 md:p-4 border border-gray-200">
+      <Card className="absolute bottom-4 left-4 right-4 bg-card rounded-lg shadow-2xl p-3 md:p-4 border border-border">
         <div className="flex items-start space-x-3">
           <div className="w-8 h-8 bg-[#3788d8] rounded-full flex items-center justify-center flex-shrink-0">
             <svg
@@ -256,8 +256,8 @@ function FinancialDashboardPreview() {
             </svg>
           </div>
           <div className="flex-1">
-            <div className="bg-gray-100 rounded-lg p-3 mb-2">
-              <p className="text-gray-800 text-sm">
+            <div className="bg-secondary rounded-lg p-3 mb-2">
+              <p className="text-foreground text-sm">
                 💬 "Why did gross margin drop last month?"
               </p>
             </div>
@@ -273,7 +273,7 @@ function FinancialDashboardPreview() {
                   style={{ animationDelay: "0.2s" }}
                 ></div>
               </div>
-              <span className="text-gray-500 text-xs">
+              <span className="text-muted-foreground text-xs">
                 AI analyzing your data...
               </span>
             </div>

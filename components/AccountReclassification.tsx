@@ -178,7 +178,7 @@ export default function AccountReclassification() {
 
   if (isLoading) {
     return (
-      <div className="max-w-4xl mx-auto p-6 bg-white rounded-lg shadow">
+      <div className="max-w-4xl mx-auto p-6 bg-card rounded-lg shadow">
         <div className="flex items-center justify-center h-64">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
         </div>
@@ -187,7 +187,7 @@ export default function AccountReclassification() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-white rounded-lg shadow">
+    <div className="max-w-4xl mx-auto p-6 bg-card rounded-lg shadow">
       <div className="flex items-center gap-2 mb-4">
         <h2 className="text-2xl font-semibold">Account Classification</h2>
         <FeedbackButton 
@@ -200,7 +200,7 @@ export default function AccountReclassification() {
         />
       </div>
       <table className="min-w-full text-sm">
-        <thead className="bg-gray-100">
+        <thead className="bg-secondary">
           <tr>
             <th className="px-4 py-2 text-left">NetSuite Type</th>
             <th className="px-4 py-2 text-left">Default</th>
@@ -212,7 +212,7 @@ export default function AccountReclassification() {
           {data.map(r => (
             <tr key={r.netSuiteType} className="border-t">
               <td className="px-4 py-2">{r.netSuiteType}</td>
-              <td className="px-4 py-2 text-gray-600">{r.defaultName}</td>
+              <td className="px-4 py-2 text-muted-foreground">{r.defaultName}</td>
               <td className="px-4 py-2">
                 <select
                   className={`border rounded px-2 py-1 w-full ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}

@@ -92,7 +92,9 @@ export default function DashboardTotalRevenueCard({
   // Render sparkline
   const renderSparkline = (values: number[]) => {
     if (!values || values.length < 2) {
-      return <div className="w-full h-full bg-gray-100 rounded opacity-50" />;
+      return (
+        <div className="w-full h-full bg-muted/20 rounded opacity-50" />
+      );
     }
 
     const min = Math.min(...values);
@@ -138,19 +140,19 @@ export default function DashboardTotalRevenueCard({
     <Card className="h-full">
       <CardContent className="p-4 flex flex-col h-full">
         <div className="flex items-center justify-between mb-2">
-          <div className="text-xs font-semibold tracking-wider text-gray-500 uppercase">
+          <div className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             {title}
           </div>
         </div>
 
-        <div className="text-2xl font-semibold text-gray-900 mb-2">
+        <div className="text-2xl font-semibold text-foreground mb-2">
           {formatCurrency(revenueData.currentValue)}
         </div>
 
         <div className="flex items-center gap-2 text-sm mb-3">
           <span
             className={`inline-flex items-center gap-1 ${
-              isPositive ? "text-green-600" : "text-red-600"
+              isPositive ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
             }`}
           >
             {isPositive ? (
@@ -160,7 +162,9 @@ export default function DashboardTotalRevenueCard({
             )}
             {isPositive ? "↑" : "↓"} {Math.abs(revenueData.change).toFixed(1)}%
           </span>
-          <span className="text-gray-500">from last period</span>
+          <span className="text-muted-foreground">
+            from last period
+          </span>
         </div>
 
         <div className="mt-auto flex-1 min-h-0">

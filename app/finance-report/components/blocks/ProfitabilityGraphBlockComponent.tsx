@@ -608,17 +608,17 @@ export default function ProfitabilityGraphBlockComponent({
         />
 
         {/* Right Sidebar - Full height of the page */}
-        <div className="fixed top-0 right-0 h-full w-[400px] bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-[400px] bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-            <h2 className="text-base font-semibold text-gray-900">
+            <h2 className="text-base font-semibold text-foreground">
               Chart Settings
             </h2>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleCancelEdit}
-              className="h-8 w-8 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+              className="h-8 w-8 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-muted"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -629,20 +629,20 @@ export default function ProfitabilityGraphBlockComponent({
             <div className="p-6 space-y-8">
               {/* Chart Title */}
               <div className="space-y-3">
-                <Label className="text-sm font-medium text-gray-700">
+                <Label className="text-sm font-medium text-foreground">
                   Title
                 </Label>
                 <Input
                   value={previewData.title}
                   onChange={(e) => updatePreviewData("title", e.target.value)}
                   placeholder="Chart title"
-                  className="h-9 text-sm border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  className="h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
               {/* Description */}
               <div className="space-y-3">
-                <Label className="text-sm font-medium text-gray-700">
+                <Label className="text-sm font-medium text-foreground">
                   Description
                 </Label>
                 <Input
@@ -651,27 +651,27 @@ export default function ProfitabilityGraphBlockComponent({
                     updatePreviewData("description", e.target.value)
                   }
                   placeholder="Chart description"
-                  className="h-9 text-sm border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  className="h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
-              <div className="h-px bg-gray-200" />
+              <div className="h-px bg-secondary" />
 
               {/* Chart Options */}
               <div className="space-y-4">
-                <Label className="text-sm font-medium text-gray-700">
+                <Label className="text-sm font-medium text-foreground">
                   Display Options
                 </Label>
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Legend</span>
+                    <span className="text-sm text-muted-foreground">Legend</span>
                     <button
                       onClick={() =>
                         updatePreviewData("showLegend", !previewData.showLegend)
                       }
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                        previewData.showLegend ? "bg-green-500" : "bg-gray-400"
+                        previewData.showLegend ? "bg-green-50 dark:bg-green-900/200" : "bg-gray-400"
                       }`}
                     >
                       <span
@@ -685,13 +685,13 @@ export default function ProfitabilityGraphBlockComponent({
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Grid lines</span>
+                    <span className="text-sm text-muted-foreground">Grid lines</span>
                     <button
                       onClick={() =>
                         updatePreviewData("showGrid", !previewData.showGrid)
                       }
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                        previewData.showGrid ? "bg-green-500" : "bg-gray-400"
+                        previewData.showGrid ? "bg-green-50 dark:bg-green-900/200" : "bg-gray-400"
                       }`}
                     >
                       <span
@@ -705,7 +705,7 @@ export default function ProfitabilityGraphBlockComponent({
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-xs text-gray-500 uppercase tracking-wide">
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">
                       Line thickness
                     </Label>
                     <Select
@@ -714,10 +714,10 @@ export default function ProfitabilityGraphBlockComponent({
                         updatePreviewData("lineThickness", parseInt(value))
                       }
                     >
-                      <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="Select thickness" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                      <SelectContent className="bg-white border border-border shadow-lg">
                         <SelectItem value="1">Thin (1px)</SelectItem>
                         <SelectItem value="2">Medium (2px)</SelectItem>
                         <SelectItem value="3">Thick (3px)</SelectItem>
@@ -726,7 +726,7 @@ export default function ProfitabilityGraphBlockComponent({
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-xs text-gray-500 uppercase tracking-wide">
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">
                       Color scheme
                     </Label>
                     <Select
@@ -735,10 +735,10 @@ export default function ProfitabilityGraphBlockComponent({
                         updatePreviewData("colorScheme", value)
                       }
                     >
-                      <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="Select color scheme" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                      <SelectContent className="bg-white border border-border shadow-lg">
                         <SelectItem value="default">
                           Default (Green/Red)
                         </SelectItem>
@@ -764,7 +764,7 @@ export default function ProfitabilityGraphBlockComponent({
               <Button
                 variant="outline"
                 onClick={handleCancelEdit}
-                className="flex-1 h-9 text-sm font-medium border-gray-200 text-gray-700 hover:bg-gray-50"
+                className="flex-1 h-9 text-sm font-medium border-border text-foreground hover:bg-muted"
               >
                 Cancel
               </Button>
@@ -781,8 +781,8 @@ export default function ProfitabilityGraphBlockComponent({
       <div
         className={`group relative rounded-lg border bg-white transition-all duration-200 ${
           isSelected
-            ? "ring-2 ring-blue-500 border-blue-200"
-            : "border-gray-200 hover:border-gray-300"
+            ? "ring-2 ring-blue-500 border-blue-200 dark:border-blue-800"
+            : "border-border hover:border-border"
         } ${isDragging ? "opacity-50" : ""}`}
         onClick={onSelect}
         onMouseEnter={() => setIsHovered(true)}
@@ -792,13 +792,13 @@ export default function ProfitabilityGraphBlockComponent({
         <div className="flex items-center justify-between p-4 border-b border-gray-100">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
-              <BarChart3 className="w-4 h-4 text-green-600" />
+              <BarChart3 className="w-4 h-4 text-green-600 dark:text-green-400" />
             </div>
             <div>
-              <h3 className="text-sm font-medium text-gray-900">
+              <h3 className="text-sm font-medium text-foreground">
                 {previewData.title}
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-muted-foreground">
                 Break-even analysis and profitability
               </p>
             </div>
@@ -812,7 +812,7 @@ export default function ProfitabilityGraphBlockComponent({
               size="sm"
               variant="ghost"
               onClick={handleEdit}
-              className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50"
+              className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
               title="Edit chart settings"
             >
               <Edit className="w-4 h-4" />
@@ -821,7 +821,7 @@ export default function ProfitabilityGraphBlockComponent({
               size="sm"
               variant="ghost"
               onClick={handleDelete}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
               title="Delete chart"
             >
               <Trash2 className="w-4 h-4" />
@@ -839,12 +839,12 @@ export default function ProfitabilityGraphBlockComponent({
               {/* Revenue */}
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
-                  <div className="mr-2 h-3 w-3 rounded-full bg-green-500"></div>
-                  <span className="text-xs font-medium uppercase text-gray-500">
+                  <div className="mr-2 h-3 w-3 rounded-full bg-green-50 dark:bg-green-900/200"></div>
+                  <span className="text-xs font-medium uppercase text-muted-foreground">
                     Revenue
                   </span>
                 </div>
-                <span className="text-lg font-semibold text-gray-900">
+                <span className="text-lg font-semibold text-foreground">
                   {hoveredPoint
                     ? `$${hoveredPoint.revenueY.toLocaleString()}`
                     : `$${(chartData && chartData.revenue
@@ -856,12 +856,12 @@ export default function ProfitabilityGraphBlockComponent({
               {/* Total Costs */}
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
-                  <div className="mr-2 h-3 w-3 rounded-full bg-red-500"></div>
-                  <span className="text-xs font-medium uppercase text-gray-500">
+                  <div className="mr-2 h-3 w-3 rounded-full bg-red-50 dark:bg-red-900/200"></div>
+                  <span className="text-xs font-medium uppercase text-muted-foreground">
                     Total Costs
                   </span>
                 </div>
-                <span className="text-lg font-semibold text-gray-900">
+                <span className="text-lg font-semibold text-foreground">
                   {hoveredPoint
                     ? `$${hoveredPoint.costsY.toLocaleString()}`
                     : `$${(chartData && chartData.totalCosts
@@ -874,11 +874,11 @@ export default function ProfitabilityGraphBlockComponent({
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
                   <div className="mr-2 h-3 w-3 rounded-full bg-indigo-500"></div>
-                  <span className="text-xs font-medium uppercase text-gray-500">
+                  <span className="text-xs font-medium uppercase text-muted-foreground">
                     Gross Profit
                   </span>
                 </div>
-                <span className="text-lg font-semibold text-gray-900">
+                <span className="text-lg font-semibold text-foreground">
                   {hoveredPoint
                     ? `$${(
                         hoveredPoint.revenueY - hoveredPoint.costsY
@@ -892,12 +892,12 @@ export default function ProfitabilityGraphBlockComponent({
               {/* Operating Profit */}
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
-                  <div className="mr-2 h-3 w-3 rounded-full bg-yellow-500"></div>
-                  <span className="text-xs font-medium uppercase text-gray-500">
+                  <div className="mr-2 h-3 w-3 rounded-full bg-yellow-50 dark:bg-yellow-900/200"></div>
+                  <span className="text-xs font-medium uppercase text-muted-foreground">
                     Operating Profit
                   </span>
                 </div>
-                <span className="text-lg font-semibold text-gray-900">
+                <span className="text-lg font-semibold text-foreground">
                   {chartData && chartData.operatingProfit !== undefined
                     ? `$${chartData.operatingProfit.toLocaleString()}`
                     : "$0"}
@@ -907,11 +907,11 @@ export default function ProfitabilityGraphBlockComponent({
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
                   <div className="mr-2 h-3 w-3 rounded-full bg-indigo-600"></div>
-                  <span className="text-xs font-medium uppercase text-gray-500">
+                  <span className="text-xs font-medium uppercase text-muted-foreground">
                     Breakeven
                   </span>
                 </div>
-                <span className="text-lg font-semibold text-gray-900">
+                <span className="text-lg font-semibold text-foreground">
                   {chartData && chartData.breakEvenPoint
                     ? `$${chartData.breakEvenPoint.y.toLocaleString()}`
                     : "$0"}
@@ -921,11 +921,11 @@ export default function ProfitabilityGraphBlockComponent({
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
                   <div className="mr-2 h-3 w-3 rounded-full bg-green-700"></div>
-                  <span className="text-xs font-medium uppercase text-gray-500">
+                  <span className="text-xs font-medium uppercase text-muted-foreground">
                     Margin of Safety
                   </span>
                 </div>
-                <span className="text-lg font-semibold text-gray-900">
+                <span className="text-lg font-semibold text-foreground">
                   {chartData && chartData.revenue && chartData.breakEvenPoint
                     ? `$${(
                         chartData.revenue[chartData.revenue.length - 1] -
@@ -938,11 +938,11 @@ export default function ProfitabilityGraphBlockComponent({
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
                   <div className="mr-2 h-3 w-3 rounded-full bg-red-400"></div>
-                  <span className="text-xs font-medium uppercase text-gray-500">
+                  <span className="text-xs font-medium uppercase text-muted-foreground">
                     Variable Costs Ratio
                   </span>
                 </div>
-                <span className="text-lg font-semibold text-gray-900">
+                <span className="text-lg font-semibold text-foreground">
                   {chartData && chartData.variableCosts && chartData.revenue
                     ? `${(
                         chartData.variableCosts[
@@ -956,11 +956,11 @@ export default function ProfitabilityGraphBlockComponent({
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
                   <div className="mr-2 h-3 w-3 rounded-full bg-gray-700"></div>
-                  <span className="text-xs font-medium uppercase text-gray-500">
+                  <span className="text-xs font-medium uppercase text-muted-foreground">
                     Fixed Costs
                   </span>
                 </div>
-                <span className="text-lg font-semibold text-gray-900">
+                <span className="text-lg font-semibold text-foreground">
                   {chartData && chartData.fixedCosts
                     ? `$${chartData.fixedCosts[0].toLocaleString()}`
                     : "$0"}
@@ -1456,24 +1456,24 @@ export default function ProfitabilityGraphBlockComponent({
           {/* Legend positioned below the chart */}
           <div className="mt-4 flex justify-center items-center space-x-6 md:hidden">
             <div className="flex items-center">
-              <div className="w-4 h-0.5 bg-green-500 mr-2"></div>
-              <span className="text-sm font-medium text-gray-700">Revenue</span>
+              <div className="w-4 h-0.5 bg-green-50 dark:bg-green-900/200 mr-2"></div>
+              <span className="text-sm font-medium text-foreground">Revenue</span>
             </div>
             <div className="flex items-center">
-              <div className="w-4 h-0.5 bg-red-500 mr-2"></div>
-              <span className="text-sm font-medium text-gray-700">
+              <div className="w-4 h-0.5 bg-red-50 dark:bg-red-900/200 mr-2"></div>
+              <span className="text-sm font-medium text-foreground">
                 Variable Costs
               </span>
             </div>
             <div className="flex items-center">
               <div className="w-4 h-0.5 bg-gray-800 mr-2"></div>
-              <span className="text-sm font-medium text-gray-700">
+              <span className="text-sm font-medium text-foreground">
                 Fixed Costs
               </span>
             </div>
             <div className="flex items-center">
               <div className="h-3 w-3 rounded-full bg-indigo-500 mr-2"></div>
-              <span className="text-sm font-medium text-gray-700">
+              <span className="text-sm font-medium text-foreground">
                 Breakeven
               </span>
             </div>

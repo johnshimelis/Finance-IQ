@@ -114,10 +114,10 @@ export default function BalanceSheetTableSimple({ data, loading, error, classNam
       {loading ? (
         <div className="p-6 text-center">Loading…</div>
       ) : error ? (
-        <div className="p-6 text-center text-red-600">{error}</div>
+        <div className="p-6 text-center text-red-600 dark:text-red-400">{error}</div>
       ) : (
-        <table className="w-full text-sm text-gray-800">
-          <thead className="bg-gray-100 font-medium">
+        <table className="w-full text-sm text-foreground">
+          <thead className="bg-secondary font-medium">
             <tr>
               <th className="px-6 py-3 text-left">Account</th>
               <th className="px-6 py-3 text-right">Type</th>
@@ -129,9 +129,9 @@ export default function BalanceSheetTableSimple({ data, loading, error, classNam
               <tr
                 key={r.id}
                 className={[
-                  r.isSubheader && 'bg-gray-200 font-semibold',
-                  r.isTotal     && 'bg-blue-50 text-blue-800 font-semibold',
-                  r.isNetTotal  && 'bg-green-50 text-green-800 font-semibold',
+                  r.isSubheader && 'bg-secondary font-semibold',
+                  r.isTotal     && 'bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 font-semibold',
+                  r.isNetTotal  && 'bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300 font-semibold',
                 ].filter(Boolean).join(' ')}>
                 <td className={`px-6 py-2 ${r.level ? 'pl-' + (6 + r.level * 2) : ''}`}>
                   {r.isSubheader && r.level > 0 && (

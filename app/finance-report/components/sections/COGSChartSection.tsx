@@ -373,18 +373,18 @@ export default function COGSChartSection({
     <div className="w-full space-y-6">
       {/* Summary Statistics */}
       {chartConfig?.showSummary !== false && (
-        <div className="grid grid-cols-2 gap-4 p-4 bg-red-50 rounded-lg border border-red-100">
+        <div className="grid grid-cols-2 gap-4 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-100">
           <div className="text-center">
-            <div className="text-2xl font-bold text-red-600">
+            <div className="text-2xl font-bold text-red-600 dark:text-red-400">
               {formatCurrency(summaryStats.totalCOGS)}
             </div>
-            <div className="text-sm text-gray-600">Total COGS</div>
+            <div className="text-sm text-muted-foreground">Total COGS</div>
           </div>
           <div className="text-center">
             <div className="text-2xl font-bold text-orange-600">
               {summaryStats.cogsPercentage.toFixed(1)}%
             </div>
-            <div className="text-sm text-gray-600">% of Revenue</div>
+            <div className="text-sm text-muted-foreground">% of Revenue</div>
           </div>
         </div>
       )}
@@ -411,7 +411,7 @@ export default function COGSChartSection({
                 className="w-3 h-3 rounded-full"
                 style={{ backgroundColor: metric.color }}
               />
-              <span className="text-sm text-gray-700">{metric.label}</span>
+              <span className="text-sm text-foreground">{metric.label}</span>
             </div>
           ))}
         </div>

@@ -171,8 +171,8 @@ export default function ClassificationChartBlockComponent({
         className={cn(
           'group relative p-4 rounded-lg border-2 transition-all',
           isSelected
-            ? 'border-blue-500 bg-blue-50'
-            : 'border-transparent hover:border-gray-200 hover:bg-gray-50',
+            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+            : 'border-transparent hover:border-border hover:bg-muted',
           isDragging ? 'opacity-50' : ''
         )}
         onClick={onSelect}
@@ -186,7 +186,7 @@ export default function ClassificationChartBlockComponent({
             className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <GripVertical className="w-4 h-4 text-gray-400" />
+            <GripVertical className="w-4 h-4 text-muted-foreground" />
           </div>
 
           <div className="flex-1">
@@ -194,7 +194,7 @@ export default function ClassificationChartBlockComponent({
               <EditableContent
                 initialValue={block.title}
                 onSave={handleTitleChange}
-                className="text-base font-medium text-gray-600"
+                className="text-base font-medium text-muted-foreground"
                 isTitle={true}
               />
               <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -208,17 +208,17 @@ export default function ClassificationChartBlockComponent({
                     e.stopPropagation()
                     onDelete(block.id)
                   }}
-                  className="h-7 w-7 p-0 text-red-500 hover:bg-red-50"
+                  className="h-7 w-7 p-0 text-red-500 hover:bg-red-50 dark:bg-red-900/20"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
             </div>
             
-            <div className="text-center py-10 px-4 bg-gray-50 rounded-lg border border-dashed">
+            <div className="text-center py-10 px-4 bg-muted rounded-lg border border-dashed">
               <BarChartIcon className="mx-auto h-12 w-12 text-gray-300" />
-              <p className="mt-4 text-sm text-gray-500">No data available for the selected period.</p>
-              <p className="mt-1 text-xs text-gray-400">Please select a different period or check the classification settings.</p>
+              <p className="mt-4 text-sm text-muted-foreground">No data available for the selected period.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Please select a different period or check the classification settings.</p>
             </div>
           </div>
         </div>
@@ -231,8 +231,8 @@ export default function ClassificationChartBlockComponent({
       className={cn(
         'group relative p-4 rounded-lg border-2 transition-all',
         isSelected
-          ? 'border-blue-500 bg-blue-50'
-          : 'border-transparent hover:border-gray-200 hover:bg-gray-50',
+          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+          : 'border-transparent hover:border-border hover:bg-muted',
         isDragging ? 'opacity-50' : ''
       )}
       onClick={onSelect}
@@ -246,7 +246,7 @@ export default function ClassificationChartBlockComponent({
           className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
           onMouseDown={(e) => e.stopPropagation()}
         >
-          <GripVertical className="w-4 h-4 text-gray-400" />
+          <GripVertical className="w-4 h-4 text-muted-foreground" />
         </div>
 
         <div className="flex-1">
@@ -254,7 +254,7 @@ export default function ClassificationChartBlockComponent({
             <EditableContent
               initialValue={block.title}
               onSave={handleTitleChange}
-              className="text-base font-medium text-gray-600"
+              className="text-base font-medium text-muted-foreground"
               isTitle={true}
             />
             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -268,7 +268,7 @@ export default function ClassificationChartBlockComponent({
                   e.stopPropagation()
                   onDelete(block.id)
                 }}
-                className="h-7 w-7 p-0 text-red-500 hover:bg-red-50"
+                className="h-7 w-7 p-0 text-red-500 hover:bg-red-50 dark:bg-red-900/20"
               >
                 <Trash2 className="h-4 w-4" />
               </Button>

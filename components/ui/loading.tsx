@@ -36,7 +36,7 @@ export function Loading({
       {/* Sophisticated loading animation */}
       <div className={cn("relative", sizeClasses[size])}>
         {/* Outer ring */}
-        <div className="absolute inset-0 rounded-full border-2 border-gray-200"></div>
+        <div className="absolute inset-0 rounded-full border-2 border-border"></div>
         
         {/* Animated ring */}
         <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[#0074C7] border-r-[#59C1E8] animate-spin"></div>
@@ -89,7 +89,7 @@ export function LoadingScreen({
 }: { text?: string; className?: string }) {
   return (
     <div className={cn(
-      "min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 flex items-center justify-center p-4",
+      "min-h-screen bg-gradient-to-br from-muted/30 via-background to-muted/20 flex items-center justify-center p-4",
       className
     )}>
       <div className="text-center">

@@ -652,7 +652,7 @@ export default function ProfitabilityChart({ onHoveredPointChange, calculatedMet
   return (
     <div className="rounded-md bg-white p-4">
       {/* Data source indicator with help button */}
-      <div className="mb-2 text-xs text-gray-500 flex items-center">
+      <div className="mb-2 text-xs text-muted-foreground flex items-center">
         <span>{calculatedMetrics ? "📊 Chart data from your financial records" : "📊 Demo data (no financial data available)"}</span>
         <div className="relative ml-2">
           <div 
@@ -664,17 +664,17 @@ export default function ProfitabilityChart({ onHoveredPointChange, calculatedMet
           
           {/* Help tooltip - positioned below the button */}
           {showHelpTooltip && (
-            <div className="absolute z-10 top-6 left-0 bg-white p-3 rounded-md shadow-lg border border-gray-200 w-[280px]">
+            <div className="absolute z-10 top-6 left-0 bg-white p-3 rounded-md shadow-lg border border-border w-[280px]">
               <div className="flex justify-between items-start mb-2">
-                <span className="font-bold text-sm text-gray-700">How This Chart Works</span>
+                <span className="font-bold text-sm text-foreground">How This Chart Works</span>
                 <button 
                   onClick={toggleHelpTooltip}
-                  className="text-gray-500 hover:text-gray-700"
+                  className="text-muted-foreground hover:text-foreground"
                 >
                   ×
                 </button>
               </div>
-              <ul className="text-xs text-gray-600 space-y-1.5">
+              <ul className="text-xs text-muted-foreground space-y-1.5">
                 <li>• Green Line: Revenue (starts at 0)</li>
                 <li>• Red Line: Total Costs (Fixed + Variable)</li>
                 <li>• Black Line: Your Fixed Costs</li>
@@ -1284,20 +1284,20 @@ export default function ProfitabilityChart({ onHoveredPointChange, calculatedMet
       {/* Legend positioned below the chart */}
       <div className="mt-4 flex justify-center items-center space-x-6">
         <div className="flex items-center">
-          <div className="w-4 h-0.5 bg-green-500 mr-2"></div>
-          <span className="text-sm font-medium text-gray-700">Revenue</span>
+          <div className="w-4 h-0.5 bg-green-50 dark:bg-green-900/200 mr-2"></div>
+          <span className="text-sm font-medium text-foreground">Revenue</span>
         </div>
         <div className="flex items-center">
-          <div className="w-4 h-0.5 bg-red-500 mr-2"></div>
-          <span className="text-sm font-medium text-gray-700">Variable Costs</span>
+          <div className="w-4 h-0.5 bg-red-50 dark:bg-red-900/200 mr-2"></div>
+          <span className="text-sm font-medium text-foreground">Variable Costs</span>
         </div>
         <div className="flex items-center">
           <div className="w-4 h-0.5 bg-gray-800 mr-2"></div>
-          <span className="text-sm font-medium text-gray-700">Fixed Costs</span>
+          <span className="text-sm font-medium text-foreground">Fixed Costs</span>
         </div>
         <div className="flex items-center">
           <div className="h-3 w-3 rounded-full bg-indigo-500 mr-2"></div>
-          <span className="text-sm font-medium text-gray-700">Breakeven</span>
+          <span className="text-sm font-medium text-foreground">Breakeven</span>
         </div>
       </div>
     </div>

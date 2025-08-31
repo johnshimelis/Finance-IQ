@@ -93,7 +93,7 @@ export default function FutureOutlookSection({
             key={`outlook-${financialData?.period.startDate || 'default'}`}
           />
           {financialData && (
-            <div className="mt-4 text-xs text-gray-500">
+            <div className="mt-4 text-xs text-muted-foreground">
               Analysis based on financial data from {financialData.period.startDate} to {financialData.period.endDate}
             </div>
           )}

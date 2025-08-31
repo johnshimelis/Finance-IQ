@@ -36,14 +36,14 @@ export function ProfitabilitySection({
   return (
     <div>
       {/* Section Header */}
-      <div className="border-b bg-gray-50 px-4 py-2">
+      <div className="border-b bg-muted px-4 py-2">
         <div className="flex items-center">
           <div
-            className="mr-2 flex h-6 w-6 items-center justify-center rounded text-xs font-bold text-white bg-blue-500"
+            className="mr-2 flex h-6 w-6 items-center justify-center rounded text-xs font-bold text-white bg-blue-50 dark:bg-blue-900/200"
           >
             A
           </div>
-          <span className="font-medium text-gray-700">PROFITABILITY</span>
+          <span className="font-medium text-foreground">PROFITABILITY</span>
           
           {/* Standard period display when not comparing */}
           {period && !isComparing && (
@@ -68,8 +68,8 @@ export function ProfitabilitySection({
         <div
           key={index}
           className={cn(
-            "border-b py-4 text-sm cursor-pointer hover:bg-gray-100 transition-colors",
-            index % 2 === 0 ? "bg-white" : "bg-gray-50",
+            "border-b py-4 text-sm cursor-pointer hover:bg-secondary transition-colors",
+            index % 2 === 0 ? "bg-white" : "bg-muted",
           )}
           onClick={() => onKpiClick(item)}
         >
@@ -77,7 +77,7 @@ export function ProfitabilitySection({
           <div className="flex items-center px-8">
             {/* Metric Name - on the left */}
             <div className="flex items-center flex-1">
-              {item.alert && <div className="mr-2 h-2 w-2 rounded-full bg-red-500"></div>}
+              {item.alert && <div className="mr-2 h-2 w-2 rounded-full bg-red-50 dark:bg-red-900/200"></div>}
               <div className="font-medium">{item.name}</div>
             </div>
             
@@ -91,7 +91,7 @@ export function ProfitabilitySection({
                 
                 {/* Comparison month value */}
                 <div className="text-center">
-                  <span className="font-medium text-lg text-gray-600">
+                  <span className="font-medium text-lg text-muted-foreground">
                     {isTargetComparison ? "—" : item.comparisonValue}
                   </span>
                 </div>
@@ -104,7 +104,7 @@ export function ProfitabilitySection({
                     </span>
                   )}
                   {isTargetComparison && (
-                    <span className="font-medium text-lg text-gray-400">—</span>
+                    <span className="font-medium text-lg text-muted-foreground">—</span>
                   )}
                 </div>
               </div>
@@ -120,9 +120,9 @@ export function ProfitabilitySection({
                     )}
                   >
                     {item.direction === "up" ? (
-                      <ArrowUp className={cn("h-3 w-3", item.status === "positive" ? "text-[#0074C7]" : "text-red-600")} />
+                      <ArrowUp className={cn("h-3 w-3", item.status === "positive" ? "text-[#0074C7]" : "text-red-600 dark:text-red-400")} />
                     ) : (
-                      <ArrowDown className={cn("h-3 w-3", item.status === "positive" ? "text-[#0074C7]" : "text-red-600")} />
+                      <ArrowDown className={cn("h-3 w-3", item.status === "positive" ? "text-[#0074C7]" : "text-red-600 dark:text-red-400")} />
                     )}
                   </div>
                 </div>

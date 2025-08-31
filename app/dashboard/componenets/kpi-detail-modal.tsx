@@ -135,17 +135,17 @@ export function KpiDetailModal({ isOpen, onClose, kpi }: KpiDetailModalProps) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div
         ref={modalRef}
-        className="relative mx-4 max-h-[90vh] w-full max-w-4xl overflow-auto rounded-lg bg-white shadow-xl"
+        className="relative mx-4 max-h-[90vh] w-full max-w-4xl overflow-auto rounded-lg bg-card shadow-xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b p-4">
+        <div className="flex items-center justify-between border-b border-border p-4">
           <div className="flex items-center">
-            <div className={`flex h-8 w-8 items-center justify-center rounded ${kpi.status === "positive" ? "bg-green-500" : "bg-red-500"} text-white`}>
+            <div className={`flex h-8 w-8 items-center justify-center rounded ${kpi.status === "positive" ? "bg-green-50 dark:bg-green-900/200" : "bg-red-50 dark:bg-red-900/200"} text-white`}>
               <X className="h-5 w-5" />
             </div>
-            <h2 className="ml-3 text-xl font-medium text-gray-800">{kpi.name}</h2>
+            <h2 className="ml-3 text-xl font-medium text-foreground">{kpi.name}</h2>
           </div>
-          <button onClick={onClose} className="rounded-full p-1 hover:bg-gray-100">
+          <button onClick={onClose} className="rounded-full p-1 hover:bg-accent">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -154,13 +154,13 @@ export function KpiDetailModal({ isOpen, onClose, kpi }: KpiDetailModalProps) {
         <div className="grid grid-cols-1 md:grid-cols-3">
           {/* Left column - Description and Chart */}
           <div className="col-span-2 p-4">
-            <p className="mb-4 text-sm text-gray-600">{getDescription()}</p>
+            <p className="mb-4 text-sm text-muted-foreground">{getDescription()}</p>
 
             {/* Formula */}
             {kpi.name === "Accounts Receivable Days*" && (
-              <div className="mb-4 text-xs text-gray-500">
+              <div className="mb-4 text-xs text-muted-foreground">
                 Accounts Receivable Days = Accounts Receivable × Month starting March 2025 Length ÷ Revenue
-                <button className="ml-2 text-blue-500 underline">expand</button>
+                <button className="ml-2 text-primary underline">expand</button>
               </div>
             )}
 
@@ -168,7 +168,7 @@ export function KpiDetailModal({ isOpen, onClose, kpi }: KpiDetailModalProps) {
             <div className="mt-4 h-64 w-full">
               <div className="relative h-full w-full">
                 {/* Y-axis labels */}
-                <div className="absolute left-0 top-0 flex h-full flex-col justify-between text-xs text-gray-500">
+                <div className="absolute left-0 top-0 flex h-full flex-col justify-between text-xs text-muted-foreground">
                   {[maxValue, maxValue * 0.8, maxValue * 0.6, maxValue * 0.4, maxValue * 0.2, 0].map((value, i) => (
                     <div key={i} className="flex items-center">
                       <span>
@@ -184,7 +184,7 @@ export function KpiDetailModal({ isOpen, onClose, kpi }: KpiDetailModalProps) {
                   {[0, 1, 2, 3, 4, 5].map((i) => (
                     <div
                       key={i}
-                      className="absolute border-t border-dashed border-gray-200"
+                      className="absolute border-t border-dashed border-border"
                       style={{
                         top: `${i * 20}%`,
                         left: "0",
@@ -229,7 +229,7 @@ export function KpiDetailModal({ isOpen, onClose, kpi }: KpiDetailModalProps) {
                   </svg>
 
                   {/* X-axis labels */}
-                  <div className="mt-2 flex justify-between text-xs text-gray-500">
+                  <div className="mt-2 flex justify-between text-xs text-muted-foreground">
                     {chartData.map((_, i) => (
                       <div key={i} className="flex flex-col items-center">
                         <span>{months[i]}</span>
@@ -243,11 +243,11 @@ export function KpiDetailModal({ isOpen, onClose, kpi }: KpiDetailModalProps) {
           </div>
 
           {/* Right column - Stats */}
-          <div className="border-l p-4">
+          <div className="border-l border-border p-4">
             <div className="space-y-6">
               {/* Current value */}
               <div>
-                <h3 className="text-sm font-medium text-gray-500">CURRENT VALUE</h3>
+                <h3 className="text-sm font-medium text-muted-foreground">CURRENT VALUE</h3>
                 <div className="flex items-center mt-2">
                   {/* Fixed width icon container */}
                   <div className="w-[60px] flex justify-center">
@@ -255,27 +255,27 @@ export function KpiDetailModal({ isOpen, onClose, kpi }: KpiDetailModalProps) {
                       className={`flex items-center justify-center w-7 h-7 rounded-full ${kpi.status === "positive" ? "bg-[#0074C7]/10" : "bg-red-100"}`}
                     >
                       {kpi.direction === "up" ? (
-                        <ArrowUp className={`h-3 w-3 ${kpi.status === "positive" ? "text-[#0074C7]" : "text-red-600"}`} />
+                        <ArrowUp className={`h-3 w-3 ${kpi.status === "positive" ? "text-[#0074C7]" : "text-red-600 dark:text-red-400"}`} />
                       ) : (
-                        <ArrowDown className={`h-3 w-3 ${kpi.status === "positive" ? "text-[#0074C7]" : "text-red-600"}`} />
+                        <ArrowDown className={`h-3 w-3 ${kpi.status === "positive" ? "text-[#0074C7]" : "text-red-600 dark:text-red-400"}`} />
                       )}
                     </div>
                   </div>
-                  <span className="text-2xl font-bold">{kpi.result}</span>
+                  <span className="text-2xl font-bold text-foreground">{kpi.result}</span>
                 </div>
               </div>
 
               {/* Change from prior month */}
               <div>
-                <h3 className="text-sm font-medium text-gray-500">CHANGE FROM PRIOR MONTH</h3>
+                <h3 className="text-sm font-medium text-muted-foreground">CHANGE FROM PRIOR MONTH</h3>
                 <div className="flex items-center mt-2">
                   {/* Fixed width icon container */}
                   <div className="w-[60px] flex justify-center">
-                    <div className={`flex items-center justify-center w-7 h-7 rounded-full ${priorMonthChange > 0 ? "bg-green-100" : "bg-red-100"}`}>
+                    <div className={`flex items-center justify-center w-7 h-7 rounded-full ${priorMonthChange > 0 ? "bg-green-100 dark:bg-green-900/20" : "bg-red-100 dark:bg-red-900/20"}`}>
                       {priorMonthChange > 0 ? (
-                        <ArrowUp className={`h-3 w-3 ${priorMonthChange > 0 ? "text-green-600" : "text-red-600"}`} />
+                        <ArrowUp className={`h-3 w-3 ${priorMonthChange > 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`} />
                       ) : (
-                        <ArrowDown className="h-3 w-3 text-red-600" />
+                        <ArrowDown className="h-3 w-3 text-red-600 dark:text-red-400" />
                       )}
                     </div>
                   </div>
@@ -287,15 +287,15 @@ export function KpiDetailModal({ isOpen, onClose, kpi }: KpiDetailModalProps) {
 
               {/* Change from Mar 24 */}
               <div>
-                <h3 className="text-sm font-medium text-gray-500">CHANGE FROM MAR 24</h3>
+                <h3 className="text-sm font-medium text-muted-foreground">CHANGE FROM MAR 24</h3>
                 <div className="flex items-center mt-2">
                   {/* Fixed width icon container */}
                   <div className="w-[60px] flex justify-center">
-                    <div className={`flex items-center justify-center w-7 h-7 rounded-full ${mar24Change > 0 ? "bg-green-100" : "bg-red-100"}`}>
+                    <div className={`flex items-center justify-center w-7 h-7 rounded-full ${mar24Change > 0 ? "bg-green-100 dark:bg-green-900/20" : "bg-red-100 dark:bg-red-900/20"}`}>
                       {mar24Change > 0 ? (
-                        <ArrowUp className={`h-3 w-3 ${mar24Change > 0 ? "text-green-600" : "text-red-600"}`} />
+                        <ArrowUp className={`h-3 w-3 ${mar24Change > 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`} />
                       ) : (
-                        <ArrowDown className="h-3 w-3 text-red-600" />
+                        <ArrowDown className="h-3 w-3 text-red-600 dark:text-red-400" />
                       )}
                     </div>
                   </div>
@@ -307,11 +307,11 @@ export function KpiDetailModal({ isOpen, onClose, kpi }: KpiDetailModalProps) {
 
               {/* Rolling average */}
               <div>
-                <h3 className="text-sm font-medium text-gray-500">ROLLING AVG (12 MONTH STARTING APR 24)</h3>
+                <h3 className="text-sm font-medium text-muted-foreground">ROLLING AVG (12 MONTH STARTING APR 24)</h3>
                 <div className="flex items-center mt-2">
                   {/* Fixed width placeholder for alignment */}
                   <div className="w-[60px]"></div>
-                  <p className="text-lg font-medium">
+                  <p className="text-lg font-medium text-foreground">
                     {rollingAvg} {kpi.name.includes("days") ? "days" : ""}
                   </p>
                 </div>
@@ -319,11 +319,11 @@ export function KpiDetailModal({ isOpen, onClose, kpi }: KpiDetailModalProps) {
 
               {/* KPI importance */}
               <div>
-                <h3 className="text-sm font-medium text-gray-500">KPI IMPORTANCE</h3>
+                <h3 className="text-sm font-medium text-muted-foreground">KPI IMPORTANCE</h3>
                 <div className="flex items-center mt-2">
                   {/* Fixed width placeholder for alignment */}
                   <div className="w-[60px]"></div>
-                  <p className="text-lg font-bold text-red-600">
+                  <p className="text-lg font-bold text-red-600 dark:text-red-400">
                     {isCritical ? "CRITICAL" : "IMPORTANT"}
                   </p>
                 </div>
@@ -333,7 +333,7 @@ export function KpiDetailModal({ isOpen, onClose, kpi }: KpiDetailModalProps) {
         </div>
 
         {/* Alert message */}
-        {alertMessage && <div className="bg-red-50 p-4 text-sm text-red-600">{alertMessage}</div>}
+        {alertMessage && <div className="bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-600 dark:text-red-400">{alertMessage}</div>}
       </div>
     </div>
   )

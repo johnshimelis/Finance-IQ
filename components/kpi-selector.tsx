@@ -108,11 +108,11 @@ export default function KPISelector({
   }
   
   return (
-    <div className="w-full bg-white shadow-lg rounded-md border overflow-hidden">
+    <div className="w-full bg-card shadow-lg rounded-md border overflow-hidden">
       {/* Search Box */}
       <div className="p-3 border-b">
         <div className="relative">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
             placeholder="Search for a metric or KPI"
@@ -124,7 +124,7 @@ export default function KPISelector({
       </div>
       
       {/* Help text */}
-      <div className="px-4 py-2 bg-blue-50 border-b">
+      <div className="px-4 py-2 bg-blue-50 dark:bg-blue-900/20 border-b">
         <p className="text-xs text-blue-700">
           Metrics are organized based on your account classifications. Select metrics to visualize in the dashboard.
         </p>
@@ -133,7 +133,7 @@ export default function KPISelector({
       {/* Display empty state if no metrics match search */}
       {Object.keys(groupedMetrics).length === 0 && (
         <div className="py-8 px-4 text-center">
-          <p className="text-gray-500">No metrics match your search criteria</p>
+          <p className="text-muted-foreground">No metrics match your search criteria</p>
           {searchTerm && (
             <Button 
               variant="ghost" 
@@ -153,12 +153,12 @@ export default function KPISelector({
           <div key={group} className="border-b last:border-b-0">
             {/* Group Header */}
             <button 
-              className="w-full p-4 text-left flex items-center justify-between hover:bg-gray-50"
+              className="w-full p-4 text-left flex items-center justify-between hover:bg-muted"
               onClick={() => toggleGroup(group)}
             >
               <div className="flex items-center">
-                <span className="font-medium text-gray-800">{group}</span>
-                <span className="ml-2 text-xs bg-gray-200 text-gray-600 rounded-full px-2 py-0.5">
+                <span className="font-medium text-foreground">{group}</span>
+                <span className="ml-2 text-xs bg-secondary text-muted-foreground rounded-full px-2 py-0.5">
                   {groupMetrics.length}
                 </span>
               </div>
@@ -172,7 +172,7 @@ export default function KPISelector({
                 strokeWidth="2" 
                 strokeLinecap="round" 
                 strokeLinejoin="round"
-                className={`text-gray-400 transition-transform ${expandedGroups[group] ? 'rotate-90' : ''}`}
+                className={`text-muted-foreground transition-transform ${expandedGroups[group] ? 'rotate-90' : ''}`}
               >
                 <path d="M9 18l6-6-6-6"/>    
               </svg>
@@ -189,7 +189,7 @@ export default function KPISelector({
                         <TooltipTrigger asChild>
                           <button
                             className={`w-full text-left py-2 px-3 rounded-md text-sm mb-1 transition-colors flex items-center justify-between ${
-                              isSelected ? 'bg-primary-50 text-primary-600 font-medium' : 'hover:bg-gray-100'
+                              isSelected ? 'bg-primary-50 text-primary-600 font-medium' : 'hover:bg-secondary'
                             }`}
                             onClick={() => {
                               if (isSelected) {
@@ -205,7 +205,7 @@ export default function KPISelector({
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                               </svg>
                             ) : (
-                              <svg className="h-4 w-4 text-gray-400 opacity-0 group-hover:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                              <svg className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                               </svg>
                             )}
@@ -215,9 +215,9 @@ export default function KPISelector({
                           <TooltipContent side="right" className="max-w-xs">
                             <div>
                               <p className="font-medium">{metric.label}</p>
-                              <p className="text-sm text-gray-500 mt-1">{metric.description}</p>
+                              <p className="text-sm text-muted-foreground mt-1">{metric.description}</p>
                               {metric.unit && (
-                                <p className="text-xs text-gray-400 mt-1">
+                                <p className="text-xs text-muted-foreground mt-1">
                                   Unit: {metric.unit === 'currency' ? 'Currency (USD)' : metric.unit}
                                 </p>
                               )}

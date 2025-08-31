@@ -234,7 +234,7 @@ function GridFinancialAnalysisBlockComponent({
                 size="sm" 
                 variant="ghost" 
                 onClick={() => setAddItemMode(null)}
-                className="h-8 w-8 p-0 text-gray-500"
+                className="h-8 w-8 p-0 text-muted-foreground"
               >
                 ✕
               </Button>

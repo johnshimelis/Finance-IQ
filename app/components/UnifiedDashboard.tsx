@@ -178,11 +178,11 @@ export default function UnifiedDashboard() {
   // Render JSON view for a section
   const renderJsonView = (section: SectionType) => {
     if (!unifiedData || !unifiedData[section]) {
-      return <div className="text-gray-500">No data available</div>;
+      return <div className="text-muted-foreground">No data available</div>;
     }
 
     return (
-      <div className="bg-gray-50 p-4 rounded-md">
+      <div className="bg-muted p-4 rounded-md">
         <pre className="text-xs overflow-auto max-h-96">
           {JSON.stringify(unifiedData[section], null, 2)}
         </pre>
@@ -194,11 +194,11 @@ export default function UnifiedDashboard() {
     return (
       <div className="space-y-6">
         <div className="animate-pulse space-y-4">
-          <div className="h-10 bg-gray-200 rounded w-1/4"></div>
-          <div className="h-8 bg-gray-200 rounded w-full"></div>
+          <div className="h-10 bg-secondary rounded w-1/4"></div>
+          <div className="h-8 bg-secondary rounded w-full"></div>
           <div className="space-y-2">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-20 bg-gray-200 rounded"></div>
+              <div key={i} className="h-20 bg-secondary rounded"></div>
             ))}
           </div>
         </div>
@@ -211,7 +211,7 @@ export default function UnifiedDashboard() {
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-4">
         <div className="relative w-full sm:w-64">
           <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-            <svg className="w-4 h-4 text-gray-500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
+            <svg className="w-4 h-4 text-muted-foreground" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
               <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 19L14.5 14.5M9 16A7 7 0 1 0 9 2a7 7 0 0 0 0 14Z"/>
             </svg>
           </div>
@@ -219,7 +219,7 @@ export default function UnifiedDashboard() {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="block w-full p-2 pl-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-white focus:ring-blue-500 focus:border-blue-500"
+            className="block w-full p-2 pl-10 text-sm text-foreground border border-border rounded-lg bg-white focus:ring-blue-500 focus:border-blue-500"
             placeholder="Search across all sections..."
           />
         </div>
@@ -227,7 +227,7 @@ export default function UnifiedDashboard() {
         <button
           onClick={fetchAllData}
           disabled={loading}
-          className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50 flex items-center"
+          className="px-4 py-2 bg-blue-50 dark:bg-blue-900/200 text-white rounded hover:bg-blue-600 disabled:opacity-50 flex items-center"
         >
           {loading ? (
             <>
@@ -256,19 +256,19 @@ export default function UnifiedDashboard() {
           const SectionComponent = section.dashboardComponent;
           
           return (
-            <div key={sectionKey} className="border border-gray-200 rounded-lg bg-white shadow-sm overflow-hidden">
+            <div key={sectionKey} className="border border-border rounded-lg bg-card shadow-sm overflow-hidden">
               <div 
                 onClick={() => toggleSection(sectionKey)}
-                className="px-6 py-4 bg-gray-50 flex justify-between items-center cursor-pointer hover:bg-gray-100"
+                className="px-6 py-4 bg-muted flex justify-between items-center cursor-pointer hover:bg-secondary"
               >
-                <h2 className="text-xl font-medium text-gray-800">{section.title}</h2>
+                <h2 className="text-xl font-medium text-foreground">{section.title}</h2>
                 <div className="flex items-center">
                   {isExpanded ? (
-                    <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <svg className="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
                   ) : (
-                    <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <svg className="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   )}

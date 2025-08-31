@@ -41,7 +41,7 @@ export default function DataFetchExample() {
       <button
         onClick={handleFetchData}
         disabled={loading}
-        className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50"
+        className="px-4 py-2 bg-blue-50 dark:bg-blue-900/200 text-white rounded hover:bg-blue-600 disabled:opacity-50"
       >
         {loading ? 'Loading...' : 'Fetch Data'}
       </button>
@@ -55,8 +55,8 @@ export default function DataFetchExample() {
       {data && (
         <div className="mt-4">
           <h3 className="font-semibold text-lg">{data.title}</h3>
-          <p className="mt-2 text-gray-600">{data.body}</p>
-          <div className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-muted-foreground">{data.body}</p>
+          <div className="mt-2 text-sm text-muted-foreground">
             User ID: {data.userId}, Post ID: {data.id}
           </div>
         </div>

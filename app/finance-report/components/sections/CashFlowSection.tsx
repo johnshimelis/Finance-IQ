@@ -644,7 +644,7 @@ export default function CashFlowSection({
     >
       {/* Check if we have saved data or can calculate from current data */}
       {(!savedCashFlowData || Object.keys(savedCashFlowData).length === 0) && previousPeriodData.length === 0 ? (
-        <div className="p-6 text-center text-yellow-600">
+        <div className="p-6 text-center text-yellow-600 dark:text-yellow-400">
           Cannot calculate cash flow for this period - No previous month data available.
         </div>
       ) : (

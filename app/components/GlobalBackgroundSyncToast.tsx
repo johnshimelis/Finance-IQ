@@ -24,18 +24,18 @@ export function GlobalBackgroundSyncToast() {
 
   return (
     <div className="fixed bottom-4 right-4 z-[100] max-w-sm w-full">
-      <div className="bg-white border border-gray-200 shadow-lg rounded-lg p-4">
+      <div className="bg-white border border-border shadow-lg rounded-lg p-4">
         <div className="flex items-center justify-between mb-2">
-          <div className="font-medium text-gray-900">Sync in progress</div>
-          <div className="text-sm text-gray-500">{percent}%</div>
+          <div className="font-medium text-foreground">Sync in progress</div>
+          <div className="text-sm text-muted-foreground">{percent}%</div>
         </div>
-        <div className="w-full h-2 bg-gray-200 rounded-full mb-2">
+        <div className="w-full h-2 bg-secondary rounded-full mb-2">
           <div
             className="h-2 bg-[#0074C7] rounded-full transition-all"
             style={{ width: `${percent}%` }}
           />
         </div>
-        <div className="text-xs text-gray-600">
+        <div className="text-xs text-muted-foreground">
           Completed: {completed} • Remaining: {remaining}
           {state.currentMonth ? (
             <span className="ml-2 text-[#0074C7]">
@@ -48,7 +48,7 @@ export function GlobalBackgroundSyncToast() {
             </span>
           ) : null}
           {state.allMonths.length > 0 ? (
-            <div className="mt-1 max-h-24 overflow-auto text-[10px] text-gray-500">
+            <div className="mt-1 max-h-24 overflow-auto text-[10px] text-muted-foreground">
               {state.allMonths.map((m) => {
                 const done = state.completedMonths.includes(m);
                 const failed = state.failedMonths.includes(m);
@@ -60,7 +60,7 @@ export function GlobalBackgroundSyncToast() {
                         ? "text-green-700"
                         : failed
                         ? "text-amber-700"
-                        : "text-gray-500"
+                        : "text-muted-foreground"
                     }`}
                   >
                     {done ? "✓" : failed ? "!" : "…"} {m}

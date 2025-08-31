@@ -187,18 +187,18 @@ export default function DatePicker({
 
   return (
     <div className={cn(
-      "date-picker-container absolute top-full mt-2 bg-white border border-gray-200 rounded-lg shadow-lg z-50 flex flex-col w-[380px]",
+      "date-picker-container absolute top-full mt-2 bg-white border border-border rounded-lg shadow-lg z-50 flex flex-col w-[380px]",
       getPositionClasses(),
       className
     )}>
       {/* View toggle */}
-      <div className="flex border-b border-gray-200">
+      <div className="flex border-b border-border">
         <button
           className={cn(
             "flex-1 py-2 text-sm font-medium",
             viewMode === "monthly"
-              ? "bg-blue-50 text-blue-600"
-              : "hover:bg-gray-50 text-gray-600"
+              ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
+              : "hover:bg-muted text-muted-foreground"
           )}
           onClick={() => onViewModeChange("monthly")}
         >
@@ -208,8 +208,8 @@ export default function DatePicker({
           className={cn(
             "flex-1 py-2 text-sm font-medium",
             viewMode === "quarterly"
-              ? "bg-blue-50 text-blue-600"
-              : "hover:bg-gray-50 text-gray-600"
+              ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
+              : "hover:bg-muted text-muted-foreground"
           )}
           onClick={() => onViewModeChange("quarterly")}
         >
@@ -219,8 +219,8 @@ export default function DatePicker({
           className={cn(
             "flex-1 py-2 text-sm font-medium",
             viewMode === "yearly"
-              ? "bg-blue-50 text-blue-600"
-              : "hover:bg-gray-50 text-gray-600"
+              ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
+              : "hover:bg-muted text-muted-foreground"
           )}
           onClick={() => onViewModeChange("yearly")}
         >
@@ -231,18 +231,18 @@ export default function DatePicker({
       {/* Selection area */}
       <div className="flex">
         {/* Year selection (left column) */}
-        <div className="w-[35%] border-r border-gray-200 max-h-64 overflow-y-auto py-2">
+        <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-2">
           {availableYears.map((yearVal) => (
             <div
               key={yearVal}
               onClick={() => onYearChange(yearVal.toString())}
               className={cn(
-                "py-2 px-3 cursor-pointer hover:bg-gray-50 flex items-center text-sm",
-                parseInt(year) === yearVal && "bg-green-50 relative"
+                "py-2 px-3 cursor-pointer hover:bg-muted flex items-center text-sm",
+                parseInt(year) === yearVal && "bg-green-50 dark:bg-green-900/20 relative"
               )}
             >
               {parseInt(year) === yearVal && (
-                <div className="absolute left-0 top-0 w-1 h-full bg-green-500"></div>
+                <div className="absolute left-0 top-0 w-1 h-full bg-green-50 dark:bg-green-900/200"></div>
               )}
               <span>{yearVal}</span>
             </div>
@@ -253,7 +253,7 @@ export default function DatePicker({
         <div className="w-[65%] p-2">
           {viewMode === "monthly" ? (
             <div>
-              <div className="text-xs text-gray-600 font-medium mb-2 text-center">
+              <div className="text-xs text-muted-foreground font-medium mb-2 text-center">
                 Select month for the report
               </div>
               <div className="grid grid-cols-3 gap-1">
@@ -285,11 +285,11 @@ export default function DatePicker({
                         "py-2 text-center text-sm rounded",
                         monthValid
                           ? "cursor-pointer"
-                          : "cursor-not-allowed opacity-40 bg-gray-100",
+                          : "cursor-not-allowed opacity-40 bg-secondary",
                         month === m.num
-                          ? "bg-green-50 text-green-700 border border-green-200"
+                          ? "bg-green-50 dark:bg-green-900/20 text-green-700 border border-green-200 dark:border-green-800"
                           : monthValid
-                          ? "hover:bg-gray-50"
+                          ? "hover:bg-muted"
                           : ""
                       )}
                     >
@@ -301,7 +301,7 @@ export default function DatePicker({
             </div>
           ) : viewMode === "quarterly" ? (
             <div>
-              <div className="text-xs text-gray-600 font-medium mb-2 text-center">
+              <div className="text-xs text-muted-foreground font-medium mb-2 text-center">
                 Select quarter for the report
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -320,16 +320,16 @@ export default function DatePicker({
                         "py-3 px-3 text-center text-xs rounded min-h-[60px] flex flex-col justify-center",
                         quarterValid
                           ? "cursor-pointer"
-                          : "cursor-not-allowed opacity-40 bg-gray-100",
+                          : "cursor-not-allowed opacity-40 bg-secondary",
                         activeQuarter === q
-                          ? "bg-green-50 text-green-700 border border-green-200"
+                          ? "bg-green-50 dark:bg-green-900/20 text-green-700 border border-green-200 dark:border-green-800"
                           : quarterValid
-                          ? "hover:bg-gray-50"
+                          ? "hover:bg-muted"
                           : ""
                       )}
                     >
                       <span className="font-medium">Q{q}</span>
-                      <span className="text-[10px] text-gray-500 mt-1">
+                      <span className="text-[10px] text-muted-foreground mt-1">
                         {q === 1 && "Jan-Mar"}
                         {q === 2 && "Apr-Jun"}
                         {q === 3 && "Jul-Sep"}
@@ -343,7 +343,7 @@ export default function DatePicker({
           ) : (
             // Yearly view
             <div>
-              <div className="text-xs text-gray-600 font-medium mb-2 text-center">
+              <div className="text-xs text-muted-foreground font-medium mb-2 text-center">
                 Select ending month for yearly report
               </div>
               <div className="grid grid-cols-3 gap-1">
@@ -375,11 +375,11 @@ export default function DatePicker({
                         "py-2 text-center text-sm rounded",
                         endMonthValid
                           ? "cursor-pointer"
-                          : "cursor-not-allowed opacity-40 bg-gray-100",
+                          : "cursor-not-allowed opacity-40 bg-secondary",
                         endMonth === m.num
-                          ? "bg-green-50 text-green-700 border border-green-200"
+                          ? "bg-green-50 dark:bg-green-900/20 text-green-700 border border-green-200 dark:border-green-800"
                           : endMonthValid
-                          ? "hover:bg-gray-50"
+                          ? "hover:bg-muted"
                           : ""
                       )}
                     >
@@ -394,10 +394,10 @@ export default function DatePicker({
       </div>
       
       {/* Save and Cancel buttons */}
-      <div className="border-t border-gray-200 p-3 flex justify-end gap-2">
+      <div className="border-t border-border p-3 flex justify-end gap-2">
         <button
           onClick={onClose}
-          className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded"
+          className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted rounded"
         >
           Cancel
         </button>

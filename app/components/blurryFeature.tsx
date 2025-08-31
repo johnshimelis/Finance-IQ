@@ -25,11 +25,11 @@ export default function BlurryFeature({
       </div>
       
       {/* Blurred overlay */}
-      <div className={`absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center z-[9999] ${isDemo? "" : "hidden"}`}>
+      <div className={`absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-[9999] ${isDemo? "" : "hidden"}`}>
         <div className="text-center p-8">
-          <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mx-auto mb-4">
             <svg 
-              className="w-8 h-8 text-gray-500" 
+              className="w-8 h-8 text-muted-foreground" 
               fill="none" 
               stroke="currentColor" 
               viewBox="0 0 24 24"
@@ -42,10 +42,10 @@ export default function BlurryFeature({
               />
             </svg>
           </div>
-          <h3 className="text-lg font-semibold text-gray-700 mb-2">
+          <h3 className="text-lg font-semibold text-foreground mb-2">
             {message}
           </h3>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             {subMessage}
           </p>
         </div>

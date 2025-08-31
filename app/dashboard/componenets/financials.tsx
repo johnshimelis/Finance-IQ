@@ -717,7 +717,7 @@ const Financials = () => {
           className={cn(
             "py-1.5 text-center text-xs",
             !isDisabled ? "cursor-pointer" : "cursor-not-allowed opacity-40",
-            month === m.num ? "bg-[#0074C7]/10" : !isDisabled ? "hover:bg-gray-50" : ""
+            month === m.num ? "bg-[#0074C7]/10" : !isDisabled ? "hover:bg-muted" : ""
           )}
         >
           {m.name}
@@ -746,7 +746,7 @@ const Financials = () => {
     <div className="mx-auto max-w-7xl">
       <div className="mb-6 flex justify-between items-center">
         <div className="flex items-center gap-2">
-          <h1 className="text-3xl font-medium text-gray-800">Financial Statements</h1>
+          <h1 className="text-3xl font-medium text-foreground">Financial Statements</h1>
           <FeedbackButton 
             feedbackType="component"
             targetId="financial-statements-feature"
@@ -762,12 +762,12 @@ const Financials = () => {
               className="text-center mb-1 cursor-pointer" 
               onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
             >
-              <span className="text-gray-400 text-xs">For the </span>
-              <span className="text-gray-800 text-xs font-medium">
+              <span className="text-muted-foreground text-xs">For the </span>
+              <span className="text-foreground text-xs font-medium">
                 {viewMode === 'monthly' ? 'Month' : 'Quarter'}
               </span>
-              <span className="text-gray-400 text-xs"> of </span>
-              <span className="text-gray-800 text-xs font-medium">
+              <span className="text-muted-foreground text-xs"> of </span>
+              <span className="text-foreground text-xs font-medium">
                 {viewMode === 'monthly' 
                   ? `${getMonthName(month)} ${year}`
                   : `${getQuarterName(activeQuarter)} ${year}`}
@@ -780,7 +780,7 @@ const Financials = () => {
               
               {/* Date picker - single button */}
               <button
-                className="py-1.5 px-4 flex items-center gap-2 border border-gray-200 rounded-md w-full justify-between"
+                className="py-1.5 px-4 flex items-center gap-2 border border-border rounded-md w-full justify-between"
                 onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
               >
                 <div className="flex items-center">
@@ -797,13 +797,13 @@ const Financials = () => {
               
               {/* Dropdown for year and month/quarter selection */}
               {isDatePickerOpen && (
-                <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-10 flex flex-col w-[320px]">
+                <div className="absolute top-full left-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
                   {/* View toggle */}
-                  <div className="flex border-b border-gray-200">
+                  <div className="flex border-b border-border">
                     <button
                       className={cn(
                         "flex-1 py-1.5 text-xs",
-                        viewMode === 'monthly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-gray-50"
+                        viewMode === 'monthly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
                       )}
                                               onClick={() => setViewMode('monthly', 'financials')}
                     >
@@ -813,7 +813,7 @@ const Financials = () => {
                       <button
                         className={cn(
                           "flex-1 py-1.5 text-xs",
-                          viewMode === 'quarterly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-gray-50"
+                          viewMode === 'quarterly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
                         )}
                         onClick={() => setViewMode('quarterly', 'financials')}
                       >
@@ -825,7 +825,7 @@ const Financials = () => {
                   {/* Selection area */}
                   <div className="flex">
                     {/* Year selection (left column) */}
-                    <div className="w-[35%] border-r border-gray-200 max-h-64 overflow-y-auto py-1">
+                    <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
                       {availableYears.map((yearVal) => (
                         <div 
                           key={yearVal}
@@ -834,7 +834,7 @@ const Financials = () => {
                             // Don't close picker yet, let user select month first
                           }}
                           className={cn(
-                            "py-1.5 px-3 cursor-pointer hover:bg-gray-50 flex items-center text-xs",
+                            "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
                             parseInt(year) === yearVal && "bg-[#0074C7]/10 relative"
                           )}
                         >
@@ -870,7 +870,7 @@ const Financials = () => {
                                 className={cn(
                                   "py-2 px-2 text-center text-xs rounded",
                                   inRange ? "cursor-pointer" : "cursor-not-allowed opacity-40",
-                                  activeQuarter === q ? "bg-[#0074C7]/10" : inRange ? "hover:bg-gray-50" : ""
+                                  activeQuarter === q ? "bg-[#0074C7]/10" : inRange ? "hover:bg-muted" : ""
                                 )}
                               >
                                 {getQuarterName(q)}
@@ -934,7 +934,7 @@ const Financials = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
-              className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded"
+              className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 px-4 py-3 rounded"
             >
               <p className="font-medium">Error loading financial data</p>
               <p className="text-sm">{dataError}</p>
@@ -945,7 +945,7 @@ const Financials = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
-              className="bg-yellow-50 border border-yellow-200 text-yellow-700 px-4 py-3 rounded"
+              className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 text-yellow-700 px-4 py-3 rounded"
             >
               <p className="font-medium">No financial data available</p>
               <p className="text-sm">There are no financial records for the selected period ({getMonthName(month)} {year}).</p>
@@ -959,12 +959,12 @@ const Financials = () => {
               transition={{ duration: 0.3 }}
             >
               <Tabs value={activeTab} className="w-full" onValueChange={(value) => handleTabChange(value as 'income' | 'balance' | 'cashflow')}>
-                <TabsList className="mb-4 bg-gray-100">
+                <TabsList className="mb-4 bg-secondary">
                   <TabsTrigger 
                     value="income" 
                     className={cn(
                       "transition-all duration-300 ease-in-out", 
-                      activeTab === 'income' ? "bg-[#0074C7] text-white font-medium shadow-md" : "hover:bg-gray-200"
+                      activeTab === 'income' ? "bg-[#0074C7] text-white font-medium shadow-md" : "hover:bg-secondary"
                     )}
                   >
                     Income Statement
@@ -973,7 +973,7 @@ const Financials = () => {
                     value="balance" 
                     className={cn(
                       "transition-all duration-300 ease-in-out",
-                      activeTab === 'balance' ? "bg-[#0074C7] text-white font-medium shadow-md" : "hover:bg-gray-200"
+                      activeTab === 'balance' ? "bg-[#0074C7] text-white font-medium shadow-md" : "hover:bg-secondary"
                     )}
                   >
                     Balance Sheet
@@ -982,7 +982,7 @@ const Financials = () => {
                     value="cashflow" 
                     className={cn(
                       "transition-all duration-300 ease-in-out",
-                      activeTab === 'cashflow' ? "bg-[#0074C7] text-white font-medium shadow-md" : "hover:bg-gray-200"
+                      activeTab === 'cashflow' ? "bg-[#0074C7] text-white font-medium shadow-md" : "hover:bg-secondary"
                     )}
                   >
                     Cash Flow

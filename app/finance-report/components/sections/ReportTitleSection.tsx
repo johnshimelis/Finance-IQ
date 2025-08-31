@@ -797,16 +797,16 @@ export default function ReportTitleSection({
             "py-1.5 text-center text-xs",
             inRange ? "cursor-pointer" : "cursor-not-allowed opacity-40",
             pendingPeriod.month === m.num
-              ? "bg-green-50"
+              ? "bg-green-50 dark:bg-green-900/20"
               : inRange
-              ? "hover:bg-gray-50"
+              ? "hover:bg-muted"
               : "",
-            !hasData && inRange ? "text-gray-400" : ""
+            !hasData && inRange ? "text-muted-foreground" : ""
           )}
         >
           {m.name}
           {!hasData && inRange && (
-            <span className="block text-[8px] text-gray-400">no data</span>
+            <span className="block text-[8px] text-muted-foreground">no data</span>
           )}
         </div>
       );
@@ -903,7 +903,7 @@ export default function ReportTitleSection({
           {/* Logo Section */}
           <div className="flex justify-center mb-4 relative z-10">
             <div
-              className="w-50 h-50 flex items-center justify-center bg-white border border-gray-200 rounded-xl overflow-hidden cursor-pointer hover:border-blue-300 transition-colors"
+              className="w-50 h-50 flex items-center justify-center bg-white border border-border rounded-xl overflow-hidden cursor-pointer hover:border-blue-300 transition-colors"
               onClick={() => setIsSheetOpen(true)}
             >
               <img
@@ -961,7 +961,7 @@ export default function ReportTitleSection({
                   "text-3xl font-bold mb-2 rounded px-2 py-1 transition-all duration-200",
                   "border-2 border-dashed border-transparent",
                   loggedIn
-                    ? "cursor-pointer hover:bg-gray-50 hover:border-blue-300 hover:border-solid"
+                    ? "cursor-pointer hover:bg-muted hover:border-blue-300 hover:border-solid"
                     : "cursor-default"
                 ].join(" ")}
                 style={{
@@ -991,7 +991,7 @@ export default function ReportTitleSection({
               {/* Edit icon that appears on hover */}
               {loggedIn && (
                 <div className="absolute -top-2 -right-2 opacity-0 group-hover/title:opacity-100 transition-opacity duration-200">
-                <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center shadow-lg">
+                <div className="w-6 h-6 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center shadow-lg">
                   <svg
                     className="w-3 h-3 text-white"
                     fill="none"
@@ -1017,7 +1017,7 @@ export default function ReportTitleSection({
                   "text-lg rounded px-2 py-1 transition-all duration-200",
                   "border-2 border-dashed border-transparent",
                   loggedIn  
-                    ? "cursor-pointer hover:bg-gray-50 hover:border-blue-300 hover:border-solid"
+                    ? "cursor-pointer hover:bg-muted hover:border-blue-300 hover:border-solid"
                     : "cursor-default"
                 ].join(" ")}
                 style={{
@@ -1046,7 +1046,7 @@ export default function ReportTitleSection({
               {/* Edit icon that appears on hover */}
               {loggedIn && (
                 <div className="absolute -top-2 -right-2 opacity-0 group-hover/subtitle:opacity-100 transition-opacity duration-200">
-                <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center shadow-lg">
+                <div className="w-6 h-6 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center shadow-lg">
                   <svg
                     className="w-3 h-3 text-white"
                     fill="none"
@@ -1080,7 +1080,7 @@ export default function ReportTitleSection({
                     : "center",
               }}
             >
-              <div className="inline-flex items-center space-x-2 bg-white border border-gray-200 rounded-lg px-4 py-2 shadow-sm">
+              <div className="inline-flex items-center space-x-2 bg-white border border-border rounded-lg px-4 py-2 shadow-sm">
                 <span
                   className="text-sm font-medium"
                   style={{ color: getCurrentDisplaySettings().textColor }}
@@ -1096,7 +1096,7 @@ export default function ReportTitleSection({
                 
                 <div className="relative date-picker-container">
                 <div
-                  className="text-lg font-semibold text-gray-900 border-b-2 border-dashed border-gray-400 hover:border-[#0074C7] cursor-pointer transition-colors duration-200 inline-block"
+                  className="text-lg font-semibold text-foreground border-b-2 border-dashed border-gray-400 hover:border-[#0074C7] cursor-pointer transition-colors duration-200 inline-block"
                   onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
                 >
                   {getSelectedPeriodText()}
@@ -1104,13 +1104,13 @@ export default function ReportTitleSection({
                 
                 {/* Date Picker dropdown */}
                 { isDatePickerOpen && loggedIn && permissions?.canEdit && (
-                  <div className="absolute top-full right-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-10 flex flex-col w-[320px]">
+                  <div className="absolute top-full right-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
                     {/* View toggle */}
-                    <div className="flex border-b border-gray-200">
+                    <div className="flex border-b border-border">
                       <button
                         className={cn(
                           "flex-1 py-1.5 text-xs",
-                          pendingPeriod.viewMode === 'monthly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-gray-50"
+                          pendingPeriod.viewMode === 'monthly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
                         )}
                         onClick={() => handleViewModeChange('monthly')}
                       >
@@ -1119,7 +1119,7 @@ export default function ReportTitleSection({
                       <button
                         className={cn(
                           "flex-1 py-1.5 text-xs",
-                          pendingPeriod.viewMode === 'quarterly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-gray-50"
+                          pendingPeriod.viewMode === 'quarterly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
                         )}
                         onClick={() => handleViewModeChange('quarterly')}
                       >
@@ -1130,13 +1130,13 @@ export default function ReportTitleSection({
                     {/* Selection area */}
                     <div className="flex">
                       {/* Year selection (left column) */}
-                      <div className="w-[35%] border-r border-gray-200 max-h-64 overflow-y-auto py-1">
+                      <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
                         {availableYears.map((yearVal) => (
                           <div 
                             key={yearVal}
                             onClick={() => handleYearChange(yearVal.toString())}
                             className={cn(
-                              "py-1.5 px-3 cursor-pointer hover:bg-gray-50 flex items-center text-xs",
+                              "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
                               parseInt(pendingPeriod.year) === yearVal && "bg-[#0074C7]/10 relative"
                             )}
                           >
@@ -1171,7 +1171,7 @@ export default function ReportTitleSection({
                                   className={cn(
                                     "py-2 px-2 text-center text-xs rounded",
                                     inRange ? "cursor-pointer" : "cursor-not-allowed opacity-40",
-                                    pendingPeriod.activeQuarter === q ? "bg-[#0074C7]/10" : inRange ? "hover:bg-gray-50" : ""
+                                    pendingPeriod.activeQuarter === q ? "bg-[#0074C7]/10" : inRange ? "hover:bg-muted" : ""
                                   )}
                                 >
                                   {getQuarterName(q)}
@@ -1199,7 +1199,7 @@ export default function ReportTitleSection({
             <Button
               size="sm"
               variant="outline"
-              className="bg-white/90 backdrop-blur-sm border-blue-300 text-blue-700 hover:bg-blue-50"
+              className="bg-white/90 backdrop-blur-sm border-blue-300 text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
               onClick={(e) => {
                 e.stopPropagation();
                 setIsSheetOpen(true);
@@ -1225,20 +1225,20 @@ export default function ReportTitleSection({
             }}
           />
           {/* Custom Drawer Content */}
-          <div className="w-[33vw] max-w-md h-full bg-white border-l border-gray-200 transform transition-transform duration-300 ease-in-out flex flex-col">
+          <div className="w-[33vw] max-w-md h-full bg-white border-l border-border transform transition-transform duration-300 ease-in-out flex flex-col">
             {/* Content - Scrollable Area */}
             <div className="flex-1 overflow-y-auto">
               <div className="p-6 space-y-6">
                 {/* Online/Print Toggle */}
                 <div className="space-y-4">
-                  {/* <h3 className="font-medium text-gray-900">Mode</h3> */}
+                  {/* <h3 className="font-medium text-foreground">Mode</h3> */}
                   <div className="flex space-x-2 justify-center items-center">
                     <button
                       onClick={() => setDrawerMode("online")}
                       className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                         drawerMode === "online"
                           ? "bg-blue-100 text-blue-700 "
-                          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                          : "bg-secondary text-muted-foreground hover:bg-secondary"
                       }`}
                     >
                       Online
@@ -1248,7 +1248,7 @@ export default function ReportTitleSection({
                       className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                         drawerMode === "print"
                           ? "bg-blue-100 text-blue-700  border-blue-300"
-                          : "bg-gray-100 text-gray-600  hover:bg-gray-200"
+                          : "bg-secondary text-muted-foreground  hover:bg-secondary"
                       }`}
                     >
                       Print
@@ -1263,7 +1263,7 @@ export default function ReportTitleSection({
                   <>
                     {/* Background Section */}
                     <div className="space-y-4">
-                      <h3 className="font-medium text-gray-900">Background</h3>
+                      <h3 className="font-medium text-foreground">Background</h3>
                       <RadioGroup
                         value={pendingHeaderSettings.background}
                         onValueChange={(value) =>
@@ -1314,7 +1314,7 @@ export default function ReportTitleSection({
                                 backgroundColor: e.target.value,
                               }))
                             }
-                            className="w-10 h-10 rounded-md border border-gray-300 cursor-pointer"
+                            className="w-10 h-10 rounded-md border border-border cursor-pointer"
                           />
                         </div>
                       )}
@@ -1365,14 +1365,14 @@ export default function ReportTitleSection({
                           {/* Preview uploaded image */}
                           {pendingHeaderSettings.backgroundImage && (
                             <div className="space-y-2">
-                              <Label className="text-xs text-gray-600">
+                              <Label className="text-xs text-muted-foreground">
                                 Preview:
                               </Label>
                               <div className="relative">
                                 <img
                                   src={pendingHeaderSettings.backgroundImage}
                                   alt="Background preview"
-                                  className="w-full h-20 object-cover rounded-md border border-gray-200"
+                                  className="w-full h-20 object-cover rounded-md border border-border"
                                 />
                                 <button
                                   onClick={() =>
@@ -1381,7 +1381,7 @@ export default function ReportTitleSection({
                                       backgroundImage: null,
                                     }))
                                   }
-                                  className="absolute top-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs hover:bg-red-600"
+                                  className="absolute top-1 right-1 w-5 h-5 bg-red-50 dark:bg-red-900/200 text-white rounded-full flex items-center justify-center text-xs hover:bg-red-600"
                                 >
                                   ×
                                 </button>
@@ -1396,7 +1396,7 @@ export default function ReportTitleSection({
 
                     {/* Header Section */}
                     <div className="space-y-4">
-                      <h3 className="font-medium text-gray-900">Header</h3>
+                      <h3 className="font-medium text-foreground">Header</h3>
 
                       {/* Text Alignment */}
                       <div className="flex items-center justify-between">
@@ -1441,7 +1441,7 @@ export default function ReportTitleSection({
                               textColor: e.target.value,
                             }))
                           }
-                          className="w-10 h-10 rounded-md border border-gray-300 cursor-pointer"
+                          className="w-10 h-10 rounded-md border border-border cursor-pointer"
                         />
                       </div>
                     </div>
@@ -1453,12 +1453,12 @@ export default function ReportTitleSection({
                       className="space-y-4 relative"
                       style={{ zIndex: 999999, overflow: "visible" }}
                     >
-                      {/* <h3 className="font-medium text-gray-900">Logo</h3> */}
+                      {/* <h3 className="font-medium text-foreground">Logo</h3> */}
                       <div className="space-y-3">
                         <div className="flex items-center">
                           <Label
                             htmlFor="selectedLogo"
-                            className="text-gray-900 mr-20 font-medium"
+                            className="text-foreground mr-20 font-medium"
                           >
                             Logo
                           </Label>
@@ -1528,9 +1528,9 @@ export default function ReportTitleSection({
                               ))}
                               <SelectItem
                                 value="upload-new"
-                                className="border-t border-gray-200"
+                                className="border-t border-border"
                               >
-                                <div className="flex items-center gap-2 text-blue-600">
+                                <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
                                   <Plus className="w-3 h-3" />
                                   Upload New Logo
                                 </div>
@@ -1586,8 +1586,8 @@ export default function ReportTitleSection({
                           Show Publishing Data
                         </Label>
                       </div>
-                      <div className="w-5 h-5 bg-gray-100 rounded-full flex items-center justify-center">
-                        <HelpCircle className="w-3 h-3 text-gray-500" />
+                      <div className="w-5 h-5 bg-secondary rounded-full flex items-center justify-center">
+                        <HelpCircle className="w-3 h-3 text-muted-foreground" />
                       </div>
                     </div>
                   </>
@@ -1596,20 +1596,20 @@ export default function ReportTitleSection({
                 {/* Print Mode Content */}
                 {drawerMode === "print" && (
                   <div className="space-y-4">
-                    <h3 className="font-medium text-gray-900">
+                    <h3 className="font-medium text-foreground">
                       Print Settings
                     </h3>
-                    <h2 className="text-8xl font-bold text-yellow-600 mb-4">
+                    <h2 className="text-8xl font-bold text-yellow-600 dark:text-yellow-400 mb-4">
                       🚧
                     </h2>
-                    <p className="text-sm text-gray-600">under construction</p>
+                    <p className="text-sm text-muted-foreground">under construction</p>
                   </div>
                 )}
               </div>
             </div>
 
             {/* Footer with Apply/Cancel Buttons */}
-            <div className="border-t border-gray-200 p-6">
+            <div className="border-t border-border p-6">
               <div className="flex justify-end space-x-3">
                 <Button
                   variant="outline"
@@ -1653,11 +1653,11 @@ export default function ReportTitleSection({
           />
 
           {/* Drawer */}
-          <div className="w-[33vw] max-w-md h-full bg-white border-l border-gray-200 transform transition-transform duration-300 ease-in-out flex flex-col">
+          <div className="w-[33vw] max-w-md h-full bg-white border-l border-border transform transition-transform duration-300 ease-in-out flex flex-col">
             {/* Header */}
-            <div className="border-b border-gray-200 p-6">
+            <div className="border-b border-border p-6">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">
+                <h2 className="text-lg font-semibold text-foreground">
                   Reporting Settings
                 </h2>
                 <button
@@ -1665,7 +1665,7 @@ export default function ReportTitleSection({
                     setPendingReportingSettings(reportingSettings);
                     setIsReportingSettingsOpen(false);
                   }}
-                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  className="text-muted-foreground hover:text-muted-foreground transition-colors"
                 >
                   <svg
                     className="w-6 h-6"
@@ -1692,13 +1692,13 @@ export default function ReportTitleSection({
                   <div className="flex items-center gap-2">
                     <Label
                       htmlFor="reportName"
-                      className="text-sm font-medium text-gray-900"
+                      className="text-sm font-medium text-foreground"
                     >
                       Report Name
                     </Label>
                     <div className="w-5 h-5 bg-blue-100 rounded-full flex items-center justify-center">
                       <svg
-                        className="w-3 h-3 text-blue-600"
+                        className="w-3 h-3 text-blue-600 dark:text-blue-400"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -1722,10 +1722,10 @@ export default function ReportTitleSection({
                         reportName: e.target.value,
                       }))
                     }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     placeholder="Enter report name"
                   />
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-muted-foreground">
                     This will be displayed as the main title of your report
                   </p>
                 </div>
@@ -1735,13 +1735,13 @@ export default function ReportTitleSection({
                   <div className="flex items-center gap-2">
                     <Label
                       htmlFor="subtitle"
-                      className="text-sm font-medium text-gray-900"
+                      className="text-sm font-medium text-foreground"
                     >
                       Subtitle
                     </Label>
                     <div className="w-5 h-5 bg-blue-100 rounded-full flex items-center justify-center">
                       <svg
-                        className="w-3 h-3 text-blue-600"
+                        className="w-3 h-3 text-blue-600 dark:text-blue-400"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -1765,10 +1765,10 @@ export default function ReportTitleSection({
                         subtitle: e.target.value,
                       }))
                     }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     placeholder="Enter subtitle"
                   />
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-muted-foreground">
                     This appears below the main title as descriptive text
                   </p>
                 </div>
@@ -1778,7 +1778,7 @@ export default function ReportTitleSection({
 
                 {/* Conversation Section */}
                 <div className="space-y-3">
-                  <Label className="text-sm font-medium text-gray-900">
+                  <Label className="text-sm font-medium text-foreground">
                     Conversation
                   </Label>
                   <div className="flex items-center gap-2">
@@ -1802,7 +1802,7 @@ export default function ReportTitleSection({
 
                 {/* Disclaimer Section */}
                 <div className="space-y-3">
-                  <Label className="text-sm font-medium text-gray-900">
+                  <Label className="text-sm font-medium text-foreground">
                     Disclaimer
                   </Label>
                   <div className="flex items-center gap-2">
@@ -1819,8 +1819,8 @@ export default function ReportTitleSection({
                     <Label htmlFor="includeDisclaimer" className="text-sm">
                       Include disclaimer statement
                     </Label>
-                    <div className="w-5 h-5 bg-gray-100 rounded-full flex items-center justify-center">
-                      <HelpCircle className="w-3 h-3 text-gray-500" />
+                    <div className="w-5 h-5 bg-secondary rounded-full flex items-center justify-center">
+                      <HelpCircle className="w-3 h-3 text-muted-foreground" />
                     </div>
                   </div>
                 </div>
@@ -1828,7 +1828,7 @@ export default function ReportTitleSection({
             </div>
 
             {/* Footer with Apply/Cancel Buttons */}
-            <div className="border-t border-gray-200 p-6">
+            <div className="border-t border-border p-6">
               <div className="flex justify-end space-x-3">
                 <Button
                   variant="outline"

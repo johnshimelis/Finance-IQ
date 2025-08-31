@@ -696,12 +696,12 @@ export default function Profitability() {
   }, [calculatedMetrics]);
 
   return (
-    <div className="flex-1 overflow-auto bg-gray-50 p-6">
+    <div className="flex-1 overflow-auto bg-muted p-6">
       {isLoadingData ? (
         <div className="flex h-[80vh] w-full items-center justify-center">
           <div className="flex flex-col items-center">
             <div className="h-16 w-16 animate-spin rounded-full border-b-2 border-t-2 border-[#0074C7]"></div>
-            <p className="mt-4 text-gray-600">Loading financial data...</p>
+            <p className="mt-4 text-muted-foreground">Loading financial data...</p>
           </div>
         </div>
       ) : (
@@ -709,7 +709,7 @@ export default function Profitability() {
           {/* Header */}
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold text-gray-800">
+            <h1 className="text-2xl font-semibold text-foreground">
               Profitability
             </h1>
             <FeedbackButton 
@@ -722,7 +722,7 @@ export default function Profitability() {
             />
             </div>
             <div className="flex items-center space-x-2">
-              <span className="text-sm text-gray-500">For the</span>
+              <span className="text-sm text-muted-foreground">For the</span>
               <div className="relative date-picker-container">
                 <div
                   className="flex items-center rounded-md border bg-white px-3 py-1 text-sm cursor-pointer"
@@ -739,15 +739,15 @@ export default function Profitability() {
 
                 {/* Dropdown for year and month/quarter selection */}
                 { isDatePickerOpen && (
-                  <div className="absolute top-full right-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-10 flex flex-col w-[320px]">
+                  <div className="absolute top-full right-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
                     {/* View toggle */}
-                    <div className="flex border-b border-gray-200">
+                    <div className="flex border-b border-border">
                       <button
                         className={cn(
                           "flex-1 py-1.5 text-xs",
                           viewMode === "monthly"
                             ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
-                            : "hover:bg-gray-50"
+                            : "hover:bg-muted"
                         )}
                         onClick={() => setViewMode("monthly", "profitability")}
                       >
@@ -758,7 +758,7 @@ export default function Profitability() {
                           "flex-1 py-1.5 text-xs",
                           viewMode === "quarterly"
                             ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
-                            : "hover:bg-gray-50"
+                            : "hover:bg-muted"
                         )}
                         onClick={() => setViewMode("quarterly", "profitability")}
                       >
@@ -769,7 +769,7 @@ export default function Profitability() {
                     {/* Selection area */}
                     <div className="flex">
                       {/* Year selection (left column) */}
-                      <div className="w-[35%] border-r border-gray-200 max-h-64 overflow-y-auto py-1">
+                      <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
                         {availableYears.map((yearVal) => (
                           <div
                             key={yearVal}
@@ -778,7 +778,7 @@ export default function Profitability() {
                               // Don't close picker yet, let user select month first
                             }}
                             className={cn(
-                              "py-1.5 px-3 cursor-pointer hover:bg-gray-50 flex items-center text-xs",
+                              "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
                               parseInt(year) === yearVal && "bg-[#0074C7]/10 relative"
                             )}
                           >
@@ -857,7 +857,7 @@ export default function Profitability() {
                                     month === m.num
                                       ? "bg-[#0074C7]/10"
                                       : monthInRange
-                                      ? "hover:bg-gray-50"
+                                      ? "hover:bg-muted"
                                       : ""
                                   )}
                                 >
@@ -928,7 +928,7 @@ export default function Profitability() {
                                     activeQuarter === q
                                       ? "bg-[#0074C7]/10"
                                       : quarterInRange
-                                      ? "hover:bg-gray-50"
+                                      ? "hover:bg-muted"
                                       : ""
                                   )}
                                 >
@@ -950,7 +950,7 @@ export default function Profitability() {
                   </div>
                 )}
               </div>
-                {/* <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500 text-white">
+                {/* <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-900/200 text-white">
                   <Calendar className="h-4 w-4" />
                 </div> */}
               <button
@@ -1013,7 +1013,7 @@ export default function Profitability() {
           {/* Key Metrics */}
           <div className="mb-8 grid grid-cols-3 gap-4">
             <div className="rounded-md bg-white p-4">
-              <div className="mb-2 text-sm font-medium uppercase text-gray-500">
+              <div className="mb-2 text-sm font-medium uppercase text-muted-foreground">
                 Gross Profit
               </div>
               <div className="text-2xl font-semibold">
@@ -1021,7 +1021,7 @@ export default function Profitability() {
               </div>
             </div>
             <div className="rounded-md bg-white p-4">
-              <div className="mb-2 text-sm font-medium uppercase text-gray-500">
+              <div className="mb-2 text-sm font-medium uppercase text-muted-foreground">
                 Operating Profit
               </div>
               <div className="text-2xl font-semibold">
@@ -1029,7 +1029,7 @@ export default function Profitability() {
               </div>
             </div>
             <div className="rounded-md bg-white p-4">
-              <div className="mb-2 text-sm font-medium uppercase text-gray-500">
+              <div className="mb-2 text-sm font-medium uppercase text-muted-foreground">
                 EBIT
               </div>
               <div className="text-2xl font-semibold">

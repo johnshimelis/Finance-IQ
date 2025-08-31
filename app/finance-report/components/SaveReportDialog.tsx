@@ -44,7 +44,7 @@ const categoryOptions: CategoryOption[] = [
     value: 'standard', 
     label: 'Standard Report', 
     description: 'Regular financial reports',
-    color: 'bg-blue-50 border-blue-200'
+    color: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
   },
   { 
     value: 'executive', 
@@ -56,7 +56,7 @@ const categoryOptions: CategoryOption[] = [
     value: 'analysis', 
     label: 'Analysis Report', 
     description: 'Detailed financial analysis',
-    color: 'bg-green-50 border-green-200'
+    color: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
   },
   { 
     value: 'custom', 
@@ -253,12 +253,12 @@ export default function SaveReportDialog({
         setError(null)
         // Add success message div
         const successDiv = document.createElement('div')
-        successDiv.className = 'flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-md'
+        successDiv.className = 'flex items-center gap-2 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md'
         successDiv.innerHTML = `
-          <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
           </svg>
-          <p class="text-sm text-green-600">Report ${isUpdating ? 'updated' : 'saved'} successfully! Redirecting...</p>
+          <p class="text-sm text-green-600 dark:text-green-400">Report ${isUpdating ? 'updated' : 'saved'} successfully! Redirecting...</p>
         `
         const errorElement = document.querySelector('[role="alert"]')
         if (errorElement) {
@@ -322,9 +322,9 @@ export default function SaveReportDialog({
 
         <div className="space-y-6 py-4">
           {error && (
-            <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-md">
-              <AlertCircle className="w-4 h-4 text-red-600" />
-              <p className="text-sm text-red-600">{error}</p>
+            <div className="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
+              <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
+              <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
             </div>
           )}
 
@@ -344,7 +344,7 @@ export default function SaveReportDialog({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <Label htmlFor="description" className="text-base font-medium">Description</Label>
-              <span className="text-xs text-blue-600">This will be used as the report subtitle</span>
+              <span className="text-xs text-blue-600 dark:text-blue-400">This will be used as the report subtitle</span>
             </div>
             <Textarea
               id="description"
@@ -353,9 +353,9 @@ export default function SaveReportDialog({
               placeholder="Enter a description for your report"
               rows={3}
               disabled={isSaving}
-              className="border-blue-200 focus-visible:ring-blue-500"
+              className="border-blue-200 dark:border-blue-800 focus-visible:ring-blue-500"
             />
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted-foreground">
               The description will be shown as the subtitle in the report and displayed on the report card in the dashboard.
             </p>
           </div>
@@ -364,10 +364,10 @@ export default function SaveReportDialog({
           <div className="space-y-2">
             <Label htmlFor="category">Category</Label>
             <Select value={category} onValueChange={handleCategoryChange} disabled={isSaving}>
-              <SelectTrigger className="bg-white">
+              <SelectTrigger className="bg-card">
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
-              <SelectContent className="bg-white">
+              <SelectContent className="bg-card">
                 {categoryOptions.map((option) => (
                   <SelectItem 
                     key={option.value} 
@@ -376,7 +376,7 @@ export default function SaveReportDialog({
                   >
                     <div className="flex flex-col">
                       <span>{option.label}</span>
-                      <span className="text-xs text-gray-500">{option.description}</span>
+                      <span className="text-xs text-muted-foreground">{option.description}</span>
                     </div>
                   </SelectItem>
                 ))}
@@ -388,10 +388,10 @@ export default function SaveReportDialog({
           <div className="space-y-2">
             <Label htmlFor="estimatedTime">Estimated Reading Time</Label>
             <Select value={estimatedTime} onValueChange={setEstimatedTime} disabled={isSaving}>
-              <SelectTrigger className="bg-white">
+              <SelectTrigger className="bg-card">
                 <SelectValue placeholder="Select estimated time" />
               </SelectTrigger>
-              <SelectContent className="bg-white">
+              <SelectContent className="bg-card">
                 {estimatedTimeOptions.map((time) => (
                   <SelectItem key={time} value={time}>
                     {time}
@@ -413,14 +413,14 @@ export default function SaveReportDialog({
                   onKeyPress={handleKeyPress}
                   placeholder="Add a tag (press Enter)"
                   disabled={isSaving}
-                  className="bg-white"
+                  className="bg-card"
                 />
                 <Button 
                   type="button" 
                   variant="outline" 
                   onClick={handleAddTag}
                   disabled={isSaving || !newTag.trim()}
-                  className="bg-white"
+                  className="bg-card"
                 >
                   Add
                 </Button>
@@ -446,26 +446,26 @@ export default function SaveReportDialog({
 
           {/* Report Statistics */}
           <div className={`p-4 rounded-lg space-y-2 ${categoryOptions.find(c => c.value === category)?.color || 'bg-orange-50 border-orange-200'}`}>
-            <h4 className="font-medium text-sm text-gray-700">Report Summary</h4>
+            <h4 className="font-medium text-sm text-foreground">Report Summary</h4>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-gray-500">Blocks:</span>
+                <span className="text-muted-foreground">Blocks:</span>
                 <span className="ml-2 font-medium">{blocks.length}</span>
               </div>
               <div>
-                <span className="text-gray-500">Period:</span>
+                <span className="text-muted-foreground">Period:</span>
                 <span className="ml-2 font-medium">
                   {periodConfig.viewMode} {periodConfig.year}
                 </span>
               </div>
               <div>
-                <span className="text-gray-500">Category:</span>
+                <span className="text-muted-foreground">Category:</span>
                 <span className="ml-2 font-medium">
                   {categoryOptions.find(c => c.value === category)?.label}
                 </span>
               </div>
               <div>
-                <span className="text-gray-500">Est. Time:</span>
+                <span className="text-muted-foreground">Est. Time:</span>
                 <span className="ml-2 font-medium">{estimatedTime}</span>
               </div>
             </div>
@@ -477,7 +477,7 @@ export default function SaveReportDialog({
             variant="outline" 
             onClick={handleClose}
             disabled={isSaving}
-            className="bg-white"
+            className="bg-card"
           >
             Cancel
           </Button>

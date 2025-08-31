@@ -367,15 +367,15 @@ export default function KPIEfficiencyTableBlockComponent({
         />
 
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-            <h2 className="text-base font-semibold text-gray-900">Table Settings</h2>
+            <h2 className="text-base font-semibold text-foreground">Table Settings</h2>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleCancelEdit}
-              className="h-8 w-8 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+              className="h-8 w-8 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-muted"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -386,20 +386,20 @@ export default function KPIEfficiencyTableBlockComponent({
             <div className="p-6 space-y-8">
               {/* Table Title */}
               <div className="space-y-3">
-                <Label className="text-sm font-medium text-gray-700">Title</Label>
+                <Label className="text-sm font-medium text-foreground">Title</Label>
                 <Input
                   value={previewData.title}
                   onChange={(e) => updatePreviewData('title', e.target.value)}
                   placeholder="Table title"
-                  className="h-9 text-sm border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  className="h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
               {/* Metrics */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium text-gray-700">Metrics</Label>
-                  <span className="text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded">
+                  <Label className="text-sm font-medium text-foreground">Metrics</Label>
+                  <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
                     {previewData.metrics.filter(m => m.enabled).length} of {previewData.metrics.length} selected
                   </span>
                 </div>
@@ -408,17 +408,17 @@ export default function KPIEfficiencyTableBlockComponent({
                   {previewData.metrics.map((metric) => (
                     <div key={metric.id} className={`p-4 border rounded-lg transition-all ${
                       metric.enabled 
-                        ? 'border-gray-200 bg-white' 
-                        : 'border-gray-100 bg-gray-50/50'
+                        ? 'border-border bg-white' 
+                        : 'border-gray-100 bg-muted/50'
                     }`}>
                       {/* Metric Header */}
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center space-x-3">
                           <div>
-                            <div className="text-sm font-medium text-gray-900">
+                            <div className="text-sm font-medium text-foreground">
                               {metric.label}
                             </div>
-                            <div className="text-xs text-gray-500">Efficiency metric</div>
+                            <div className="text-xs text-muted-foreground">Efficiency metric</div>
                           </div>
                         </div>
                         {/* Custom iOS-style Toggle */}
@@ -426,7 +426,7 @@ export default function KPIEfficiencyTableBlockComponent({
                           onClick={() => updateMetric(metric.id, { enabled: !metric.enabled })}
                           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                             metric.enabled 
-                              ? 'bg-green-500' 
+                              ? 'bg-green-50 dark:bg-green-900/200' 
                               : 'bg-gray-400'
                           }`}
                         >
@@ -442,15 +442,15 @@ export default function KPIEfficiencyTableBlockComponent({
                 </div>
               </div>
 
-              <div className="h-px bg-gray-200" />
+              <div className="h-px bg-secondary" />
 
               {/* Date Range */}
               <div className="space-y-4">
-                <Label className="text-sm font-medium text-gray-700">Date Range</Label>
+                <Label className="text-sm font-medium text-foreground">Date Range</Label>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label className="text-xs text-gray-500 uppercase tracking-wide">From</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">From</Label>
                     <Select
                       value={previewData.dateRange.startMonth || ''}
                       onValueChange={(value) => updatePreviewData('dateRange', {
@@ -458,10 +458,10 @@ export default function KPIEfficiencyTableBlockComponent({
                         startMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="Start month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                      <SelectContent className="bg-white border border-border shadow-lg">
                         {availableMonths.map((month) => (
                           <SelectItem key={month.key} value={month.key}>
                             {month.label}
@@ -472,7 +472,7 @@ export default function KPIEfficiencyTableBlockComponent({
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-xs text-gray-500 uppercase tracking-wide">To</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">To</Label>
                     <Select
                       value={previewData.dateRange.endMonth || ''} 
                       onValueChange={(value) => updatePreviewData('dateRange', {
@@ -480,10 +480,10 @@ export default function KPIEfficiencyTableBlockComponent({
                         endMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="End month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                      <SelectContent className="bg-white border border-border shadow-lg">
                         {availableMonths.map((month) => (
                           <SelectItem key={month.key} value={month.key}>
                             {month.label}
@@ -509,7 +509,7 @@ export default function KPIEfficiencyTableBlockComponent({
               <Button 
                 variant="outline" 
                 onClick={handleCancelEdit}
-                className="flex-1 h-9 text-sm font-medium border-gray-200 text-gray-700 hover:bg-gray-50"
+                className="flex-1 h-9 text-sm font-medium border-border text-foreground hover:bg-muted"
               >
                 Cancel
               </Button>
@@ -525,7 +525,7 @@ export default function KPIEfficiencyTableBlockComponent({
     <>
       <div
         className={`group relative rounded-lg border bg-white transition-all duration-200 ${
-          isSelected ? 'ring-2 ring-blue-500 border-blue-200' : 'border-gray-200 hover:border-gray-300'
+          isSelected ? 'ring-2 ring-blue-500 border-blue-200 dark:border-blue-800' : 'border-border hover:border-border'
         } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}
         onDragStart={onDragStart}
@@ -539,11 +539,11 @@ export default function KPIEfficiencyTableBlockComponent({
         <div className="flex items-center justify-between p-4 border-b border-gray-100">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
-              <Table className="w-4 h-4 text-blue-600" />
+              <Table className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h3 className="text-sm font-medium text-gray-900">{previewData.title}</h3>
-              <p className="text-xs text-gray-500">Efficiency metrics table</p>
+              <h3 className="text-sm font-medium text-foreground">{previewData.title}</h3>
+              <p className="text-xs text-muted-foreground">Efficiency metrics table</p>
             </div>
           </div>
 
@@ -554,7 +554,7 @@ export default function KPIEfficiencyTableBlockComponent({
               size="sm"
               variant="ghost"
               onClick={handleEdit}
-              className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50"
+              className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
               title="Edit table settings"
             >
               <Edit className="w-4 h-4" />
@@ -563,7 +563,7 @@ export default function KPIEfficiencyTableBlockComponent({
               size="sm"
               variant="ghost"
               onClick={handleDelete}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
               title="Delete table"
             >
               <Trash2 className="w-4 h-4" />
@@ -578,22 +578,22 @@ export default function KPIEfficiencyTableBlockComponent({
           {/* Table content - directly implemented instead of using KPIEfficiencyTableSection */}
           <div className="space-y-4">
             {/* <div>
-              <h3 className="text-lg font-semibold text-gray-900">{previewData.title}</h3>
-              <p className="text-sm text-gray-600">{previewData.description}</p>
+              <h3 className="text-lg font-semibold text-foreground">{previewData.title}</h3>
+              <p className="text-sm text-muted-foreground">{previewData.description}</p>
             </div> */}
 
             {/* Table */}
             <div className="overflow-x-auto">
               {rowsToRender.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-gray-500">
-                  <Table className="h-12 w-12 mb-2 text-gray-400" />
+                <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+                  <Table className="h-12 w-12 mb-2 text-muted-foreground" />
                   <p>No efficiency data available for the selected period</p>
                 </div>
               ) : (
-                <table className="min-w-full border border-gray-200 rounded-lg">
-                  <thead className="bg-gray-50">
+                <table className="min-w-full border border-border rounded-lg">
+                  <thead className="bg-muted">
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider border-b">
                         Period
                       </th>
                       {previewData.metrics
@@ -601,7 +601,7 @@ export default function KPIEfficiencyTableBlockComponent({
                         .map((metric) => (
                           <th
                             key={metric.id}
-                            className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider border-b"
+                            className="px-4 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider border-b"
                           >
                             {metric.label}
                           </th>
@@ -610,8 +610,8 @@ export default function KPIEfficiencyTableBlockComponent({
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
                     {rowsToRender.map((dataPoint, index) => (
-                      <tr key={index} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 text-sm font-medium text-gray-900 border-b">
+                      <tr key={index} className="hover:bg-muted">
+                        <td className="px-4 py-3 text-sm font-medium text-foreground border-b">
                           {dataPoint.period}
                         </td>
                         {previewData.metrics

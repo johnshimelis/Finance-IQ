@@ -236,7 +236,7 @@ export default function FinancialAnalysisBlockComponent({
                       className={`
                         group/card relative flex-1 transition-all duration-150 
                         ${isDraggedCard ? 'opacity-50 scale-95 cursor-grabbing' : 'cursor-grab hover:cursor-grab'} 
-                        hover:shadow-md hover:border-gray-300
+                        hover:shadow-md hover:border-border
                         ${isSingleColumn ? 'w-full' : 'min-w-[300px]'}
                       `}
                       draggable={true}
@@ -292,8 +292,8 @@ export default function FinancialAnalysisBlockComponent({
                     >
                       {/* Drag handle in top-left */}
                       <div className="absolute top-2 left-2 z-10 opacity-0 group-hover/card:opacity-100 transition-opacity">
-                        <div className="flex items-center justify-center h-6 w-6 rounded-full bg-gray-100 hover:bg-gray-200 cursor-grab active:cursor-grabbing">
-                          <GripVertical className="w-3 h-3 text-gray-500" />
+                        <div className="flex items-center justify-center h-6 w-6 rounded-full bg-secondary hover:bg-secondary cursor-grab active:cursor-grabbing">
+                          <GripVertical className="w-3 h-3 text-muted-foreground" />
                         </div>
                       </div>
                       
@@ -357,8 +357,8 @@ export default function FinancialAnalysisBlockComponent({
     <div
       className={`group relative p-4 rounded-lg border-2 transition-all ${
         isSelected 
-          ? 'border-blue-500 bg-blue-50' 
-          : 'border-transparent hover:border-gray-200 hover:bg-gray-50'
+          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
+          : 'border-transparent hover:border-border hover:bg-muted'
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable
@@ -380,7 +380,7 @@ export default function FinancialAnalysisBlockComponent({
           className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
           onMouseDown={(e) => e.stopPropagation()}
         >
-          <GripVertical className="w-4 h-4 text-gray-400" />
+          <GripVertical className="w-4 h-4 text-muted-foreground" />
         </div>
         
         <div className="flex-1">
@@ -390,7 +390,7 @@ export default function FinancialAnalysisBlockComponent({
               <EditableContent
                 initialValue={currentBlock.title || 'Financial Analysis'}
                 onSave={(value) => onUpdate({ ...currentBlock, title: value })}
-                className={isInColumn ? "text-lg font-semibold text-gray-900" : "text-xl font-semibold text-gray-900"}
+                className={isInColumn ? "text-lg font-semibold text-foreground" : "text-xl font-semibold text-foreground"}
                 isTitle={true}
                 richText={false}
               />
@@ -398,7 +398,7 @@ export default function FinancialAnalysisBlockComponent({
                 <EditableContent
                   initialValue={currentBlock.description}
                   onSave={(value) => onUpdate({ ...currentBlock, description: value })}
-                  className="text-sm text-gray-600 mt-1"
+                  className="text-sm text-muted-foreground mt-1"
                   richText={false}
                 />
               )}
@@ -459,7 +459,7 @@ export default function FinancialAnalysisBlockComponent({
               e.stopPropagation();
               onDelete(currentBlock.id);
             }}
-            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
           >
             <Trash2 className="w-4 h-4" />
           </Button>

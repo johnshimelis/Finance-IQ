@@ -258,7 +258,7 @@ export default function ReportHeader({
       if (isTemplateUrl) {
         // Show message that report needs to be saved first
         const notification = document.createElement('div');
-        notification.className = 'fixed top-4 right-4 bg-yellow-500 text-white px-6 py-3 rounded-md shadow-lg z-50';
+        notification.className = 'fixed top-4 right-4 bg-yellow-50 dark:bg-yellow-900/200 text-white px-6 py-3 rounded-md shadow-lg z-50';
         notification.innerHTML = `
           <div class="flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -540,7 +540,7 @@ const handleSendInvites = async () => {
               variant="default"
               size="lg"
               disabled={isGenerating || isSaving}
-              className='border-2 border-gray-200'
+              className='border-2 border-border'
 
 
             >
@@ -563,10 +563,10 @@ const handleSendInvites = async () => {
       {/* Share Popup Card */}
       {showSharePopup && canShare && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <Card className="w-[700px] max-w-[90vw] mx-4 bg-white shadow-2xl border-2 border-blue-200">
+          <Card className="w-[700px] max-w-[90vw] mx-4 bg-card shadow-2xl border-2 border-blue-200 dark:border-blue-800">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-semibold text-gray-900">Share Report</h3>
+                <h3 className="text-xl font-semibold text-foreground">Share Report</h3>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -578,19 +578,19 @@ const handleSendInvites = async () => {
 
               {/* Access Control Section */}
               <div className="mb-6">
-                <Label className="text-sm font-medium text-gray-700 mb-3 block">Who has access</Label>
+                <Label className="text-sm font-medium text-foreground mb-3 block">Who has access</Label>
                 <RadioGroup value={shareMode} onValueChange={(value: 'restricted' | 'public') => setShareMode(value)}>
                   <div className="flex items-center space-x-2 mb-2">
                     <RadioGroupItem value="restricted" id="restricted" />
                     <Label htmlFor="restricted" className="flex items-center gap-2 cursor-pointer">
-                      <Lock className="w-4 h-4 text-gray-600" />
+                      <Lock className="w-4 h-4 text-muted-foreground" />
                       <span className="text-sm">Restricted - Only people you invite</span>
                     </Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="public" id="public" />
                     <Label htmlFor="public" className="flex items-center gap-2 cursor-pointer">
-                      <Globe className="w-4 h-4 text-gray-600" />
+                      <Globe className="w-4 h-4 text-muted-foreground" />
                       <span className="text-sm">Public - Anyone with the link can view</span>
                     </Label>
                   </div>
@@ -600,9 +600,9 @@ const handleSendInvites = async () => {
               {/* Success Message for Public Reports */}
               {(reportMadePublic || isPublic) && (
                 <div className="mb-6">
-                  <Alert className="border-green-200 bg-green-50">
-                    <Globe className="h-4 w-4 text-green-600" />
-                    <AlertDescription className="text-green-800">
+                  <Alert className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20">
+                    <Globe className="h-4 w-4 text-green-600 dark:text-green-400" />
+                    <AlertDescription className="text-green-800 dark:text-green-300">
                       <strong>Success!</strong> Your report is now public. Anyone with the link can view it without signing in.
                     </AlertDescription>
                   </Alert>
@@ -612,7 +612,7 @@ const handleSendInvites = async () => {
               {/* User Management Section - Only show for restricted mode */}
               {shareMode === 'restricted' && (
                 <div className="mb-6">
-                  <Label className="text-sm font-medium text-gray-700 mb-3 block">Invite people</Label>
+                  <Label className="text-sm font-medium text-foreground mb-3 block">Invite people</Label>
                   <div className="space-y-4">
                     {invitedUsers.map((user, index) => (
                       <div key={index} className="space-y-2">
@@ -657,14 +657,14 @@ const handleSendInvites = async () => {
                               variant="ghost"
                               size="icon"
                               onClick={() => removeUser(index)}
-                              className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                              className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
                             >
                               <X className="w-4 h-4" />
                             </Button>
                           )}
                         </div>
                         {validateEmail(user.email) && (
-                          <div className="flex items-center gap-1 text-red-600 text-xs">
+                          <div className="flex items-center gap-1 text-red-600 dark:text-red-400 text-xs">
                             <AlertCircle className="w-3 h-3" />
                             <span>{validateEmail(user.email)}</span>
                           </div>
@@ -688,7 +688,7 @@ const handleSendInvites = async () => {
         
                 {/* Debug info for copy button visibility */}
                 {/* {shareMode === 'public' && (
-                  <div className="text-xs text-gray-500 mb-2">
+                  <div className="text-xs text-muted-foreground mb-2">
                     Debug: shareMode={shareMode}, reportMadePublic={reportMadePublic.toString()}, 
                     isPublic={isPublic.toString()}, publicKey={publicKey || 'none'}, 
                     localPublicKey={localPublicKey || 'none'}, newPublicKeyRef={newPublicKeyRef.current || 'none'}

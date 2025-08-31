@@ -193,30 +193,30 @@ export default function SidebarForcast({
         data-sidebar="main"
         className={`${
           isExpanded ? "w-56" : "w-16"
-        } flex-shrink-0 border-r border-gray-200 bg-white transition-all duration-300 ease-in-out relative group h-full flex flex-col z-50`}
+        } flex-shrink-0 border-r border-border bg-card transition-all duration-300 ease-in-out relative group h-full flex flex-col z-50`}
       >
         <div className="flex flex-col h-full">
           {/* Header */}
-          <div className={`${isExpanded ? "px-4 py-4" : "px-4 py-4"} border-b border-gray-200 flex items-center justify-center`}>
+          <div className={`${isExpanded ? "px-4 py-4" : "px-4 py-4"} border-b border-border flex items-center justify-center`}>
             { 
             isExpanded ? (
               <div className="flex items-center justify-between w-full">
-                <h1 className="text-sm font-semibold text-[#081D40] truncate">
+                <h1 className="text-sm font-semibold text-foreground truncate">
                   Forecasting
                 </h1>
                 <button
                   onClick={() => setIsExpanded(!isExpanded)}
-                  className="p-1 rounded-md hover:bg-gray-100 transition-colors"
+                  className="p-1 rounded-md hover:bg-accent transition-colors"
                 >
-                  <ChevronLeft className="h-4 w-4 text-gray-500" />
+                  <ChevronLeft className="h-4 w-4 text-muted-foreground" />
                 </button>
               </div>
             ) : (
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="p-1 rounded-md hover:bg-gray-100 transition-colors"
+                className="p-1 rounded-md hover:bg-secondary transition-colors"
               >
-                <ChevronRight className="h-4 w-4 text-gray-500" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
               </button>
             )
             
@@ -246,7 +246,7 @@ export default function SidebarForcast({
                         ${
                           isActive
                             ? "bg-gradient-to-r from-[#0074C7] to-[#0074C7]/90 text-white shadow-lg shadow-[#0074C7]/25"
-                            : "text-gray-600 hover:bg-gray-50 hover:text-[#081D40] hover:shadow-sm"
+                            : "text-muted-foreground hover:bg-accent hover:text-foreground hover:shadow-sm"
                         }
                       `}
                       title={!isExpanded ? item.label : undefined}
@@ -260,7 +260,7 @@ export default function SidebarForcast({
                         className={`
                           h-5 w-5 flex-shrink-0 transition-all duration-200
                           ${item.key === "microforecast" ? "-scale-x-100" : ""}
-                          ${isActive ? "text-white drop-shadow-sm" : "text-gray-500 group-hover/item:text-[#0074C7]"}
+                          ${isActive ? "text-white drop-shadow-sm" : "text-muted-foreground group-hover/item:text-[#0074C7]"}
                         `} 
                       />
                       
@@ -300,7 +300,7 @@ export default function SidebarForcast({
       {activeOverlay === "generate-forecast" && (
         <div 
           ref={forecastPanelRef}
-          className={`fixed top-16 bg-gradient-to-br from-slate-50 to-white border-r border-gray-200 flex flex-col h-[calc(100vh-4rem)] shadow-2xl z-40 transform transition-transform duration-300 ease-in-out ${
+          className={`fixed top-16 bg-gradient-to-br from-muted/30 to-card border-r border-border flex flex-col h-[calc(100vh-4rem)] shadow-2xl z-40 transform transition-transform duration-300 ease-in-out ${
             isExpanded ? "left-56 w-96" : "left-16 w-96"
           }`}
           style={{ transform: isSettingsOpen ? 'translateX(0)' : 'translateX(-100%)' }}
@@ -311,22 +311,22 @@ export default function SidebarForcast({
           {/* </div> */} 
 
           {/* Simple header with close button */}
-          <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
+          <div className="bg-card border-b border-border p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-gray-100 rounded-lg">
-                <Settings className="h-5 w-5 text-gray-700" />
+              <div className="p-2 bg-muted rounded-lg">
+                <Settings className="h-5 w-5 text-foreground" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-gray-900">Forecast Settings</h2>
-                <p className="text-gray-600 text-sm">Configure your forecasting preferences</p>
+                <h2 className="text-lg font-bold text-foreground">Forecast Settings</h2>
+                <p className="text-muted-foreground text-sm">Configure your forecasting preferences</p>
               </div>
             </div>
             <button
               onClick={handleSettingsClose}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-accent rounded-lg transition-colors"
               title="Close settings panel"
             >
-              <X className="h-5 w-5 text-gray-600" />
+              <X className="h-5 w-5 text-muted-foreground" />
             </button>
           </div>
 
@@ -338,7 +338,7 @@ export default function SidebarForcast({
                   
                   
                   {/* Forecast Controls with enhanced styling */}
-                  <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
+                  <div className="bg-card rounded-xl border border-border shadow-sm">
                     <ForecastControls 
                       userId={userId}
                       onForecastGenerated={onForecastGenerated || (() => {})}
@@ -354,23 +354,23 @@ export default function SidebarForcast({
                   {/* Recent activity placeholder */}
 
 
-                  <div className="bg-gray-50 rounded-xl p-4">
-                    <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                  <div className="bg-muted rounded-xl p-4">
+                    <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
                       <BarChart3 className="h-4 w-4" />
                       Recent Activity
                     </h3>
                     <div className="space-y-2">
                       <div className="flex items-center gap-3 text-sm">
                         <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                        <span className="text-gray-600">Last forecast {recentHistory.lastforecast}</span>
+                        <span className="text-muted-foreground">Last forecast {recentHistory.lastforecast}</span>
                       </div>
                       <div className="flex items-center gap-3 text-sm">
                         <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                        <span className="text-gray-600">{recentHistory.methodUsed} method used</span>
+                        <span className="text-muted-foreground">{recentHistory.methodUsed} method used</span>
                       </div>
                       <div className="flex items-center gap-3 text-sm">
                         <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                        <span className="text-gray-600">{recentHistory.numberOfMonths} months forecasted</span>
+                        <span className="text-muted-foreground">{recentHistory.numberOfMonths} months forecasted</span>
                       </div>
                     </div>
                   </div>
@@ -380,11 +380,11 @@ export default function SidebarForcast({
                 </div>
               ) : (
                 <div className="text-center py-12">
-                  <div className="p-4 bg-red-50 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                  <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
                     <Settings className="h-8 w-8 text-red-500" />
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Authentication Required</h3>
-                  <p className="text-gray-600 mb-4">Please log in to access forecasting features</p>
+                  <h3 className="text-lg font-semibold text-foreground mb-2">Authentication Required</h3>
+                  <p className="text-muted-foreground mb-4">Please log in to access forecasting features</p>
                   <Button className="bg-blue-600 hover:bg-blue-700 text-white">
                     Sign In
                   </Button>

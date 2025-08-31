@@ -1076,14 +1076,14 @@ export default function FinanceReportView({
   // Skeleton loading component for better UX
   const LoadingSkeleton = React.memo(() => (
     <div className="space-y-6 animate-pulse">
-      <div className="h-8 bg-gray-200 rounded w-3/4"></div>
+      <div className="h-8 bg-secondary rounded w-3/4"></div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-24 bg-gray-200 rounded"></div>
+          <div key={i} className="h-24 bg-secondary rounded"></div>
         ))}
       </div>
-      <div className="h-64 bg-gray-200 rounded"></div>
-      <div className="h-32 bg-gray-200 rounded"></div>
+      <div className="h-64 bg-secondary rounded"></div>
+      <div className="h-32 bg-secondary rounded"></div>
     </div>
   ));
 
@@ -1105,7 +1105,7 @@ export default function FinanceReportView({
 
       {loggedIn && (
         <div
-          className="fixed  mt-10 left-0 bottom-0 z-30 w-16 bg-gray-50 border-r border-gray-200 transition-all duration-200"
+          className="fixed  mt-10 left-0 bottom-0 z-30 w-16 bg-muted border-r border-border transition-all duration-200"
           style={{ top: isScrolled ? "0px" : "calc(100px + 80px)" }}
         >
           <MiniSidebar
@@ -1119,7 +1119,7 @@ export default function FinanceReportView({
       {/* Main Sidebar - Dynamic Position Overlay */}
       {isSidebarVisible && (
         <div
-          className="fixed left-16 bottom-0 z-50 w-80 bg-white border-r border-gray-200 shadow-lg transition-all duration-200"
+          className="fixed left-16 bottom-0 z-50 w-80 bg-white border-r border-border shadow-lg transition-all duration-200"
           style={{ top: isScrolled ? "0px" : "calc(100px + 80px)" }}
         >
           <ReportSidebar
@@ -1137,7 +1137,7 @@ export default function FinanceReportView({
         style={{ marginLeft: "64px" }}
       >
         {/* Main Content - Full Width */}
-        <div className="flex-1 bg-gray-100 relative">
+        <div className="flex-1 bg-secondary relative">
           {  isSidebarVisible && (
             <div
               className="absolute inset-0 bg-black bg-opacity-15 z-40"
@@ -1147,20 +1147,20 @@ export default function FinanceReportView({
 
           {/* Error State for Invalid Dates */}
           {dateError && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4 m-6 mb-0">
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 m-6 mb-0">
               <div className="flex items-center">
                 <div className="w-4 h-4 text-red-500 mr-3">⚠</div>
                 <span className="text-red-700 font-medium">
                   Invalid Date Selection
                 </span>
               </div>
-              <p className="text-red-600 mt-2">{dateError}</p>
+              <p className="text-red-600 dark:text-red-400 mt-2">{dateError}</p>
             </div>
           )}
 
           {/* Loading State for Financial Data */}
           {isLoadingFinancialData && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 m-6 mb-0">
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 m-6 mb-0">
               <div className="flex items-center">
                 <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mr-3"></div>
                 <span className="text-blue-700 font-medium">
@@ -1174,7 +1174,7 @@ export default function FinanceReportView({
           <div className="p-6">
             <div
               ref={reportRef}
-              className="report-container bg-white rounded-lg shadow-lg border border-gray-200 space-y-8 w-full"
+              className="report-container bg-card rounded-lg shadow-lg border border-border space-y-8 w-full"
               style={{
                 fontSize: "18px", // Base font size increase
                 padding: "20mm", // A4 document margins
@@ -1243,7 +1243,7 @@ export default function FinanceReportView({
       {/* Debug: Show what blocks are being passed to save dialog */}
       {isSaveDialogOpen && (
         <div className="fixed top-4 right-4 bg-yellow-100 border border-yellow-400 p-4 rounded-lg z-50 max-w-md">
-          <h3 className="font-bold text-yellow-800">Debug: Blocks being saved</h3>
+          <h3 className="font-bold text-yellow-800 dark:text-yellow-300">Debug: Blocks being saved</h3>
           <p className="text-sm text-yellow-700">Total blocks: {reportData.blocks.length}</p>
           <p className="text-sm text-yellow-700">First block type: {reportData.blocks[0]?.type}</p>
           <p className="text-sm text-yellow-700">Has executiveSummary items: {reportData.blocks.find(b => b.type === 'executiveSummary')?.items?.length || 0}</p>

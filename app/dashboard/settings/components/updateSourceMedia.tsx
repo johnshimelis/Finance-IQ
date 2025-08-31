@@ -97,7 +97,7 @@ function LoadingOverlay({
               <Button
                 onClick={onSyncInBackground}
                 variant="outline"
-                className="w-full mt-4 border-gray-300 text-gray-700 hover:bg-gray-50"
+                className="w-full mt-4 border-border text-foreground hover:bg-muted"
               >
                 <Monitor className="w-4 h-4 mr-2" />
                 Sync Data in Background
@@ -1222,14 +1222,14 @@ export default function UpdateSourceData() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       <div className="max-w-6xl mx-auto p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6">
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
           {/* Data Configuration Panel */}
           <div className="xl:col-span-2">
-            <div className="bg-white border border-gray-200 rounded-lg shadow-sm">
-              <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
+            <div className="bg-white border border-border rounded-lg shadow-sm">
+              <div className="px-4 sm:px-6 py-4 border-b border-border">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div className="flex items-center space-x-3">
                     <div className="p-2 bg-[#0074C7]/10 rounded-lg">
@@ -1237,7 +1237,7 @@ export default function UpdateSourceData() {
                     </div>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h2 className="text-lg font-semibold text-gray-900">
+                        <h2 className="text-lg font-semibold text-foreground">
                           Data Configuration
                         </h2>
                         <FeedbackButton
@@ -1249,7 +1249,7 @@ export default function UpdateSourceData() {
                           iconOnly
                         />
                       </div>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-muted-foreground">
                         Manage reporting periods and data synchronization
                       </p>
                     </div>
@@ -1278,20 +1278,20 @@ export default function UpdateSourceData() {
 
                 {/* Selected Instance Info */}
                 {selectedInstance?.id && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                       <div className="flex items-center">
-                        <Building2 className="w-5 h-5 text-blue-600 mr-3 flex-shrink-0" />
+                        <Building2 className="w-5 h-5 text-blue-600 dark:text-blue-400 mr-3 flex-shrink-0" />
                         <div className="min-w-0">
                           <p className="font-medium text-blue-900">
                             Selected Instance
                           </p>
-                          <p className="text-sm text-blue-800 truncate">
+                          <p className="text-sm text-blue-800 dark:text-blue-300 truncate">
                             {selectedInstance.netsuite_company}
                           </p>
                         </div>
                       </div>
-                      <div className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium self-start sm:self-center">
+                      <div className="px-3 py-1 bg-blue-100 text-blue-800 dark:text-blue-300 rounded-full text-sm font-medium self-start sm:self-center">
                         Active
                       </div>
                     </div>
@@ -1299,11 +1299,11 @@ export default function UpdateSourceData() {
                 )}
 
                 {/* Reporting Period Section */}
-                <div className="border border-gray-200 rounded-lg p-4 sm:p-6">
+                <div className="border border-border rounded-lg p-4 sm:p-6">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
                     <div className="flex items-center space-x-3">
-                      <Calendar className="w-5 h-5 text-gray-600 flex-shrink-0" />
-                      <h3 className="font-semibold text-gray-900">
+                      <Calendar className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                      <h3 className="font-semibold text-foreground">
                         Reporting Period
                       </h3>
                     </div>
@@ -1319,36 +1319,36 @@ export default function UpdateSourceData() {
 
                   {!selectedInstance?.id ? (
                     <div className="text-center py-8">
-                      <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-3">
-                        <Building2 className="w-6 h-6 text-gray-500" />
+                      <div className="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <Building2 className="w-6 h-6 text-muted-foreground" />
                       </div>
-                      <h4 className="font-semibold text-gray-900 mb-2">
+                      <h4 className="font-semibold text-foreground mb-2">
                         No NetSuite Instance Selected
                       </h4>
-                      <p className="text-gray-600 mb-4 px-4">
+                      <p className="text-muted-foreground mb-4 px-4">
                         Please select a NetSuite instance from the navbar to
                         configure reporting periods for that specific instance.
                       </p>
                     </div>
                   ) : hasDateRange ? (
                     <div className="space-y-4">
-                      <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                      <div className="bg-muted border border-border rounded-lg p-4">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="font-semibold text-gray-900 truncate">
+                            <p className="font-semibold text-foreground truncate">
                               {dateRange}
                             </p>
-                            <p className="text-sm text-gray-600 mt-1 flex items-center">
-                              <BarChart3 className="w-4 h-4 mr-1.5 text-gray-500 flex-shrink-0" />
+                            <p className="text-sm text-muted-foreground mt-1 flex items-center">
+                              <BarChart3 className="w-4 h-4 mr-1.5 text-muted-foreground flex-shrink-0" />
                               {generateMonthsInRange().length} months of
                               financial data configured
                             </p>
-                            <p className="text-xs text-gray-500 mt-1">
+                            <p className="text-xs text-muted-foreground mt-1">
                               Instance:{" "}
                               {selectedInstance?.netsuite_company ||
                                 "Not selected"}
                             </p>
-                            <p className="text-xs text-gray-400 mt-1">
+                            <p className="text-xs text-muted-foreground mt-1">
                               Instance-specific data •{" "}
                               {selectedInstance.netsuite_company}
                             </p>
@@ -1364,7 +1364,7 @@ export default function UpdateSourceData() {
                           variant="outline"
                           onClick={() => setUpdateModalOpen(true)}
                           disabled={!selectedInstance?.id}
-                          className="flex-1 h-10 border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                          className="flex-1 h-10 border-border text-foreground hover:bg-muted disabled:opacity-50"
                         >
                           <Edit3 className="w-4 h-4 mr-2" />
                           Modify Period
@@ -1373,7 +1373,7 @@ export default function UpdateSourceData() {
                           variant="outline"
                           onClick={() => setDeleteModalOpen(true)}
                           disabled={!selectedInstance?.id}
-                          className="flex-1 h-10 border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                          className="flex-1 h-10 border-border text-foreground hover:bg-muted disabled:opacity-50"
                         >
                           <Trash2 className="w-4 h-4 mr-2" />
                           Reset Data
@@ -1382,13 +1382,13 @@ export default function UpdateSourceData() {
                     </div>
                   ) : (
                     <div className="text-center py-8">
-                      <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-3">
-                        <Target className="w-6 h-6 text-gray-500" />
+                      <div className="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <Target className="w-6 h-6 text-muted-foreground" />
                       </div>
-                      <h4 className="font-semibold text-gray-900 mb-2">
+                      <h4 className="font-semibold text-foreground mb-2">
                         No reporting period configured
                       </h4>
-                      <p className="text-gray-600 mb-4 px-4">
+                      <p className="text-muted-foreground mb-4 px-4">
                         Set up your financial data synchronization period for{" "}
                         {selectedInstance.netsuite_company}
                       </p>
@@ -1406,17 +1406,17 @@ export default function UpdateSourceData() {
 
                 {/* Data Synchronization Section */}
                 {hasDateRange && (
-                  <div className="border border-gray-200 rounded-lg p-4 sm:p-6">
+                  <div className="border border-border rounded-lg p-4 sm:p-6">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
                       <div className="flex items-center space-x-3">
                         <div className="p-2 bg-[#0074C7]/10 rounded-lg">
                           <Database className="w-5 h-5 text-[#0074C7]" />
                         </div>
                         <div>
-                          <h3 className="font-semibold text-gray-900">
+                          <h3 className="font-semibold text-foreground">
                             Data Synchronization
                           </h3>
-                          <p className="text-sm text-gray-600">
+                          <p className="text-sm text-muted-foreground">
                             Sync financial data from NetSuite
                           </p>
                         </div>
@@ -1501,30 +1501,30 @@ export default function UpdateSourceData() {
           {/* Status Sidebar */}
           <div className="space-y-4 sm:space-y-6">
             {/* System Status */}
-            <div className="bg-white border border-gray-200 rounded-lg shadow-sm">
-              <div className="px-4 py-3 border-b border-gray-200">
+            <div className="bg-white border border-border rounded-lg shadow-sm">
+              <div className="px-4 py-3 border-b border-border">
                 <div className="flex items-center space-x-2">
-                  <BarChart3 className="w-4 h-4 text-gray-600" />
-                  <h3 className="font-semibold text-gray-900">System Status</h3>
+                  <BarChart3 className="w-4 h-4 text-muted-foreground" />
+                  <h3 className="font-semibold text-foreground">System Status</h3>
                 </div>
               </div>
               <div className="p-4 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-700">
+                  <span className="text-sm font-medium text-foreground">
                     Data Source
                   </span>
-                  <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-sm font-medium">
+                  <span className="px-2 py-1 bg-secondary text-foreground rounded text-sm font-medium">
                     NetSuite
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-700">
+                  <span className="text-sm font-medium text-foreground">
                     Connection
                   </span>
                   <div className="flex items-center gap-2">
                     <div
                       className={`w-2 h-2 rounded-full ${
-                        netsuiteConnected ? "bg-[#0074C7]" : "bg-red-500"
+                        netsuiteConnected ? "bg-[#0074C7]" : "bg-red-50 dark:bg-red-900/200"
                       }`}
                     ></div>
                     <span
@@ -1540,18 +1540,18 @@ export default function UpdateSourceData() {
                 </div>
                 {selectedInstance?.id && (
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-gray-700">
+                    <span className="text-sm font-medium text-foreground">
                       Instance
                     </span>
-                    <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm font-medium truncate max-w-24">
+                    <span className="px-2 py-1 bg-blue-100 text-blue-800 dark:text-blue-300 rounded text-sm font-medium truncate max-w-24">
                       {selectedInstance.netsuite_company}
                     </span>
                   </div>
                 )}
                 {backgroundSyncing && (
-                  <div className="pt-3 border-t border-gray-200">
+                  <div className="pt-3 border-t border-border">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-gray-700">
+                      <span className="text-sm font-medium text-foreground">
                         Background Sync
                       </span>
                       <div className="flex items-center gap-2">
@@ -1566,7 +1566,7 @@ export default function UpdateSourceData() {
                         value={backgroundSyncProgress}
                         className="h-2"
                       />
-                      <div className="flex items-center justify-between text-sm text-gray-600">
+                      <div className="flex items-center justify-between text-sm text-muted-foreground">
                         <span>{backgroundSyncProgress}% complete</span>
                         {backgroundSyncCurrentMonth && (
                           <span className="text-[#0074C7] truncate max-w-20">
@@ -1579,27 +1579,27 @@ export default function UpdateSourceData() {
                       variant="outline"
                       size="sm"
                       onClick={cancelBackgroundSync}
-                      className="w-full mt-3 h-8 text-sm border-gray-300 text-gray-700 hover:bg-gray-50"
+                      className="w-full mt-3 h-8 text-sm border-border text-foreground hover:bg-muted"
                     >
                       Cancel Sync
                     </Button>
                   </div>
                 )}
                 {hasDateRange && selectedInstance?.id && (
-                  <div className="pt-3 border-t border-gray-200">
+                  <div className="pt-3 border-t border-border">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium text-gray-700">
+                      <span className="text-sm font-medium text-foreground">
                         Period Length
                       </span>
-                      <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-sm font-medium">
+                      <span className="px-2 py-1 bg-secondary text-foreground rounded text-sm font-medium">
                         {generateMonthsInRange().length} months
                       </span>
                     </div>
                     <div className="flex items-center justify-between mt-2">
-                      <span className="text-sm font-medium text-gray-700">
+                      <span className="text-sm font-medium text-foreground">
                         Instance
                       </span>
-                      <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm font-medium truncate max-w-24">
+                      <span className="px-2 py-1 bg-blue-100 text-blue-800 dark:text-blue-300 rounded text-sm font-medium truncate max-w-24">
                         {selectedInstance.netsuite_company}
                       </span>
                     </div>
@@ -1609,17 +1609,17 @@ export default function UpdateSourceData() {
             </div>
 
             {/* Sync History */}
-            <div className="bg-white border border-gray-200 rounded-lg shadow-sm">
-              <div className="px-4 py-3 border-b border-gray-200">
+            <div className="bg-white border border-border rounded-lg shadow-sm">
+              <div className="px-4 py-3 border-b border-border">
                 <div className="flex items-center space-x-2">
-                  <Clock className="w-4 h-4 text-gray-600" />
-                  <h3 className="font-semibold text-gray-900">Last Sync</h3>
+                  <Clock className="w-4 h-4 text-muted-foreground" />
+                  <h3 className="font-semibold text-foreground">Last Sync</h3>
                 </div>
               </div>
               <div className="p-4">
                 {selectedInstance?.id ? (
                   <>
-                    <p className="text-sm text-gray-700 mb-3 break-words">
+                    <p className="text-sm text-foreground mb-3 break-words">
                       {lastUpdatedFull}
                     </p>
                     {savedToSupabase && (
@@ -1632,13 +1632,13 @@ export default function UpdateSourceData() {
                         </div>
                       </div>
                     )}
-                    <p className="text-xs text-gray-500 mt-2 truncate">
+                    <p className="text-xs text-muted-foreground mt-2 truncate">
                       Instance: {selectedInstance.netsuite_company}
                     </p>
                   </>
                 ) : (
                   <div className="text-center py-4">
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-muted-foreground">
                       Select an instance to view sync history
                     </p>
                   </div>
@@ -1648,10 +1648,10 @@ export default function UpdateSourceData() {
 
             {/* Error Display */}
             {(error || storageError) && (
-              <div className="bg-white border border-red-200 rounded-lg shadow-sm">
-                <div className="px-4 py-3 border-b border-red-200">
+              <div className="bg-white border border-red-200 dark:border-red-800 rounded-lg shadow-sm">
+                <div className="px-4 py-3 border-b border-red-200 dark:border-red-800">
                   <div className="flex items-center space-x-2">
-                    <AlertCircle className="w-4 h-4 text-red-600" />
+                    <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
                     <h3 className="font-semibold text-red-900">System Alert</h3>
                   </div>
                 </div>
@@ -1666,21 +1666,21 @@ export default function UpdateSourceData() {
         </div>
 
         {/* NetSuite Connection */}
-        <div className="bg-white border border-gray-200 rounded-lg shadow-sm">
+        <div className="bg-white border border-border rounded-lg shadow-sm">
           <NetSuiteConnectionStatus onConnectionChange={setNetsuiteConnected} />
         </div>
 
         {/* Budget Analysis */}
-        <div className="bg-white border border-gray-200 rounded-lg shadow-sm">
-          <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
+        <div className="bg-white border border-border rounded-lg shadow-sm">
+          <div className="px-4 sm:px-6 py-4 border-b border-border">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-green-100 rounded-lg">
-                  <DollarSign className="w-5 h-5 text-green-600" />
+                  <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-lg font-semibold text-gray-900">
+                    <h2 className="text-lg font-semibold text-foreground">
                       Budget Analysis
                     </h2>
                     <FeedbackButton
@@ -1692,7 +1692,7 @@ export default function UpdateSourceData() {
                       iconOnly
                     />
                   </div>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-muted-foreground">
                     Comprehensive budget planning and analysis dashboard
                   </p>
                 </div>
@@ -1700,8 +1700,8 @@ export default function UpdateSourceData() {
               <div
                 className={`px-3 py-1 rounded-full text-sm font-medium self-start sm:self-center ${
                   netsuiteConnected
-                    ? "bg-green-100 text-green-700 border border-green-200"
-                    : "bg-gray-100 text-gray-600 border border-gray-200"
+                    ? "bg-green-100 text-green-700 border border-green-200 dark:border-green-800"
+                    : "bg-secondary text-muted-foreground border border-border"
                 }`}
               >
                 {netsuiteConnected ? "Available" : "Requires Connection"}
@@ -1712,14 +1712,14 @@ export default function UpdateSourceData() {
           <div className="p-4 sm:p-6">
             {netsuiteConnected ? (
               <div className="space-y-4">
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
                   <div className="flex items-center">
-                    <DollarSign className="w-5 h-5 text-green-600 mr-3 flex-shrink-0" />
+                    <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400 mr-3 flex-shrink-0" />
                     <div className="min-w-0">
-                      <p className="font-medium text-green-800">
+                      <p className="font-medium text-green-800 dark:text-green-300">
                         Budget Analysis Available
                       </p>
-                      <p className="text-sm text-green-600 mt-1">
+                      <p className="text-sm text-green-600 dark:text-green-400 mt-1">
                         Analyze your NetSuite budget data with advanced
                         filtering and visualization
                       </p>
@@ -1728,9 +1728,9 @@ export default function UpdateSourceData() {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                    <h4 className="font-medium text-gray-800 mb-2">Features</h4>
-                    <ul className="text-sm text-gray-600 space-y-1">
+                  <div className="bg-muted border border-border rounded-lg p-4">
+                    <h4 className="font-medium text-foreground mb-2">Features</h4>
+                    <ul className="text-sm text-muted-foreground space-y-1">
                       <li>• Department & class breakdown</li>
                       <li>• Monthly timeline analysis</li>
                       <li>• Advanced filtering capabilities</li>
@@ -1739,11 +1739,11 @@ export default function UpdateSourceData() {
                     </ul>
                   </div>
 
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                    <h4 className="font-medium text-gray-800 mb-2">
+                  <div className="bg-muted border border-border rounded-lg p-4">
+                    <h4 className="font-medium text-foreground mb-2">
                       Analysis Views
                     </h4>
-                    <ul className="text-sm text-gray-600 space-y-1">
+                    <ul className="text-sm text-muted-foreground space-y-1">
                       <li>• Budget by department</li>
                       <li>• Class-based analysis</li>
                       <li>• Location comparisons</li>
@@ -1753,7 +1753,7 @@ export default function UpdateSourceData() {
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t border-gray-200">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t border-border">
                   <Link href="/dashboard/budget" className="flex-1">
                     <Button className="w-full bg-green-600 hover:bg-green-700 text-white">
                       <Target className="w-4 h-4 mr-2" />
@@ -1764,16 +1764,16 @@ export default function UpdateSourceData() {
               </div>
             ) : (
               <div className="text-center py-8">
-                <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                  <DollarSign className="w-6 h-6 text-gray-500" />
+                <div className="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center mx-auto mb-4">
+                  <DollarSign className="w-6 h-6 text-muted-foreground" />
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-2">
+                <h3 className="font-semibold text-foreground mb-2">
                   NetSuite Connection Required
                 </h3>
-                <p className="text-gray-600 mb-4 px-4">
+                <p className="text-muted-foreground mb-4 px-4">
                   Connect your NetSuite account above to access budget analysis
                 </p>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted-foreground">
                   Analyze your budget data across departments, classes, and time
                   periods
                 </p>
@@ -1783,8 +1783,8 @@ export default function UpdateSourceData() {
         </div>
 
         {/* NetSuite Query Tool */}
-        <div className="bg-white border border-gray-200 rounded-lg shadow-sm">
-          <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
+        <div className="bg-white border border-border rounded-lg shadow-sm">
+          <div className="px-4 sm:px-6 py-4 border-b border-border">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-[#0074C7]/10 rounded-lg">
@@ -1792,7 +1792,7 @@ export default function UpdateSourceData() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-lg font-semibold text-gray-900">
+                    <h2 className="text-lg font-semibold text-foreground">
                       NetSuite Query Tool
                     </h2>
                     <FeedbackButton
@@ -1804,7 +1804,7 @@ export default function UpdateSourceData() {
                       iconOnly
                     />
                   </div>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-muted-foreground">
                     Execute custom SuiteQL queries directly against your
                     NetSuite data
                   </p>
@@ -1814,7 +1814,7 @@ export default function UpdateSourceData() {
                 className={`px-3 py-1 rounded-full text-sm font-medium self-start sm:self-center ${
                   netsuiteConnected
                     ? "bg-[#0074C7]/10 text-[#0074C7] border border-[#0074C7]/20"
-                    : "bg-gray-100 text-gray-600 border border-gray-200"
+                    : "bg-secondary text-muted-foreground border border-border"
                 }`}
               >
                 {netsuiteConnected ? "Available" : "Requires Connection"}
@@ -1840,9 +1840,9 @@ export default function UpdateSourceData() {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                    <h4 className="font-medium text-gray-800 mb-2">Features</h4>
-                    <ul className="text-sm text-gray-600 space-y-1">
+                  <div className="bg-muted border border-border rounded-lg p-4">
+                    <h4 className="font-medium text-foreground mb-2">Features</h4>
+                    <ul className="text-sm text-muted-foreground space-y-1">
                       <li>• Execute custom SuiteQL queries</li>
                       <li>• Real-time results with execution time</li>
                       <li>• Sample queries for quick testing</li>
@@ -1851,11 +1851,11 @@ export default function UpdateSourceData() {
                     </ul>
                   </div>
 
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                    <h4 className="font-medium text-gray-800 mb-2">
+                  <div className="bg-muted border border-border rounded-lg p-4">
+                    <h4 className="font-medium text-foreground mb-2">
                       Use Cases
                     </h4>
-                    <ul className="text-sm text-gray-600 space-y-1">
+                    <ul className="text-sm text-muted-foreground space-y-1">
                       <li>• Custom financial analysis</li>
                       <li>• Data exploration and discovery</li>
                       <li>• Account and transaction queries</li>
@@ -1865,7 +1865,7 @@ export default function UpdateSourceData() {
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t border-gray-200">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t border-border">
                   <Link href="/dashboard/netsuite/query" className="flex-1">
                     <Button className="w-full bg-[#0074C7] hover:bg-[#081D40] text-white">
                       <Database className="w-4 h-4 mr-2" />
@@ -1875,7 +1875,7 @@ export default function UpdateSourceData() {
                   <Link href="/dashboard/netsuite/debug" className="flex-1">
                     <Button
                       variant="outline"
-                      className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
+                      className="w-full border-border text-foreground hover:bg-muted"
                     >
                       <Settings className="w-4 h-4 mr-2" />
                       Debug Connection
@@ -1885,16 +1885,16 @@ export default function UpdateSourceData() {
               </div>
             ) : (
               <div className="text-center py-8">
-                <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                  <Database className="w-6 h-6 text-gray-500" />
+                <div className="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center mx-auto mb-4">
+                  <Database className="w-6 h-6 text-muted-foreground" />
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-2">
+                <h3 className="font-semibold text-foreground mb-2">
                   NetSuite Connection Required
                 </h3>
-                <p className="text-gray-600 mb-4 px-4">
+                <p className="text-muted-foreground mb-4 px-4">
                   Connect your NetSuite account above to access the query tool
                 </p>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted-foreground">
                   The query tool allows you to execute custom SuiteQL queries
                   directly against your NetSuite data
                 </p>
@@ -1906,41 +1906,41 @@ export default function UpdateSourceData() {
 
       {/* Professional Modals */}
       <Dialog open={updateModalOpen} onOpenChange={setUpdateModalOpen}>
-        <DialogContent className="sm:max-w-lg bg-white border border-gray-200 mx-4">
-          <div className="px-4 sm:px-6 py-4 border-b border-gray-200 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-6">
-            <DialogTitle className="text-lg font-medium text-gray-800 flex items-center">
-              <Calendar className="w-5 h-5 mr-3 text-gray-600 flex-shrink-0" />
+        <DialogContent className="sm:max-w-lg bg-white border border-border mx-4">
+          <div className="px-4 sm:px-6 py-4 border-b border-border -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-6">
+            <DialogTitle className="text-lg font-medium text-foreground flex items-center">
+              <Calendar className="w-5 h-5 mr-3 text-muted-foreground flex-shrink-0" />
               <span className="break-words">Configure Reporting Period</span>
             </DialogTitle>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Set up your financial data synchronization period
             </p>
           </div>
 
           <div className="space-y-6">
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+            <div className="bg-muted border border-border rounded-lg p-4">
               <div className="text-center">
-                <h3 className="font-medium text-gray-800 break-words">
+                <h3 className="font-medium text-foreground break-words">
                   {companyName}
                 </h3>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   Last updated: {lastUpdated}
                 </p>
               </div>
             </div>
 
-            <div className="border border-gray-200 rounded-lg p-4 sm:p-6">
-              <h4 className="font-medium text-gray-800 mb-4 text-center">
+            <div className="border border-border rounded-lg p-4 sm:p-6">
+              <h4 className="font-medium text-foreground mb-4 text-center">
                 Select Reporting Period
               </h4>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
                 <div className="text-center space-y-2 w-full sm:w-auto">
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label className="block text-sm font-medium text-foreground">
                     Start Period
                   </label>
                   <Select value={startDate} onValueChange={setStartDate}>
-                    <SelectTrigger className="w-full sm:w-40 h-10 bg-white border-gray-300">
+                    <SelectTrigger className="w-full sm:w-40 h-10 bg-white border-border">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="max-h-60 bg-white">
@@ -1954,15 +1954,15 @@ export default function UpdateSourceData() {
                 </div>
 
                 <div className="flex items-center pt-6">
-                  <ArrowRight className="w-4 h-4 text-gray-400" />
+                  <ArrowRight className="w-4 h-4 text-muted-foreground" />
                 </div>
 
                 <div className="text-center space-y-2 w-full sm:w-auto">
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label className="block text-sm font-medium text-foreground">
                     End Period
                   </label>
                   <Select value={endDate} onValueChange={setEndDate}>
-                    <SelectTrigger className="w-full sm:w-40 h-10 bg-white border-gray-300">
+                    <SelectTrigger className="w-full sm:w-40 h-10 bg-white border-border">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="max-h-60 bg-white">
@@ -1985,11 +1985,11 @@ export default function UpdateSourceData() {
             </div>
           </div>
 
-          <DialogFooter className="flex flex-col sm:flex-row gap-3 pt-6 border-t border-gray-200">
+          <DialogFooter className="flex flex-col sm:flex-row gap-3 pt-6 border-t border-border">
             <Button
               variant="outline"
               onClick={() => setUpdateModalOpen(false)}
-              className="w-full sm:flex-1 h-10 border-gray-300 text-gray-700 hover:bg-gray-50"
+              className="w-full sm:flex-1 h-10 border-border text-foreground hover:bg-muted"
             >
               Cancel
             </Button>
@@ -2013,21 +2013,21 @@ export default function UpdateSourceData() {
       </Dialog>
 
       <Dialog open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
-        <DialogContent className="sm:max-w-md bg-white border border-gray-200 mx-4">
+        <DialogContent className="sm:max-w-md bg-white border border-border mx-4">
           {!deleteSuccessful ? (
             <>
-              <div className="px-4 sm:px-6 py-4 border-b border-gray-200 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-6">
-                <DialogTitle className="text-lg font-medium text-gray-800 flex items-center">
-                  <AlertCircle className="w-5 h-5 mr-3 text-red-600 flex-shrink-0" />
+              <div className="px-4 sm:px-6 py-4 border-b border-border -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-6">
+                <DialogTitle className="text-lg font-medium text-foreground flex items-center">
+                  <AlertCircle className="w-5 h-5 mr-3 text-red-600 dark:text-red-400 flex-shrink-0" />
                   <span className="break-words">Reset Financial Data</span>
                 </DialogTitle>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   This action will permanently delete your data
                 </p>
               </div>
 
               <div className="space-y-4">
-                <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
                   <h4 className="font-medium text-red-900 mb-2">
                     Data to be deleted:
                   </h4>
@@ -2037,7 +2037,7 @@ export default function UpdateSourceData() {
                   <p className="text-sm text-red-700 mt-1">
                     {generateMonthsInRange().length} months of financial data
                   </p>
-                  <p className="text-sm text-red-600 mt-2 font-medium break-words">
+                  <p className="text-sm text-red-600 dark:text-red-400 mt-2 font-medium break-words">
                     Instance:{" "}
                     {selectedInstance?.netsuite_company || "Not selected"}
                   </p>
@@ -2059,11 +2059,11 @@ export default function UpdateSourceData() {
                 </div>
               </div>
 
-              <DialogFooter className="flex flex-col sm:flex-row gap-3 pt-6 border-t border-gray-200">
+              <DialogFooter className="flex flex-col sm:flex-row gap-3 pt-6 border-t border-border">
                 {isDeleting ? (
                   <div className="flex items-center justify-center w-full py-3">
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin text-red-600" />
-                    <span className="text-red-600 font-medium">
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin text-red-600 dark:text-red-400" />
+                    <span className="text-red-600 dark:text-red-400 font-medium">
                       Deleting financial data...
                     </span>
                   </div>
@@ -2072,7 +2072,7 @@ export default function UpdateSourceData() {
                     <Button
                       variant="outline"
                       onClick={() => setDeleteModalOpen(false)}
-                      className="w-full sm:flex-1 h-10 border-gray-300 text-gray-700 hover:bg-gray-50"
+                      className="w-full sm:flex-1 h-10 border-border text-foreground hover:bg-muted"
                     >
                       Keep Data
                     </Button>
@@ -2090,12 +2090,12 @@ export default function UpdateSourceData() {
           ) : (
             <div className="text-center py-8">
               <div className="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="w-8 h-8 text-green-600" />
+                <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
               </div>
-              <h3 className="text-lg font-medium mb-2 text-gray-800">
+              <h3 className="text-lg font-medium mb-2 text-foreground">
                 Successfully Deleted
               </h3>
-              <p className="text-sm text-gray-600 mb-6">
+              <p className="text-sm text-muted-foreground mb-6">
                 Your financial data has been permanently removed.
               </p>
               <Button
@@ -2110,30 +2110,30 @@ export default function UpdateSourceData() {
       </Dialog>
 
       <Dialog open={syncModalOpen} onOpenChange={setSyncModalOpen}>
-        <DialogContent className="sm:max-w-lg bg-white border border-gray-200 mx-4">
-          <div className="px-4 sm:px-6 py-4 border-b border-gray-200 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-6">
-            <DialogTitle className="text-lg font-medium text-gray-800 flex items-center">
-              <Database className="w-5 h-5 mr-3 text-gray-600 flex-shrink-0" />
+        <DialogContent className="sm:max-w-lg bg-white border border-border mx-4">
+          <div className="px-4 sm:px-6 py-4 border-b border-border -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-6">
+            <DialogTitle className="text-lg font-medium text-foreground flex items-center">
+              <Database className="w-5 h-5 mr-3 text-muted-foreground flex-shrink-0" />
               <span className="break-words">Sync Financial Data</span>
             </DialogTitle>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Choose how you want to sync your financial data
             </p>
           </div>
 
           <div className="space-y-6">
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+            <div className="bg-muted border border-border rounded-lg p-4">
               <div className="text-center">
-                <h3 className="font-medium text-gray-800 break-words">
+                <h3 className="font-medium text-foreground break-words">
                   {companyName}
                 </h3>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   {dateRange} • {generateMonthsInRange().length} months
                 </p>
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Last updated: {lastUpdated}
                 </p>
-                <p className="text-xs text-gray-400 mt-1 break-words">
+                <p className="text-xs text-muted-foreground mt-1 break-words">
                   Instance:{" "}
                   {selectedInstance?.netsuite_company || "Not selected"}
                 </p>
@@ -2141,12 +2141,12 @@ export default function UpdateSourceData() {
             </div>
 
             <div className="space-y-4">
-              <div className="border border-gray-200 rounded-lg p-4">
+              <div className="border border-border rounded-lg p-4">
                 <div className="flex items-start space-x-3">
                   <PlayCircle className="w-5 h-5 text-[#0074C7] mt-0.5 flex-shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <h4 className="font-medium text-gray-800">Sync Now</h4>
-                    <p className="text-sm text-gray-600 mt-1">
+                    <h4 className="font-medium text-foreground">Sync Now</h4>
+                    <p className="text-sm text-muted-foreground mt-1">
                       Full-screen sync with progress tracking. You'll wait until
                       completion.
                     </p>
@@ -2160,14 +2160,14 @@ export default function UpdateSourceData() {
                 </div>
               </div>
 
-              <div className="border border-gray-200 rounded-lg p-4">
+              <div className="border border-border rounded-lg p-4">
                 <div className="flex items-start space-x-3">
                   <Monitor className="w-5 h-5 text-[#0074C7] mt-0.5 flex-shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <h4 className="font-medium text-gray-800">
+                    <h4 className="font-medium text-foreground">
                       Continue Using Site
                     </h4>
-                    <p className="text-sm text-gray-600 mt-1">
+                    <p className="text-sm text-muted-foreground mt-1">
                       Sync data in the background while you continue working.
                       Progress shown in sidebar.
                     </p>
@@ -2184,11 +2184,11 @@ export default function UpdateSourceData() {
             </div>
           </div>
 
-          <DialogFooter className="flex gap-3 pt-6 border-t border-gray-200">
+          <DialogFooter className="flex gap-3 pt-6 border-t border-border">
             <Button
               variant="outline"
               onClick={() => setSyncModalOpen(false)}
-              className="w-full h-10 border-gray-300 text-gray-700 hover:bg-gray-50"
+              className="w-full h-10 border-border text-foreground hover:bg-muted"
             >
               Cancel
             </Button>

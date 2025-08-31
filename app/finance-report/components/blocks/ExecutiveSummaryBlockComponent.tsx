@@ -58,8 +58,8 @@ export default function ExecutiveSummaryBlockComponent({
       data-block-id={block.id}
       className={`group relative p-4 rounded-lg border-2 transition-all ${
         isSelected
-          ? 'border-blue-500 bg-blue-50'
-          : 'border-transparent hover:border-gray-200 hover:bg-gray-50'
+          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+          : 'border-transparent hover:border-border hover:bg-muted'
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable
@@ -75,7 +75,7 @@ export default function ExecutiveSummaryBlockComponent({
           className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
           onMouseDown={(e) => e.stopPropagation()}
         >
-          <GripVertical className="w-4 h-4 text-gray-400" />
+          <GripVertical className="w-4 h-4 text-muted-foreground" />
         </div>
 
          }
@@ -109,7 +109,7 @@ export default function ExecutiveSummaryBlockComponent({
                 e.stopPropagation()
                 onDelete(block.id)
               }}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
             >
               <Trash2 className="w-4 h-4" />
             </Button>

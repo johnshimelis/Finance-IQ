@@ -288,7 +288,7 @@ export default function DashboardFutureOutlook({
           <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="text-center text-gray-500 py-8">
+          <div className="text-center text-muted-foreground py-8">
             Insufficient data for trend analysis and future projections
           </div>
         </CardContent>
@@ -309,25 +309,25 @@ export default function DashboardFutureOutlook({
             <h3 className="text-lg font-semibold mb-3">Trend Analysis</h3>
             <div className="grid grid-cols-1 gap-3">
               {trendAnalysis.map((trend, index) => (
-                <div key={index} className="p-3 bg-gray-50 rounded-lg">
+                <div key={index} className="p-3 bg-muted rounded-lg">
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-medium">{trend.metric}</span>
                     <div className="flex items-center gap-2">
                       {trend.trend === "up" && (
-                        <TrendingUp className="h-4 w-4 text-green-600" />
+                        <TrendingUp className="h-4 w-4 text-green-600 dark:text-green-400" />
                       )}
                       {trend.trend === "down" && (
-                        <TrendingDown className="h-4 w-4 text-red-600" />
+                        <TrendingDown className="h-4 w-4 text-red-600 dark:text-red-400" />
                       )}
                       {trend.trend === "stable" && (
-                        <Minus className="h-4 w-4 text-gray-400" />
+                        <Minus className="h-4 w-4 text-muted-foreground" />
                       )}
                       <span
                         className={`text-sm px-2 py-1 rounded ${
                           trend.confidence === "high"
-                            ? "bg-green-100 text-green-800"
+                            ? "bg-green-100 text-green-800 dark:text-green-300"
                             : trend.confidence === "medium"
-                            ? "bg-yellow-100 text-yellow-800"
+                            ? "bg-yellow-100 text-yellow-800 dark:text-yellow-300"
                             : "bg-red-100 text-red-800"
                         }`}
                       >
@@ -337,7 +337,7 @@ export default function DashboardFutureOutlook({
                   </div>
                   <div className="grid grid-cols-3 gap-4 text-sm">
                     <div>
-                      <span className="text-gray-600">Current:</span>
+                      <span className="text-muted-foreground">Current:</span>
                       <div className="font-medium">
                         {trend.metric === "Profit Margin"
                           ? `${trend.currentValue.toFixed(1)}%`
@@ -345,10 +345,10 @@ export default function DashboardFutureOutlook({
                       </div>
                     </div>
                     <div>
-                      <span className="text-gray-600">Change:</span>
+                      <span className="text-muted-foreground">Change:</span>
                       <div
                         className={`font-medium ${
-                          trend.change >= 0 ? "text-green-600" : "text-red-600"
+                          trend.change >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
                         }`}
                       >
                         {trend.change >= 0 ? "+" : ""}
@@ -358,7 +358,7 @@ export default function DashboardFutureOutlook({
                       </div>
                     </div>
                     <div>
-                      <span className="text-gray-600">Projection:</span>
+                      <span className="text-muted-foreground">Projection:</span>
                       <div className="font-medium">
                         {trend.metric === "Profit Margin"
                           ? `${trend.projection.toFixed(1)}%`
@@ -383,27 +383,27 @@ export default function DashboardFutureOutlook({
                       key={index}
                       className={`p-3 rounded-lg border-l-4 ${
                         insight.type === "positive"
-                          ? "bg-green-50 border-green-400"
+                          ? "bg-green-50 dark:bg-green-900/20 border-green-400"
                           : insight.type === "warning"
-                          ? "bg-yellow-50 border-yellow-400"
-                          : "bg-blue-50 border-blue-400"
+                          ? "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-400"
+                          : "bg-blue-50 dark:bg-blue-900/20 border-blue-400"
                       }`}
                     >
                       <div className="flex items-start gap-3">
                         <IconComponent
                           className={`h-5 w-5 mt-0.5 ${
                             insight.type === "positive"
-                              ? "text-green-600"
+                              ? "text-green-600 dark:text-green-400"
                               : insight.type === "warning"
-                              ? "text-yellow-600"
-                              : "text-blue-600"
+                              ? "text-yellow-600 dark:text-yellow-400"
+                              : "text-blue-600 dark:text-blue-400"
                           }`}
                         />
                         <div>
-                          <div className="font-medium text-gray-900">
+                          <div className="font-medium text-foreground">
                             {insight.title}
                           </div>
-                          <div className="text-sm text-gray-600">
+                          <div className="text-sm text-muted-foreground">
                             {insight.description}
                           </div>
                         </div>
@@ -418,7 +418,7 @@ export default function DashboardFutureOutlook({
           {/* Recommendations */}
           <div>
             <h3 className="text-lg font-semibold mb-3">Recommendations</h3>
-            <div className="space-y-2 text-sm text-gray-600">
+            <div className="space-y-2 text-sm text-muted-foreground">
               <p>• Continue monitoring key performance indicators monthly</p>
               <p>
                 • Review cost structure if profit margins continue to decline

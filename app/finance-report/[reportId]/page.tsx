@@ -609,12 +609,12 @@ export default function EditReportPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-muted">
         <Navbar />
         <div className="pt-14 flex items-center justify-center min-h-screen">
           <div className="text-center">
             <div className="w-8 h-8 border-4 border-[#0074C7] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-gray-600">Loading Report...</p>
+            <p className="text-muted-foreground">Loading Report...</p>
           </div>
         </div>
       </div>
@@ -627,11 +627,11 @@ export default function EditReportPage() {
 
 
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-muted">
         <Navbar />
         <div className="flex items-center justify-center min-h-screen">
           <div className="text-center">
-            <p className="text-red-600 mb-4">{error}</p>
+            <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
             <div className="space-x-4">
               <Button 
                 onClick={handleBackToDashboard}
@@ -654,11 +654,11 @@ export default function EditReportPage() {
 
   if (!initialPeriod) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-muted">
         <Navbar />
         <div className="flex items-center justify-center min-h-screen">
           <div className="text-center">
-            <p className="text-gray-600">Preparing report...</p>
+            <p className="text-muted-foreground">Preparing report...</p>
           </div>
         </div>
       </div>
@@ -666,13 +666,13 @@ export default function EditReportPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       <Navbar />
       <main className="">
         <FinanceDataProvider initialFinancialData={financialData}>
           <div className="min-h-screen">
               {/* Header with ReportHeader integration */}
-              <div className="bg-white border-b border-gray-200 px-6 py-3">
+              <div className="bg-white border-b border-border px-6 py-3">
                 <div className="flex flex-col gap-2">
                   {/* Top row: Back button, Dropdown, Feedback button, and ReportHeader */}
                   <div className="flex items-center justify-start">
@@ -690,20 +690,20 @@ export default function EditReportPage() {
                       <div className="template-dropdown relative">
                         <button
                           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                          className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-foreground bg-white border border-border rounded-md hover:bg-muted focus:outline-none focus:ring-2 focus:ring-blue-500"
                         >
                           <span className="w-48 truncate text-left">{getCurrentReportName()}</span>
                           <ChevronDown className={`w-4 h-4 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
                         </button>
 
                         {isDropdownOpen && (
-                          <div className="absolute top-full left-0 mt-1 w-80 bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-96 overflow-y-auto">
+                          <div className="absolute top-full left-0 mt-1 w-80 bg-white border border-border rounded-md shadow-lg z-50 max-h-96 overflow-y-auto">
                             {/* Templates Section */}
                             <div className="p-3 border-b border-gray-100">
-                              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Templates</h3>
+                              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Templates</h3>
                               {/* Create from Scratch Option */}
                               <div className="mb-3">
-                                <h4 className="text-sm font-bold text-gray-700 mb-1 px-1 flex items-center gap-2">
+                                <h4 className="text-sm font-bold text-foreground mb-1 px-1 flex items-center gap-2">
                                   <Plus className="w-4 h-4" />
                                   Create New
                                 </h4>
@@ -716,20 +716,20 @@ export default function EditReportPage() {
                                       setIsDropdownOpen(false)
                                       router.push('/finance-report/new')
                                     }}
-                                    className="w-full text-left px-3 py-2 text-sm rounded-md flex items-center justify-between hover:bg-gray-50"
+                                    className="w-full text-left px-3 py-2 text-sm rounded-md flex items-center justify-between hover:bg-muted"
                                   >
                                     <div>
-                                      <div className="font-medium text-gray-900">Blank Financial Report</div>
-                                      <div className="text-xs text-gray-500">Start with a blank canvas and build your report</div>
+                                      <div className="font-medium text-foreground">Blank Financial Report</div>
+                                      <div className="text-xs text-muted-foreground">Start with a blank canvas and build your report</div>
                                     </div>
-                                    <div className="text-xs text-gray-400">Unlimited time</div>
+                                    <div className="text-xs text-muted-foreground">Unlimited time</div>
                                   </button>
                                 </div>
                               </div>
 
                               {/* Standard Templates */}
                               <div className="mb-3">
-                                <h4 className="text-sm font-bold text-gray-700 mb-1 px-1 flex items-center gap-2">
+                                <h4 className="text-sm font-bold text-foreground mb-1 px-1 flex items-center gap-2">
                                   <FileText className="w-4 h-4" />
                                   Standard
                                 </h4>
@@ -745,24 +745,24 @@ export default function EditReportPage() {
                                           onClick={() => handleSwitchToTemplate(template)}
                                           className={`w-full text-left px-3 py-2 text-sm rounded-md flex items-center justify-between ${
                                             isSelected
-                                              ? 'bg-blue-50 border border-blue-200 text-blue-900'
-                                              : 'hover:bg-gray-50'
+                                              ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-900'
+                                              : 'hover:bg-muted'
                                           }`}
                                         >
                                           <div>
-                                            <div className={`font-medium ${isSelected ? 'text-blue-900' : 'text-gray-900'}`}>
+                                            <div className={`font-medium ${isSelected ? 'text-blue-900' : 'text-foreground'}`}>
                                               {template.name}
                                             </div>
-                                            <div className={`text-xs ${isSelected ? 'text-blue-600' : 'text-gray-500'}`}>
+                                            <div className={`text-xs ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>
                                               {template.description}
                                             </div>
                                           </div>
                                           <div className="flex items-center gap-2">
-                                            <div className={`text-xs ${isSelected ? 'text-blue-600' : 'text-gray-400'}`}>
+                                            <div className={`text-xs ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>
                                               {template.estimatedTime}
                                             </div>
                                             {isSelected && (
-                                              <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
+                                              <div className="w-4 h-4 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center">
                                                 <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
                                                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                                 </svg>
@@ -777,7 +777,7 @@ export default function EditReportPage() {
 
                               {/* Executive Templates */}
                               <div className="mb-3">
-                                <h4 className="text-sm font-bold text-gray-700 mb-1 px-1 flex items-center gap-2">
+                                <h4 className="text-sm font-bold text-foreground mb-1 px-1 flex items-center gap-2">
                                   <Users className="w-4 h-4" />
                                   Executive
                                 </h4>
@@ -793,24 +793,24 @@ export default function EditReportPage() {
                                           onClick={() => handleSwitchToTemplate(template)}
                                           className={`w-full text-left px-3 py-2 text-sm rounded-md flex items-center justify-between ${
                                             isSelected 
-                                              ? 'bg-blue-50 border border-blue-200 text-blue-900' 
-                                              : 'hover:bg-gray-50'
+                                              ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-900' 
+                                              : 'hover:bg-muted'
                                           }`}
                                         >
                                           <div>
-                                            <div className={`font-medium ${isSelected ? 'text-blue-900' : 'text-gray-900'}`}>
+                                            <div className={`font-medium ${isSelected ? 'text-blue-900' : 'text-foreground'}`}>
                                               {template.name}
                                             </div>
-                                            <div className={`text-xs ${isSelected ? 'text-blue-600' : 'text-gray-500'}`}>
+                                            <div className={`text-xs ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>
                                               {template.description}
                                             </div>
                                           </div>
                                           <div className="flex items-center gap-2">
-                                            <div className={`text-xs ${isSelected ? 'text-blue-600' : 'text-gray-400'}`}>
+                                            <div className={`text-xs ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>
                                               {template.estimatedTime}
                                             </div>
                                             {isSelected && (
-                                              <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
+                                              <div className="w-4 h-4 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center">
                                                 <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
                                                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                                 </svg>
@@ -825,7 +825,7 @@ export default function EditReportPage() {
 
                               {/* Analysis Templates */}
                               <div className="mb-3">
-                                <h4 className="text-sm font-bold text-gray-700 mb-1 px-1 flex items-center gap-2">
+                                <h4 className="text-sm font-bold text-foreground mb-1 px-1 flex items-center gap-2">
                                   <BarChart3 className="w-4 h-4" />
                                   Analysis
                                 </h4>
@@ -841,24 +841,24 @@ export default function EditReportPage() {
                                           onClick={() => handleSwitchToTemplate(template)}
                                           className={`w-full text-left px-3 py-2 text-sm rounded-md flex items-center justify-between ${
                                             isSelected 
-                                              ? 'bg-blue-50 border border-blue-200 text-blue-900' 
-                                              : 'hover:bg-gray-50'
+                                              ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-900' 
+                                              : 'hover:bg-muted'
                                           }`}
                                         >
                                           <div>
-                                            <div className={`font-medium ${isSelected ? 'text-blue-900' : 'text-gray-900'}`}>
+                                            <div className={`font-medium ${isSelected ? 'text-blue-900' : 'text-foreground'}`}>
                                               {template.name}
                                             </div>
-                                            <div className={`text-xs ${isSelected ? 'text-blue-600' : 'text-gray-500'}`}>
+                                            <div className={`text-xs ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>
                                               {template.description}
                                             </div>
                                           </div>
                                           <div className="flex items-center gap-2">
-                                            <div className={`text-xs ${isSelected ? 'text-blue-600' : 'text-gray-400'}`}>
+                                            <div className={`text-xs ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>
                                               {template.estimatedTime}
                                             </div>
                                             {isSelected && (
-                                              <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
+                                              <div className="w-4 h-4 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center">
                                                 <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
                                                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                                 </svg>
@@ -873,7 +873,7 @@ export default function EditReportPage() {
 
                               {/* Custom Templates */}
                               <div className="mb-3">
-                                <h4 className="text-sm font-bold text-gray-700 mb-1 px-1 flex items-center gap-2">
+                                <h4 className="text-sm font-bold text-foreground mb-1 px-1 flex items-center gap-2">
                                   <PieChart className="w-4 h-4" />
                                   Custom
                                 </h4>
@@ -889,24 +889,24 @@ export default function EditReportPage() {
                                           onClick={() => handleSwitchToTemplate(template)}
                                           className={`w-full text-left px-3 py-2 text-sm rounded-md flex items-center justify-between ${
                                             isSelected 
-                                              ? 'bg-blue-50 border border-blue-200 text-blue-900' 
-                                              : 'hover:bg-gray-50'
+                                              ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-900' 
+                                              : 'hover:bg-muted'
                                           }`}
                                         >
                                           <div>
-                                            <div className={`font-medium ${isSelected ? 'text-blue-900' : 'text-gray-900'}`}>
+                                            <div className={`font-medium ${isSelected ? 'text-blue-900' : 'text-foreground'}`}>
                                               {template.name}
                                             </div>
-                                            <div className={`text-xs ${isSelected ? 'text-blue-600' : 'text-gray-500'}`}>
+                                            <div className={`text-xs ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>
                                               {template.description}
                                             </div>
                                           </div>
                                           <div className="flex items-center gap-2">
-                                            <div className={`text-xs ${isSelected ? 'text-blue-600' : 'text-gray-400'}`}>
+                                            <div className={`text-xs ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>
                                               {template.estimatedTime}
                                             </div>
                                             {isSelected && (
-                                              <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
+                                              <div className="w-4 h-4 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center">
                                                 <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
                                                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                                 </svg>
@@ -923,7 +923,7 @@ export default function EditReportPage() {
                             {/* Saved Reports Section */}
                             {savedReports.length > 0 && (
                               <div className="p-3">
-                                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Saved Reports</h3>
+                                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Saved Reports</h3>
                                 <div className="space-y-1">
                                   {savedReports.map((report) => {
                                     const isSelected = savedReport?.id === report.id || reportId === report.id;
@@ -936,41 +936,41 @@ export default function EditReportPage() {
                                         onClick={() => handleSwitchToSavedReport(report)}
                                         className={`w-full text-left px-3 py-2 text-sm rounded-md flex items-center justify-between ${
                                           isSelected 
-                                            ? 'bg-green-50 border border-green-200 text-green-900' 
-                                            : 'hover:bg-gray-50'
+                                            ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-900' 
+                                            : 'hover:bg-muted'
                                         }`}
                                       >
                                         <div className="flex-1">
                                           <div className="flex items-center gap-2">
-                                            <div className={`font-medium ${isSelected ? 'text-green-900' : 'text-gray-900'}`}>
+                                            <div className={`font-medium ${isSelected ? 'text-green-900' : 'text-foreground'}`}>
                                               {report.report_name}
                                             </div>
                                             {isShared && (
                                               <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                                                 role === 'owner' ? 'bg-purple-100 text-purple-800' :
-                                                role === 'editor' ? 'bg-blue-100 text-blue-800' :
-                                                'bg-gray-100 text-gray-800'
+                                                role === 'editor' ? 'bg-blue-100 text-blue-800 dark:text-blue-300' :
+                                                'bg-secondary text-foreground'
                                               }`}>
                                                 {role === 'owner' ? 'Owner' : 
                                                  role === 'editor' ? 'Editor' : 'Viewer'}
                                               </span>
                                             )}
                                           </div>
-                                          <div className={`text-xs ${isSelected ? 'text-green-600' : 'text-gray-500'}`}>
+                                          <div className={`text-xs ${isSelected ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'}`}>
                                             {report.description || 'No description'}
                                             {isShared && (
-                                              <span className="ml-2 text-gray-400">
+                                              <span className="ml-2 text-muted-foreground">
                                                 • Shared by {report.user_id === userId ? 'you' : 'another user'}
                                               </span>
                                             )}
                                           </div>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                          <div className={`text-xs ${isSelected ? 'text-green-600' : 'text-gray-400'}`}>
+                                          <div className={`text-xs ${isSelected ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'}`}>
                                             {report.estimated_time}
                                           </div>
                                           {isSelected && (
-                                            <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
+                                            <div className="w-4 h-4 bg-green-50 dark:bg-green-900/200 rounded-full flex items-center justify-center">
                                               <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
                                                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                               </svg>

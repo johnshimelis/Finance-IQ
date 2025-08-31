@@ -687,17 +687,17 @@ export default function ProfitLossTable({
         className={`
           relative w-full h-full flex items-center justify-center cursor-pointer transition-all duration-200 group
           ${!isHistorical && canEdit 
-            ? 'border border-dotted border-gray-300 hover:border-gray-400 hover:bg-blue-50 rounded-sm' 
+            ? 'border border-dotted border-border hover:border-gray-400 hover:bg-blue-50 dark:bg-blue-900/20 rounded-sm' 
             : ''
           }
-          ${isCalculated && !isHistorical ? 'bg-gray-50 border border-gray-200 rounded-sm' : ''}
+          ${isCalculated && !isHistorical ? 'bg-muted border border-border rounded-sm' : ''}
         `}
         onClick={() => handleCellDrawerClick(row, period, currentValue)}
         title={isCalculated ? 'Calculated value (sum of children or formula)' : canEdit && !isHistorical ? 'Click to edit forecast' : ''}
       >
         <span className="text-sm">
           {isCalculated ? (
-            <span className="text-gray-600 italic font-medium">{displayValue}</span>
+            <span className="text-muted-foreground italic font-medium">{displayValue}</span>
           ) : (
             displayValue
           )}
@@ -710,7 +710,7 @@ export default function ProfitLossTable({
             onClick={(e) => handleEditIconClick(e, row, period, currentValue)}
           >
             <svg 
-              className="w-3 h-3 text-gray-500 group-hover:text-[#0074C7] cursor-pointer" 
+              className="w-3 h-3 text-muted-foreground group-hover:text-[#0074C7] cursor-pointer" 
               fill="none" 
               stroke="currentColor" 
               viewBox="0 0 24 24"
@@ -732,7 +732,7 @@ export default function ProfitLossTable({
         {  isCalculated && !isHistorical && (
           <div className="absolute top-1 right-1 opacity-60">
             <svg 
-              className="w-3 h-3 text-gray-500" 
+              className="w-3 h-3 text-muted-foreground" 
               fill="none" 
               stroke="currentColor" 
               viewBox="0 0 24 24"
@@ -803,11 +803,11 @@ export default function ProfitLossTable({
   }
 
   return (
-    <div className="bg-white border border-gray-200 h-full flex flex-col overflow-hidden shadow-sm">
+    <div className="bg-white border border-border h-full flex flex-col overflow-hidden shadow-sm">
       {/* Statement Header */}
-      <div className="px-6 py-4 bg-gray-50 flex-shrink-0">
-        <h2 className="text-lg font-semibold text-gray-900 mb-1">INCOME STATEMENT</h2>
-        <p className="text-sm text-gray-600">Financial statement showing historical actuals vs forecasted projections by account category.</p>
+      <div className="px-6 py-4 bg-muted flex-shrink-0">
+        <h2 className="text-lg font-semibold text-foreground mb-1">INCOME STATEMENT</h2>
+        <p className="text-sm text-muted-foreground">Financial statement showing historical actuals vs forecasted projections by account category.</p>
       </div>
       
       {/* Table Container */}
@@ -917,9 +917,9 @@ export default function ProfitLossTable({
                         <span>{row.label}</span>
                         {(row.isSection || row.isParent) && (
                           isExpanded ? (
-                            <ChevronDown className="h-4 w-4 text-gray-600" />
+                            <ChevronDown className="h-4 w-4 text-muted-foreground" />
                           ) : (
-                            <ChevronRight className="h-4 w-4 text-gray-600" />
+                            <ChevronRight className="h-4 w-4 text-muted-foreground" />
                           )
                         )}
                       </td>

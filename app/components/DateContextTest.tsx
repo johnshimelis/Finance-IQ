@@ -22,7 +22,7 @@ export function DateContextTest() {
   };
 
   return (
-    <div className="p-4 border border-gray-300 rounded-lg bg-white">
+    <div className="p-4 border border-border rounded-lg bg-white">
       <h3 className="font-semibold mb-2">DateContext Test</h3>
       <div className="text-sm space-y-1">
         <p>Year: {year}</p>

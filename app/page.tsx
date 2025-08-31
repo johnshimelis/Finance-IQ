@@ -32,7 +32,7 @@ export default function Home() {
         <div className="min-h-screen flex items-center justify-center bg-white">
           <div className="text-center">
             <h1 className="text-2xl font-bold mb-4">Welcome to FianaceIQ</h1>
-            <p className="text-gray-600">Confirming your account...</p>
+            <p className="text-muted-foreground">Confirming your account...</p>
           </div>
         </div>
       ) : (

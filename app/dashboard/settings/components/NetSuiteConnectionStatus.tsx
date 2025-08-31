@@ -125,8 +125,8 @@ export default function NetSuiteConnectionStatus({
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg shadow-sm">
-      <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
+    <div className="bg-white border border-border rounded-lg shadow-sm">
+      <div className="px-4 sm:px-6 py-4 border-b border-border">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-[#0074C7]/10 rounded-lg">
@@ -134,7 +134,7 @@ export default function NetSuiteConnectionStatus({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg font-semibold text-gray-900">
+                <h2 className="text-lg font-semibold text-foreground">
                   NetSuite Integration
                 </h2>
                 <FeedbackButton
@@ -146,7 +146,7 @@ export default function NetSuiteConnectionStatus({
                   iconOnly
                 />
               </div>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Connect your NetSuite account for financial data synchronization
               </p>
             </div>
@@ -155,7 +155,7 @@ export default function NetSuiteConnectionStatus({
             className={`px-3 py-1 rounded-full text-sm font-medium self-start sm:self-center ${
               !!connection
                 ? "bg-[#0074C7]/10 text-[#0074C7] border border-[#0074C7]/20"
-                : "bg-red-100 text-red-800 border border-red-200"
+                : "bg-red-100 text-red-800 border border-red-200 dark:border-red-800"
             }`}
           >
             {!!connection
@@ -171,14 +171,14 @@ export default function NetSuiteConnectionStatus({
         {contextLoading ? (
           <div className="flex items-center justify-center py-8">
             <Loader2 className="w-6 h-6 animate-spin text-[#0074C7]" />
-            <span className="ml-2 text-gray-600">
+            <span className="ml-2 text-muted-foreground">
               Checking connection status...
             </span>
           </div>
         ) : error ? (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
             <div className="flex items-start">
-              <AlertCircle className="w-5 h-5 text-red-600 mr-3 mt-0.5 flex-shrink-0" />
+              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 mr-3 mt-0.5 flex-shrink-0" />
               <div className="min-w-0">
                 <p className="font-medium text-red-900">Connection Error</p>
                 <p className="text-sm text-red-800 mt-1 break-words">{error}</p>
@@ -205,33 +205,33 @@ export default function NetSuiteConnectionStatus({
               <div className="space-y-4">
                 {/* Current Instance Details */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                  <div className="bg-muted border border-border rounded-lg p-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium text-gray-700">
+                      <span className="text-sm font-medium text-foreground">
                         Company
                       </span>
-                      <span className="text-sm text-gray-900 truncate max-w-24">
+                      <span className="text-sm text-foreground truncate max-w-24">
                         {connection.netsuite_company}
                       </span>
                     </div>
                   </div>
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                  <div className="bg-muted border border-border rounded-lg p-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium text-gray-700">
+                      <span className="text-sm font-medium text-foreground">
                         Connected
                       </span>
-                      <span className="text-sm text-gray-900">
+                      <span className="text-sm text-foreground">
                         {formatDate(connection.created_at)}
                       </span>
                     </div>
                   </div>
                   {connection.netsuite_role && (
-                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                    <div className="bg-muted border border-border rounded-lg p-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium text-gray-700">
+                        <span className="text-sm font-medium text-foreground">
                           Role
                         </span>
-                        <span className="text-sm text-gray-900 truncate max-w-24">
+                        <span className="text-sm text-foreground truncate max-w-24">
                           {connection.netsuite_role}
                         </span>
                       </div>
@@ -239,12 +239,12 @@ export default function NetSuiteConnectionStatus({
                   )}
 
                   {connection.netsuite_entity && (
-                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                    <div className="bg-muted border border-border rounded-lg p-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium text-gray-700">
+                        <span className="text-sm font-medium text-foreground">
                           Entity
                         </span>
-                        <span className="text-sm text-gray-900 truncate max-w-24">
+                        <span className="text-sm text-foreground truncate max-w-24">
                           {connection.netsuite_entity}
                         </span>
                       </div>
@@ -254,7 +254,7 @@ export default function NetSuiteConnectionStatus({
 
                 {/* All Instances List */}
                 {instances.length > 1 && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
                     <h4 className="text-sm font-medium text-blue-900 mb-3">
                       All Connected Instances
                     </h4>
@@ -265,11 +265,11 @@ export default function NetSuiteConnectionStatus({
                           className={`flex items-center justify-between p-2 rounded ${
                             instance.id === connection.id
                               ? "bg-blue-100 border border-blue-300"
-                              : "bg-white border border-blue-200"
+                              : "bg-white border border-blue-200 dark:border-blue-800"
                           }`}
                         >
                           <div className="flex-1 min-w-0">
-                            <div className="text-sm font-medium text-gray-900 truncate">
+                            <div className="text-sm font-medium text-foreground truncate">
                               {instance.netsuite_company}
                               {instance.id === connection.id && (
                                 <span className="ml-2 text-xs bg-blue-600 text-white px-2 py-1 rounded">
@@ -278,12 +278,12 @@ export default function NetSuiteConnectionStatus({
                               )}
                             </div>
                             {instance.netsuite_role && (
-                              <div className="text-xs text-gray-600 truncate">
+                              <div className="text-xs text-muted-foreground truncate">
                                 Role: {instance.netsuite_role}
                               </div>
                             )}
                           </div>
-                          <div className="text-xs text-gray-500 ml-2">
+                          <div className="text-xs text-muted-foreground ml-2">
                             {formatDate(instance.created_at)}
                           </div>
                         </div>
@@ -294,12 +294,12 @@ export default function NetSuiteConnectionStatus({
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t border-gray-200">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t border-border">
               <Button
                 onClick={handleConnect}
                 variant="outline"
                 disabled={loading}
-                className="flex-1 border-gray-300 text-gray-700 hover:bg-gray-50"
+                className="flex-1 border-border text-foreground hover:bg-muted"
               >
                 {loading ? (
                   <>
@@ -317,7 +317,7 @@ export default function NetSuiteConnectionStatus({
                 onClick={handleDisconnect}
                 variant="outline"
                 disabled={loading}
-                className="flex-1 border-red-300 text-red-700 hover:bg-red-50"
+                className="flex-1 border-red-300 text-red-700 hover:bg-red-50 dark:bg-red-900/20"
               >
                 {loading ? (
                   <>
@@ -335,13 +335,13 @@ export default function NetSuiteConnectionStatus({
           </div>
         ) : (
           <div className="text-center py-8">
-            <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-              <Database className="w-6 h-6 text-gray-500" />
+            <div className="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center mx-auto mb-4">
+              <Database className="w-6 h-6 text-muted-foreground" />
             </div>
-            <h3 className="font-semibold text-gray-900 mb-2">
+            <h3 className="font-semibold text-foreground mb-2">
               Connect to NetSuite
             </h3>
-            <p className="text-gray-600 mb-6 px-4">
+            <p className="text-muted-foreground mb-6 px-4">
               Connect your NetSuite account to enable financial data
               synchronization and reporting
             </p>

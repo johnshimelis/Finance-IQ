@@ -252,7 +252,9 @@ export default function DashboardIncomeStatement({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <p className="text-gray-500">No financial data available</p>
+            <p className="text-muted-foreground">
+              No financial data available
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -266,7 +268,7 @@ export default function DashboardIncomeStatement({
         <CardDescription>
           {description}
           {periodInfo && (
-            <span className="block text-sm text-gray-500 mt-1">
+            <span className="block text-sm text-muted-foreground mt-1">
               {periodInfo.count} periods from {periodInfo.startDate} to{" "}
               {periodInfo.endDate}
             </span>
@@ -276,36 +278,40 @@ export default function DashboardIncomeStatement({
       <CardContent>
         <div className="space-y-4">
           {/* Revenue Section */}
-          <div className="border-b border-gray-200 pb-3">
+          <div className="border-b border-border pb-3">
             <div className="flex justify-between items-center">
-              <span className="font-medium text-gray-700">Revenue</span>
-              <span className="text-lg font-semibold text-green-600">
+              <span className="font-medium text-foreground">
+                Revenue
+              </span>
+              <span className="text-lg font-semibold text-green-600 dark:text-green-400">
                 {formatCurrency(incomeStatementData.revenue)}
               </span>
             </div>
           </div>
 
           {/* COGS Section */}
-          <div className="border-b border-gray-200 pb-3">
+          <div className="border-b border-border pb-3">
             <div className="flex justify-between items-center">
-              <span className="font-medium text-gray-700">
+              <span className="font-medium text-foreground">
                 Cost of Goods Sold
               </span>
-              <span className="text-lg font-semibold text-red-600">
+              <span className="text-lg font-semibold text-red-600 dark:text-red-400">
                 ({formatCurrency(incomeStatementData.cogs)})
               </span>
             </div>
           </div>
 
           {/* Gross Profit Section */}
-          <div className="border-b-2 border-gray-300 pb-3">
+          <div className="border-b-2 border-border pb-3">
             <div className="flex justify-between items-center">
-              <span className="font-semibold text-gray-900">Gross Profit</span>
-              <span className="text-xl font-bold text-blue-600">
+              <span className="font-semibold text-foreground">
+                Gross Profit
+              </span>
+              <span className="text-xl font-bold text-blue-600 dark:text-blue-400">
                 {formatCurrency(incomeStatementData.grossProfit)}
               </span>
             </div>
-            <div className="text-sm text-gray-500 mt-1">
+            <div className="text-sm text-muted-foreground mt-1">
               Gross Margin:{" "}
               {incomeStatementData.revenue > 0
                 ? (
@@ -319,16 +325,16 @@ export default function DashboardIncomeStatement({
           </div>
 
           {/* Operating Expenses Section */}
-          <div className="border-b border-gray-200 pb-3">
+          <div className="border-b border-border pb-3">
             <div className="flex justify-between items-center">
-              <span className="font-medium text-gray-700">
+              <span className="font-medium text-foreground">
                 Operating Expenses
               </span>
-              <span className="text-lg font-semibold text-red-600">
+              <span className="text-lg font-semibold text-red-600 dark:text-red-400">
                 ({formatCurrency(incomeStatementData.operatingExpenses)})
               </span>
             </div>
-            <div className="text-sm text-gray-500 mt-1">
+            <div className="text-sm text-muted-foreground mt-1">
               {incomeStatementData.revenue > 0
                 ? (
                     (incomeStatementData.operatingExpenses /
@@ -341,16 +347,16 @@ export default function DashboardIncomeStatement({
           </div>
 
           {/* Operating Income Section */}
-          <div className="border-b-2 border-gray-300 pb-3">
+          <div className="border-b-2 border-border pb-3">
             <div className="flex justify-between items-center">
-              <span className="font-semibold text-gray-900">
+              <span className="font-semibold text-foreground">
                 Operating Income
               </span>
-              <span className="text-xl font-bold text-blue-600">
+              <span className="text-xl font-bold text-blue-600 dark:text-blue-400">
                 {formatCurrency(incomeStatementData.operatingIncome)}
               </span>
             </div>
-            <div className="text-sm text-gray-500 mt-1">
+            <div className="text-sm text-muted-foreground mt-1">
               Operating Margin:{" "}
               {incomeStatementData.revenue > 0
                 ? (
@@ -368,12 +374,12 @@ export default function DashboardIncomeStatement({
             incomeStatementData.otherExpenses > 0) && (
             <>
               {incomeStatementData.otherIncome > 0 && (
-                <div className="border-b border-gray-200 pb-2">
+                <div className="border-b border-border pb-2">
                   <div className="flex justify-between items-center">
-                    <span className="font-medium text-gray-700">
+                    <span className="font-medium text-foreground">
                       Other Income
                     </span>
-                    <span className="text-lg font-semibold text-green-600">
+                    <span className="text-lg font-semibold text-green-600 dark:text-green-400">
                       {formatCurrency(incomeStatementData.otherIncome)}
                     </span>
                   </div>
@@ -381,12 +387,12 @@ export default function DashboardIncomeStatement({
               )}
 
               {incomeStatementData.otherExpenses > 0 && (
-                <div className="border-b border-gray-200 pb-2">
+                <div className="border-b border-border pb-2">
                   <div className="flex justify-between items-center">
-                    <span className="font-medium text-gray-700">
+                    <span className="font-medium text-foreground">
                       Other Expenses
                     </span>
-                    <span className="text-lg font-semibold text-red-600">
+                    <span className="text-lg font-semibold text-red-600 dark:text-red-400">
                       ({formatCurrency(incomeStatementData.otherExpenses)})
                     </span>
                   </div>
@@ -396,16 +402,16 @@ export default function DashboardIncomeStatement({
           )}
 
           {/* Net Income Section */}
-          <div className="border-t-2 border-gray-300 pt-3">
+          <div className="border-t-2 border-border pt-3">
             <div className="flex justify-between items-center">
-              <span className="text-xl font-bold text-gray-900">
+              <span className="text-xl font-bold text-foreground">
                 Net Income
               </span>
               <span
                 className={`text-2xl font-bold ${
                   incomeStatementData.netIncome >= 0
-                    ? "text-green-600"
-                    : "text-red-600"
+                    ? "text-green-600 dark:text-green-400"
+                    : "text-red-600 dark:text-red-400"
                 }`}
               >
                 {incomeStatementData.netIncome >= 0 ? "" : "("}
@@ -413,7 +419,7 @@ export default function DashboardIncomeStatement({
                 {incomeStatementData.netIncome >= 0 ? "" : ")"}
               </span>
             </div>
-            <div className="text-sm text-gray-500 mt-1">
+            <div className="text-sm text-muted-foreground mt-1">
               Net Margin:{" "}
               {incomeStatementData.revenue > 0
                 ? (
@@ -428,12 +434,14 @@ export default function DashboardIncomeStatement({
         </div>
 
         {/* Summary Statistics */}
-        <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-          <h4 className="font-medium text-gray-900 mb-3">Period Summary</h4>
+        <div className="mt-6 p-4 bg-muted dark:bg-gray-800 rounded-lg">
+          <h4 className="font-medium text-foreground mb-3">
+            Period Summary
+          </h4>
           {/* Data availability note */}
           {(incomeStatementData.revenue === 0 ||
             incomeStatementData.cogs === 0) && (
-            <div className="mb-3 p-2 bg-amber-50 border border-amber-200 rounded text-amber-700 text-xs">
+            <div className="mb-3 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded text-amber-700 dark:text-amber-300 text-xs">
               Note: Some account types may not be available in the current data.
               {incomeStatementData.revenue === 0 &&
                 " No revenue accounts found. "}
@@ -443,30 +451,38 @@ export default function DashboardIncomeStatement({
           )}
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <span className="text-gray-600">Total Revenue:</span>
-              <span className="ml-2 font-medium">
+              <span className="text-muted-foreground">
+                Total Revenue:
+              </span>
+              <span className="ml-2 font-medium text-foreground">
                 {formatCurrency(incomeStatementData.revenue)}
               </span>
             </div>
             <div>
-              <span className="text-gray-600">Total COGS:</span>
-              <span className="ml-2 font-medium">
+              <span className="text-muted-foreground">
+                Total COGS:
+              </span>
+              <span className="ml-2 font-medium text-foreground">
                 {formatCurrency(incomeStatementData.cogs)}
               </span>
             </div>
             <div>
-              <span className="text-gray-600">Total Expenses:</span>
-              <span className="ml-2 font-medium">
+              <span className="text-muted-foreground">
+                Total Expenses:
+              </span>
+              <span className="ml-2 font-medium text-foreground">
                 {formatCurrency(incomeStatementData.operatingExpenses)}
               </span>
             </div>
             <div>
-              <span className="text-gray-600">Net Income:</span>
+              <span className="text-muted-foreground">
+                Net Income:
+              </span>
               <span
                 className={`ml-2 font-medium ${
                   incomeStatementData.netIncome >= 0
-                    ? "text-green-600"
-                    : "text-red-600"
+                    ? "text-green-600 dark:text-green-400"
+                    : "text-red-600 dark:text-red-400"
                 }`}
               >
                 {formatCurrency(incomeStatementData.netIncome)}

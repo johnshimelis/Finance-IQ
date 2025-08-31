@@ -52,11 +52,11 @@ export default function CashMovementsSummary({
       const operatingExpensesItem = items.find(
         (item) => item.name === "Operating Expenses"
       );
-      
-      console.log('Cash Flow Table - Processing items:', items.length);
-      console.log('Found revenue item:', !!revenueItem);
-      console.log('Found COGS item:', !!cogsItem);
-      console.log('Found operating expenses item:', !!operatingExpensesItem);
+
+      console.log("Cash Flow Table - Processing items:", items.length);
+      console.log("Found revenue item:", !!revenueItem);
+      console.log("Found COGS item:", !!cogsItem);
+      console.log("Found operating expenses item:", !!operatingExpensesItem);
 
       if (revenueItem && cogsItem) {
         const grossProfit = revenueItem.value + cogsItem.value; // COGS is already negative, so we just add
@@ -200,10 +200,22 @@ export default function CashMovementsSummary({
                   (item) => item.name === "Dividends"
                 );
 
-                console.log('Found financing items:');
-                console.log('- Short Term Debt:', !!shortTermDebtItem, shortTermDebtItem?.value);
-                console.log('- Long Term Debt:', !!longTermDebtItem, longTermDebtItem?.value);
-                console.log('- Dividends/Equity:', !!dividendsItem, dividendsItem?.value);
+                console.log("Found financing items:");
+                console.log(
+                  "- Short Term Debt:",
+                  !!shortTermDebtItem,
+                  shortTermDebtItem?.value
+                );
+                console.log(
+                  "- Long Term Debt:",
+                  !!longTermDebtItem,
+                  longTermDebtItem?.value
+                );
+                console.log(
+                  "- Dividends/Equity:",
+                  !!dividendsItem,
+                  dividendsItem?.value
+                );
 
                 // Get the values of each financing item, or 0 if not found
                 const shortTermDebtValue = shortTermDebtItem
@@ -236,8 +248,8 @@ export default function CashMovementsSummary({
                     isNetCashFlow: true,
                     icon: netCashFlow >= 0 ? "positive" : "negative",
                   });
-                                  } else {
-                    // If Dividends not found, add after Free Cash Flow
+                } else {
+                  // If Dividends not found, add after Free Cash Flow
                   const freeFlowIndex = filteredItems.findIndex(
                     (item) => item.isFreeCashFlow
                   );
@@ -349,11 +361,11 @@ export default function CashMovementsSummary({
 
   return (
     <div className="font-sans w-full p-4">
-      <div className="border-b border-gray-300 pb-2 mb-4 flex items-center gap-2">
+      <div className="border-b border-border pb-2 mb-4 flex items-center gap-2">
         <h1 className="text-xl font-bold text-slate-700">
           CASH MOVEMENTS SUMMARY
         </h1>
-        <FeedbackButton 
+        <FeedbackButton
           feedbackType="component"
           targetId="cash-flow-summary-feature"
           targetName="Cash Flow statement display and summary"
@@ -424,7 +436,7 @@ export default function CashMovementsSummary({
                         ? item.value >= 0
                           ? "bg-[#0074C7]/10 border-t border-b border-[#0074C7]/20"
                           : "bg-[#FFC615]/10 border-t border-b border-[#FFC615]/20"
-                        : "bg-gray-100 rounded-md"
+                        : "bg-secondary rounded-md"
                       : ""
                   }`}
                 >
@@ -439,7 +451,7 @@ export default function CashMovementsSummary({
                       ></div>
                     )}
                     <span
-                      className={`text-slate-700 ${
+                      className={`text-slate-700 dark:text-slate-300 ${
                         item.isGrossProfit ||
                         item.isEBIT ||
                         item.isOperatingCashFlow ||
@@ -476,7 +488,7 @@ export default function CashMovementsSummary({
                         {/* Background grid lines */}
                         <div className="absolute inset-0 flex justify-between pointer-events-none">
                           {scaleMarkers.map((_, i) => (
-                            <div key={i} className="w-px h-full bg-gray-200" />
+                            <div key={i} className="w-px h-full bg-secondary" />
                           ))}
                         </div>
                         {/* Zero line at center */}

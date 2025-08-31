@@ -96,7 +96,7 @@ export default function FinalForm({ initialEmail = null }: { initialEmail?: stri
             <h1 className="text-3xl font-bold text-[#101d41] mb-2">
               Complete Your Profile
             </h1>
-            <p className="text-gray-600">
+            <p className="text-muted-foreground">
               Set up your account to start your 14-day trial
             </p>
           </div>
@@ -110,7 +110,7 @@ export default function FinalForm({ initialEmail = null }: { initialEmail?: stri
           <form className="space-y-4" onSubmit={handleSubmit}>
             {initialEmail && (
               <div className="mb-4">
-                <p className="text-gray-600">Email: <span className="font-medium">{initialEmail}</span></p>
+                <p className="text-muted-foreground">Email: <span className="font-medium">{initialEmail}</span></p>
               </div>
             )}
             
@@ -118,7 +118,7 @@ export default function FinalForm({ initialEmail = null }: { initialEmail?: stri
               <Input
                 type="text"
                 placeholder="First Name *"
-                className="border-gray-300 rounded-md p-3 h-12"
+                className="border-border rounded-md p-3 h-12"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 disabled={isSubmitting}
@@ -127,7 +127,7 @@ export default function FinalForm({ initialEmail = null }: { initialEmail?: stri
               <Input
                 type="text"
                 placeholder="Last Name *"
-                className="border-gray-300 rounded-md p-3 h-12"
+                className="border-border rounded-md p-3 h-12"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 disabled={isSubmitting}
@@ -138,7 +138,7 @@ export default function FinalForm({ initialEmail = null }: { initialEmail?: stri
             <Input
               type="text"
               placeholder="Company Name *"
-              className="border-gray-300 rounded-md p-3 h-12 w-full"
+              className="border-border rounded-md p-3 h-12 w-full"
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
               disabled={isSubmitting}
@@ -148,7 +148,7 @@ export default function FinalForm({ initialEmail = null }: { initialEmail?: stri
             <Input
               type="tel"
               placeholder="Phone"
-              className="border-gray-300 rounded-md p-3 h-12 w-full"
+              className="border-border rounded-md p-3 h-12 w-full"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               disabled={isSubmitting}
@@ -157,7 +157,7 @@ export default function FinalForm({ initialEmail = null }: { initialEmail?: stri
             <Input
               type="text"
               placeholder="Referral Code (Optional)"
-              className="border-gray-300 rounded-md p-3 h-12 w-full"
+              className="border-border rounded-md p-3 h-12 w-full"
               value={referralCode}
               onChange={(e) => setReferralCode(e.target.value)}
               disabled={isSubmitting}

@@ -71,16 +71,16 @@ export default function NetSuiteInstanceErrorHandler() {
   return (
     <div className="mb-4">
       {successMessage && (
-        <div className="bg-green-50 border border-green-200 rounded-md p-4">
-          <p className="text-sm text-green-600 font-medium">
+        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md p-4">
+          <p className="text-sm text-green-600 dark:text-green-400 font-medium">
             {successMessage}
           </p>
         </div>
       )}
       
       {errorMessage && (
-        <div className="bg-red-50 border border-red-200 rounded-md p-4">
-          <p className="text-sm text-red-600 font-medium">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md p-4">
+          <p className="text-sm text-red-600 dark:text-red-400 font-medium">
             {errorMessage}
           </p>
           

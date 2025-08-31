@@ -69,7 +69,7 @@ export default function SaveViewDialog({ open, onOpenChange, onSave }: SaveViewD
               />
               {error && <p className="text-sm text-red-500">{error}</p>}
             </div>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               Save the current configuration of metrics and date range for quick access later.
             </p>
           </div>

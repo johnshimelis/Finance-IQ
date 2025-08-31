@@ -29,19 +29,19 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
 
   if (loading) {
     return (
-      <div className="w-full p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
+      <div className="w-full p-4 bg-white rounded-lg border border-border shadow-sm">
         <div className="animate-pulse flex space-x-4">
           <div className="flex-1 space-y-6 py-1">
-            <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+            <div className="h-4 bg-secondary rounded w-3/4"></div>
             <div className="space-y-3">
               <div className="grid grid-cols-3 gap-4">
-                <div className="h-4 bg-gray-200 rounded col-span-1"></div>
-                <div className="h-4 bg-gray-200 rounded col-span-1"></div>
-                <div className="h-4 bg-gray-200 rounded col-span-1"></div>
+                <div className="h-4 bg-secondary rounded col-span-1"></div>
+                <div className="h-4 bg-secondary rounded col-span-1"></div>
+                <div className="h-4 bg-secondary rounded col-span-1"></div>
               </div>
-              <div className="h-4 bg-gray-200 rounded"></div>
-              <div className="h-4 bg-gray-200 rounded"></div>
-              <div className="h-4 bg-gray-200 rounded"></div>
+              <div className="h-4 bg-secondary rounded"></div>
+              <div className="h-4 bg-secondary rounded"></div>
+              <div className="h-4 bg-secondary rounded"></div>
             </div>
           </div>
         </div>
@@ -51,7 +51,7 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
 
   if (error) {
     return (
-      <div className="w-full p-4 bg-white rounded-lg border border-red-200 text-red-500 shadow-sm">
+      <div className="w-full p-4 bg-white rounded-lg border border-red-200 dark:border-red-800 text-red-500 shadow-sm">
         <h2 className="text-lg font-medium mb-2">Error Loading Classes</h2>
         <p>{error}</p>
       </div>
@@ -60,8 +60,8 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
 
   if (!data || !data.items || data.items.length === 0) {
     return (
-      <div className="w-full p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
-        <h2 className="text-lg font-medium text-gray-800">No classes data available</h2>
+      <div className="w-full p-4 bg-white rounded-lg border border-border shadow-sm">
+        <h2 className="text-lg font-medium text-foreground">No classes data available</h2>
       </div>
     );
   }
@@ -86,16 +86,16 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
   const prevPage = () => setCurrentPage(prev => Math.max(prev - 1, 1));
 
   return (
-    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-      <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-        <h2 className="text-lg font-medium text-gray-800">CLASSES</h2>
+    <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
+      <div className="px-6 py-4 border-b border-border flex justify-between items-center">
+        <h2 className="text-lg font-medium text-foreground">CLASSES</h2>
         <div className="flex space-x-2">
           <button
             onClick={() => setViewMode('table')}
             className={`px-3 py-1 text-sm rounded-md ${
               viewMode === 'table'
-                ? 'bg-blue-500 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
+                : 'bg-secondary text-foreground hover:bg-secondary'
             }`}
           >
             Table View
@@ -104,8 +104,8 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
             onClick={() => setViewMode('json')}
             className={`px-3 py-1 text-sm rounded-md ${
               viewMode === 'json'
-                ? 'bg-blue-500 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
+                : 'bg-secondary text-foreground hover:bg-secondary'
             }`}
           >
             JSON View
@@ -115,7 +115,7 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
 
       {viewMode === 'table' ? (
         <>
-          <div className="px-6 py-3 bg-gray-50 border-b border-gray-200">
+          <div className="px-6 py-3 bg-muted border-b border-border">
             <div className="flex items-center">
               <div className="flex space-x-1">
                 <button
@@ -125,8 +125,8 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
                   }}
                   className={`px-3 py-1 text-sm rounded-md ${
                     activeTab === 'all'
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-white text-gray-700 hover:bg-gray-100'
+                      ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
+                      : 'bg-white text-foreground hover:bg-secondary'
                   }`}
                 >
                   All
@@ -138,8 +138,8 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
                   }}
                   className={`px-3 py-1 text-sm rounded-md ${
                     activeTab === 'main'
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-white text-gray-700 hover:bg-gray-100'
+                      ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
+                      : 'bg-white text-foreground hover:bg-secondary'
                   }`}
                 >
                   Main Classes
@@ -151,8 +151,8 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
                   }}
                   className={`px-3 py-1 text-sm rounded-md ${
                     activeTab === 'sub'
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-white text-gray-700 hover:bg-gray-100'
+                      ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
+                      : 'bg-white text-foreground hover:bg-secondary'
                   }`}
                 >
                   Sub Classes
@@ -160,14 +160,14 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
               </div>
 
               <div className="ml-auto flex items-center space-x-2">
-                <span className="text-sm text-gray-500">Show:</span>
+                <span className="text-sm text-muted-foreground">Show:</span>
                 <select 
                   value={itemsPerPage} 
                   onChange={(e) => {
                     setItemsPerPage(Number(e.target.value));
                     setCurrentPage(1);
                   }}
-                  className="text-sm border border-gray-300 rounded p-1"
+                  className="text-sm border border-border rounded p-1"
                 >
                   <option value={10}>10</option>
                   <option value={20}>20</option>
@@ -180,7 +180,7 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50 text-left text-sm font-medium text-gray-500">
+                <tr className="border-b border-border bg-muted text-left text-sm font-medium text-muted-foreground">
                   <th className="px-6 py-3">Class Name</th>
                   <th className="px-6 py-3">Parent Class</th>
                   <th className="px-6 py-3">Type</th>
@@ -190,14 +190,14 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
                 {currentItems.map((cls) => (
                   <tr
                     key={cls.id}
-                    className="border-b border-gray-200 text-sm text-gray-700 last:border-0 hover:bg-gray-50"
+                    className="border-b border-border text-sm text-foreground last:border-0 hover:bg-muted"
                   >
                     <td className="px-6 py-4 font-medium">{cls.name}</td>
                     <td className="px-6 py-4">{cls.parent_name || '-'}</td>
                     <td className="px-6 py-4">
                       <span className={`px-2 py-1 rounded-full text-xs ${
                         !cls.parent 
-                          ? 'bg-yellow-100 text-yellow-800' 
+                          ? 'bg-yellow-100 text-yellow-800 dark:text-yellow-300' 
                           : 'bg-orange-100 text-orange-800'
                       }`}>
                         {!cls.parent ? 'Main Class' : 'Sub Class'}
@@ -209,15 +209,15 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
             </table>
           </div>
 
-          <div className="px-6 py-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
-            <div className="text-sm text-gray-500">
+          <div className="px-6 py-3 bg-muted border-t border-border flex items-center justify-between">
+            <div className="text-sm text-muted-foreground">
               Showing {indexOfFirstItem + 1}-{Math.min(indexOfLastItem, filteredClasses.length)} of {filteredClasses.length} classes
             </div>
             <div className="flex space-x-1">
               <button
                 onClick={prevPage}
                 disabled={currentPage === 1}
-                className="px-3 py-1 rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-3 py-1 rounded border border-border bg-white text-foreground disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Previous
               </button>
@@ -240,8 +240,8 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
                     onClick={() => paginate(pageNum)}
                     className={`w-8 h-8 flex items-center justify-center rounded ${
                       currentPage === pageNum
-                        ? 'bg-blue-500 text-white'
-                        : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-100'
+                        ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
+                        : 'border border-border bg-white text-foreground hover:bg-secondary'
                     }`}
                   >
                     {pageNum}
@@ -251,7 +251,7 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
               <button
                 onClick={nextPage}
                 disabled={currentPage === totalPages}
-                className="px-3 py-1 rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-3 py-1 rounded border border-border bg-white text-foreground disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next
               </button>
@@ -260,7 +260,7 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
         </>
       ) : (
         <div className="p-4">
-          <pre className="bg-gray-50 p-4 rounded overflow-auto text-xs max-h-[500px]">
+          <pre className="bg-muted p-4 rounded overflow-auto text-xs max-h-[500px]">
             {JSON.stringify(data, null, 2)}
           </pre>
         </div>

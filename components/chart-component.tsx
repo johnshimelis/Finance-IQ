@@ -1067,10 +1067,10 @@ export default function ChartComponent({
   // Loading placeholder
   if (isLoading) {
     return (
-      <div className="relative h-full flex items-center justify-center bg-gray-50 rounded-md">
+      <div className="relative h-full flex items-center justify-center bg-muted rounded-md">
         <div className="animate-pulse flex flex-col items-center space-y-4">
-          <div className="h-12 w-12 rounded-full bg-gray-200"></div>
-          <div className="h-4 w-32 bg-gray-200 rounded"></div>
+          <div className="h-12 w-12 rounded-full bg-secondary"></div>
+          <div className="h-4 w-32 bg-secondary rounded"></div>
         </div>
       </div>
     );
@@ -1079,12 +1079,12 @@ export default function ChartComponent({
   // Error state or no data
   if (metrics.length === 0 || visibleData.length === 0) {
     return (
-      <div className="relative h-full flex items-center justify-center bg-gray-50 rounded-md">
+      <div className="relative h-full flex items-center justify-center bg-muted rounded-md">
         <div className="text-center">
-          <h3 className="text-lg font-medium text-gray-900">
+          <h3 className="text-lg font-medium text-foreground">
             No data available
           </h3>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Select metrics or change the time period to display data.
           </p>
         </div>
@@ -1098,9 +1098,9 @@ export default function ChartComponent({
         !disableInteraction ? "select-none" : ""
       } transition-all duration-300 ease-out ${
         !disableInteraction && zoomState.isDragging
-          ? "bg-gray-50/70 shadow-inner"
+          ? "bg-muted/70 shadow-inner"
           : !disableInteraction && zoomState.momentumActive
-          ? "bg-gray-50/30"
+          ? "bg-muted/30"
           : ""
       }`}
       ref={chartRef}
@@ -1123,9 +1123,9 @@ export default function ChartComponent({
       {/* Help tooltip for keyboard users */}
       {!disableInteraction && (
         <div className="absolute top-2 left-2 z-10 opacity-0 group-focus-within:opacity-100 transition-opacity">
-          <div className="text-xs bg-white/90 backdrop-blur-sm px-2 py-1 rounded shadow-sm text-gray-700">
+          <div className="text-xs bg-white/90 backdrop-blur-sm px-2 py-1 rounded shadow-sm text-foreground">
             <span className="font-medium">Keyboard shortcuts:</span>
-            <ul className="mt-1 text-gray-600 text-xs space-y-0.5">
+            <ul className="mt-1 text-muted-foreground text-xs space-y-0.5">
               <li>← → : Pan left/right</li>
               <li>+ - : Zoom in/out</li>
               <li>0 : Reset zoom</li>

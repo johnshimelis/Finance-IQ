@@ -402,10 +402,10 @@ export default function BalanceSheetTable({
   }
 
   return (
-    <div className="bg-white border border-gray-200 h-full flex flex-col overflow-hidden shadow-sm">
-      <div className="px-6 py-4 bg-gray-50 flex-shrink-0">
-        <h2 className="text-lg font-semibold text-gray-900 mb-1">BALANCE SHEET</h2>
-        <p className="text-sm text-gray-600">Financial statement showing historical actuals vs forecasted projections by account category.</p>
+    <div className="bg-white border border-border h-full flex flex-col overflow-hidden shadow-sm">
+      <div className="px-6 py-4 bg-muted flex-shrink-0">
+        <h2 className="text-lg font-semibold text-foreground mb-1">BALANCE SHEET</h2>
+        <p className="text-sm text-muted-foreground">Financial statement showing historical actuals vs forecasted projections by account category.</p>
       </div>
       
       <div className="flex-1 p-4">
@@ -485,9 +485,9 @@ export default function BalanceSheetTable({
                   >
                     <span>ASSETS</span>
                     {expandedSections.has('ASSETS') ? (
-                      <ChevronDown className="h-4 w-4 text-gray-600" />
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
                     ) : (
-                      <ChevronRight className="h-4 w-4 text-gray-600" />
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
                     )}
                   </td>
                   {allPeriods.map((period: string) => {
@@ -507,7 +507,7 @@ export default function BalanceSheetTable({
 
                 {expandedSections.has('ASSETS') && (
                   <>
-                    <tr className="border-b border-gray-300">
+                    <tr className="border-b border-border">
                       <td 
                         style={{
                           ...createStickyAccountCell('Current Assets', false, true, expandedSubsections.has('Current Assets')),
@@ -517,9 +517,9 @@ export default function BalanceSheetTable({
                       >
                         <span>Current Assets</span>
                         {expandedSubsections.has('Current Assets') ? (
-                          <ChevronDown className="h-4 w-4 text-gray-600" />
+                          <ChevronDown className="h-4 w-4 text-muted-foreground" />
                         ) : (
-                          <ChevronRight className="h-4 w-4 text-gray-600" />
+                          <ChevronRight className="h-4 w-4 text-muted-foreground" />
                         )}
                       </td>
                       {allPeriods.map((period: string) => {
@@ -545,7 +545,7 @@ export default function BalanceSheetTable({
                       const currentAssets = assets.filter((item: any) => MAP[item.account_type]?.section === 'Assets' || MAP[item.account_type]?.sub === 'Current Assets')
                       
                       return currentAssets.map((asset: any) => (
-                        <tr key={asset.account_name} className="border-b border-gray-200">
+                        <tr key={asset.account_name} className="border-b border-border">
                           <td style={createStickyAccountCell(asset.account_name, true)}>
                             {asset.account_name}
                           </td>
@@ -597,9 +597,9 @@ export default function BalanceSheetTable({
                   >
                     <span>LIABILITIES</span>
                     {expandedSections.has('LIABILITIES') ? (
-                      <ChevronDown className="h-4 w-4 text-gray-600" />
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
                     ) : (
-                      <ChevronRight className="h-4 w-4 text-gray-600" />
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
                     )}
                   </td>
                   {allPeriods.map((period: string) => {
@@ -619,7 +619,7 @@ export default function BalanceSheetTable({
 
                 {expandedSections.has('LIABILITIES') && (
                   <>
-                    <tr className="border-b border-gray-300">
+                    <tr className="border-b border-border">
                       <td 
                         style={{
                           ...createStickyAccountCell('Current Liabilities', false, true, expandedSubsections.has('Current Liabilities')),
@@ -629,9 +629,9 @@ export default function BalanceSheetTable({
                       >
                         <span>Current Liabilities</span>
                         {expandedSubsections.has('Current Liabilities') ? (
-                          <ChevronDown className="h-4 w-4 text-gray-600" />
+                          <ChevronDown className="h-4 w-4 text-muted-foreground" />
                         ) : (
-                          <ChevronRight className="h-4 w-4 text-gray-600" />
+                          <ChevronRight className="h-4 w-4 text-muted-foreground" />
                         )}
                       </td>
                       {allPeriods.map((period: string) => {
@@ -658,7 +658,7 @@ export default function BalanceSheetTable({
                       const currentLiabilities = liabilities.filter((item: any) => MAP[item.account_type]?.section === 'Liabilities' && MAP[item.account_type]?.sub === 'Current Liabilities')
                       
                       return currentLiabilities.map((liability: any) => (
-                        <tr key={liability.account_name} className="border-b border-gray-200">
+                        <tr key={liability.account_name} className="border-b border-border">
                           <td style={createStickyAccountCell(liability.account_name, true)}>
                             {liability.account_name}
                           </td>
@@ -684,7 +684,7 @@ export default function BalanceSheetTable({
                       ))
                     })()}
 
-                    <tr className="border-b border-gray-300">
+                    <tr className="border-b border-border">
                       <td 
                         style={{
                           ...createStickyAccountCell('Non-current Liabilities', false, true, expandedSubsections.has('Non-current Liabilities')),
@@ -694,9 +694,9 @@ export default function BalanceSheetTable({
                       >
                         <span>Non-current Liabilities</span>
                         {expandedSubsections.has('Non-current Liabilities') ? (
-                          <ChevronDown className="h-4 w-4 text-gray-600" />
+                          <ChevronDown className="h-4 w-4 text-muted-foreground" />
                         ) : (
-                          <ChevronRight className="h-4 w-4 text-gray-600" />
+                          <ChevronRight className="h-4 w-4 text-muted-foreground" />
                         )}
                       </td>
                       {allPeriods.map((period: string) => {
@@ -722,7 +722,7 @@ export default function BalanceSheetTable({
                       const nonCurrentLiabilities = liabilities.filter((item: any) => MAP[item.account_type]?.section === 'Liabilities' && MAP[item.account_type]?.sub === 'Non-current Liabilities')
                       
                       return nonCurrentLiabilities.map((liability: any) => (
-                        <tr key={liability.account_name} className="border-b border-gray-200">
+                        <tr key={liability.account_name} className="border-b border-border">
                           <td style={createStickyAccountCell(liability.account_name, true)}>
                             {liability.account_name}
                           </td>
@@ -758,9 +758,9 @@ export default function BalanceSheetTable({
                   >
                     <span>EQUITY</span>
                     {expandedSections.has('EQUITY') ? (
-                      <ChevronDown className="h-4 w-4 text-gray-600" />
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
                     ) : (
-                      <ChevronRight className="h-4 w-4 text-gray-600" />
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
                     )}
                   </td>
                   {allPeriods.map((period: string) => {
@@ -782,7 +782,7 @@ export default function BalanceSheetTable({
                   const { equity } = getFilteredBalanceSheetData(allPeriods[0] || '')
                   
                   return equity.map((equityItem: any) => (
-                    <tr key={equityItem.account_name} className="border-b border-gray-200">
+                    <tr key={equityItem.account_name} className="border-b border-border">
                       <td style={createStickyAccountCell(equityItem.account_name, true)}>
                         {equityItem.account_name}
                       </td>

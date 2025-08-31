@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { LoadingScreen } from "@/components/ui/loading";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 import Navbar from "@/components/navbar2";
 
@@ -295,7 +296,7 @@ export default function DashboardBoardPage() {
 
           if (isLoading) {
             statusElement.innerHTML = `
-              <div class="flex items-center space-x-2 text-sm text-blue-600">
+              <div class="flex items-center space-x-2 text-sm text-blue-600 dark:text-blue-400">
                 <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -307,7 +308,7 @@ export default function DashboardBoardPage() {
             setDataStatus("loading");
           } else if (hasError) {
             statusElement.innerHTML = `
-              <div class="flex items-center space-x-2 text-sm text-red-600">
+              <div class="flex items-center space-x-2 text-sm text-red-600 dark:text-red-400">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
@@ -318,7 +319,7 @@ export default function DashboardBoardPage() {
             setDataStatus("error");
           } else if (periods && parseInt(periods) > 0) {
             statusElement.innerHTML = `
-              <div class="flex items-center space-x-2 text-sm text-green-600">
+              <div class="flex items-center space-x-2 text-sm text-green-600 dark:text-green-400">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                 </svg>
@@ -425,7 +426,7 @@ export default function DashboardBoardPage() {
 
           if (isSaving) {
             saveStatusElement.innerHTML = `
-              <div class="flex items-center space-x-2 text-sm text-blue-600">
+              <div class="flex items-center space-x-2 text-sm text-blue-600 dark:text-blue-400">
                 <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -435,11 +436,11 @@ export default function DashboardBoardPage() {
             `;
             (saveButton as HTMLButtonElement).disabled = true;
             saveButton.className =
-              "inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-400 bg-gray-100 cursor-not-allowed";
+              "inline-flex items-center px-3 py-2 border shadow-sm text-sm leading-4 font-medium rounded-md cursor-not-allowed";
             saveText.textContent = "Saving...";
           } else if (hasError) {
             saveStatusElement.innerHTML = `
-              <div class="flex items-center space-x-2 text-sm text-red-600">
+              <div class="flex items-center space-x-2 text-sm text-red-600 dark:text-red-400">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
@@ -448,11 +449,11 @@ export default function DashboardBoardPage() {
             `;
             (saveButton as HTMLButtonElement).disabled = false;
             saveButton.className =
-              "inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
+              "inline-flex items-center px-3 py-2 border border-border shadow-sm text-sm leading-4 font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
             saveText.textContent = "Save Board";
           } else if (saveStatus === "saved") {
             saveStatusElement.innerHTML = `
-              <div class="flex items-center space-x-2 text-sm text-green-600">
+              <div class="flex items-center space-x-2 text-sm text-green-600 dark:text-green-400">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                 </svg>
@@ -461,16 +462,16 @@ export default function DashboardBoardPage() {
             `;
             (saveButton as HTMLButtonElement).disabled = false;
             saveButton.className =
-              "inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
+              "inline-flex items-center px-3 py-2 border border-border shadow-sm text-sm leading-4 font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
             saveText.textContent = "Save Board";
           } else {
             saveStatusElement.innerHTML = `
-              <div class="text-sm text-gray-500">
+              <div class="text-sm text-muted-foreground">
               </div>
             `;
             (saveButton as HTMLButtonElement).disabled = false;
             saveButton.className =
-              "inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
+              "inline-flex items-center px-3 py-2 border border-border shadow-sm text-sm leading-4 font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
             saveText.textContent = "Save Board";
           }
         }
@@ -543,7 +544,7 @@ export default function DashboardBoardPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
         <div className="text-center">
-          <p className="text-red-600">{error}</p>
+          <p className="text-red-600 dark:text-red-400">{error}</p>
           <button
             onClick={() => window.location.reload()}
             className="mt-4 bg-[#3788d8] hover:bg-[#3265b8] text-white font-medium py-2 px-4 rounded-md transition-colors"
@@ -559,15 +560,15 @@ export default function DashboardBoardPage() {
     <div className="flex h-screen flex-col">
       <Navbar />
       <div className="flex flex-1 overflow-hidden">
-        <main className="flex-1 overflow-auto bg-gray-50">
+        <main className="flex-1 overflow-auto bg-muted dark:bg-gray-900">
           <div className="max-w-full relative">
             {/* Unified Sticky Header */}
-            <div className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm ">
+            <div className="sticky top-0 z-40 bg-white dark:bg-gray-800 border-b border-border dark:border-gray-700 shadow-sm ">
               <div className="px-4 sm:px-6 py-4 ">
                 {/* Main Title and Description */}
                 <div className="flex items-center justify-between mb-4 lg:space-y-0 ">
                   <div className="flex items-center gap-10 flex-1">
-                    <h1 className="text-md sm:text-3xl font-bold text-gray-900">
+                    <h1 className="text-md sm:text-3xl font-bold text-foreground">
                       Visual Board
                     </h1>
                   </div>
@@ -577,38 +578,40 @@ export default function DashboardBoardPage() {
                     {/* Dashboard Controls */}
                     <div className="flex items-center space-x-3 ml-4">
                       {/* Data Range */}
-                      <div className="flex items-center text-xs sm:text-sm text-gray-500">
+                      <div className="flex items-center text-xs sm:text-sm text-muted-foreground">
                         <Calendar className="h-4 w-4 mr-2" />
                         <span>
                           Data Range: <br className="sm:hidden" />
                           {dataStatus === "checking" ? (
-                            <span className="text-blue-600">
+                            <span className="text-blue-600 dark:text-blue-400">
                               Checking for data...
                             </span>
                           ) : dataStatus === "loading" ? (
-                            <span className="text-blue-600">Loading...</span>
+                            <span className="text-blue-600 dark:text-blue-400">Loading...</span>
                           ) : dataStatus === "error" ? (
-                            <span className="text-red-600">
+                            <span className="text-red-600 dark:text-red-400">
                               Data unavailable
                             </span>
                           ) : dataStatus === "loaded" ? (
                             timeWindowDisplay === "Loading..." ? (
-                              <span className="text-blue-600">
+                              <span className="text-blue-600 dark:text-blue-400">
                                 Processing data...
                               </span>
                             ) : timeWindowDisplay === "Data unavailable" ? (
-                              <span className="text-red-600">
+                              <span className="text-red-600 dark:text-red-400">
                                 Data unavailable
                               </span>
                             ) : timeWindowDisplay === "No data available" ? (
-                              <span className="text-gray-600">
+                              <span className="text-muted-foreground">
                                 No data available
                               </span>
                             ) : (
                               timeWindowDisplay
                             )
                           ) : (
-                            <span className="text-gray-600">Checking...</span>
+                            <span className="text-muted-foreground">
+                              Checking...
+                            </span>
                           )}
                         </span>
                       </div>
@@ -616,7 +619,7 @@ export default function DashboardBoardPage() {
                       <div className="flex items-center gap-2 md:hidden">
                         <div className="relative">
                           <button
-                            className="inline-flex items-center px-2 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                            className="inline-flex items-center px-2 py-2 border border-border shadow-sm text-sm font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                             onClick={() => {
                               const menu =
                                 document.getElementById("mobile-menu");
@@ -640,16 +643,19 @@ export default function DashboardBoardPage() {
 
                           <div
                             id="mobile-menu"
-                            className="hidden absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-50"
+                            className="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 border border-border rounded-md shadow-lg z-50"
                           >
                             <div className="py-1">
                               {/* Save Status Display - hide on mobile */}
                               <div
                                 id="save-status-display"
-                                className="text-sm text-gray-500 hidden sm:block"
+                                className="text-sm text-muted-foreground hidden sm:block"
                               ></div>
+                              <div className="px-4 py-2 border-b border-border">
+                                <ThemeToggle />
+                              </div>
                               <button
-                                className="flex items-center w-full px-4 py-2 text-sm text-left text-[#0074C7] hover:bg-gray-50 "
+                                className="flex items-center w-full px-4 py-2 text-sm text-left text-[#0074C7] dark:text-blue-400 hover:bg-muted dark:hover:bg-gray-700 "
                                 onClick={() => {
                                   const event = new CustomEvent("add-element");
                                   window.dispatchEvent(event);
@@ -675,14 +681,14 @@ export default function DashboardBoardPage() {
                               </button>
                               <button
                                 className={cn(
-                                  "flex items-center w-full px-4 py-2 text-sm text-left hover:bg-gray-50",
+                                  "flex items-center w-full px-4 py-2 text-sm text-left hover:bg-muted dark:hover:bg-gray-700",
                                   isPublicView
                                     ? "text-red-700"
-                                    : "text-green-700",
+                                    : "text-green-700"
                                 )}
                                 onClick={() => {
                                   const event = new CustomEvent(
-                                    "toggle-public-view",
+                                    "toggle-public-view"
                                   );
                                   window.dispatchEvent(event);
                                   document
@@ -732,7 +738,7 @@ export default function DashboardBoardPage() {
                               </button>
 
                               <button
-                                className="flex items-center w-full px-4 py-2 text-sm text-left text-gray-700 hover:bg-gray-50"
+                                className="flex items-center w-full px-4 py-2 text-sm text-left text-foreground hover:bg-muted dark:hover:bg-gray-700"
                                 onClick={() => {
                                   const event = new CustomEvent("save-board");
                                   window.dispatchEvent(event);
@@ -758,7 +764,7 @@ export default function DashboardBoardPage() {
                               </button>
 
                               <button
-                                className="flex items-center w-full px-4 py-2 text-sm text-left text-gray-700 hover:bg-gray-50"
+                                className="flex items-center w-full px-4 py-2 text-sm text-left text-foreground hover:bg-muted dark:hover:bg-gray-700"
                                 onClick={() => {
                                   const event = new CustomEvent("reset-board");
                                   window.dispatchEvent(event);
@@ -815,20 +821,21 @@ export default function DashboardBoardPage() {
 
                       {/* Desktop: All buttons visible */}
                       <div className="hidden md:flex items-center space-x-3">
+                        <ThemeToggle />
                         <button
                           id="public-view-toggle"
                           className={cn(
                             "inline-flex items-center px-3 py-2 border shadow-sm text-sm leading-4 font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2",
                             isPublicView
-                              ? "border-red-300 text-red-700 bg-red-50 hover:bg-red-100 focus:ring-red-500"
-                              : "border-green-300 text-green-700 bg-green-50 hover:bg-green-100 focus:ring-green-500",
+                              ? "border-red-300 text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 focus:ring-red-500"
+                              : "border-green-300 text-green-700 dark:text-green-300 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 focus:ring-green-500"
                           )}
                           onClick={() => {
                             console.log("🔘 Public view button clicked");
                             const event = new CustomEvent("toggle-public-view");
                             window.dispatchEvent(event);
                             console.log(
-                              "📤 Dispatched toggle-public-view event",
+                              "📤 Dispatched toggle-public-view event"
                             );
                           }}
                         >
@@ -915,7 +922,7 @@ export default function DashboardBoardPage() {
 
                         <button
                           id="save-board-button"
-                          className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                          className="inline-flex items-center px-3 py-2 border border-border shadow-sm text-sm leading-4 font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                           onClick={() => {
                             const event = new CustomEvent("save-board");
                             window.dispatchEvent(event);
@@ -942,7 +949,7 @@ export default function DashboardBoardPage() {
                         </button>
 
                         <button
-                          className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                          className="inline-flex items-center px-3 py-2 border border-border shadow-sm text-sm leading-4 font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                           onClick={() => {
                             const event = new CustomEvent("reset-board");
                             window.dispatchEvent(event);

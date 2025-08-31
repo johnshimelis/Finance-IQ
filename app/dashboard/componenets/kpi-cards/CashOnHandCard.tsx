@@ -18,7 +18,7 @@ export default function CashOnHandCard({
   // Render sparkline
   const renderSparkline = (values: number[]) => {
     if (!values || values.length < 2) {
-      return <div className="w-full h-full bg-gray-100 rounded opacity-50" />;
+      return <div className="w-full h-full bg-secondary rounded opacity-50" />;
     }
 
     const min = Math.min(...values);
@@ -61,20 +61,20 @@ export default function CashOnHandCard({
   return (
     <Card className="h-full">
       <CardContent className="p-4 flex flex-col h-full">
-        <div className="text-xs font-semibold tracking-wider text-gray-500 uppercase mb-2">
+        <div className="text-xs font-semibold tracking-wider text-muted-foreground uppercase mb-2">
           CASH ON HAND
         </div>
-        <div className="text-2xl font-semibold text-gray-900 mb-2">
+        <div className="text-2xl font-semibold text-foreground mb-2">
           ${value.toLocaleString()}
         </div>
         <div className="flex items-center gap-2 text-sm mb-3">
           <span className={`inline-flex items-center gap-1 ${
-            isPositive ? "text-green-600" : "text-red-600"
+            isPositive ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
           }`}>
             {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
             {isPositive ? "↑" : "↓"} {Math.abs(change)}%
           </span>
-          <span className="text-gray-500">from last month</span>
+          <span className="text-muted-foreground">from last month</span>
         </div>
         <div className="mt-auto flex-1 min-h-0">
           {renderSparkline(sparkline)}

@@ -1207,11 +1207,11 @@ export default function CashFlowTable({
   }
 
   return (
-    <div className="bg-white border border-gray-200 h-full flex flex-col overflow-hidden shadow-sm">
+    <div className="bg-white border border-border h-full flex flex-col overflow-hidden shadow-sm">
       {/* Statement Header */}
-      <div className="px-6 py-4 bg-gray-50 flex-shrink-0">
-        <h2 className="text-lg font-semibold text-gray-900 mb-1">CASH FLOW STATEMENT</h2>
-        <p className="text-sm text-gray-600">Cash flow projections with actual account data following the proven financial statements pattern.</p>
+      <div className="px-6 py-4 bg-muted flex-shrink-0">
+        <h2 className="text-lg font-semibold text-foreground mb-1">CASH FLOW STATEMENT</h2>
+        <p className="text-sm text-muted-foreground">Cash flow projections with actual account data following the proven financial statements pattern.</p>
       </div>
       
       <div className="flex-1 p-4">
@@ -1288,7 +1288,7 @@ export default function CashFlowTable({
                 
 
                 {/* REVENUE SECTION - with actual transaction details */}
-                <tr className="cursor-pointer hover:bg-gray-50 transition-colors" onClick={() => toggleSection('revenue')}>
+                <tr className="cursor-pointer hover:bg-muted transition-colors" onClick={() => toggleSection('revenue')}>
                   <td style={{
                     ...createStickyAccountCell('Revenue', false, true, expandedSections.revenue),
                     display: 'flex',
@@ -1297,9 +1297,9 @@ export default function CashFlowTable({
                   }}>
                     <span>Revenue</span>
                     {expandedSections.revenue ? (
-                      <ChevronDown className="h-4 w-4 text-gray-600" />
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
                     ) : (
-                      <ChevronRight className="h-4 w-4 text-gray-600" />
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
                     )}
                   </td>
                   {allPeriods.map((period: string) => {
@@ -1325,7 +1325,7 @@ export default function CashFlowTable({
                   return (
                     <>
                       {revenueTransactions.map((transaction: any, idx: number) => (
-                        <tr key={`revenue-${allPeriods[0]}-${idx}`} className="hover:bg-gray-50 transition-colors">
+                        <tr key={`revenue-${allPeriods[0]}-${idx}`} className="hover:bg-muted transition-colors">
                           <td style={createStickyAccountCell(transaction.account_name || 'Unnamed Account', true)}>
                             {transaction.account_name || 'Unnamed Account'}
                           </td>
@@ -1372,7 +1372,7 @@ export default function CashFlowTable({
                 })()}
 
                 {/* COST OF GOODS SOLD SECTION */}
-                <tr className="cursor-pointer hover:bg-gray-50 transition-colors" onClick={() => toggleSection('cogs')}>
+                <tr className="cursor-pointer hover:bg-muted transition-colors" onClick={() => toggleSection('cogs')}>
                   <td style={{
                     ...createStickyAccountCell('Cost of Goods Sold', false, true, expandedSections.cogs),
                     display: 'flex',
@@ -1381,9 +1381,9 @@ export default function CashFlowTable({
                   }}>
                     <span>Cost of Goods Sold</span>
                     {expandedSections.cogs ? (
-                      <ChevronDown className="h-4 w-4 text-gray-600" />
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
                     ) : (
-                      <ChevronRight className="h-4 w-4 text-gray-600" />
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
                     )}
                   </td>
                   {allPeriods.map((period: string) => {
@@ -1409,7 +1409,7 @@ export default function CashFlowTable({
                   return (
                     <>
                       {cogsTransactions.map((transaction: any, idx: number) => (
-                        <tr key={`cogs-${allPeriods[0]}-${idx}`} className="hover:bg-gray-50 transition-colors">
+                        <tr key={`cogs-${allPeriods[0]}-${idx}`} className="hover:bg-muted transition-colors">
                           <td style={createStickyAccountCell(transaction.account_name || 'Unnamed Account', true)}>
                             {transaction.account_name || 'Unnamed Account'}
                           </td>
@@ -1480,7 +1480,7 @@ export default function CashFlowTable({
                 </tr>
 
                 {/* OPERATING EXPENSES SECTION */}
-                <tr className="cursor-pointer hover:bg-gray-50 transition-colors" onClick={() => toggleSection('expenses')}>
+                <tr className="cursor-pointer hover:bg-muted transition-colors" onClick={() => toggleSection('expenses')}>
                   <td style={{
                     ...createStickyAccountCell('Operating Expenses', false, true, expandedSections.expenses),
                     display: 'flex',
@@ -1489,9 +1489,9 @@ export default function CashFlowTable({
                   }}>
                     <span>Operating Expenses</span>
                     {expandedSections.expenses ? (
-                      <ChevronDown className="h-4 w-4 text-gray-600" />
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
                     ) : (
-                      <ChevronRight className="h-4 w-4 text-gray-600" />
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
                     )}
                   </td>
                   {allPeriods.map((period: string) => {
@@ -1517,7 +1517,7 @@ export default function CashFlowTable({
                   return (
                     <>
                       {expenseTransactions.map((transaction: any, idx: number) => (
-                        <tr key={`expenses-${allPeriods[0]}-${idx}`} className="hover:bg-gray-50 transition-colors">
+                        <tr key={`expenses-${allPeriods[0]}-${idx}`} className="hover:bg-muted transition-colors">
                           <td style={createStickyAccountCell(transaction.account_name || 'Unnamed Account', true)}>
                             {transaction.account_name || 'Unnamed Account'}
                           </td>
@@ -1587,7 +1587,7 @@ export default function CashFlowTable({
 
                 {/* Cash flow adjustments and other sections */}
                 {allPeriods.length > 0 && buildCashMovementsRows(allPeriods[0]).map((row: any, idx: number) => (
-                  <tr key={idx} className="hover:bg-gray-50 transition-colors">
+                  <tr key={idx} className="hover:bg-muted transition-colors">
                     <td style={createStickyAccountCell(row.label, false, false, false)}>
                       <span className={`${row.type === "summary" ? 'font-bold' : ''}`}>
                         {row.label}

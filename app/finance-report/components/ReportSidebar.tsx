@@ -46,7 +46,7 @@ const blockCategories = {
   content: {
     label: "Content",
     icon: Type,
-    color: "text-blue-600",
+    color: "text-blue-600 dark:text-blue-400",
     blocks: [
       {
         type: "text",
@@ -77,7 +77,7 @@ const blockCategories = {
   metrics: {
     label: "Financial Metrics",
     icon: Calculator,
-    color: "text-green-600",
+    color: "text-green-600 dark:text-green-400",
     blocks: [
       {
         type: "metrics",
@@ -442,14 +442,14 @@ export default function ReportSidebar({
   return (
     <div className="w-full bg-white h-full flex flex-col">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-gray-200 bg-gray-50">
+      <div className="px-4 py-3 border-b border-border bg-muted">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-gray-900">Components</h3>
+          <h3 className="text-sm font-semibold text-foreground">Components</h3>
           <Button
             variant="ghost"
             size="sm"
             onClick={onClose}
-            className="h-6 w-6 p-0 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+            className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground hover:bg-secondary"
           >
             <X className="h-4 w-4" />
           </Button>
@@ -457,20 +457,20 @@ export default function ReportSidebar({
 
         {/* Search Input */}
         <div className="relative mt-3">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             type="text"
             placeholder="Search..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 pr-4 h-8 text-sm border-gray-300 bg-white focus:border-blue-500 focus:ring-blue-500"
+            className="pl-10 pr-4 h-8 text-sm border-border bg-white focus:border-blue-500 focus:ring-blue-500"
           />
           {searchQuery && (
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setSearchQuery("")}
-              className="absolute right-1 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0 text-gray-400 hover:text-gray-600"
+              className="absolute right-1 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0 text-muted-foreground hover:text-muted-foreground"
             >
               <X className="h-3 w-3" />
             </Button>
@@ -481,10 +481,10 @@ export default function ReportSidebar({
       {/* Categories */}
       <div className="flex-1 overflow-y-auto p-3">
         {searchQuery && Object.keys(filteredCategories).length === 0 ? (
-          <div className="text-center py-8 text-gray-400">
+          <div className="text-center py-8 text-muted-foreground">
             <Search className="h-6 w-6 mx-auto mb-2 opacity-50" />
             <p className="text-sm">No components found</p>
-            <p className="text-xs text-gray-400 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               Try a different search term
             </p>
           </div>
@@ -502,20 +502,20 @@ export default function ReportSidebar({
                   >
                     <button
                       onClick={() => toggleCategory(categoryKey)}
-                      className="w-full p-3 flex items-center justify-between hover:bg-gray-50 transition-colors text-left"
+                      className="w-full p-3 flex items-center justify-between hover:bg-muted transition-colors text-left"
                     >
                       <div className="flex items-center gap-3">
                         <CategoryIcon
                           className={cn("h-4 w-4", category.color)}
                         />
-                        <span className="text-base font-semibold text-gray-700">
+                        <span className="text-base font-semibold text-foreground">
                           {category.label}
                         </span>
                       </div>
                     </button>
 
                     {isExpanded && (
-                      <div className="border-t border-gray-100 bg-gray-50">
+                      <div className="border-t border-gray-100 bg-muted">
                         <div className="space-y-1 p-2">
                           {category.blocks.map((block: any) => {
                             const BlockIcon = block.icon;
@@ -553,12 +553,12 @@ export default function ReportSidebar({
                                     }}
                                     className="flex-1 flex items-center justify-start p-2 hover:bg-white rounded text-left transition-colors"
                                   >
-                                    <BlockIcon className="h-4 w-4 mr-3 text-gray-500" />
+                                    <BlockIcon className="h-4 w-4 mr-3 text-muted-foreground" />
                                     <div className="flex-1 min-w-0">
-                                      <div className="text-base font-semibold text-gray-900">
+                                      <div className="text-base font-semibold text-foreground">
                                         {block.label}
                                       </div>
-                                      <div className="text-sm text-gray-500 truncate leading-snug">
+                                      <div className="text-sm text-muted-foreground truncate leading-snug">
                                         {block.description.length > 35
                                           ? `${block.description.substring(
                                               0,
@@ -572,7 +572,7 @@ export default function ReportSidebar({
 
                                 {/* Sub-options for individual metrics */}
                                 {hasSubOptions && isSubExpanded && (
-                                  <div className="ml-6 mt-1 space-y-1 border-l border-gray-200 pl-3">
+                                  <div className="ml-6 mt-1 space-y-1 border-l border-border pl-3">
                                     {(block as any).subOptions.map(
                                       (subOption: any) => {
                                         const SubIcon = subOption.icon;
@@ -592,8 +592,8 @@ export default function ReportSidebar({
                                             className="w-full flex items-center justify-between p-2 hover:bg-white rounded text-left transition-colors group"
                                           >
                                             <div className="flex items-center flex-1 min-w-0">
-                                              <SubIcon className="h-4 w-4 mr-3 text-gray-500" />
-                                              <span className="text-sm text-gray-700 truncate font-medium">
+                                              <SubIcon className="h-4 w-4 mr-3 text-muted-foreground" />
+                                              <span className="text-sm text-foreground truncate font-medium">
                                                 {subOption.label}
                                               </span>
                                             </div>
@@ -619,7 +619,7 @@ export default function ReportSidebar({
 
       {/* Footer */}
       <div className="p-3 border-t border-gray-100 bg-white">
-        <div className="text-xs text-gray-400 text-center">
+        <div className="text-xs text-muted-foreground text-center">
           Click components to add them to your report
         </div>
       </div>

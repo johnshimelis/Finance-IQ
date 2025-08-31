@@ -22,18 +22,18 @@ export default function CashFlowSection() {
               </div>
               
               <div>
-                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 group-hover:text-[#3788d8] transition-colors duration-300">
+                <h2 className="text-3xl md:text-4xl font-bold text-foreground group-hover:text-[#3788d8] transition-colors duration-300">
                   Online Financial Dashboards
                 </h2>
               </div>
             </div>
             
-            <p className="text-gray-600 text-lg mb-8">
+            <p className="text-muted-foreground text-lg mb-8">
               Always-On Visibility Into Business Performance
             </p>
             <div className="space-y-5">
               {/* Real-Time Data - Enhanced Card */}
-              <div className="group relative bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20 rounded-2xl border border-blue-200/60 p-6 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-2xl hover:shadow-[#3788d8]/20 hover:-translate-y-2 overflow-hidden">
+              <div className="group relative bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20 rounded-2xl border border-blue-200 dark:border-blue-800/60 p-6 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-2xl hover:shadow-[#3788d8]/20 hover:-translate-y-2 overflow-hidden">
                 {/* Futuristic background glow */}
                 <div className="absolute inset-0 bg-gradient-to-r from-[#3788d8]/5 via-transparent to-[#3265b8]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
@@ -49,19 +49,19 @@ export default function CashFlowSection() {
                       <div className="absolute inset-0 rounded-2xl border-2 border-[#3788d8]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                     </div>
                     
-                    <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#3788d8] transition-colors duration-300">
+                    <h3 className="text-xl font-bold text-foreground group-hover:text-[#3788d8] transition-colors duration-300">
                       Real-Time Data  
                     </h3>
                   </div>
                   
-                  <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-300">
+                  <p className="text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors duration-300">
                     Dashboards update <strong className="text-[#3788d8]">automatically</strong> with every close, forecast, or scheduled update from NetSuite.
                   </p>
                 </div>
               </div>
 
               {/* Drill-Down Views - Enhanced Card */}
-              <div className="group relative bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20 rounded-2xl border border-blue-200/60 p-6 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-2xl hover:shadow-[#3788d8]/20 hover:-translate-y-2 overflow-hidden">
+              <div className="group relative bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20 rounded-2xl border border-blue-200 dark:border-blue-800/60 p-6 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-2xl hover:shadow-[#3788d8]/20 hover:-translate-y-2 overflow-hidden">
                 {/* Futuristic background glow */}
                 <div className="absolute inset-0 bg-gradient-to-r from-[#3265b8]/5 via-transparent to-[#3788d8]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
@@ -77,19 +77,19 @@ export default function CashFlowSection() {
                       <div className="absolute inset-0 rounded-2xl border-2 border-[#3788d8]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                     </div>
                     
-                    <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#3788d8] transition-colors duration-300">
+                    <h3 className="text-xl font-bold text-foreground group-hover:text-[#3788d8] transition-colors duration-300">
                       Drill-Down Views
                     </h3>
                   </div>
                   
-                  <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-300">
+                  <p className="text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors duration-300">
                     Go beyond static KPIs — click into <strong className="text-[#3788d8]">subsidiary, department, class, or location views</strong>.
                   </p>
                 </div>
               </div>
 
               {/* Multi-Dimensional Analysis - Enhanced Card */}
-              <div className="group relative bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20 rounded-2xl border border-blue-200/60 p-6 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-2xl hover:shadow-[#3788d8]/20 hover:-translate-y-2 overflow-hidden">
+              <div className="group relative bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20 rounded-2xl border border-blue-200 dark:border-blue-800/60 p-6 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-2xl hover:shadow-[#3788d8]/20 hover:-translate-y-2 overflow-hidden">
                 {/* Futuristic background glow */}
                 <div className="absolute inset-0 bg-gradient-to-r from-[#3788d8]/5 via-[#FFC615]/5 to-[#3265b8]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
@@ -105,12 +105,12 @@ export default function CashFlowSection() {
                       <div className="absolute inset-0 rounded-2xl border-2 border-[#3788d8]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                     </div>
                     
-                    <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#3788d8] transition-colors duration-300">
+                    <h3 className="text-xl font-bold text-foreground group-hover:text-[#3788d8] transition-colors duration-300">
                       Multi-Dimensional Analysis
                     </h3>
                   </div>
                   
-                  <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-300">
+                  <p className="text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors duration-300">
                     Customize dashboards to highlight what matters most: <strong className="text-[#3788d8]">revenue, margins, cash flow, growth trends, or operational KPIs</strong>.
                   </p>
                 </div>

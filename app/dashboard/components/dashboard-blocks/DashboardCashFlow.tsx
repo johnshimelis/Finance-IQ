@@ -342,7 +342,9 @@ export default function DashboardCashFlow({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <p className="text-gray-500">No financial data available</p>
+            <p className="text-muted-foreground">
+              No financial data available
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -359,17 +361,19 @@ export default function DashboardCashFlow({
         <div className="space-y-6">
           {/* Operating Activities */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">
+            <h3 className="text-lg font-semibold text-foreground mb-3">
               Operating Activities
             </h3>
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-700">Net Income</span>
+                <span className="font-medium text-foreground">
+                  Net Income
+                </span>
                 <span
                   className={`text-lg font-semibold ${
                     cashFlowData.operating.netIncome >= 0
-                      ? "text-green-600"
-                      : "text-red-600"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {cashFlowData.operating.netIncome >= 0 ? "" : "("}
@@ -378,22 +382,22 @@ export default function DashboardCashFlow({
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-foreground">
                   Depreciation & Amortization
                 </span>
-                <span className="text-lg font-semibold text-green-600">
+                <span className="text-lg font-semibold text-green-600 dark:text-green-400">
                   {formatCurrency(cashFlowData.operating.depreciation)}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-foreground">
                   Working Capital Changes
                 </span>
                 <span
                   className={`text-lg font-semibold ${
                     cashFlowData.operating.workingCapital >= 0
-                      ? "text-green-600"
-                      : "text-red-600"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {cashFlowData.operating.workingCapital >= 0 ? "" : "("}
@@ -405,14 +409,14 @@ export default function DashboardCashFlow({
               </div>
               <div className="border-t-2 border-green-300 pt-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-lg font-bold text-gray-900">
+                  <span className="text-lg font-bold text-foreground">
                     Net Cash from Operations
                   </span>
                   <span
                     className={`text-xl font-bold ${
                       cashFlowData.operating.total >= 0
-                        ? "text-green-600"
-                        : "text-red-600"
+                        ? "text-green-600 dark:text-green-400"
+                        : "text-red-600 dark:text-red-400"
                     }`}
                   >
                     {cashFlowData.operating.total >= 0 ? "" : "("}
@@ -426,34 +430,36 @@ export default function DashboardCashFlow({
 
           {/* Investing Activities */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">
+            <h3 className="text-lg font-semibold text-foreground mb-3">
               Investing Activities
             </h3>
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-foreground">
                   Capital Expenditures
                 </span>
-                <span className="text-lg font-semibold text-red-600">
+                <span className="text-lg font-semibold text-red-600 dark:text-red-400">
                   ({formatCurrency(cashFlowData.investing.capitalExpenditures)})
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-700">Investments</span>
-                <span className="text-lg font-semibold text-red-600">
+                <span className="font-medium text-foreground">
+                  Investments
+                </span>
+                <span className="text-lg font-semibold text-red-600 dark:text-red-400">
                   ({formatCurrency(cashFlowData.investing.investments)})
                 </span>
               </div>
               <div className="border-t-2 border-red-300 pt-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-lg font-bold text-gray-900">
+                  <span className="text-lg font-bold text-foreground">
                     Net Cash from Investing
                   </span>
                   <span
                     className={`text-xl font-bold ${
                       cashFlowData.investing.total >= 0
-                        ? "text-green-600"
-                        : "text-red-600"
+                        ? "text-green-600 dark:text-green-400"
+                        : "text-red-600 dark:text-red-400"
                     }`}
                   >
                     {cashFlowData.investing.total >= 0 ? "" : "("}
@@ -467,40 +473,44 @@ export default function DashboardCashFlow({
 
           {/* Financing Activities */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">
+            <h3 className="text-lg font-semibold text-foreground mb-3">
               Financing Activities
             </h3>
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-700">Debt Issuance</span>
-                <span className="text-lg font-semibold text-green-600">
+                <span className="font-medium text-foreground">
+                  Debt Issuance
+                </span>
+                <span className="text-lg font-semibold text-green-600 dark:text-green-400">
                   {formatCurrency(cashFlowData.financing.debtIssuance)}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-foreground">
                   Debt Repayment
                 </span>
-                <span className="text-lg font-semibold text-red-600">
+                <span className="text-lg font-semibold text-red-600 dark:text-red-400">
                   ({formatCurrency(cashFlowData.financing.debtRepayment)})
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-700">Dividends</span>
-                <span className="text-lg font-semibold text-red-600">
+                <span className="font-medium text-foreground">
+                  Dividends
+                </span>
+                <span className="text-lg font-semibold text-red-600 dark:text-red-400">
                   ({formatCurrency(cashFlowData.financing.dividends)})
                 </span>
               </div>
               <div className="border-t-2 border-blue-300 pt-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-lg font-bold text-gray-900">
+                  <span className="text-lg font-bold text-foreground">
                     Net Cash from Financing
                   </span>
                   <span
                     className={`text-xl font-bold ${
                       cashFlowData.financing.total >= 0
-                        ? "text-green-600"
-                        : "text-red-600"
+                        ? "text-green-600 dark:text-green-400"
+                        : "text-red-600 dark:text-red-400"
                     }`}
                   >
                     {cashFlowData.financing.total >= 0 ? "" : "("}
@@ -513,16 +523,16 @@ export default function DashboardCashFlow({
           </div>
 
           {/* Net Cash Flow */}
-          <div className="border-t-2 border-gray-300 pt-4">
+          <div className="border-t-2 border-border pt-4">
             <div className="flex justify-between items-center">
-              <span className="text-xl font-bold text-gray-900">
+              <span className="text-xl font-bold text-foreground">
                 Net Change in Cash
               </span>
               <span
                 className={`text-2xl font-bold ${
                   cashFlowData.netCashFlow >= 0
-                    ? "text-green-600"
-                    : "text-red-600"
+                    ? "text-green-600 dark:text-green-400"
+                    : "text-red-600 dark:text-red-400"
                 }`}
               >
                 {cashFlowData.netCashFlow >= 0 ? "" : "("}
@@ -533,19 +543,21 @@ export default function DashboardCashFlow({
           </div>
 
           {/* Cash Position */}
-          <div className="border-t-2 border-gray-300 pt-4">
+          <div className="border-t-2 border-border pt-4">
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-foreground">
                   Beginning Cash
                 </span>
-                <span className="text-lg font-semibold text-blue-600">
+                <span className="text-lg font-semibold text-blue-600 dark:text-blue-400">
                   {formatCurrency(cashFlowData.beginningCash)}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-700">Ending Cash</span>
-                <span className="text-lg font-semibold text-blue-600">
+                <span className="font-medium text-foreground">
+                  Ending Cash
+                </span>
+                <span className="text-lg font-semibold text-blue-600 dark:text-blue-400">
                   {formatCurrency(cashFlowData.endingCash)}
                 </span>
               </div>
@@ -553,54 +565,62 @@ export default function DashboardCashFlow({
           </div>
 
           {/* Summary Statistics */}
-          <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-            <h4 className="font-medium text-gray-900 mb-3">
+          <div className="mt-6 p-4 bg-muted rounded-lg">
+            <h4 className="font-medium text-foreground mb-3">
               Cash Flow Summary
             </h4>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-gray-600">Operating Cash Flow:</span>
+                <span className="text-muted-foreground">
+                  Operating Cash Flow:
+                </span>
                 <span
                   className={`ml-2 font-medium ${
                     cashFlowData.operating.total >= 0
-                      ? "text-green-600"
-                      : "text-red-600"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {formatCurrency(cashFlowData.operating.total)}
                 </span>
               </div>
               <div>
-                <span className="text-gray-600">Investing Cash Flow:</span>
+                <span className="text-muted-foreground">
+                  Investing Cash Flow:
+                </span>
                 <span
                   className={`ml-2 font-medium ${
                     cashFlowData.investing.total >= 0
-                      ? "text-green-600"
-                      : "text-red-600"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {formatCurrency(cashFlowData.investing.total)}
                 </span>
               </div>
               <div>
-                <span className="text-gray-600">Financing Cash Flow:</span>
+                <span className="text-muted-foreground">
+                  Financing Cash Flow:
+                </span>
                 <span
                   className={`ml-2 font-medium ${
                     cashFlowData.financing.total >= 0
-                      ? "text-green-600"
-                      : "text-red-600"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {formatCurrency(cashFlowData.financing.total)}
                 </span>
               </div>
               <div>
-                <span className="text-gray-600">Net Cash Flow:</span>
+                <span className="text-muted-foreground">
+                  Net Cash Flow:
+                </span>
                 <span
                   className={`ml-2 font-medium ${
                     cashFlowData.netCashFlow >= 0
-                      ? "text-green-600"
-                      : "text-red-600"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {formatCurrency(cashFlowData.netCashFlow)}

@@ -90,7 +90,7 @@ const CustomSwitch = ({ checked, onCheckedChange }: { checked: boolean; onChecke
       type="button"
       role="switch"
       aria-checked={checked}
-      className={`relative h-6 w-12 rounded-full cursor-pointer transition-colors ${checked ? 'bg-green-500' : 'bg-gray-200'}`}
+      className={`relative h-6 w-12 rounded-full cursor-pointer transition-colors ${checked ? 'bg-green-50 dark:bg-green-900/200' : 'bg-secondary'}`}
       onClick={() => onCheckedChange && onCheckedChange(!checked)}
     >
       <span className="sr-only">{checked ? 'On' : 'Off'}</span>
@@ -407,15 +407,15 @@ export default function KPILiquidityChartBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-            <h2 className="text-base font-semibold text-gray-900">Chart Settings</h2>
+            <h2 className="text-base font-semibold text-foreground">Chart Settings</h2>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleCancelEdit}
-              className="h-8 w-8 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+              className="h-8 w-8 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-muted"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -426,20 +426,20 @@ export default function KPILiquidityChartBlockComponent({
             <div className="p-6 space-y-8">
               {/* Chart Title */}
               <div className="space-y-3">
-                <Label className="text-sm font-medium text-gray-700">Title</Label>
+                <Label className="text-sm font-medium text-foreground">Title</Label>
                 <Input
                   value={previewData.title}
                   onChange={(e) => updatePreviewData('title', e.target.value)}
                   placeholder="Chart title"
-                  className="h-9 text-sm border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  className="h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
               {/* Series */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium text-gray-700">Series</Label>
-                  <span className="text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded">
+                  <Label className="text-sm font-medium text-foreground">Series</Label>
+                  <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
                     {previewData.metrics.filter(m => m.enabled).length} of {previewData.metrics.length} selected
                   </span>
                 </div>
@@ -448,8 +448,8 @@ export default function KPILiquidityChartBlockComponent({
                   {previewData.metrics.map((metric) => (
                     <div key={metric.id} className={`p-4 border rounded-lg transition-all ${
                       metric.enabled 
-                        ? 'border-gray-200 bg-white' 
-                        : 'border-gray-100 bg-gray-50/50'
+                        ? 'border-border bg-white' 
+                        : 'border-gray-100 bg-muted/50'
                     }`}>
                       {/* Metric Header */}
                       <div className="flex items-center justify-between mb-4">
@@ -457,12 +457,12 @@ export default function KPILiquidityChartBlockComponent({
                           <Popover>
                             <PopoverTrigger asChild>
                               <button
-                                className="w-6 h-6 rounded border border-gray-300 hover:border-gray-400 transition-colors"
+                                className="w-6 h-6 rounded border border-border hover:border-gray-400 transition-colors"
                                 style={{ backgroundColor: metric.enabled ? metric.color : '#e5e7eb' }}
                                 disabled={!metric.enabled}
                               />
                             </PopoverTrigger>
-                            <PopoverContent className="w-40 p-3 bg-white border border-gray-200 shadow-lg" side="right" align="start" sideOffset={10}>
+                            <PopoverContent className="w-40 p-3 bg-white border border-border shadow-lg" side="right" align="start" sideOffset={10}>
                               <div className="grid grid-cols-4 gap-1.5">
                                 {chartColors.map((color) => (
                                   <button
@@ -481,7 +481,7 @@ export default function KPILiquidityChartBlockComponent({
                                     className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
                                       metric.color === color.value 
                                         ? 'border-gray-900 ring-2 ring-blue-500' 
-                                        : 'border-gray-300'
+                                        : 'border-border'
                                     }`}
                                     style={{ backgroundColor: color.color }}
                                     title={color.label}
@@ -491,10 +491,10 @@ export default function KPILiquidityChartBlockComponent({
                             </PopoverContent>
                           </Popover>
                           <div>
-                            <div className="text-sm font-medium text-gray-900">
+                            <div className="text-sm font-medium text-foreground">
                               {metric.label}
                             </div>
-                            <div className="text-xs text-gray-500">Liquidity metric</div>
+                            <div className="text-xs text-muted-foreground">Liquidity metric</div>
                           </div>
                         </div>
                         {/* Custom iOS-style Toggle */}
@@ -502,7 +502,7 @@ export default function KPILiquidityChartBlockComponent({
                           onClick={() => updateMetric(metric.id, { enabled: !metric.enabled })}
                           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                             metric.enabled 
-                              ? 'bg-green-500' 
+                              ? 'bg-green-50 dark:bg-green-900/200' 
                               : 'bg-gray-400'
                           }`}
                         >
@@ -518,15 +518,15 @@ export default function KPILiquidityChartBlockComponent({
                       {metric.enabled && (
                         <div className="space-y-3">
                           <div className="flex items-center space-x-3">
-                            <Label className="text-xs text-gray-500 uppercase tracking-wide w-16">Chart Type</Label>
+                            <Label className="text-xs text-muted-foreground uppercase tracking-wide w-16">Chart Type</Label>
                             <Select
                               value={metric.chartType}
                               onValueChange={(value) => updateMetric(metric.id, { chartType: value as 'line' | 'bar' | 'area' })}
                             >
-                              <SelectTrigger className="h-8 w-28 text-sm border-gray-200">
+                              <SelectTrigger className="h-8 w-28 text-sm border-border">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                              <SelectContent className="bg-white border border-border shadow-lg">
                                 {chartTypeOptions.map((option) => {
                                   const IconComponent = option.icon
                                   return (
@@ -548,15 +548,15 @@ export default function KPILiquidityChartBlockComponent({
                 </div>
               </div>
 
-              <div className="h-px bg-gray-200" />
+              <div className="h-px bg-secondary" />
 
               {/* Date Range */}
               <div className="space-y-4">
-                <Label className="text-sm font-medium text-gray-700">Date Range</Label>
+                <Label className="text-sm font-medium text-foreground">Date Range</Label>
                 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label className="text-xs text-gray-500 uppercase tracking-wide">From</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">From</Label>
                     <Select
                       value={previewData.dateRange.startMonth || ''}
                       onValueChange={(value) => updatePreviewData('dateRange', {
@@ -564,15 +564,15 @@ export default function KPILiquidityChartBlockComponent({
                         startMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="Start month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-gray-200 shadow-lg max-h-[200px] overflow-y-auto">
+                      <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
                         <div className="sticky top-0 p-2 bg-white border-b border-gray-100">
                           <input
                             type="text"
                             placeholder="Search months..."
-                            className="w-full px-2 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:border-blue-500"
+                            className="w-full px-2 py-1 text-xs border border-border rounded focus:outline-none focus:border-blue-500"
                             onChange={(e) => {
                               // Filter logic will be handled by the search
                               const searchTerm = e.target.value.toLowerCase()
@@ -592,7 +592,7 @@ export default function KPILiquidityChartBlockComponent({
                           <SelectItem 
                             key={month.key} 
                             value={month.key}
-                            className="bg-white hover:bg-blue-50 focus:bg-blue-50 cursor-pointer"
+                            className="bg-white hover:bg-blue-50 dark:bg-blue-900/20 focus:bg-blue-50 dark:bg-blue-900/20 cursor-pointer"
                             data-month-item
                           >
                             {month.display}
@@ -602,7 +602,7 @@ export default function KPILiquidityChartBlockComponent({
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs text-gray-500 uppercase tracking-wide">To</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">To</Label>
                     <Select
                       value={previewData.dateRange.endMonth || ''}
                       onValueChange={(value) => updatePreviewData('dateRange', {
@@ -610,15 +610,15 @@ export default function KPILiquidityChartBlockComponent({
                         endMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-gray-200 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="End month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-gray-200 shadow-lg max-h-[200px] overflow-y-auto">
+                      <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
                         <div className="sticky top-0 p-2 bg-white border-b border-gray-100">
                           <input
                             type="text"
                             placeholder="Search months..."
-                            className="w-full px-2 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:border-blue-500"
+                            className="w-full px-2 py-1 text-xs border border-border rounded focus:outline-none focus:border-blue-500"
                             onChange={(e) => {
                               // Filter logic will be handled by the search
                               const searchTerm = e.target.value.toLowerCase()
@@ -638,7 +638,7 @@ export default function KPILiquidityChartBlockComponent({
                           <SelectItem 
                             key={month.key} 
                             value={month.key}
-                            className="bg-white hover:bg-blue-50 focus:bg-blue-50 cursor-pointer"
+                            className="bg-white hover:bg-blue-50 dark:bg-blue-900/20 focus:bg-blue-50 dark:bg-blue-900/20 cursor-pointer"
                             data-month-item-end
                           >
                             {month.display}
@@ -652,7 +652,7 @@ export default function KPILiquidityChartBlockComponent({
                 {/* Data range info and quick actions */}
                 {availableMonths.length > 0 && (
                   <div className="space-y-2">
-                    <div className="text-xs text-gray-500 bg-gray-50 px-3 py-2 rounded">
+                    <div className="text-xs text-muted-foreground bg-muted px-3 py-2 rounded">
                       📊 Data available: {availableMonths[0].display} — {availableMonths[availableMonths.length - 1].display}
                     </div>
                     <div className="flex gap-2">
@@ -661,7 +661,7 @@ export default function KPILiquidityChartBlockComponent({
                           startMonth: availableMonths[0].key,
                           endMonth: availableMonths[availableMonths.length - 1].key
                         })}
-                        className="text-xs px-2 py-1 bg-blue-50 text-blue-600 rounded hover:bg-blue-100 transition-colors"
+                        className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded hover:bg-blue-100 transition-colors"
                       >
                         Full Range
                       </button>
@@ -676,7 +676,7 @@ export default function KPILiquidityChartBlockComponent({
                             });
                           }
                         }}
-                        className="text-xs px-2 py-1 bg-green-50 text-green-600 rounded hover:bg-green-100 transition-colors"
+                        className="text-xs px-2 py-1 bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 rounded hover:bg-green-100 transition-colors"
                       >
                         Last 6 Months
                       </button>
@@ -685,20 +685,20 @@ export default function KPILiquidityChartBlockComponent({
                 )}
               </div>
 
-              <div className="h-px bg-gray-200" />
+              <div className="h-px bg-secondary" />
 
               {/* Chart Options */}
               <div className="space-y-4">
-                <Label className="text-sm font-medium text-gray-700">Display Options</Label>
+                <Label className="text-sm font-medium text-foreground">Display Options</Label>
                 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Legend</span>
+                    <span className="text-sm text-muted-foreground">Legend</span>
                     <button
                       onClick={() => updatePreviewData('showLegend', !previewData.showLegend)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                         previewData.showLegend 
-                          ? 'bg-green-500' 
+                          ? 'bg-green-50 dark:bg-green-900/200' 
                           : 'bg-gray-400'
                       }`}
                     >
@@ -711,12 +711,12 @@ export default function KPILiquidityChartBlockComponent({
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Grid lines</span>
+                    <span className="text-sm text-muted-foreground">Grid lines</span>
                     <button
                       onClick={() => updatePreviewData('showGrid', !previewData.showGrid)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                         previewData.showGrid 
-                          ? 'bg-green-500' 
+                          ? 'bg-green-50 dark:bg-green-900/200' 
                           : 'bg-gray-400'
                       }`}
                     >
@@ -744,7 +744,7 @@ export default function KPILiquidityChartBlockComponent({
               <Button 
                 variant="outline" 
                 onClick={handleCancelEdit}
-                className="flex-1 h-9 text-sm font-medium border-gray-200 text-gray-700 hover:bg-gray-50"
+                className="flex-1 h-9 text-sm font-medium border-border text-foreground hover:bg-muted"
               >
                 Cancel
               </Button>
@@ -809,7 +809,7 @@ export default function KPILiquidityChartBlockComponent({
     <>
       <div
         className={`group relative rounded-lg border bg-white transition-all duration-200 ${
-          isSelected ? 'ring-2 ring-blue-500 border-blue-200' : 'border-gray-200 hover:border-gray-300'
+          isSelected ? 'ring-2 ring-blue-500 border-blue-200 dark:border-blue-800' : 'border-border hover:border-border'
         } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}
         onDragStart={onDragStart}
@@ -820,12 +820,12 @@ export default function KPILiquidityChartBlockComponent({
         {/* Header with controls */}
         <div className="flex items-center justify-between p-4 border-b border-gray-100">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-blue-50 rounded-lg">
-              <LineChart className="h-4 w-4 text-blue-600" />
+            <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+              <LineChart className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h3 className="font-medium text-gray-900">KPI Liquidity Chart</h3>
-              <p className="text-sm text-gray-500">Liquidity metrics and trends</p>
+              <h3 className="font-medium text-foreground">KPI Liquidity Chart</h3>
+              <p className="text-sm text-muted-foreground">Liquidity metrics and trends</p>
             </div>
           </div>
           
@@ -839,7 +839,7 @@ export default function KPILiquidityChartBlockComponent({
               <Trash2 className="h-4 w-4" />
             </Button>
             <div className="cursor-move">
-              <GripVertical className="h-4 w-4 text-gray-400" />
+              <GripVertical className="h-4 w-4 text-muted-foreground" />
             </div>
             </div>
             }

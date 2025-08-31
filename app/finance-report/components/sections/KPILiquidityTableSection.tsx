@@ -180,7 +180,7 @@ export default function KPILiquidityTableSection({
           canEdit={canEdit}
           initialValue={title}
           onSave={(value: string) => onContentChange('kpiLiquidityTableTitle', value)}
-          className="text-2xl font-semibold text-gray-900"
+          className="text-2xl font-semibold text-foreground"
           isTitle={true}
           richText={false}
         />
@@ -189,7 +189,7 @@ export default function KPILiquidityTableSection({
           loggedIn={loggedIn}
           initialValue={description}
           onSave={(value: string) => onContentChange('kpiLiquidityTableDescription', value)}
-          className="text-base text-gray-700"
+          className="text-base text-foreground"
           isTitle={false}
           richText={false}
         />
@@ -199,10 +199,10 @@ export default function KPILiquidityTableSection({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse">
           <thead>
-            <tr className="bg-gray-50 border-b border-gray-200">
-              <th className="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Month</th>
+            <tr className="bg-muted border-b border-border">
+              <th className="py-3 px-4 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Month</th>
               {enabledMetrics.map(metric => (
-                <th key={metric.id} className="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th key={metric.id} className="py-3 px-4 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   {metric.label}
                 </th>
               ))}
@@ -210,10 +210,10 @@ export default function KPILiquidityTableSection({
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {monthlyData.map((monthData, index) => (
-              <tr key={`${monthData.month}-${monthData.year}`} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                <td className="py-3 px-4 text-sm font-medium text-gray-900">{monthData.displayDate}</td>
+              <tr key={`${monthData.month}-${monthData.year}`} className={index % 2 === 0 ? 'bg-white' : 'bg-muted'}>
+                <td className="py-3 px-4 text-sm font-medium text-foreground">{monthData.displayDate}</td>
                 {enabledMetrics.map(metric => (
-                  <td key={metric.id} className="py-3 px-4 text-sm text-gray-900">
+                  <td key={metric.id} className="py-3 px-4 text-sm text-foreground">
                     {monthData[metric.key as keyof MonthlyMetric]}
                   </td>
                 ))}

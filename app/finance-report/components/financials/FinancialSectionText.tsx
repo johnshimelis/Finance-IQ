@@ -22,11 +22,11 @@ export default function FinancialSectionText({
             <EditableContent
               initialValue={title}
               onSave={onTitleChange}
-              className="text-lg font-semibold text-gray-700"
+              className="text-lg font-semibold text-foreground"
               isTitle={true}
             />
           ) : (
-            <h3 className="text-lg font-semibold text-gray-700">{title}</h3>
+            <h3 className="text-lg font-semibold text-foreground">{title}</h3>
           )}
         </div>
       )}
@@ -37,7 +37,7 @@ export default function FinancialSectionText({
           onSave={onSave}
           multiline={true}
           richText={true}
-          className="text-gray-600 text-base w-full"
+          className="text-muted-foreground text-base w-full"
         />
       </div>
     </div>

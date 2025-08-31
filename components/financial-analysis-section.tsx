@@ -29,16 +29,16 @@ export default function FinancialAnalysisSection() {
               </div>
               
               <div>
-                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 group-hover:text-[#3788d8] transition-colors duration-300">
+                <h2 className="text-3xl md:text-4xl font-bold text-foreground group-hover:text-[#3788d8] transition-colors duration-300">
                   Meet Finley — Your AI Financial Advisor for NetSuite
                 </h2>
               </div>
             </div>
-            <p className="text-gray-600 text-lg mb-8">
+            <p className="text-muted-foreground text-lg mb-8">
               Finley delivers AI-powered financial analysis built directly on your NetSuite data — instant answers to your most important financial questions, anytime.
             </p>
 
-            <Button className="bg-[#FFC615] hover:bg-[#FFC615]/90 text-gray-900 px-8 py-6 text-base mb-12 font-semibold">
+            <Button className="bg-[#FFC615] hover:bg-[#FFC615]/90 text-foreground px-8 py-6 text-base mb-12 font-semibold">
               Start Free Trial
             </Button>
 
@@ -52,17 +52,17 @@ export default function FinancialAnalysisSection() {
                 <div className="flex items-center gap-4 mb-6">
                   <div className="relative flex-shrink-0">
                     <div className="w-12 h-12 rounded-2xl bg-[#FFC615] flex items-center justify-center shadow-lg group-hover:shadow-xl group-hover:shadow-[#FFC615]/40 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3">
-                      <MessageCircle className="w-6 h-6 text-gray-900" />
+                      <MessageCircle className="w-6 h-6 text-foreground" />
                     </div>
                     {/* Animated pulse ring */}
                     <div className="absolute inset-0 rounded-2xl border-2 border-[#FFC615]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                   </div>
-                  <h4 className="text-lg font-bold text-gray-900 group-hover:text-[#FFC615] transition-colors duration-300">Example Prompt:</h4>
+                  <h4 className="text-lg font-bold text-foreground group-hover:text-[#FFC615] transition-colors duration-300">Example Prompt:</h4>
                 </div>
                 
                 {/* Enhanced Query Box */}
                 <div className="bg-gradient-to-r from-[#3788d8]/10 to-white p-6 rounded-2xl mb-6 border border-[#3788d8]/20 group-hover:border-[#3788d8]/40 transition-all duration-300">
-                  <p className="text-gray-900 font-bold text-lg group-hover:text-[#3788d8] transition-colors duration-300">"Explain our margin changes by product line this quarter."</p>
+                  <p className="text-foreground font-bold text-lg group-hover:text-[#3788d8] transition-colors duration-300">"Explain our margin changes by product line this quarter."</p>
                 </div>
                 
                 {/* Enhanced Success Indicator */}
@@ -79,12 +79,12 @@ export default function FinancialAnalysisSection() {
           </div>      
 
           <div className="relative">
-            <h3 className="text-2xl font-bold text-gray-900 mb-6">What You Can Ask Finley with AI-Powered Insights:</h3>
+            <h3 className="text-2xl font-bold text-foreground mb-6">What You Can Ask Finley with AI-Powered Insights:</h3>
             
             {/* AI Query Examples - Enhanced Cards */}
             <div className="space-y-6">
               {/* Query 1 - Enhanced */}
-              <div className="group relative bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20 rounded-2xl border border-blue-200/60 p-6 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-2xl hover:shadow-[#3788d8]/20 hover:-translate-y-1 overflow-hidden">
+              <div className="group relative bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20 rounded-2xl border border-blue-200 dark:border-blue-800/60 p-6 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-2xl hover:shadow-[#3788d8]/20 hover:-translate-y-1 overflow-hidden">
                 {/* Futuristic background glow */}
                 <div className="absolute inset-0 bg-gradient-to-r from-[#3788d8]/5 via-transparent to-[#3265b8]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
@@ -99,8 +99,8 @@ export default function FinancialAnalysisSection() {
                     </div>
                   </div>
                   <div className="flex-1">
-                    <p className="text-lg font-bold text-gray-900 mb-3 group-hover:text-[#3788d8] transition-colors duration-300">"Why did gross margin decline last month?"</p>
-                    <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-300">Finley's AI reviews your live financial data and highlights key drivers behind margin shifts.</p>
+                    <p className="text-lg font-bold text-foreground mb-3 group-hover:text-[#3788d8] transition-colors duration-300">"Why did gross margin decline last month?"</p>
+                    <p className="text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors duration-300">Finley's AI reviews your live financial data and highlights key drivers behind margin shifts.</p>
                   </div>
                 </div>
               </div>
@@ -114,21 +114,21 @@ export default function FinancialAnalysisSection() {
                   <div className="flex-shrink-0">
                     <div className="relative">
                       <div className="w-12 h-12 rounded-2xl bg-[#FFC615] flex items-center justify-center shadow-lg group-hover:shadow-xl group-hover:shadow-[#FFC615]/40 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3">
-                        <BarChart3 className="w-6 h-6 text-gray-900" />
+                        <BarChart3 className="w-6 h-6 text-foreground" />
                       </div>
                       {/* Animated pulse ring */}
                       <div className="absolute inset-0 rounded-2xl border-2 border-[#FFC615]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                     </div>
                   </div>
                   <div className="flex-1">
-                    <p className="text-lg font-bold text-gray-900 mb-3 group-hover:text-[#FFC615] transition-colors duration-300">"What are our top 3 profitability drivers this quarter?"</p>
-                    <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-300">Get instant visibility into your most impactful revenue or cost factors.</p>
+                    <p className="text-lg font-bold text-foreground mb-3 group-hover:text-[#FFC615] transition-colors duration-300">"What are our top 3 profitability drivers this quarter?"</p>
+                    <p className="text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors duration-300">Get instant visibility into your most impactful revenue or cost factors.</p>
                   </div>
                 </div>
               </div>
 
               {/* Query 3 - Enhanced */}
-              <div className="group relative bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20 rounded-2xl border border-blue-200/60 p-6 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-2xl hover:shadow-[#3788d8]/20 hover:-translate-y-1 overflow-hidden">
+              <div className="group relative bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20 rounded-2xl border border-blue-200 dark:border-blue-800/60 p-6 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-2xl hover:shadow-[#3788d8]/20 hover:-translate-y-1 overflow-hidden">
                 {/* Futuristic background glow */}
                 <div className="absolute inset-0 bg-gradient-to-r from-[#3265b8]/5 via-transparent to-[#3788d8]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
@@ -143,8 +143,8 @@ export default function FinancialAnalysisSection() {
                     </div>
                   </div>
                   <div className="flex-1">
-                    <p className="text-lg font-bold text-gray-900 mb-3 group-hover:text-[#3788d8] transition-colors duration-300">"How has EBITDA trended over the last four quarters?"</p>
-                    <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-300">Quickly analyze quarterly performance with AI-generated summaries and trend visualizations.</p>
+                    <p className="text-lg font-bold text-foreground mb-3 group-hover:text-[#3788d8] transition-colors duration-300">"How has EBITDA trended over the last four quarters?"</p>
+                    <p className="text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors duration-300">Quickly analyze quarterly performance with AI-generated summaries and trend visualizations.</p>
                   </div>
                 </div>
               </div>
@@ -165,8 +165,8 @@ export default function FinancialAnalysisSection() {
                     </div>
                   </div>
                   <div className="flex-1">
-                    <p className="text-lg font-bold text-gray-900 mb-3 group-hover:text-[#3265b8] transition-colors duration-300">"Which department had the largest cost variance this month?"</p>
-                    <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-300">Identify unusual spend patterns or budget variances without digging into reports.</p>
+                    <p className="text-lg font-bold text-foreground mb-3 group-hover:text-[#3265b8] transition-colors duration-300">"Which department had the largest cost variance this month?"</p>
+                    <p className="text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors duration-300">Identify unusual spend patterns or budget variances without digging into reports.</p>
                   </div>
                 </div>
               </div>
@@ -179,11 +179,11 @@ export default function FinancialAnalysisSection() {
         </div>
 
         <div className="mt-12">
-          <h3 className="text-2xl font-bold text-gray-900 mb-8 text-center">Why Teams Love Finley's AI-Powered Financial Analysis:</h3>
+          <h3 className="text-2xl font-bold text-foreground mb-8 text-center">Why Teams Love Finley's AI-Powered Financial Analysis:</h3>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* AI-Powered Financial Trend Analysis */}
-            <div className="group relative bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20 rounded-2xl border border-blue-200/60 p-8 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-2xl hover:shadow-[#3788d8]/20 hover:-translate-y-2 overflow-hidden">
+            <div className="group relative bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20 rounded-2xl border border-blue-200 dark:border-blue-800/60 p-8 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-2xl hover:shadow-[#3788d8]/20 hover:-translate-y-2 overflow-hidden">
               {/* Futuristic background glow */}
               <div className="absolute inset-0 bg-gradient-to-r from-[#3788d8]/5 via-transparent to-[#3265b8]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               
@@ -199,12 +199,12 @@ export default function FinancialAnalysisSection() {
                     <div className="absolute inset-0 rounded-2xl border-2 border-[#3788d8]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                   </div>
                   
-                  <h4 className="text-lg font-bold text-gray-900 group-hover:text-[#3788d8] transition-colors duration-300">
+                  <h4 className="text-lg font-bold text-foreground group-hover:text-[#3788d8] transition-colors duration-300">
                     AI-Powered Financial Trend Analysis
                   </h4>
                 </div>
                 
-                <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-300">
+                <p className="text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors duration-300">
                   Get instant trend analysis and pattern recognition across all your financial data streams.
                 </p>
               </div>
@@ -221,25 +221,25 @@ export default function FinancialAnalysisSection() {
                   {/* Enhanced Icon with Glow */}
                   <div className="relative flex-shrink-0">
                     <div className="w-12 h-12 rounded-2xl bg-[#FFC615] flex items-center justify-center shadow-lg group-hover:shadow-xl group-hover:shadow-[#FFC615]/40 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3">
-                      <BarChart3 className="w-6 h-6 text-gray-900" />
+                      <BarChart3 className="w-6 h-6 text-foreground" />
                     </div>
                     {/* Animated pulse ring */}
                     <div className="absolute inset-0 rounded-2xl border-2 border-[#FFC615]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                   </div>
                   
-                  <h4 className="text-lg font-bold text-gray-900 group-hover:text-[#FFC615] transition-colors duration-300">
+                  <h4 className="text-lg font-bold text-foreground group-hover:text-[#FFC615] transition-colors duration-300">
                     Instant Profitability Insights from NetSuite
                   </h4>
                 </div>
                 
-                <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-300">
+                <p className="text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors duration-300">
                   Direct connection to your NetSuite data for real-time profitability analysis and insights.
                 </p>
               </div>
             </div>
 
             {/* AI-Driven Variance Reporting Across Entities */}
-            <div className="group relative bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20 rounded-2xl border border-blue-200/60 p-8 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-2xl hover:shadow-[#3788d8]/20 hover:-translate-y-2 overflow-hidden">
+            <div className="group relative bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20 rounded-2xl border border-blue-200 dark:border-blue-800/60 p-8 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-2xl hover:shadow-[#3788d8]/20 hover:-translate-y-2 overflow-hidden">
               {/* Futuristic background glow */}
               <div className="absolute inset-0 bg-gradient-to-r from-[#3265b8]/5 via-transparent to-[#3788d8]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               
@@ -255,12 +255,12 @@ export default function FinancialAnalysisSection() {
                     <div className="absolute inset-0 rounded-2xl border-2 border-[#3788d8]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                   </div>
                   
-                  <h4 className="text-lg font-bold text-gray-900 group-hover:text-[#3788d8] transition-colors duration-300">
+                  <h4 className="text-lg font-bold text-foreground group-hover:text-[#3788d8] transition-colors duration-300">
                     AI-Driven Variance Reporting Across Entities
                   </h4>
                 </div>
                 
-                <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-300">
+                <p className="text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors duration-300">
                   Automatically identify and explain variances across multiple entities and business units.
                 </p>
               </div>
@@ -283,12 +283,12 @@ export default function FinancialAnalysisSection() {
                     <div className="absolute inset-0 rounded-2xl border-2 border-[#3265b8]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                   </div>
                   
-                  <h4 className="text-lg font-bold text-gray-900 group-hover:text-[#3265b8] transition-colors duration-300">
+                  <h4 className="text-lg font-bold text-foreground group-hover:text-[#3265b8] transition-colors duration-300">
                     Plain English Financial Queries with Real-Time ERP Data
                   </h4>
                 </div>
                 
-                <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-300">
+                <p className="text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors duration-300">
                   Ask complex financial questions in plain English and get instant answers from your live ERP data.
                 </p>
               </div>

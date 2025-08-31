@@ -86,11 +86,11 @@ const Roadmap: React.FC<RoadmapProps> = ({
   // Show loading state
   if (isLoading) {
     return (
-      <div className="flex-1 flex flex-col h-full bg-gray-50">
+      <div className="flex-1 flex flex-col h-full bg-muted">
         <div className="flex items-center justify-center h-full">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">Loading roadmap data...</p>
+            <p className="text-muted-foreground">Loading roadmap data...</p>
           </div>
         </div>
       </div>
@@ -103,10 +103,10 @@ const Roadmap: React.FC<RoadmapProps> = ({
   // Show error state
   if (error) {
     return (
-      <div className="flex-1 flex flex-col h-full bg-gray-50">
+      <div className="flex-1 flex flex-col h-full bg-muted">
         <div className="flex items-center justify-center h-full">
           <div className="text-center">
-            <p className="text-red-600 mb-4">Error loading data: {error}</p>
+            <p className="text-red-600 dark:text-red-400 mb-4">Error loading data: {error}</p>
             <button
               onClick={refreshData}
               className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
@@ -122,10 +122,10 @@ const Roadmap: React.FC<RoadmapProps> = ({
   // Show no data state
   if (!roadmapData) {
     return (
-      <div className="flex-1 flex flex-col h-full bg-gray-50">
+      <div className="flex-1 flex flex-col h-full bg-muted">
         <div className="flex items-center justify-center h-full">
           <div className="text-center">
-            <p className="text-gray-600 mb-4">No roadmap data available</p>
+            <p className="text-muted-foreground mb-4">No roadmap data available</p>
             <button
               onClick={refreshData}
               className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
@@ -177,12 +177,12 @@ const Roadmap: React.FC<RoadmapProps> = ({
 
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-gray-50">
+    <div className="flex-1 flex flex-col h-full bg-muted">
       {/* Header Layout */}
-      <div className="flex flex-col bg-white border-b border-gray-200 p-4">
+      <div className="flex flex-col bg-white border-b border-border p-4">
         <div className="px-6">
           <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-bold text-gray-900">Business Roadmap</h2>
+            <h2 className="text-2xl font-bold text-foreground">Business Roadmap</h2>
             <div className="flex items-center gap-4">
               <ScenariosDropdown onScenarioSelect={onScenarioSelect} selectedScenario={selectedScenario} />
             </div>
@@ -190,20 +190,20 @@ const Roadmap: React.FC<RoadmapProps> = ({
           
           {/* Divider */}
           <div className="flex justify-center my-4">
-            <div className="flex-1 border-t border-gray-200"></div>
+            <div className="flex-1 border-t border-border"></div>
             <div className="px-4"></div>
-            <div className="flex-1 border-t border-gray-200"></div>
+            <div className="flex-1 border-t border-border"></div>
           </div>
           
           {/* Filters */}
-          <div className="flex justify-between items-center gap-6 text-sm text-gray-600">
+          <div className="flex justify-between items-center gap-6 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <span>Showing</span>
               <select
                 id="category-select"
                 value={category}
                 onChange={handleCategoryChange}
-                className="px-2 py-1 text-blue-600 hover:text-blue-800 border-none bg-transparent cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 rounded"
+                className="px-2 py-1 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:text-blue-300 border-none bg-transparent cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 rounded"
               >
                 {categories.map((cat) => (
                   <option key={cat} value={cat}>
@@ -219,7 +219,7 @@ const Roadmap: React.FC<RoadmapProps> = ({
               <button
                 type="button"
                 onClick={() => setIsFiscalRangePickerOpen(!isFiscalRangePickerOpen)}
-                className="action action-link action-link--dashed smart-text-button flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900 px-2 py-1 rounded border-gray-300 hover:border-gray-400 transition-colors"
+                className="action action-link action-link--dashed smart-text-button flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground px-2 py-1 rounded border-border hover:border-gray-400 transition-colors"
               >
                 {selectedFiscalMonth} {selectedFiscalYear.split('/')[1]}
                 <ChevronDown className="h-3 w-3" />
@@ -254,12 +254,12 @@ const Roadmap: React.FC<RoadmapProps> = ({
                   {/* Year Row */}
                   <tr className="sticky top-0 z-30 bg-white">
                     <th
-                      className="w-64 p-4 border-r border-gray-200 bg-white sticky top-0 left-0 z-40 shadow-sm"
+                      className="w-64 p-4 border-r border-border bg-white sticky top-0 left-0 z-40 shadow-sm"
                       style={{ position: 'sticky', top: 0, left: 0 }}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 flex-1">
-                          <Search className="h-4 w-4 text-gray-400" />
+                          <Search className="h-4 w-4 text-muted-foreground" />
                           <input 
                             type="text" 
                             placeholder="Search..." 
@@ -275,8 +275,8 @@ const Roadmap: React.FC<RoadmapProps> = ({
                                 type="button" 
                                 className={`p-1 rounded transition-colors ${
                                   showInactiveItems 
-                                    ? 'bg-blue-100 text-blue-600 hover:bg-blue-200' 
-                                    : 'hover:bg-gray-100 text-gray-400'
+                                    ? 'bg-blue-100 text-blue-600 dark:text-blue-400 hover:bg-blue-200' 
+                                    : 'hover:bg-secondary text-muted-foreground'
                                 }`}
                                 onClick={handleToggleInactiveItems}
                                 title={showInactiveItems ? "hide inactive microforecasts" : "view inactive microforecasts"}
@@ -305,7 +305,7 @@ const Roadmap: React.FC<RoadmapProps> = ({
                     {timeline.map(({ year, months }) => (
                       <th 
                         key={year}
-                        className="border-r border-gray-200 text-center text-sm font-semibold py-2 bg-white"
+                        className="border-r border-border text-center text-sm font-semibold py-2 bg-white"
                         colSpan={months.length}
                         style={{ width: `${months.length * cellWidth}px` }}
                       >
@@ -318,12 +318,12 @@ const Roadmap: React.FC<RoadmapProps> = ({
                   
                   {/* Month Row */}
                   <tr>
-                    <th className="w-64 p-4 border-r border-gray-200 bg-white sticky left-0 z-40 shadow-sm" style={{ position: 'sticky', left: 0 }}></th>
+                    <th className="w-64 p-4 border-r border-border bg-white sticky left-0 z-40 shadow-sm" style={{ position: 'sticky', left: 0 }}></th>
                     {timeline.flatMap(({ year, months }) =>
                       months.map((month, idx) => (
                         <th
                           key={`${year}-${month}-${idx}`}
-                          className="border-r border-gray-200 text-center text-xs py-1 bg-white"
+                          className="border-r border-border text-center text-xs py-1 bg-white"
                           style={{ width: `${cellWidth}px` }}
                         >
                           {month}
@@ -362,15 +362,15 @@ const Roadmap: React.FC<RoadmapProps> = ({
                   }, [] as Array<{type: 'category' | 'item', category?: string, title?: string, data?: any, key: string}>).map((row) => {
                     if (row.type === 'category') {
                       return (
-                        <tr key={row.key} className="hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200">
-                          <td className="w-64 p-4 border-r border-gray-200 bg-gray-50 sticky left-0 shadow-sm">
+                        <tr key={row.key} className="hover:bg-muted transition-colors duration-200 border-b border-border">
+                          <td className="w-64 p-4 border-r border-border bg-muted sticky left-0 shadow-sm">
                             <div className="flex items-end">
-                              <strong className="text-gray-900 truncate">{row.category}</strong>
+                              <strong className="text-foreground truncate">{row.category}</strong>
                             </div>
                           </td>
                           {timeline.flatMap(({ year, months }) =>
                             months.map((month, idx) => (
-                              <td key={`${year}-${month}-${idx}`} className="border-gray-200 p-0" style={{ width: `${cellWidth}px` }}>
+                              <td key={`${year}-${month}-${idx}`} className="border-border p-0" style={{ width: `${cellWidth}px` }}>
                                 {/* Empty cell for category row */}
                               </td>
                             ))
@@ -386,14 +386,14 @@ const Roadmap: React.FC<RoadmapProps> = ({
                                        itemData.color === 'red' ? 'red' : 'blue';
                       
                       return (
-                        <tr key={row.key} className={`hover:bg-${colorClass}-50 transition-colors duration-200 border-b border-gray-200 group ${
+                        <tr key={row.key} className={`hover:bg-${colorClass}-50 transition-colors duration-200 border-b border-border group ${
                           !itemData.isForecasted && new Date(itemData.endDate) <= new Date('2024-12-31') ? 'opacity-60' : ''
                         }`}>
-                          <td className="w-64 p-4 border-r border-gray-200 bg-white sticky left-0 shadow-sm">
+                          <td className="w-64 p-4 border-r border-border bg-white sticky left-0 shadow-sm">
                             <div className="flex items-center justify-between">
-                              <span className="text-sm text-gray-700" title={row.title}>{row.title}</span>
+                              <span className="text-sm text-foreground" title={row.title}>{row.title}</span>
                               {!itemData.isForecasted && new Date(itemData.endDate) <= new Date('2024-12-31') && (
-                                <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">Inactive</span>
+                                <span className="text-xs text-muted-foreground bg-secondary px-2 py-1 rounded">Inactive</span>
                               )}
                             </div>
                           </td>
@@ -403,7 +403,7 @@ const Roadmap: React.FC<RoadmapProps> = ({
                               const isInRange = itemData.value.some((v: any) => v.period === currentPeriod);
                               
                               return (
-                                <td key={`${year}-${month}-${idx}`} className="border-gray-200 p-0 relative" style={{ width: `${cellWidth}px`, height: '48px' }}>
+                                <td key={`${year}-${month}-${idx}`} className="border-border p-0 relative" style={{ width: `${cellWidth}px`, height: '48px' }}>
                                   {/* Background color for cells in range - always visible */}
                                   {isInRange && (
                                     <div 
@@ -461,23 +461,23 @@ const Roadmap: React.FC<RoadmapProps> = ({
 
       {/* Footer - commented out for now */}
       {/*
-      <div className="bg-white border-t border-gray-200 sticky bottom-0 z-10" style={{ overflowX: 'auto', maxWidth: '100vw' }}>
+      <div className="bg-white border-t border-border sticky bottom-0 z-10" style={{ overflowX: 'auto', maxWidth: '100vw' }}>
         <div style={{ minWidth: `${256 + totalMonths * cellWidth}px` }}>
         <table className="w-full border-collapse table-fixed" style={{ minWidth: `${256 + totalMonths * cellWidth}px` }}>
           <tbody>
             <tr className="border-b border-gray-100">
-              <td className="w-64 p-4 border-r border-gray-200 bg-white sticky left-0 z-20" style={{ width: '256px', minWidth: '256px', maxWidth: '256px' }}>
+              <td className="w-64 p-4 border-r border-border bg-white sticky left-0 z-20" style={{ width: '256px', minWidth: '256px', maxWidth: '256px' }}>
                 <div className="flex  justify-between items-center gap-2">
                   <strong className="text-sm">Cash on Hand</strong>
                   <button 
-                    className="p-1 hover:bg-gray-100 rounded transition-colors"
+                    className="p-1 hover:bg-secondary rounded transition-colors"
                     onClick={handleToggleFooter}
                     title={isFooterExpanded ? "Collapse footer" : "Expand footer"}
                   >
                     {isFooterExpanded ? (
-                      <ChevronDown className="h-3 w-3 text-gray-400" />
+                      <ChevronDown className="h-3 w-3 text-muted-foreground" />
                     ) : (
-                      <ChevronUp className="h-3 w-3 text-gray-400" />
+                      <ChevronUp className="h-3 w-3 text-muted-foreground" />
                     )}
                   </button>
                 </div>
@@ -486,10 +486,10 @@ const Roadmap: React.FC<RoadmapProps> = ({
                 months.map((month, idx) => (
                   <td 
                     key={`${year}-${month}-${idx}`} 
-                    className="text-sm text-center border-r border-gray-200 p-4"
+                    className="text-sm text-center border-r border-border p-4"
                     style={{ width: `${cellWidth}px` }}
                   >
-                    <span className="text-red-600 font-medium">Br 50,000</span>
+                    <span className="text-red-600 dark:text-red-400 font-medium">Br 50,000</span>
                   </td>
                 ))
               )}
@@ -497,33 +497,33 @@ const Roadmap: React.FC<RoadmapProps> = ({
             {isFooterExpanded && (
               <>
                 <tr className="border-b border-gray-100">
-                  <td className="w-64 p-4 border-r border-gray-200 bg-white sticky left-0 z-20" style={{ width: '256px', minWidth: '256px', maxWidth: '256px' }}>
+                  <td className="w-64 p-4 border-r border-border bg-white sticky left-0 z-20" style={{ width: '256px', minWidth: '256px', maxWidth: '256px' }}>
                     <strong className="text-sm">Operating Profit Margin</strong>
                   </td>
                   {timeline.flatMap(({ year, months }) =>
                     months.map((month, idx) => (
                       <td 
                         key={`${year}-${month}-${idx}`} 
-                        className="text-sm text-center border-r border-gray-200 p-4"
+                        className="text-sm text-center border-r border-border p-4"
                         style={{ width: `${cellWidth}px` }}
                       >
-                        <span className="text-green-600 font-medium">30%</span>
+                        <span className="text-green-600 dark:text-green-400 font-medium">30%</span>
                       </td>
                     ))
                   )}
                 </tr>
                 <tr>
-                  <td className="w-64 p-4 border-r border-gray-200 bg-white sticky left-0 z-20" style={{ width: '256px', minWidth: '256px', maxWidth: '256px' }}>
+                  <td className="w-64 p-4 border-r border-border bg-white sticky left-0 z-20" style={{ width: '256px', minWidth: '256px', maxWidth: '256px' }}>
                     <strong className="text-sm">Gross Profit</strong>
                   </td>
                   {timeline.flatMap(({ year, months }) =>
                     months.map((month, idx) => (
                       <td 
                         key={`${year}-${month}-${idx}`} 
-                        className="text-sm text-center border-r border-gray-200 p-4"
+                        className="text-sm text-center border-r border-border p-4"
                         style={{ width: `${cellWidth}px` }}
                       >
-                        <span className="text-blue-600 font-medium">Br 300,000</span>
+                        <span className="text-blue-600 dark:text-blue-400 font-medium">Br 300,000</span>
                       </td>
                     ))
                   )}

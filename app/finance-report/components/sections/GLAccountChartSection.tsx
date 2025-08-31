@@ -83,7 +83,7 @@ export default function GLAccountChartSection({
               className="w-3 h-3 rounded-full" 
               style={{ backgroundColor: entry.color }}
             />
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-muted-foreground">
               {entry.value}
             </span>
           </div>
@@ -116,12 +116,12 @@ export default function GLAccountChartSection({
   }
 
   return (
-    <Card className="bg-white shadow-sm">
+    <Card className="bg-card shadow-sm">
       <CardHeader className="pb-2">
-        <CardTitle className="text-lg font-semibold text-gray-900">
+        <CardTitle className="text-lg font-semibold text-foreground">
           {title}
         </CardTitle>
-        <CardDescription className="text-sm text-gray-600">
+        <CardDescription className="text-sm text-muted-foreground">
           {groups.length ? 
             `Showing ${groups.length} account group${groups.length > 1 ? 's' : ''}` :
             'No account groups selected'

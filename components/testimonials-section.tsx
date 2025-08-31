@@ -14,7 +14,7 @@ export default function TestimonialsSection() {
         <h2 className="text-3xl md:text-4xl font-bold text-fathom-navy text-center mb-4">
           Loved by forward thinking businesses
         </h2>
-        <p className="text-center text-gray-700 max-w-3xl mx-auto mb-16">
+        <p className="text-center text-foreground max-w-3xl mx-auto mb-16">
           Business advisors, CFOs and business managers at companies of every size and industry rely on Fathom for their
           financial reporting and planning needs.
         </p>
@@ -42,7 +42,7 @@ export default function TestimonialsSection() {
             </div>
             <div className="mt-4 text-center md:text-left">
               <p className="text-xl font-medium text-fathom-navy italic">Sam Coverdale</p>
-              <p className="text-gray-600">Founder - Polperro Winery</p>
+              <p className="text-muted-foreground">Founder - Polperro Winery</p>
             </div>
           </div>
 
@@ -50,7 +50,7 @@ export default function TestimonialsSection() {
             {/* Small & Medium Business Tab */}
             <div className="border-l-4 border-fathom-teal">
               <div
-                className={`pl-6 pr-4 py-4 ${activeTab === "small-medium" ? "bg-gray-50" : "bg-white"} cursor-pointer`}
+                className={`pl-6 pr-4 py-4 ${activeTab === "small-medium" ? "bg-muted" : "bg-white"} cursor-pointer`}
                 onClick={() => setActiveTab(activeTab === "small-medium" ? "" : "small-medium")}
               >
                 <div className="flex justify-between items-center">
@@ -64,7 +64,7 @@ export default function TestimonialsSection() {
 
                 {activeTab === "small-medium" && (
                   <div className="mt-4 space-y-4">
-                    <p className="text-gray-700">
+                    <p className="text-foreground">
                       Whether reporting to investors, lenders or updating your management team, you'll always be
                       prepared with FianaceIQ.
                     </p>
@@ -83,7 +83,7 @@ export default function TestimonialsSection() {
             {/* Business Advisors Tab */}
             <div className={`border-l-4 ${activeTab === "advisors" ? "border-fathom-teal" : "border-transparent"}`}>
               <div
-                className={`pl-6 pr-4 py-4 ${activeTab === "advisors" ? "bg-gray-50" : "bg-white"} cursor-pointer`}
+                className={`pl-6 pr-4 py-4 ${activeTab === "advisors" ? "bg-muted" : "bg-white"} cursor-pointer`}
                 onClick={() => setActiveTab(activeTab === "advisors" ? "" : "advisors")}
               >
                 <div className="flex justify-between items-center">
@@ -97,7 +97,7 @@ export default function TestimonialsSection() {
 
                 {activeTab === "advisors" && (
                   <div className="mt-4 space-y-4">
-                    <p className="text-gray-700">
+                    <p className="text-foreground">
                       Help your clients understand their financial performance and make better business decisions.
                     </p>
                     <Link
@@ -115,7 +115,7 @@ export default function TestimonialsSection() {
             {/* Franchises & Groups Tab */}
             <div className={`border-l-4 ${activeTab === "franchises" ? "border-fathom-teal" : "border-transparent"}`}>
               <div
-                className={`pl-6 pr-4 py-4 ${activeTab === "franchises" ? "bg-gray-50" : "bg-white"} cursor-pointer`}
+                className={`pl-6 pr-4 py-4 ${activeTab === "franchises" ? "bg-muted" : "bg-white"} cursor-pointer`}
                 onClick={() => setActiveTab(activeTab === "franchises" ? "" : "franchises")}
               >
                 <div className="flex justify-between items-center">
@@ -129,7 +129,7 @@ export default function TestimonialsSection() {
 
                 {activeTab === "franchises" && (
                   <div className="mt-4 space-y-4">
-                    <p className="text-gray-700">
+                    <p className="text-foreground">
                       Monitor performance across your entire network and identify opportunities for improvement.
                     </p>
                     <Link

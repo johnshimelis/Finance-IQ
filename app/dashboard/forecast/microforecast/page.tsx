@@ -107,12 +107,12 @@ function MicroforecastContent() {
   // Show loading state
   if (isLoading) {
     return (
-      <div className="flex h-screen bg-gray-50">
-        <div className="w-16 bg-white border-r border-gray-200 flex flex-col sticky left-0 z-50">
-          <div className="p-4 border-b border-gray-200">
+      <div className="flex h-screen bg-muted">
+        <div className="w-16 bg-white border-r border-border flex flex-col sticky left-0 z-50">
+          <div className="p-4 border-b border-border">
             <button
               onClick={handleGoBack}
-              className="flex items-center justify-center w-8 h-8 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors"
+              className="flex items-center justify-center w-8 h-8 text-muted-foreground hover:text-foreground hover:bg-secondary rounded transition-colors"
               title="Go back"
             >
               <ArrowLeft size={20} />
@@ -122,7 +122,7 @@ function MicroforecastContent() {
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">Loading microforecast data...</p>
+            <p className="text-muted-foreground">Loading microforecast data...</p>
           </div>
         </div>
       </div>
@@ -132,12 +132,12 @@ function MicroforecastContent() {
   // Show error state
   if (error) {
     return (
-      <div className="flex h-screen bg-gray-50">
-        <div className="w-16 bg-white border-r border-gray-200 flex flex-col sticky left-0 z-50">
-          <div className="p-4 border-b border-gray-200">
+      <div className="flex h-screen bg-muted">
+        <div className="w-16 bg-white border-r border-border flex flex-col sticky left-0 z-50">
+          <div className="p-4 border-b border-border">
             <button
               onClick={handleGoBack}
-              className="flex items-center justify-center w-8 h-8 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors"
+              className="flex items-center justify-center w-8 h-8 text-muted-foreground hover:text-foreground hover:bg-secondary rounded transition-colors"
               title="Go back"
             >
               <ArrowLeft size={20} />
@@ -146,7 +146,7 @@ function MicroforecastContent() {
         </div>
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
-            <p className="text-red-600 mb-4">Error loading data: {error}</p>
+            <p className="text-red-600 dark:text-red-400 mb-4">Error loading data: {error}</p>
             <button
               onClick={refreshData}
               className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
@@ -162,12 +162,12 @@ function MicroforecastContent() {
   // Show no data state
   if (!microforecastData) {
     return (
-      <div className="flex h-screen bg-gray-50">
-        <div className="w-16 bg-white border-r border-gray-200 flex flex-col sticky left-0 z-50">
-          <div className="p-4 border-b border-gray-200">
+      <div className="flex h-screen bg-muted">
+        <div className="w-16 bg-white border-r border-border flex flex-col sticky left-0 z-50">
+          <div className="p-4 border-b border-border">
             <button
               onClick={handleGoBack}
-              className="flex items-center justify-center w-8 h-8 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors"
+              className="flex items-center justify-center w-8 h-8 text-muted-foreground hover:text-foreground hover:bg-secondary rounded transition-colors"
               title="Go back"
             >
               <ArrowLeft size={20} />
@@ -176,7 +176,7 @@ function MicroforecastContent() {
         </div>
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
-            <p className="text-gray-600 mb-4">No microforecast data available</p>
+            <p className="text-muted-foreground mb-4">No microforecast data available</p>
             <button
               onClick={refreshData}
               className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
@@ -193,13 +193,13 @@ function MicroforecastContent() {
   const cellWidth = 80; // Fixed cell width
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex h-screen bg-muted">
       {/* Fixed Sidebar */}
-      <div className="w-16 bg-white border-r border-gray-200 flex flex-col sticky left-0 z-50">
-        <div className="p-4 border-b border-gray-200">
+      <div className="w-16 bg-white border-r border-border flex flex-col sticky left-0 z-50">
+        <div className="p-4 border-b border-border">
           <button
             onClick={handleGoBack}
-            className="flex items-center justify-center w-8 h-8 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors"
+            className="flex items-center justify-center w-8 h-8 text-muted-foreground hover:text-foreground hover:bg-secondary rounded transition-colors"
             title="Go back"
           >
             <ArrowLeft size={20} />
@@ -213,13 +213,13 @@ function MicroforecastContent() {
       {/* Main content area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Fixed Header */}
-        <div className="bg-white border-b border-gray-200 p-6 w-full">
+        <div className="bg-white border-b border-border p-6 w-full">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-light text-gray-900 truncate max-w-xs">
+            <h1 className="text-2xl font-light text-foreground truncate max-w-xs">
               {title}
             </h1>
             <div className="flex items-center gap-2 flex-shrink-0 ml-4">
-              <button className="flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-50 transition-colors whitespace-nowrap">
+              <button className="flex items-center gap-2 px-3 py-1.5 text-sm border border-border rounded hover:bg-muted transition-colors whitespace-nowrap">
                 <BarChart3 className="h-4 w-4" />
                 <span>Preview</span>
               </button>
@@ -228,13 +228,13 @@ function MicroforecastContent() {
           
           {/* Divider */}
           <div className="flex justify-center my-4">
-            <div className="flex-1 border-t border-gray-200"></div>
+            <div className="flex-1 border-t border-border"></div>
             <div className="px-4"></div>
-            <div className="flex-1 border-t border-gray-200"></div>
+            <div className="flex-1 border-t border-border"></div>
           </div>
           
           {/* Info row */}
-          <div className="flex justify-between items-center text-sm text-gray-600">
+          <div className="flex justify-between items-center text-sm text-muted-foreground">
             <div className="truncate max-w-md">
               Starting <strong>{startDate}</strong> in <strong>Main Forecast and 3 Scenarios</strong>
             </div>
@@ -259,11 +259,11 @@ function MicroforecastContent() {
                     {/* Year Row */}
                     <tr className="sticky top-0 z-50 bg-white">
                         <th
-                            className="w-64 p-4 border-r border-gray-200 bg-white sticky top-0 left-0 z-60 shadow-sm"
+                            className="w-64 p-4 border-r border-border bg-white sticky top-0 left-0 z-60 shadow-sm"
                             style={{ position: 'sticky', top: 0, left: 0 }}
                             >
                             <div className="flex items-center gap-2 sticky top-0 left-0 z-60">
-                                <Search className="h-4 w-4 text-gray-400" />
+                                <Search className="h-4 w-4 text-muted-foreground" />
                                 <input
                                 type="text"
                                 placeholder="Type here to search..."
@@ -277,7 +277,7 @@ function MicroforecastContent() {
                       {microforecastData.timeline.map(({ year, months }) => (
                         <th
                           key={year}
-                          className="border-r border-gray-200 text-center text-sm font-semibold py-2 bg-white"
+                          className="border-r border-border text-center text-sm font-semibold py-2 bg-white"
                           colSpan={months.length}
                           style={{ width: `${months.length * cellWidth}px` }}
                         >
@@ -288,12 +288,12 @@ function MicroforecastContent() {
                     
                     {/* Month Row */}
                     <tr>
-                      <th className="w-64 p-4 border-r border-gray-200 bg-white sticky left-0 shadow-sm" style={{ position: 'sticky', left: 0 }}></th>
+                      <th className="w-64 p-4 border-r border-border bg-white sticky left-0 shadow-sm" style={{ position: 'sticky', left: 0 }}></th>
                       {microforecastData.timeline.flatMap(({ year, months }) =>
                         months.map((month, idx) => (
                           <th
                             key={`${year}-${month}-${idx}`}
-                            className="border-r border-gray-200 text-center text-xs py-1 bg-white"
+                            className="border-r border-border text-center text-xs py-1 bg-white"
                             style={{ width: `${cellWidth}px` }}
                           >
                             {month}
@@ -307,13 +307,13 @@ function MicroforecastContent() {
                     {filteredData.map((section: any, sectionIdx: number) => (
                       <React.Fragment key={sectionIdx}>
                         {/* Section Header Row */}
-                        <tr className="bg-gray-50 border-b border-gray-200">
-                          <td className="w-64 p-4 font-medium text-gray-900 sticky left-0 bg-gray-50 shadow-sm">
+                        <tr className="bg-muted border-b border-border">
+                          <td className="w-64 p-4 font-medium text-foreground sticky left-0 bg-muted shadow-sm">
                             {section.category}
                           </td>
                           {microforecastData.timeline.flatMap(({ year, months }) =>
                             months.map((month, idx) => (
-                              <td key={`${year}-${month}-${idx}`} className="border-gray-200 p-4 text-center" style={{ width: `${cellWidth}px` }}>
+                              <td key={`${year}-${month}-${idx}`} className="border-border p-4 text-center" style={{ width: `${cellWidth}px` }}>
                                 {/* Empty header cells */}
                               </td>
                             ))
@@ -324,18 +324,18 @@ function MicroforecastContent() {
                         
                         {/* Section Items */}
                         {section.items.map((item: any, itemIdx: number) => (
-                          <tr key={itemIdx} className="border-b border-gray-200 hover:bg-gray-50 transition-colors">
-                            <td className="w-64 p-4 text-sm text-gray-700 sticky left-0 bg-white shadow-sm">
+                          <tr key={itemIdx} className="border-b border-border hover:bg-muted transition-colors">
+                            <td className="w-64 p-4 text-sm text-foreground sticky left-0 bg-card shadow-sm">
                               <div className="flex items-center justify-between">
                                 <span className="truncate">{item.name}</span>
                                 <div className="flex items-center gap-1">
                                   {item.hasIcon && (
-                                    <button className="p-1 hover:bg-gray-100 rounded">
-                                      <Clock className="h-3 w-3 text-gray-400" />
+                                    <button className="p-1 hover:bg-secondary rounded">
+                                      <Clock className="h-3 w-3 text-muted-foreground" />
                                     </button>
                                   )}
                                   {item.hasExpand && (
-                                    <button className="text-xs text-blue-600 hover:text-blue-800 underline">
+                                    <button className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:text-blue-300 underline">
                                       Expand
                                     </button>
                                   )}
@@ -349,12 +349,12 @@ function MicroforecastContent() {
                                 return (
                                   <td 
                                     key={`${year}-${month}-${idx}`} 
-                                    className="border-r border-gray-200 p-4 text-center cursor-pointer hover:bg-blue-200 transition-colors" 
+                                    className="border-r border-border p-4 text-center cursor-pointer hover:bg-blue-200 transition-colors" 
                                     style={{ width: `${cellWidth}px` }}
                                     onClick={() => handleCellClick(item.name, section.category, valueIndex, value)}
                                     title="Click to view details"
                                   >
-                                    <span className={`transition-number ${value < 0 ? 'text-red-600' : 'text-gray-900'}`}>
+                                    <span className={`transition-number ${value < 0 ? 'text-red-600 dark:text-red-400' : 'text-foreground'}`}>
                                       {value.toLocaleString()}
                                     </span>
                                   </td>
@@ -374,23 +374,23 @@ function MicroforecastContent() {
 
               {/* Footer - commented out for now */}
       {/*
-      <div className="bg-white border-t border-gray-200 sticky bottom-0 z-10" style={{ overflowX: 'auto', maxWidth: '100vw' }}>
+      <div className="bg-white border-t border-border sticky bottom-0 z-10" style={{ overflowX: 'auto', maxWidth: '100vw' }}>
         <div style={{ minWidth: `${256 + totalMonths * cellWidth}px` }}>
         <table className="w-full border-collapse table-fixed" style={{ minWidth: `${256 + totalMonths * cellWidth}px` }}>
           <tbody>
             <tr className="border-b border-gray-100">
-              <td className="w-64 p-4 border-r border-gray-200 bg-white sticky left-0 z-20" style={{ width: '256px', minWidth: '256px', maxWidth: '256px' }}>
+              <td className="w-64 p-4 border-r border-border bg-white sticky left-0 z-20" style={{ width: '256px', minWidth: '256px', maxWidth: '256px' }}>
                 <div className="flex justify-between items-center gap-2">
                   <strong className="text-sm">Cash on Hand</strong>
                   <button 
-                    className="p-1 hover:bg-gray-100 rounded transition-colors"
+                    className="p-1 hover:bg-secondary rounded transition-colors"
                     onClick={handleToggleFooter}
                     title={isFooterExpanded ? "Collapse footer" : "Expand footer"}
                   >
                     {isFooterExpanded ? (
-                      <ChevronDown className="h-3 w-3 text-gray-400" />
+                      <ChevronDown className="h-3 w-3 text-muted-foreground" />
                     ) : (
-                      <ChevronUp className="h-3 w-3 text-gray-400" />
+                      <ChevronUp className="h-3 w-3 text-muted-foreground" />
                     )}
                   </button>
                 </div>
@@ -404,10 +404,10 @@ function MicroforecastContent() {
                   return (
                     <td 
                       key={`${year}-${month}-${idx}`} 
-                      className="text-sm text-center border-r border-gray-200 p-4"
+                      className="text-sm text-center border-r border-border p-4"
                       style={{ width: `${cellWidth}px` }}
                     >
-                      <span className="text-red-600 font-medium">-Br {Math.abs(cashValues[idx] || 0).toLocaleString()}</span>
+                      <span className="text-red-600 dark:text-red-400 font-medium">-Br {Math.abs(cashValues[idx] || 0).toLocaleString()}</span>
                     </td>
                   );
                 })
@@ -416,7 +416,7 @@ function MicroforecastContent() {
             {isFooterExpanded && (
               <>
                 <tr className="border-b border-gray-100">
-                  <td className="w-64 p-4 border-r border-gray-200 bg-white sticky left-0 z-20" style={{ width: '256px', minWidth: '256px', maxWidth: '256px' }}>
+                  <td className="w-64 p-4 border-r border-border bg-white sticky left-0 z-20" style={{ width: '256px', minWidth: '256px', maxWidth: '256px' }}>
                     <strong className="text-sm">Operating Profit Margin</strong>
                   </td>
                   {microforecastData.timeline.flatMap(({ year, months }) =>
@@ -428,17 +428,17 @@ function MicroforecastContent() {
                       return (
                         <td 
                           key={`${year}-${month}-${idx}`} 
-                          className="text-sm text-center border-r border-gray-200 p-4"
+                          className="text-sm text-center border-r border-border p-4"
                           style={{ width: `${cellWidth}px` }}
                         >
-                          <span className="text-green-600 font-medium">{marginValues[idx] || 0}%</span>
+                          <span className="text-green-600 dark:text-green-400 font-medium">{marginValues[idx] || 0}%</span>
                         </td>
                       );
                     })
                   )}
                 </tr>
                 <tr>
-                  <td className="w-64 p-4 border-r border-gray-200 bg-white sticky left-0 z-20" style={{ width: '256px', minWidth: '256px', maxWidth: '256px' }}>
+                  <td className="w-64 p-4 border-r border-border bg-white sticky left-0 z-20" style={{ width: '256px', minWidth: '256px', maxWidth: '256px' }}>
                     <strong className="text-sm">Gross Profit</strong>
                   </td>
                   {microforecastData.timeline.flatMap(({ year, months }) =>
@@ -450,10 +450,10 @@ function MicroforecastContent() {
                       return (
                         <td 
                           key={`${year}-${month}-${idx}`} 
-                          className="text-sm text-center border-r border-gray-200 p-4"
+                          className="text-sm text-center border-r border-border p-4"
                           style={{ width: `${cellWidth}px` }}
                         >
-                          <span className="text-blue-600 font-medium">Br {(grossProfitValues[idx] || 0).toLocaleString()}</span>
+                          <span className="text-blue-600 dark:text-blue-400 font-medium">Br {(grossProfitValues[idx] || 0).toLocaleString()}</span>
                         </td>
                       );
                     })
@@ -486,10 +486,10 @@ function MicroforecastContent() {
 export default function MicroforecastPage() {
   return (
     <Suspense fallback={
-      <div className="flex h-screen bg-gray-50 items-center justify-center">
+      <div className="flex h-screen bg-muted items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading microforecast...</p>
+          <p className="text-muted-foreground">Loading microforecast...</p>
         </div>
       </div>
     }>
