@@ -818,12 +818,9 @@ export default function Board({
       // Handle drop logic here
       console.log("Drop handled:", { layout, item, e });
 
-      // Auto-save board after drop
-      if (boardData?.id && !localIsPublicView) {
-        debouncedAutoSave();
-      }
+      // Auto-save removed - only save when Save Board is pressed
     },
-    [boardData?.id, localIsPublicView]
+    []
   );
 
   const handleDropDragOver = useCallback((e: any) => {
@@ -1728,71 +1725,7 @@ export default function Board({
     loadUserSavedBoard,
   ]);
 
-  // Auto-save functionality for layout changes
-  const debouncedAutoSave = useCallback(
-    debounce(async () => {
-      if (!boardData?.id || localIsPublicView) return;
-
-      try {
-        console.log("🔄 Auto-saving board layout changes...");
-        console.log("🔗 Auto-save using instance ID:", boardData.instance_id);
-
-        const boardPayload = {
-          boardName: boardData.board_name || "Dashboard Board",
-          description: boardData.description || "Financial dashboard board",
-          elements: elements,
-          periodConfig: selectedPeriod,
-          boardConfig: {
-            layoutMode,
-            showHiddenElements,
-            selectedCategory,
-          },
-          layoutConfig: {
-            breakpoints,
-            cols,
-            rowHeight,
-            resizeConfig,
-          },
-          instanceId: boardData.instance_id || null,
-        };
-
-        const response = await fetch(`/api/saved-boards`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            boardId: boardData.id,
-            ...boardPayload,
-          }),
-        });
-
-        if (response.ok) {
-          const result = await response.json();
-          if (result.success) {
-            console.log("✅ Board auto-saved successfully");
-            // Update board data with latest changes
-            setBoardData(result.data);
-          }
-        }
-      } catch (error) {
-        console.error("❌ Auto-save failed:", error);
-      }
-    }, 1000), // 1 second delay
-    [
-      boardData?.id,
-      elements,
-      selectedPeriod,
-      layoutMode,
-      showHiddenElements,
-      selectedCategory,
-      breakpoints,
-      cols,
-      rowHeight,
-      resizeConfig,
-      localIsPublicView,
-    ]
-  );
+  // Auto-save functionality removed - board only saves when Save Board button is pressed
 
   // Debounce utility function
   function debounce<T extends (...args: any[]) => any>(
@@ -2117,10 +2050,7 @@ export default function Board({
     setElements((prev) => [...prev, newElement]);
     setIsAddingElement(false);
 
-    // Auto-save board after adding new element
-    if (boardData?.id && !localIsPublicView) {
-      debouncedAutoSave();
-    }
+    // Auto-save removed - only save when Save Board is pressed
   };
 
   // Edit existing element
@@ -2173,10 +2103,7 @@ export default function Board({
       setGridKey((prev) => prev + 1); // Force grid re-render
     }, 50);
 
-    // Auto-save board after deleting element
-    if (boardData?.id && !localIsPublicView) {
-      debouncedAutoSave();
-    }
+    // Auto-save removed - only save when Save Board is pressed
   };
 
   // Move element
@@ -2822,10 +2749,7 @@ export default function Board({
     console.log("🔄 Updating elements from layout change:", newElements.length);
     setElements(newElements);
 
-    // Auto-save board after layout change
-    if (boardData?.id && !localIsPublicView) {
-      debouncedAutoSave();
-    }
+    // Auto-save removed - only save when Save Board is pressed
   };
 
   // Function to validate and fix layout to prevent overlap
@@ -2931,10 +2855,7 @@ export default function Board({
     setElements(newElements);
     console.log(`Drag complete: ${newItem.i} - final layout validated`);
 
-    // Auto-save board after drag operation
-    if (boardData?.id && !localIsPublicView) {
-      debouncedAutoSave();
-    }
+    // Auto-save removed - only save when Save Board is pressed
   };
 
   const handleResizeStop = (
@@ -2982,10 +2903,7 @@ export default function Board({
       `Resize complete: ${newItem.i} is now ${finalWidth}x${finalHeight} (constrained from ${newItem.w}x${newItem.h})`
     );
 
-    // Auto-save board after resize operation
-    if (boardData?.id && !localIsPublicView) {
-      debouncedAutoSave();
-    }
+    // Auto-save removed - only save when Save Board is pressed
   };
 
   // Enhanced resize with snap-to-grid and element-specific constraints
