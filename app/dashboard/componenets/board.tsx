@@ -916,6 +916,44 @@ export default function Board({
     resizeConfig,
   ]);
 
+  // Handle board reset to default positions
+  const handleResetBoard = useCallback(() => {
+    console.log("🔄 Resetting board to default layout...");
+
+    // Create default elements based on current board type
+    const defaultElements = createDefaultKPIAnalyticsElements();
+    const validatedElements = validateInitialLayout(defaultElements);
+
+    // Update elements with default positions and sizes
+    setElements(validatedElements);
+
+    // Reset layouts to default
+    const newLayouts: any = {};
+    ['lg', 'md', 'sm', 'xs', 'xxs'].forEach(breakpoint => {
+      newLayouts[breakpoint] = validatedElements.map((el: BoardElement) => ({
+        i: el.id,
+        x: el.gridPosition.x,
+        y: el.gridPosition.y,
+        w: el.width,
+        h: el.height,
+        minW: 2,
+        minH: 2,
+        maxW: 12,
+        maxH: 20,
+      }));
+    });
+    setLayouts(newLayouts);
+
+    // Force grid re-render
+    setGridKey(prev => prev + 1);
+
+    // Auto-save the reset board
+    setTimeout(() => {
+      saveBoard();
+    }, 100);
+
+  }, [setElements, setLayouts, setGridKey, saveBoard]);
+
   // Listen for header control events
   useEffect(() => {
     // const handleRefresh = () => {
@@ -964,8 +1002,8 @@ export default function Board({
                     u.role === "owner"
                       ? "owner"
                       : u.role === "editor"
-                      ? "editor"
-                      : "viewer",
+                        ? "editor"
+                        : "viewer",
                   can_edit: u.role === "owner" || u.role === "editor",
                   can_duplicate: u.role === "owner" || u.role === "editor",
                 };
@@ -1002,6 +1040,7 @@ export default function Board({
     window.addEventListener("add-element", handleAddElement);
     window.addEventListener("share-board", handleShareBoard);
     window.addEventListener("save-board", handleSaveBoard);
+    window.addEventListener("reset-board", handleResetBoard);
     window.addEventListener("toggle-public-view", handleTogglePublicView);
     // window.addEventListener("autoSaveBoard", handleAutoSaveBoard);
 
@@ -1010,6 +1049,7 @@ export default function Board({
       window.removeEventListener("add-element", handleAddElement);
       window.removeEventListener("share-board", handleShareBoard);
       window.removeEventListener("save-board", handleSaveBoard);
+      window.removeEventListener("reset-board", handleResetBoard);
       window.removeEventListener("toggle-public-view", handleTogglePublicView);
       // window.removeEventListener("autoSaveBoard", handleAutoSaveBoard);
     };
@@ -1017,6 +1057,7 @@ export default function Board({
     refreshFinancialData,
     setIsAddingElement,
     saveBoard,
+    handleResetBoard,
     handleTogglePublicView,
   ]);
 
@@ -1796,8 +1837,7 @@ export default function Board({
     console.log(`Total elements: ${elements.length}`);
     elements.forEach((el: BoardElement, index: number) => {
       console.log(
-        `${index + 1}. ${el.title}: (${el.gridPosition.x}, ${
-          el.gridPosition.y
+        `${index + 1}. ${el.title}: (${el.gridPosition.x}, ${el.gridPosition.y
         }) size ${el.width}x${el.height}`
       );
     });
@@ -2243,10 +2283,10 @@ export default function Board({
 
         if (
           element.gridPosition.x <
-            otherElement.gridPosition.x + otherElement.width &&
+          otherElement.gridPosition.x + otherElement.width &&
           element.gridPosition.x + width > otherElement.gridPosition.x &&
           element.gridPosition.y <
-            otherElement.gridPosition.y + otherElement.height &&
+          otherElement.gridPosition.y + otherElement.height &&
           element.gridPosition.y + height > otherElement.gridPosition.y
         ) {
           canResize = false;
@@ -2287,9 +2327,8 @@ export default function Board({
       };
 
       // Generate unique ID for duplicated element
-      const uniqueId = `${
-        elementToDuplicate.type
-      }-copy-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const uniqueId = `${elementToDuplicate.type
+        }-copy-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
       const newElement: BoardElement = {
         ...elementToDuplicate,
@@ -3131,9 +3170,8 @@ export default function Board({
         }
       `}</style>
       <div
-        className={`board-container relative min-h-screen bg-gray-50 ${
-          localIsPublicView ? "public-view-mode" : ""
-        }`}
+        className={`board-container relative min-h-screen bg-gray-50 ${localIsPublicView ? "public-view-mode" : ""
+          }`}
       >
         {/* Header Status and Controls - This will be populated by the unified header */}
         <div className="hidden">
@@ -3154,17 +3192,16 @@ export default function Board({
                 __html: `
                   console.log('Board data status updated:', {
                     loading: ${loadingFinancialData},
-                    error: ${
-                      errorFinancialData ? `'${errorFinancialData}'` : "null"
-                    },
+                    error: ${errorFinancialData ? `'${errorFinancialData}'` : "null"
+                  },
                     periods: ${Object.keys(financialData).length},
                     dataKeys: ${JSON.stringify(Object.keys(financialData))}
                   });
                   // Call global function to update time window
                   if (window.updateBoardTimeWindow) {
                     window.updateBoardTimeWindow(${JSON.stringify(
-                      financialData
-                    )});
+                    financialData
+                  )});
                   }
                 `,
               }}
@@ -3363,17 +3400,16 @@ export default function Board({
                     <div
                       className="relative w-full static-layout-container"
                       style={{
-                        height: `${
-                          Math.max(
-                            ...elements.map(
-                              (el) => el.gridPosition.y + el.height
-                            )
-                          ) *
-                            rowHeight +
+                        height: `${Math.max(
+                          ...elements.map(
+                            (el) => el.gridPosition.y + el.height
+                          )
+                        ) *
+                          rowHeight +
                           Math.max(...elements.map((el) => el.gridPosition.y)) *
-                            16 +
+                          16 +
                           100
-                        }px`,
+                          }px`,
                         minHeight: "600px",
                       }}
                     >
@@ -3740,7 +3776,7 @@ export default function Board({
                         {options.map((option) => {
                           const IconComponent =
                             iconComponents[
-                              option.icon as keyof typeof iconComponents
+                            option.icon as keyof typeof iconComponents
                             ] || BarChart3;
                           const isDisabled = option.isAlreadyAdded;
                           return (
@@ -3750,32 +3786,28 @@ export default function Board({
                                 !isDisabled && createNewElement(option.type)
                               }
                               disabled={isDisabled}
-                              className={`flex flex-col items-start p-4 border-2 rounded-lg transition-colors text-left ${
-                                isDisabled
+                              className={`flex flex-col items-start p-4 border-2 rounded-lg transition-colors text-left ${isDisabled
                                   ? "border-gray-100 bg-gray-50 cursor-not-allowed opacity-50"
                                   : "border-gray-200 hover:border-blue-300 hover:bg-blue-50"
-                              }`}
+                                }`}
                             >
                               <div className="flex items-center gap-3 mb-3">
                                 <div
-                                  className={`p-2 rounded-lg ${
-                                    isDisabled ? "bg-gray-200" : "bg-gray-100"
-                                  }`}
+                                  className={`p-2 rounded-lg ${isDisabled ? "bg-gray-200" : "bg-gray-100"
+                                    }`}
                                 >
                                   <IconComponent
-                                    className={`h-5 w-5 ${
-                                      isDisabled
+                                    className={`h-5 w-5 ${isDisabled
                                         ? "text-gray-400"
                                         : "text-gray-600"
-                                    }`}
+                                      }`}
                                   />
                                 </div>
                                 <div
-                                  className={`text-sm font-medium ${
-                                    isDisabled
+                                  className={`text-sm font-medium ${isDisabled
                                       ? "text-gray-400"
                                       : "text-gray-900"
-                                  }`}
+                                    }`}
                                 >
                                   {option.label}
                                   {isDisabled && (
@@ -3786,18 +3818,16 @@ export default function Board({
                                 </div>
                               </div>
                               <p
-                                className={`text-xs leading-relaxed ${
-                                  isDisabled ? "text-gray-400" : "text-gray-600"
-                                }`}
+                                className={`text-xs leading-relaxed ${isDisabled ? "text-gray-400" : "text-gray-600"
+                                  }`}
                               >
                                 {option.description}
                               </p>
                               <div
-                                className={`mt-2 text-xs px-2 py-1 rounded ${
-                                  isDisabled
+                                className={`mt-2 text-xs px-2 py-1 rounded ${isDisabled
                                     ? "text-gray-400 bg-gray-200"
                                     : "text-blue-600 bg-blue-50"
-                                }`}
+                                  }`}
                               >
                                 {option.defaultWidth}×{option.defaultHeight}{" "}
                                 grid
@@ -3905,11 +3935,10 @@ export default function Board({
                               onChange={(e) =>
                                 updateUser(index, "email", e.target.value)
                               }
-                              className={`flex-1 ${
-                                validateEmail(user.email)
+                              className={`flex-1 ${validateEmail(user.email)
                                   ? "border-red-300 focus:border-red-500 focus:ring-red-200"
                                   : ""
-                              }`}
+                                }`}
                             />
                             <Select
                               value={user.permission}
