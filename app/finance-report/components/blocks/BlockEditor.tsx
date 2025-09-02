@@ -71,8 +71,21 @@ import FinancialAnalysisBlockComponent from './FinancialAnalysisBlockComponent';
 import GroupedMetricsBlockComponent from './GroupedMetricsBlockComponent';
 import IndividualMetricBlockComponent from './IndividualMetricBlockComponent';
 
-// Block options matching board.tsx exactly (grid units only)
+// Block options matching BlockSelector exactly (grid units only)
 const blockOptions = [
+  {
+    type: "text",
+    label: "Text",
+    description: "Add a paragraph or heading",
+    icon: "Type",
+    category: "content",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 2,
+    maxWidth: 12,
+    minHeight: 1,
+    maxHeight: 6,
+  },
   {
     type: "executiveSummary",
     label: "Executive Summary",
@@ -87,17 +100,30 @@ const blockOptions = [
     maxHeight: 6,
   },
   {
-    type: "text",
-    label: "Text",
-    description: "Add a paragraph or heading",
-    icon: "Type",
-    category: "content",
-    defaultWidth: 12,
-    defaultHeight: 6,
+    type: "individualMetric",
+    label: "Metric Card",
+    description: "Single financial metric in a clean card",
+    icon: "Calculator",
+    category: "financial",
+    defaultWidth: 3,
+    defaultHeight: 2,
     minWidth: 2,
+    maxWidth: 6,
+    minHeight: 2,
+    maxHeight: 4,
+  },
+  {
+    type: "groupedMetrics",
+    label: "Metrics Group",
+    description: "Multiple metrics in a simple grid",
+    icon: "BarChart3",
+    category: "financial",
+    defaultWidth: 12,
+    defaultHeight: 4,
+    minWidth: 6,
     maxWidth: 12,
-    minHeight: 1,
-    maxHeight: 6,
+    minHeight: 3,
+    maxHeight: 8,
   },
   {
     type: "metrics",
@@ -113,23 +139,36 @@ const blockOptions = [
     maxHeight: 8,
   },
   {
-    type: "kpiResults",
-    label: "KPI Results",
-    description: "KPI metrics with sparklines and trends",
-    icon: "BarChart3",
-    category: "kpi",
+    type: "financialAnalysis",
+    label: "Financial Analysis",
+    description: "Revenue and expense analysis",
+    icon: "TrendingUp",
+    category: "financial",
     defaultWidth: 12,
     defaultHeight: 6,
-    minWidth: 3,
+    minWidth: 6,
     maxWidth: 12,
-    minHeight: 2,
+    minHeight: 4,
     maxHeight: 10,
+  },
+  {
+    type: "quarterlyTable",
+    label: "Yearly Performance",
+    description: "Yearly financial data table",
+    icon: "Table",
+    category: "financial",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 8,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 12,
   },
   {
     type: "incomeStatement",
     label: "Income Statement",
-    description: "Income statement table",
-    icon: "Table",
+    description: "Revenue and expense breakdown",
+    icon: "FileBarChart",
     category: "financial",
     defaultWidth: 12,
     defaultHeight: 4,
@@ -141,8 +180,8 @@ const blockOptions = [
   {
     type: "balanceSheet",
     label: "Balance Sheet",
-    description: "Balance sheet table",
-    icon: "Table",
+    description: "Assets, liabilities and equity breakdown",
+    icon: "FileBarChart",
     category: "financial",
     defaultWidth: 12,
     defaultHeight: 3,
@@ -153,9 +192,9 @@ const blockOptions = [
   },
   {
     type: "cashFlow",
-    label: "Cash Flow",
-    description: "Cash flow table",
-    icon: "Table",
+    label: "Cash Flow Statement",
+    description: "Operating, investing, and financing activities",
+    icon: "CreditCard",
     category: "financial",
     defaultWidth: 12,
     defaultHeight: 6,
@@ -165,17 +204,264 @@ const blockOptions = [
     maxHeight: 12,
   },
   {
+    type: "revenueChart",
+    label: "Revenue Chart",
+    description: "Visual revenue growth trends",
+    icon: "LineChart",
+    category: "analysis",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 8,
+  },
+  {
+    type: "cogsChart",
+    label: "COGS Chart",
+    description: "Cost of goods sold trends and analysis",
+    icon: "Package",
+    category: "analysis",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 8,
+  },
+  {
+    type: "expensesChart",
+    label: "Expenses Chart",
+    description: "Operating expenses trends and analysis",
+    icon: "Receipt",
+    category: "analysis",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 8,
+  },
+  {
+    type: "glAccountChart",
+    label: "GL Account Chart",
+    description: "Compare GL account groups from income statement, balance sheet, and chart of accounts",
+    icon: "Folder",
+    category: "gl-accounts",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 10,
+  },
+  {
+    type: "glAccountComparison",
+    label: "GL Account Comparison",
+    description: "Compare chart of accounts metrics between periods with horizontal bar charts",
+    icon: "BarChart3",
+    category: "gl-accounts",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 10,
+  },
+  {
+    type: "profitabilityGraph",
+    label: "Profitability Graph",
+    description: "Revenue vs costs breakeven analysis",
+    icon: "TrendingUp",
+    category: "analysis",
+    defaultWidth: 8,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 8,
+  },
+  {
     type: "futureOutlook",
     label: "Future Outlook",
-    description: "Future outlook and projections",
-    icon: "TrendingUp",
-    category: "content",
+    description: "Projections and strategic outlook",
+    icon: "Target",
+    category: "analysis",
     defaultWidth: 12,
     defaultHeight: 3,
     minWidth: 6,
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 8,
+  },
+  {
+    type: "kpiResults",
+    label: "KPI Results",
+    description: "Comprehensive KPI metrics with sparklines and trends",
+    icon: "Target",
+    category: "kpi",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 3,
+    maxWidth: 12,
+    minHeight: 2,
+    maxHeight: 10,
+  },
+  {
+    type: "kpiProfitabilityChart",
+    label: "KPI Profitability Chart",
+    description: "Profitability metrics chart visualization only",
+    icon: "BarChart3",
+    category: "kpi",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 8,
+  },
+  {
+    type: "kpiProfitabilityTable",
+    label: "KPI Profitability Table",
+    description: "Profitability KPI cards and data table only",
+    icon: "Table",
+    category: "kpi",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 10,
+  },
+  {
+    type: "kpiLiquidityChart",
+    label: "KPI Liquidity Chart",
+    description: "Liquidity metrics chart visualization only",
+    icon: "BarChart3",
+    category: "kpi",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 8,
+  },
+  {
+    type: "kpiLiquidityTable",
+    label: "KPI Liquidity Table",
+    description: "Liquidity KPI cards and data table only",
+    icon: "Table",
+    category: "kpi",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 10,
+  },
+  {
+    type: "kpiEfficiencyChart",
+    label: "KPI Efficiency Chart",
+    description: "Efficiency metrics chart visualization only",
+    icon: "BarChart3",
+    category: "kpi",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 8,
+  },
+  {
+    type: "kpiEfficiencyTable",
+    label: "KPI Efficiency Table",
+    description: "Efficiency KPI cards and data table only",
+    icon: "Table",
+    category: "kpi",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 10,
+  },
+  {
+    type: "footer",
+    label: "Report Footer",
+    description: "Company information and copyright",
+    icon: "FileSignature",
+    category: "content",
+    defaultWidth: 12,
+    defaultHeight: 2,
+    minWidth: 8,
+    maxWidth: 12,
+    minHeight: 1,
+    maxHeight: 3,
+  },
+  {
+    type: "columnWrapper",
+    label: "Columns Layout",
+    description: "Side-by-side column layout (max 3)",
+    icon: "Columns",
+    category: "content",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 8,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 12,
+  },
+  {
+    type: "pageBreak",
+    label: "Page Break",
+    description: "Force content below to start on a new page in PDF",
+    icon: "Scissors",
+    category: "content",
+    defaultWidth: 12,
+    defaultHeight: 1,
+    minWidth: 12,
+    maxWidth: 12,
+    minHeight: 1,
+    maxHeight: 1,
+  },
+  {
+    type: "banner",
+    label: "Banner",
+    description: "Colored background with editable text",
+    icon: "Palette",
+    category: "content",
+    defaultWidth: 12,
+    defaultHeight: 2,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 1,
+    maxHeight: 4,
+  },
+  {
+    type: "media",
+    label: "Media",
+    description: "Images, videos, or galleries",
+    icon: "Image",
+    category: "content",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 3,
+    maxWidth: 12,
+    minHeight: 2,
+    maxHeight: 8,
+  },
+  {
+    type: "gridMedia",
+    label: "Media Grid",
+    description: "Multiple images in a grid layout",
+    icon: "Image",
+    category: "content",
+    defaultWidth: 8,
+    defaultHeight: 6,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 10,
   },
 ];
 
@@ -211,6 +497,7 @@ const getBlockDefaultWidth = (blockType: string): number => {
 const defaultBreakpoints = { lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 };
 const defaultCols = { lg: 12, md: 10, sm: 6, xs: 4, xxs: 2 };
 const defaultRowHeight = 100;
+
 
 interface BlockEditorProps {
   permissions: any;
@@ -248,6 +535,7 @@ export default function BlockEditor({
   const [breakpoints, setBreakpoints] = useState(defaultBreakpoints);
   const [cols, setCols] = useState(defaultCols);
   const [rowHeight, setRowHeight] = useState(defaultRowHeight);
+
 
   const [showBlockSelector, setShowBlockSelector] = useState(false)
   const [selectorPosition, setSelectorPosition] = useState({ top: 0, left: 0 })
@@ -288,9 +576,6 @@ export default function BlockEditor({
         const newW = Math.max(blockOption.minWidth, Math.min(blockOption.maxWidth, blockOption.defaultWidth));
         const newH = Math.max(blockOption.minHeight, Math.min(blockOption.maxHeight, blockOption.defaultHeight));
 
-        console.log(`🔧 Fixing block ${block.id} (${block.type}): ${currentW}×${currentH} → ${newW}×${newH}`);
-        console.log(`📋 Block constraints: min ${blockOption.minWidth}×${blockOption.minHeight}, max ${blockOption.maxWidth}×${blockOption.maxHeight}, default ${blockOption.defaultWidth}×${blockOption.defaultHeight}`);
-
         return { ...block, w: newW, h: newH };
       }
 
@@ -310,8 +595,6 @@ export default function BlockEditor({
   // Initialize layouts when blocks change to ensure proper dimensions
   useEffect(() => {
     if (blocks.length > 0) {
-      console.log('🔄 Initializing layouts from blocks:', blocks.map(b => `${b.type}: ${b.w}×${b.h}`));
-
       const generatedLayout = blocks.map((block) => {
         // Always use block dimensions if they exist, otherwise use defaults
         const width = block.w || getBlockDefaultWidth(block.type);
@@ -352,8 +635,6 @@ export default function BlockEditor({
         xs: xsLayout,
         xxs: xxsLayout,
       });
-
-      console.log('📐 Generated responsive layouts');
     }
   }, [blocks.length]); // Only update layouts when number of blocks changes
 
@@ -390,20 +671,86 @@ export default function BlockEditor({
         position: absolute;
         width: 20px;
         height: 20px;
-        bottom: 0;
-        right: 0;
-        cursor: se-resize;
         z-index: 10;
       }
       .react-grid-item > .react-resizable-handle::after {
         content: "";
         position: absolute;
-        right: 3px;
-        bottom: 3px;
         width: 5px;
         height: 5px;
         border-right: 2px solid rgba(0, 0, 0, 0.4);
         border-bottom: 2px solid rgba(0, 0, 0, 0.4);
+      }
+      
+      /* Southeast handle (bottom-right) */
+      .react-grid-item > .react-resizable-handle.react-resizable-handle-se {
+        bottom: 0;
+        right: 0;
+        cursor: se-resize;
+      }
+      .react-grid-item > .react-resizable-handle.react-resizable-handle-se::after {
+        right: 3px;
+        bottom: 3px;
+      }
+      
+      /* Southwest handle (bottom-left) */
+      .react-grid-item > .react-resizable-handle.react-resizable-handle-sw {
+        bottom: 0;
+        left: 0;
+        cursor: sw-resize;
+        transform: rotate(90deg);
+      }
+      
+      /* Northeast handle (top-right) */
+      .react-grid-item > .react-resizable-handle.react-resizable-handle-ne {
+        top: 0;
+        right: 0;
+        cursor: ne-resize;
+        transform: rotate(270deg);
+      }
+      
+      /* Northwest handle (top-left) */
+      .react-grid-item > .react-resizable-handle.react-resizable-handle-nw {
+        top: 0;
+        left: 0;
+        cursor: nw-resize;
+        transform: rotate(180deg);
+      }
+      
+      /* West handle (left-middle) */
+      .react-grid-item > .react-resizable-handle.react-resizable-handle-w {
+        left: 0;
+        top: 50%;
+        margin-top: -10px;
+        cursor: ew-resize;
+        transform: rotate(135deg);
+      }
+      
+      /* East handle (right-middle) */
+      .react-grid-item > .react-resizable-handle.react-resizable-handle-e {
+        right: 0;
+        top: 50%;
+        margin-top: -10px;
+        cursor: ew-resize;
+        transform: rotate(315deg);
+      }
+      
+      /* North handle (top-middle) */
+      .react-grid-item > .react-resizable-handle.react-resizable-handle-n {
+        top: 0;
+        left: 50%;
+        margin-left: -10px;
+        cursor: ns-resize;
+        transform: rotate(225deg);
+      }
+      
+      /* South handle (bottom-middle) */
+      .react-grid-item > .react-resizable-handle.react-resizable-handle-s {
+        bottom: 0;
+        left: 50%;
+        margin-left: -10px;
+        cursor: ns-resize;
+        transform: rotate(45deg);
       }
     `;
     document.head.appendChild(style);
@@ -415,7 +762,6 @@ export default function BlockEditor({
 
   // Quick resize functionality matching board.tsx
   const quickResizeBlock = (blockId: string, size: 'small' | 'medium' | 'large' | 'wide' | 'tall') => {
-    console.log(`🎯 Quick resize ${blockId} to ${size}`);
     isManualUpdate.current = true;
 
     const sizeMap = {
@@ -435,7 +781,6 @@ export default function BlockEditor({
         const w = Math.max(blockOption.minWidth, Math.min(blockOption.maxWidth, newSize.w));
         const h = Math.max(blockOption.minHeight, Math.min(blockOption.maxHeight, newSize.h));
 
-        console.log(`📐 Resizing block ${blockId} to ${w}×${h}`);
         return { ...block, w, h };
       }
       return block;
@@ -480,39 +825,9 @@ export default function BlockEditor({
     if (gridContainer) {
       gridContainer.classList.add("resizing");
     }
-    console.log(`Resizing block: ${newItem.i} to ${newItem.w}×${newItem.h}`);
   };
 
-  const handleResizeWithSnap = (layout: any, oldItem: any, newItem: any, placeholder: any, e: any, element: any) => {
-    // Snap to grid (ensure dimensions are multiples of 1)
-    const snappedWidth = Math.round(newItem.w);
-    const snappedHeight = Math.round(newItem.h);
-
-    // Find the current block to get its specific constraints
-    const currentBlock = blocks.find((block) => block.id === newItem.i);
-    const blockOption = blockOptions.find(
-      (opt) => opt.type === currentBlock?.type
-    );
-
-    if (blockOption) {
-      // Apply block-specific constraints using blockOptions (matching board.tsx)
-      const constrainedWidth = Math.max(blockOption.minWidth, Math.min(blockOption.maxWidth, snappedWidth));
-      const constrainedHeight = Math.max(blockOption.minHeight, Math.min(blockOption.maxHeight, snappedHeight));
-
-      // Update placeholder with constrained dimensions
-      if (placeholder) {
-        placeholder.w = constrainedWidth;
-        placeholder.h = constrainedHeight;
-      }
-
-      // Update the block in real-time
-      onChange(blocks.map(block =>
-        block.id === newItem.i
-          ? { ...block, w: constrainedWidth, h: constrainedHeight }
-          : block
-      ));
-    }
-  };
+  // Removed onResize handler to test pure React Grid Layout behavior
 
   const handleResizeStop = (layout: any, oldItem: any, newItem: any, placeholder: any, e: any, element: any) => {
     // Remove resizing class from the grid container
@@ -520,7 +835,6 @@ export default function BlockEditor({
     if (gridContainer) {
       gridContainer.classList.remove("resizing");
     }
-    console.log(`Resize completed: ${newItem.i} final size ${newItem.w}×${newItem.h}`);
   };
 
   const handleDragStart = (layout: any, oldItem: any, newItem: any, placeholder: any, e: any, element: any) => {
@@ -529,7 +843,6 @@ export default function BlockEditor({
     if (gridContainer) {
       gridContainer.classList.add("dragging");
     }
-    console.log(`Dragging block: ${newItem.i} - live rearrangement enabled`);
   };
 
   const handleDragStop = (layout: any, oldItem: any, newItem: any, placeholder: any, e: any, element: any) => {
@@ -538,14 +851,12 @@ export default function BlockEditor({
     if (gridContainer) {
       gridContainer.classList.remove("dragging");
     }
-    console.log(`Drag completed: ${newItem.i} final position (${newItem.x}, ${newItem.y})`);
   };
 
   // Handle drop functionality
   const handleDrop = useCallback(
     (layout: any, item: any, e: any) => {
       // Handle drop logic here
-      console.log("Drop handled:", { layout, item, e });
     },
     []
   );
@@ -617,15 +928,68 @@ export default function BlockEditor({
         } as TextBlock;
 
       case 'metrics':
-        return {
+        const metricsBlock: MetricsBlock = {
           ...baseBlock,
+          type: 'metrics',
+          title: 'Metrics Cards',
+          description: 'Display key financial metrics',
+          layout: 'grid',
+          cardsPerRow: 4,
+          cardSize: 'medium',
+          availableCards: [
+            {
+              id: 'revenue',
+              type: 'revenue',
+              label: 'Q4 Revenue',
+              value: '$0K',
+              icon: 'DollarSign',
+              color: '#10B981',
+              isVisible: true,
+              rowIndex: 0,
+              columnIndex: 0
+            },
+            {
+              id: 'profitMargin',
+              type: 'profitMargin',
+              label: 'Profit Margin',
+              value: '0%',
+              icon: 'TrendingUp',
+              color: '#3B82F6',
+              isVisible: true,
+              rowIndex: 0,
+              columnIndex: 1
+            },
+            {
+              id: 'yoyGrowth',
+              type: 'yoyGrowth',
+              label: 'YoY Growth',
+              value: '0%',
+              icon: 'ArrowUp',
+              color: '#8B5CF6',
+              isVisible: true,
+              rowIndex: 0,
+              columnIndex: 2
+            },
+            {
+              id: 'roi',
+              type: 'roi',
+              label: 'ROI',
+              value: '0%',
+              icon: 'Target',
+              color: '#F59E0B',
+              isVisible: true,
+              rowIndex: 0,
+              columnIndex: 3
+            }
+          ],
           metrics: {
             q4Revenue: '$0K',
             profitMargin: '0%',
             yoyGrowth: '0%',
             roi: '0%'
           }
-        } as MetricsBlock;
+        };
+        return metricsBlock;
 
       case 'executiveSummary':
         return {
@@ -651,6 +1015,275 @@ export default function BlockEditor({
           }
         } as KpiResultsBlock;
 
+      case 'incomeStatement':
+        return {
+          ...baseBlock,
+          title: 'Income Statement',
+          description: 'Income statement table',
+          tableData: []
+        } as IncomeStatementBlock;
+
+      case 'balanceSheet':
+        return {
+          ...baseBlock,
+          title: 'Balance Sheet',
+          description: 'Balance sheet table',
+          tableData: []
+        } as BalanceSheetBlock;
+
+      case 'cashFlow':
+        return {
+          ...baseBlock,
+          title: 'Cash Flow',
+          description: 'Cash flow table',
+          tableData: [],
+          cashFlowData: {}
+        } as CashFlowBlock;
+
+      case 'futureOutlook':
+        return {
+          ...baseBlock,
+          title: 'Future Outlook',
+          description: 'Future outlook and projections',
+          content: ''
+        } as FutureOutlookBlock;
+
+      case 'individualMetric':
+        return {
+          ...baseBlock,
+          metricType: 'revenue',
+          title: 'Revenue',
+          description: 'Total revenue metric',
+          category: 'profitability'
+        } as IndividualMetricBlock;
+
+      case 'groupedMetrics':
+        return {
+          ...baseBlock,
+          title: 'Grouped Metrics',
+          description: 'Multiple metrics in a grid',
+          metricsToShow: ['total-revenue', 'gross-profit'],
+          layout: 'grid'
+        } as GroupedMetricsBlock;
+
+      case 'financialAnalysis':
+        return {
+          ...baseBlock,
+          title: 'Financial Analysis',
+          description: 'Revenue and expense analysis',
+          layout: 'grid',
+          items: []
+        } as FinancialAnalysisBlock;
+
+      case 'quarterlyTable':
+        return {
+          ...baseBlock,
+          title: 'Quarterly Performance',
+          description: 'Quarterly financial data table',
+          headers: {},
+          data: []
+        } as QuarterlyTableBlock;
+
+      case 'revenueChart':
+        return {
+          ...baseBlock,
+          title: 'Revenue Chart',
+          description: 'Visual revenue growth trends',
+          chartConfig: {
+            chartType: 'line',
+            chartColor: '#10B981',
+            showLegend: true,
+            showGrid: true,
+            showSummary: true
+          }
+        } as RevenueChartBlock;
+
+      case 'cogsChart':
+        return {
+          ...baseBlock,
+          title: 'COGS Chart',
+          description: 'Cost of goods sold trends',
+          chartConfig: {
+            chartType: 'bar',
+            chartColor: '#F59E0B',
+            showLegend: true,
+            showGrid: true,
+            showSummary: true
+          }
+        } as COGSChartBlock;
+
+      case 'expensesChart':
+        return {
+          ...baseBlock,
+          title: 'Expenses Chart',
+          description: 'Operating expenses trends',
+          chartConfig: {
+            chartType: 'line',
+            chartColor: '#EF4444',
+            showLegend: true,
+            showGrid: true,
+            showSummary: true
+          }
+        } as ExpensesChartBlock;
+
+      case 'glAccountChart':
+        return {
+          ...baseBlock,
+          title: 'GL Account Chart',
+          description: 'GL account comparison chart',
+          chartConfig: {
+            chartType: 'bar',
+            chartColor: '#3B82F6',
+            showLegend: true,
+            showGrid: true,
+            showSummary: true,
+            groupsToShow: [],
+            groupsConfig: {}
+          }
+        } as GLAccountChartBlock;
+
+      case 'glAccountComparison':
+        return {
+          ...baseBlock,
+          title: 'GL Account Comparison',
+          comparisonMode: 'previous',
+          accounts: [],
+          showValues: true,
+          showPercentages: true,
+          sortBy: 'value',
+          sortOrder: 'desc',
+          showGrid: true
+        } as GLAccountComparisonBlock;
+
+      case 'profitabilityGraph':
+        return {
+          ...baseBlock,
+          title: 'Profitability Graph',
+          description: 'Revenue vs costs analysis'
+        } as ProfitabilityGraphBlock;
+
+      case 'kpiProfitabilityChart':
+        return {
+          ...baseBlock,
+          title: 'KPI Profitability Chart',
+          description: 'Profitability metrics chart',
+          chartConfig: {
+            chartType: 'line',
+            chartColor: '#10B981',
+            showLegend: true,
+            showGrid: true,
+            showSummary: true
+          }
+        } as KPIProfitabilityChartBlock;
+
+      case 'kpiProfitabilityTable':
+        return {
+          ...baseBlock,
+          title: 'KPI Profitability Table',
+          description: 'Profitability metrics table',
+          tableConfig: {
+            showSummary: true,
+            showTable: true
+          }
+        } as KPIProfitabilityTableBlock;
+
+      case 'kpiLiquidityChart':
+        return {
+          ...baseBlock,
+          title: 'KPI Liquidity Chart',
+          description: 'Liquidity metrics chart',
+          chartConfig: {
+            chartType: 'bar',
+            chartColor: '#3B82F6',
+            showLegend: true,
+            showGrid: true,
+            showSummary: true
+          }
+        } as KPILiquidityChartBlock;
+
+      case 'kpiLiquidityTable':
+        return {
+          ...baseBlock,
+          title: 'KPI Liquidity Table',
+          description: 'Liquidity metrics table',
+          tableConfig: {
+            showSummary: true,
+            showTable: true
+          }
+        } as KPILiquidityTableBlock;
+
+      case 'kpiEfficiencyChart':
+        return {
+          ...baseBlock,
+          title: 'KPI Efficiency Chart',
+          description: 'Efficiency metrics chart',
+          chartConfig: {
+            chartType: 'line',
+            chartColor: '#8B5CF6',
+            showLegend: true,
+            showGrid: true,
+            showSummary: true
+          }
+        } as KPIEfficiencyChartBlock;
+
+      case 'kpiEfficiencyTable':
+        return {
+          ...baseBlock,
+          title: 'KPI Efficiency Table',
+          description: 'Efficiency metrics table',
+          tableConfig: {
+            showSummary: true,
+            showTable: true
+          }
+        } as KPIEfficiencyTableBlock;
+
+      case 'footer':
+        return {
+          ...baseBlock,
+          companyText: 'Your Company Name',
+          copyrightText: `© ${new Date().getFullYear()} All rights reserved.`
+        } as FooterBlock;
+
+      case 'columnWrapper':
+        return {
+          ...baseBlock,
+          columns: [[], []],
+          columnCount: 2
+        } as ColumnWrapper;
+
+      case 'pageBreak':
+        return {
+          ...baseBlock,
+          label: 'Page Break'
+        } as PageBreakBlock;
+
+      case 'banner':
+        return {
+          ...baseBlock,
+          text: 'Banner Text',
+          backgroundColor: '#3B82F6',
+          textColor: '#FFFFFF',
+          alignment: 'center'
+        } as BannerBlock;
+
+      case 'media':
+        return {
+          ...baseBlock,
+          mediaType: 'image',
+          title: 'Media Block',
+          caption: 'Add your media here',
+          url: '',
+          alt: 'Media content'
+        } as MediaBlock;
+
+      case 'gridMedia':
+        return {
+          ...baseBlock,
+          title: 'Media Grid',
+          description: 'Multiple images in a grid',
+          mediaItems: []
+        } as GridMediaBlock;
+
       default:
         return baseBlock;
     }
@@ -661,6 +1294,36 @@ export default function BlockEditor({
   const handleSelectBlock = (blockType: string) => {
     const newBlock = createBlockWithGridLayout(blockType);
     const updatedBlocks = [...blocks, newBlock];
+    
+    // Force layout update immediately to prevent React Grid Layout from overriding dimensions
+    const newLayoutItem = {
+      i: newBlock.id,
+      x: newBlock.x || 0,
+      y: newBlock.y || 0,
+      w: newBlock.w,
+      h: newBlock.h,
+      static: false,
+      minW: newBlock.w,
+      minH: newBlock.h,
+      maxW: newBlock.w,
+      maxH: newBlock.h
+    };
+    
+    // Set flag to prevent layout sync conflicts
+    isManualUpdate.current = true;
+    
+    setLayouts((prevLayouts: any) => {
+      const updatedLayouts = { ...prevLayouts };
+      Object.keys(updatedLayouts).forEach(breakpoint => {
+        if (updatedLayouts[breakpoint]) {
+          updatedLayouts[breakpoint] = [...updatedLayouts[breakpoint], newLayoutItem];
+        } else {
+          updatedLayouts[breakpoint] = [newLayoutItem];
+        }
+      });
+      return updatedLayouts;
+    });
+    
     onChange(updatedBlocks);
     setShowBlockSelector(false);
   };
@@ -684,15 +1347,9 @@ export default function BlockEditor({
     const blockOption = blockOptions.find(opt => opt.type === block.type);
     if (!blockOption) return block;
 
-    // Always prioritize blockOptions constraints
-    const minW = blockOption.minWidth || 2;
-    const maxW = blockOption.maxWidth || 12;
-    const minH = blockOption.minHeight || 2;
-    const maxH = blockOption.maxHeight || 8;
-
-    // Constrain dimensions
-    const constrainedWidth = Math.max(minW, Math.min(maxW, block.w || blockOption.defaultWidth || 6));
-    const constrainedHeight = Math.max(minH, Math.min(maxH, block.h || blockOption.defaultHeight || 4));
+    // Apply blockOptions constraints
+    const constrainedWidth = Math.max(blockOption.minWidth, Math.min(blockOption.maxWidth, block.w || blockOption.defaultWidth));
+    const constrainedHeight = Math.max(blockOption.minHeight, Math.min(blockOption.maxHeight, block.h || blockOption.defaultHeight));
 
     return {
       ...block,
@@ -705,7 +1362,6 @@ export default function BlockEditor({
   const refreshAllBlockConstraints = () => {
     const updatedBlocks = blocks.map(validateElementDimensions);
     onChange(updatedBlocks);
-    console.log("🔄 Refreshed all block constraints from latest blockOptions");
   };
 
   // Function to reset all elements to their new default dimensions from blockOptions
@@ -721,7 +1377,6 @@ export default function BlockEditor({
       };
     });
     onChange(updatedBlocks);
-    console.log("🔄 Reset all blocks to new default dimensions from blockOptions");
   };
 
   // Quick resize handlers for standard grid units (1x1, 2x2, 3x3, 4x4)
@@ -1234,6 +1889,31 @@ export default function BlockEditor({
         />
       )}
 
+      {/* Header Add Block Button */}
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Block Editor</h2>
+          <p className="text-sm text-gray-600">Create and arrange blocks using drag and drop</p>
+        </div>
+        <Button
+          onClick={handleAddBlock}
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center gap-2"
+        >
+          <Plus className="h-5 w-5" />
+          Add Block
+        </Button>
+      </div>
+
+      {/* Floating Add Block Button (Alternative) */}
+      <div className="fixed bottom-6 right-6 z-50">
+        <Button
+          onClick={handleAddBlock}
+          className="h-14 w-14 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
+          title="Add Block"
+        >
+          <Plus className="h-6 w-6" />
+        </Button>
+      </div>
 
       {/* Grid Layout Container */}
       <div className="grid-container">
@@ -1244,12 +1924,11 @@ export default function BlockEditor({
           cols={cols}
           rowHeight={rowHeight}
           onLayoutChange={(layout, allLayouts) => {
-            console.log('📐 Layout changed - items:', layout?.length || 0);
             setLayouts(allLayouts);
-
+            
             // Skip syncing back to blocks if this was a manual update to prevent conflicts
             if (isManualUpdate.current) {
-              console.log('⏭️ Skipping layout sync - manual update in progress');
+              isManualUpdate.current = false;
               return;
             }
 
@@ -1277,14 +1956,12 @@ export default function BlockEditor({
               });
 
               if (hasChanges) {
-                console.log('🔄 Syncing layout changes back to blocks');
                 onChange(updatedBlocks);
               }
             }
           }}
 
           onResizeStart={handleResizeStart}
-          onResize={handleResizeWithSnap}
           onResizeStop={handleResizeStop}
           onDragStart={handleDragStart}
           onDragStop={handleDragStop}
@@ -1296,8 +1973,11 @@ export default function BlockEditor({
           containerPadding={[0, 0]}
           useCSSTransforms={true}
           preventCollision={false}
-          compactType="vertical"
+          compactType={null}
           allowOverlap={false}
+          autoSize={true}
+          verticalCompact={false}
+          maxRows={Infinity}
           onDrop={handleDrop}
           onDropDragOver={handleDropDragOver}
           droppingItem={{
@@ -1469,10 +2149,10 @@ export default function BlockEditor({
                     <div className="text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded">
                       <span className="font-medium">Constraints:</span>
                       <div className="text-[10px]">
-                        Min: {blockOptions.find(opt => opt.type === block.type)?.minWidth || 2}×{blockOptions.find(opt => opt.type === block.type)?.minHeight || 2}
+                        Min: {blockOptions.find(opt => opt.type === block.type)?.minWidth}×{blockOptions.find(opt => opt.type === block.type)?.minHeight}
                       </div>
                       <div className="text-[10px]">
-                        Max: {blockOptions.find(opt => opt.type === block.type)?.maxWidth || 12}×{blockOptions.find(opt => opt.type === block.type)?.maxHeight || 8}
+                        Max: {blockOptions.find(opt => opt.type === block.type)?.maxWidth}×{blockOptions.find(opt => opt.type === block.type)?.maxHeight}
                       </div>
                     </div>
                   </div>

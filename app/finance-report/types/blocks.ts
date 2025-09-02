@@ -6,6 +6,8 @@ export interface BaseBlock {
   height?: number | 'auto' // Height in pixels or 'auto' (default: 'auto')
   x?: number // X position in pixels (for absolute positioning)
   y?: number // Y position in pixels (for absolute positioning)
+  w?: number // Grid layout width (grid units)
+  h?: number // Grid layout height (grid units)
 }
 
 export interface TextBlock extends BaseBlock {
@@ -581,10 +583,17 @@ export interface ProfitabilityGraphBlock extends BaseBlock {
 
 
 
+// Block insert option for selector
 export interface BlockInsertOption {
   type: string
   label: string
   description: string
   icon: string
   category?: 'content' | 'financial' | 'analysis' | 'kpi' | 'gl-accounts'
-} 
+  defaultWidth: number
+  defaultHeight: number
+  minWidth: number
+  maxWidth: number
+  minHeight: number
+  maxHeight: number
+}
