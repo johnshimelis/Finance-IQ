@@ -3,7 +3,6 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { LoadingScreen } from "@/components/ui/loading";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 import Navbar from "@/components/navbar2";
 
@@ -651,9 +650,7 @@ export default function DashboardBoardPage() {
                                 id="save-status-display"
                                 className="text-sm text-muted-foreground hidden sm:block"
                               ></div>
-                              <div className="px-4 py-2 border-b border-border">
-                                <ThemeToggle />
-                              </div>
+
                               <button
                                 className="flex items-center w-full px-4 py-2 text-sm text-left text-[#0074C7] dark:text-blue-400 hover:bg-muted dark:hover:bg-gray-700 "
                                 onClick={() => {
@@ -821,7 +818,6 @@ export default function DashboardBoardPage() {
 
                       {/* Desktop: All buttons visible */}
                       <div className="hidden md:flex items-center space-x-3">
-                        <ThemeToggle />
                         <button
                           id="public-view-toggle"
                           className={cn(

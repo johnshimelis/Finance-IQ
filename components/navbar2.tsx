@@ -7,6 +7,7 @@ import { createClient } from "@/utils/supabase/client";
 import { useRouter } from "next/navigation";
 import NetSuiteInstanceSelector from "@/app/components/NetSuiteInstanceSelector";
 import { NotificationIcon } from "@/app/components/NotificationIcon";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useOptimisticNavigation } from "@/app/context/OptimisticNavigationContext";
 
 export default function Navbar() {
@@ -206,6 +207,7 @@ export default function Navbar() {
       </div>
 
       <div className="flex items-center space-x-2 xl:space-x-4 flex-shrink-0">
+        <ThemeToggle />
         <NotificationIcon />
         {user && (
           <div className="hidden sm:block text-xs text-[#59C1E8] truncate max-w-[100px] 2xl:max-w-[120px] 3xl:max-w-none">
@@ -267,7 +269,8 @@ export default function Navbar() {
                       setOptimisticPathname(getTabHref(tab));
                       setMobileMenuOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors ${activeTab === tab
+                    className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                      activeTab === tab
                         ? "bg-[#0074C7] dark:bg-blue-600 text-white"
                         : "text-gray-300 dark:text-gray-300 hover:text-[#FFC615] dark:hover:text-yellow-400 hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20"
                       } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
