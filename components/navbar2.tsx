@@ -180,11 +180,10 @@ export default function Navbar() {
                     handleTabClick(tab);
                     setOptimisticPathname(getTabHref(tab));
                   }}
-                  className={`px-2 2xl:px-3 py-2 rounded-md text-xs 2xl:text-sm font-medium transition-colors ${
-                    activeTab === tab
+                  className={`px-2 2xl:px-3 py-2 rounded-md text-xs 2xl:text-sm font-medium transition-colors ${activeTab === tab
                       ? "bg-[#0074C7] dark:bg-blue-600 text-white"
                       : "text-gray-300 dark:text-gray-300 hover:text-[#FFC615] dark:hover:text-yellow-400 hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20"
-                  } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
+                    } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
                 >
                   {tab}
                 </Link>
@@ -274,7 +273,7 @@ export default function Navbar() {
                       activeTab === tab
                         ? "bg-[#0074C7] dark:bg-blue-600 text-white"
                         : "text-gray-300 dark:text-gray-300 hover:text-[#FFC615] dark:hover:text-yellow-400 hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20"
-                    } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
+                      } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
                   >
                     {tab}
                   </Link>
