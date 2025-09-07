@@ -362,7 +362,7 @@ export default function ExpensesChartBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <h2 className="text-base font-semibold text-foreground">Chart Settings</h2>
@@ -845,14 +845,6 @@ export default function ExpensesChartBlockComponent({
         {/* Block Header with Drag Handle */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-2">
-            { loggedIn && canEdit &&
-            <button
-              className="opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-              {...(onDragStart && { onDragStart, draggable: true })}
-            >
-              <GripVertical className="w-4 h-4 text-muted-foreground" />
-            </button>
-            }
             <Receipt className="w-5 h-5 text-amber-600" />
             <h3 className="text-lg font-semibold text-foreground">{block.title || 'Expenses Chart'}</h3>
           </div>
@@ -866,21 +858,6 @@ export default function ExpensesChartBlockComponent({
               title="Edit chart settings"
             >
               <Edit className="w-4 h-4" />
-            </Button>
-            }
-
-            {loggedIn && canEdit &&
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={(e) => {
-                e.stopPropagation()
-                onDelete(block.id)
-              }}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
-              title="Delete chart"
-            >
-              <Trash2 className="w-4 h-4" />
             </Button>
             }
           </div>

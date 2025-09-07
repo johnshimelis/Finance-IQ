@@ -110,8 +110,8 @@ export default function CustomTableBlockComponent({
         isSelected 
           ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
           : isDropTarget
-          ? 'border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed'
-          : 'border-transparent hover:border-border hover:bg-muted'
+          ? 'border-green-400 bg-green-50 border-dashed'
+          : 'border-transparent'
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable
@@ -122,13 +122,6 @@ export default function CustomTableBlockComponent({
       onDrop={onDrop}
     >
       <div className="flex items-start gap-3">
-        <div 
-          className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <GripVertical className="w-4 h-4 text-muted-foreground" />
-        </div>
-        
         <div className="flex-1">
           {isEditing ? (
             <div className="space-y-4">

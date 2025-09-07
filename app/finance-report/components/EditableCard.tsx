@@ -26,8 +26,8 @@ const EditableCard: React.FC<EditableCardProps> = ({
   loggedIn = true
 }) => {
   return (
-    <Card className={`relative ${className}`}>
-      <CardHeader className="pb-4">
+    <div className={`relative ${className}`}>
+      <CardHeader className="pb-4 p-0">
         <CardTitle className="card-title text-3xl font-bold rounded px-2 transition-all duration-200">
           <EditableContent
             initialValue={title}
@@ -53,7 +53,7 @@ const EditableCard: React.FC<EditableCardProps> = ({
       <CardContent className="pt-0">
         {children}
       </CardContent>
-    </Card>
+    </div>
   )
 }
 

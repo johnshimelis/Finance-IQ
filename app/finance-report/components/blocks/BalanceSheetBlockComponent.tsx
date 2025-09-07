@@ -1,11 +1,11 @@
-import React from 'react'
+import React, {useEffect } from 'react'
 import { BalanceSheetBlock } from '../../types/blocks'
 import { Button } from '@/components/ui/button'
 import { Trash2, GripVertical } from 'lucide-react'
 import BalanceSheetSection from '../sections/BalanceSheetSection'
 import { type SelectedPeriod } from '../../utils/financialDataService'
 import { Permissions } from '../../types/permissions'
-import { useEffect } from 'react'
+
 
 
 interface BalanceSheetBlockComponentProps {
@@ -72,10 +72,10 @@ export default function BalanceSheetBlockComponent({
 
   return (
     <div
-      className={`group relative p-4 rounded-lg border-2 transition-all ${
-        isSelected 
-          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
-          : 'border-transparent hover:border-border hover:bg-muted'
+      className={`group rounded-lg border-2 transition-all ${
+        isSelected
+          ? 'border-blue-500 bg-blue-50'
+          : 'border-transparent'
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable
@@ -102,22 +102,6 @@ export default function BalanceSheetBlockComponent({
             onDataUpdate={handleDataUpdate}
             savedTableData={block.tableData}
           />
-        </div>
-
-        <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-          { loggedIn && canEdit &&
-          <Button 
-            size="sm"
-            variant="ghost"
-            onClick={(e) => {
-              e.stopPropagation()
-              onDelete(block.id)
-            }}
-            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
-          }
         </div>
       </div>
     </div>

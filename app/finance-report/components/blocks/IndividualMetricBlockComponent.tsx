@@ -569,7 +569,7 @@ export default function IndividualMetricBlockComponent({
   return (
     <div
       className={cn(
-        "group relative",
+        "@container group relative",
         isSelected && "ring-2 ring-blue-500",
         isDragging && "opacity-50"
       )}
@@ -603,49 +603,33 @@ export default function IndividualMetricBlockComponent({
           >
             <Settings className="h-4 w-4" />
           </Button>
-
-          {loggedIn && canEdit && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-8 w-8 p-0 bg-white dark:bg-gray-800 shadow rounded-full"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete(block.id);
-              }}
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          )}
         </div>
       )}
 
-      <div
-        className={cn(
-          "rounded-lg border border-border shadow-sm p-5",
-          colors.bg
-        )}
-      >
+      <div className={cn(
+        "rounded-lg border shadow-sm p-3 @sm:p-4 @md:p-5",
+        colors.bg
+      )}>
         <div className="flex flex-col">
           <div className="flex items-center gap-2 mb-3">
             {/* Icon with colored background */}
             <div className={cn("p-2 rounded-full", colors.iconBg)}>
-              <IconComponent className={cn("h-5 w-5", colors.icon)} />
+              <IconComponent className={cn("h-4 w-4 @sm:h-5 @sm:w-5", colors.icon)} />
             </div>
 
             {/* Metric Name */}
-            <div className="text-foreground font-medium">
+            <div className="text-gray-700 font-medium text-xs @sm:text-sm @md:text-base">
               {block.title || metric.label}
             </div>
           </div>
 
           {/* Large Value */}
-          <div className="text-3xl font-bold text-foreground mb-2">
+          <div className="text-lg @sm:text-xl @md:text-2xl @lg:text-3xl font-bold text-gray-900 mb-2">
             {formatValue(valueToDisplay || 0, metric.format)}
           </div>
 
           {/* Date Badge */}
-          <div className="text-xs text-muted-foreground mt-1 text-right">
+          <div className="text-xs @sm:text-sm text-gray-500 mt-1 text-right">
             {selectedPeriod.month}/{selectedPeriod.year}
           </div>
         </div>

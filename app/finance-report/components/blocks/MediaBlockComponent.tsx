@@ -100,7 +100,7 @@ export default function MediaBlockComponent({
       <img 
         src={url} 
         alt={alt || 'Uploaded image'}
-        className={`w-full rounded-lg object-cover ${isInColumn ? 'h-48' : 'h-64'}`}
+        className={`w-full h-auto rounded-lg object-cover ${isInColumn ? 'max-h-48' : 'max-h-64'}`}
         onError={(e) => {
           const target = e.target as HTMLImageElement
           target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0xMiAxNkM4LjY4NjI5IDE2IDYgMTMuMzEzNyA2IDEwQzYgNi42ODYyOSA4LjY4NjI5IDQgMTIgNEMxNS4zMTM3IDQgMTggNi42ODYyOSAxOCAxMEMxOCAxMy4zMTM3IDE1LjMxMzcgMTYgMTIgMTZaIiBmaWxsPSIjOUNBM0FGIi8+Cjwvc3ZnPgo='
@@ -111,12 +111,13 @@ export default function MediaBlockComponent({
 
   return (
     <div
-      className={`group relative p-4 rounded-lg border-2 transition-all ${
-        isSelected 
-          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
+
+      className={`group relative rounded-lg border-2 transition-all ${
+        isSelected
+          ? 'border-blue-500 bg-blue-50'
           : isDropTarget
-          ? 'border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed'
-          : 'border-transparent hover:border-border hover:bg-muted'
+          ? 'border-green-400 bg-green-50 border-dashed'
+          : 'border-transparent '
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable
@@ -127,15 +128,6 @@ export default function MediaBlockComponent({
       onDrop={onDrop}
     >
       <div className="flex items-start gap-3">
-        {loggedIn && canEdit &&
-        <div 
-          className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <GripVertical className="w-4 h-4 text-muted-foreground" />
-        </div>
-        }
-        
         <div className="flex-1">
           {loggedIn && canEdit && isEditing ? (
             <div className="space-y-4">
@@ -237,19 +229,6 @@ export default function MediaBlockComponent({
         </div>
         
         <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-          {loggedIn &&  canEdit &&
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={(e) => {
-              e.stopPropagation()
-              onDelete(block.id)
-            }}
-            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
-          }
         </div>
       </div>
     </div>

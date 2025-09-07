@@ -343,7 +343,7 @@ export default function RevenueChartBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-full @md:w-80 @lg:w-96 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <h2 className="text-base font-semibold text-foreground">Chart Settings</h2>
@@ -744,10 +744,10 @@ export default function RevenueChartBlockComponent({
   return (
     <>
       <div
-        className={`group relative p-4 rounded-lg border-2 transition-all ${
-          isSelected 
-            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
-            : 'border-transparent hover:border-border hover:bg-muted'
+        className={`@container group relative p-4 rounded-lg border-2 transition-all ${
+          isSelected
+            ? 'border-blue-500 bg-blue-50'
+            : 'border-transparent '
         } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
         onClick={onSelect}
         draggable
@@ -756,15 +756,6 @@ export default function RevenueChartBlockComponent({
         onDrop={onDrop}
       >
         <div className="flex items-start gap-3">
-          {loggedIn && canEdit &&
-          <div 
-            className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            <GripVertical className="w-4 h-4 text-muted-foreground" />
-          </div>
-          }
-          
           <div className="flex-1">
             {/* Use preview data when editing, otherwise use block data */}
             <RevenueChartSection
@@ -797,20 +788,6 @@ export default function RevenueChartBlockComponent({
               title="Edit chart settings"
             >
               <Edit className="w-4 h-4" />
-            </Button>
-            }
-            {loggedIn && canEdit &&
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={(e) => {
-                e.stopPropagation()
-                onDelete(block.id)
-              }}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
-              title="Delete chart"
-            >
-              <Trash2 className="w-4 h-4" />
             </Button>
             }
           </div>

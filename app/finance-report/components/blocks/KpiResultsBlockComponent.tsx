@@ -339,42 +339,23 @@ export default function KpiResultsBlockComponent({
       onDrop={onDrop}
     >
       <div className="flex items-start gap-3">
-        {loggedIn && canEdit && (
-          <div
-            className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            <GripVertical className="w-4 h-4 text-muted-foreground" />
-          </div>
-        )}
+
 
         <div className="flex-1 min-w-0">
           <div className="mb-6">
-            <h3
-              className={`font-bold text-5xl text-slate-900 dark:text-slate-100 ${
-                isInColumn ? "text-2xl" : "text-3xl"
-              }`}
-            >
+            <h3 className={`font-bold text-slate-900 ${isInColumn ? 'text-lg @sm:text-xl @md:text-2xl' : 'text-xl @sm:text-2xl @md:text-3xl'}`}>
               <EditableContent
                 loggedIn={loggedIn}
                 canEdit={canEdit}
                 initialValue={block.title || "KPI Results"}
                 onSave={(value) => onUpdate({ ...block, title: value })}
-                className={
-                  isInColumn
-                    ? "text-lg font-semibold"
-                    : "text-2xl font-semibold"
-                }
+                className={isInColumn ? "text-sm @sm:text-base @md:text-lg font-semibold" : "text-lg @sm:text-xl @md:text-2xl font-semibold"}
                 isTitle={true}
                 richText={true}
               />
             </h3>
-            <hr className="my-1 border-t-2 border-gray-500" />
-            <div
-              className={`text-slate-600 dark:text-slate-300 mt-2 ${
-                isInColumn ? "text-sm" : "text-base"
-              }`}
-            >
+            <hr  className='my-1 border-t-2 border-gray-500'/>
+            <div className={`text-slate-600 mt-2 ${isInColumn ? 'text-xs @sm:text-sm' : 'text-sm @sm:text-base'}`}>
               <EditableContent
                 canEdit={canEdit}
                 loggedIn={loggedIn}
@@ -383,11 +364,7 @@ export default function KpiResultsBlockComponent({
                   "Comprehensive KPI metrics with sparklines and trends"
                 }
                 onSave={(value) => onUpdate({ ...block, description: value })}
-                className={
-                  isInColumn
-                    ? "text-sm text-slate-600"
-                    : "text-base text-slate-600"
-                }
+                className={isInColumn ? "text-xs @sm:text-sm text-slate-600" : "text-sm @sm:text-base text-slate-600"}
                 isTitle={true}
                 richText={true}
               />
@@ -400,22 +377,6 @@ export default function KpiResultsBlockComponent({
             className="w-full"
           />
         </div>
-
-        {loggedIn && canEdit && (
-          <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete(block.id);
-              }}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
-            >
-              <Trash2 className="w-4 h-4" />
-            </Button>
-          </div>
-        )}
       </div>
     </div>
   );

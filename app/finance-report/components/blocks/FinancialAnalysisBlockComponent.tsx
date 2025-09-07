@@ -307,7 +307,7 @@ export default function FinancialAnalysisBlockComponent({
                               );
                               onUpdate({ ...currentBlock, items: updatedCards });
                             }}
-                            className="text-lg font-semibold"
+                            className="text-sm sm:text-base md:text-lg font-semibold"
                             isTitle={true}
                             richText={true}
                           />
@@ -321,7 +321,7 @@ export default function FinancialAnalysisBlockComponent({
                               );
                               onUpdate({ ...currentBlock, items: updatedCards });
                             }}
-                            className="text-sm text-muted-foreground"
+                            className="text-xs sm:text-sm text-muted-foreground"
                             isTitle={true}
                             richText={true}
                           />
@@ -356,9 +356,9 @@ export default function FinancialAnalysisBlockComponent({
   return (
     <div
       className={`group relative p-4 rounded-lg border-2 transition-all ${
-        isSelected 
-          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
-          : 'border-transparent hover:border-border hover:bg-muted'
+        isSelected
+          ? 'border-blue-500 bg-blue-50'
+          : 'border-transparent'
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable
@@ -376,13 +376,6 @@ export default function FinancialAnalysisBlockComponent({
       }}
     >
       <div className="flex items-start gap-3">
-        <div 
-          className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <GripVertical className="w-4 h-4 text-muted-foreground" />
-        </div>
-        
         <div className="flex-1">
           {/* Header with title and controls */}
           <div className="flex items-center justify-between mb-4">
@@ -390,7 +383,7 @@ export default function FinancialAnalysisBlockComponent({
               <EditableContent
                 initialValue={currentBlock.title || 'Financial Analysis'}
                 onSave={(value) => onUpdate({ ...currentBlock, title: value })}
-                className={isInColumn ? "text-lg font-semibold text-foreground" : "text-xl font-semibold text-foreground"}
+                className={isInColumn ? "text-sm sm:text-base md:text-lg font-semibold text-gray-900" : "text-base sm:text-lg md:text-xl font-semibold text-gray-900"}
                 isTitle={true}
                 richText={false}
               />
@@ -398,7 +391,7 @@ export default function FinancialAnalysisBlockComponent({
                 <EditableContent
                   initialValue={currentBlock.description}
                   onSave={(value) => onUpdate({ ...currentBlock, description: value })}
-                  className="text-sm text-muted-foreground mt-1"
+                  className="text-xs sm:text-sm text-gray-600 mt-1"
                   richText={false}
                 />
               )}

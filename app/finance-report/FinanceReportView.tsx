@@ -11,7 +11,7 @@ import { useFinanceData } from "./contexts/FinanceDataContext";
 // Components
 import ReportHeader from "./components/ReportHeader";
 import EditableContent from "./components/EditableContent";
-import BlockEditor from "./components/blocks/BlockEditor";
+import BlockEditor, { type BlockEditorMethods } from "./components/blocks/BlockEditor";
 import ReportSidebar from "./components/ReportSidebar";
 import MiniSidebar from "./components/MiniSidebar";
 import SaveReportDialog from "./components/SaveReportDialog";
@@ -533,14 +533,19 @@ export default function FinanceReportView({
     }
   };
 
+  const blockEditorRef = useRef<BlockEditorMethods>(null);
+
   const handleAddBlock = (blockType: string, metricType?: string) => {
+    if (blockEditorRef.current?.handleSelectBlock) {
+      blockEditorRef.current.handleSelectBlock(blockType, metricType);
+      return;
+    }
     const newBlock: any = {
       id: crypto.randomUUID(),
       type: blockType,
-      position: 0, // Will be updated below
+      position: blocksToUse.length,
     };
 
-    // Add specific properties based on block type
     if (blockType === "individualMetric") {
       newBlock.metricType = metricType || "revenue";
       newBlock.title = "";
@@ -561,227 +566,9 @@ export default function FinanceReportView({
       newBlock.backgroundColor = "#3b82f6";
       newBlock.textColor = "#ffffff";
       newBlock.alignment = "center";
-    } else if (blockType === "kpiProfitabilityChart") {
-      newBlock.title = "Profitability KPI Chart";
-      newBlock.description = "Profitability metrics chart visualization";
-      newBlock.chartConfig = {
-        chartType: "line",
-        chartColor: "#22c55e",
-        showLegend: true,
-        showGrid: true,
-        metricsToShow: [
-          "revenue",
-          "grossProfit",
-          "operatingProfit",
-          "grossProfitMargin",
-          "operatingProfitMargin",
-        ],
-      };
-    } else if (blockType === "kpiProfitabilityTable") {
-      newBlock.title = "Profitability KPI Table";
-      newBlock.description = "Profitability KPI cards and data table";
-      newBlock.tableConfig = {
-        showSummary: true,
-        showTable: true,
-        metricsToShow: [
-          "revenue",
-          "grossProfit",
-          "operatingProfit",
-          "grossProfitMargin",
-          "operatingProfitMargin",
-        ],
-      };
-    } else if (blockType === "kpiLiquidityChart") {
-      newBlock.title = "Liquidity KPI Chart";
-      newBlock.description = "Liquidity metrics chart visualization";
-      newBlock.chartConfig = {
-        chartType: "line",
-        chartColor: "#3b82f6",
-        showLegend: true,
-        showGrid: true,
-        metricsToShow: [
-          "currentRatio",
-          "quickRatio",
-          "cashRatio",
-          "workingCapital",
-        ],
-      };
-    } else if (blockType === "kpiLiquidityTable") {
-      newBlock.title = "Liquidity KPI Table";
-      newBlock.description = "Liquidity KPI cards and data table";
-      newBlock.tableConfig = {
-        showSummary: true,
-        showTable: true,
-        metricsToShow: [
-          "currentRatio",
-          "quickRatio",
-          "cashRatio",
-          "workingCapital",
-        ],
-      };
-    } else if (blockType === "kpiEfficiencyChart") {
-      newBlock.title = "Efficiency KPI Chart";
-      newBlock.description = "Efficiency metrics chart visualization";
-      newBlock.chartConfig = {
-        chartType: "line",
-        chartColor: "#f59e0b",
-        showLegend: true,
-        showGrid: true,
-        metricsToShow: [
-          "assetTurnover",
-          "inventoryTurnover",
-          "receivablesTurnover",
-          "payablesTurnover",
-        ],
-      };
-    } else if (blockType === "kpiEfficiencyTable") {
-      newBlock.title = "Efficiency KPI Table";
-      newBlock.description = "Efficiency KPI cards and data table";
-      newBlock.tableConfig = {
-        showSummary: true,
-        showTable: true,
-        metricsToShow: [
-          "assetTurnover",
-          "inventoryTurnover",
-          "receivablesTurnover",
-          "payablesTurnover",
-        ],
-      };
-    } else if (blockType === "glAccountChart") {
-      newBlock.title = "GL Account Analysis";
-      newBlock.description = "Compare GL account groups and trends over time";
-      newBlock.chartConfig = {
-        chartType: "line",
-        chartColor: "#f59e0b", // Amber theme for GL Account Chart
-        showLegend: true,
-        showGrid: true,
-        showSummary: true,
-        groupsToShow: ["revenue", "cogs"],
-        dateRange: {
-          startMonth: "",
-          endMonth: "",
-        },
-        groupsConfig: {
-          revenue: {
-            chartType: "line",
-            color: "#3b82f6",
-            category: "incomeStatement",
-            enabled: true,
-          },
-          cogs: {
-            chartType: "bar",
-            color: "#ef4444",
-            category: "incomeStatement",
-            enabled: true,
-          },
-        },
-      };
-    } else if (blockType === "glAccountComparison") {
-      newBlock.title = "GL Account Comparison";
-      newBlock.comparisonMode = "previous";
-      newBlock.accounts = [];
-      newBlock.showValues = true;
-      newBlock.showPercentages = true;
-      newBlock.sortBy = "value";
-      newBlock.sortOrder = "desc";
-      newBlock.showGrid = true;
-    } else if (blockType === "glRevenueVsExpensesChart") {
-      newBlock.title = "Revenue vs Expenses Analysis";
-      newBlock.description = "Compare revenue and expense trends over time";
-      newBlock.chartConfig = {
-        chartType: "line",
-        chartColor: "#10b981", // Emerald theme
-        showLegend: true,
-        showGrid: true,
-        showSummary: true,
-        groupsToShow: ["revenue", "opex"],
-        dateRange: {
-          startMonth: "",
-          endMonth: "",
-        },
-        groupsConfig: {
-          revenue: {
-            chartType: "line",
-            color: "#10b981", // Emerald for revenue
-            category: "incomeStatement",
-            enabled: true,
-          },
-          opex: {
-            chartType: "line",
-            color: "#ef4444", // Red for expenses
-            category: "incomeStatement",
-            enabled: true,
-          },
-        },
-      };
-    } else if (blockType === "glExpensesAnalysis") {
-      newBlock.title = "Expenses Analysis";
-      newBlock.width = 98.67;
-      newBlock.comparisonMode = "next";
-      newBlock.accounts = [
-        {
-          id: "6000",
-          color: "#3B82F6",
-          label: "Expenses",
-          enabled: true,
-        },
-        {
-          id: "6650",
-          color: "#10B981",
-          label: "IT Expenses",
-          enabled: true,
-        },
-        {
-          id: "6100",
-          color: "#F59E0B",
-          label: "G&A Expenses",
-          enabled: true,
-        },
-        {
-          id: "6600",
-          color: "#EF4444",
-          label: "Facilities Related Expenses",
-          enabled: true,
-        },
-        {
-          id: "6400",
-          color: "#06B6D4",
-          label: "T&E Expenses",
-          enabled: true,
-        },
-        {
-          id: "6750",
-          color: "#06B6D4",
-          label: "Marketing Expenses",
-          enabled: true,
-        },
-      ];
-      newBlock.showGrid = true;
-      newBlock.sortBy = "value";
-      newBlock.sortOrder = "desc";
-      newBlock.showValues = true;
-      newBlock.showPercentages = true;
     }
-    // Add more cases as needed for other block types
 
-    // Insert at cursor position if available, otherwise at the end
-    const insertPosition =
-      lastClickPosition >= 0 ? lastClickPosition : blocksToUse.length;
-    const updatedBlocks = [...blocksToUse];
-
-    // Update positions for blocks after insertion point
-    updatedBlocks.forEach((block, index) => {
-      if (index >= insertPosition) {
-        block.position = index + 1;
-      }
-    });
-
-    // Set position for new block
-    newBlock.position = insertPosition;
-
-    // Insert the new block at the correct position
-    updatedBlocks.splice(insertPosition, 0, newBlock);
-
+    const updatedBlocks = [...blocksToUse, newBlock];
     handleBlockUpdate(updatedBlocks);
 
     // Scroll to the newly added block after a short delay
@@ -850,7 +637,7 @@ export default function FinanceReportView({
           period: {
             startDate: dateRange.startDate || "",
             endDate: dateRange.endDate || "",
-            type: selectedPeriod.viewMode,
+            type: selectedPeriod?.viewMode,
           },
         };
 
@@ -1198,6 +985,7 @@ export default function FinanceReportView({
 
                 {/* Freeform Block Editor - replaces all section components */}
                 <BlockEditor
+                  ref={blockEditorRef}
                   permissions={permissions}
                   loggedIn={loggedIn}
                   blocks={blocksToUse}

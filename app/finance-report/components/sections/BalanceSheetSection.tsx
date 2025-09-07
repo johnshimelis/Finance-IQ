@@ -435,16 +435,16 @@ export default function BalanceSheetSection({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-xs sm:text-sm min-w-full">
               <thead>
                 <tr className="border-t-2 border-b-2 border-black">
-                  <th className="px-4 py-3 text-left font-semibold text-black text-xs uppercase tracking-wide">
+                  <th className="px-2 sm:px-4 py-3 text-left font-semibold text-black text-xs sm:text-sm uppercase tracking-wide">
                     Account
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-black text-xs uppercase tracking-wide">
+                  <th className="px-2 sm:px-4 py-3 text-right font-semibold text-black text-xs sm:text-sm uppercase tracking-wide">
                     Type
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-black text-xs uppercase tracking-wide">
+                  <th className="px-2 sm:px-4 py-3 text-right font-semibold text-black text-xs sm:text-sm uppercase tracking-wide">
                     Amount
                   </th>
                 </tr>
@@ -594,7 +594,7 @@ export default function BalanceSheetSection({
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-2 text-right text-xs text-black">
+                      <td className="px-2 sm:px-4 py-2 text-right text-xs sm:text-sm text-black min-w-0">
                         {/* Hide account type for section headers when expanded, just like amounts */}
                         {r.isSubheader ? (
                           !expandedSections[
@@ -632,7 +632,7 @@ export default function BalanceSheetSection({
                           ""
                         )}
                       </td>
-                      <td className="px-4 py-2 text-right font-mono text-sm">
+                      <td className="px-2 sm:px-4 py-2 text-right font-mono text-xs sm:text-sm min-w-0">
                         <span
                           className={
                             r.isTotal || r.isNetTotal ? "font-semibold" : ""

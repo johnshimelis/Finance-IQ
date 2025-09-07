@@ -169,7 +169,7 @@ function EditableItem({
 
   return (
     <div className="-mt-0.5">
-      <div className="text-xs font-semibold tracking-wider text-slate-500">{item.label}</div>
+      <div className="text-xs sm:text-sm font-semibold tracking-wider text-slate-500">{item.label}</div>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
         {renderEditableField(loggedIn, 'title', item.title, 'font-semibold text-slate-900', 'Enter title')}
         {renderEditableField(loggedIn, 'subtitle', item.subtitle || '', 'text-sm text-slate-500', 'Add subtitle (optional)')}
@@ -213,7 +213,7 @@ export default function ExecutiveSummary({
 
       <SoftDivider />
 
-      <ul className="mt-6 space-y-6">
+      <ul className="mt-6 space-y-6 w-full">
         {items.map((item, idx) => {
           const cfg = trendConfig[item.trend];
           const iconElement = item.icon ? iconMap[item.icon] : cfg.icon;

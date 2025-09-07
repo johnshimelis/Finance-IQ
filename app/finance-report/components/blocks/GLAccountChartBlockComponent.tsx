@@ -150,7 +150,7 @@ export default function GLAccountChartBlockComponent({
     const [isMetricsSectionExpanded, setIsMetricsSectionExpanded] =
       useState(false);
     const [showMetricsView, setShowMetricsView] = useState(false);
-
+    const canEdit = permissions?.canEdit;
     // Get financial data context
     const {
       financialData: contextFinancialData,
@@ -752,7 +752,7 @@ export default function GLAccountChartBlockComponent({
           />
 
           {/* Right Sidebar */}
-          <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
+          <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
             {showMetricsView ? (
               // Metrics Selection View
               <div className="flex flex-col h-full">
@@ -1543,12 +1543,6 @@ export default function GLAccountChartBlockComponent({
         onDragLeave={onDragLeave}
         onDrop={onDrop}
       >
-        {/* Drag handle */}
-        <div className="absolute top-2 left-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-          <div className="flex-shrink-0 cursor-grab active:cursor-grabbing">
-            <GripVertical className="w-4 h-4 text-muted-foreground" />
-          </div>
-        </div>
 
         {/* Edit button */}
         <div className="absolute top-2 right-2 z-10 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1571,7 +1565,7 @@ export default function GLAccountChartBlockComponent({
         </div>
 
         {/* Chart */}
-        <div className="min-h-[300px]">
+        <div className="flex-1 min-h-[300px]">
           {isLoading ? (
             <div className="flex items-center justify-center h-[300px] bg-muted rounded-lg">
               <div className="flex flex-col items-center gap-3">

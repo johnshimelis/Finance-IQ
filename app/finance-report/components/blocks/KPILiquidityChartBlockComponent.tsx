@@ -407,7 +407,7 @@ export default function KPILiquidityChartBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <h2 className="text-base font-semibold text-foreground">Chart Settings</h2>
@@ -835,12 +835,6 @@ export default function KPILiquidityChartBlockComponent({
             <Button variant="ghost" size="sm" onClick={handleEdit}>
               <Edit className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="sm" onClick={handleDelete}>
-              <Trash2 className="h-4 w-4" />
-            </Button>
-            <div className="cursor-move">
-              <GripVertical className="h-4 w-4 text-muted-foreground" />
-            </div>
             </div>
             }
           </div>

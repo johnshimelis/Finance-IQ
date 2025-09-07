@@ -390,7 +390,7 @@ export default function COGSChartSection({
       )}
 
       {/* Chart Component */}
-      <div className="h-[400px] w-full">
+      <div className="min-h-[300px] h-full w-full flex flex-col">
         <ChartComponent
           metrics={chartMetrics}
           yearRange="all"
