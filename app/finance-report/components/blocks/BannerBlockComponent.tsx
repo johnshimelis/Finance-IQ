@@ -59,7 +59,7 @@ export default function BannerBlockComponent({
       ...block,
       text,
       backgroundColor,
-      textColor: '#000000', // Always black text
+      textColor: 'inherit', // Use inherited text color for theme support
       alignment: 'left' // Always left aligned
     })
     setIsEditing(false)
@@ -144,11 +144,10 @@ export default function BannerBlockComponent({
           ) : (
             <div
               className={`rounded-lg p-4 cursor-pointer transition-all ${getFontSize()} text-left ${
-                text ? '' : 'border-2 border-dashed border-border text-muted-foreground'
+                text ? 'text-gray-900 dark:text-white' : 'border-2 border-dashed border-border text-muted-foreground'
               }`}
               style={{
-                backgroundColor: text ? backgroundColor : 'transparent',
-                color: text ? '#000000' : '#9CA3AF'
+                backgroundColor: text ? backgroundColor : 'transparent'
               }}
               onClick={(e) => {
                 e.stopPropagation()

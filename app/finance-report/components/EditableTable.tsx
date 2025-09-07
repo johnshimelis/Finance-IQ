@@ -58,42 +58,42 @@ const EditableTable: React.FC<EditableTableProps> = ({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse border border-gray-200 rounded-lg overflow-hidden min-w-full">
+      <table className="w-full border-collapse border border-border rounded-lg overflow-hidden min-w-full">
         <thead>
-          <tr className="bg-gray-50">
-            <th className="border border-gray-200 px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 min-w-0">
+          <tr className="bg-muted/50">
+            <th className="border border-border px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-foreground min-w-0">
               <EditableContent
                 loggedIn={loggedIn}
                 initialValue={headers.period}
                 onSave={(value) => handleHeaderChange('period', value)}
-                className="text-xs sm:text-sm font-semibold text-gray-900"
+                className="text-xs sm:text-sm font-semibold text-foreground"
                 richText={true}
               />
             </th>
-            <th className="border border-gray-200 px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 min-w-0">
+            <th className="border border-border px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-foreground min-w-0">
               <EditableContent
                 loggedIn={loggedIn}
                 initialValue={headers.revenue}
                 onSave={(value) => handleHeaderChange('revenue', value)}
-                className="text-xs sm:text-sm font-semibold text-gray-900"
+                className="text-xs sm:text-sm font-semibold text-foreground"
                 richText={true}
               />
             </th>
-            <th className="border border-gray-200 px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 min-w-0">
+            <th className="border border-border px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-foreground min-w-0">
               <EditableContent
                 loggedIn={loggedIn}
                 initialValue={headers.netIncome}
                 onSave={(value) => handleHeaderChange('netIncome', value)}
-                className="text-xs sm:text-sm font-semibold text-gray-900"
+                className="text-xs sm:text-sm font-semibold text-foreground"
                 richText={true}
               />
             </th>
-            <th className="border border-gray-200 px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 min-w-0">
+            <th className="border border-border px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-foreground min-w-0">
               <EditableContent
                 loggedIn={loggedIn}
                 initialValue={headers.grossProfitMargin}
                 onSave={(value) => handleHeaderChange('grossProfitMargin', value)}
-                className="text-xs sm:text-sm font-semibold text-gray-900"
+                className="text-xs sm:text-sm font-semibold text-foreground"
                 richText={true}
               />
             </th>
@@ -101,17 +101,17 @@ const EditableTable: React.FC<EditableTableProps> = ({
         </thead>
         <tbody>
           {tableData.map((row, rowIndex) => (
-            <tr key={rowIndex} className="hover:bg-gray-50">
-              <td className="border border-gray-200 px-2 sm:px-4 py-2 min-w-0">
+            <tr key={rowIndex} className="hover:bg-muted/30">
+              <td className="border border-border px-2 sm:px-4 py-2 min-w-0">
                 <EditableContent
                   loggedIn={loggedIn}
                   initialValue={row.period}
                   onSave={(value) => handleCellChange(rowIndex, 'period', value)}
-                  className="text-xs sm:text-sm font-medium text-gray-900"
+                  className="text-xs sm:text-sm font-medium text-foreground"
                   richText={true}
                 />
               </td>
-              <td className="border border-gray-200 px-2 sm:px-4 py-2 min-w-0">
+              <td className="border border-border px-2 sm:px-4 py-2 min-w-0">
                 <EditableContent
                   loggedIn={loggedIn}
                   initialValue={row.revenue}
@@ -120,7 +120,7 @@ const EditableTable: React.FC<EditableTableProps> = ({
                   richText={true}
                 />
               </td>
-              <td className="border border-gray-200 px-2 sm:px-4 py-2 min-w-0">
+              <td className="border border-border px-2 sm:px-4 py-2 min-w-0">
                 <EditableContent
                   loggedIn={loggedIn}
                   initialValue={row.netIncome}
@@ -129,7 +129,7 @@ const EditableTable: React.FC<EditableTableProps> = ({
                   richText={true}
                 />
               </td>
-              <td className="border border-gray-200 px-2 sm:px-4 py-2 min-w-0">
+              <td className="border border-border px-2 sm:px-4 py-2 min-w-0">
                 <EditableContent
                   loggedIn={loggedIn}
                   initialValue={row.grossProfitMargin}

@@ -903,7 +903,7 @@ export default function ReportTitleSection({
           {/* Logo Section */}
           <div className="flex justify-center mb-4 relative z-10">
             <div
-              className="w-50 h-50 flex items-center justify-center bg-white border border-border rounded-xl overflow-hidden cursor-pointer hover:border-blue-300 transition-colors"
+              className="w-50 h-50 flex items-center justify-center bg-background border border-border rounded-xl overflow-hidden cursor-pointer hover:border-blue-300 transition-colors"
               onClick={() => setIsSheetOpen(true)}
             >
               <img
@@ -1080,7 +1080,7 @@ export default function ReportTitleSection({
                     : "center",
               }}
             >
-              <div className="inline-flex items-center space-x-2 bg-white border border-border rounded-lg px-4 py-2 shadow-sm">
+              <div className="inline-flex items-center space-x-2 bg-background border border-border rounded-lg px-4 py-2 shadow-sm">
                 <span
                   className="text-sm font-medium"
                   style={{ color: getCurrentDisplaySettings().textColor }}
@@ -1104,7 +1104,7 @@ export default function ReportTitleSection({
                 
                 {/* Date Picker dropdown */}
                 { isDatePickerOpen && loggedIn && permissions?.canEdit && (
-                  <div className="absolute top-full right-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
+                  <div className="absolute top-full right-0 mt-1 bg-background border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
                     {/* View toggle */}
                     <div className="flex border-b border-border">
                       <button
@@ -1199,7 +1199,7 @@ export default function ReportTitleSection({
             <Button
               size="sm"
               variant="outline"
-              className="bg-white/90 backdrop-blur-sm border-blue-300 text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
+              className="bg-background/90 backdrop-blur-sm border-blue-300 text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/30"
               onClick={(e) => {
                 e.stopPropagation();
                 setIsSheetOpen(true);
@@ -1225,7 +1225,7 @@ export default function ReportTitleSection({
             }}
           />
           {/* Custom Drawer Content */}
-          <div className="w-[33vw] max-w-md h-full bg-white border-l border-border transform transition-transform duration-300 ease-in-out flex flex-col">
+          <div className="w-[33vw] max-w-md h-full bg-background border-l border-border transform transition-transform duration-300 ease-in-out flex flex-col">
             {/* Content - Scrollable Area */}
             <div className="flex-1 overflow-y-auto">
               <div className="p-6 space-y-6">
@@ -1653,7 +1653,7 @@ export default function ReportTitleSection({
           />
 
           {/* Drawer */}
-          <div className="w-[33vw] max-w-md h-full bg-white border-l border-border transform transition-transform duration-300 ease-in-out flex flex-col">
+          <div className="w-[33vw] max-w-md h-full bg-background border-l border-border transform transition-transform duration-300 ease-in-out flex flex-col">
             {/* Header */}
             <div className="border-b border-border p-6">
               <div className="flex items-center justify-between">

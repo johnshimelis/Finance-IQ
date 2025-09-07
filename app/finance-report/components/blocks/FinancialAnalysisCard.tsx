@@ -36,11 +36,11 @@ export default function FinancialAnalysisCard({
         ${
           isDragging
             ? "border-border opacity-50 shadow-lg scale-95"
-            : "border-border hover:border-border dark:hover:border-gray-500 hover:shadow-sm"
+            : "border-border hover:border-muted-foreground hover:shadow-sm"
         }
         ${
           isSingleItem
-            ? "bg-white dark:bg-gray-800 shadow-sm max-w-4xl mx-auto"
+            ? "bg-card shadow-sm max-w-4xl mx-auto"
             : ""
         }
         ${isSecondCard ? "mt-2" : ""}
@@ -65,7 +65,7 @@ export default function FinancialAnalysisCard({
             e.stopPropagation();
             onDelete(item.id);
           }}
-          className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
+          className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
           title="Delete card"
         >
           <Trash2 className="w-4 h-4" />
@@ -74,7 +74,7 @@ export default function FinancialAnalysisCard({
 
       {/* Card content with padding to accommodate the buttons */}
       <CardHeader className={`pb-2 ${isSingleItem ? "pt-12" : "pt-10"}`}>
-        <CardTitle className="text-fathom-navy dark:text-gray-100">
+        <CardTitle className="text-foreground">
           <EditableContent
             initialValue={item.title}
             onSave={(value) => handleUpdateItem({ title: value })}

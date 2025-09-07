@@ -308,10 +308,10 @@ export default function GroupedMetricsBlockComponent({
         </div>
       )}
 
-      <div className="bg-white rounded-lg border shadow-sm p-4">
+      <div className="bg-card rounded-lg border shadow-sm p-4">
         {/* Header */}
         <div className="mb-4 flex justify-between items-center">
-          <h3 className="text-base @sm:text-lg font-semibold text-gray-900">{block.title || "Financial Metrics"}</h3>
+          <h3 className="text-base @sm:text-lg font-semibold text-foreground">{block.title || "Financial Metrics"}</h3>
 
           {/* Layout Controls - Only show when selected */}
           {isSelected && (
@@ -372,8 +372,8 @@ export default function GroupedMetricsBlockComponent({
             const categoryColors = {
               profitability: { bg: "bg-green-50 dark:bg-green-900/20", icon: "text-green-600 dark:text-green-400", iconBg: "bg-green-100" },
               efficiency: { bg: "bg-blue-50 dark:bg-blue-900/20", icon: "text-blue-600 dark:text-blue-400", iconBg: "bg-blue-100" },
-              liquidity: { bg: "bg-purple-50", icon: "text-purple-600", iconBg: "bg-purple-100" },
-              growth: { bg: "bg-orange-50", icon: "text-orange-600", iconBg: "bg-orange-100" },
+              liquidity: { bg: "bg-purple-50 dark:bg-purple-900/20", icon: "text-purple-600 dark:text-purple-400", iconBg: "bg-purple-100" },
+              growth: { bg: "bg-orange-50 dark:bg-orange-900/20", icon: "text-orange-600 dark:text-orange-400", iconBg: "bg-orange-100" },
               default: { bg: "bg-muted", icon: "text-muted-foreground", iconBg: "bg-secondary" }
             }
             
@@ -396,11 +396,11 @@ export default function GroupedMetricsBlockComponent({
                     <div className={cn("p-2 rounded-full", colors.iconBg)}>
                       <IconComponent className={cn("h-4 w-4", colors.icon)} />
                     </div>
-                    <div className="text-xs @sm:text-sm font-medium text-gray-700">{metric.label}</div>
+                    <div className="text-xs @sm:text-sm font-medium text-muted-foreground">{metric.label}</div>
                   </div>
                   
                   <div className={cn(
-                    "font-bold text-gray-900",
+                    "font-bold text-foreground",
                     block.layout === 'row' ? "text-lg @sm:text-xl ml-auto" : "text-xl @sm:text-2xl mt-1"
                   )}>
                     {formatValue(value, metric.format)}

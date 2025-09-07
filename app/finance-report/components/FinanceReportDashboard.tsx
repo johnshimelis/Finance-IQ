@@ -78,7 +78,7 @@ const reportTemplates: ReportTemplate[] = [
     category: 'executive',
     estimatedTime: '3 min',
     features: ['Executive Summary', 'Key Metrics', 'Performance Charts', 'Future Outlook'],
-    color: 'bg-purple-50 border-purple-200',
+    color: 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800',
     blocks: ['executiveSummary', 'metrics', 'revenueChart', 'quarterlyTable', 'futureOutlook']
   },
   {
@@ -89,7 +89,7 @@ const reportTemplates: ReportTemplate[] = [
     category: 'executive',
     estimatedTime: '6 min',
     features: ['Executive Summary', 'Financial Highlights', 'Growth Metrics', 'Market Analysis'],
-    color: 'bg-indigo-50 border-indigo-200',
+    color: 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800',
     blocks: ['banner', 'executiveSummary', 'metrics', 'revenueChart', 'quarterlyTable', 'futureOutlook']
   },
   {
@@ -122,7 +122,7 @@ const reportTemplates: ReportTemplate[] = [
     category: 'analysis',
     estimatedTime: '3 min',
     features: ['Visual Charts', 'KPI Metrics', 'Performance Indicators', 'Trend Analysis'],
-    color: 'bg-orange-50 border-orange-200',
+    color: 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800',
     blocks: ['metrics', 'revenueChart', 'graph', 'chart', 'quarterlyTable']
   },
   {
@@ -133,7 +133,7 @@ const reportTemplates: ReportTemplate[] = [
     category: 'custom',
     estimatedTime: '7 min',
     features: ['Executive Summary', 'Financial Highlights', 'Strategic Initiatives', 'Risk Analysis', 'Outlook'],
-    color: 'bg-slate-50 border-slate-200',
+    color: 'bg-muted border-border',
     blocks: ['banner', 'executiveSummary', 'metrics', 'quarterlyTable', 'revenueChart', 'futureOutlook']
   },
   {
@@ -144,7 +144,7 @@ const reportTemplates: ReportTemplate[] = [
     category: 'custom',
     estimatedTime: '5 min',
     features: ['Budget Comparison', 'Variance Analysis', 'Performance Metrics', 'Explanatory Notes'],
-    color: 'bg-rose-50 border-rose-200',
+    color: 'bg-rose-50 dark:bg-rose-900/20 border-rose-200 dark:border-rose-800',
     blocks: ['executiveSummary', 'customTable', 'chart', 'graph', 'metrics']
   },
   {
@@ -155,7 +155,7 @@ const reportTemplates: ReportTemplate[] = [
     category: 'custom',
     estimatedTime: '4 min',
     features: ['Income Summary', 'Deduction Analysis', 'Tax Metrics', 'Compliance Data'],
-    color: 'bg-emerald-50 border-emerald-200',
+    color: 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800',
     blocks: ['incomeStatement', 'balanceSheet', 'customTable', 'metrics']
   },
   {
@@ -166,7 +166,7 @@ const reportTemplates: ReportTemplate[] = [
     category: 'custom',
     estimatedTime: '6 min',
     features: ['Financial Statements', 'Cash Flow Analysis', 'Debt Coverage', 'Business Overview'],
-    color: 'bg-cyan-50 border-cyan-200',
+    color: 'bg-cyan-50 dark:bg-cyan-900/20 border-cyan-200 dark:border-cyan-800',
     blocks: ['executiveSummary', 'incomeStatement', 'balanceSheet', 'cashFlow', 'metrics', 'futureOutlook']
   },
   {
@@ -177,7 +177,7 @@ const reportTemplates: ReportTemplate[] = [
     category: 'custom',
     estimatedTime: '3 min',
     features: ['KPI Metrics', 'Trend Charts', 'Performance Indicators', 'Goal Tracking'],
-    color: 'bg-violet-50 border-violet-200',
+    color: 'bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-800',
     blocks: ['metrics', 'revenueChart', 'graph', 'chart', 'customTable']
   }
 ]
@@ -222,7 +222,7 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
 }) => {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] bg-white">
+      <DialogContent className="sm:max-w-[425px] bg-background">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {variant === 'destructive' ? (
@@ -253,7 +253,7 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
           >
             {isLoading ? (
               <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                <div className="w-4 h-4 border-2 border-background border-t-transparent rounded-full animate-spin mr-2"></div>
                 Loading...
               </>
             ) : (
@@ -680,7 +680,7 @@ export default function FinanceReportDashboard({
   return (
     <div className="min-h-screen bg-muted">
       {/* Header */}
-      <div className="bg-white border-b border-border">
+      <div className="bg-background border-b border-border">
         <div className="max-w-7xl mx-auto px-6 py-8">
           <div className="flex justify-between items-start">
             <div>
@@ -703,7 +703,7 @@ export default function FinanceReportDashboard({
               <div className="text-sm text-muted-foreground mb-1">Current Period</div>
               <div className="relative date-picker-container">
                 <div
-                  className="text-lg font-semibold text-foreground border-b-2 border-dashed border-gray-400 hover:border-[#0074C7] cursor-pointer transition-colors duration-200 inline-block"
+                  className="text-lg font-semibold text-foreground border-b-2 border-dashed border-border hover:border-[#0074C7] cursor-pointer transition-colors duration-200 inline-block"
                   onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
                 >
                   {getSelectedPeriodText()}
@@ -711,7 +711,7 @@ export default function FinanceReportDashboard({
                 
                 {/* Date Picker dropdown */}
                 { isDatePickerOpen && (
-                  <div className="absolute top-full right-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
+                  <div className="absolute top-full right-0 mt-1 bg-background border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
                     {/* View toggle */}
                     <div className="flex border-b border-border">
                       <button
@@ -808,7 +808,7 @@ export default function FinanceReportDashboard({
               className={cn(
                 "px-6 py-2 rounded-md text-sm font-medium transition-colors",
                 activeTab === 'templates'
-                  ? "bg-white text-[#0074C7] shadow-sm"
+                  ? "bg-background text-[#0074C7] shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -822,7 +822,7 @@ export default function FinanceReportDashboard({
               className={cn(
                 "px-6 py-2 rounded-md text-sm font-medium transition-colors",
                 activeTab === 'saved'
-                  ? "bg-white text-[#0074C7] shadow-sm"
+                  ? "bg-background text-[#0074C7] shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -1119,15 +1119,13 @@ export default function FinanceReportDashboard({
                 {savedReports.map((report) => (
                   <Card 
                     key={report.id} 
-                    className={`relative group cursor-pointer transition-all hover:shadow-lg hover:scale-[1.02] finance-report-card ${
-                      report.color || 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
-                    }`}
+                    className={`relative group cursor-pointer transition-all hover:shadow-lg hover:scale-[1.02] finance-report-card bg-card border-border hover:border-muted-foreground/20`}
                   >
                     <CardHeader className="pb-4">
                       <div className="space-y-3">
                         <div className="flex items-start justify-between">
                           <div className="flex items-start gap-3 flex-1 min-w-0">
-                            <div className={`p-2 rounded-lg ${report.color || 'bg-blue-50 dark:bg-blue-900/20'} flex-shrink-0 mt-0.5`}>
+                            <div className="p-2 rounded-lg bg-muted/50 flex-shrink-0 mt-0.5">
                               {categoryIcons[report.category as keyof typeof categoryIcons] || <FileText className="w-6 h-6 text-[#0074C7]" />}
                             </div>
                             <CardTitle className="text-lg font-semibold text-foreground break-words leading-tight">
@@ -1165,7 +1163,7 @@ export default function FinanceReportDashboard({
                           <Badge variant="outline" className="text-xs flex-1 justify-center">
                             {report.estimated_time}
                           </Badge>
-                          <Badge variant="secondary" className={`text-xs flex-1 justify-center ${report.color || 'bg-blue-50 dark:bg-blue-900/20'}`}>
+                          <Badge variant="secondary" className="text-xs flex-1 justify-center">
                             {categoryLabels[report.category as keyof typeof categoryLabels] || 'Custom Report'}
                           </Badge>
                         </div>
@@ -1190,7 +1188,7 @@ export default function FinanceReportDashboard({
                               <Badge 
                                 key={tag} 
                                 variant="secondary" 
-                                className={`text-xs ${report.color || 'bg-blue-50 dark:bg-blue-900/20'}`}
+                                className="text-xs"
                               >
                                 {tag}
                               </Badge>

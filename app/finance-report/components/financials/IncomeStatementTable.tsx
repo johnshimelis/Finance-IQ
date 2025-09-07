@@ -517,10 +517,10 @@ export default function IncomeStatementTable({
     !periodKey || !currentPeriodData || !accountsData || rows.length === 0;
 
   return (
-    <div className={`rounded-lg border bg-white ${className}`}>
+    <div className={`rounded-lg border bg-card ${className}`}>
       {showHeader && (
         <div className="flex justify-between items-center px-6 py-4 border-b">
-          <h2 className="text-lg font-semibold">INCOME STATEMENT</h2>
+          <h2 className="text-lg font-semibold text-foreground">INCOME STATEMENT</h2>
           <div className="flex items-center space-x-2">
             <select
               className="border rounded px-2 py-1 text-sm"

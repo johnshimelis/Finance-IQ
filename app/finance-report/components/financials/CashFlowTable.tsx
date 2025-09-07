@@ -381,13 +381,13 @@ export default function CashFlowTable({
   };
 
   return (
-    <div className={`rounded-lg border bg-white ${className}`}>
+    <div className={`rounded-lg border bg-card ${className}`}>
       {showHeader && (
-        <div className="flex justify-between items-center px-6 py-4 border-b">
-          <h2 className="text-lg font-semibold">CASH FLOW STATEMENT</h2>
+        <div className="flex justify-between items-center px-6 py-4 border-b border-border">
+          <h2 className="text-lg font-semibold text-foreground">CASH FLOW STATEMENT</h2>
           <div className="flex items-center space-x-2">
             <select
-              className="border rounded px-2 py-1 text-sm"
+              className="border border-input rounded px-2 py-1 text-sm bg-background text-foreground"
               value={exportFormat}
               onChange={(e) => setExportFormat(e.target.value as any)}
             >
@@ -405,7 +405,7 @@ export default function CashFlowTable({
       )}
 
       {loading ? (
-        <div className="p-6 text-center">Loading...</div>
+        <div className="p-6 text-center text-muted-foreground">Loading...</div>
       ) : error ? (
         <div className="p-6 text-center text-red-600 dark:text-red-400">
           {error}

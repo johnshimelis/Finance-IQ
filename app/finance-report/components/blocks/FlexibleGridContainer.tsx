@@ -38,7 +38,7 @@ export const FlexibleGridItem: React.FC<FlexibleGridItemProps> = ({
     <div
       className={`
         transition-all duration-200 
-        ${isBeingDragged ? 'opacity-50 scale-95 border-2 border-dashed border-blue-300 z-50' : ''}
+        ${isBeingDragged ? 'opacity-50 scale-95 border-2 border-dashed border-primary z-50' : ''}
         ${isSingleItem ? 'w-full' : ''}
         ${className}
       `}
@@ -88,8 +88,8 @@ const StackingDropZone: React.FC<StackingDropZoneProps> = ({
       className={`w-full transition-all duration-200 flex items-center justify-center rounded-lg border-2 border-dashed
         ${isActive 
           ? isHovering 
-            ? 'bg-blue-200 border-blue-400 h-24 my-4 scale-105' 
-            : 'bg-blue-100 border-blue-300 h-20 my-3'
+            ? 'bg-primary/20 border-primary h-24 my-4 scale-105' 
+            : 'bg-primary/10 border-primary/60 h-20 my-3'
           : 'h-0 my-0 opacity-0 border-transparent'
         }
       `}
@@ -110,7 +110,7 @@ const StackingDropZone: React.FC<StackingDropZoneProps> = ({
       }}
     >
       {isActive && (
-        <div className={`text-blue-600 dark:text-blue-400 font-semibold text-center transition-all ${isHovering ? 'scale-110' : ''}`}>
+        <div className={`text-primary font-semibold text-center transition-all ${isHovering ? 'scale-110' : ''}`}>
           <div className="text-lg">📚</div>
           <div className="text-sm">{label}</div>
         </div>
@@ -131,8 +131,8 @@ const SideBySideDropZone: React.FC<{
       className={`h-full transition-all duration-200 flex items-center justify-center rounded-md border-2 border-dashed
         ${isActive 
           ? isHovering 
-            ? 'bg-blue-200 border-blue-400 w-16 mx-3 scale-105' 
-            : 'bg-blue-100 border-blue-300 w-12 mx-2'
+            ? 'bg-primary/20 border-primary w-16 mx-3 scale-105' 
+            : 'bg-primary/10 border-primary/60 w-12 mx-2'
           : 'w-0 mx-0 opacity-0 border-transparent'
         }
       `}
@@ -153,7 +153,7 @@ const SideBySideDropZone: React.FC<{
       }}
     >
       {isActive && (
-        <div className={`text-blue-600 dark:text-blue-400 font-bold text-center transition-all ${isHovering ? 'scale-110' : ''}`}>
+        <div className={`text-primary font-bold text-center transition-all ${isHovering ? 'scale-110' : ''}`}>
           <div className="text-xs">Side</div>
           <div className="text-lg">↔</div>
         </div>

@@ -22,7 +22,7 @@ interface SaveReportDialogProps {
     description?: string
     header?: any
   }
-  periodConfig: SelectedPeriod
+  periodConfig: SelectedPeriod | null
   userId?: string | null
   existingReport?: SavedReport | null
   isUpdating?: boolean
@@ -224,7 +224,7 @@ export default function SaveReportDialog({
           ,header: (reportConfig as any)?.header || ({} as any)
         },
         blocks: processedBlocks,
-        period_config: periodConfig,
+        period_config: periodConfig || undefined,
         estimated_time: estimatedTime,
         tags: tags.length > 0 ? tags : [],
         color: getColorForCategory(category as Category)
@@ -455,7 +455,7 @@ export default function SaveReportDialog({
               <div>
                 <span className="text-muted-foreground">Period:</span>
                 <span className="ml-2 font-medium">
-                  {periodConfig.viewMode} {periodConfig.year}
+                  {periodConfig ? `${periodConfig.viewMode} ${periodConfig.year}` : 'Not specified'}
                 </span>
               </div>
               <div>

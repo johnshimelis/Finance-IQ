@@ -906,7 +906,7 @@ export default function FinanceReportView({
       {/* Main Sidebar - Dynamic Position Overlay */}
       {isSidebarVisible && (
         <div
-          className="fixed left-16 bottom-0 z-50 w-80 bg-white border-r border-border shadow-lg transition-all duration-200"
+          className="fixed left-16 bottom-0 z-50 w-80 bg-background border-r border-border shadow-lg transition-all duration-200"
           style={{ top: isScrolled ? "0px" : "calc(100px + 80px)" }}
         >
           <ReportSidebar
