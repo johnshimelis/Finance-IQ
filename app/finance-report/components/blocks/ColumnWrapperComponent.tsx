@@ -115,17 +115,17 @@ export default function ColumnWrapperComponent({
   const getGridCols = () => {
     switch (block.columnCount) {
       case 1: return 'grid-cols-1'
-      case 2: return 'grid-cols-2'
-      case 3: return 'grid-cols-3'
+      case 2: return 'grid-cols-1 @sm:grid-cols-2'
+      case 3: return 'grid-cols-1 @sm:grid-cols-2 @lg:grid-cols-3'
       default: return 'grid-cols-1'
     }
   }
 
   return (
     <div
-      className={`group relative p-4 rounded-lg border transition-all ${
-        isSelected 
-          ? 'border-blue-500 bg-blue-50/20' 
+      className={`@container group relative p-4 rounded-lg border transition-all ${
+        isSelected
+          ? 'border-blue-500 bg-blue-50/20'
           : 'border-gray-200 hover:border-gray-300'
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
@@ -163,20 +163,6 @@ export default function ColumnWrapperComponent({
               <Minus className="w-4 h-4" />
             </Button>
           )}
-          {loggedIn && canEdit &&
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={(e) => {
-              e.stopPropagation()
-              onDelete(block.id)
-            }}
-            className="h-8 w-8 p-0 rounded-full"
-          >
-
-            <Trash2 className="w-4 h-4" />
-          </Button>
-          }
         </div>
       )}
 

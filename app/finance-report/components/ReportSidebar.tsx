@@ -544,6 +544,7 @@ export default function ReportSidebar({
                                           ]);
                                         }
                                       } else {
+                                        onClose()
                                         // Pass metricType if it exists on the block
                                         onAddBlock(
                                           block.type,

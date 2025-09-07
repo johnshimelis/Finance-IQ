@@ -315,8 +315,8 @@ export default function ExecutiveSummarySection({
         loggedIn={loggedIn}
         canEdit={canEdit}
       >
-        <div className={isInColumn ? "text-sm" : "text-base"}>
-          <ExecutiveSummary 
+        <div className={isInColumn ? "text-sm w-full" : "w-full text-base"}>
+          <ExecutiveSummary
             canEdit={canEdit}
             loggedIn={loggedIn}
             heading={reportData.executiveSummaryTitle || "Executive Summary"}

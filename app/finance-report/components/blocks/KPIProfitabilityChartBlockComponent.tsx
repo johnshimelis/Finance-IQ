@@ -438,7 +438,7 @@ export default function KPIProfitabilityChartBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <h2 className="text-base font-semibold text-gray-900">Chart Settings</h2>

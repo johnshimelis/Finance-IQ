@@ -39,6 +39,7 @@ interface GLAccountComparisonBlock {
   sortBy: 'value' | 'name' | 'change'
   sortOrder: 'asc' | 'desc'
   showGrid: boolean
+  h: number
 }
 
 interface GLAccountComparisonBlockComponentProps {
@@ -1024,14 +1025,6 @@ export default function GLAccountComparisonBlockComponent({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
     >
-      {/* Drag handle */}
-      <div className="absolute top-2 left-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-        <div className="flex-shrink-0 cursor-grab active:cursor-grabbing">
-          {loggedIn && canEdit &&
-          <GripVertical className="w-4 h-4 text-gray-400" />
-          }
-        </div>
-      </div>
 
       {/* Edit and Delete buttons - appear on hover */}
       <div className="absolute top-2 right-2 z-10 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1045,16 +1038,7 @@ export default function GLAccountComparisonBlockComponent({
         >
           <Edit className="h-4 w-4 text-gray-600" />
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => onDelete(block.id)}
-          className="h-8 w-8 p-0 hover:bg-red-50 bg-white/80 backdrop-blur-sm text-red-600"
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
         </div>
-
         }
 
 

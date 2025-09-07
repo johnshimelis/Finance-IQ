@@ -562,23 +562,23 @@ export default function MetricsBlockComponent({
     return sizeMap[currentBlock.cardSize]
   }, [currentBlock.cardSize, isInColumn])
 
-  // Get text size classes
+
   const getTextSizeClasses = React.useCallback(() => {
     const sizeMap = {
       small: {
-        label: isInColumn ? 'text-xs' : 'text-sm',
-        value: isInColumn ? 'text-sm' : 'text-lg',
-        icon: isInColumn ? 'w-3 h-3' : 'w-4 h-4'
+        label: isInColumn ? 'text-xs' : 'text-xs @sm:text-sm',
+        value: isInColumn ? 'text-sm' : 'text-sm @sm:text-lg',
+        icon: isInColumn ? 'w-3 h-3' : 'w-3 h-3 @sm:w-4 @sm:h-4'
       },
       medium: {
-        label: isInColumn ? 'text-xs' : 'text-sm',
-        value: isInColumn ? 'text-lg' : 'text-2xl',
-        icon: isInColumn ? 'w-3 h-3' : 'w-4 h-4'
+        label: isInColumn ? 'text-xs' : 'text-xs @sm:text-sm @md:text-base',
+        value: isInColumn ? 'text-lg' : 'text-lg @sm:text-xl @md:text-2xl',
+        icon: isInColumn ? 'w-3 h-3' : 'w-3 h-3 @sm:w-4 @sm:h-4'
       },
       large: {
-        label: isInColumn ? 'text-sm' : 'text-base',
-        value: isInColumn ? 'text-xl' : 'text-3xl',
-        icon: isInColumn ? 'w-4 h-4' : 'w-5 h-5'
+        label: isInColumn ? 'text-sm' : 'text-xs @sm:text-sm @md:text-base',
+        value: isInColumn ? 'text-xl' : 'text-xl @sm:text-2xl @md:text-3xl',
+        icon: isInColumn ? 'w-4 h-4' : 'w-4 h-4 @sm:w-5 @sm:h-5'
       }
     }
     return sizeMap[currentBlock.cardSize]
@@ -618,7 +618,7 @@ export default function MetricsBlockComponent({
             ? 'border-blue-400 bg-blue-50 scale-105' 
             : 'border-gray-300 bg-gray-50/50 hover:border-blue-300 hover:bg-blue-50/50'
           }
-          ${isNewRow ? 'min-h-[120px] w-full' : 'min-h-[120px] flex-1 min-w-[200px] max-w-[300px]'}
+          ${isNewRow ? 'min-h-[120px] w-full' : 'min-h-[120px] flex-1 min-w-0'}
           flex items-center justify-center group cursor-pointer
         `}
         onDragOver={(e) => {
@@ -644,7 +644,7 @@ export default function MetricsBlockComponent({
           handleCardDrop(e, rowIndex, columnIndex);
         }}
       >
-        <div className="flex flex-col items-center gap-2 text-gray-400 group-hover:text-blue-500 transition-colors">
+        <div className="flex flex-col items-center gap-2 text-gray-400 transition-colors">
           <Plus className={isActive ? "w-8 h-8" : "w-6 h-6"} />
           <span className="text-xs font-medium">
             {isNewRow 
@@ -682,27 +682,24 @@ export default function MetricsBlockComponent({
             <div key={rowKey} className="w-full relative">
               {/* When not dragging, only render actual cards in a flexible container that fills the row */}
               {!draggedCardId && !isDraggingRef.current ? (
-                <div className="flex gap-4 w-full">
+                <div className="grid grid-cols-1 @md:grid-cols-2 @xl:grid-cols-3 @2xl:grid-cols-4 gap-4 w-full">
                   {sortedCardsInRow.map((card) => {
                     const IconComponent = getIconComponent(card.icon);
 
                     // Generate a stable card key
                     const cardKey = `card-${card.id}-${card.rowIndex}-${card.columnIndex}`;
 
-                    // Calculate width based on number of cards - all cards share the width evenly
-                    const cardWidthClass = cardsCount === 1 ? 'w-full' : 
-                                          cardsCount === 2 ? 'w-1/2' : 
-                                          cardsCount === 3 ? 'w-1/3' : 
-                                          'w-1/4';
+                    // Grid handles responsive sizing automatically
+                    const cardWidthClass = 'min-w-0';
 
                     return (
-                      <Card 
-                        key={cardKey} 
+                      <Card
+                        key={cardKey}
                         className={`
                           border border-gray-200 transition-all group/card
-                          ${cardWidthClass} min-w-0 
+                          flex-1 min-w-0
                           cursor-grab hover:cursor-grab
-                          hover:shadow-md hover:border-gray-300
+
                         `}
                         draggable={true}
                         onDragStart={(e) => {
@@ -844,7 +841,7 @@ export default function MetricsBlockComponent({
                 </div>
               ) : (
                 // When dragging, show all positions with drop zones for empty spots
-                <div className="flex gap-4 w-full">
+                <div className="grid grid-cols-1 @sm:grid-cols-2 @lg:grid-cols-4 gap-4 w-full">
                   {Array.from({ length: 4 }).map((_, columnIndex) => {
                     const card = row[columnIndex];
                     
@@ -864,8 +861,7 @@ export default function MetricsBlockComponent({
                             flex-1 min-w-0 
                             ${isDraggedCard ? 'opacity-50 scale-95 cursor-grabbing' : 'cursor-grab hover:cursor-grab'}
                             hover:shadow-md hover:border-gray-300
-                            ${currentBlock.cardSize === 'small' ? 'max-w-[250px]' : 
-                              currentBlock.cardSize === 'medium' ? 'max-w-[300px]' : 'max-w-[350px]'}
+
                           `}
                           draggable={true}
                           onDragStart={(e) => {
@@ -983,9 +979,9 @@ export default function MetricsBlockComponent({
                     } else {
                       // Empty position - render drop zone when dragging
                       return (
-                        <div 
-                          key={`empty-${rowIndex}-${columnIndex}`} 
-                          className="flex-1 min-w-[200px] max-w-[300px]"
+                        <div
+                          key={`empty-${rowIndex}-${columnIndex}`}
+                          className="min-w-0 flex-1"
                         >
                           {renderDropZone(rowIndex, columnIndex)}
                         </div>
@@ -1013,40 +1009,27 @@ export default function MetricsBlockComponent({
 
   return (
     <div
-      className={`group relative p-4 rounded-lg border-2 transition-all ${
-        isSelected 
-          ? 'border-blue-500 bg-blue-50' 
-          : 'border-transparent hover:border-gray-200 hover:bg-gray-50'
+      className={`@container group relative rounded-lg border-2 transition-all ${
+        isSelected
+          ? 'border-blue-500 bg-blue-50'
+          : 'border-transparent '
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
-      draggable
+      draggable={true}
       onDragStart={(e) => {
-        // Make sure we have blockDragStart before calling it
         if (blockDragStart) blockDragStart(e);
       }}
       onDragOver={(e) => {
-        // Prevent default to allow drop and call parent handler if exists
         e.preventDefault();
         if (blockDragOver) blockDragOver(e);
       }}
       onDrop={(e) => {
         e.preventDefault();
-        // Only call parent drop handler if we're not handling card drops internally
-        if (!isDraggingRef.current && blockDrop) {
-          blockDrop(e);
-        }
+        if (blockDrop) blockDrop(e);
       }}
     >
       <div className="flex items-start gap-3">
-        { loggedIn && canEdit &&
-        <div 
-          className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <GripVertical className="w-4 h-4 text-gray-400" />
-        </div>
-        }
-        
+
         <div className="flex-1">
           {/* Header with title and controls */}
           <div className="flex items-center justify-between mb-4">
@@ -1229,7 +1212,7 @@ export default function MetricsBlockComponent({
             <div className={
               currentBlock.layout === 'row' ? 'flex flex-wrap gap-4' :
               currentBlock.layout === 'column' ? 'flex flex-col gap-4' :
-              isInColumn ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'
+              isInColumn ? '@container grid grid-cols-1 gap-3' : '@container grid grid-cols-1 @lg:grid-cols-2 @2xl:grid-cols-4 gap-4'
             }>
               {currentBlock.availableCards
                 .filter(card => card.isVisible)
@@ -1288,22 +1271,6 @@ export default function MetricsBlockComponent({
               'Sample metrics shown. Connect your financial data for accurate metrics.'
             )}
           </div>
-        </div>
-        
-        <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-          { loggedIn && canEdit &&
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={(e) => {
-              e.stopPropagation()
-              onDelete(block.id)
-            }}
-            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
-          }
         </div>
       </div>
     </div>

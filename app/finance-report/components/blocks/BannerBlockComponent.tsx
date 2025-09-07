@@ -76,7 +76,7 @@ export default function BannerBlockComponent({
   }
 
   const getFontSize = () => {
-    return isInColumn ? 'text-sm' : 'text-base'
+    return isInColumn ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'
   }
 
   return (
@@ -86,7 +86,7 @@ export default function BannerBlockComponent({
           ? 'border-blue-500 bg-blue-50' 
           : isDropTarget
           ? 'border-green-400 bg-green-50 border-dashed'
-          : 'border-transparent hover:border-gray-200 hover:bg-gray-50'
+          : 'border-transparent'
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable
@@ -97,15 +97,7 @@ export default function BannerBlockComponent({
       onDrop={onDrop}
     >
       <div className="flex items-start gap-3">
-        {loggedIn && 
-        <div 
-          className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <GripVertical className="w-4 h-4 text-gray-400" />
-        </div>
-        }
-        
+
         <div className="flex-1">
           { loggedIn && canEdit && isEditing ? (
             <div className="space-y-4">
@@ -130,8 +122,8 @@ export default function BannerBlockComponent({
                       key={option.name}
                       onClick={() => handleColorChange(option.color)}
                       className={`w-8 h-8 rounded-full border-2 transition-all hover:scale-110 ${
-                        backgroundColor === option.color 
-                          ? 'border-gray-800 ring-2 ring-gray-400' 
+                        backgroundColor === option.color
+                          ? 'border-gray-800 ring-2 ring-gray-400'
                           : 'border-gray-300'
                       }`}
                       style={{ backgroundColor: option.color }}
@@ -167,22 +159,6 @@ export default function BannerBlockComponent({
               {text || 'Click to add banner text...'}
             </div>
           )}
-        </div>
-        
-        <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-          {loggedIn &&  canEdit &&
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={(e) => {
-              e.stopPropagation()
-              onDelete(block.id)
-            }}
-            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
-          }
         </div>
 
       </div>

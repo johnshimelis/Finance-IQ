@@ -437,8 +437,6 @@ export default function KPIEfficiencyChartBlockComponent({
     setEditSidebarOpen(false)
   }
 
-  const canEdit = permissions?.canEdit;
-
   const updatePreviewData = (field: string, value: any) => {
     setPreviewData(prev => ({
       ...prev,
@@ -482,7 +480,7 @@ export default function KPIEfficiencyChartBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <h2 className="text-base font-semibold text-gray-900">Chart Settings</h2>
@@ -786,16 +784,6 @@ export default function KPIEfficiencyChartBlockComponent({
             >
               <Edit className="w-4 h-4" />
             </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleDelete}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
-              title="Delete chart"
-            >
-              <Trash2 className="w-4 h-4" />
-            </Button>
-
             </div>
             }
 

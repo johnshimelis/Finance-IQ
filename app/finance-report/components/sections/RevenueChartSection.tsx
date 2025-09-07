@@ -338,13 +338,13 @@ export default function RevenueChartSection({
             </div>
           ) : (
             <>
-              <div className="h-80">
+              <div className="min-h-[300px] h-full flex flex-col">
                 <ChartComponent
                   canEdit={canEdit}
                   loggedIn={loggedIn || true}
                   metrics={allMetricsData}
                   yearRange={selectedPeriod.year}
-                  height={320}
+                  className="min-h-[300px] h-full"
                   showLegend={chartConfig?.showLegend ?? true}
                   showGrid={chartConfig?.showGrid ?? true}
                   disableInteraction={true}
@@ -353,7 +353,7 @@ export default function RevenueChartSection({
               
               {/* Summary Cards - Conditional based on showSummary */}
               {(chartConfig?.showSummary ?? true) && (
-                <div className="mt-4 grid grid-cols-3 gap-4">
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <div className="p-3 bg-gray-50 rounded-lg">
                     <div className="text-sm text-gray-600">Revenue</div>
                     <div className="mt-1 text-lg font-semibold" style={{ color: getMetricColor('revenue') }}>

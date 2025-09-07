@@ -49,6 +49,7 @@ interface ProfitabilityGraphBlock {
   position: number;
   title: string;
   description: string;
+  h: number;
 }
 
 interface ProfitabilityGraphBlockComponentProps {
@@ -816,15 +817,6 @@ export default function ProfitabilityGraphBlockComponent({
               title="Edit chart settings"
             >
               <Edit className="w-4 h-4" />
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleDelete}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
-              title="Delete chart"
-            >
-              <Trash2 className="w-4 h-4" />
             </Button>
             </div>
             }

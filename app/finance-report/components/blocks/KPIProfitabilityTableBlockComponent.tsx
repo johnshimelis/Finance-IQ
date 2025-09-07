@@ -604,15 +604,6 @@ export default function KPIProfitabilityTableBlockComponent({
             >
               <Edit className="w-4 h-4" />
             </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleDelete}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
-              title="Delete table"
-            >
-              <Trash2 className="w-4 h-4" />
-            </Button>
             </div>
             }
           </div>

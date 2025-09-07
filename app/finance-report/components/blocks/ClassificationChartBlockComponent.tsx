@@ -172,7 +172,7 @@ export default function ClassificationChartBlockComponent({
           'group relative p-4 rounded-lg border-2 transition-all',
           isSelected
             ? 'border-blue-500 bg-blue-50'
-            : 'border-transparent hover:border-gray-200 hover:bg-gray-50',
+            : 'border-transparent',
           isDragging ? 'opacity-50' : ''
         )}
         onClick={onSelect}
@@ -182,12 +182,6 @@ export default function ClassificationChartBlockComponent({
         onDrop={onDrop}
       >
         <div className="flex items-start gap-3">
-          <div
-            className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            <GripVertical className="w-4 h-4 text-gray-400" />
-          </div>
 
           <div className="flex-1">
             <div className="flex justify-between items-center mb-4">
@@ -232,7 +226,7 @@ export default function ClassificationChartBlockComponent({
         'group relative p-4 rounded-lg border-2 transition-all',
         isSelected
           ? 'border-blue-500 bg-blue-50'
-          : 'border-transparent hover:border-gray-200 hover:bg-gray-50',
+          : 'border-transparent',
         isDragging ? 'opacity-50' : ''
       )}
       onClick={onSelect}
@@ -242,13 +236,6 @@ export default function ClassificationChartBlockComponent({
       onDrop={onDrop}
     >
       <div className="flex items-start gap-3">
-        <div
-          className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <GripVertical className="w-4 h-4 text-gray-400" />
-        </div>
-
         <div className="flex-1">
           <div className="flex justify-between items-center mb-4">
             <EditableContent
