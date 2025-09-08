@@ -64,14 +64,14 @@ export default function DashboardGrossProfitMarginCard({
       const revenue = periodData
         .filter((item) => item.account_type === "Income")
         .reduce(
-          (sum, item) => sum + Math.abs(parseFloat(item.balance || 0)),
+          (sum, item) => sum + Math.abs(parseFloat(item.balance || "0")),
           0
         );
 
       const cogs = periodData
         .filter((item) => item.account_type === "COGS")
         .reduce(
-          (sum, item) => sum + Math.abs(parseFloat(item.balance || 0)),
+          (sum, item) => sum + Math.abs(parseFloat(item.balance || "0")),
           0
         );
 
@@ -103,9 +103,7 @@ export default function DashboardGrossProfitMarginCard({
   // Render sparkline
   const renderSparkline = (values: number[]) => {
     if (!values || values.length < 2) {
-      return (
-        <div className="w-full h-full bg-muted/20 rounded opacity-50" />
-      );
+      return <div className="w-full h-full bg-muted/20 rounded opacity-50" />;
     }
 
     const min = Math.min(...values);
@@ -149,37 +147,46 @@ export default function DashboardGrossProfitMarginCard({
 
   return (
     <Card className="h-full">
-      <CardContent className="p-4 flex flex-col h-full">
-        <div className="flex items-center justify-between mb-2">
-          <div className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+      <CardContent className="p-4 kpi-card-container">
+        <div className="kpi-card-header">
+          <div className="dashboard-text-title" title={title}>
             {title}
           </div>
         </div>
 
-        <div className="text-2xl font-semibold text-foreground mb-2">
-          {marginData.currentValue.toFixed(2)}%
-        </div>
+        <div className="kpi-card-content">
+          <div className="kpi-card-value-section">
+            <div className="dashboard-text-value">
+              {marginData.currentValue.toFixed(2)}%
+            </div>
+          </div>
 
-        <div className="flex items-center gap-2 text-sm mb-3">
-          <span
-            className={`inline-flex items-center gap-1 ${
-              isPositive ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
-            }`}
-          >
-            {isPositive ? (
-              <TrendingUp className="h-3 w-3" />
-            ) : (
-              <TrendingDown className="h-3 w-3" />
-            )}
-            {isPositive ? "↑" : "↓"} {Math.abs(marginData.change).toFixed(2)}%
-          </span>
-          <span className="text-muted-foreground">
-            from last period
-          </span>
-        </div>
+          <div className="kpi-card-trend-section">
+            <span
+              className={`dashboard-text-trend inline-flex items-center gap-1 ${
+                isPositive
+                  ? "text-green-600 dark:text-green-400"
+                  : "text-red-600 dark:text-red-400"
+              }`}
+            >
+              {isPositive ? (
+                <TrendingUp className="h-3 w-3 flex-shrink-0" />
+              ) : (
+                <TrendingDown className="h-3 w-3 flex-shrink-0" />
+              )}
+              <span className="flex-shrink-0">
+                {isPositive ? "↑" : "↓"}{" "}
+                {Math.abs(marginData.change).toFixed(2)}%
+              </span>
+            </span>
+            <span className="dashboard-text-secondary flex-shrink-0">
+              from last period
+            </span>
+          </div>
 
-        <div className="mt-auto flex-1 min-h-0">
-          {renderSparkline(marginData.sparkline)}
+          <div className="kpi-card-sparkline">
+            {renderSparkline(marginData.sparkline)}
+          </div>
         </div>
       </CardContent>
     </Card>

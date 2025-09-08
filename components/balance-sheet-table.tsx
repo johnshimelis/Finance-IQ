@@ -183,15 +183,15 @@ const getIndentationClass = (level: number) => {
 // Helper function to get font weight and styling based on row type
 const getRowStyling = (row: Row) => {
   if (row.isNetTotal) {
-    return "font-bold text-slate-900 border-t-2 border-b-2 border-slate-800";
+    return "font-bold border-t-2 border-b-2";
   }
   if (row.isTotal) {
-    return "font-semibold text-slate-800 border-t border-b border-slate-300";
+    return "font-semibold border-t border-b";
   }
   if (row.isSubheader) {
-    return "font-medium text-slate-700";
+    return "font-medium";
   }
-  return "text-slate-600";
+  return "";
 };
 
 /* ═════════ COMPONENT ═════════ */
@@ -303,13 +303,11 @@ export default function BalanceSheetTable({
   return (
     <div className={`${className}`}>
       {/* Header */}
-      <div className="flex justify-between items-center px-2 py-6 border-b border-slate-200">
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-          BALANCE SHEET
-        </h1>
+      <div className="flex justify-between items-center px-2 py-6 border-b">
+        <h1 className="text-2xl font-bold tracking-tight">BALANCE SHEET</h1>
         <div className="flex items-center space-x-3">
           <select
-            className="border border-slate-300 rounded-md px-3 py-2 text-sm bg-white text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="border rounded-md px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             value={exportFormat}
             onChange={(e) => setExportFormat(e.target.value as any)}
           >
@@ -327,9 +325,7 @@ export default function BalanceSheetTable({
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-slate-500">
-          Loading financial data...
-        </div>
+        <div className="py-12 text-center">Loading financial data...</div>
       ) : error ? (
         <div className="py-12 text-center text-red-600 dark:text-red-400">
           {error}
@@ -338,14 +334,14 @@ export default function BalanceSheetTable({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-t-2 border-b-2 border-slate-800">
-                <th className="px-4 py-3 text-left font-semibold text-slate-900 text-xs uppercase tracking-wide">
+              <tr className="border-t-2 border-b-2">
+                <th className="px-4 py-3 text-left font-semibold text-xs uppercase tracking-wide">
                   Account
                 </th>
-                <th className="px-4 py-3 text-right font-semibold text-slate-900 text-xs uppercase tracking-wide">
+                <th className="px-4 py-3 text-right font-semibold text-xs uppercase tracking-wide">
                   Type
                 </th>
-                <th className="px-4 py-3 text-right font-semibold text-slate-900 text-xs uppercase tracking-wide">
+                <th className="px-4 py-3 text-right font-semibold text-xs uppercase tracking-wide">
                   Amount
                 </th>
               </tr>
@@ -369,7 +365,7 @@ export default function BalanceSheetTable({
                               r.level === 0 ? r.section! : r.id;
                             toggleSection(sectionToToggle);
                           }}
-                          className="mr-3 inline-flex items-center text-slate-400 hover:text-slate-600 focus:outline-none transition-colors"
+                          className="mr-3 inline-flex items-center focus:outline-none transition-colors"
                         >
                           {expandedSections[
                             r.level === 0 ? r.section! : r.id
@@ -391,7 +387,7 @@ export default function BalanceSheetTable({
                       </span>
                     </div>
                   </td>
-                  <td className="px-4 py-2 text-right text-xs text-slate-600">
+                  <td className="px-4 py-2 text-right text-xs">
                     {/* Hide account type for section headers when expanded, just like amounts */}
                     {r.isSubheader
                       ? !expandedSections[r.level === 0 ? r.section! : r.id]

@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 
 interface Account {
   id: string;
@@ -27,11 +27,17 @@ interface AccountsTableProps {
   error: string | null;
 }
 
-export default function AccountsTable({ data, loading, error }: AccountsTableProps) {
-  const [viewMode, setViewMode] = useState<'table' | 'json'>('table');
+export default function AccountsTable({
+  data,
+  loading,
+  error,
+}: AccountsTableProps) {
+  const [viewMode, setViewMode] = useState<"table" | "json">("table");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [activeTab, setActiveTab] = useState<'all' | 'active' | 'inactive'>('all');
+  const [activeTab, setActiveTab] = useState<"all" | "active" | "inactive">(
+    "all"
+  );
 
   if (loading) {
     return (
@@ -70,17 +76,18 @@ export default function AccountsTable({ data, loading, error }: AccountsTablePro
   if (!data || !data.items || data.items.length === 0) {
     return (
       <div className="w-full p-4 bg-white rounded-lg border border-border shadow-sm">
-        <h2 className="text-lg font-medium text-foreground">No accounts data available</h2>
+        <h2 className="text-lg font-medium text-foreground">
+          No accounts data available
+        </h2>
       </div>
     );
   }
 
-
   // Filter accounts based on active tab
-  const filteredAccounts = data.items.filter(account => {
-    if (activeTab === 'all') return true;
-    if (activeTab === 'active') return account.isinactive !== 'T';
-    if (activeTab === 'inactive') return account.isinactive === 'T';
+  const filteredAccounts = data.items.filter((account) => {
+    if (activeTab === "all") return true;
+    if (activeTab === "active") return account.isinactive !== "T";
+    if (activeTab === "inactive") return account.isinactive === "T";
     return true;
   });
 
@@ -88,13 +95,16 @@ export default function AccountsTable({ data, loading, error }: AccountsTablePro
   const totalPages = Math.ceil(filteredAccounts.length / itemsPerPage);
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = filteredAccounts.slice(indexOfFirstItem, indexOfLastItem);
+  const currentItems = filteredAccounts.slice(
+    indexOfFirstItem,
+    indexOfLastItem
+  );
 
   // Pagination controls
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-  const nextPage = () => setCurrentPage(prev => Math.min(prev + 1, totalPages));
-  const prevPage = () => setCurrentPage(prev => Math.max(prev - 1, 1));
-
+  const nextPage = () =>
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+  const prevPage = () => setCurrentPage((prev) => Math.max(prev - 1, 1));
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
@@ -102,21 +112,21 @@ export default function AccountsTable({ data, loading, error }: AccountsTablePro
         <h2 className="text-lg font-medium text-foreground">ACCOUNTS</h2>
         <div className="flex space-x-2">
           <button
-            onClick={() => setViewMode('table')}
+            onClick={() => setViewMode("table")}
             className={`px-3 py-1 text-sm rounded-md ${
-              viewMode === 'table'
-                ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                : 'bg-secondary text-foreground hover:bg-secondary'
+              viewMode === "table"
+                ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                : "bg-secondary text-foreground hover:bg-secondary"
             }`}
           >
             Table View
           </button>
           <button
-            onClick={() => setViewMode('json')}
+            onClick={() => setViewMode("json")}
             className={`px-3 py-1 text-sm rounded-md ${
-              viewMode === 'json'
-                ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                : 'bg-secondary text-foreground hover:bg-secondary'
+              viewMode === "json"
+                ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                : "bg-secondary text-foreground hover:bg-secondary"
             }`}
           >
             JSON View
@@ -124,46 +134,46 @@ export default function AccountsTable({ data, loading, error }: AccountsTablePro
         </div>
       </div>
 
-      {viewMode === 'table' ? (
+      {viewMode === "table" ? (
         <>
           <div className="px-6 py-3 bg-muted border-b border-border">
             <div className="flex items-center">
               <div className="flex space-x-1">
                 <button
                   onClick={() => {
-                    setActiveTab('all');
+                    setActiveTab("all");
                     setCurrentPage(1);
                   }}
                   className={`px-3 py-1 text-sm rounded-md ${
-                    activeTab === 'all'
-                      ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                      : 'bg-white text-foreground hover:bg-secondary'
+                    activeTab === "all"
+                      ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                      : "bg-white text-foreground hover:bg-secondary"
                   }`}
                 >
                   All
                 </button>
                 <button
                   onClick={() => {
-                    setActiveTab('active');
+                    setActiveTab("active");
                     setCurrentPage(1);
                   }}
                   className={`px-3 py-1 text-sm rounded-md ${
-                    activeTab === 'active'
-                      ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                      : 'bg-white text-foreground hover:bg-secondary'
+                    activeTab === "active"
+                      ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                      : "bg-white text-foreground hover:bg-secondary"
                   }`}
                 >
                   Active
                 </button>
                 <button
                   onClick={() => {
-                    setActiveTab('inactive');
+                    setActiveTab("inactive");
                     setCurrentPage(1);
                   }}
                   className={`px-3 py-1 text-sm rounded-md ${
-                    activeTab === 'inactive'
-                      ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                      : 'bg-white text-foreground hover:bg-secondary'
+                    activeTab === "inactive"
+                      ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                      : "bg-white text-foreground hover:bg-secondary"
                   }`}
                 >
                   Inactive
@@ -172,8 +182,8 @@ export default function AccountsTable({ data, loading, error }: AccountsTablePro
 
               <div className="ml-auto flex items-center space-x-2">
                 <span className="text-sm text-muted-foreground">Show:</span>
-                <select 
-                  value={itemsPerPage} 
+                <select
+                  value={itemsPerPage}
                   onChange={(e) => {
                     setItemsPerPage(Number(e.target.value));
                     setCurrentPage(1);
@@ -206,18 +216,24 @@ export default function AccountsTable({ data, loading, error }: AccountsTablePro
                     key={account.id}
                     className="border-b border-border text-sm text-foreground last:border-0 hover:bg-muted"
                   >
-                    <td className="px-6 py-4 font-medium">{account.accountsearchdisplaynamecopy}</td>
+                    <td className="px-6 py-4 font-medium">
+                      {account.accountsearchdisplaynamecopy}
+                    </td>
                     <td className="px-6 py-4">{account.acctnumber}</td>
                     <td className="px-6 py-4">{account.accttype}</td>
                     <td className="px-6 py-4">{account.currency_name}</td>
-                    <td className="px-6 py-4">{account.parent_account || '-'}</td>
                     <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded-full text-xs ${
-                        account.isinactive === 'T' 
-                          ? 'bg-red-100 text-red-800' 
-                          : 'bg-green-100 text-green-800 dark:text-green-300'
-                      }`}>
-                        {account.isinactive === 'T' ? 'Inactive' : 'Active'}
+                      {account.parent_account || "-"}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs ${
+                          account.isinactive === "T"
+                            ? "bg-red-100 text-red-800"
+                            : "bg-green-100 text-green-800 dark:text-green-300 dark:bg-green-900/20"
+                        }`}
+                      >
+                        {account.isinactive === "T" ? "Inactive" : "Active"}
                       </span>
                     </td>
                   </tr>
@@ -226,15 +242,17 @@ export default function AccountsTable({ data, loading, error }: AccountsTablePro
             </table>
           </div>
 
-          <div className="px-6 py-3 bg-muted border-t border-border flex items-center justify-between">
+          <div className="px-6 py-3 bg-muted border-t border-border flex items-center justify-between ">
             <div className="text-sm text-muted-foreground">
-              Showing {indexOfFirstItem + 1}-{Math.min(indexOfLastItem, filteredAccounts.length)} of {filteredAccounts.length} accounts
+              Showing {indexOfFirstItem + 1}-
+              {Math.min(indexOfLastItem, filteredAccounts.length)} of{" "}
+              {filteredAccounts.length} accounts
             </div>
             <div className="flex space-x-1">
               <button
                 onClick={prevPage}
                 disabled={currentPage === 1}
-                className="px-3 py-1 rounded border border-border bg-white text-foreground disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-3 py-1 rounded border border-border bg-white text-foreground disabled:opacity-50 disabled:cursor-not-allowed "
               >
                 Previous
               </button>
@@ -250,15 +268,15 @@ export default function AccountsTable({ data, loading, error }: AccountsTablePro
                 } else {
                   pageNum = currentPage - 2 + i;
                 }
-                
+
                 return (
                   <button
                     key={pageNum}
                     onClick={() => paginate(pageNum)}
                     className={`w-8 h-8 flex items-center justify-center rounded ${
                       currentPage === pageNum
-                        ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                        : 'border border-border bg-white text-foreground hover:bg-secondary'
+                        ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                        : "border border-border bg-white text-foreground hover:bg-secondary"
                     }`}
                   >
                     {pageNum}
@@ -284,4 +302,4 @@ export default function AccountsTable({ data, loading, error }: AccountsTablePro
       )}
     </div>
   );
-} 
+}

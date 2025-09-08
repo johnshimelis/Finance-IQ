@@ -18,10 +18,11 @@ interface Notification {
   };
   category?: 'netsuite' | 'data' | 'auth' | 'network' | 'system' | 'general';
   source?: string;
+  instanceId?: string; // NetSuite instance ID for instance-specific notifications
 }
 
 interface NotificationContextType {
-  addNotification: (type: 'error' | 'success' | 'warning' | 'info', title: string, message: string, action?: { label: string; onClick: () => void }, category?: string, source?: string) => void;
+  addNotification: (type: 'error' | 'success' | 'warning' | 'info', title: string, message: string, action?: { label: string; onClick: () => void }, category?: string, source?: string, instanceId?: string) => void;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
   clearNotifications: () => void;
@@ -29,6 +30,8 @@ interface NotificationContextType {
   getNotifications: () => Notification[];
   getNotificationsByCategory: (category: string) => Notification[];
   getNotificationsBySource: (source: string) => Notification[];
+  getNotificationsByInstance: (instanceId: string) => Notification[];
+  getFilteredNotifications: (selectedInstanceId?: string) => Notification[];
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
@@ -44,7 +47,8 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     message: string, 
     action?: { label: string; onClick: () => void },
     category?: string,
-    source?: string
+    source?: string,
+    instanceId?: string
   ) => {
     const id = `notification-${notificationIdCounter.current++}`;
     
@@ -75,7 +79,8 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       read: false,
       action,
       category: autoCategory as any,
-      source: source || 'system'
+      source: source || 'system',
+      instanceId
     };
 
     setNotifications(prev => [newNotification, ...prev.slice(0, 49)]); // Keep max 50 notifications
@@ -118,6 +123,22 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     return notifications.filter(n => n.source === source);
   }, [notifications]);
 
+  const getNotificationsByInstance = useCallback((instanceId: string) => {
+    return notifications.filter(n => n.instanceId === instanceId);
+  }, [notifications]);
+
+  const getFilteredNotifications = useCallback((selectedInstanceId?: string) => {
+    if (!selectedInstanceId) {
+      // If no instance selected, show all non-NetSuite notifications + general notifications
+      return notifications.filter(n => n.category !== 'netsuite' || !n.instanceId);
+    }
+    // Show notifications for the selected instance + general notifications
+    return notifications.filter(n => 
+      !n.instanceId || // General notifications (no instance)
+      n.instanceId === selectedInstanceId // Notifications for selected instance
+    );
+  }, [notifications]);
+
   // Expose notification system globally for error handlers
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -146,7 +167,9 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       getUnreadCount, 
       getNotifications,
       getNotificationsByCategory,
-      getNotificationsBySource
+      getNotificationsBySource,
+      getNotificationsByInstance,
+      getFilteredNotifications
     }}>
       {children}
     </NotificationContext.Provider>

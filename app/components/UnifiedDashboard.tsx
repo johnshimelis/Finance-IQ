@@ -1,23 +1,28 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useDataFetch } from '../hooks/useDataFetch';
+import { useState, useEffect } from "react";
+import { useDataFetch } from "../hooks/useDataFetch";
 
 // Tables
-import AccountsTable from './AccountsTable';
-import ClassesTable from './ClassesTable';
-import DepartmentsTable from './DepartmentsTable';
-import LocationsTable from './LocationsTable';
-import SubsidiariesTable from './SubsidiariesTable';
+import AccountsTable from "./AccountsTable";
+import ClassesTable from "./ClassesTable";
+import DepartmentsTable from "./DepartmentsTable";
+import LocationsTable from "./LocationsTable";
+import SubsidiariesTable from "./SubsidiariesTable";
 
 // Dashboard Section Components
-import AccountsDashboard from '@/app/dashboard/componenets/accounts';
-import ClassesDashboard from '@/app/dashboard/componenets/classes';
-import DepartmentsDashboard from '@/app/dashboard/componenets/departments';
-import LocationsDashboard from '@/app/dashboard/componenets/locations';
-import SubsidiariesDashboard from '@/app/dashboard/componenets/subsidiaries';
-import { useNetSuiteInstance } from '@/app/context/NetSuiteInstanceContext';
-type SectionType = 'accounts' | 'classes' | 'departments' | 'locations' | 'subsidiaries';
+import AccountsDashboard from "@/app/dashboard/componenets/accounts";
+import ClassesDashboard from "@/app/dashboard/componenets/classes";
+import DepartmentsDashboard from "@/app/dashboard/componenets/departments";
+import LocationsDashboard from "@/app/dashboard/componenets/locations";
+import SubsidiariesDashboard from "@/app/dashboard/componenets/subsidiaries";
+import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
+type SectionType =
+  | "accounts"
+  | "classes"
+  | "departments"
+  | "locations"
+  | "subsidiaries";
 
 interface SectionData {
   title: string;
@@ -29,78 +34,85 @@ interface SectionData {
 }
 
 export default function UnifiedDashboard() {
-  const [expandedSections, setExpandedSections] = useState<Record<SectionType, boolean>>({
+  const [expandedSections, setExpandedSections] = useState<
+    Record<SectionType, boolean>
+  >({
     accounts: true,
     classes: false,
     departments: false,
     locations: false,
-    subsidiaries: false,        
+    subsidiaries: false,
   });
-  
-  const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = useState<'table' | 'json'>('table');
-  const [initialLoading, setInitialLoading] = useState(true); 
-  const { selectedInstance } = useNetSuiteInstance()
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState<"table" | "json">("table");
+  const [initialLoading, setInitialLoading] = useState(true);
+  const { selectedInstance } = useNetSuiteInstance();
   // Common data fetch hook for all sections
   const {
     data: unifiedData,
     loading,
     error,
-    fetchData
+    fetchData,
   } = useDataFetch<Record<SectionType, any>>({
     initialData: {
       accounts: null,
       classes: null,
       departments: null,
       locations: null,
-      subsidiaries: null     
+      subsidiaries: null,
     },
     onSuccess: (data) => {
-      console.log('Unified data fetched successfully:', data);
+      console.log("Unified data fetched successfully:", data);
     },
     onError: (error) => {
-      console.error('Error fetching unified data:', error);
-    }
+      console.error("Error fetching unified data:", error);
+    },
   });
 
   // Define section configurations with same APIs used in individual components
   const sections: Record<SectionType, SectionData> = {
     accounts: {
-      title: 'Accounts',
+      title: "Accounts",
       fetchUrl: `https://${selectedInstance?.netsuite_company}.suitetalk.api.netsuite.com/services/rest/query/v1/suiteql`,
-      query: "SELECT child.id, child.acctnumber, child.accountsearchdisplaynamecopy, child.parent, parentAccount.accountsearchdisplaynamecopy AS parent_account, child.currency, c.name as currency_name, child.issummary, child.isinactive, child.accttype FROM account AS child LEFT JOIN account AS parentAccount ON child.parent = parentAccount.id LEFT JOIN Currency as c ON child.currency = c.id",
+      query:
+        "SELECT child.id, child.acctnumber, child.accountsearchdisplaynamecopy, child.parent, parentAccount.accountsearchdisplaynamecopy AS parent_account, child.currency, c.name as currency_name, child.issummary, child.isinactive, child.accttype FROM account AS child LEFT JOIN account AS parentAccount ON child.parent = parentAccount.id LEFT JOIN Currency as c ON child.currency = c.id",
       tableComponent: AccountsTable,
       dashboardComponent: AccountsDashboard,
-      expandedByDefault: true        
+      expandedByDefault: true,
     },
     classes: {
-      title: 'Classes',
+      title: "Classes",
       fetchUrl: `https://${selectedInstance?.netsuite_company}.suitetalk.api.netsuite.com/services/rest/query/v1/suiteql`,
-      query: "SELECT child.id, child.name, child.fullname, child.parent, parentClass.name AS parent_name, child.isinactive, child.includechildren FROM classification AS child LEFT JOIN classification AS parentClass ON child.parent = parentClass.id",
+      query:
+        "SELECT child.id, child.name, child.fullname, child.parent, parentClass.name AS parent_name, child.isinactive, child.includechildren FROM classification AS child LEFT JOIN classification AS parentClass ON child.parent = parentClass.id",
       tableComponent: ClassesTable,
-      dashboardComponent: ClassesDashboard
+      dashboardComponent: ClassesDashboard,
     },
     departments: {
-      title: 'Departments',
+      title: "Departments",
       fetchUrl: `https://${selectedInstance?.netsuite_company}.suitetalk.api.netsuite.com/services/rest/query/v1/suiteql`,
-      query: "SELECT child.id, child.name, child.fullname, child.parent, parentDept.name AS parent_name, child.isinactive, child.includechildren FROM department AS child LEFT JOIN department AS parentDept ON child.parent = parentDept.id",
+      query:
+        "SELECT child.id, child.name, child.fullname, child.parent, parentDept.name AS parent_name, child.isinactive, child.includechildren FROM department AS child LEFT JOIN department AS parentDept ON child.parent = parentDept.id",
       tableComponent: DepartmentsTable,
-      dashboardComponent: DepartmentsDashboard
+      dashboardComponent: DepartmentsDashboard,
     },
     locations: {
-      title: 'Locations',
+      title: "Locations",
       fetchUrl: `https://${selectedInstance?.netsuite_company}.suitetalk.api.netsuite.com/services/rest/query/v1/suiteql`,
-      query: "SELECT child.id, child.name, child.fullname, child.parent, parentLoc.name AS parent_name, child.isinactive, child.includechildren FROM location AS child LEFT JOIN location AS parentLoc ON child.parent = parentLoc.id",
+      query:
+        "SELECT child.id, child.name, child.fullname, child.parent, parentLoc.name AS parent_name, child.isinactive, child.includechildren FROM location AS child LEFT JOIN location AS parentLoc ON child.parent = parentLoc.id",
       tableComponent: LocationsTable,
-      dashboardComponent: LocationsDashboard
+      dashboardComponent: LocationsDashboard,
     },
     subsidiaries: {
-      title: 'Subsidiaries',
+      title: "Subsidiaries",
       fetchUrl: `https://${selectedInstance?.netsuite_company}.suitetalk.api.netsuite.com/services/rest/query/v1/suiteql`,
-      query: "SELECT child.id, child.name, child.legalname, child.parent, parentSub.name AS parent_name, child.iselimination, child.isinactive FROM subsidiary AS child LEFT JOIN subsidiary AS parentSub ON child.parent = parentSub.id",
+      query:
+        "SELECT child.id, child.name, child.legalname, child.parent, parentSub.name AS parent_name, child.iselimination, child.isinactive FROM subsidiary AS child LEFT JOIN subsidiary AS parentSub ON child.parent = parentSub.id",
       tableComponent: SubsidiariesTable,
-      dashboardComponent: SubsidiariesDashboard
-    }
+      dashboardComponent: SubsidiariesDashboard,
+    },
   };
 
   // Fetch data for all sections on mount after a slight delay
@@ -116,29 +128,29 @@ export default function UnifiedDashboard() {
 
   // Toggle section expansion
   const toggleSection = (section: SectionType) => {
-    setExpandedSections(prev => ({
+    setExpandedSections((prev) => ({
       ...prev,
-      [section]: !prev[section]
+      [section]: !prev[section],
     }));
   };
 
   // Fetch data for a specific section
   const fetchSectionData = (section: SectionType) => {
     const sectionConfig = sections[section];
-    
+
     return fetchData({
       url: sectionConfig.fetchUrl,
-      method: 'POST',
+      method: "POST",
       body: {
         q: sectionConfig.query,
       },
-      instanceId: selectedInstance?.id
-    }).then(result => {
+      instanceId: selectedInstance?.id,
+    }).then((result) => {
       if (result.success && result.data && unifiedData) {
         // Update just the specific section's data in a type-safe way
         const updatedData = {
           ...unifiedData,
-          [section]: result.data
+          [section]: result.data,
         };
         return updatedData;
       }
@@ -151,27 +163,29 @@ export default function UnifiedDashboard() {
     const fetchPromises = Object.keys(sections).map((section) => {
       return fetchSectionData(section as SectionType);
     });
-    
+
     Promise.all(fetchPromises).then(() => {
-      console.log('All section data has been fetched');
+      console.log("All section data has been fetched");
     });
   };
 
   // Filter data based on search query
   const getFilteredData = (section: SectionType) => {
     if (!unifiedData) return null;
-    
+
     const data = unifiedData[section];
     if (!data || !searchQuery) return data;
-    
+
     // Generic filter function that works across different data structures
     return {
       ...data,
       items: data.items.filter((item: any) => {
-        return Object.values(item).some(value => 
-          typeof value === 'string' && value.toLowerCase().includes(searchQuery.toLowerCase())
+        return Object.values(item).some(
+          (value) =>
+            typeof value === "string" &&
+            value.toLowerCase().includes(searchQuery.toLowerCase())
         );
-      })
+      }),
     };
   };
 
@@ -211,8 +225,20 @@ export default function UnifiedDashboard() {
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-4">
         <div className="relative w-full sm:w-64">
           <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-            <svg className="w-4 h-4 text-muted-foreground" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
-              <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 19L14.5 14.5M9 16A7 7 0 1 0 9 2a7 7 0 0 0 0 14Z"/>
+            <svg
+              className="w-4 h-4 text-muted-foreground"
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 20 20"
+            >
+              <path
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M19 19L14.5 14.5M9 16A7 7 0 1 0 9 2a7 7 0 0 0 0 14Z"
+              />
             </svg>
           </div>
           <input
@@ -223,24 +249,51 @@ export default function UnifiedDashboard() {
             placeholder="Search across all sections..."
           />
         </div>
-        
+
         <button
           onClick={fetchAllData}
           disabled={loading}
-          className="px-4 py-2 bg-blue-50 dark:bg-blue-900/200 text-white rounded hover:bg-blue-600 disabled:opacity-50 flex items-center"
+          className="px-4 py-2 bg-blue-600 dark:bg-blue-600/20 text-white rounded hover:bg-blue-600 disabled:opacity-50 flex items-center"
         >
           {loading ? (
             <>
-              <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              <svg
+                className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                ></circle>
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
               </svg>
               Refreshing...
             </>
           ) : (
             <>
-              <svg className="w-4 h-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              <svg
+                className="w-4 h-4 mr-2"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
               </svg>
               Refresh All Sections
             </>
@@ -254,27 +307,54 @@ export default function UnifiedDashboard() {
           const section = sections[sectionKey];
           const isExpanded = expandedSections[sectionKey];
           const SectionComponent = section.dashboardComponent;
-          
+
           return (
-            <div key={sectionKey} className="border border-border rounded-lg bg-card shadow-sm overflow-hidden">
-              <div 
+            <div
+              key={sectionKey}
+              className="border border-border rounded-lg bg-card shadow-sm overflow-hidden"
+            >
+              <div
                 onClick={() => toggleSection(sectionKey)}
                 className="px-6 py-4 bg-muted flex justify-between items-center cursor-pointer hover:bg-secondary"
               >
-                <h2 className="text-xl font-medium text-foreground">{section.title}</h2>
+                <h2 className="text-xl font-medium text-foreground">
+                  {section.title}
+                </h2>
                 <div className="flex items-center">
                   {isExpanded ? (
-                    <svg className="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    <svg
+                      className="w-5 h-5 text-muted-foreground"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M19 9l-7 7-7-7"
+                      />
                     </svg>
                   ) : (
-                    <svg className="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    <svg
+                      className="w-5 h-5 text-muted-foreground"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 5l7 7-7 7"
+                      />
                     </svg>
                   )}
                 </div>
               </div>
-              
+
               {isExpanded && (
                 <div className="px-6 py-4">
                   <SectionComponent />
@@ -286,4 +366,4 @@ export default function UnifiedDashboard() {
       </div>
     </div>
   );
-} 
+}

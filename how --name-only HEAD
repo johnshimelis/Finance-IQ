@@ -1,0 +1,10 @@
+[33m9789252[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfix/tab-change-full-reload-issue[m[33m, [m[1;31morigin/fix/tab-change-full-reload-issue[m[33m)[m unsaved changes dialog edit
+[33mfb13d44[m elements resize constraint fix
+[33m69b0a03[m saving changes ui comments addressed
+[33mcff950b[m elements resizing stuck fix
+[33me84948c[m element defualt size setting and time window syncing with settings page
+[33m2b9ecf6[m tab change loading issue and post onboarding theme override
+[33m680460b[m[33m ([m[1;31morigin/feature/update-dashboard-merged[m[33m, [m[1;32mfeature/update-dashboard-merged[m[33m)[m Merge pull request #58 from suite-solutions-group/fix/netsuite-token-bugs
+[33mf710b76[m autorization link wrong instance fix
+[33m511e49e[m Merge pull request #56 from suite-solutions-group/fix/dark-mode-consistency
+[33m9eb137e[m[33m ([m[1;31morigin/fix/dark-mode-consistency[m[33m, [m[1;32mfix/dark-mode-consistency[m[33m)[m dark mode ui fixes across the page

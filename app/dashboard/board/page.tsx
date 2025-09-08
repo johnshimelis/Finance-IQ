@@ -3,13 +3,14 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { LoadingScreen } from "@/components/ui/loading";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-
-import Navbar from "@/components/navbar2";
+import { useDateContext } from "@/app/context/DateContext";
 
 import { cn } from "@/lib/utils";
 import Board from "../componenets/board";
 import { Calendar } from "lucide-react";
 import { BoardFinanceProvider } from "../componenets/BoardFinanceContext";
+import { useUnsavedChangesGuard } from "../componenets/hooks/useUnsavedChangesGuard";
+import { UnsavedChangesDialog } from "../componenets/components/UnsavedChangesDialog";
 
 export default function DashboardBoardPage() {
   const [isLoading, setIsLoading] = useState(true);
@@ -19,7 +20,44 @@ export default function DashboardBoardPage() {
     useState<string>("Loading...");
   const [dataStatus, setDataStatus] = useState<string>("checking");
   const [isPublicView, setIsPublicView] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [showUnsavedDialog, setShowUnsavedDialog] = useState(false);
+  const [pendingNavigation, setPendingNavigation] = useState<string | null>(
+    null
+  );
   const router = useRouter();
+
+  // Navigation guard for unsaved changes
+  const {
+    navigateWithGuard,
+    handleSaveAndContinue,
+    handleDiscardAndContinue,
+    handleCancelNavigation,
+  } = useUnsavedChangesGuard({
+    hasUnsavedChanges,
+    onSave: async () => {
+      // Trigger save board event
+      const event = new CustomEvent("save-board");
+      window.dispatchEvent(event);
+      // Wait a bit for the save to complete
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    },
+    onDiscard: () => {
+      // Reset unsaved changes state
+      setHasUnsavedChanges(false);
+    },
+  });
+
+  // Get time range settings from global DateContext
+  const {
+    year,
+    month,
+    viewMode,
+    activeQuarter,
+    startDate,
+    endDate,
+    isInitialized,
+  } = useDateContext();
 
   useEffect(() => {
     const handleClickOutside = (event: any) => {
@@ -39,10 +77,11 @@ export default function DashboardBoardPage() {
     return () => document.removeEventListener("click", handleClickOutside);
   }, []);
 
-  // Function to calculate time window display from database data
+  // Function to calculate time window display from filtered data
   const calculateTimeWindow = useCallback((data: { [key: string]: any[] }) => {
     const periods = Object.keys(data);
-    if (periods.length === 0) return "No data available";
+    if (periods.length === 0)
+      return "No data available for selected time range";
 
     // Sort periods chronologically
     periods.sort((a, b) => {
@@ -92,6 +131,7 @@ export default function DashboardBoardPage() {
   }, []);
 
   // Add a more robust time window update mechanism
+  // Note: This now works with filtered data from BoardFinanceContext
   const updateTimeWindowFromBoardData = useCallback(() => {
     const boardDataStatus = document.getElementById("board-data-status");
     if (boardDataStatus && boardDataStatus.dataset.financialData) {
@@ -99,7 +139,10 @@ export default function DashboardBoardPage() {
         const financialData = JSON.parse(boardDataStatus.dataset.financialData);
         if (Object.keys(financialData).length > 0) {
           const timeWindow = calculateTimeWindow(financialData);
-          console.log("Robust update - Calculated time window:", timeWindow);
+          console.log(
+            "Robust update - Calculated time window from filtered data:",
+            timeWindow
+          );
           setTimeWindowDisplay(timeWindow);
           setDataStatus("loaded");
           return true; // Successfully updated
@@ -113,12 +156,16 @@ export default function DashboardBoardPage() {
   }, [calculateTimeWindow]);
 
   // Add a global function that can be called from the board component
+  // Note: This now works with filtered data from BoardFinanceContext
   useEffect(() => {
     (window as any).updateBoardTimeWindow = (data: any) => {
       if (data && Object.keys(data).length > 0) {
         try {
           const timeWindow = calculateTimeWindow(data);
-          console.log("Global update - Calculated time window:", timeWindow);
+          console.log(
+            "Global update - Calculated time window from filtered data:",
+            timeWindow
+          );
           setTimeWindowDisplay(timeWindow);
           setDataStatus("loaded");
         } catch (error) {
@@ -145,6 +192,44 @@ export default function DashboardBoardPage() {
       window.removeEventListener("toggle-public-view", handlePublicViewToggle);
     };
   }, []);
+
+  // Listen for unsaved changes dialog events
+  useEffect(() => {
+    const handleShowUnsavedDialog = (event: CustomEvent) => {
+      setPendingNavigation(event.detail.pendingPath);
+      setShowUnsavedDialog(true);
+    };
+
+    window.addEventListener(
+      "show-unsaved-changes-dialog",
+      handleShowUnsavedDialog as EventListener
+    );
+    return () => {
+      window.removeEventListener(
+        "show-unsaved-changes-dialog",
+        handleShowUnsavedDialog as EventListener
+      );
+    };
+  }, []);
+
+  // Listen for navigation events from navbar
+  useEffect(() => {
+    const handleNavigateToTab = (event: CustomEvent) => {
+      const targetPath = event.detail.path;
+      navigateWithGuard(targetPath);
+    };
+
+    window.addEventListener(
+      "navigate-to-tab",
+      handleNavigateToTab as EventListener
+    );
+    return () => {
+      window.removeEventListener(
+        "navigate-to-tab",
+        handleNavigateToTab as EventListener
+      );
+    };
+  }, [navigateWithGuard]);
 
   // Immediate check for data when component mounts
   useEffect(() => {
@@ -464,14 +549,29 @@ export default function DashboardBoardPage() {
               "inline-flex items-center px-3 py-2 border border-border shadow-sm text-sm leading-4 font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
             saveText.textContent = "Save Board";
           } else {
-            saveStatusElement.innerHTML = `
-              <div class="text-sm text-muted-foreground">
-              </div>
-            `;
+            // Show unsaved changes indicator
+            if (hasUnsavedChanges) {
+              saveStatusElement.innerHTML = `
+                <div class="flex items-center space-x-2 text-sm text-amber-600 dark:text-amber-400">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                  </svg>
+                  <span>Unsaved changes</span>
+                </div>
+              `;
+              saveButton.className =
+                "inline-flex items-center px-3 py-2 border border-amber-300 shadow-sm text-sm leading-4 font-medium rounded-md text-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500";
+              saveText.textContent = "Save Board *";
+            } else {
+              saveStatusElement.innerHTML = `
+                <div class="text-sm text-muted-foreground">
+                </div>
+              `;
+              saveButton.className =
+                "inline-flex items-center px-3 py-2 border border-border shadow-sm text-sm leading-4 font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
+              saveText.textContent = "Save Board";
+            }
             (saveButton as HTMLButtonElement).disabled = false;
-            saveButton.className =
-              "inline-flex items-center px-3 py-2 border border-border shadow-sm text-sm leading-4 font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
-            saveText.textContent = "Save Board";
           }
         }
       }
@@ -482,7 +582,7 @@ export default function DashboardBoardPage() {
     const interval = setInterval(updateSaveStatus, 500);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [hasUnsavedChanges]);
 
   useEffect(() => {
     const checkProfileStatus = async () => {
@@ -557,7 +657,6 @@ export default function DashboardBoardPage() {
 
   return (
     <div className="flex h-screen flex-col">
-      <Navbar />
       <div className="flex flex-1 overflow-hidden">
         <main className="flex-1 overflow-auto bg-muted dark:bg-gray-900">
           <div className="max-w-full relative">
@@ -586,7 +685,9 @@ export default function DashboardBoardPage() {
                               Checking for data...
                             </span>
                           ) : dataStatus === "loading" ? (
-                            <span className="text-blue-600 dark:text-blue-400">Loading...</span>
+                            <span className="text-blue-600 dark:text-blue-400">
+                              Loading...
+                            </span>
                           ) : dataStatus === "error" ? (
                             <span className="text-red-600 dark:text-red-400">
                               Data unavailable
@@ -735,7 +836,11 @@ export default function DashboardBoardPage() {
                               </button>
 
                               <button
-                                className="flex items-center w-full px-4 py-2 text-sm text-left text-foreground hover:bg-muted dark:hover:bg-gray-700"
+                                className={`flex items-center w-full px-4 py-2 text-sm text-left hover:bg-muted dark:hover:bg-gray-700 ${
+                                  hasUnsavedChanges
+                                    ? "text-amber-700 dark:text-amber-400"
+                                    : "text-foreground"
+                                }`}
                                 onClick={() => {
                                   const event = new CustomEvent("save-board");
                                   window.dispatchEvent(event);
@@ -757,7 +862,7 @@ export default function DashboardBoardPage() {
                                     d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
                                   ></path>
                                 </svg>
-                                Save Board
+                                Save Board{hasUnsavedChanges ? " *" : ""}
                               </button>
 
                               <button
@@ -999,15 +1104,59 @@ export default function DashboardBoardPage() {
               </div>
             </div>
 
+            {/* Debug: Time Range Settings Integration */}
+            {/* {process.env.NODE_ENV === "development" && (
+              <div className="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                <h3 className="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">
+                  🔧 Debug: Time Range Integration
+                </h3>
+                <div className="text-xs text-blue-700 dark:text-blue-300 space-y-1">
+                  <div>
+                    Global DateContext:{" "}
+                    {isInitialized ? "Initialized" : "Loading..."}
+                  </div>
+                  <div>
+                    Year: {year}, Month: {month}, ViewMode: {viewMode}
+                  </div>
+                  <div>
+                    Start Date: {startDate || "Not set"}, End Date:{" "}
+                    {endDate || "Not set"}
+                  </div>
+                  <div>Time Window Display: {timeWindowDisplay}</div>
+                  <div>Data Status: {dataStatus}</div>
+                </div>
+              </div>
+            )} */}
+
             {/* Visual Board Dashboard */}
             <div>
               <BoardFinanceProvider>
-                <Board isPublicView={isPublicView} />
+                <Board
+                  isPublicView={isPublicView}
+                  onUnsavedChangesChange={setHasUnsavedChanges}
+                />
               </BoardFinanceProvider>
             </div>
           </div>
         </main>
       </div>
+
+      {/* Unsaved Changes Dialog */}
+      <UnsavedChangesDialog
+        isOpen={showUnsavedDialog}
+        onClose={() => {
+          setShowUnsavedDialog(false);
+          setPendingNavigation(null);
+          handleCancelNavigation();
+        }}
+        onSave={() => {
+          handleSaveAndContinue();
+        }}
+        onDiscard={() => {
+          handleDiscardAndContinue();
+        }}
+        pendingPath={pendingNavigation || undefined}
+      />
     </div>
   );
 }

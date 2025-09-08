@@ -74,6 +74,8 @@ import { useBoardFinanceContext } from "./BoardFinanceContext";
 import CommandPalette from "./CommandPalette";
 import { createClient } from "@/utils/supabase/client";
 import BoardBlockRenderer from "./BoardBlockRenderer";
+import { Underdog } from "next/font/google";
+import ReactGridLayout from "react-grid-layout";
 // const BoardBlockRenderer = React.lazy(() => import("./BoardBlockRenderer"));
 
 // Types for board elements with improved positioning
@@ -103,6 +105,7 @@ interface BoardProps {
   elements?: BoardElement[];
   periodConfig?: any;
   layoutConfig?: any;
+  onUnsavedChangesChange?: (hasChanges: boolean) => void;
 }
 
 // Extended block option interface to include disabled state and size constraints
@@ -205,9 +208,9 @@ const blockOptions = [
     category: "financial",
     defaultWidth: 3,
     defaultHeight: 2,
-    minWidth: 1,
+    minWidth: 2,
     maxWidth: 5,
-    minHeight: 1,
+    minHeight: 2,
     maxHeight: 4,
   },
   {
@@ -217,11 +220,11 @@ const blockOptions = [
     icon: "BarChart3",
     category: "financial",
     defaultWidth: 6,
-    defaultHeight: 5,
+    defaultHeight: 7,
     minWidth: 6,
     maxWidth: 8,
-    minHeight: 5,
-    maxHeight: 6,
+    minHeight: 7,
+    maxHeight: 9,
   },
   // {
   //   type: "yearlyPerformance",
@@ -246,7 +249,7 @@ const blockOptions = [
     defaultHeight: 4,
     minWidth: 4,
     maxWidth: 6,
-    minHeight: 8,
+    minHeight: 7,
     maxHeight: 8,
   },
   {
@@ -259,7 +262,7 @@ const blockOptions = [
     defaultHeight: 8,
     minWidth: 4,
     maxWidth: 6,
-    minHeight: 8,
+    minHeight: 7,
     maxHeight: 8,
   },
   {
@@ -272,7 +275,7 @@ const blockOptions = [
     defaultHeight: 8,
     minWidth: 4,
     maxWidth: 6,
-    minHeight: 8,
+    minHeight: 7,
     maxHeight: 8,
   },
 
@@ -287,7 +290,7 @@ const blockOptions = [
     defaultHeight: 4,
     minWidth: 4,
     maxWidth: 8,
-    minHeight: 4,
+    minHeight: 3,
     maxHeight: 5,
   },
   {
@@ -300,8 +303,8 @@ const blockOptions = [
     defaultHeight: 4,
     minWidth: 4,
     maxWidth: 8,
-    minHeight: 4,
-    maxHeight: 5,
+    minHeight: 3,
+    maxHeight: 4,
   },
   {
     type: "expensesChart",
@@ -313,8 +316,8 @@ const blockOptions = [
     defaultHeight: 4,
     minWidth: 4,
     maxWidth: 8,
-    minHeight: 4,
-    maxHeight: 5,
+    minHeight: 3,
+    maxHeight: 4,
   },
   {
     type: "profitabilityGraph",
@@ -322,12 +325,12 @@ const blockOptions = [
     description: "Revenue vs costs breakeven analysis",
     icon: "TrendingUp",
     category: "analytics",
-    defaultWidth: 8,
-    defaultHeight: 5,
+    defaultWidth: 6,
+    defaultHeight: 3,
     minWidth: 4,
     maxWidth: 8,
     minHeight: 4,
-    maxHeight: 5,
+    maxHeight: 4,
   },
   // {
   //   type: "futureOutlook",
@@ -351,11 +354,11 @@ const blockOptions = [
     icon: "Folder",
     category: "gl-accounts",
     defaultWidth: 6,
-    defaultHeight: 4,
+    defaultHeight: 3,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
-    maxHeight: 8,
+    maxHeight: 4,
   },
   // {
   //   type: "glAccountComparison",
@@ -381,7 +384,7 @@ const blockOptions = [
     defaultHeight: 4,
     minWidth: 4,
     maxWidth: 8,
-    minHeight: 4,
+    minHeight: 3,
     maxHeight: 5,
   },
   {
@@ -407,7 +410,7 @@ const blockOptions = [
     defaultHeight: 4,
     minWidth: 4,
     maxWidth: 8,
-    minHeight: 4,
+    minHeight: 3,
     maxHeight: 5,
   },
   {
@@ -420,7 +423,7 @@ const blockOptions = [
     defaultHeight: 4,
     minWidth: 4,
     maxWidth: 8,
-    minHeight: 4,
+    minHeight: 3,
     maxHeight: 5,
   },
 
@@ -435,7 +438,7 @@ const blockOptions = [
     defaultHeight: 2,
     minWidth: 2,
     maxWidth: 5,
-    minHeight: 2,
+    minHeight: 1,
     maxHeight: 5,
   },
   {
@@ -448,7 +451,7 @@ const blockOptions = [
     defaultHeight: 2,
     minWidth: 2,
     maxWidth: 5,
-    minHeight: 2,
+    minHeight: 1,
     maxHeight: 5,
   },
   {
@@ -461,7 +464,7 @@ const blockOptions = [
     defaultHeight: 2,
     minWidth: 2,
     maxWidth: 5,
-    minHeight: 2,
+    minHeight: 1,
     maxHeight: 5,
   },
   {
@@ -474,7 +477,7 @@ const blockOptions = [
     defaultHeight: 2,
     minWidth: 2,
     maxWidth: 5,
-    minHeight: 2,
+    minHeight: 1,
     maxHeight: 5,
   },
   {
@@ -483,12 +486,12 @@ const blockOptions = [
     description: "Accounts receivable days metric with sparkline and trends",
     icon: "CreditCard",
     category: "kpi-cards",
-    defaultWidth: 4,
-    defaultHeight: 3,
-    minWidth: 3,
-    maxWidth: 8,
+    defaultWidth: 2,
+    defaultHeight: 2,
+    minWidth: 2,
+    maxWidth: 4,
     minHeight: 2,
-    maxHeight: 6,
+    maxHeight: 4,
   },
   {
     type: "inventoryDays",
@@ -496,12 +499,12 @@ const blockOptions = [
     description: "Inventory days metric with sparkline and trends",
     icon: "Package",
     category: "kpi-cards",
-    defaultWidth: 4,
-    defaultHeight: 3,
-    minWidth: 3,
-    maxWidth: 8,
+    defaultWidth: 2,
+    defaultHeight: 2,
+    minWidth: 2,
+    maxWidth: 4,
     minHeight: 2,
-    maxHeight: 6,
+    maxHeight: 4,
   },
   {
     type: "accountsPayableDays",
@@ -509,12 +512,12 @@ const blockOptions = [
     description: "Accounts payable days metric with sparkline and trends",
     icon: "CreditCard",
     category: "kpi-cards",
-    defaultWidth: 4,
-    defaultHeight: 3,
-    minWidth: 3,
-    maxWidth: 8,
+    defaultWidth: 2,
+    defaultHeight: 2,
+    minWidth: 2,
+    maxWidth: 4,
     minHeight: 2,
-    maxHeight: 6,
+    maxHeight: 4,
   },
   {
     type: "assetTurnover",
@@ -522,12 +525,12 @@ const blockOptions = [
     description: "Asset turnover metric with sparkline and trends",
     icon: "Activity",
     category: "kpi-cards",
-    defaultWidth: 4,
-    defaultHeight: 3,
-    minWidth: 3,
-    maxWidth: 8,
+    defaultWidth: 2,
+    defaultHeight: 2,
+    minWidth: 2,
+    maxWidth: 4,
     minHeight: 2,
-    maxHeight: 6,
+    maxHeight: 4,
   },
 
   // Footer
@@ -592,10 +595,10 @@ const iconComponents = {
 // Default layout configuration constants
 const defaultBreakpoints = { lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 };
 const defaultCols = { lg: 12, md: 10, sm: 6, xs: 4, xxs: 2 };
-const defaultRowHeight = 100;
+const defaultRowHeight = 150; // Increased from 100 to make elements appear larger
 
 const defaultResizeConfig = {
-  minW: 2,
+  minW: 3, // Increased from 2 to prevent elements from becoming too small for readable text
   minH: 2,
   maxW: 12,
   maxH: 8,
@@ -639,6 +642,7 @@ export default function Board({
   layoutConfig: initialLayoutConfig,
   isPublicView = false,
   publicBoardData = null,
+  onUnsavedChangesChange,
 }: BoardProps = {}) {
   const {
     financialData,
@@ -694,6 +698,10 @@ export default function Board({
   >("idle");
   const [publicLink, setPublicLink] = useState<string>("");
 
+  // Unsaved changes tracking
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [lastSavedState, setLastSavedState] = useState<any>(null);
+
   // Local state for public view toggle (overrides prop when toggled)
   const [localIsPublicView, setLocalIsPublicView] = useState(isPublicView);
   const [localPublicBoardData, setLocalPublicBoardData] =
@@ -705,12 +713,116 @@ export default function Board({
   const [rowHeight, setRowHeight] = useState(defaultRowHeight);
   const [resizeConfig, setResizeConfig] = useState(defaultResizeConfig);
   const [layouts, setLayouts] = useState({});
+  const [layout, setLayout] = useState({});
+
+  // Change detection function
+  const detectChanges = useCallback(() => {
+    if (!lastSavedState) return false;
+
+    const currentState = {
+      elements: elements,
+      layouts: layouts,
+      layoutMode: layoutMode,
+      showHiddenElements: showHiddenElements,
+      selectedCategory: selectedCategory,
+      breakpoints: breakpoints,
+      cols: cols,
+      rowHeight: rowHeight,
+      resizeConfig: resizeConfig,
+    };
+
+    return JSON.stringify(currentState) !== JSON.stringify(lastSavedState);
+  }, [
+    elements,
+    layouts,
+    layoutMode,
+    showHiddenElements,
+    selectedCategory,
+    breakpoints,
+    cols,
+    rowHeight,
+    resizeConfig,
+    lastSavedState,
+  ]);
+
+  // Update unsaved changes state when any tracked state changes
+  useEffect(() => {
+    const hasChanges = detectChanges();
+    setHasUnsavedChanges(hasChanges);
+    if (hasChanges) {
+      console.log("🔄 Unsaved changes detected");
+    }
+  }, [detectChanges]);
+
+  // Notify parent component of unsaved changes state
+  useEffect(() => {
+    if (onUnsavedChangesChange) {
+      onUnsavedChangesChange(hasUnsavedChanges);
+    }
+  }, [hasUnsavedChanges, onUnsavedChangesChange]);
+
+  // Convert BoardElement to react-grid-layout format with enhanced resize options
+  const convertToGridLayout = (elements: BoardElement[]) => {
+    return elements.map((element) => {
+      const blockOption = blockOptions.find((opt) => opt.type === element.type);
+
+      // Use element-specific constraints with fallbacks to global config
+      const minW =
+        element.minWidth || blockOption?.minWidth || resizeConfig.minW;
+      const minH =
+        element.minHeight || blockOption?.minHeight || resizeConfig.minH;
+      const maxW =
+        element.maxWidth || blockOption?.maxWidth || resizeConfig.maxW;
+      const maxH =
+        element.maxHeight || blockOption?.maxHeight || resizeConfig.maxH;
+
+      // Debug logging to verify constraint application
+      console.log(`Element ${element.id} constraints:`, {
+        element: { minWidth: element.minWidth, minHeight: element.minHeight },
+        blockOption: {
+          minWidth: blockOption?.minWidth,
+          minHeight: blockOption?.minHeight,
+        },
+        final: { minW, minH, maxW, maxH },
+        dimensions: { w: element.width, h: element.height },
+      });
+
+      return {
+        i: element.id,
+        x: element.gridPosition.x,
+        y: element.gridPosition.y,
+        w: element.width,
+        h: element.height,
+        minW,
+        minH,
+        maxW,
+        maxH,
+        isDraggable: !localIsPublicView,
+        isResizable: !localIsPublicView,
+        // Enhanced resize configuration
+      };
+    });
+  };
 
   // Sync local public view state with props
   useEffect(() => {
     setLocalIsPublicView(isPublicView);
     setLocalPublicBoardData(publicBoardData);
   }, [isPublicView, publicBoardData]);
+
+  // Keep layouts in sync with elements and their constraints
+  useEffect(() => {
+    if (elements.length > 0) {
+      const updatedLayout = convertToGridLayout(elements);
+      setLayouts({
+        lg: updatedLayout,
+        md: updatedLayout,
+        sm: updatedLayout,
+        xs: updatedLayout,
+        xxs: updatedLayout,
+      });
+    }
+  }, [elements, resizeConfig]);
 
   // Save board function
   const saveBoard = async () => {
@@ -785,6 +897,21 @@ export default function Board({
         setBoardData(result.data);
         setSaveStatus("saved");
 
+        // Reset unsaved changes state and update last saved state
+        setHasUnsavedChanges(false);
+        const currentState = {
+          elements: elements,
+          layouts: layouts,
+          layoutMode: layoutMode,
+          showHiddenElements: showHiddenElements,
+          selectedCategory: selectedCategory,
+          breakpoints: breakpoints,
+          cols: cols,
+          rowHeight: rowHeight,
+          resizeConfig: resizeConfig,
+        };
+        setLastSavedState(currentState);
+
         // Show success message
         setTimeout(() => {
           setSaveStatus("idle");
@@ -813,15 +940,12 @@ export default function Board({
   // Convert elements to grid layout format
 
   // Handle drop functionality
-  const handleDrop = useCallback(
-    (layout: any, item: any, e: any) => {
-      // Handle drop logic here
-      console.log("Drop handled:", { layout, item, e });
+  const handleDrop = useCallback((layout: any, item: any, e: any) => {
+    // Handle drop logic here
+    console.log("Drop handled:", { layout, item, e });
 
-      // Auto-save removed - only save when Save Board is pressed
-    },
-    []
-  );
+    // Auto-save removed - only save when Save Board is pressed
+  }, []);
 
   const handleDropDragOver = useCallback((e: any) => {
     // Handle drop drag over logic here
@@ -929,7 +1053,7 @@ export default function Board({
 
     // Reset layouts to default
     const newLayouts: any = {};
-    ['lg', 'md', 'sm', 'xs', 'xxs'].forEach(breakpoint => {
+    ["lg", "md", "sm", "xs", "xxs"].forEach((breakpoint) => {
       newLayouts[breakpoint] = validatedElements.map((el: BoardElement) => ({
         i: el.id,
         x: el.gridPosition.x,
@@ -945,13 +1069,12 @@ export default function Board({
     setLayouts(newLayouts);
 
     // Force grid re-render
-    setGridKey(prev => prev + 1);
+    setGridKey((prev) => prev + 1);
 
     // Auto-save the reset board
     setTimeout(() => {
       saveBoard();
     }, 100);
-
   }, [setElements, setLayouts, setGridKey, saveBoard]);
 
   // Listen for header control events
@@ -1002,8 +1125,8 @@ export default function Board({
                     u.role === "owner"
                       ? "owner"
                       : u.role === "editor"
-                        ? "editor"
-                        : "viewer",
+                      ? "editor"
+                      : "viewer",
                   can_edit: u.role === "owner" || u.role === "editor",
                   can_duplicate: u.role === "owner" || u.role === "editor",
                 };
@@ -1280,8 +1403,8 @@ export default function Board({
         type: "glAccountChart",
         title: "GL Account Chart",
         description: "Compare GL account groups from financial statements",
-        width: 12,
-        height: 4,
+        width: 6,
+        height: 3,
         gridPosition: { x: 0, y: 29 },
         category: "gl-accounts",
         isVisible: true,
@@ -1303,7 +1426,7 @@ export default function Board({
         title: "Total Revenue",
         description: "Total revenue metric with sparkline and trends",
         width: 3,
-        height: 2,
+        height: 1,
         gridPosition: { x: 0, y: 0 },
         category: "kpi-cards",
         isVisible: true,
@@ -1317,7 +1440,7 @@ export default function Board({
         title: "Cash on Hand",
         description: "Cash on hand metric with sparkline and trends",
         width: 3,
-        height: 2,
+        height: 1,
         gridPosition: { x: 3, y: 0 },
         category: "kpi-cards",
         isVisible: true,
@@ -1331,7 +1454,7 @@ export default function Board({
         title: "Gross Profit Margin",
         description: "Gross profit margin metric with sparkline and trends",
         width: 3,
-        height: 2,
+        height: 1,
         gridPosition: { x: 6, y: 0 },
         category: "kpi-cards",
         isVisible: true,
@@ -1346,7 +1469,7 @@ export default function Board({
         description:
           "Net profit after tax margin metric with sparkline and trends",
         width: 3,
-        height: 2,
+        height: 1,
         gridPosition: { x: 9, y: 0 },
         category: "kpi-cards",
         isVisible: true,
@@ -1362,7 +1485,7 @@ export default function Board({
         title: "Revenue Chart",
         description: "Revenue growth trends over time",
         width: 6,
-        height: 4,
+        height: 3,
         gridPosition: { x: 0, y: 2 },
         category: "analytics",
         isVisible: true,
@@ -1376,7 +1499,7 @@ export default function Board({
         title: "Expenses Chart",
         description: "Operating expenses trends and analysis",
         width: 6,
-        height: 4,
+        height: 3,
         gridPosition: { x: 6, y: 2 },
         category: "analytics",
         isVisible: true,
@@ -1392,7 +1515,7 @@ export default function Board({
         title: "COGS Chart",
         description: "Cost of goods sold trends and analysis",
         width: 8,
-        height: 4,
+        height: 3,
         gridPosition: { x: 0, y: 6 },
         category: "analytics",
         isVisible: true,
@@ -1406,7 +1529,7 @@ export default function Board({
         title: "Financial Analysis",
         description: "Comprehensive analysis of financial performance",
         width: 4,
-        height: 4,
+        height: 3,
         gridPosition: { x: 8, y: 6 },
         category: "content",
         isVisible: true,
@@ -1422,7 +1545,7 @@ export default function Board({
         title: "Income Statement",
         description: "Revenue and expense breakdown",
         width: 4,
-        height: 8,
+        height: 7,
         gridPosition: { x: 0, y: 10 },
         category: "financial",
         isVisible: true,
@@ -1437,7 +1560,7 @@ export default function Board({
         description:
           "This balance sheet presents the company's financial position at the end of the reporting period.",
         width: 4,
-        height: 8,
+        height: 7,
         gridPosition: { x: 4, y: 10 },
         category: "financial",
         isVisible: true,
@@ -1451,7 +1574,7 @@ export default function Board({
         title: "Cash Flow Statement Analysis",
         description: "Cash flow analysis by activity type",
         width: 4,
-        height: 8,
+        height: 7,
         gridPosition: { x: 8, y: 10 },
         category: "financial",
         isVisible: true,
@@ -1467,7 +1590,7 @@ export default function Board({
         title: "KPI Profitability Chart",
         description: "Profitability metrics visualization with trend analysis",
         width: 6,
-        height: 4,
+        height: 3,
         gridPosition: { x: 0, y: 18 },
         category: "kpi",
         isVisible: true,
@@ -1481,7 +1604,7 @@ export default function Board({
         title: "KPI Liquidity Chart",
         description: "Liquidity metrics and trends",
         width: 6,
-        height: 4,
+        height: 3,
         gridPosition: { x: 6, y: 18 },
         category: "kpi",
         isVisible: true,
@@ -1497,7 +1620,7 @@ export default function Board({
         title: "KPI Efficiency Chart",
         description: "Efficiency metrics chart",
         width: 6,
-        height: 4,
+        height: 3,
         gridPosition: { x: 0, y: 22 },
         category: "kpi",
         isVisible: true,
@@ -1514,7 +1637,7 @@ export default function Board({
 
     setElements(validatedElements);
 
-    // Generate and set the default layout
+    // Generate and set the default layout using convertToGridLayout
     const generatedLayout = validatedElements.map((el) => ({
       i: el.id,
       x: el.gridPosition.x,
@@ -1531,6 +1654,27 @@ export default function Board({
     });
 
     setHasInitialized(true);
+
+    // Initialize last saved state for change detection
+    const initialState = {
+      elements: validatedElements,
+      layouts: {
+        lg: generatedLayout,
+        md: generatedLayout,
+        sm: generatedLayout,
+        xs: generatedLayout,
+        xxs: generatedLayout,
+      },
+      layoutMode: layoutMode,
+      showHiddenElements: showHiddenElements,
+      selectedCategory: selectedCategory,
+      breakpoints: breakpoints,
+      cols: cols,
+      rowHeight: rowHeight,
+      resizeConfig: resizeConfig,
+    };
+    setLastSavedState(initialState);
+    setHasUnsavedChanges(false);
 
     console.log(
       "🎯 Default board layout created with",
@@ -1610,15 +1754,7 @@ export default function Board({
             ) {
               setLayouts(savedBoard.layouts);
             } else {
-              const generatedLayout = savedBoard.elements.map(
-                (el: BoardElement) => ({
-                  i: el.id,
-                  x: el.gridPosition.x,
-                  y: el.gridPosition.y,
-                  w: el.width,
-                  h: el.height,
-                })
-              );
+              const generatedLayout = convertToGridLayout(savedBoard.elements);
               setLayouts({
                 lg: generatedLayout,
                 md: generatedLayout,
@@ -1670,6 +1806,22 @@ export default function Board({
           // Set board data for future saves
           setBoardData(savedBoard);
           setHasInitialized(true);
+
+          // Initialize last saved state for change detection
+          const initialState = {
+            elements: elements,
+            layouts: layouts,
+            layoutMode: layoutMode,
+            showHiddenElements: showHiddenElements,
+            selectedCategory: selectedCategory,
+            breakpoints: breakpoints,
+            cols: cols,
+            rowHeight: rowHeight,
+            resizeConfig: resizeConfig,
+          };
+          setLastSavedState(initialState);
+          setHasUnsavedChanges(false);
+
           console.log("✅ Saved board loaded successfully");
           console.log("🔗 Board instance ID:", savedBoard.instance_id);
           console.log("🔗 Current context instance ID:", selectedInstance?.id);
@@ -1737,6 +1889,12 @@ export default function Board({
       Object.keys(financialData).length > 0 &&
       !loadingFinancialData
     ) {
+      console.log(
+        "🔄 Board: Financial data updated (filtered by Settings time range)"
+      );
+      console.log("Available periods:", Object.keys(financialData));
+      console.log("Selected period from Settings:", selectedPeriod);
+
       // Call global function to update time window in the board page
       if (
         typeof window !== "undefined" &&
@@ -1745,7 +1903,7 @@ export default function Board({
         (window as any).updateBoardTimeWindow(financialData);
       }
     }
-  }, [financialData, loadingFinancialData]);
+  }, [financialData, loadingFinancialData, selectedPeriod]);
 
   // Load saved board when selectedInstance changes (for non-public views)
   useEffect(() => {
@@ -1837,7 +1995,8 @@ export default function Board({
     console.log(`Total elements: ${elements.length}`);
     elements.forEach((el: BoardElement, index: number) => {
       console.log(
-        `${index + 1}. ${el.title}: (${el.gridPosition.x}, ${el.gridPosition.y
+        `${index + 1}. ${el.title}: (${el.gridPosition.x}, ${
+          el.gridPosition.y
         }) size ${el.width}x${el.height}`
       );
     });
@@ -2086,8 +2245,20 @@ export default function Board({
       };
     }
 
-    // Add to elements state directly
-    setElements((prev) => [...prev, newElement]);
+    // Add to elements state and update layouts
+    setElements((prev) => {
+      const updatedElements = [...prev, newElement];
+      // Update layouts with the new element using convertToGridLayout
+      const updatedLayout = convertToGridLayout(updatedElements);
+      setLayouts({
+        lg: updatedLayout,
+        md: updatedLayout,
+        sm: updatedLayout,
+        xs: updatedLayout,
+        xxs: updatedLayout,
+      });
+      return updatedElements;
+    });
     setIsAddingElement(false);
 
     // Auto-save removed - only save when Save Board is pressed
@@ -2283,10 +2454,10 @@ export default function Board({
 
         if (
           element.gridPosition.x <
-          otherElement.gridPosition.x + otherElement.width &&
+            otherElement.gridPosition.x + otherElement.width &&
           element.gridPosition.x + width > otherElement.gridPosition.x &&
           element.gridPosition.y <
-          otherElement.gridPosition.y + otherElement.height &&
+            otherElement.gridPosition.y + otherElement.height &&
           element.gridPosition.y + height > otherElement.gridPosition.y
         ) {
           canResize = false;
@@ -2327,8 +2498,9 @@ export default function Board({
       };
 
       // Generate unique ID for duplicated element
-      const uniqueId = `${elementToDuplicate.type
-        }-copy-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const uniqueId = `${
+        elementToDuplicate.type
+      }-copy-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
       const newElement: BoardElement = {
         ...elementToDuplicate,
@@ -2746,24 +2918,6 @@ export default function Board({
     );
   };
 
-  // Convert BoardElement to react-grid-layout format with enhanced resize options
-  const convertToGridLayout = (elements: BoardElement[]) => {
-    return elements.map((element) => ({
-      i: element.id,
-      x: element.gridPosition.x,
-      y: element.gridPosition.y,
-      w: element.width,
-      h: element.height,
-      minW: resizeConfig.minW,
-      minH: resizeConfig.minH,
-      maxW: resizeConfig.maxW,
-      maxH: resizeConfig.maxH,
-      isDraggable: true,
-      isResizable: true,
-      // Enhanced resize configuration
-    }));
-  };
-
   // Enhanced layout change handler for smooth live rearrangement
   const handleLayoutChange = (currentLayout: any, allLayouts: any) => {
     console.log("🔄 Layout change detected:", currentLayout.length, "items");
@@ -3042,6 +3196,16 @@ export default function Board({
 
   return (
     <>
+      {/* Hidden data status element for debugging */}
+      <div
+        id="board-data-status"
+        data-financial-data={financialData ? JSON.stringify(financialData) : ""}
+        data-periods={financialData ? Object.keys(financialData).length : 0}
+        data-selected-period={JSON.stringify(selectedPeriod)}
+        className="hidden"
+        aria-hidden="true"
+      />
+
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={handleCommandPaletteClose}
@@ -3157,6 +3321,17 @@ export default function Board({
           display: none !important;
         }
 
+        /* Ensure internal elements remain interactive in public view */
+        .public-view-mode .element-wrapper {
+          pointer-events: auto !important;
+        }
+        .public-view-mode .element-wrapper * {
+          pointer-events: auto !important;
+        }
+        .public-view-mode .element-wrapper .react-grid-item {
+          pointer-events: none !important; /* Prevent grid item from capturing events */
+        }
+
         /* Static Layout Styles for Public View */
         .public-view-mode .static-layout-container {
           position: relative !important;
@@ -3170,8 +3345,9 @@ export default function Board({
         }
       `}</style>
       <div
-        className={`board-container relative min-h-screen bg-muted dark:bg-gray-900 ${localIsPublicView ? "public-view-mode" : ""
-          }`}
+        className={`board-container relative min-h-screen bg-muted dark:bg-gray-900 ${
+          localIsPublicView ? "public-view-mode" : ""
+        }`}
       >
         {/* Header Status and Controls - This will be populated by the unified header */}
         <div className="hidden">
@@ -3192,16 +3368,17 @@ export default function Board({
                 __html: `
                   console.log('Board data status updated:', {
                     loading: ${loadingFinancialData},
-                    error: ${errorFinancialData ? `'${errorFinancialData}'` : "null"
-                  },
+                    error: ${
+                      errorFinancialData ? `'${errorFinancialData}'` : "null"
+                    },
                     periods: ${Object.keys(financialData).length},
                     dataKeys: ${JSON.stringify(Object.keys(financialData))}
                   });
                   // Call global function to update time window
                   if (window.updateBoardTimeWindow) {
                     window.updateBoardTimeWindow(${JSON.stringify(
-                    financialData
-                  )});
+                      financialData
+                    )});
                   }
                 `,
               }}
@@ -3220,8 +3397,8 @@ export default function Board({
 
         {/* Main Board Area */}
         <div className="p-6">
-          {/* Save Status Indicator */}
-          {!localIsPublicView && (
+          {/* Save Status Indicator - Commented out */}
+          {/* {!localIsPublicView && (
             <div className="mb-4 p-3 border rounded-lg">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
@@ -3288,7 +3465,7 @@ export default function Board({
                   )}
                 </div>
                 <div className="flex items-center space-x-4">
-                  {/* <Button
+                  <Button
                     onClick={refreshAllElementConstraints}
                     variant="outline"
                     size="sm"
@@ -3309,14 +3486,14 @@ export default function Board({
                       />
                     </svg>
                     Refresh Constraints
-                  </Button> */}
+                  </Button>
                   <div className="text-xs text-muted-foreground">
                     Ctrl+S to save
                   </div>
                 </div>
               </div>
             </div>
-          )}
+          )} */}
 
           {/* Loading State */}
           {loadingFinancialData && (
@@ -3393,98 +3570,116 @@ export default function Board({
 
           {/* Board Content */}
           {financialData && !loadingFinancialData && (
-            <div className="space-y-6">
+            <div className="space-y-6 pb-16">
               {/* Grid Layout */}
               {elements.length > 0 ? (
                 <>
                   {/* Public View Mode - Static Layout */}
                   {localIsPublicView ? (
-                    <div
-                      className="relative w-full static-layout-container"
-                      style={{
-                        height: `${Math.max(
-                          ...elements.map(
-                            (el) => el.gridPosition.y + el.height
-                          )
-                        ) *
-                          rowHeight +
-                          Math.max(...elements.map((el) => el.gridPosition.y)) *
-                          16 +
-                          100
-                          }px`,
-                        minHeight: "600px",
-                      }}
-                    >
-                      {elements.map((element) => {
-                        // Calculate fixed positioning based on grid coordinates with spacing
-                        const left = element.gridPosition.x * (100 / 12); // Convert grid x to percentage
-                        const top =
-                          element.gridPosition.y * rowHeight +
-                          element.gridPosition.y * 16; // Add vertical spacing between rows
-                        const width = (element.width / 12) * 100; // Convert grid width to percentage
-                        const height = element.height * rowHeight;
-
-                        // Debug logging for positioning
-                        console.log(`Public View Element ${element.id}:`, {
-                          gridPos: element.gridPosition,
-                          calculated: {
-                            left: `${left}%`,
-                            top: `${top}px`,
-                            width: `${width}%`,
-                            height: `${height}px`,
-                          },
-                        });
-
-                        return (
-                          <div
-                            key={element.id}
-                            className="absolute bg-white border border-green-200 dark:border-green-800 dark:border-green-800 rounded-lg shadow-md overflow-hidden"
-                            style={{
-                              left: `${left}%`,
-                              top: `${top}px`,
-                              width: `calc(${width}% - 16px)`,
-                              height: `${height}px`,
-                              margin: "8px",
-                              transform: "none",
-                              transition: "none",
-                              position: "absolute",
-                              zIndex: 1,
-                            }}
-                            data-element-id={element.id}
-                            data-testid={`element-${element.id}`}
-                          >
-                            {/* Stable Wrapper Div */}
-                            <div
-                              className="element-wrapper h-full w-full cursor-default"
-                              data-element-id={element.id}
-                              data-element-type={element.type}
-                              style={{
-                                position: "relative",
-                                overflow: "hidden",
-                                margin: 0,
-                                padding: 0,
-                                zIndex: 1,
-                              }}
-                            >
-                              {/* Pure Component Rendering */}
-                              <div className="h-full w-full">
-                                {renderElementContent(element)}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    /* Edit Mode - Interactive Grid Layout */
                     <ResponsiveGridLayout
                       className="layout"
                       layouts={layouts}
                       breakpoints={breakpoints}
                       cols={cols}
                       rowHeight={rowHeight}
+                      isDraggable={false}
+                      isResizable={false}
+                      useCSSTransforms={false}
+                      measureBeforeMount={false}
+                      compactType={null}
+                      preventCollision={true}
+                      // draggableHandle={null}
+                      draggableCancel=".element-wrapper" // Only cancel dragging on the wrapper, not internal elements
+                      onDragStart={() => false}
+                      onDrag={() => false}
+                      onDragStop={() => false}
+                      onResizeStart={undefined}
+                      onResize={undefined}
+                      onResizeStop={undefined}
+                      onDrop={undefined}
+                    >
+                      {elements.map((element) => (
+                        <div
+                          key={element.id}
+                          data-element-id={element.id}
+                          data-element-type={element.type}
+                          className="element-wrapper h-full w-full"
+                          style={{
+                            position: "absolute",
+                            overflow: "hidden",
+                            margin: 0,
+                            padding: 0,
+                            zIndex: 1,
+                            pointerEvents: "none", // Prevent mouse events (including drag)
+                          }}
+                        >
+                          <div className="h-full w-full">
+                            {renderElementContent(element)}
+                          </div>
+                        </div>
+                      ))}
+                    </ResponsiveGridLayout>
+                  ) : (
+                    /* Edit Mode - Interactive Grid Layout */
+                    <ResponsiveGridLayout
+                      autoSize={true}
+                      className="layout"
+                      layouts={layouts}
+                      breakpoints={breakpoints}
+                      cols={cols}
+                      rowHeight={rowHeight}
                       onLayoutChange={(layout, allLayouts) => {
+                        // Apply constraints to each layout item
+                        // const constrainedLayout = layout.map((item: any) => {
+                        //   const element = elements.find(
+                        //     (el) => el.id === item.i
+                        //   );
+                        //   const blockOption = blockOptions.find(
+                        //     (opt) => opt.type === element?.type
+                        //   );
+
+                        //   // Get constraints
+                        //   const minW =
+                        //     element?.minWidth ||
+                        //     blockOption?.minWidth ||
+                        //     resizeConfig.minW;
+                        //   const maxW =
+                        //     element?.maxWidth ||
+                        //     blockOption?.maxWidth ||
+                        //     resizeConfig.maxW;
+                        //   const minH =
+                        //     element?.minHeight ||
+                        //     blockOption?.minHeight ||
+                        //     resizeConfig.minH;
+                        //   const maxH =
+                        //     element?.maxHeight ||
+                        //     blockOption?.maxHeight ||
+                        //     resizeConfig.maxH;
+
+                        //   // Apply constraints
+                        //   const constrainedW = Math.max(
+                        //     minW,
+                        //     Math.min(maxW, item.w)
+                        //   );
+                        //   const constrainedH = Math.max(
+                        //     minH,
+                        //     Math.min(maxH, item.h)
+                        //   );
+
+                        //   return {
+                        //     ...item,
+                        //     w: constrainedW,
+                        //     h: constrainedH,
+                        //     minW,
+                        //     maxW,
+                        //     minH,
+                        //     maxH,
+                        //   };
+                        // });
+
                         setLayouts(allLayouts);
+
+                        // Update elements with constrained dimensions
                       }}
                       onResizeStart={handleResizeStart}
                       onResize={handleResizeWithSnap}
@@ -3530,7 +3725,8 @@ export default function Board({
                             <div className="flex items-center space-x-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
                               {/* Element Controls */}
                               <div className="flex items-center space-x-1">
-                                {!localIsPublicView && (
+                                {/* Edit Button - Commented out */}
+                                {/* {!localIsPublicView && (
                                   <Button
                                     variant="ghost"
                                     size="sm"
@@ -3542,7 +3738,7 @@ export default function Board({
                                   >
                                     <Edit3 className="h-3 w-3" />
                                   </Button>
-                                )}
+                                )} */}
                                 {!localIsPublicView && (
                                   <Button
                                     variant="ghost"
@@ -3574,8 +3770,8 @@ export default function Board({
                                 )}
                               </div>
 
-                              {/* Size Controls */}
-                              {!localIsPublicView && (
+                              {/* Size Controls - Commented out */}
+                              {/* {!localIsPublicView && (
                                 <div className="flex items-center space-x-1 border-l border-border pl-1">
                                   <div className="text-xs text-muted-foreground bg-secondary dark:bg-gray-600 px-2 py-1 rounded mb-1 text-center">
                                     {element.width}×{element.height}
@@ -3638,10 +3834,10 @@ export default function Board({
                                     </Button>
                                   </div>
                                 </div>
-                              )}
+                              )} */}
 
                               {/* Size Constraints Info */}
-                              <div className="flex items-center space-x-1 border-l border-border pl-1">
+                              {/* <div className="flex items-center space-x-1 border-l border-border pl-1">
                                 <div className="text-xs text-muted-foreground dark:text-muted-foreground bg-muted px-2 py-1 rounded">
                                   <span className="font-medium">
                                     Constraints:
@@ -3655,18 +3851,18 @@ export default function Board({
                                     {element.maxHeight || "8"}
                                   </div>
                                 </div>
-                              </div>
+                              </div> */}
                             </div>
                           </div>
 
-                          {/* Drag Handle - Floating above the component */}
-                          {!localIsPublicView && (
+                          {/* Drag Handle - Floating above the component - Commented out */}
+                          {/* {!localIsPublicView && (
                             <div className="absolute top-2 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 drag-handle cursor-move">
                               <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
                                 <Move className="h-4 w-4 text-muted-foreground hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400" />
                               </div>
                             </div>
-                          )}
+                          )} */}
 
                           {/* Stable Wrapper Div - Prevents overlap and acts as grid container */}
                           <div
@@ -3780,7 +3976,7 @@ export default function Board({
                         {options.map((option) => {
                           const IconComponent =
                             iconComponents[
-                            option.icon as keyof typeof iconComponents
+                              option.icon as keyof typeof iconComponents
                             ] || BarChart3;
                           const isDisabled = option.isAlreadyAdded;
                           return (
@@ -3790,28 +3986,32 @@ export default function Board({
                                 !isDisabled && createNewElement(option.type)
                               }
                               disabled={isDisabled}
-                              className={`flex flex-col items-start p-4 border-2 rounded-lg transition-colors text-left ${isDisabled
-                                ? "border-gray-100 bg-gray-50 cursor-not-allowed opacity-50"
-                                : "border-gray-200 hover:border-blue-300 hover:bg-blue-50"
-                                }`}
+                              className={`flex flex-col items-start p-4 border-2 rounded-lg transition-colors text-left ${
+                                isDisabled
+                                  ? "border-gray-100 bg-gray-50 cursor-not-allowed opacity-50"
+                                  : "border-gray-200 hover:border-blue-300 hover:bg-blue-50"
+                              }`}
                             >
                               <div className="flex items-center gap-3 mb-3">
                                 <div
-                                  className={`p-2 rounded-lg ${isDisabled ? "bg-gray-200" : "bg-gray-100"
-                                    }`}
+                                  className={`p-2 rounded-lg ${
+                                    isDisabled ? "bg-gray-200" : "bg-gray-100"
+                                  }`}
                                 >
                                   <IconComponent
-                                    className={`h-5 w-5 ${isDisabled
-                                      ? "text-gray-400"
-                                      : "text-gray-600"
-                                      }`}
+                                    className={`h-5 w-5 ${
+                                      isDisabled
+                                        ? "text-gray-400"
+                                        : "text-gray-600"
+                                    }`}
                                   />
                                 </div>
                                 <div
-                                  className={`text-sm font-medium ${isDisabled
-                                    ? "text-gray-400"
-                                    : "text-gray-900"
-                                    }`}
+                                  className={`text-sm font-medium ${
+                                    isDisabled
+                                      ? "text-gray-400"
+                                      : "text-gray-900"
+                                  }`}
                                 >
                                   {option.label}
                                   {isDisabled && (
@@ -3822,16 +4022,18 @@ export default function Board({
                                 </div>
                               </div>
                               <p
-                                className={`text-xs leading-relaxed ${isDisabled ? "text-gray-400" : "text-gray-600"
-                                  }`}
+                                className={`text-xs leading-relaxed ${
+                                  isDisabled ? "text-gray-400" : "text-gray-600"
+                                }`}
                               >
                                 {option.description}
                               </p>
                               <div
-                                className={`mt-2 text-xs px-2 py-1 rounded ${isDisabled
-                                  ? "text-gray-400 bg-gray-200"
-                                  : "text-blue-600 bg-blue-50"
-                                  }`}
+                                className={`mt-2 text-xs px-2 py-1 rounded ${
+                                  isDisabled
+                                    ? "text-gray-400 bg-gray-200"
+                                    : "text-blue-600 bg-blue-50"
+                                }`}
                               >
                                 {option.defaultWidth}×{option.defaultHeight}{" "}
                                 grid
@@ -3922,7 +4124,7 @@ export default function Board({
                   </div>
                 )}
 
-                {/* User Management Section - Only show for restricted mode */}
+                {/* User Management Section - Only show for restricted mode. */}
                 {shareMode === "restricted" && (
                   <div className="mb-6">
                     <Label className="text-sm font-medium text-foreground mb-3 block">
@@ -3939,10 +4141,11 @@ export default function Board({
                               onChange={(e) =>
                                 updateUser(index, "email", e.target.value)
                               }
-                              className={`flex-1 ${validateEmail(user.email)
-                                ? "border-red-300 focus:border-red-500 focus:ring-red-200"
-                                : ""
-                                }`}
+                              className={`flex-1 ${
+                                validateEmail(user.email)
+                                  ? "border-red-300 focus:border-red-500 focus:ring-red-200"
+                                  : ""
+                              }`}
                             />
                             <Select
                               value={user.permission}

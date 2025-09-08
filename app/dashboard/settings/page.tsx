@@ -1,9 +1,8 @@
 "use client";
 
+import TokenRefreshDebug from "@/app/components/TokenRefreshDebug";
+
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import Navbar from "@/components/navbar2";
-import { LoadingScreen } from "@/components/ui/loading";
 import UpdateSourceData from "./components/updateSourceMedia";
 import BlurryFeature from "@/app/components/blurryFeature";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
@@ -11,15 +10,14 @@ import { toast } from "sonner";
 import { syncLast3MonthsData } from "@/app/utils/autoSyncUtils";
 import { useDataFetchOAuth2 } from "@/app/hooks/useDataFetchOAuth2";
 import { createClient } from "@/utils/supabase/client";
+import NetSuiteExpirationBar from "@/components/netsuite-expiration-bar";
+import TokenRefreshDebugger from "@/app/components/TokenRefreshDebugger";
 
 export default function SettingsPage() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [userId, setUserId] = useState("");
   const [autoSyncProgress, setAutoSyncProgress] = useState(0);
   const [autoSyncCurrentMonth, setAutoSyncCurrentMonth] = useState("");
   const [isAutoSyncing, setIsAutoSyncing] = useState(false);
-  const router = useRouter();
 
   // Get NetSuite instance context
   const { selectedInstance, instances, selectInstance, fetchInstances } =
@@ -103,44 +101,9 @@ export default function SettingsPage() {
   };
 
   useEffect(() => {
-    const checkProfileStatus = async () => {
-      try {
-        // Get user ID first
-        await getUser();
-
-        // Fetch profile status from API
-        const response = await fetch("/api/user-profile/status");
-
-        // If not authenticated, redirect to login
-        console.log(response);
-        if (response.status === 401) {
-          router.push("/log-in");
-          return;
-        }
-
-        const data = await response.json();
-        // If not authenticated, redirect to login
-        if (!data.authenticated) {
-          router.push("/log-in");
-          return;
-        }
-
-        // If profile is not complete, redirect to onboarding
-        if (!data.profileCompleted) {
-          router.push("/onboarding");
-          return;
-        }
-
-        setIsLoading(false);
-      } catch (err) {
-        console.error("Error checking profile status:", err);
-        setError("Failed to load settings. Please try again.");
-        setIsLoading(false);
-      }
-    };
-
-    checkProfileStatus();
-  }, [router]);
+    // Get user ID when component mounts
+    getUser();
+  }, []);
 
   // Handle auto-selection of newly connected instance
   useEffect(() => {
@@ -199,22 +162,6 @@ export default function SettingsPage() {
     }
   }, [selectedInstance]);
 
-  if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-white p-4">
-        <div className="text-center max-w-md w-full">
-          <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="w-full sm:w-auto bg-[#0074C7] hover:bg-[#081D40] text-white font-medium py-2 px-4 rounded-md transition-colors"
-          >
-            Try Again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   // Auto-sync loading overlay
   if (isAutoSyncing) {
     return (
@@ -258,7 +205,16 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex-1 overflow-auto">
+      <BlurryFeature
+        message="Add netsuite company to use Finance Reports feature"
+        subMessage="Connect your NetSuite account to access the full Finance Reports functionality"
+        className={isDemoMode ? "hidden" : ""}
+      >
+        <UpdateSourceData />
+      </BlurryFeature>
+    <div className="flex flex-col min-h-screen dark:text-foreground">
+      <NetSuiteExpirationBar />
       <Navbar />
       <main className="flex-1 overflow-auto">
         {isLoading ? (
@@ -275,6 +231,8 @@ export default function SettingsPage() {
             className={isDemoMode ? "hidden" : ""}
           >
             <UpdateSourceData />
+            // Add this component anywhere in your page
+            <TokenRefreshDebugger />
           </BlurryFeature>
         )}
       </main>
