@@ -187,7 +187,7 @@ export default function DatePicker({
 
   return (
     <div className={cn(
-      "date-picker-container absolute top-full mt-2 bg-white border border-border rounded-lg shadow-lg z-50 flex flex-col w-[380px]",
+      "date-picker-container absolute top-full mt-2 bg-card dark:bg-card border border-border dark:border-border rounded-lg shadow-lg z-50 flex flex-col w-[380px]",
       getPositionClasses(),
       className
     )}>
@@ -195,10 +195,10 @@ export default function DatePicker({
       <div className="flex border-b border-border">
         <button
           className={cn(
-            "flex-1 py-2 text-sm font-medium",
+            "flex-1 py-2 text-sm font-medium transition-colors duration-200",
             viewMode === "monthly"
-              ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
-              : "hover:bg-muted text-muted-foreground"
+              ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border-b-2 border-blue-500"
+              : "hover:bg-muted dark:hover:bg-muted text-muted-foreground hover:text-foreground"
           )}
           onClick={() => onViewModeChange("monthly")}
         >
@@ -206,10 +206,10 @@ export default function DatePicker({
         </button>
         <button
           className={cn(
-            "flex-1 py-2 text-sm font-medium",
+            "flex-1 py-2 text-sm font-medium transition-colors duration-200",
             viewMode === "quarterly"
-              ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
-              : "hover:bg-muted text-muted-foreground"
+              ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border-b-2 border-blue-500"
+              : "hover:bg-muted dark:hover:bg-muted text-muted-foreground hover:text-foreground"
           )}
           onClick={() => onViewModeChange("quarterly")}
         >
@@ -217,10 +217,10 @@ export default function DatePicker({
         </button>
         <button
           className={cn(
-            "flex-1 py-2 text-sm font-medium",
+            "flex-1 py-2 text-sm font-medium transition-colors duration-200",
             viewMode === "yearly"
-              ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
-              : "hover:bg-muted text-muted-foreground"
+              ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border-b-2 border-blue-500"
+              : "hover:bg-muted dark:hover:bg-muted text-muted-foreground hover:text-foreground"
           )}
           onClick={() => onViewModeChange("yearly")}
         >
@@ -237,12 +237,12 @@ export default function DatePicker({
               key={yearVal}
               onClick={() => onYearChange(yearVal.toString())}
               className={cn(
-                "py-2 px-3 cursor-pointer hover:bg-muted flex items-center text-sm",
-                parseInt(year) === yearVal && "bg-green-50 dark:bg-green-900/20 relative"
+                "py-2 px-3 cursor-pointer hover:bg-muted dark:hover:bg-muted flex items-center text-sm transition-colors duration-200",
+                parseInt(year) === yearVal && "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 relative"
               )}
             >
               {parseInt(year) === yearVal && (
-                <div className="absolute left-0 top-0 w-1 h-full bg-green-50 dark:bg-green-900/200"></div>
+                <div className="absolute left-0 top-0 w-1 h-full bg-blue-500 dark:bg-blue-400"></div>
               )}
               <span>{yearVal}</span>
             </div>
@@ -282,14 +282,14 @@ export default function DatePicker({
                         }
                       }}
                       className={cn(
-                        "py-2 text-center text-sm rounded",
+                        "py-2 text-center text-sm rounded transition-colors duration-200",
                         monthValid
-                          ? "cursor-pointer"
-                          : "cursor-not-allowed opacity-40 bg-secondary",
+                          ? "cursor-pointer hover:bg-muted dark:hover:bg-muted hover:text-foreground"
+                          : "cursor-not-allowed opacity-40 bg-secondary dark:bg-secondary",
                         month === m.num
-                          ? "bg-green-50 dark:bg-green-900/20 text-green-700 border border-green-200 dark:border-green-800"
+                          ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-700"
                           : monthValid
-                          ? "hover:bg-muted"
+                          ? "text-foreground"
                           : ""
                       )}
                     >
@@ -317,14 +317,14 @@ export default function DatePicker({
                         }
                       }}
                       className={cn(
-                        "py-3 px-3 text-center text-xs rounded min-h-[60px] flex flex-col justify-center",
+                        "py-3 px-3 text-center text-xs rounded min-h-[60px] flex flex-col justify-center transition-colors duration-200",
                         quarterValid
-                          ? "cursor-pointer"
-                          : "cursor-not-allowed opacity-40 bg-secondary",
+                          ? "cursor-pointer hover:bg-muted dark:hover:bg-muted hover:text-foreground"
+                          : "cursor-not-allowed opacity-40 bg-secondary dark:bg-secondary",
                         activeQuarter === q
-                          ? "bg-green-50 dark:bg-green-900/20 text-green-700 border border-green-200 dark:border-green-800"
+                          ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-700"
                           : quarterValid
-                          ? "hover:bg-muted"
+                          ? "text-foreground"
                           : ""
                       )}
                     >
@@ -372,14 +372,14 @@ export default function DatePicker({
                         }
                       }}
                       className={cn(
-                        "py-2 text-center text-sm rounded",
+                        "py-2 text-center text-sm rounded transition-colors duration-200",
                         endMonthValid
-                          ? "cursor-pointer"
-                          : "cursor-not-allowed opacity-40 bg-secondary",
+                          ? "cursor-pointer hover:bg-muted dark:hover:bg-muted hover:text-foreground"
+                          : "cursor-not-allowed opacity-40 bg-secondary dark:bg-secondary",
                         endMonth === m.num
-                          ? "bg-green-50 dark:bg-green-900/20 text-green-700 border border-green-200 dark:border-green-800"
+                          ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-700"
                           : endMonthValid
-                          ? "hover:bg-muted"
+                          ? "text-foreground"
                           : ""
                       )}
                     >
@@ -397,7 +397,7 @@ export default function DatePicker({
       <div className="border-t border-border p-3 flex justify-end gap-2">
         <button
           onClick={onClose}
-          className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted rounded"
+          className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted dark:hover:bg-muted rounded transition-colors duration-200"
         >
           Cancel
         </button>
@@ -406,7 +406,7 @@ export default function DatePicker({
             onSave()
             onClose()
           }}
-          className="px-6 py-3 text-sm bg-fathom-teal hover:bg-fathom-teal/90 text-white rounded font-medium transition-colors duration-200"
+          className="px-6 py-3 text-sm bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded font-medium transition-colors duration-200"
         >
           Apply Changes
         </button>

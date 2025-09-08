@@ -648,7 +648,7 @@ export default function BlockSelector({
           <div className="max-h-80 overflow-y-auto">
             {Object.entries(groupedOptions).map(([category, options]) => (
               <div key={category}>
-                <div className="px-3 py-2 text-xs font-semibold text-muted-foreground bg-gray-25 border-b">
+                <div className="px-3 py-2 text-xs font-semibold text-muted-foreground bg-gray-50 dark:bg-gray-800 border-b">
                   {categoryLabels[category as keyof typeof categoryLabels] ||
                     category}
                 </div>
@@ -665,7 +665,7 @@ export default function BlockSelector({
                       className={`p-3 cursor-pointer transition-colors flex items-center gap-3 ${
                         isSelected
                           ? "bg-blue-50 dark:bg-blue-900/20 border-l-2 border-blue-500"
-                          : "hover:bg-muted dark:hover:bg-gray-700"
+                          : "hover:bg-gray-50 dark:hover:bg-gray-700"
                       }`}
                       onClick={(e) => {
                         e.preventDefault();

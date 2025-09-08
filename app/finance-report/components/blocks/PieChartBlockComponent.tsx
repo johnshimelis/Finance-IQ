@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Trash2, GripVertical, Plus, Minus, PieChart as PieChartIcon } from 'lucide-react'
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer, Sector } from 'recharts'
+import { useTheme } from 'next-themes'
 
 interface PieChartBlockComponentProps {
   block: PieChartBlock
@@ -22,12 +23,18 @@ interface PieChartBlockComponentProps {
   isInColumn?: boolean
 }
 
-// Default chart colors
-const CHART_COLORS = [
-  '#3B82F6', '#10B981', '#F59E0B', '#EF4444', 
-  '#8B5CF6', '#06B6D4', '#84CC16', '#F97316',
-  '#EC4899', '#6366F1', '#14B8A6', '#F43F5E'
-];
+// Theme-aware chart colors
+const getChartColors = (isDark: boolean) => {
+  return isDark ? [
+    '#60A5FA', '#34D399', '#FBBF24', '#F87171', 
+    '#A78BFA', '#22D3EE', '#A3E635', '#FB923C',
+    '#F472B6', '#818CF8', '#2DD4BF', '#FB7185'
+  ] : [
+    '#3B82F6', '#10B981', '#F59E0B', '#EF4444', 
+    '#8B5CF6', '#06B6D4', '#84CC16', '#F97316',
+    '#EC4899', '#6366F1', '#14B8A6', '#F43F5E'
+  ];
+};
 
 export default function PieChartBlockComponent({
   block,
@@ -44,15 +51,19 @@ export default function PieChartBlockComponent({
   isDropTarget = false,
   isInColumn = false
 }: PieChartBlockComponentProps) {
+  const { theme } = useTheme()
   const [isEditing, setIsEditing] = useState(false)
   const [title, setTitle] = useState(block.title || 'Pie Chart')
   const [showLegend, setShowLegend] = useState(block.showLegend ?? true)
   const [donut, setDonut] = useState(block.donut ?? false)
+  
+  // Get theme-aware colors
+  const chartColors = getChartColors(theme === 'dark')
   const [data, setData] = useState(block.data || [
-    { label: 'Sample A', value: 30, color: CHART_COLORS[0] },
-    { label: 'Sample B', value: 25, color: CHART_COLORS[1] },
-    { label: 'Sample C', value: 20, color: CHART_COLORS[2] },
-    { label: 'Sample D', value: 25, color: CHART_COLORS[3] }
+    { label: 'Sample A', value: 30, color: chartColors[0] },
+    { label: 'Sample B', value: 25, color: chartColors[1] },
+    { label: 'Sample C', value: 20, color: chartColors[2] },
+    { label: 'Sample D', value: 25, color: chartColors[3] }
   ])
   const [activeIndex, setActiveIndex] = useState(-1);
 
@@ -74,10 +85,10 @@ export default function PieChartBlockComponent({
     setShowLegend(block.showLegend ?? true)
     setDonut(block.donut ?? false)
     setData(block.data || [
-      { label: 'Sample A', value: 30, color: CHART_COLORS[0] },
-      { label: 'Sample B', value: 25, color: CHART_COLORS[1] },
-      { label: 'Sample C', value: 20, color: CHART_COLORS[2] },
-      { label: 'Sample D', value: 25, color: CHART_COLORS[3] }
+      { label: 'Sample A', value: 30, color: chartColors[0] },
+      { label: 'Sample B', value: 25, color: chartColors[1] },
+      { label: 'Sample C', value: 20, color: chartColors[2] },
+      { label: 'Sample D', value: 25, color: chartColors[3] }
     ])
     setIsEditing(false)
   }
@@ -88,7 +99,7 @@ export default function PieChartBlockComponent({
     const newData = [...currentData, { 
       label: `Item ${currentData.length + 1}`, 
       value: 10, 
-      color: CHART_COLORS[currentData.length % CHART_COLORS.length]
+      color: chartColors[currentData.length % chartColors.length]
     }];
     setData(newData);
     
@@ -172,7 +183,7 @@ export default function PieChartBlockComponent({
             {data.map((entry, index) => (
               <Cell 
                 key={`cell-${index}`} 
-                fill={entry.color || CHART_COLORS[index % CHART_COLORS.length]} 
+                fill={entry.color || chartColors[index % chartColors.length]} 
               />
             ))}
           </Pie>
@@ -263,12 +274,12 @@ export default function PieChartBlockComponent({
                       />
                       <div 
                         className="w-6 h-6 rounded-full cursor-pointer" 
-                        style={{ backgroundColor: point.color || CHART_COLORS[index % CHART_COLORS.length] }}
+                        style={{ backgroundColor: point.color || chartColors[index % chartColors.length] }}
                         onClick={() => {
                           // Simple color picker - cycle through colors
-                          const currentColorIndex = CHART_COLORS.indexOf(point.color || CHART_COLORS[index % CHART_COLORS.length]);
-                          const nextColorIndex = (currentColorIndex + 1) % CHART_COLORS.length;
-                          updateDataPoint(index, 'color', CHART_COLORS[nextColorIndex]);
+                          const currentColorIndex = chartColors.indexOf(point.color || chartColors[index % chartColors.length]);
+                          const nextColorIndex = (currentColorIndex + 1) % chartColors.length;
+                          updateDataPoint(index, 'color', chartColors[nextColorIndex]);
                         }}
                       />
                       <Button

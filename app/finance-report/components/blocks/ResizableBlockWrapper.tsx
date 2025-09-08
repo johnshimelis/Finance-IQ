@@ -210,7 +210,7 @@ export default function ResizableBlockWrapper({
         <div className="block-controls absolute -top-8 left-0 right-0 flex items-center justify-between z-40">
           <div className="flex items-center gap-1">
             {/* Width indicator */}
-            <span className="bg-white px-2 py-1 text-xs font-medium rounded shadow-sm border">
+            <span className="bg-white dark:bg-gray-800 px-2 py-1 text-xs font-medium rounded shadow-sm border">
               {Math.round(width)}%
             </span>
           </div>
@@ -254,13 +254,13 @@ export default function ResizableBlockWrapper({
         <div
           className={cn(
             "absolute top-0 right-0 h-full w-3 cursor-ew-resize z-40",
-            "bg-blue-50 dark:bg-blue-900/200/20 hover:bg-blue-50 dark:bg-blue-900/200/30 transition-colors",
+            "bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors",
             "flex items-center justify-center"
           )}
           onMouseDown={(e) => handleMouseDown(e, 'right')}
           title="Drag to resize width from right"
         >
-          <div className="w-1 h-8 bg-blue-50 dark:bg-blue-900/200 rounded opacity-90"></div>
+          <div className="w-1 h-8 bg-blue-100 dark:bg-blue-900/20 rounded opacity-90"></div>
         </div>
       )}
       
@@ -269,13 +269,13 @@ export default function ResizableBlockWrapper({
         <div
           className={cn(
             "absolute top-0 left-0 h-full w-3 cursor-ew-resize z-40",
-            "bg-blue-50 dark:bg-blue-900/200/20 hover:bg-blue-50 dark:bg-blue-900/200/30 transition-colors",
+            "bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors",
             "flex items-center justify-center"
           )}
           onMouseDown={(e) => handleMouseDown(e, 'left')}
           title="Drag to resize width from left"
         >
-          <div className="w-1 h-8 bg-blue-50 dark:bg-blue-900/200 rounded opacity-90"></div>
+          <div className="w-1 h-8 bg-blue-100 dark:bg-blue-900/20 rounded opacity-90"></div>
         </div>
       )}
       

@@ -1749,7 +1749,7 @@ export default function BoardBlockRenderer({
               {metrics.map((metric, index) => (
                 <div
                   key={metric.id}
-                  className="text-center p-3 bg-muted rounded-lg border border-border hover:border-blue-300 transition-colors"
+                  className="text-center p-3 bg-card rounded-lg border border-border hover:border-blue-300 transition-colors"
                 >
                   <div className="text-lg font-semibold text-foreground mb-1">
                     {metric.value}
@@ -2175,7 +2175,7 @@ export default function BoardBlockRenderer({
                 Financial Analysis
               </div>
               <div className="text-sm space-y-1">
-                <div className="p-2 bg-muted rounded">
+                <div className="p-2 bg-secondary rounded">
                   <div className="font-medium text-foreground">
                     Revenue Growth
                   </div>
@@ -2183,7 +2183,7 @@ export default function BoardBlockRenderer({
                     Strong quarterly performance with 12.3% growth
                   </div>
                 </div>
-                <div className="p-2 bg-muted rounded">
+                <div className="p-2 bg-secondary rounded">
                   <div className="font-medium text-foreground">
                     Cost Management
                   </div>
@@ -3082,7 +3082,7 @@ export default function BoardBlockRenderer({
                   {yearlyData.metrics.slice(0, 7).map((metric, index) => (
                     <div
                       key={metric.name}
-                      className="p-3 bg-muted rounded-lg border border-border hover:border-blue-300 transition-colors"
+                      className="p-3 bg-card rounded-lg border border-border hover:border-blue-300 transition-colors"
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="text-sm font-medium text-foreground">
@@ -3153,7 +3153,7 @@ export default function BoardBlockRenderer({
                   {yearlyData.metrics.slice(7, 11).map((metric, index) => (
                     <div
                       key={metric.name}
-                      className="p-3 bg-muted rounded-lg border border-border hover:border-blue-300 transition-colors"
+                      className="p-3 bg-card rounded-lg border border-border hover:border-blue-300 transition-colors"
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="text-sm font-medium text-foreground">
@@ -3224,7 +3224,7 @@ export default function BoardBlockRenderer({
                   {yearlyData.metrics.slice(11).map((metric, index) => (
                     <div
                       key={metric.name}
-                      className="p-3 bg-muted dark:bg-gray-800 rounded-lg border border-border hover:border-blue-300 dark:hover:border-blue-400 transition-colors"
+                      className="p-3 bg-card rounded-lg border border-border hover:border-blue-300 dark:hover:border-blue-400 transition-colors"
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="text-sm font-medium text-foreground">
@@ -4456,7 +4456,7 @@ export default function BoardBlockRenderer({
 
       default:
         return (
-          <div className="flex items-center justify-center h-full bg-muted rounded-lg">
+          <div className="flex items-center justify-center h-full bg-card rounded-lg">
             <p className="text-muted-foreground">
               Unknown block type: {element.type}
             </p>

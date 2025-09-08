@@ -752,7 +752,7 @@ export default function GLAccountChartBlockComponent({
           />
 
           {/* Right Sidebar */}
-          <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+          <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-background dark:bg-background shadow-2xl z-50 flex flex-col border-l border-border dark:border-border">
             {showMetricsView ? (
               // Metrics Selection View
               <div className="flex flex-col h-full">
@@ -1158,7 +1158,7 @@ export default function GLAccountChartBlockComponent({
                             key={group.id}
                             className={`p-4 border rounded-lg transition-all ${
                               group.enabled
-                                ? "border-blue-200 dark:border-blue-800 bg-white"
+                                ? "border-blue-200 dark:border-blue-800 bg-card dark:bg-card"
                                 : "border-gray-100 bg-muted/50"
                             }`}
                           >
@@ -1178,7 +1178,7 @@ export default function GLAccountChartBlockComponent({
                                     />
                                   </PopoverTrigger>
                                   <PopoverContent
-                                    className="w-40 p-3 bg-white border border-border shadow-lg"
+                                    className="w-40 p-3 bg-card dark:bg-card border border-border dark:border-border shadow-lg"
                                     side="right"
                                     align="start"
                                     sideOffset={10}

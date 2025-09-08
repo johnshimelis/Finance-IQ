@@ -156,16 +156,16 @@ export default function TextBlockComponent({
     const getTextStyle = () => {
       const baseStyles = isInColumn
         ? {
-            heading1: "text-lg sm:text-xl font-bold text-gray-900",
-            heading2: "text-base sm:text-lg font-bold text-gray-800",
-            heading3: "text-sm sm:text-base font-semibold text-gray-800",
-            paragraph: "text-xs sm:text-sm text-gray-700 whitespace-pre-wrap",
+            heading1: "text-lg sm:text-xl font-bold text-foreground dark:text-foreground",
+            heading2: "text-base sm:text-lg font-bold text-foreground dark:text-foreground",
+            heading3: "text-sm sm:text-base font-semibold text-foreground dark:text-foreground",
+            paragraph: "text-xs sm:text-sm text-muted-foreground dark:text-muted-foreground whitespace-pre-wrap",
           }
         : {
-            heading1: "text-xl sm:text-2xl md:text-3xl font-bold text-gray-900",
-            heading2: "text-lg sm:text-xl md:text-2xl font-bold text-gray-800",
-            heading3: "text-base sm:text-lg md:text-xl font-semibold text-gray-800",
-            paragraph: "text-sm sm:text-base text-gray-700 whitespace-pre-wrap",
+            heading1: "text-xl sm:text-2xl md:text-3xl font-bold text-foreground dark:text-foreground",
+            heading2: "text-lg sm:text-xl md:text-2xl font-bold text-foreground dark:text-foreground",
+            heading3: "text-base sm:text-lg md:text-xl font-semibold text-foreground dark:text-foreground",
+            paragraph: "text-sm sm:text-base text-muted-foreground dark:text-muted-foreground whitespace-pre-wrap",
           };
 
       return baseStyles[style] || baseStyles.paragraph;
@@ -174,7 +174,7 @@ export default function TextBlockComponent({
     return (
       <div
         className={`cursor-pointer ${getTextStyle()} ${
-          content ? "" : "text-muted-foreground italic"
+          content ? "" : "text-muted-foreground dark:text-muted-foreground italic"
         }`}
         onClick={() => setIsEditing(true)}
       >
@@ -190,10 +190,10 @@ export default function TextBlockComponent({
           data-block-id={block.id} // Required for PDF generation
           className={`group relative p-4 rounded-lg border-2 transition-all ${
             isSelected
-              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+              ? "border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20"
               : isDropTarget
-              ? "border-green-400 bg-green-50 border-dashed"
-              : "border-transparent "
+              ? "border-green-400 dark:border-green-300 bg-green-50 dark:bg-green-900/20 border-dashed"
+              : "border-transparent hover:border-border dark:hover:border-border"
           } ${isDragging ? "opacity-50 transform scale-95" : ""}`}
           onClick={onSelect}
           draggable

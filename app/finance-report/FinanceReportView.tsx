@@ -883,7 +883,7 @@ export default function FinanceReportView({
   }, [isSaveDialogOpen]);
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="h-full flex flex-col finance-report-view">
       {/* Downloading Indicator */}
       <DownloadingIndicator isVisible={isGenerating} />
 
@@ -892,7 +892,7 @@ export default function FinanceReportView({
 
       {loggedIn && (
         <div
-          className="fixed  mt-10 left-0 bottom-0 z-30 w-16 bg-muted border-r border-border transition-all duration-200"
+          className="fixed  mt-10 left-0 bottom-0 z-30 w-16 bg-card dark:bg-card border-r border-border dark:border-border transition-all duration-200"
           style={{ top: isScrolled ? "0px" : "calc(100px + 80px)" }}
         >
           <MiniSidebar
@@ -906,7 +906,7 @@ export default function FinanceReportView({
       {/* Main Sidebar - Dynamic Position Overlay */}
       {isSidebarVisible && (
         <div
-          className="fixed left-16 bottom-0 z-50 w-80 bg-background border-r border-border shadow-lg transition-all duration-200"
+          className="fixed left-16 bottom-0 z-50 w-80 bg-card dark:bg-card border-r border-border dark:border-border shadow-lg transition-all duration-200"
           style={{ top: isScrolled ? "0px" : "calc(100px + 80px)" }}
         >
           <ReportSidebar
@@ -924,7 +924,7 @@ export default function FinanceReportView({
         style={{ marginLeft: "64px" }}
       >
         {/* Main Content - Full Width */}
-        <div className="flex-1 bg-secondary relative">
+        <div className="flex-1 bg-muted dark:bg-gray-900 relative">
           {  isSidebarVisible && (
             <div
               className="absolute inset-0 bg-black bg-opacity-15 z-40"
@@ -937,7 +937,7 @@ export default function FinanceReportView({
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 m-6 mb-0">
               <div className="flex items-center">
                 <div className="w-4 h-4 text-red-500 mr-3">⚠</div>
-                <span className="text-red-700 font-medium">
+                <span className="text-red-700 dark:text-red-400 font-medium">
                   Invalid Date Selection
                 </span>
               </div>
@@ -950,7 +950,7 @@ export default function FinanceReportView({
             <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 m-6 mb-0">
               <div className="flex items-center">
                 <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mr-3"></div>
-                <span className="text-blue-700 font-medium">
+                <span className="text-blue-700 dark:text-blue-400 font-medium">
                   Loading financial data...
                 </span>
               </div>
@@ -961,10 +961,10 @@ export default function FinanceReportView({
           <div className="p-6">
             <div
               ref={reportRef}
-              className="report-container bg-card rounded-lg shadow-lg border border-border space-y-8 w-full"
+              className="report-container bg-card dark:bg-card rounded-lg border border-border dark:border-border space-y-8 w-full"
               style={{
-                fontSize: "18px", // Base font size increase
-                padding: "20mm", // A4 document margins
+                fontSize: "16px", // Base font size
+                padding: "40px", // Better document margins  
                 minHeight: "calc(100vh - 200px)", // Ensure it takes good height
               }}
             >

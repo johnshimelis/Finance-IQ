@@ -446,7 +446,7 @@ export default function ExpensesChartSection({
   };
 
   return (
-    <Card className="w-full border border-border shadow-sm bg-white dark:bg-gray-800">
+    <Card className="w-full border border-border shadow-sm bg-card dark:bg-card">
       <CardContent className="space-y-6">
         {/* Summary Statistics */}
         {chartConfig?.showSummary !== false && (

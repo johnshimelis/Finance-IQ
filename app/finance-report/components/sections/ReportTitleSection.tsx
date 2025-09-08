@@ -957,15 +957,22 @@ export default function ReportTitleSection({
             {/* Title with editable visual cues */}
             <div className="relative group/title">
               <h1
-                className={[
+                className={cn(
                   "text-3xl font-bold mb-2 rounded px-2 py-1 transition-all duration-200",
                   "border-2 border-dashed border-transparent",
                   loggedIn
                     ? "cursor-pointer hover:bg-muted hover:border-blue-300 hover:border-solid"
-                    : "cursor-default"
-                ].join(" ")}
+                    : "cursor-default",
+                  getCurrentDisplaySettings().textColor === "#1f2937" && getCurrentDisplaySettings().background !== "image-fill"
+                    ? "text-foreground"
+                    : ""
+                )}
                 style={{
-                  color: getCurrentDisplaySettings().textColor,
+                  color: getCurrentDisplaySettings().background === "image-fill" 
+                    ? getCurrentDisplaySettings().textColor
+                    : getCurrentDisplaySettings().textColor === "#1f2937" 
+                      ? undefined  // Use CSS classes for proper dark mode support
+                      : getCurrentDisplaySettings().textColor,
                   textShadow:
                     getCurrentDisplaySettings().background === "image-fill"
                       ? "2px 2px 4px rgba(0,0,0,0.7)"
@@ -991,7 +998,7 @@ export default function ReportTitleSection({
               {/* Edit icon that appears on hover */}
               {loggedIn && (
                 <div className="absolute -top-2 -right-2 opacity-0 group-hover/title:opacity-100 transition-opacity duration-200">
-                <div className="w-6 h-6 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center shadow-lg">
+                <div className="w-6 h-6 bg-blue-500 dark:bg-blue-600 rounded-full flex items-center justify-center shadow-lg">
                   <svg
                     className="w-3 h-3 text-white"
                     fill="none"
@@ -1013,17 +1020,23 @@ export default function ReportTitleSection({
             {/* Subtitle with editable visual cues */}
             <div className="relative group/subtitle">
               <p
-                className={[
+                className={cn(
                   "text-lg rounded px-2 py-1 transition-all duration-200",
                   "border-2 border-dashed border-transparent",
                   loggedIn  
                     ? "cursor-pointer hover:bg-muted hover:border-blue-300 hover:border-solid"
-                    : "cursor-default"
-                ].join(" ")}
+                    : "cursor-default",
+                  getCurrentDisplaySettings().textColor === "#1f2937" && getCurrentDisplaySettings().background !== "image-fill"
+                    ? "text-muted-foreground"
+                    : ""
+                )}
                 style={{
-                  color:
-                    getCurrentDisplaySettings().textColor === "#1f2937"
-                      ? "#6b7280"
+                  color: getCurrentDisplaySettings().background === "image-fill" 
+                    ? getCurrentDisplaySettings().textColor === "#1f2937"
+                        ? "#6b7280"
+                        : getCurrentDisplaySettings().textColor
+                    : getCurrentDisplaySettings().textColor === "#1f2937" 
+                      ? undefined  // Use CSS classes for proper dark mode support
                       : getCurrentDisplaySettings().textColor,
                   textShadow:
                     getCurrentDisplaySettings().background === "image-fill"
@@ -1046,11 +1059,11 @@ export default function ReportTitleSection({
               {/* Edit icon that appears on hover */}
               {loggedIn && (
                 <div className="absolute -top-2 -right-2 opacity-0 group-hover/subtitle:opacity-100 transition-opacity duration-200">
-                <div className="w-6 h-6 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center shadow-lg">
+                <div className="w-6 h-6 bg-blue-500 dark:bg-blue-600 rounded-full flex items-center justify-center shadow-lg">
                   <svg
                     className="w-3 h-3 text-white"
                     fill="none"
-                    stroke="Color"
+                    stroke="currentColor"
                     viewBox="0 0 24 24"
                   >
                     <path
@@ -1082,14 +1095,36 @@ export default function ReportTitleSection({
             >
               <div className="inline-flex items-center space-x-2 bg-background border border-border rounded-lg px-4 py-2 shadow-sm">
                 <span
-                  className="text-sm font-medium"
-                  style={{ color: getCurrentDisplaySettings().textColor }}
+                  className={cn(
+                    "text-sm font-medium",
+                    getCurrentDisplaySettings().textColor === "#1f2937" && getCurrentDisplaySettings().background !== "image-fill"
+                      ? "text-foreground"
+                      : ""
+                  )}
+                  style={{ 
+                    color: getCurrentDisplaySettings().background === "image-fill" 
+                      ? getCurrentDisplaySettings().textColor
+                      : getCurrentDisplaySettings().textColor === "#1f2937" 
+                        ? undefined  // Use CSS classes for proper dark mode support
+                        : getCurrentDisplaySettings().textColor
+                  }}
                 >
                   {/* Period: */}
                 </span>
                 <span
-                  className="text-sm font-medium"
-                  style={{ color: getCurrentDisplaySettings().textColor }}
+                  className={cn(
+                    "text-sm font-medium",
+                    getCurrentDisplaySettings().textColor === "#1f2937" && getCurrentDisplaySettings().background !== "image-fill"
+                      ? "text-foreground"
+                      : ""
+                  )}
+                  style={{ 
+                    color: getCurrentDisplaySettings().background === "image-fill" 
+                      ? getCurrentDisplaySettings().textColor
+                      : getCurrentDisplaySettings().textColor === "#1f2937" 
+                        ? undefined  // Use CSS classes for proper dark mode support
+                        : getCurrentDisplaySettings().textColor
+                  }}
                 >
                   Period:
                 </span>
@@ -1199,7 +1234,7 @@ export default function ReportTitleSection({
             <Button
               size="sm"
               variant="outline"
-              className="bg-background/90 backdrop-blur-sm border-blue-300 text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/30"
+              className="bg-background/90 backdrop-blur-sm border-blue-300 text-blue-700 hover:bg-blue-50 dark:bg-gray-800 dark:text-blue-300 dark:border-gray-600 dark:hover:bg-gray-700 dark:backdrop-blur-none"
               onClick={(e) => {
                 e.stopPropagation();
                 setIsSheetOpen(true);
