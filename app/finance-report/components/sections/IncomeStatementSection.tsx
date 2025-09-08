@@ -147,7 +147,7 @@ const getIndentationClass = (level: number) => {
 // Helper function to get font weight and styling based on row type
 const getRowStyling = (row: Row) => {
   if (row.isNetTotal) {
-    return "font-bold text-slate-900 border-t-2 border-b-2 border-slate-800";
+    return "font-bold text-foreground border-t-2 border-b-2 border-border";
   }
   if (row.isTotal) {
     // Different styling for section totals vs main totals
@@ -369,7 +369,7 @@ export default function IncomeStatementSection({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-t-2 border-b-2 border-slate-800">
-              <th className="px-4 py-3 text-left font-semibold text-slate-900 text-xs uppercase tracking-wide">
+              <th className="px-4 py-3 text-left font-semibold text-foreground text-xs uppercase tracking-wide">
                 Account
               </th>
               <th className="px-4 py-3 text-right font-semibold text-slate-900 text-xs uppercase tracking-wide">

@@ -651,17 +651,17 @@ export default function CashFlowSection({
         <div className="p-6">
           {/* Opening Balance */}
           <div className="border-t-2 border-b-2 border-slate-800 py-3 flex justify-between items-center mb-4">
-            <div className="text-slate-900 font-bold text-lg px-4">
+            <div className="text-foreground font-bold text-lg px-4">
               <EditableContent
                 loggedIn={loggedIn}
                 canEdit={canEdit}
                 initialValue={reportData.cashFlowOpeningBalanceTitle}
                 onSave={val => onContentChange('cashFlowOpeningBalanceTitle', val)}
-                className="text-slate-900 font-bold text-lg"
+                className="text-foreground font-bold text-lg"
                 isTitle={true}
               />
             </div>
-            <div className="text-slate-900 font-bold text-lg px-4">
+            <div className="text-foreground font-bold text-lg px-4">
               {formatCurrency(dataToUse.beginningCash)}
             </div>
           </div>
@@ -896,17 +896,17 @@ export default function CashFlowSection({
 
           {/* Closing Balance */}
           <div className="border-t-2 border-b-2 border-slate-800 py-3 flex justify-between items-center">
-            <div className="text-slate-900 font-bold text-lg px-4">
+            <div className="text-foreground font-bold text-lg px-4">
               <EditableContent
                 canEdit={canEdit}
                 loggedIn={loggedIn}
                 initialValue={reportData.cashFlowClosingBalanceTitle}
                 onSave={val => onContentChange('cashFlowClosingBalanceTitle', val)}
-                className="text-slate-900 font-bold text-lg"
+                className="text-foreground font-bold text-lg"
                 isTitle={true}
               />
             </div>
-            <div className="text-slate-900 font-bold text-lg px-4">
+            <div className="text-foreground font-bold text-lg px-4">
               {formatCurrency(dataToUse.calculatedClosingBalance)}
             </div>
           </div>

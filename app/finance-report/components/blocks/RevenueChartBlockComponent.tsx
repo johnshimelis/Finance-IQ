@@ -343,9 +343,9 @@ export default function RevenueChartBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-full @md:w-80 @lg:w-96 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-full @md:w-80 @lg:w-96 bg-background shadow-2xl z-50 flex flex-col border-l border-border">
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-border">
             <h2 className="text-base font-semibold text-foreground">Chart Settings</h2>
             <Button
               variant="ghost"
@@ -384,7 +384,7 @@ export default function RevenueChartBlockComponent({
                   {previewData.metrics.map((metric) => (
                     <div key={metric.id} className={`p-4 border rounded-lg transition-all ${
                       metric.enabled 
-                        ? 'border-border bg-white' 
+                        ? 'border-border bg-card' 
                         : 'border-gray-100 bg-muted/50'
                     }`}>
                       {/* Metric Header */}
@@ -398,7 +398,7 @@ export default function RevenueChartBlockComponent({
                                 disabled={!metric.enabled}
                               />
                             </PopoverTrigger>
-                            <PopoverContent className="w-40 p-3 bg-white border border-border shadow-lg" side="right" align="start" sideOffset={10}>
+                            <PopoverContent className="w-40 p-3 bg-popover border border-border shadow-lg" side="right" align="start" sideOffset={10}>
                               <div className="grid grid-cols-4 gap-1.5">
                                 {chartColors.map((color) => (
                                   <button
@@ -453,7 +453,7 @@ export default function RevenueChartBlockComponent({
                               <SelectTrigger className="h-8 w-28 text-sm border-border">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="bg-white border border-border shadow-lg">
+                              <SelectContent className="bg-popover border border-border shadow-lg">
                                 {chartTypeOptions.map((option) => {
                                   const IconComponent = option.icon
                                   return (
@@ -491,15 +491,15 @@ export default function RevenueChartBlockComponent({
                         startMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary">
                         <SelectValue placeholder="Start month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
-                        <div className="sticky top-0 p-2 bg-white border-b border-gray-100">
+                      <SelectContent className="bg-popover border border-border shadow-lg max-h-[200px] overflow-y-auto">
+                        <div className="sticky top-0 p-2 bg-popover border-b border-border">
                           <input
                             type="text"
                             placeholder="Search months..."
-                            className="w-full px-2 py-1 text-xs border border-border rounded focus:outline-none focus:border-blue-500"
+                            className="w-full px-2 py-1 text-xs border border-input bg-background rounded focus:outline-none focus:border-primary"
                             onChange={(e) => {
                               // Filter logic will be handled by the search
                               const searchTerm = e.target.value.toLowerCase()
@@ -519,7 +519,7 @@ export default function RevenueChartBlockComponent({
                           <SelectItem 
                             key={month!.value} 
                             value={month!.value}
-                            className="bg-white hover:bg-blue-50 dark:bg-blue-900/20 focus:bg-blue-50 dark:bg-blue-900/20 cursor-pointer"
+                            className="bg-popover hover:bg-accent focus:bg-accent cursor-pointer"
                             data-month-item
                           >
                             {month!.label}
@@ -537,15 +537,15 @@ export default function RevenueChartBlockComponent({
                         endMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary">
                         <SelectValue placeholder="End month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
-                        <div className="sticky top-0 p-2 bg-white border-b border-gray-100">
+                      <SelectContent className="bg-popover border border-border shadow-lg max-h-[200px] overflow-y-auto">
+                        <div className="sticky top-0 p-2 bg-popover border-b border-border">
                           <input
                             type="text"
                             placeholder="Search months..."
-                            className="w-full px-2 py-1 text-xs border border-border rounded focus:outline-none focus:border-blue-500"
+                            className="w-full px-2 py-1 text-xs border border-input bg-background rounded focus:outline-none focus:border-primary"
                             onChange={(e) => {
                               // Filter logic will be handled by the search
                               const searchTerm = e.target.value.toLowerCase()
@@ -565,7 +565,7 @@ export default function RevenueChartBlockComponent({
                           <SelectItem 
                             key={month!.value} 
                             value={month!.value}
-                            className="bg-white hover:bg-blue-50 dark:bg-blue-900/20 focus:bg-blue-50 dark:bg-blue-900/20 cursor-pointer"
+                            className="bg-popover hover:bg-accent focus:bg-accent cursor-pointer"
                             data-month-item-end
                           >
                             {month!.label}
@@ -691,7 +691,7 @@ export default function RevenueChartBlockComponent({
           </div>
 
           {/* Footer Actions */}
-          <div className="border-t border-gray-100 p-6">
+          <div className="border-t border-border p-6">
             <div className="flex space-x-3">
               <Button 
                 onClick={handleSaveEdit}
@@ -746,7 +746,7 @@ export default function RevenueChartBlockComponent({
       <div
         className={`@container group relative p-4 rounded-lg border-2 transition-all ${
           isSelected
-            ? 'border-blue-500 bg-blue-50'
+            ? 'border-primary bg-primary/10'
             : 'border-transparent '
         } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
         onClick={onSelect}
@@ -784,7 +784,7 @@ export default function RevenueChartBlockComponent({
               size="sm"
               variant="ghost"
               onClick={handleEdit}
-              className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
+              className="h-8 w-8 p-0 text-primary hover:text-primary/80 hover:bg-primary/10"
               title="Edit chart settings"
             >
               <Edit className="w-4 h-4" />

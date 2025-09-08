@@ -99,7 +99,7 @@ function KpiCard({ item }: { item: KpiItem }) {
   const deltaTone = toneClasses(item.delta?.tone);
 
   return (
-    <div className="rounded-xl  p-5 shadow-sm">
+    <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
       <div className="text-xs border-b border-border font-semibold tracking-wider text-muted-foreground uppercase">
         {item.label.toUpperCase()}
       </div>

@@ -130,7 +130,7 @@ export default function MetricsBlockComponent({
             label: 'Revenue',
             value: '$0',
             icon: 'DollarSign',
-            color: 'text-green-600 bg-green-50',
+            color: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
             isVisible: true,
             rowIndex: 0,
             columnIndex: 0
@@ -141,7 +141,7 @@ export default function MetricsBlockComponent({
             label: 'Profit Margin',
             value: '0%',
             icon: 'Calculator',
-            color: 'text-blue-600 bg-blue-50',
+            color: 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20',
             isVisible: true,
             rowIndex: 0,
             columnIndex: 1
@@ -152,7 +152,7 @@ export default function MetricsBlockComponent({
             label: 'YoY Growth',
             value: '0%',
             icon: 'TrendingUp',
-            color: 'text-purple-600 bg-purple-50',
+            color: 'text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20',
             isVisible: true,
             rowIndex: 0,
             columnIndex: 2
@@ -163,7 +163,7 @@ export default function MetricsBlockComponent({
             label: 'ROI',
             value: '0%',
             icon: 'Target',
-            color: 'text-orange-600 bg-orange-50',
+            color: 'text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20',
             isVisible: true,
             rowIndex: 0,
             columnIndex: 3
@@ -696,10 +696,9 @@ export default function MetricsBlockComponent({
                       <Card
                         key={cardKey}
                         className={`
-                          border border-gray-200 transition-all group/card
+                          border border-border transition-all group/card
                           flex-1 min-w-0
-                          cursor-grab hover:cursor-grab
-
+                          cursor-grab hover:cursor-grab bg-card
                         `}
                         draggable={true}
                         onDragStart={(e) => {
@@ -782,7 +781,7 @@ export default function MetricsBlockComponent({
                             </div>
                             { loggedIn && canEdit &&
                             <div 
-                              className="opacity-0 group-hover/card:opacity-100 transition-opacity cursor-grab active:cursor-grabbing p-1 rounded hover:bg-gray-100"
+                              className="opacity-0 group-hover/card:opacity-100 transition-opacity cursor-grab active:cursor-grabbing p-1 rounded hover:bg-muted"
                               onMouseDown={(e) => {
                                 // Prevent interference with parent events
                                 e.stopPropagation();
@@ -799,7 +798,7 @@ export default function MetricsBlockComponent({
                               }}
                               title="Drag to reposition"
                             >
-                              <GripVertical className="w-4 h-4 text-gray-400 hover:text-gray-600" />
+                              <GripVertical className="w-4 h-4 text-muted-foreground hover:text-foreground" />
                             </div>
 
                             }
@@ -816,7 +815,7 @@ export default function MetricsBlockComponent({
                                 )
                                 onUpdate({ ...currentBlock, availableCards: updatedCards })
                               }}
-                              className={`${textSizes.label} font-medium text-gray-600`}
+                              className={`${textSizes.label} font-medium text-muted-foreground`}
                               richText={false}
                             />
                             <EditableContent
@@ -830,7 +829,7 @@ export default function MetricsBlockComponent({
                                 )
                                 onUpdate({ ...currentBlock, availableCards: updatedCards })
                               }}
-                              className={`${textSizes.value} font-bold text-gray-900`}
+                              className={`${textSizes.value} font-bold text-foreground`}
                               richText={false}
                             />
                           </div>
@@ -857,10 +856,10 @@ export default function MetricsBlockComponent({
                         <Card 
                           key={cardKey} 
                           className={`
-                            border border-gray-200 transition-all group/card
+                            border border-border transition-all group/card bg-card
                             flex-1 min-w-0 
                             ${isDraggedCard ? 'opacity-50 scale-95 cursor-grabbing' : 'cursor-grab hover:cursor-grab'}
-                            hover:shadow-md hover:border-gray-300
+                            hover:shadow-md hover:border-muted-foreground
 
                           `}
                           draggable={true}
@@ -922,7 +921,7 @@ export default function MetricsBlockComponent({
                               </div>
                               { loggedIn && canEdit &&
                               <div 
-                                className="opacity-0 group-hover/card:opacity-100 transition-opacity cursor-grab active:cursor-grabbing p-1 rounded hover:bg-gray-100"
+                                className="opacity-0 group-hover/card:opacity-100 transition-opacity cursor-grab active:cursor-grabbing p-1 rounded hover:bg-muted"
                                 onMouseDown={(e) => {
                                   // Prevent interference with parent events
                                   e.stopPropagation();
@@ -939,7 +938,7 @@ export default function MetricsBlockComponent({
                                 }}
                                 title="Drag to reposition"
                               >
-                                <GripVertical className="w-4 h-4 text-gray-400 hover:text-gray-600" />
+                                <GripVertical className="w-4 h-4 text-muted-foreground hover:text-foreground" />
                               </div>
                              }
                             </div>
@@ -955,7 +954,7 @@ export default function MetricsBlockComponent({
                                   )
                                   onUpdate({ ...currentBlock, availableCards: updatedCards })
                                 }}
-                                className={`${textSizes.label} font-medium text-gray-600`}
+                                className={`${textSizes.label} font-medium text-muted-foreground`}
                                 richText={false}
                               />
                               <EditableContent
@@ -969,7 +968,7 @@ export default function MetricsBlockComponent({
                                   )
                                   onUpdate({ ...currentBlock, availableCards: updatedCards })
                                 }}
-                                className={`${textSizes.value} font-bold text-gray-900`}
+                                className={`${textSizes.value} font-bold text-foreground`}
                                 richText={false}
                               />
                             </div>
@@ -998,7 +997,7 @@ export default function MetricsBlockComponent({
         {(draggedCardId || isDraggingRef.current) && (
           <div 
             key={`new-row-${grid.length}`}
-            className="w-full pt-2 border-t border-gray-100"
+            className="w-full pt-2 border-t border-border"
           >
             {renderDropZone(grid.length, 0, true)}
           </div>
@@ -1011,7 +1010,7 @@ export default function MetricsBlockComponent({
     <div
       className={`@container group relative rounded-lg border-2 transition-all ${
         isSelected
-          ? 'border-blue-500 bg-blue-50'
+          ? 'border-primary bg-primary/10'
           : 'border-transparent '
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
@@ -1039,7 +1038,7 @@ export default function MetricsBlockComponent({
                 loggedIn={loggedIn}
                 initialValue={currentBlock.title || 'Financial Metrics'}
                 onSave={(value) => onUpdate({ ...currentBlock, title: value })}
-                className={isInColumn ? "text-lg font-semibold text-gray-900" : "text-xl font-semibold text-gray-900"}
+                className={isInColumn ? "text-lg font-semibold text-foreground" : "text-xl font-semibold text-foreground"}
                 isTitle={true}
                 richText={false}
               />
@@ -1049,7 +1048,7 @@ export default function MetricsBlockComponent({
                   loggedIn={loggedIn}
                   initialValue={currentBlock.description}
                   onSave={(value) => onUpdate({ ...currentBlock, description: value })}
-                  className="text-sm text-gray-600 mt-1"
+                  className="text-sm text-muted-foreground mt-1"
                   richText={false}
                 />
               )}
@@ -1070,11 +1069,11 @@ export default function MetricsBlockComponent({
 
           {/* Settings Panel */}
           {showSettings && loggedIn && canEdit && (
-            <div className="mb-4 p-3 bg-gray-50 rounded-lg border">
+            <div className="mb-4 p-3 bg-muted/50 rounded-lg border border-border">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Layout Controls */}
                 <div>
-                  <label className="text-xs font-medium text-gray-700 mb-2 block">Layout Mode</label>
+                  <label className="text-xs font-medium text-foreground mb-2 block">Layout Mode</label>
                   <div className="flex gap-1">
                     <Button
                       size="sm"
@@ -1117,7 +1116,7 @@ export default function MetricsBlockComponent({
 
                 {/* Card Size */}
                 <div>
-                  <label className="text-xs font-medium text-gray-700 mb-2 block">Card Size</label>
+                  <label className="text-xs font-medium text-foreground mb-2 block">Card Size</label>
                   <div className="flex gap-1">
                     {['small', 'medium', 'large'].map(size => (
                       <Button
@@ -1136,7 +1135,7 @@ export default function MetricsBlockComponent({
 
               {/* Card Visibility Controls */}
               <div className="mt-4">
-                <label className="text-xs font-medium text-gray-700 mb-2 block">Card Visibility</label>
+                <label className="text-xs font-medium text-foreground mb-2 block">Card Visibility</label>
                 <div className="flex flex-wrap gap-2">
                   {currentBlock.availableCards.map(card => (
                     <Button
@@ -1144,7 +1143,7 @@ export default function MetricsBlockComponent({
                       size="sm"
                       variant="outline"
                       onClick={() => toggleCardVisibility(card.id)}
-                      className={`text-xs ${card.isVisible ? 'bg-green-50 border-green-200' : 'bg-gray-50'}`}
+                      className={`text-xs ${card.isVisible ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800' : 'bg-muted'}`}
                     >
                       {card.isVisible ? <Eye className="w-3 h-3 mr-1" /> : <EyeOff className="w-3 h-3 mr-1" />}
                       {card.label}
@@ -1156,7 +1155,7 @@ export default function MetricsBlockComponent({
               {/* Card Arrangement */}
               {currentBlock.layout === 'flexible' && (
                 <div className="mt-4">
-                  <label className="text-xs font-medium text-gray-700 mb-2 block">Card Arrangement</label>
+                  <label className="text-xs font-medium text-foreground mb-2 block">Card Arrangement</label>
                   <div className="flex gap-2">
                     <Button
                       size="sm"
@@ -1221,7 +1220,7 @@ export default function MetricsBlockComponent({
                   const IconComponent = getIconComponent(card.icon)
                   
                   return (
-                    <Card key={card.id} className="border border-gray-200 hover:shadow-md transition-shadow">
+                    <Card key={card.id} className="border border-border hover:shadow-md transition-shadow bg-card">
                       <CardContent className={getCardSizeClasses()}>
                         <div className="flex items-center justify-between mb-2">
                           <div className={`p-2 rounded-lg ${card.color}`}>
@@ -1239,7 +1238,7 @@ export default function MetricsBlockComponent({
                               )
                               onUpdate({ ...currentBlock, availableCards: updatedCards })
                             }}
-                            className={`${textSizes.label} font-medium text-gray-600`}
+                            className={`${textSizes.label} font-medium text-muted-foreground`}
                             richText={false}
                           />
                           <EditableContent
@@ -1252,7 +1251,7 @@ export default function MetricsBlockComponent({
                               )
                               onUpdate({ ...currentBlock, availableCards: updatedCards })
                             }}
-                            className={`${textSizes.value} font-bold text-gray-900`}
+                            className={`${textSizes.value} font-bold text-foreground`}
                             richText={false}
                           />
                         </div>
@@ -1264,7 +1263,7 @@ export default function MetricsBlockComponent({
           )}
 
           {/* Data Source Info */}
-          <div className="mt-4 text-xs text-gray-500 text-center">
+          <div className="mt-4 text-xs text-muted-foreground text-center">
             {getCurrentPeriodData ? (
               `Metrics calculated from data for ${selectedPeriod.month}/${selectedPeriod.year}`
             ) : (

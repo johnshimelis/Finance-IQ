@@ -83,9 +83,9 @@ export default function BannerBlockComponent({
     <div
       className={`group relative p-4 rounded-lg border-2 transition-all ${
         isSelected 
-          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
+          ? 'border-primary bg-primary/10' 
           : isDropTarget
-          ? 'border-green-400 bg-green-50 border-dashed'
+          ? 'border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed'
           : 'border-transparent'
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
@@ -102,7 +102,7 @@ export default function BannerBlockComponent({
             <div className="space-y-4">
               {/* Text Input */}
               <div>
-                <label className="block text-sm font-medium mb-2">Banner Text</label>
+                <label className="block text-sm font-medium mb-2 text-foreground">Banner Text</label>
                 <Textarea
                   value={text}
                   onChange={(e) => setText(e.target.value)}
@@ -114,7 +114,7 @@ export default function BannerBlockComponent({
 
               {/* Color Options */}
               <div>
-                <label className="block text-sm font-medium mb-2">Background Color</label>
+                <label className="block text-sm font-medium mb-2 text-foreground">Background Color</label>
                 <div className="flex gap-2">
                   {colorOptions.map((option) => (
                     <button
@@ -122,8 +122,8 @@ export default function BannerBlockComponent({
                       onClick={() => handleColorChange(option.color)}
                       className={`w-8 h-8 rounded-full border-2 transition-all hover:scale-110 ${
                         backgroundColor === option.color
-                          ? 'border-gray-800 ring-2 ring-gray-400'
-                          : 'border-gray-300'
+                          ? 'border-foreground ring-2 ring-muted-foreground'
+                          : 'border-border'
                       }`}
                       style={{ backgroundColor: option.color }}
                       title={option.name}
@@ -144,7 +144,7 @@ export default function BannerBlockComponent({
           ) : (
             <div
               className={`rounded-lg p-4 cursor-pointer transition-all ${getFontSize()} text-left ${
-                text ? 'text-gray-900 dark:text-white' : 'border-2 border-dashed border-border text-muted-foreground'
+                text ? 'text-foreground' : 'border-2 border-dashed border-border text-muted-foreground'
               }`}
               style={{
                 backgroundColor: text ? backgroundColor : 'transparent'

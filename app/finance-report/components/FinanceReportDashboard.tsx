@@ -600,7 +600,7 @@ export default function FinanceReportDashboard({
           className={cn(
             "py-1.5 text-center text-xs",
             inRange ? "cursor-pointer" : "cursor-not-allowed opacity-40",
-            pendingPeriod.month === m.num ? "bg-[#0074C7]/10" : inRange ? "hover:bg-muted" : "",
+            pendingPeriod.month === m.num ? "bg-primary/10" : inRange ? "hover:bg-muted" : "",
             !hasData && inRange ? "text-muted-foreground" : ""
           )}
         >
@@ -703,7 +703,7 @@ export default function FinanceReportDashboard({
               <div className="text-sm text-muted-foreground mb-1">Current Period</div>
               <div className="relative date-picker-container">
                 <div
-                  className="text-lg font-semibold text-foreground border-b-2 border-dashed border-border hover:border-[#0074C7] cursor-pointer transition-colors duration-200 inline-block"
+                  className="text-lg font-semibold text-foreground border-b-2 border-dashed border-border hover:border-primary cursor-pointer transition-colors duration-200 inline-block"
                   onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
                 >
                   {getSelectedPeriodText()}
@@ -717,7 +717,7 @@ export default function FinanceReportDashboard({
                       <button
                         className={cn(
                           "flex-1 py-1.5 text-xs",
-                          pendingPeriod.viewMode === 'monthly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
+                          pendingPeriod.viewMode === 'monthly' ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted"
                         )}
                         onClick={() => handleViewModeChange('monthly')}
                       >
@@ -726,7 +726,7 @@ export default function FinanceReportDashboard({
                       <button
                         className={cn(
                           "flex-1 py-1.5 text-xs",
-                          pendingPeriod.viewMode === 'quarterly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
+                          pendingPeriod.viewMode === 'quarterly' ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted"
                         )}
                         onClick={() => handleViewModeChange('quarterly')}
                       >
@@ -744,11 +744,11 @@ export default function FinanceReportDashboard({
                             onClick={() => handleYearChange(yearVal.toString())}
                             className={cn(
                               "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
-                              parseInt(pendingPeriod.year) === yearVal && "bg-[#0074C7]/10 relative"
+                              parseInt(pendingPeriod.year) === yearVal && "bg-primary/10 relative"
                             )}
                           >
                             {parseInt(pendingPeriod.year) === yearVal && (
-                              <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7]"></div>
+                              <div className="absolute left-0 top-0 w-1 h-full bg-primary"></div>
                             )}
                             <span>{yearVal}</span>
                           </div>
@@ -778,7 +778,7 @@ export default function FinanceReportDashboard({
                                   className={cn(
                                     "py-2 px-2 text-center text-xs rounded",
                                     inRange ? "cursor-pointer" : "cursor-not-allowed opacity-40",
-                                    pendingPeriod.activeQuarter === q ? "bg-[#0074C7]/10" : inRange ? "hover:bg-muted" : ""
+                                    pendingPeriod.activeQuarter === q ? "bg-primary/10" : inRange ? "hover:bg-muted" : ""
                                   )}
                                 >
                                   {getQuarterName(q)}
@@ -808,7 +808,7 @@ export default function FinanceReportDashboard({
               className={cn(
                 "px-6 py-2 rounded-md text-sm font-medium transition-colors",
                 activeTab === 'templates'
-                  ? "bg-background text-[#0074C7] shadow-sm"
+                  ? "bg-background text-primary shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -822,7 +822,7 @@ export default function FinanceReportDashboard({
               className={cn(
                 "px-6 py-2 rounded-md text-sm font-medium transition-colors",
                 activeTab === 'saved'
-                  ? "bg-background text-[#0074C7] shadow-sm"
+                  ? "bg-background text-primary shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -853,9 +853,9 @@ export default function FinanceReportDashboard({
                   </p>
                 </div>
                 {activeTab === 'templates' ? (
-                  <FileText className="w-8 h-8 text-[#0074C7]" />
+                  <FileText className="w-8 h-8 text-primary" />
                 ) : (
-                  <BookOpen className="w-8 h-8 text-[#0074C7]" />
+                  <BookOpen className="w-8 h-8 text-primary" />
                 )}
               </div>
             </CardContent>
@@ -868,7 +868,7 @@ export default function FinanceReportDashboard({
                   <p className="text-sm font-medium text-muted-foreground">Avg. Creation Time</p>
                   <p className="text-2xl font-bold text-foreground">4 min</p>
                 </div>
-                <Clock className="w-8 h-8 text-[#0074C7]" />
+                <Clock className="w-8 h-8 text-primary" />
               </div>
             </CardContent>
           </Card>
@@ -885,9 +885,9 @@ export default function FinanceReportDashboard({
                   </p>
                 </div>
                 {activeTab === 'templates' ? (
-                  <BarChart3 className="w-8 h-8 text-[#0074C7]" />
+                  <BarChart3 className="w-8 h-8 text-primary" />
                 ) : (
-                  <TrendingUp className="w-8 h-8 text-[#0074C7]" />
+                  <TrendingUp className="w-8 h-8 text-primary" />
                 )}
               </div>
             </CardContent>
@@ -900,7 +900,7 @@ export default function FinanceReportDashboard({
                   <p className="text-sm font-medium text-muted-foreground">Current Period</p>
                   <p className="text-lg font-bold text-foreground">{selectedPeriod.viewMode}</p>
                 </div>
-                <Calendar className="w-8 h-8 text-[#0074C7]" />
+                <Calendar className="w-8 h-8 text-primary" />
               </div>
             </CardContent>
           </Card>
@@ -1087,7 +1087,7 @@ export default function FinanceReportDashboard({
             {savedReportsLoading ? (
               <div className="flex items-center justify-center py-16">
                 <div className="flex flex-col items-center gap-4">
-                  <div className="w-8 h-8 border-2 border-[#0074C7] border-t-transparent rounded-full animate-spin"></div>
+                  <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
                   <p className="text-muted-foreground">Loading your saved reports...</p>
                 </div>
               </div>
@@ -1126,7 +1126,7 @@ export default function FinanceReportDashboard({
                         <div className="flex items-start justify-between">
                           <div className="flex items-start gap-3 flex-1 min-w-0">
                             <div className="p-2 rounded-lg bg-muted/50 flex-shrink-0 mt-0.5">
-                              {categoryIcons[report.category as keyof typeof categoryIcons] || <FileText className="w-6 h-6 text-[#0074C7]" />}
+                              {categoryIcons[report.category as keyof typeof categoryIcons] || <FileText className="w-6 h-6 text-primary" />}
                             </div>
                             <CardTitle className="text-lg font-semibold text-foreground break-words leading-tight">
                               {report.report_name}

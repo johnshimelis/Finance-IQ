@@ -2298,8 +2298,8 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                   }
 
                   {/* Size Controls */}
-                  <div className="flex items-center space-x-1 border-l border-gray-200 pl-1 react-grid-no-drag">
-                    <div className="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded text-center">
+                  <div className="flex items-center space-x-1 border-l border-border pl-1 react-grid-no-drag">
+                    <div className="text-xs text-foreground bg-muted px-2 py-1 rounded text-center">
                       {block.w || blockOptions.find(opt => opt.type === block.type)?.defaultWidth || 6}×{block.h || blockOptions.find(opt => opt.type === block.type)?.defaultHeight || 4}
                     </div>
                     <div className="flex items-center gap-1">
@@ -2397,8 +2397,8 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                   </div>
 
                   {/* Constraints Info Panel (from board.tsx) */}
-                  <div className="flex items-center space-x-1 border-l border-gray-200 pl-1 react-grid-no-drag">
-                    <div className="text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded">
+                  <div className="flex items-center space-x-1 border-l border-border pl-1 react-grid-no-drag">
+                    <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
                       <span className="font-medium">Constraints:</span>
                       <div className="text-[10px]">
                         Min: {blockOptions.find(opt => opt.type === block.type)?.minWidth}×{blockOptions.find(opt => opt.type === block.type)?.minHeight}
@@ -2414,8 +2414,8 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
               {/* Drag Handle */}
               {loggedIn && canEdit && (
               <div className="absolute top-3 left-3 transform opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 cursor-move drag-handle">
-                <div className="bg-white/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-gray-200">
-                  <GripVertical className="h-4 w-4 text-gray-400 hover:text-blue-600" />
+                <div className="bg-background/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
+                  <GripVertical className="h-4 w-4 text-muted-foreground hover:text-primary" />
                 </div>
               </div>
               )}

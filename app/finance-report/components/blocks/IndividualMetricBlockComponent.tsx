@@ -64,14 +64,14 @@ const metricDefinitions = {
     description: "Gross profit minus operating expenses",
     icon: TrendingUp,
     format: "currency",
-    color: "text-purple-600 bg-purple-50 border-purple-200",
+    color: "text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800",
   },
   "profit-margin": {
     label: "Profit Margin",
     description: "Net income as percentage of revenue",
     icon: Target,
     format: "percentage",
-    color: "text-orange-600 bg-orange-50 border-orange-200",
+    color: "text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800",
   },
   "expense-ratio": {
     label: "Expense Ratio",
@@ -595,7 +595,7 @@ export default function IndividualMetricBlockComponent({
           <Button
             size="sm"
             variant="outline"
-            className="h-8 w-8 p-0 bg-white dark:bg-gray-800 shadow rounded-full"
+            className="h-8 w-8 p-0 bg-card shadow rounded-full"
             onClick={(e) => {
               e.stopPropagation();
               setShowSettings(!showSettings);
@@ -618,18 +618,18 @@ export default function IndividualMetricBlockComponent({
             </div>
 
             {/* Metric Name */}
-            <div className="text-gray-700 font-medium text-xs @sm:text-sm @md:text-base">
+            <div className="text-foreground font-medium text-xs @sm:text-sm @md:text-base">
               {block.title || metric.label}
             </div>
           </div>
 
           {/* Large Value */}
-          <div className="text-lg @sm:text-xl @md:text-2xl @lg:text-3xl font-bold text-gray-900 mb-2">
+          <div className="text-lg @sm:text-xl @md:text-2xl @lg:text-3xl font-bold text-foreground mb-2">
             {formatValue(valueToDisplay || 0, metric.format)}
           </div>
 
           {/* Date Badge */}
-          <div className="text-xs @sm:text-sm text-gray-500 mt-1 text-right">
+          <div className="text-xs @sm:text-sm text-muted-foreground mt-1 text-right">
             {selectedPeriod.month}/{selectedPeriod.year}
           </div>
         </div>
@@ -642,7 +642,7 @@ export default function IndividualMetricBlockComponent({
               onChange={(e) =>
                 onUpdate({ ...block, metricType: e.target.value as any })
               }
-              className="w-full p-2 border border-border rounded-md text-sm bg-white dark:bg-gray-800 text-foreground"
+              className="w-full p-2 border border-input rounded-md text-sm bg-background text-foreground"
             >
               {Object.entries(metricDefinitions).map(([key, def]) => (
                 <option key={key} value={key}>
