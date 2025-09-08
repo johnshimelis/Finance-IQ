@@ -568,6 +568,7 @@ interface BlockEditorProps {
   permissions: any;
   blocks: Block[]
   onChange: (blocks: Block[]) => void
+  onChangeFn?: (updateFn: (prevBlocks: Block[]) => Block[]) => void
   reportData: any
   onContentChange: (field: string, value: string) => void
   onTableDataChange: (data: any[]) => void
@@ -589,6 +590,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
     permissions,
     blocks,
     onChange,
+    onChangeFn,
     reportData,
     onContentChange,
     onTableDataChange,
@@ -622,92 +624,72 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
     blockId: null,
     blockTitle: null,
   });
-  const [layouts, setLayouts] = useState<any>({})
   const [gridKey, setGridKey] = useState(0)
   const editorRef = useRef<HTMLDivElement>(null)
   const blockRefsMap = useRef<Map<string, HTMLDivElement>>(new Map())
-  const isManualUpdate = useRef(false);
 
-  // Validate and fix blocks that don't meet current constraints
-  useEffect(() => {
-    const validatedBlocks = blocks.map(block => {
-      const blockOption = blockOptions.find(opt => opt.type === block.type);
-      if (!blockOption) return block;
+  // Generate layout directly from blocks prop to ensure sync
+  const generatedLayout = blocks.map((block) => {
+    const width = block.w || getBlockDefaultWidth(block.type);
+    const height = block.h || getBlockDefaultHeight(block.type);
+    const blockOption = blockOptions.find(opt => opt.type === block.type);
 
-      // Check if current dimensions violate constraints
-      const currentW = block.w || blockOption.defaultWidth;
-      const currentH = block.h || blockOption.defaultHeight;
+    return {
+      i: block.id,
+      x: block.x !== undefined ? block.x : 0,
+      y: block.y !== undefined ? block.y : 0,
+      w: width,
+      h: height,
+      minW: blockOption?.minWidth || 1,
+      minH: blockOption?.minHeight || 1,
+      maxW: blockOption?.maxWidth || 12,
+      maxH: blockOption?.maxHeight || 20,
+    };
+  });
 
-      const needsUpdate =
-        currentW < blockOption.minWidth ||
-        currentW > blockOption.maxWidth ||
-        currentH < blockOption.minHeight ||
-        currentH > blockOption.maxHeight ||
-        (!block.w || !block.h); // Also update blocks without explicit dimensions
+  const layouts = {
+    lg: generatedLayout,
+    md: generatedLayout.map(item => ({ ...item, w: Math.min(item.w, 10) })),
+    sm: generatedLayout.map(item => ({ ...item, w: Math.min(item.w, 6) })),
+    xs: generatedLayout.map(item => ({ ...item, w: Math.min(item.w, 4) })),
+    xxs: generatedLayout.map(item => ({ ...item, w: Math.min(item.w, 2) }))
+  };
 
-      if (needsUpdate) {
-        const newW = Math.max(blockOption.minWidth, Math.min(blockOption.maxWidth, blockOption.defaultWidth));
-        const newH = Math.max(blockOption.minHeight, Math.min(blockOption.maxHeight, blockOption.defaultHeight));
-
-        return { ...block, w: newW, h: newH };
-      }
-
-      return block;
-    });
-
-    // Update blocks if any needed fixing
-    const hasChanges = validatedBlocks.some((block, index) =>
-      block.w !== blocks[index].w || block.h !== blocks[index].h
-    );
-
-    if (hasChanges) {
-      onChange(validatedBlocks);
+  // Memoize the check for overlapping blocks to prevent re-calculating on every render
+  const hasOverlappingBlocks = useMemo(() => {
+    if (blocks.length <= 1) return false;
+    // Check if multiple blocks have a y-position of 0
+    const overlapping = blocks.filter(block => (block.y || 0) === 0).length > 1;
+    if (overlapping) {
+      console.log('🔶 Overlapping blocks detected.');
     }
-  }, [blocks, onChange]);
+    return overlapping;
+  }, [blocks]);
 
-  // Initialize layouts when blocks change to ensure proper dimensions
+  // Effect to fix overlapping blocks by redistributing them vertically
   useEffect(() => {
-    if (blocks.length > 0) {
-      const generatedLayout = blocks.map((block) => {
-        const width = block.w || getBlockDefaultWidth(block.type);
+    // Only run if overlapping blocks are detected
+    if (hasOverlappingBlocks) {
+
+      let currentY = 0;
+      const fixedBlocks = blocks.map((block) => {
         const height = block.h || getBlockDefaultHeight(block.type);
-
-        return {
-          i: block.id,
-          x: block.x || 0,
-          y: block.y || 0,
-          w: width,
-          h: height,
+        const fixedBlock = {
+          ...block,
+          x: block.x !== undefined ? block.x : 0,
+          y: currentY,
+          w: block.w || getBlockDefaultWidth(block.type),
+          h: height
         };
+        currentY += height; // Stack them directly, grid layout will add margin
+        return fixedBlock;
       });
 
-      const lgLayout = generatedLayout;
-      const mdLayout = generatedLayout.map(item => ({
-        ...item,
-        w: Math.min(item.w, 10),
-      }));
-      const smLayout = generatedLayout.map(item => ({
-        ...item,
-        w: Math.min(item.w, 6),
-      }));
-      const xsLayout = generatedLayout.map(item => ({
-        ...item,
-        w: Math.min(item.w, 4),
-      }));
-      const xxsLayout = generatedLayout.map(item => ({
-        ...item,
-        w: Math.min(item.w, 2),
-      }));
 
-      setLayouts({
-        lg: lgLayout,
-        md: mdLayout,
-        sm: smLayout,
-        xs: xsLayout,
-        xxs: xxsLayout,
-      });
+      onChange(fixedBlocks);
     }
-  }, [blocks.length]);
+  }, [hasOverlappingBlocks, onChange, blocks]);
+
 
   useEffect(() => {
     const style = document.createElement("style");
@@ -841,10 +823,27 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
     handleSelectBlock
   }), []);
 
+  // Normalize incoming blocks to guarantee unique, stable ids
+  useEffect(() => {
+    if (!blocks || blocks.length === 0) return;
+    const seen = new Set<string>();
+    let changed = false;
+    const normalized = blocks.map((b) => {
+      let id = b.id as string | undefined;
+      if (!id || seen.has(id)) {
+        id = `block-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+        changed = true;
+      }
+      seen.add(id);
+      return id === b.id ? b : { ...b, id } as Block;
+    });
+    if (changed) {
+      onChange(normalized);
+    }
+  }, [blocks, onChange]);
+
   // Quick resize functionality matching board.tsx
   const quickResizeBlock = (blockId: string, size: 'small' | 'medium' | 'large' | 'wide' | 'tall') => {
-    isManualUpdate.current = true;
-
     const sizeMap = {
       small: { w: 3, h: 2 },
       medium: { w: 6, h: 4 },
@@ -867,36 +866,8 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
       return block;
     });
 
-    // Update blocks state
+
     onChange(updatedBlocks);
-
-    // Update layouts state to match the new dimensions
-    setLayouts((prevLayouts: any) => {
-      const updatedLayouts = { ...prevLayouts };
-
-      Object.keys(updatedLayouts).forEach(breakpoint => {
-        if (updatedLayouts[breakpoint]) {
-          updatedLayouts[breakpoint] = updatedLayouts[breakpoint].map((item: any) => {
-            if (item.i === blockId) {
-              const updatedBlock = updatedBlocks.find(b => b.id === blockId);
-              if (updatedBlock) {
-                return {
-                  ...item,
-                  w: updatedBlock.w,
-                  h: updatedBlock.h
-                };
-              }
-            }
-            return item;
-          });
-        }
-      });
-
-      return updatedLayouts;
-    });
-
-    // Force grid layout to update by incrementing gridKey
-    setGridKey(prev => prev + 1);
   };
 
   // Enhanced resize handlers with visual feedback (from board.tsx)
@@ -948,72 +919,608 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
     return false;
   }, []);
 
-  const handleLayoutChange = useCallback((layout: any, allLayouts: any) => {
-    // Prevent layout changes from overriding manual updates
-    if (isManualUpdate.current) {
-      isManualUpdate.current = false;
-      return;
+
+  const findOptimalPosition = (
+    newWidth: number,
+    newHeight: number,
+    existingBlocks: Block[]
+  ): { x: number; y: number } => {
+    if (existingBlocks.length === 0) {
+      return { x: 0, y: 0 };
     }
 
-    if (layout.length !== blocks.length) {
-      return;
-    }
 
-    if (JSON.stringify(layouts) !== JSON.stringify(allLayouts)) { // Deep comparison for layouts
-        setLayouts(allLayouts);
-    }
+    let x = 0;
+    let y = 0;
+    let attempts = 0;
+    const maxAttempts = 100; // Prevent infinite loops
 
-    // Update blocks with new layout positions and sizes
-    const updatedBlocks = blocks.map(block => {
-      const layoutItem = layout.find((item: any) => item.i === block.id);
-      if (layoutItem) {
-        return {
-          ...block,
-          x: layoutItem.x,
-          y: layoutItem.y,
-          w: layoutItem.w,
-          h: layoutItem.h,
-        };
+    while (attempts < maxAttempts) {
+      let canPlace = true;
+
+      // Check if this position overlaps with any existing block (DASHBOARD'S EXACT LOGIC)
+      for (const block of existingBlocks) {
+        const blockX = block.x || 0;
+        const blockY = block.y || 0;
+        const blockWidth = block.w || getBlockDefaultWidth(block.type);
+        const blockHeight = block.h || getBlockDefaultHeight(block.type);
+
+        // Dashboard's collision detection logic
+        if (
+          x < blockX + blockWidth &&
+          x + newWidth > blockX &&
+          y < blockY + blockHeight &&
+          y + newHeight > blockY
+        ) {
+          canPlace = false;
+          break;
+        }
       }
-      return block;
-    });
 
-    onChange(updatedBlocks);
-  }, [blocks, layouts, onChange]);
-
-
-
-  const getNextPosition = () => {
-    if (blocks.length === 0) return { x: 0, y: 0 };
-
-
-    let maxBottom = 0;
-    blocks.forEach(block => {
-      const y = block.y || 0;
-      const h = block.h || getBlockDefaultHeight(block.type);
-      const bottom = y + h;
-      if (bottom > maxBottom) {
-        maxBottom = bottom;
+      if (canPlace) {
+        return { x, y };
       }
-    });
 
-    return { x: 0, y: maxBottom + 100 };
+      // Try next position (move right, then down)
+      x += 1;
+      if (x + newWidth > 12) { // Grid width limit
+        x = 0;
+        y += 1;
+      }
+
+      attempts++;
+    }
+
+    // Fallback: place at the bottom (DASHBOARD'S EXACT LOGIC)
+    const maxY = Math.max(
+      0,
+      ...existingBlocks.map((block) => (block.y || 0) + (block.h || getBlockDefaultHeight(block.type)))
+    );
+    return { x: 0, y: maxY };
   };
 
   const generateId = () => `block-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
 
-  const createBlockWithGridLayout = (blockType: string, partialBlock: Partial<Block> = {}): Block => {
-    const { y } = getNextPosition();
+  const createBlockWithGridLayoutFromBlocks = (blockType: string, existingBlocks: Block[], partialBlock: Partial<Block> = {}): Block => {
     const width = getBlockDefaultWidth(blockType);
     const height = getBlockDefaultHeight(blockType);
 
+    // Dashboard approach: Don't pre-position, let React Grid Layout handle it
+    // Use dashboard's optimal positioning algorithm ONLY for our collision detection
+    const position = findOptimalPosition(width, height, existingBlocks);
+    const baseBlock: Block = {
+      id: generateId(),
+      type: blockType,
+      position: existingBlocks.length,
+      // Use calculated position from findOptimalPosition
+      x: position.x,
+      y: position.y,
+      w: width,
+      h: height,
+      static: false,
+      // Merge any specific properties for this block type
+      ...partialBlock
+    };
+    // Handle specific block types with default data
+    switch (blockType) {
+      case 'text':
+        return {
+          ...baseBlock,
+          content: '',
+          style: 'paragraph'
+        } as TextBlock;
+
+      case 'metrics':
+        const metricsBlock: MetricsBlock = {
+          ...baseBlock,
+          type: 'metrics',
+          title: 'Metrics Cards',
+          description: 'Display key financial metrics',
+          layout: 'grid',
+          cardsPerRow: 4,
+          cardSize: 'medium',
+          availableCards: [
+            {
+              id: 'revenue',
+              type: 'revenue',
+              label: 'Q4 Revenue',
+              value: '$0K',
+              icon: 'DollarSign',
+              color: '#10B981',
+              isVisible: true,
+              rowIndex: 0,
+              columnIndex: 0
+            },
+            {
+              id: 'profitMargin',
+              type: 'profitMargin',
+              label: 'Profit Margin',
+              value: '0%',
+              icon: 'TrendingUp',
+              color: '#3B82F6',
+              isVisible: true,
+              rowIndex: 0,
+              columnIndex: 1
+            },
+            {
+              id: 'yoyGrowth',
+              type: 'yoyGrowth',
+              label: 'YoY Growth',
+              value: '0%',
+              icon: 'ArrowUp',
+              color: '#8B5CF6',
+              isVisible: true,
+              rowIndex: 0,
+              columnIndex: 2
+            },
+            {
+              id: 'roi',
+              type: 'roi',
+              label: 'ROI',
+              value: '0%',
+              icon: 'Target',
+              color: '#F59E0B',
+              isVisible: true,
+              rowIndex: 0,
+              columnIndex: 3
+            }
+          ],
+          metrics: {
+            q4Revenue: '$0K',
+            profitMargin: '0%',
+            yoyGrowth: '0%',
+            roi: '0%'
+          }
+        };
+        return metricsBlock;
+
+      case 'executiveSummary':
+        return {
+          ...baseBlock,
+          title: 'Executive Summary',
+          description: 'Key highlights and performance overview',
+          content: '',
+          items: []
+        } as ExecutiveSummaryBlock;
+
+      case 'kpiResults':
+        return {
+          ...baseBlock,
+          title: 'KPI Results',
+          description: 'Key performance indicators with trends and sparklines',
+          items: [],
+          kpiConfig: {
+            showSummary: true,
+            showSparklines: true,
+            showDeltas: true,
+            metricsToShow: ['total-revenue', 'revenue-growth', 'gross-margin', 'npatm'],
+            dateRange: { startMonth: '', endMonth: '' }
+          }
+        } as KpiResultsBlock;
+
+      case 'incomeStatement':
+        return {
+          ...baseBlock,
+          title: 'Income Statement',
+          description: 'Income statement table',
+          tableData: []
+        } as IncomeStatementBlock;
+
+      case 'balanceSheet':
+        return {
+          ...baseBlock,
+          title: 'Balance Sheet',
+          description: 'Balance sheet table',
+          tableData: []
+        } as BalanceSheetBlock;
+
+      case 'cashFlow':
+        return {
+          ...baseBlock,
+          title: 'Cash Flow',
+          description: 'Cash flow table',
+          tableData: [],
+          cashFlowData: {}
+        } as CashFlowBlock;
+
+      case 'futureOutlook':
+        return {
+          ...baseBlock,
+          title: 'Future Outlook',
+          description: 'Future outlook and projections',
+          content: ''
+        } as FutureOutlookBlock;
+
+      case 'individualMetric':
+        return {
+          ...baseBlock,
+          metricType: 'revenue',
+          title: 'Revenue',
+          description: 'Total revenue metric',
+          category: 'profitability'
+        } as IndividualMetricBlock;
+
+      case 'groupedMetrics':
+        return {
+          ...baseBlock,
+          title: 'Grouped Metrics',
+          description: 'Multiple metrics in a grid',
+          metricsToShow: ['total-revenue', 'gross-profit'],
+          layout: 'grid'
+        } as GroupedMetricsBlock;
+
+      case 'financialAnalysis':
+        return {
+          ...baseBlock,
+          title: 'Financial Analysis',
+          description: 'Revenue and expense analysis',
+          layout: 'grid',
+          items: []
+        } as FinancialAnalysisBlock;
+
+      case 'quarterlyTable':
+        return {
+          ...baseBlock,
+          title: 'Quarterly Performance',
+          description: 'Quarterly financial data table',
+          headers: {},
+          data: []
+        } as QuarterlyTableBlock;
+
+      case 'revenueChart':
+        return {
+          ...baseBlock,
+          title: 'Revenue Chart',
+          description: 'Visual revenue growth trends',
+          chartConfig: {
+            chartType: 'line',
+            chartColor: '#10B981',
+            showLegend: true,
+            showGrid: true,
+            showSummary: true
+          }
+        } as RevenueChartBlock;
+
+      case 'cogsChart':
+        return {
+          ...baseBlock,
+          title: 'COGS Chart',
+          description: 'Cost of goods sold trends',
+          chartConfig: {
+            chartType: 'bar',
+            chartColor: '#F59E0B',
+            showLegend: true,
+            showGrid: true,
+            showSummary: true
+          }
+        } as COGSChartBlock;
+
+      case 'expensesChart':
+        return {
+          ...baseBlock,
+          title: 'Expenses Chart',
+          description: 'Operating expenses trends',
+          chartConfig: {
+            chartType: 'line',
+            chartColor: '#EF4444',
+            showLegend: true,
+            showGrid: true,
+            showSummary: true
+          }
+        } as ExpensesChartBlock;
+
+      case 'glAccountChart':
+        return {
+          ...baseBlock,
+          title: 'GL Account Chart',
+          description: 'Compare GL account groups and trends over time',
+          chartConfig: {
+            chartType: 'line',
+            chartColor: '#f59e0b', // Amber theme for GL Account Chart
+            showLegend: true,
+            showGrid: true,
+            showSummary: true,
+            groupsToShow: ['revenue', 'cogs'],
+            dateRange: {
+              startMonth: '',
+              endMonth: '',
+            },
+            groupsConfig: {
+              revenue: {
+                chartType: 'line',
+                color: '#3b82f6',
+                category: 'incomeStatement',
+                enabled: true,
+              },
+              cogs: {
+                chartType: 'bar',
+                color: '#ef4444',
+                category: 'incomeStatement',
+                enabled: true,
+              },
+            },
+          }
+        } as GLAccountChartBlock;
+
+      case 'glAccountComparison':
+        return {
+          ...baseBlock,
+          title: 'GL Account Comparison',
+          comparisonMode: 'previous',
+          accounts: [],
+          showValues: true,
+          showPercentages: true,
+          sortBy: 'value',
+          sortOrder: 'desc',
+          showGrid: true
+        } as GLAccountComparisonBlock;
+
+      case 'profitabilityGraph':
+        return {
+          ...baseBlock,
+          title: 'Profitability Graph',
+          description: 'Revenue vs costs analysis'
+        } as ProfitabilityGraphBlock;
+
+      case 'kpiProfitabilityChart':
+        return {
+          ...baseBlock,
+          title: 'KPI Profitability Chart',
+          description: 'Profitability metrics chart visualization',
+          chartConfig: {
+            chartType: 'line',
+            chartColor: '#22c55e',
+            showLegend: true,
+            showGrid: true,
+            metricsToShow: [
+              'revenue',
+              'grossProfit',
+              'operatingProfit',
+              'grossProfitMargin',
+              'operatingProfitMargin',
+            ],
+          }
+        } as KPIProfitabilityChartBlock;
+
+      case 'kpiProfitabilityTable':
+        return {
+          ...baseBlock,
+          title: 'KPI Profitability Table',
+          description: 'Profitability KPI cards and data table',
+          tableConfig: {
+            showSummary: true,
+            showTable: true,
+            metricsToShow: [
+              'revenue',
+              'grossProfit',
+              'operatingProfit',
+              'grossProfitMargin',
+              'operatingProfitMargin',
+            ],
+          }
+        } as KPIProfitabilityTableBlock;
+
+      case 'kpiLiquidityChart':
+        return {
+          ...baseBlock,
+          title: 'KPI Liquidity Chart',
+          description: 'Liquidity metrics chart visualization',
+          chartConfig: {
+            chartType: 'line',
+            chartColor: '#3b82f6',
+            showLegend: true,
+            showGrid: true,
+            metricsToShow: [
+              'currentRatio',
+              'quickRatio',
+              'cashRatio',
+              'workingCapital',
+            ],
+          }
+        } as KPILiquidityChartBlock;
+
+      case 'kpiLiquidityTable':
+        return {
+          ...baseBlock,
+          title: 'KPI Liquidity Table',
+          description: 'Liquidity KPI cards and data table',
+          tableConfig: {
+            showSummary: true,
+            showTable: true,
+            metricsToShow: [
+              'currentRatio',
+              'quickRatio',
+              'cashRatio',
+              'workingCapital',
+            ],
+          }
+        } as KPILiquidityTableBlock;
+
+      case 'kpiEfficiencyChart':
+        return {
+          ...baseBlock,
+          title: 'KPI Efficiency Chart',
+          description: 'Efficiency metrics chart visualization',
+          chartConfig: {
+            chartType: 'line',
+            chartColor: '#f59e0b',
+            showLegend: true,
+            showGrid: true,
+            metricsToShow: [
+              'assetTurnover',
+              'inventoryTurnover',
+              'receivablesTurnover',
+              'payablesTurnover',
+            ],
+          }
+        } as KPIEfficiencyChartBlock;
+
+      case 'kpiEfficiencyTable':
+        return {
+          ...baseBlock,
+          title: 'KPI Efficiency Table',
+          description: 'Efficiency KPI cards and data table',
+          tableConfig: {
+            showSummary: true,
+            showTable: true,
+            metricsToShow: [
+              'assetTurnover',
+              'inventoryTurnover',
+              'receivablesTurnover',
+              'payablesTurnover',
+            ],
+          }
+        } as KPIEfficiencyTableBlock;
+
+      case 'footer':
+        return {
+          ...baseBlock,
+          companyText: 'Your Company Name',
+          copyrightText: `© ${new Date().getFullYear()} All rights reserved.`
+        } as FooterBlock;
+
+      case 'columnWrapper':
+        return {
+          ...baseBlock,
+          columns: [[], []],
+          columnCount: 2
+        } as ColumnWrapper;
+
+      case 'pageBreak':
+        return {
+          ...baseBlock,
+          label: 'Page Break'
+        } as PageBreakBlock;
+
+      case 'banner':
+        return {
+          ...baseBlock,
+          text: 'Banner Text',
+          backgroundColor: '#3B82F6',
+          textColor: '#FFFFFF',
+          alignment: 'center'
+        } as BannerBlock;
+
+      case 'media':
+        return {
+          ...baseBlock,
+          mediaType: 'image',
+          title: 'Media Block',
+          caption: 'Add your media here',
+          url: '',
+          alt: 'Media content'
+        } as MediaBlock;
+
+      case 'gridMedia':
+        return {
+          ...baseBlock,
+          title: 'Media Grid',
+          description: 'Multiple images in a grid',
+          mediaItems: []
+        } as GridMediaBlock;
+
+      case 'glRevenueVsExpensesChart':
+        return {
+          ...baseBlock,
+          title: 'Revenue vs Expenses Analysis',
+          description: 'Compare revenue and expense trends over time',
+          chartConfig: {
+            chartType: 'line',
+            chartColor: '#10b981', // Emerald theme
+            showLegend: true,
+            showGrid: true,
+            showSummary: true,
+            groupsToShow: ['revenue', 'opex'],
+            dateRange: {
+              startMonth: '',
+              endMonth: '',
+            },
+            groupsConfig: {
+              revenue: {
+                chartType: 'line',
+                color: '#10b981', // Emerald for revenue
+                category: 'incomeStatement',
+                enabled: true,
+              },
+              opex: {
+                chartType: 'line',
+                color: '#ef4444', // Red for expenses
+                category: 'incomeStatement',
+                enabled: true,
+              },
+            },
+          }
+        } as any; // Will need proper type definition
+
+      case 'glExpensesAnalysis':
+        return {
+          ...baseBlock,
+          title: 'Expenses Analysis',
+          width: 98.67,
+          comparisonMode: 'next',
+          accounts: [
+            {
+              id: '6000',
+              color: '#3B82F6',
+              label: 'Expenses',
+              enabled: true,
+            },
+            {
+              id: '6650',
+              color: '#10B981',
+              label: 'IT Expenses',
+              enabled: true,
+            },
+            {
+              id: '6100',
+              color: '#F59E0B',
+              label: 'G&A Expenses',
+              enabled: true,
+            },
+            {
+              id: '6600',
+              color: '#EF4444',
+              label: 'Facilities Related Expenses',
+              enabled: true,
+            },
+            {
+              id: '6400',
+              color: '#06B6D4',
+              label: 'T&E Expenses',
+              enabled: true,
+            },
+            {
+              id: '6750',
+              color: '#06B6D4',
+              label: 'Marketing Expenses',
+              enabled: true,
+            },
+          ],
+          showGrid: true,
+          sortBy: 'value',
+          sortOrder: 'desc',
+          showValues: true,
+          showPercentages: true,
+        } as any; // Will need proper type definition
+
+      default:
+        return baseBlock;
+    }
+  };
+
+  const createBlockWithGridLayout = (blockType: string, partialBlock: Partial<Block> = {}): Block => {
+    const width = getBlockDefaultWidth(blockType);
+    const height = getBlockDefaultHeight(blockType);
+
+    const position = findOptimalPosition(width, height, blocks);
     const baseBlock: Block = {
       id: generateId(),
       type: blockType,
       position: blocks.length,
-      x: 0,
-      y: y,
+
+      x: position.x,
+      y: position.y,
       w: width,
       h: height,
       ...partialBlock
@@ -1526,41 +2033,28 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
   };
 
 
-  // Handle block selection from selector
-  const handleSelectBlock = (blockType: string) => {
-    const newBlock = createBlockWithGridLayout(blockType);
-    const updatedBlocks = [...blocks, newBlock];
-    const blockOption = blockOptions.find(opt => opt.type === blockType);
-    // Force layout update immediately to prevent React Grid Layout from overriding dimensions
-    const newLayoutItem = {
-      i: newBlock.id,
-      x: newBlock.x || 0,
-      y: newBlock.y || 0,
-      w: newBlock.w,
-      h: newBlock.h,
-      static: false,
-      minW: blockOption?.minWidth,
-      minH: blockOption?.minHeight,
-      maxW: blockOption?.maxWidth,
-      maxH: blockOption?.maxHeight
-    };
 
-    // Set flag to prevent layout sync conflicts
-    isManualUpdate.current = true;
-    
-    setLayouts((prevLayouts: any) => {
-      const updatedLayouts = { ...prevLayouts };
-      Object.keys(updatedLayouts).forEach(breakpoint => {
-        if (updatedLayouts[breakpoint]) {
-          updatedLayouts[breakpoint] = [...updatedLayouts[breakpoint], newLayoutItem];
-        } else {
-          updatedLayouts[breakpoint] = [newLayoutItem];
-        }
+  const handleSelectBlock = (blockType: string) => {
+
+    // Use functional update if available (like dashboard), otherwise use direct approach
+    if (onChangeFn) {
+      onChangeFn((prevBlocks) => {
+        const newBlock = createBlockWithGridLayoutFromBlocks(blockType, prevBlocks);
+        const updatedBlocks = [...prevBlocks, newBlock];
+        return updatedBlocks;
       });
-      return updatedLayouts;
-    });
-    
-    onChange(updatedBlocks);
+    } else {
+      const newBlock = createBlockWithGridLayout(blockType);
+
+      const existingIds = blocks.map(b => b.id);
+      if (existingIds.includes(newBlock.id)) {
+        console.error('🚨 DUPLICATE ID DETECTED!', newBlock.id);
+      }
+
+      // Dashboard's approach: Single state update, let React Grid Layout handle the rest
+      const updatedBlocks = [...blocks, newBlock];
+      onChange(updatedBlocks);
+    }
     setShowBlockSelector(false);
   };
 
@@ -1706,7 +2200,8 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                 financialData={financialData}
                 {...commonProps}
               />
-            )
+            );
+
           case 'footer':
             return (
               <FooterBlockComponent
@@ -2110,7 +2605,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
         default:
           return <div>Unsupported block type: {block.type}</div>;
       }
-    };
+  };
 
   // Show delete confirmation
   const showDeleteConfirmation = (blockId: string, blockTitle: string) => {
@@ -2170,22 +2665,18 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
 
       {/* Grid Layout Container */}
       <div className="grid-container">
-        <ResponsiveGridLayout
-          className="layout"
-          layouts={layouts}
-          breakpoints={breakpoints}
-          cols={cols}
-          rowHeight={rowHeight}
-          onLayoutChange={(layout, allLayouts) => {
-
-            if (isManualUpdate.current) {
-              isManualUpdate.current = false;
-              return;
-            }
-
-            setLayouts(allLayouts);
-            // Sync layout changes back to blocks state
-            if (layout && layout.length > 0) {
+        {hasOverlappingBlocks ? (
+          <div className="flex items-center justify-center h-96">
+            <p className="text-muted-foreground">Initializing and validating layout...</p>
+          </div>
+        ) : (
+          <ResponsiveGridLayout
+            className="layout"
+            layouts={layouts}
+            breakpoints={breakpoints}
+            cols={cols}
+            rowHeight={rowHeight}
+            onLayoutChange={(layout, allLayouts) => {
               const updatedBlocks = blocks.map(block => {
                 const layoutItem = layout.find((item: any) => item.i === block.id);
                 if (layoutItem) {
@@ -2200,242 +2691,235 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                 return block;
               });
 
-              // Only update if there are actual changes
-              const hasChanges = updatedBlocks.some((block, index) => {
-                const original = blocks[index];
-                return block.x !== original.x || block.y !== original.y ||
-                       block.w !== original.w || block.h !== original.h;
-              });
-
-              if (hasChanges) {
+              if (JSON.stringify(blocks) !== JSON.stringify(updatedBlocks)) {
                 onChange(updatedBlocks);
               }
-            }
-          }}
-
-          onResizeStart={handleResizeStart}
-          onResizeStop={handleResizeStop}
-          onDragStart={handleDragStart}
-          onDragStop={handleDragStop}
-          isDraggable={true}
-          isResizable={true}
-          draggableHandle=".drag-handle"
-          resizeHandles={['se', 'sw', 'ne', 'nw', 's', 'n', 'e', 'w']}
-          margin={[16, 16]}
-          containerPadding={[0, 0]}
-          useCSSTransforms={true}
-          preventCollision={false}
-          compactType={'vertical'}
-          allowOverlap={false}
-          autoSize={true}
-          verticalCompact={true}
-          maxRows={Infinity}
-          onDrop={handleDrop}
-          onDropDragOver={handleDropDragOver}
-          droppingItem={{
-            i: "__dropping-elem__",
-            h: 4,
-            w: 6,
-          }}
-          key={`grid-${blocks.length}-${gridKey}`}
-        >
-          {blocks.map((block) => (
-            <div
-              key={block.id}
-              ref={(el) => {
-                if (el) {
-                  blockRefsMap.current.set(block.id, el);
-                } else {
-                  blockRefsMap.current.delete(block.id);
-                }
-              }}
-              className="group relative bg-white dark:bg-gray-800 border border-border rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
-              data-element-id={block.id}
-              data-testid={`element-${block.id}`}
-              data-block-id={block.id}
-            >
-              {/* Block Controls Header */}
-              <div className="absolute top-2 right-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 react-grid-no-drag">
-                <div className="flex items-center space-x-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
-                  {/* Edit and Delete Controls */}
-                  {
-                    loggedIn && canEdit && (
-                      <div className="flex items-center space-x-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                            e.nativeEvent.stopImmediatePropagation();
-                            handleEditSidebarChange(block.id, !openEditSidebar || openEditSidebar !== block.id);
-                          }}
-                          onMouseDown={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                          }}
-                          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
-                          title="Edit"
-                        >
-                          <Edit3 className="h-3 w-3" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                            e.nativeEvent.stopImmediatePropagation();
-                            showDeleteConfirmation(block.id, block.type);
-                          }}
-                          onMouseDown={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                          }}
-                          className="h-6 w-6 p-0 text-xs hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 hover:text-red-600 dark:text-red-400 dark:hover:text-red-400 transition-colors"
-                          title="Delete"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    )
-                  }
-
-                  {/* Size Controls */}
-                  <div className="flex items-center space-x-1 border-l border-border pl-1 react-grid-no-drag">
-                    <div className="text-xs text-muted-foreground bg-secondary dark:bg-gray-600 px-2 py-1 rounded mb-1 text-center">
-                      {block.w || blockOptions.find(opt => opt.type === block.type)?.defaultWidth || 6}×{block.h || blockOptions.find(opt => opt.type === block.type)?.defaultHeight || 4}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          e.nativeEvent.stopImmediatePropagation();
-                          quickResizeBlock(block.id, 'small');
-                        }}
-                        onMouseDown={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                        }}
-                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
-                        title="Small (3×2)"
-                      >
-                        S
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          e.nativeEvent.stopImmediatePropagation();
-                          quickResizeBlock(block.id, 'medium');
-                        }}
-                        onMouseDown={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                        }}
-                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
-                        title="Medium (6×4)"
-                      >
-                        M
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          e.nativeEvent.stopImmediatePropagation();
-                          quickResizeBlock(block.id, 'large');
-                        }}
-                        onMouseDown={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                        }}
-                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
-                        title="Large (8×6)"
-                      >
-                        L
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          e.nativeEvent.stopImmediatePropagation();
-                          quickResizeBlock(block.id, 'wide');
-                        }}
-                        onMouseDown={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                        }}
-                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
-                        title="Wide (10×3)"
-                      >
-                        W
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          e.nativeEvent.stopImmediatePropagation();
-                          quickResizeBlock(block.id, 'tall');
-                        }}
-                        onMouseDown={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                        }}
-                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
-                        title="Tall (4×8)"
-                      >
-                        T
-                      </Button>
-                    </div>
-                  </div>
-
-                  {/* Constraints Info Panel (from board.tsx) */}
-                  <div className="flex items-center space-x-1 border-l border-border pl-1 react-grid-no-drag">
-                    <div className="text-xs text-muted-foreground dark:text-muted-foreground bg-muted px-2 py-1 rounded">
-                      <span className="font-medium">Constraints:</span>
-                      <div className="text-[10px]">
-                        Min: {blockOptions.find(opt => opt.type === block.type)?.minWidth}×{blockOptions.find(opt => opt.type === block.type)?.minHeight}
-                      </div>
-                      <div className="text-[10px]">
-                        Max: {blockOptions.find(opt => opt.type === block.type)?.maxWidth}×{blockOptions.find(opt => opt.type === block.type)?.maxHeight}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Drag Handle */}
-              {loggedIn && canEdit && (
-              <div className="absolute top-3 left-3 transform opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 cursor-move drag-handle">
-                <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
-                  <GripVertical className="h-4 w-4 text-muted-foreground hover:text-primary" />
-                </div>
-              </div>
-              )}
-
+            }}
+            // Remove live onResize updates to avoid racing with parent state; update only on stop
+            onResizeStart={handleResizeStart}
+            onResizeStop={handleResizeStop}
+            onDragStart={handleDragStart}
+            onDragStop={handleDragStop}
+            isDraggable={true}
+            isResizable={true}
+            draggableHandle=".drag-handle"
+            resizeHandles={['se', 'sw', 'ne', 'nw', 's', 'n', 'e', 'w']}
+            margin={[16, 16]}
+            containerPadding={[0, 0]}
+            useCSSTransforms={true}
+            preventCollision={false}
+            compactType={'vertical'}
+            allowOverlap={false}
+            autoSize={true}
+            verticalCompact={true}
+            maxRows={Infinity}
+            onDrop={handleDrop}
+            onDropDragOver={handleDropDragOver}
+            droppingItem={{
+              i: "__dropping-elem__",
+              h: 4,
+              w: 6,
+            }}
+            key={`grid-${blocks.length}-${gridKey}`}
+          >
+            {blocks.map((block) => (
               <div
-                className={`block-content-wrapper w-full relative p-8 ${
-                  ['futureOutlook', 'text', 'executiveSummary', 'banner', 'financialAnalysis', 'columnWrapper', 'footer', 'incomeStatement', 'balanceSheet', 'cashFlow', 'kpiResults', 'metrics', 'individualMetric', 'groupedMetrics', 'revenueChart', 'expensesChart', 'cogsChart', 'glAccountChart', 'kpiProfitabilityChart', 'kpiLiquidityChart', 'kpiEfficiencyChart', 'profitabilityGraph', 'quarterlyTable', 'kpiLiquidityTable', 'kpiProfitabilityTable', 'kpiEfficiencyTable', 'glAccountComparison'].includes(block.type)
-                    ? 'overflow-visible'
-                    : 'h-full overflow-hidden'
-                }`}
+                key={block.id}
+                ref={(el) => {
+                  if (el) {
+                    blockRefsMap.current.set(block.id, el);
+                  } else {
+                    blockRefsMap.current.delete(block.id);
+                  }
+                }}
+                className="group relative bg-white dark:bg-gray-800 border border-border rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
+                data-element-id={block.id}
+                data-testid={`element-${block.id}`}
+                data-block-id={block.id}
               >
-                {renderBlockContent(block)}
+                {/* Block Controls Header */}
+                <div className="absolute top-2 right-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 react-grid-no-drag">
+                  <div className="flex items-center space-x-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
+                    {/* Edit and Delete Controls */}
+                    {
+                      loggedIn && canEdit && (
+                        <div className="flex items-center space-x-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              e.preventDefault();
+                              e.nativeEvent.stopImmediatePropagation();
+                              handleEditSidebarChange(block.id, !openEditSidebar || openEditSidebar !== block.id);
+                            }}
+                            onMouseDown={(e) => {
+                              e.stopPropagation();
+                              e.preventDefault();
+                            }}
+                            className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                            title="Edit"
+                          >
+                            <Edit3 className="h-3 w-3" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              e.preventDefault();
+                              e.nativeEvent.stopImmediatePropagation();
+                              showDeleteConfirmation(block.id, block.type);
+                            }}
+                            onMouseDown={(e) => {
+                              e.stopPropagation();
+                              e.preventDefault();
+                            }}
+                            className="h-6 w-6 p-0 text-xs hover:bg-red-50 hover:text-red-600 transition-colors"
+                            title="Delete"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      )
+                    }
+
+                    {/* Size Controls */}
+                    <div className="flex items-center space-x-1 border-l border-border pl-1 react-grid-no-drag">
+                      <div className="text-xs text-foreground bg-muted px-2 py-1 rounded text-center">
+                        {block.w || blockOptions.find(opt => opt.type === block.type)?.defaultWidth || 6}×{block.h || blockOptions.find(opt => opt.type === block.type)?.defaultHeight || 4}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            e.nativeEvent.stopImmediatePropagation();
+                            quickResizeBlock(block.id, 'small');
+                          }}
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                          }}
+                          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                          title="Small (3×2)"
+                        >
+                          S
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            e.nativeEvent.stopImmediatePropagation();
+                            quickResizeBlock(block.id, 'medium');
+                          }}
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                          }}
+                          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                          title="Medium (6×4)"
+                        >
+                          M
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            e.nativeEvent.stopImmediatePropagation();
+                            quickResizeBlock(block.id, 'large');
+                          }}
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                          }}
+                          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                          title="Large (8×6)"
+                        >
+                          L
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            e.nativeEvent.stopImmediatePropagation();
+                            quickResizeBlock(block.id, 'wide');
+                          }}
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                          }}
+                          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                          title="Wide (10×3)"
+                        >
+                          W
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            e.nativeEvent.stopImmediatePropagation();
+                            quickResizeBlock(block.id, 'tall');
+                          }}
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                          }}
+                          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                          title="Tall (4×8)"
+                        >
+                          T
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Constraints Info Panel (from board.tsx) */}
+                    <div className="flex items-center space-x-1 border-l border-border pl-1 react-grid-no-drag">
+                      <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
+                        <span className="font-medium">Constraints:</span>
+                        <div className="text-[10px]">
+                          Min: {blockOptions.find(opt => opt.type === block.type)?.minWidth}×{blockOptions.find(opt => opt.type === block.type)?.minHeight}
+                        </div>
+                        <div className="text-[10px]">
+                          Max: {blockOptions.find(opt => opt.type === block.type)?.maxWidth}×{blockOptions.find(opt => opt.type === block.type)?.maxHeight}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Drag Handle */}
+                {loggedIn && canEdit && (
+                <div className="absolute top-3 left-3 transform opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 cursor-move drag-handle">
+                  <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
+                    <GripVertical className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                  </div>
+                </div>
+                )}
+
+                <div
+                  className={`block-content-wrapper w-full relative p-8 ${
+                    ['futureOutlook', 'text', 'executiveSummary', 'banner', 'financialAnalysis', 'columnWrapper', 'footer', 'incomeStatement', 'balanceSheet', 'cashFlow', 'kpiResults', 'metrics', 'individualMetric', 'groupedMetrics', 'revenueChart', 'expensesChart', 'cogsChart', 'glAccountChart', 'kpiProfitabilityChart', 'kpiLiquidityChart', 'kpiEfficiencyChart', 'profitabilityGraph', 'quarterlyTable', 'kpiLiquidityTable', 'kpiProfitabilityTable', 'kpiEfficiencyTable', 'glAccountComparison'].includes(block.type)
+                      ? 'overflow-visible'
+                      : 'h-full overflow-hidden'
+                  }`}
+                >
+                  {renderBlockContent(block)}
+                </div>
               </div>
-            </div>
-          ))}
-        </ResponsiveGridLayout>
+            ))}
+          </ResponsiveGridLayout>
+        )}
       </div>
 
       {/* Delete Confirmation Modal */}

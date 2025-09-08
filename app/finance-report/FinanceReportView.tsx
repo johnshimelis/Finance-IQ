@@ -30,6 +30,465 @@ import {
 } from "./utils/financialDataService";
 import { getTemplateById, type ReportTemplate } from "./utils/reportTemplates";
 
+// Block options matching BlockSelector exactly (grid units only)
+const blockOptions = [
+  {
+    type: "text",
+    label: "Text",
+    description: "Add a paragraph or heading",
+    icon: "Type",
+    category: "content",
+    defaultWidth: 3,
+    defaultHeight: 2,
+    minWidth: 2,
+    maxWidth: 12,
+    minHeight: 1,
+    maxHeight: 10,
+  },
+  {
+    type: "executiveSummary",
+    label: "Executive Summary",
+    description: "Key highlights and performance overview",
+    icon: "Briefcase",
+    category: "content",
+    defaultWidth: 12,
+    defaultHeight: 12,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 18,
+  },
+  {
+    type: "individualMetric",
+    label: "Metric Card",
+    description: "Single financial metric in a clean card",
+    icon: "Calculator",
+    category: "financial",
+    defaultWidth: 3,
+    defaultHeight: 2,
+    minWidth: 2,
+    maxWidth: 6,
+    minHeight: 2,
+    maxHeight: 6,
+  },
+  {
+    type: "groupedMetrics",
+    label: "Metrics Group",
+    description: "Multiple metrics in a simple grid",
+    icon: "BarChart3",
+    category: "financial",
+    defaultWidth: 12,
+    defaultHeight: 4,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 12,
+  },
+  {
+    type: "metrics",
+    label: "Metrics Cards",
+    description: "Display key financial metrics",
+    icon: "Calculator",
+    category: "financial",
+    defaultWidth: 12,
+    defaultHeight: 3,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 24,
+  },
+  {
+    type: "financialAnalysis",
+    label: "Financial Analysis",
+    description: "Revenue and expense analysis",
+    icon: "TrendingUp",
+    category: "financial",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 15,
+  },
+  {
+    type: "quarterlyTable",
+    label: "Yearly Performance",
+    description: "Yearly financial data table",
+    icon: "Table",
+    category: "financial",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 8,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 15,
+  },
+  {
+    type: "incomeStatement",
+    label: "Income Statement",
+    description: "Revenue and expense breakdown",
+    icon: "FileBarChart",
+    category: "financial",
+    defaultWidth: 12,
+    defaultHeight: 4,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 18,
+  },
+  {
+    type: "balanceSheet",
+    label: "Balance Sheet",
+    description: "Assets, liabilities and equity breakdown",
+    icon: "FileBarChart",
+    category: "financial",
+    defaultWidth: 12,
+    defaultHeight: 3,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 18,
+  },
+  {
+    type: "cashFlow",
+    label: "Cash Flow Statement",
+    description: "Operating, investing, and financing activities",
+    icon: "CreditCard",
+    category: "financial",
+    defaultWidth: 12,
+    defaultHeight: 13,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 19,
+  },
+  {
+    type: "revenueChart",
+    label: "Revenue Chart",
+    description: "Visual revenue growth trends",
+    icon: "LineChart",
+    category: "analysis",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 12,
+  },
+  {
+    type: "cogsChart",
+    label: "COGS Chart",
+    description: "Cost of goods sold trends and analysis",
+    icon: "Package",
+    category: "analysis",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 12,
+  },
+  {
+    type: "expensesChart",
+    label: "Expenses Chart",
+    description: "Operating expenses trends and analysis",
+    icon: "Receipt",
+    category: "analysis",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 12,
+  },
+  {
+    type: "glAccountChart",
+    label: "GL Account Chart",
+    description: "Compare GL account groups from income statement, balance sheet, and chart of accounts",
+    icon: "Folder",
+    category: "gl-accounts",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 12,
+  },
+  {
+    type: "glAccountComparison",
+    label: "GL Account Comparison",
+    description: "Compare chart of accounts metrics between periods with horizontal bar charts",
+    icon: "BarChart3",
+    category: "gl-accounts",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 18,
+  },
+  {
+    type: "profitabilityGraph",
+    label: "Profitability Graph",
+    description: "Revenue vs costs breakeven analysis",
+    icon: "TrendingUp",
+    category: "analysis",
+    defaultWidth: 8,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 12,
+  },
+  {
+    type: "classificationChart",
+    label: "Classification Chart",
+    description: "Visualize data by classification",
+    icon: "PieChart",
+    category: "analysis",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 12,
+  },
+  {
+    type: "pieChart",
+    label: "Pie Chart",
+    description: "Display data as a pie chart",
+    icon: "PieChart",
+    category: "analysis",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 12,
+  },
+  {
+    type: "graph",
+    label: "Graph",
+    description: "A generic graph block",
+    icon: "LineChart",
+    category: "analysis",
+    defaultWidth: 8,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 12,
+  },
+  {
+    type: "futureOutlook",
+    label: "Future Outlook",
+    description: "Projections and strategic outlook",
+    icon: "Target",
+    category: "analysis",
+    defaultWidth: 12,
+    defaultHeight: 3,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 15,
+  },
+  {
+    type: "kpiResults",
+    label: "KPI Results",
+    description: "Comprehensive KPI metrics with sparklines and trends",
+    icon: "Target",
+    category: "kpi",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 3,
+    maxWidth: 12,
+    minHeight: 2,
+    maxHeight: 15,
+  },
+  {
+    type: "kpiProfitabilityChart",
+    label: "KPI Profitability Chart",
+    description: "Profitability metrics chart visualization only",
+    icon: "BarChart3",
+    category: "kpi",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 12,
+  },
+  {
+    type: "kpiProfitabilityTable",
+    label: "KPI Profitability Table",
+    description: "Profitability KPI cards and data table only",
+    icon: "Table",
+    category: "kpi",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 12,
+  },
+  {
+    type: "kpiLiquidityChart",
+    label: "KPI Liquidity Chart",
+    description: "Liquidity metrics chart visualization only",
+    icon: "BarChart3",
+    category: "kpi",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 12,
+  },
+  {
+    type: "kpiLiquidityTable",
+    label: "KPI Liquidity Table",
+    description: "Liquidity KPI cards and data table only",
+    icon: "Table",
+    category: "kpi",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 12,
+  },
+  {
+    type: "kpiEfficiencyChart",
+    label: "KPI Efficiency Chart",
+    description: "Efficiency metrics chart visualization only",
+    icon: "BarChart3",
+    category: "kpi",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 12,
+  },
+  {
+    type: "kpiEfficiencyTable",
+    label: "KPI Efficiency Table",
+    description: "Efficiency KPI cards and data table only",
+    icon: "Table",
+    category: "kpi",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 12,
+  },
+  {
+    type: "footer",
+    label: "Report Footer",
+    description: "Company information and copyright",
+    icon: "FileSignature",
+    category: "content",
+    defaultWidth: 12,
+    defaultHeight: 2,
+    minWidth: 8,
+    maxWidth: 12,
+    minHeight: 1,
+    maxHeight: 3,
+  },
+  {
+    type: "columnWrapper",
+    label: "Columns Layout",
+    description: "Side-by-side column layout (max 3)",
+    icon: "Columns",
+    category: "content",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 8,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 12,
+  },
+  {
+    type: "pageBreak",
+    label: "Page Break",
+    description: "Force content below to start on a new page in PDF",
+    icon: "Scissors",
+    category: "content",
+    defaultWidth: 12,
+    defaultHeight: 1,
+    minWidth: 12,
+    maxWidth: 12,
+    minHeight: 1,
+    maxHeight: 1,
+  },
+  {
+    type: "banner",
+    label: "Banner",
+    description: "Colored background with editable text",
+    icon: "Palette",
+    category: "content",
+    defaultWidth: 12,
+    defaultHeight: 2,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 1,
+    maxHeight: 6,
+  },
+  {
+    type: "media",
+    label: "Media",
+    description: "Images, videos, or galleries",
+    icon: "Image",
+    category: "content",
+    defaultWidth: 6,
+    defaultHeight: 4,
+    minWidth: 3,
+    maxWidth: 12,
+    minHeight: 2,
+    maxHeight: 8,
+  },
+  {
+    type: "gridMedia",
+    label: "Media Grid",
+    description: "Multiple images in a grid layout",
+    icon: "Image",
+    category: "content",
+    defaultWidth: 8,
+    defaultHeight: 6,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 10,
+  },
+  {
+    type: "glRevenueVsExpensesChart",
+    label: "Revenue vs Expenses",
+    description: "Compare revenue and expense trends over time",
+    icon: "TrendingUp",
+    category: "gl-accounts",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 10,
+  },
+  {
+    type: "glExpensesAnalysis",
+    label: "Expenses Analysis",
+    description: "Detailed analysis of expense categories",
+    icon: "Receipt",
+    category: "gl-accounts",
+    defaultWidth: 12,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 12,
+  },
+];
+
 // Styles
 import "./styles/styles.css";
 import { cn } from "@/lib/utils";
@@ -148,6 +607,7 @@ export default function FinanceReportView({
     handleTableHeaderChange,
     handleTextContentChange,
     handleBlockUpdate,
+    handleBlockUpdateFn,
     chartData,
   } = useReportLogic(templateBlocks, initialTitle, initialSubtitle);
 
@@ -330,30 +790,40 @@ export default function FinanceReportView({
     };
   }, [reportData, selectedPeriod, isNewReport, savedReportId, userId]);
 
-  // Initialize template blocks and title/subtitle into report data on mount
+  // Helper: ensure blocks have unique ids
+  const ensureUniqueIds = React.useCallback((arr: any[]) => {
+    const seen = new Set<string>();
+    return arr.map((b) => {
+      let id = b.id as string | undefined;
+      if (!id || seen.has(id)) {
+        id = `block-${Date.now()}-${Math.random().toString(36).slice(2,9)}`;
+      }
+      seen.add(id);
+      return { ...b, id };
+    });
+  }, []);
+
+  // Initialize template blocks and title/subtitle into report data on mount (one-time)
+  const seededFromTemplateRef = React.useRef(false);
   useEffect(() => {
-    if (templateBlocks.length > 0) {
-      handleBlockUpdate(templateBlocks);
+    if (!seededFromTemplateRef.current && templateBlocks.length > 0) {
+      handleBlockUpdate(ensureUniqueIds(templateBlocks));
+      seededFromTemplateRef.current = true;
       // Scroll to top when editor opens with template
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     // Initialize title and subtitle from template if provided
     if (templateId) {
-      // Get template data from ID
       const template = getTemplateById(templateId);
-
       if (template) {
-        // Use template name as title
         handleContentChange("title", template.name);
-
-        // Use template description as subtitle
         if (template.description) {
           handleContentChange("subtitle", template.description);
         }
       }
     }
-  }, [templateBlocks, templateId]);
+  }, [templateBlocks, templateId, ensureUniqueIds]);
 
   // Fetch user profile data to get company name
   useEffect(() => {
@@ -438,7 +908,7 @@ export default function FinanceReportView({
 
               // Update blocks if they exist
               if (report.blocks && report.blocks.length > 0) {
-                handleBlockUpdate(report.blocks);
+                handleBlockUpdate(ensureUniqueIds(report.blocks));
               }
             }
           }
@@ -536,55 +1006,13 @@ export default function FinanceReportView({
   const blockEditorRef = useRef<BlockEditorMethods>(null);
 
   const handleAddBlock = (blockType: string, metricType?: string) => {
+    // Always use the BlockEditor's method. Do not fall back to manual creation.
     if (blockEditorRef.current?.handleSelectBlock) {
       blockEditorRef.current.handleSelectBlock(blockType, metricType);
-      return;
+    } else {
+      // This can happen if the editor isn't fully mounted. Log an error for debugging.
+      console.error("BlockEditor ref not available. Block could not be added.");
     }
-    const newBlock: any = {
-      id: crypto.randomUUID(),
-      type: blockType,
-      position: blocksToUse.length,
-    };
-
-    if (blockType === "individualMetric") {
-      newBlock.metricType = metricType || "revenue";
-      newBlock.title = "";
-      newBlock.description = "";
-    } else if (blockType === "text") {
-      newBlock.content = "Enter your text here...";
-      newBlock.style = "paragraph";
-    } else if (blockType === "executiveSummary") {
-      newBlock.title = "Executive Summary";
-      newBlock.description = "";
-      newBlock.content = "";
-    } else if (blockType === "futureOutlook") {
-      newBlock.title = "Future Outlook";
-      newBlock.description = "";
-      newBlock.content = "";
-    } else if (blockType === "banner") {
-      newBlock.text = "Banner Text";
-      newBlock.backgroundColor = "#3b82f6";
-      newBlock.textColor = "#ffffff";
-      newBlock.alignment = "center";
-    }
-
-    const updatedBlocks = [...blocksToUse, newBlock];
-    handleBlockUpdate(updatedBlocks);
-
-    // Scroll to the newly added block after a short delay
-    setTimeout(() => {
-      const newBlockElement = reportContainerRef.current?.querySelector(
-        `[data-block-id="${newBlock.id}"]`
-      );
-      if (newBlockElement) {
-        newBlockElement.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-          inline: "nearest",
-        });
-      }
-    }, 100);
-
     // Reset click position after inserting
     setLastClickPosition(-1);
   };
@@ -990,6 +1418,7 @@ export default function FinanceReportView({
                   loggedIn={loggedIn}
                   blocks={blocksToUse}
                   onChange={handleBlockUpdate}
+                  onChangeFn={handleBlockUpdateFn}
                   reportData={reportData}
                   onContentChange={
                     handleContentChange as (
