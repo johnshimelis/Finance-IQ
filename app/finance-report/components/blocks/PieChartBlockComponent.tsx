@@ -143,7 +143,7 @@ export default function PieChartBlockComponent({
   const renderChart = () => {
     if (!data || data.length === 0) {
       return (
-        <div className="h-64 flex items-center justify-center text-muted-foreground border-2 border-dashed border-border rounded">
+        <div className="h-64 flex items-center justify-center text-muted-foreground border-2 border-dashed border-border rounded bg-muted/20">
           No data to display. Add data points to see the chart.
         </div>
       )
@@ -187,9 +187,9 @@ export default function PieChartBlockComponent({
     <div
       className={`group relative p-4 rounded-lg border-2 transition-all ${
         isSelected 
-          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
+          ? 'border-primary bg-primary/10' 
           : isDropTarget
-          ? 'border-green-400 bg-green-50 border-dashed'
+          ? 'border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed'
           : 'border-transparent '
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
@@ -205,7 +205,7 @@ export default function PieChartBlockComponent({
           {isEditing ? (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">Chart Title</label>
+                <label className="block text-sm font-medium mb-2 text-foreground">Chart Title</label>
                 <Input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -220,7 +220,7 @@ export default function PieChartBlockComponent({
                     checked={showLegend} 
                     onCheckedChange={(checked) => setShowLegend(checked === true)} 
                   />
-                  <label htmlFor="show-legend" className="text-sm font-medium">
+                  <label htmlFor="show-legend" className="text-sm font-medium text-foreground">
                     Show Legend
                   </label>
                 </div>
@@ -231,7 +231,7 @@ export default function PieChartBlockComponent({
                     checked={donut} 
                     onCheckedChange={(checked) => setDonut(checked === true)} 
                   />
-                  <label htmlFor="donut-chart" className="text-sm font-medium">
+                  <label htmlFor="donut-chart" className="text-sm font-medium text-foreground">
                     Donut Chart
                   </label>
                 </div>
@@ -239,7 +239,7 @@ export default function PieChartBlockComponent({
 
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <label className="block text-sm font-medium">Data Points</label>
+                  <label className="block text-sm font-medium text-foreground">Data Points</label>
                   <Button size="sm" onClick={addDataPoint} variant="outline">
                     <Plus className="w-4 h-4 mr-1" />
                     Add Slice
@@ -301,7 +301,7 @@ export default function PieChartBlockComponent({
                 setIsEditing(true)
               }}
             >
-              <h3 className={`font-semibold mb-4 ${isInColumn ? 'text-lg' : 'text-xl'}`}>
+              <h3 className={`font-semibold mb-4 text-foreground ${isInColumn ? 'text-lg' : 'text-xl'}`}>
                 {block.title || 'Pie Chart'}
               </h3>
               {renderChart()}
@@ -317,7 +317,7 @@ export default function PieChartBlockComponent({
               e.stopPropagation()
               onDelete(block.id)
             }}
-            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
+            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
           >
             <Trash2 className="w-4 h-4" />
           </Button>

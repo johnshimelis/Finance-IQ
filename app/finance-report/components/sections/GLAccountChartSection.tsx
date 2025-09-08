@@ -54,8 +54,8 @@ export default function GLAccountChartSection({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white p-4 border border-slate-200 rounded-lg shadow-lg">
-          <p className="font-medium text-slate-900 mb-2">{formatPeriod(label)}</p>
+        <div className="bg-popover p-4 border border-border rounded-lg shadow-lg">
+          <p className="font-medium text-foreground mb-2">{formatPeriod(label)}</p>
           {payload.map((entry: any, index: number) => (
             <p key={index} className="text-sm flex items-center justify-between gap-4 py-1">
               <span style={{ color: entry.color }} className="font-medium">

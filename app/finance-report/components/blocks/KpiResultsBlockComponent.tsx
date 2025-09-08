@@ -329,8 +329,8 @@ export default function KpiResultsBlockComponent({
       data-block-id={block.id}
       className={`group relative p-6 rounded-lg border-2 transition-all duration-200 ${
         isSelected
-          ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-md"
-          : "border-transparent hover:border-border dark:hover:border-gray-600 hover:bg-muted dark:hover:bg-gray-700 hover:shadow-sm"
+          ? "border-primary bg-primary/10 shadow-md"
+          : "border-transparent hover:border-muted-foreground hover:bg-muted hover:shadow-sm"
       } ${isDragging ? "opacity-50 transform scale-95" : ""}`}
       onClick={onSelect}
       draggable
@@ -343,7 +343,7 @@ export default function KpiResultsBlockComponent({
 
         <div className="flex-1 min-w-0">
           <div className="mb-6">
-            <h3 className={`font-bold text-slate-900 ${isInColumn ? 'text-lg @sm:text-xl @md:text-2xl' : 'text-xl @sm:text-2xl @md:text-3xl'}`}>
+            <h3 className={`font-bold text-foreground ${isInColumn ? 'text-lg @sm:text-xl @md:text-2xl' : 'text-xl @sm:text-2xl @md:text-3xl'}`}>
               <EditableContent
                 loggedIn={loggedIn}
                 canEdit={canEdit}
@@ -354,8 +354,8 @@ export default function KpiResultsBlockComponent({
                 richText={true}
               />
             </h3>
-            <hr  className='my-1 border-t-2 border-gray-500'/>
-            <div className={`text-slate-600 mt-2 ${isInColumn ? 'text-xs @sm:text-sm' : 'text-sm @sm:text-base'}`}>
+            <hr  className='my-1 border-t-2 border-border'/>
+            <div className={`text-muted-foreground mt-2 ${isInColumn ? 'text-xs @sm:text-sm' : 'text-sm @sm:text-base'}`}>
               <EditableContent
                 canEdit={canEdit}
                 loggedIn={loggedIn}
@@ -364,7 +364,7 @@ export default function KpiResultsBlockComponent({
                   "Comprehensive KPI metrics with sparklines and trends"
                 }
                 onSave={(value) => onUpdate({ ...block, description: value })}
-                className={isInColumn ? "text-xs @sm:text-sm text-slate-600" : "text-sm @sm:text-base text-slate-600"}
+                className={isInColumn ? "text-xs @sm:text-sm text-muted-foreground" : "text-sm @sm:text-base text-muted-foreground"}
                 isTitle={true}
                 richText={true}
               />

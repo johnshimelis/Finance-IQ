@@ -362,9 +362,9 @@ export default function ExpensesChartBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-background shadow-2xl z-50 flex flex-col border-l border-border">
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-border">
             <h2 className="text-base font-semibold text-foreground">Chart Settings</h2>
             <Button
               variant="ghost"
@@ -403,7 +403,7 @@ export default function ExpensesChartBlockComponent({
                   {previewData.metrics.map((metric) => (
                     <div key={metric.id} className={`p-4 border rounded-lg transition-all ${
                       metric.enabled 
-                        ? 'border-border bg-white' 
+                        ? 'border-border bg-card' 
                         : 'border-gray-100 bg-muted/50'
                     }`}>
                       {/* Metric Header */}
@@ -417,7 +417,7 @@ export default function ExpensesChartBlockComponent({
                                 disabled={!metric.enabled}
                               />
                             </PopoverTrigger>
-                            <PopoverContent className="w-40 p-3 bg-white border border-border shadow-lg" side="right" align="start" sideOffset={10}>
+                            <PopoverContent className="w-40 p-3 bg-popover border border-border shadow-lg" side="right" align="start" sideOffset={10}>
                               <div className="grid grid-cols-4 gap-1.5">
                                 {chartColors.map((color) => (
                                   <button
@@ -471,7 +471,7 @@ export default function ExpensesChartBlockComponent({
                               <SelectTrigger className="h-8 w-28 text-sm border-border">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="bg-white border border-border shadow-lg">
+                              <SelectContent className="bg-popover border border-border shadow-lg">
                                 {chartTypeOptions.map((option) => {
                                   const IconComponent = option.icon
                                   return (
@@ -509,15 +509,15 @@ export default function ExpensesChartBlockComponent({
                         startMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-background focus:border-amber-500 focus:ring-1 focus:ring-amber-500">
                         <SelectValue placeholder="Start month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
-                        <div className="sticky top-0 p-2 bg-white border-b border-gray-100">
+                      <SelectContent className="bg-popover border border-border shadow-lg max-h-[200px] overflow-y-auto">
+                        <div className="sticky top-0 p-2 bg-popover border-b border-border">
                           <input
                             type="text"
                             placeholder="Search months..."
-                            className="w-full px-2 py-1 text-xs border border-border rounded focus:outline-none focus:border-amber-500"
+                            className="w-full px-2 py-1 text-xs border border-input bg-background rounded focus:outline-none focus:border-amber-500"
                             onChange={(e) => {
                               // Filter logic will be handled by the search
                               const searchTerm = e.target.value.toLowerCase()
@@ -537,7 +537,7 @@ export default function ExpensesChartBlockComponent({
                           <SelectItem 
                             key={month!.value} 
                             value={month!.value}
-                            className="bg-white hover:bg-amber-50 focus:bg-amber-50 cursor-pointer"
+                            className="bg-popover hover:bg-accent focus:bg-accent cursor-pointer"
                             data-month-item
                           >
                             {month!.label}
@@ -555,15 +555,15 @@ export default function ExpensesChartBlockComponent({
                         endMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-background focus:border-amber-500 focus:ring-1 focus:ring-amber-500">
                         <SelectValue placeholder="End month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
-                        <div className="sticky top-0 p-2 bg-white border-b border-gray-100">
+                      <SelectContent className="bg-popover border border-border shadow-lg max-h-[200px] overflow-y-auto">
+                        <div className="sticky top-0 p-2 bg-popover border-b border-border">
                           <input
                             type="text"
                             placeholder="Search months..."
-                            className="w-full px-2 py-1 text-xs border border-border rounded focus:outline-none focus:border-amber-500"
+                            className="w-full px-2 py-1 text-xs border border-input bg-background rounded focus:outline-none focus:border-amber-500"
                             onChange={(e) => {
                               // Filter logic will be handled by the search
                               const searchTerm = e.target.value.toLowerCase()
@@ -583,7 +583,7 @@ export default function ExpensesChartBlockComponent({
                           <SelectItem 
                             key={month!.value} 
                             value={month!.value}
-                            className="bg-white hover:bg-amber-50 focus:bg-amber-50 cursor-pointer"
+                            className="bg-popover hover:bg-accent focus:bg-accent cursor-pointer"
                             data-month-item-end
                           >
                             {month!.label}
@@ -709,7 +709,7 @@ export default function ExpensesChartBlockComponent({
           </div>
 
           {/* Footer Actions */}
-          <div className="border-t border-gray-100 p-6">
+          <div className="border-t border-border p-6">
             <div className="flex space-x-3">
               <Button 
                 onClick={handleSaveEdit}
@@ -820,7 +820,7 @@ export default function ExpensesChartBlockComponent({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white p-3 border border-border rounded-lg shadow-lg">
+        <div className="bg-popover p-3 border border-border rounded-lg shadow-lg">
           <p className="font-semibold text-foreground">{label}</p>
           {payload.map((entry: any, index: number) => (
             <p key={index} style={{ color: entry.color }} className="text-sm">
