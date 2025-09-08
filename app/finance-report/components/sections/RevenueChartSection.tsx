@@ -197,8 +197,8 @@ export default function RevenueChartSection({
           metricId === "revenue"
             ? "Revenue"
             : metricId === "grossProfit"
-            ? "Gross Profit"
-            : "Net Profit",
+              ? "Gross Profit"
+              : "Net Profit",
         chartType:
           (chartConfig?.metricsConfig?.[metricId]?.chartType as
             | "line"
@@ -348,8 +348,8 @@ export default function RevenueChartSection({
         metricId === "revenue"
           ? "Revenue"
           : metricId === "grossProfit"
-          ? "Gross Profit"
-          : "Net Profit",
+            ? "Gross Profit"
+            : "Net Profit",
       chartType:
         (chartConfig?.metricsConfig?.[metricId]?.chartType as
           | "line"
@@ -401,7 +401,7 @@ export default function RevenueChartSection({
 
   return (
     <div className="report-section">
-      <Card className="border-border bg-white dark:bg-gray-800">
+      <Card className="border-0 shadow-none bg-white dark:bg-gray-800">
         <CardHeader>
           <CardTitle
             className="text-xl font-semibold text-foreground outline-none"
