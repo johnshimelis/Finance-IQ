@@ -739,6 +739,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
         border-radius: 4px;
         opacity: 0.8;
       }
+      .dark .react-grid-item.react-grid-placeholder {
+        background: hsl(var(--muted));
+        border: 2px dashed hsl(var(--border));
+      }
       .react-grid-item > .react-resizable-handle {
         position: absolute;
         width: 20px;
@@ -2245,14 +2249,14 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                   blockRefsMap.current.delete(block.id);
                 }
               }}
-              className="group relative bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
+              className="group relative bg-white dark:bg-gray-800 border border-border rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
               data-element-id={block.id}
               data-testid={`element-${block.id}`}
               data-block-id={block.id}
             >
               {/* Block Controls Header */}
               <div className="absolute top-2 right-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 react-grid-no-drag">
-                <div className="flex items-center space-x-1 bg-white/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-gray-200">
+                <div className="flex items-center space-x-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
                   {/* Edit and Delete Controls */}
                   {
                     loggedIn && canEdit && (
@@ -2270,7 +2274,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                             e.stopPropagation();
                             e.preventDefault();
                           }}
-                          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
                           title="Edit"
                         >
                           <Edit3 className="h-3 w-3" />
@@ -2288,7 +2292,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                             e.stopPropagation();
                             e.preventDefault();
                           }}
-                          className="h-6 w-6 p-0 text-xs hover:bg-red-50 hover:text-red-600 transition-colors"
+                          className="h-6 w-6 p-0 text-xs hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 hover:text-red-600 dark:text-red-400 dark:hover:text-red-400 transition-colors"
                           title="Delete"
                         >
                           <Trash2 className="h-3 w-3" />
@@ -2299,7 +2303,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
 
                   {/* Size Controls */}
                   <div className="flex items-center space-x-1 border-l border-border pl-1 react-grid-no-drag">
-                    <div className="text-xs text-foreground bg-muted px-2 py-1 rounded text-center">
+                    <div className="text-xs text-muted-foreground bg-secondary dark:bg-gray-600 px-2 py-1 rounded mb-1 text-center">
                       {block.w || blockOptions.find(opt => opt.type === block.type)?.defaultWidth || 6}×{block.h || blockOptions.find(opt => opt.type === block.type)?.defaultHeight || 4}
                     </div>
                     <div className="flex items-center gap-1">
@@ -2316,7 +2320,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                           e.stopPropagation();
                           e.preventDefault();
                         }}
-                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
                         title="Small (3×2)"
                       >
                         S
@@ -2334,7 +2338,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                           e.stopPropagation();
                           e.preventDefault();
                         }}
-                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
                         title="Medium (6×4)"
                       >
                         M
@@ -2352,7 +2356,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                           e.stopPropagation();
                           e.preventDefault();
                         }}
-                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
                         title="Large (8×6)"
                       >
                         L
@@ -2370,7 +2374,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                           e.stopPropagation();
                           e.preventDefault();
                         }}
-                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
                         title="Wide (10×3)"
                       >
                         W
@@ -2388,7 +2392,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                           e.stopPropagation();
                           e.preventDefault();
                         }}
-                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
                         title="Tall (4×8)"
                       >
                         T
@@ -2398,7 +2402,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
 
                   {/* Constraints Info Panel (from board.tsx) */}
                   <div className="flex items-center space-x-1 border-l border-border pl-1 react-grid-no-drag">
-                    <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
+                    <div className="text-xs text-muted-foreground dark:text-muted-foreground bg-muted px-2 py-1 rounded">
                       <span className="font-medium">Constraints:</span>
                       <div className="text-[10px]">
                         Min: {blockOptions.find(opt => opt.type === block.type)?.minWidth}×{blockOptions.find(opt => opt.type === block.type)?.minHeight}
@@ -2414,7 +2418,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
               {/* Drag Handle */}
               {loggedIn && canEdit && (
               <div className="absolute top-3 left-3 transform opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 cursor-move drag-handle">
-                <div className="bg-background/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
+                <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
                   <GripVertical className="h-4 w-4 text-muted-foreground hover:text-primary" />
                 </div>
               </div>
@@ -2437,7 +2441,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
       {/* Delete Confirmation Modal */}
       {deleteConfirmation.isOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4 shadow-xl border border-gray-200">
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-xl border border-border">
             <div className="flex items-center space-x-3 mb-4">
               <div className="flex-shrink-0">
                 <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">

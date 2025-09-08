@@ -567,9 +567,9 @@ export default function IncomeStatementTable({
                 className={[
                   r.isSubheader && "bg-secondary font-semibold",
                   r.isTotal &&
-                    "bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 font-bold",
+                    "bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-200 font-bold",
                   r.isNetTotal &&
-                    "bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300 font-bold",
+                    "bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-200 font-bold",
                   r.parentId === "root" && r.level > 0 && "bg-muted",
                 ]
                   .filter(Boolean)
@@ -613,7 +613,9 @@ export default function IncomeStatementTable({
                       </button>
                     )}
 
-                  {r.label}
+                  <span className={r.parentId && r.parentId !== "root" ? "text-muted-foreground/70 dark:text-muted-foreground/70" : ""}>
+                    {r.label}
+                  </span>
 
                   {/* Show count of child accounts for parent accounts */}
                   {!r.isSubheader &&

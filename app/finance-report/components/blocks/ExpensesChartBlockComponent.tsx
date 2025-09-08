@@ -452,7 +452,7 @@ export default function ExpensesChartBlockComponent({
                           }`}
                         >
                           <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                            className={`inline-block h-4 w-4 transform rounded-full bg-background dark:bg-background transition-transform ${
                               metric.enabled ? 'translate-x-6' : 'translate-x-1'
                             }`}
                           />
@@ -661,7 +661,7 @@ export default function ExpensesChartBlockComponent({
                       }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        className={`inline-block h-4 w-4 transform rounded-full bg-background dark:bg-background transition-transform ${
                           previewData.showLegend ? 'translate-x-6' : 'translate-x-1'
                         }`}
                       />
@@ -679,7 +679,7 @@ export default function ExpensesChartBlockComponent({
                       }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        className={`inline-block h-4 w-4 transform rounded-full bg-background dark:bg-background transition-transform ${
                           previewData.showGrid ? 'translate-x-6' : 'translate-x-1'
                         }`}
                       />
@@ -697,7 +697,7 @@ export default function ExpensesChartBlockComponent({
                       }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        className={`inline-block h-4 w-4 transform rounded-full bg-background dark:bg-background transition-transform ${
                           previewData.showSummary ? 'translate-x-6' : 'translate-x-1'
                         }`}
                       />

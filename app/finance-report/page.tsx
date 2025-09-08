@@ -361,17 +361,17 @@ export default function FinanceReportPage() {
             ) : (
               <div className="min-h-screen">
                 {/* Back to Dashboard Button */}
-                <div className="bg-card border-b border-border px-6 py-3">
+                <div className="bg-white dark:bg-gray-800 border-b border-border dark:border-gray-700 px-6 py-3">
                   <div className="flex items-center gap-4">
                     <Button
                       variant="ghost"
                       onClick={handleBackToDashboard}
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 text-foreground hover:bg-muted dark:hover:bg-gray-600"
                     >
                       <ArrowLeft className="w-4 h-4" />
                       Back to Dashboard
                     </Button>
-                    <div className="h-6 w-px bg-border" />
+                    <div className="h-6 w-px bg-border dark:bg-gray-600" />
                     <div>
                       <h2 className="font-semibold text-foreground">
                         {selectedTemplate?.name || 'Financial Report'}

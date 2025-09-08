@@ -446,7 +446,9 @@ export default function CashFlowTable({
                       )}
                     </button>
                   )}
-                  {r.label}
+                  <span className={r.level > 0 ? "text-muted-foreground/70 dark:text-muted-foreground/70" : ""}>
+                    {r.label}
+                  </span>
                 </td>
                 <td className="px-6 py-2 text-right">{r.category || ""}</td>
                 <td className="px-6 py-2 text-right font-mono">

@@ -545,11 +545,11 @@ export default function KPIProfitabilityBlockComponent({
                         <SelectValue placeholder="Select start month" />
                       </SelectTrigger>
                       <SelectContent className="max-h-64">
-                        <div className="p-2 sticky top-0 bg-white border-b">
+                        <div className="p-2 sticky top-0 bg-background dark:bg-background border-b border-border dark:border-border">
                           <input
                             type="text"
                             placeholder="Search months..."
-                            className="w-full px-2 py-1 text-sm border rounded"
+                            className="w-full px-2 py-1 text-sm border border-border dark:border-border rounded bg-background dark:bg-background"
                             onChange={(e) => {
                               // Simple search functionality can be added here
                             }}
@@ -573,11 +573,11 @@ export default function KPIProfitabilityBlockComponent({
                         <SelectValue placeholder="Select end month" />
                       </SelectTrigger>
                       <SelectContent className="max-h-64">
-                        <div className="p-2 sticky top-0 bg-white border-b">
+                        <div className="p-2 sticky top-0 bg-background dark:bg-background border-b border-border dark:border-border">
                           <input
                             type="text"
                             placeholder="Search months..."
-                            className="w-full px-2 py-1 text-sm border rounded"
+                            className="w-full px-2 py-1 text-sm border border-border dark:border-border rounded bg-background dark:bg-background"
                             onChange={(e) => {
                               // Simple search functionality can be added here
                             }}
@@ -669,7 +669,7 @@ export default function KPIProfitabilityBlockComponent({
           </div>
 
           {/* Footer */}
-          <div className="sticky bottom-0 bg-white border-t border-border p-4 flex justify-end space-x-2">
+          <div className="sticky bottom-0 bg-background dark:bg-background border-t border-border dark:border-border p-4 flex justify-end space-x-2">
             <Button variant="outline" onClick={handleCancelEdit}>
               Cancel
             </Button>
@@ -687,7 +687,7 @@ export default function KPIProfitabilityBlockComponent({
   return (
     <>
       <div
-        className={`group relative rounded-lg border bg-white transition-all duration-200 ${
+        className={`group relative rounded-lg border bg-card dark:bg-card transition-all duration-200 ${
           isSelected ? 'ring-2 ring-blue-500 border-blue-200 dark:border-blue-800' : 'border-border hover:border-border'
         } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}

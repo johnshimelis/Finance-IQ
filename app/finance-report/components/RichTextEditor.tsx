@@ -55,14 +55,14 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ value, onChange, classN
   }
 
   return (
-    <div className="border rounded-md">
+    <div className="border border-border dark:border-border rounded-md bg-card dark:bg-card">
       {/* Toolbar */}
-      <div className="border-b p-2 flex gap-1">
+      <div className="border-b border-border dark:border-border p-2 flex gap-1 bg-muted/50 dark:bg-muted/50 rounded-t-md">
         <Button
           type="button"
           size="sm"
           variant="ghost"
-          className="h-8 w-8 p-0"
+          className="h-8 w-8 p-0 hover:bg-background dark:hover:bg-background"
           onClick={() => handleCommand('bold')}
           title="Bold (Ctrl+B)"
         >
@@ -72,7 +72,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ value, onChange, classN
           type="button"
           size="sm"
           variant="ghost"
-          className="h-8 w-8 p-0"
+          className="h-8 w-8 p-0 hover:bg-background dark:hover:bg-background"
           onClick={() => handleCommand('italic')}
           title="Italic (Ctrl+I)"
         >
@@ -82,7 +82,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ value, onChange, classN
           type="button"
           size="sm"
           variant="ghost"
-          className="h-8 w-8 p-0"
+          className="h-8 w-8 p-0 hover:bg-background dark:hover:bg-background"
           onClick={() => handleCommand('underline')}
           title="Underline (Ctrl+U)"
         >
@@ -94,7 +94,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ value, onChange, classN
       <div
         ref={editorRef}
         contentEditable
-        className={`p-3 min-h-[100px] outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${className}`}
+        className={`p-3 min-h-[100px] outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:ring-offset-2 bg-background dark:bg-background text-foreground dark:text-foreground rounded-b-md ${className}`}
         onInput={handleInput}
         onKeyDown={handleKeyDown}
         style={{ whiteSpace: 'normal' }}

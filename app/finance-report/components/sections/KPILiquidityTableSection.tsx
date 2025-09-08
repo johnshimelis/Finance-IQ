@@ -208,9 +208,9 @@ export default function KPILiquidityTableSection({
               ))}
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="bg-background dark:bg-background divide-y divide-border dark:divide-border">
             {monthlyData.map((monthData, index) => (
-              <tr key={`${monthData.month}-${monthData.year}`} className={index % 2 === 0 ? 'bg-white' : 'bg-muted'}>
+              <tr key={`${monthData.month}-${monthData.year}`} className={index % 2 === 0 ? 'bg-background dark:bg-background' : 'bg-muted dark:bg-muted'}>
                 <td className="py-3 px-4 text-sm font-medium text-foreground">{monthData.displayDate}</td>
                 {enabledMetrics.map(metric => (
                   <td key={metric.id} className="py-3 px-4 text-sm text-foreground">

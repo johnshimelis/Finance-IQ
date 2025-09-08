@@ -302,7 +302,7 @@ export default function KPILiquidityChartSection({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white p-3 border border-border shadow-md rounded-md">
+        <div className="bg-background dark:bg-background p-3 border border-border shadow-md rounded-md">
           <p className="font-medium text-sm">{label}</p>
           {payload.map((entry: any, index: number) => {
             // Get the value and format it with proper type checking

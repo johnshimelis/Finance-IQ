@@ -60,11 +60,11 @@ interface Row {
 }
 
 // Helper function to get font weight and styling based on row type
-const getRowStyling = (row: Row) => {
-  if (row.type === "summary") {
-    return 'font-semibold text-slate-800 border-t border-b border-slate-300'
+const getRowStyling = (row: any) => {
+  if (row.isTotal) {
+    return 'font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border'
   }
-  return 'text-slate-600'
+  return 'text-muted-foreground dark:text-muted-foreground'
 }
 
 export default function CashFlowSection({ 
@@ -619,11 +619,11 @@ export default function CashFlowSection({
     return (
       <>
         {transactions.map((transaction, idx) => (
-          <tr key={`${type}-${idx}`} className="text-slate-600">
+          <tr key={`${type}-${idx}`} className="text-muted-foreground/70 dark:text-muted-foreground/70">
             <td className="pl-12 pr-4 py-1.5">
-              <span className="text-xs">{transaction.account_name || 'Unnamed Account'}</span>
+              <span className="text-xs text-muted-foreground/80 dark:text-muted-foreground/80">{transaction.account_name || 'Unnamed Account'}</span>
             </td>
-            <td className="px-4 py-1.5 text-right font-mono text-xs">
+            <td className="px-4 py-1.5 text-right font-mono text-xs text-muted-foreground/80 dark:text-muted-foreground/80">
               {formatCurrency(parseFloat(transaction.balance || '0'))}
             </td>
           </tr>
@@ -650,7 +650,7 @@ export default function CashFlowSection({
       ) : (
         <div className="p-6">
           {/* Opening Balance */}
-          <div className="border-t-2 border-b-2 border-slate-800 py-3 flex justify-between items-center mb-4">
+          <div className="border-t-2 border-b-2 border-border py-3 flex justify-between items-center mb-4">
             <div className="text-foreground font-bold text-lg px-4">
               <EditableContent
                 loggedIn={loggedIn}
@@ -671,19 +671,19 @@ export default function CashFlowSection({
             <table className="w-full text-sm">
               <tbody>
                 {/* Revenue Row with Expand/Collapse */}
-                <tr className="cursor-pointer hover:bg-slate-25 transition-colors" onClick={() => toggleSection('revenue')}>
+                <tr className="cursor-pointer hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors" onClick={() => toggleSection('revenue')}>
                   <td className="px-4 py-2">
                     <div className="flex items-center">
                       {expandedSections.revenue ? 
-                        <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400" /> : 
-                        <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400" />
+                        <ChevronDownIcon className="h-3 w-3 mr-3 text-muted-foreground dark:text-muted-foreground" /> : 
+                        <ChevronRightIcon className="h-3 w-3 mr-3 text-muted-foreground dark:text-muted-foreground" />
                       }
                       <EditableContent
                         loggedIn={loggedIn}
                         canEdit={canEdit}
                         initialValue={reportData.cashFlowRevenueTitle}
                         onSave={val => onContentChange('cashFlowRevenueTitle', val)}
-                        className="text-sm text-slate-700"
+                        className="text-sm text-foreground dark:text-foreground"
                         isTitle={true}
                       />
                     </div>
@@ -695,7 +695,7 @@ export default function CashFlowSection({
                 {expandedSections.revenue && (
                   <>
                     {renderTransactionDetails(dataToUse.revenueTransactions, 'revenue')}
-                    <tr className="font-semibold text-slate-800 border-t border-b border-slate-300">
+                    <tr className="font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border">
                       <td className="pl-8 pr-4 py-1.5">
                         <span className="text-xs uppercase tracking-wide font-medium">Total Revenue</span>
                       </td>
@@ -707,19 +707,19 @@ export default function CashFlowSection({
                 )}
 
                 {/* COGS Row with Expand/Collapse */}
-                <tr className="cursor-pointer hover:bg-slate-25 transition-colors" onClick={() => toggleSection('cogs')}>
+                <tr className="cursor-pointer hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors" onClick={() => toggleSection('cogs')}>
                   <td className="px-4 py-2">
                     <div className="flex items-center">
                       {expandedSections.cogs ? 
-                        <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400" /> : 
-                        <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400" />
+                        <ChevronDownIcon className="h-3 w-3 mr-3 text-muted-foreground dark:text-muted-foreground" /> : 
+                        <ChevronRightIcon className="h-3 w-3 mr-3 text-muted-foreground dark:text-muted-foreground" />
                       }
                                              <EditableContent
                         canEdit={canEdit}
                         loggedIn={loggedIn}
                         initialValue={reportData.cashFlowCOGSTitle}
                         onSave={val => onContentChange('cashFlowCOGSTitle', val)}
-                        className="text-sm text-slate-700"
+                        className="text-sm text-foreground dark:text-foreground"
                         isTitle={true}
                       />
                     </div>
@@ -731,7 +731,7 @@ export default function CashFlowSection({
                 {expandedSections.cogs && (
                   <>
                     {renderTransactionDetails(dataToUse.cogsTransactions, 'cogs')}
-                    <tr className="font-semibold text-slate-800 border-t border-b border-slate-300">
+                    <tr className="font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border">
                       <td className="pl-8 pr-4 py-1.5">
                         <span className="text-xs uppercase tracking-wide font-medium">Total Cost of Goods Sold</span>
                       </td>
@@ -743,7 +743,7 @@ export default function CashFlowSection({
                 )}
 
                 {/* Gross Profit Row */}
-                <tr className="font-semibold text-slate-800 border-t border-b border-slate-300">
+                <tr className="font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border">
                   <td className="px-4 py-2">
                     <EditableContent
                       canEdit={canEdit}
@@ -760,19 +760,19 @@ export default function CashFlowSection({
                 </tr>
 
                 {/* Operating Expenses Row with Expand/Collapse */}
-                <tr className="cursor-pointer hover:bg-slate-25 transition-colors" onClick={() => toggleSection('expenses')}>
+                <tr className="cursor-pointer hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors" onClick={() => toggleSection('expenses')}>
                   <td className="px-4 py-2">
                     <div className="flex items-center">
                       {expandedSections.expenses ? 
-                        <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400" /> : 
-                        <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400" />
+                        <ChevronDownIcon className="h-3 w-3 mr-3 text-muted-foreground dark:text-muted-foreground" /> : 
+                        <ChevronRightIcon className="h-3 w-3 mr-3 text-muted-foreground dark:text-muted-foreground" />
                       }
                       < EditableContent
                         canEdit={canEdit}
                         loggedIn={loggedIn}
                         initialValue={reportData.cashFlowOperatingExpensesTitle}
                         onSave={val => onContentChange('cashFlowOperatingExpensesTitle', val)}
-                        className="text-sm text-slate-700"
+                        className="text-sm text-foreground dark:text-foreground"
                         isTitle={true}
                       />
                     </div>
@@ -784,7 +784,7 @@ export default function CashFlowSection({
                 {expandedSections.expenses && (
                   <>
                     {renderTransactionDetails(dataToUse.expenseTransactions, 'expenses')}
-                    <tr className="font-semibold text-slate-800 border-t border-b border-slate-300">
+                    <tr className="font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border">
                       <td className="pl-8 pr-4 py-1.5">
                         <span className="text-xs uppercase tracking-wide font-medium">Total Operating Expenses</span>
                       </td>
@@ -796,7 +796,7 @@ export default function CashFlowSection({
                 )}
 
                 {/* EBIT Row */}
-                <tr className="font-semibold text-slate-800 border-t border-b border-slate-300">
+                <tr className="font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border">
                   <td className="px-4 py-2">
                     <EditableContent
                       canEdit={canEdit}
@@ -879,7 +879,7 @@ export default function CashFlowSection({
                              onContentChange(property, val);
                            }
                          }}
-                         className={`text-sm ${row.type === "summary" ? 'uppercase tracking-wide font-medium' : 'text-slate-600'}`}
+                         className={`text-sm ${row.type === "summary" ? 'uppercase tracking-wide font-medium' : 'text-muted-foreground/70 dark:text-muted-foreground/70'}`}
                          isTitle={true}
                        />
                      </td>
@@ -895,7 +895,7 @@ export default function CashFlowSection({
           </div>
 
           {/* Closing Balance */}
-          <div className="border-t-2 border-b-2 border-slate-800 py-3 flex justify-between items-center">
+          <div className="border-t-2 border-b-2 border-border py-3 flex justify-between items-center">
             <div className="text-foreground font-bold text-lg px-4">
               <EditableContent
                 canEdit={canEdit}

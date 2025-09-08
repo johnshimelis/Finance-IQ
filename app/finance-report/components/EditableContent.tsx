@@ -108,7 +108,7 @@ const EditableContent: React.FC<EditableContentProps> = ({
           <Button
             size="sm"
             variant="ghost"
-            className="h-5 w-5 p-0 bg-white/80 hover:bg-white border border-border shadow-sm opacity-0 group-hover/editable:opacity-100 transition-opacity duration-200"
+            className="h-5 w-5 p-0 bg-background/80 dark:bg-background/80 hover:bg-background dark:hover:bg-background border border-border shadow-sm opacity-0 group-hover/editable:opacity-100"
             onClick={() => setIsEditing(true)}
             title="Edit this content"
           >
@@ -134,7 +134,7 @@ const EditableContent: React.FC<EditableContentProps> = ({
         <Button
           size="sm"
           variant="ghost"
-          className="absolute top-1/2 -translate-y-1/2 right-1 h-5 w-5 p-0 bg-white/80 hover:bg-white border border-border shadow-sm opacity-0 group-hover/editable:opacity-100 transition-opacity duration-200"
+          className="absolute top-1/2 -translate-y-1/2 right-1 h-5 w-5 p-0 bg-background/80 dark:bg-background/80 hover:bg-background dark:hover:bg-background border border-border shadow-sm opacity-0 group-hover/editable:opacity-100"
           onClick={() => setIsEditing(true)}
           title="Edit this content"
         >

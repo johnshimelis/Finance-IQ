@@ -383,7 +383,7 @@ export default function FinancialAnalysisBlockComponent({
               <EditableContent
                 initialValue={currentBlock.title || 'Financial Analysis'}
                 onSave={(value) => onUpdate({ ...currentBlock, title: value })}
-                className={isInColumn ? "text-sm sm:text-base md:text-lg font-semibold text-gray-900" : "text-base sm:text-lg md:text-xl font-semibold text-gray-900"}
+                className={isInColumn ? "text-sm sm:text-base md:text-lg font-semibold text-foreground dark:text-foreground" : "text-base sm:text-lg md:text-xl font-semibold text-foreground dark:text-foreground"}
                 isTitle={true}
                 richText={false}
               />
@@ -391,7 +391,7 @@ export default function FinancialAnalysisBlockComponent({
                 <EditableContent
                   initialValue={currentBlock.description}
                   onSave={(value) => onUpdate({ ...currentBlock, description: value })}
-                  className="text-xs sm:text-sm text-gray-600 mt-1"
+                  className="text-xs sm:text-sm text-muted-foreground dark:text-muted-foreground mt-1"
                   richText={false}
                 />
               )}

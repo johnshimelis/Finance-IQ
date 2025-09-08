@@ -7,6 +7,7 @@ import { GripVertical, Trash2, Edit, BarChart as BarChartIcon } from 'lucide-rea
 import { cn } from '@/lib/utils'
 import EditableContent from '../EditableContent'
 import { useFinanceData } from '../../contexts/FinanceDataContext'
+import { useTheme } from 'next-themes'
 
 // Classification rules with normal balance for sign inference
 const classificationRules = [
@@ -46,6 +47,19 @@ export default function ClassificationChartBlockComponent({
 }: ClassificationChartBlockComponentProps) {
   // Get financial data from the context
   const { financialData } = useFinanceData()
+  const { theme } = useTheme()
+  
+  // Theme-aware colors
+  const getChartColors = () => {
+    const isDark = theme === 'dark'
+    return {
+      textColor: isDark ? '#9CA3AF' : '#6B7280', // gray-400 : gray-500
+      labelColor: isDark ? '#D1D5DB' : '#374151', // gray-300 : gray-700
+      barColor: isDark ? '#60A5FA' : '#3B82F6', // blue-400 : blue-500
+      tooltipBg: isDark ? '#374151' : '#FFFFFF',
+      tooltipText: isDark ? '#F9FAFB' : '#1F2937'
+    }
+  }
   
   // Helper to get the current period key in the format stored in the data
   const getCurrentPeriodKey = (period: SelectedPeriod): string => {
@@ -210,7 +224,7 @@ export default function ClassificationChartBlockComponent({
             </div>
             
             <div className="text-center py-10 px-4 bg-muted rounded-lg border border-dashed">
-              <BarChartIcon className="mx-auto h-12 w-12 text-gray-300" />
+              <BarChartIcon className="mx-auto h-12 w-12 text-muted-foreground" />
               <p className="mt-4 text-sm text-muted-foreground">No data available for the selected period.</p>
               <p className="mt-1 text-xs text-muted-foreground">Please select a different period or check the classification settings.</p>
             </div>
@@ -275,13 +289,13 @@ export default function ClassificationChartBlockComponent({
                   axisLine={false}
                   tickLine={false}
                   orientation="top"
-                  tick={{ fontSize: 12, fill: '#6b7280' }}
+                  tick={{ fontSize: 12, fill: getChartColors().textColor }}
                 />
                 <YAxis
                   dataKey="name"
                   type="category"
                   width={180}
-                  tick={{ fontSize: 14, fill: '#374151' }}
+                  tick={{ fontSize: 14, fill: getChartColors().labelColor }}
                   axisLine={false}
                   tickLine={false}
                   textAnchor="start"
@@ -293,7 +307,7 @@ export default function ClassificationChartBlockComponent({
                 />
                 <Bar 
                   dataKey="value" 
-                  fill="#60A5FA" 
+                  fill={getChartColors().barColor} 
                   barSize={30} 
                   radius={[0, 4, 4, 0]}
                 >
@@ -303,7 +317,7 @@ export default function ClassificationChartBlockComponent({
                     formatter={formatCurrencyLabel}
                     style={{ 
                       fontSize: '14px', 
-                      fill: '#1f2937',
+                      fill: getChartColors().tooltipText,
                       fontWeight: 500 
                     }}
                   />

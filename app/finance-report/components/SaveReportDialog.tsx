@@ -50,7 +50,7 @@ const categoryOptions: CategoryOption[] = [
     value: 'executive', 
     label: 'Executive Report', 
     description: 'High-level overview for executives',
-    color: 'bg-purple-50 border-purple-200'
+    color: 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800'
   },
   { 
     value: 'analysis', 
@@ -62,7 +62,7 @@ const categoryOptions: CategoryOption[] = [
     value: 'custom', 
     label: 'Custom Report', 
     description: 'Custom-built reports',
-    color: 'bg-orange-50 border-orange-200'
+    color: 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800'
   }
 ]
 
@@ -75,7 +75,7 @@ const estimatedTimeOptions = [
 ]
 
 const getColorForCategory = (category: Category): string => {
-  return categoryOptions.find(opt => opt.value === category)?.color || 'bg-orange-50 border-orange-200'
+  return categoryOptions.find(opt => opt.value === category)?.color || 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800'
 }
 
 export default function SaveReportDialog({
@@ -306,7 +306,7 @@ export default function SaveReportDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-white">
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-background dark:bg-gray-800 border-border dark:border-gray-700">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Save className="w-5 h-5" />
@@ -337,6 +337,7 @@ export default function SaveReportDialog({
               onChange={(e) => setReportName(e.target.value)}
               placeholder="e.g., Q3 2024 Financial Analysis"
               disabled={isSaving}
+              className="bg-background dark:bg-gray-900 border-border dark:border-gray-600"
             />
           </div>
 
@@ -353,7 +354,12 @@ export default function SaveReportDialog({
               placeholder="Enter a description for your report"
               rows={3}
               disabled={isSaving}
-              className="border-blue-200 dark:border-blue-800 focus-visible:ring-blue-500"
+              className="bg-background border-border dark:border-gray-600 text-foreground dark:text-foreground focus-visible:ring-blue-500"
+              style={{
+                backgroundColor: 'var(--background)',
+                '--tw-bg-opacity': '1'
+              }}
+              data-theme="dark"
             />
             <p className="text-xs text-muted-foreground">
               The description will be shown as the subtitle in the report and displayed on the report card in the dashboard.
@@ -364,10 +370,10 @@ export default function SaveReportDialog({
           <div className="space-y-2">
             <Label htmlFor="category">Category</Label>
             <Select value={category} onValueChange={handleCategoryChange} disabled={isSaving}>
-              <SelectTrigger className="bg-card">
+              <SelectTrigger className="bg-background dark:bg-gray-900 border-border dark:border-gray-600">
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
-              <SelectContent className="bg-card">
+              <SelectContent className="bg-background dark:bg-gray-800 border-border dark:border-gray-700">
                 {categoryOptions.map((option) => (
                   <SelectItem 
                     key={option.value} 
@@ -388,10 +394,10 @@ export default function SaveReportDialog({
           <div className="space-y-2">
             <Label htmlFor="estimatedTime">Estimated Reading Time</Label>
             <Select value={estimatedTime} onValueChange={setEstimatedTime} disabled={isSaving}>
-              <SelectTrigger className="bg-card">
+              <SelectTrigger className="bg-background dark:bg-gray-900 border-border dark:border-gray-600">
                 <SelectValue placeholder="Select estimated time" />
               </SelectTrigger>
-              <SelectContent className="bg-card">
+              <SelectContent className="bg-background dark:bg-gray-800 border-border dark:border-gray-700">
                 {estimatedTimeOptions.map((time) => (
                   <SelectItem key={time} value={time}>
                     {time}
@@ -413,14 +419,14 @@ export default function SaveReportDialog({
                   onKeyPress={handleKeyPress}
                   placeholder="Add a tag (press Enter)"
                   disabled={isSaving}
-                  className="bg-card"
+                  className="bg-background dark:bg-gray-900 border-border dark:border-gray-600"
                 />
                 <Button 
                   type="button" 
                   variant="outline" 
                   onClick={handleAddTag}
                   disabled={isSaving || !newTag.trim()}
-                  className="bg-card"
+                  className="bg-background dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 border-border dark:border-gray-600"
                 >
                   Add
                 </Button>
@@ -431,7 +437,7 @@ export default function SaveReportDialog({
                     <Badge 
                       key={tag} 
                       variant="secondary" 
-                      className={`cursor-pointer hover:bg-red-100 ${
+                      className={`cursor-pointer hover:bg-red-100 dark:hover:bg-red-900/30 ${
                         categoryOptions.find(c => c.value === category)?.color.split(' ')[0] || 'bg-orange-50'
                       }`}
                       onClick={() => !isSaving && handleRemoveTag(tag)}
@@ -445,7 +451,7 @@ export default function SaveReportDialog({
           </div>
 
           {/* Report Statistics */}
-          <div className={`p-4 rounded-lg space-y-2 ${categoryOptions.find(c => c.value === category)?.color || 'bg-orange-50 border-orange-200'}`}>
+          <div className={`p-4 rounded-lg space-y-2 border ${categoryOptions.find(c => c.value === category)?.color || 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800'}`}>
             <h4 className="font-medium text-sm text-foreground">Report Summary</h4>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
@@ -477,7 +483,7 @@ export default function SaveReportDialog({
             variant="outline" 
             onClick={handleClose}
             disabled={isSaving}
-            className="bg-card"
+            className="bg-background dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 border-border dark:border-gray-600"
           >
             Cancel
           </Button>

@@ -36,35 +36,35 @@ const sidebarCategories = [
     key: 'tables',
     label: 'Financial Tables',
     icon: Table,
-    color: 'text-purple-600 hover:bg-purple-50',
+    color: 'text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20',
     description: 'Income, balance, cash flow'
   },
   {
     key: 'charts',
     label: 'Charts & Visuals',
     icon: BarChart3,
-    color: 'text-orange-600 hover:bg-orange-50',
+    color: 'text-orange-600 dark:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/20',
     description: 'Graphs and visualizations'
   },
   {
     key: 'gl-accounts',
     label: 'GL Accounts',
     icon: Folder,
-    color: 'text-amber-600 hover:bg-amber-50',
+    color: 'text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20',
     description: 'GL account charts and comparisons'
   },
   {
     key: 'kpis',
     label: 'KPIs',
     icon: Target,
-    color: 'text-emerald-600 hover:bg-emerald-50',
+    color: 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20',
     description: 'KPI charts and tables'
   },
   {
     key: 'layout',
     label: 'Layout',
     icon: Columns,
-    color: 'text-indigo-600 hover:bg-indigo-50',
+    color: 'text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20',
     description: 'Columns, media, page breaks'
   }
 ]
@@ -75,10 +75,8 @@ export default function MiniSidebar({
   selectedCategory 
 }: MiniSidebarProps) {
   return (
-    <div className="w-16 bg-muted border-r border-border h-full transition-all duration-300">
+    <div className="w-16 bg-card dark:bg-card border-r border-border dark:border-border h-full transition-all duration-300">
       <div className="flex flex-col h-full">
-
-
         {/* Category icons */}
         <div className="flex-1 p-2 space-y-1">
           <TooltipProvider>
@@ -97,8 +95,8 @@ export default function MiniSidebar({
                       className={cn(
                         "w-12 h-10 p-0 rounded-md border border-transparent transition-all duration-200",
                         isSelected 
-                          ? "bg-white border-border shadow-sm" 
-                          : "text-muted-foreground hover:text-foreground hover:bg-white hover:border-border"
+                          ? "bg-background dark:bg-background border-border dark:border-border shadow-sm" 
+                          : "hover:bg-muted dark:hover:bg-muted"
                       )}
                     >
                       <IconComponent className={cn(

@@ -367,9 +367,9 @@ export default function KPIEfficiencyTableBlockComponent({
         />
 
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-border">
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-border">
             <h2 className="text-base font-semibold text-foreground">Table Settings</h2>
             <Button
               variant="ghost"
@@ -408,8 +408,8 @@ export default function KPIEfficiencyTableBlockComponent({
                   {previewData.metrics.map((metric) => (
                     <div key={metric.id} className={`p-4 border rounded-lg transition-all ${
                       metric.enabled 
-                        ? 'border-border bg-white' 
-                        : 'border-gray-100 bg-muted/50'
+                        ? 'border-border bg-white dark:bg-gray-800' 
+                        : 'border-border bg-muted/50'
                     }`}>
                       {/* Metric Header */}
                       <div className="flex items-center justify-between mb-4">
@@ -427,11 +427,11 @@ export default function KPIEfficiencyTableBlockComponent({
                           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                             metric.enabled 
                               ? 'bg-green-50 dark:bg-green-900/200' 
-                              : 'bg-gray-400'
+                              : 'bg-gray-400 dark:bg-gray-600'
                           }`}
                         >
                           <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                            className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-gray-800 transition-transform ${
                               metric.enabled ? 'translate-x-6' : 'translate-x-1'
                             }`}
                           />
@@ -458,10 +458,10 @@ export default function KPIEfficiencyTableBlockComponent({
                         startMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-white dark:bg-gray-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="Start month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-border shadow-lg">
+                      <SelectContent className="bg-white dark:bg-gray-800 border border-border shadow-lg">
                         {availableMonths.map((month) => (
                           <SelectItem key={month.key} value={month.key}>
                             {month.label}
@@ -480,10 +480,10 @@ export default function KPIEfficiencyTableBlockComponent({
                         endMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-white dark:bg-gray-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="End month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-border shadow-lg">
+                      <SelectContent className="bg-white dark:bg-gray-800 border border-border shadow-lg">
                         {availableMonths.map((month) => (
                           <SelectItem key={month.key} value={month.key}>
                             {month.label}
@@ -498,7 +498,7 @@ export default function KPIEfficiencyTableBlockComponent({
           </div>
 
           {/* Footer Actions */}
-          <div className="border-t border-gray-100 p-6">
+          <div className="border-t border-border p-6">
             <div className="flex space-x-3">
               <Button 
                 onClick={handleSaveEdit}
@@ -524,7 +524,7 @@ export default function KPIEfficiencyTableBlockComponent({
   return (
     <>
       <div
-        className={`group relative rounded-lg border bg-white transition-all duration-200 ${
+        className={`group relative rounded-lg border bg-white dark:bg-gray-800 transition-all duration-200 ${
           isSelected ? 'ring-2 ring-blue-500 border-blue-200 dark:border-blue-800' : 'border-border hover:border-border'
         } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}
@@ -536,7 +536,7 @@ export default function KPIEfficiencyTableBlockComponent({
         draggable
       >
         {/* Header with controls - Matching Profitability style */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-100">
+        <div className="flex items-center justify-between p-4 border-b border-border">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
               <Table className="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -608,7 +608,7 @@ export default function KPIEfficiencyTableBlockComponent({
                         ))}
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                  <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200">
                     {rowsToRender.map((dataPoint, index) => (
                       <tr key={index} className="hover:bg-muted">
                         <td className="px-4 py-3 text-sm font-medium text-foreground border-b">

@@ -644,7 +644,7 @@ export default function MetricsBlockComponent({
           handleCardDrop(e, rowIndex, columnIndex);
         }}
       >
-        <div className="flex flex-col items-center gap-2 text-gray-400 transition-colors">
+        <div className="flex flex-col items-center gap-2 text-muted-foreground dark:text-muted-foreground transition-colors">
           <Plus className={isActive ? "w-8 h-8" : "w-6 h-6"} />
           <span className="text-xs font-medium">
             {isNewRow 
