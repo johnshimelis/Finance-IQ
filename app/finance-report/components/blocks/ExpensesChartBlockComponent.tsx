@@ -75,7 +75,7 @@ const chartTypeOptions = [
 ]
 
 export default function ExpensesChartBlockComponent({
-  permissions, 
+  permissions,
   block,
   onUpdate,
   onDelete,
@@ -95,10 +95,10 @@ export default function ExpensesChartBlockComponent({
 }: ExpensesChartBlockComponentProps) {
   const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false)
   const canEdit = permissions?.canEdit;
-  
+
   // Get financial data context at the top level
   const { financialData: contextFinancialData } = useFinanceData()
-  
+
   // Initialize with default Expenses metrics - all 2 metrics enabled with different colors and line charts
   const getDefaultMetrics = () => [
     {
@@ -121,7 +121,7 @@ export default function ExpensesChartBlockComponent({
     // Get chronologically sorted months for proper date range
     const getChronologicalMonths = () => {
       if (!contextFinancialData) return []
-      
+
       return Object.keys(contextFinancialData)
         .filter(key => {
           const parts = key.split('-')
@@ -129,14 +129,14 @@ export default function ExpensesChartBlockComponent({
         })
         .map(key => {
           const [monthName, year] = key.split('-')
-          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
-                             'july', 'august', 'september', 'october', 'november', 'december']
+          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
+            'july', 'august', 'september', 'october', 'november', 'december']
           const monthIndex = monthNames.indexOf(monthName.toLowerCase())
-          
+
           if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
             return null
           }
-          
+
           const date = new Date(parseInt(year), monthIndex)
           return { key, date }
         })
@@ -144,9 +144,9 @@ export default function ExpensesChartBlockComponent({
         .sort((a, b) => a!.date.getTime() - b!.date.getTime())
         .map(item => item!.key)
     }
-    
+
     const availableMonths = getChronologicalMonths()
-    
+
     return {
       title: block.title || 'Expenses Analysis',
       description: block.description || 'Track operating expenses, cost management, and spending efficiency over time',
@@ -172,7 +172,7 @@ export default function ExpensesChartBlockComponent({
     // Get chronologically sorted months for proper date range
     const getChronologicalMonths = () => {
       if (!contextFinancialData) return []
-      
+
       return Object.keys(contextFinancialData)
         .filter(key => {
           const parts = key.split('-')
@@ -180,14 +180,14 @@ export default function ExpensesChartBlockComponent({
         })
         .map(key => {
           const [monthName, year] = key.split('-')
-          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
-                             'july', 'august', 'september', 'october', 'november', 'december']
+          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
+            'july', 'august', 'september', 'october', 'november', 'december']
           const monthIndex = monthNames.indexOf(monthName.toLowerCase())
-          
+
           if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
             return null
           }
-          
+
           const date = new Date(parseInt(year), monthIndex)
           return { key, date }
         })
@@ -195,7 +195,7 @@ export default function ExpensesChartBlockComponent({
         .sort((a, b) => a!.date.getTime() - b!.date.getTime())
         .map(item => item!.key)
     }
-    
+
     const availableMonths = getChronologicalMonths()
 
     setPreviewData({
@@ -257,7 +257,7 @@ export default function ExpensesChartBlockComponent({
     // Reset preview data to match current block state
     const getChronologicalMonths = () => {
       if (!contextFinancialData) return []
-      
+
       return Object.keys(contextFinancialData)
         .filter(key => {
           const parts = key.split('-')
@@ -265,14 +265,14 @@ export default function ExpensesChartBlockComponent({
         })
         .map(key => {
           const [monthName, year] = key.split('-')
-          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
-                             'july', 'august', 'september', 'october', 'november', 'december']
+          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
+            'july', 'august', 'september', 'october', 'november', 'december']
           const monthIndex = monthNames.indexOf(monthName.toLowerCase())
-          
+
           if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
             return null
           }
-          
+
           const date = new Date(parseInt(year), monthIndex)
           return { key, date }
         })
@@ -280,7 +280,7 @@ export default function ExpensesChartBlockComponent({
         .sort((a, b) => a!.date.getTime() - b!.date.getTime())
         .map(item => item!.key)
     }
-    
+
     const availableMonths = getChronologicalMonths()
 
     setPreviewData({
@@ -314,7 +314,7 @@ export default function ExpensesChartBlockComponent({
 
   const getAvailableMonths = () => {
     if (!contextFinancialData) return []
-    
+
     return Object.keys(contextFinancialData)
       .filter(key => {
         // Ensure the key has the correct format (monthName-year)
@@ -323,20 +323,20 @@ export default function ExpensesChartBlockComponent({
       })
       .map(key => {
         const [monthName, year] = key.split('-')
-        
+
         // Convert month name to month number
-        const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
-                           'july', 'august', 'september', 'october', 'november', 'december']
+        const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
+          'july', 'august', 'september', 'october', 'november', 'december']
         const monthIndex = monthNames.indexOf(monthName.toLowerCase())
-        
+
         if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
           return null
         }
-        
+
         const monthNumber = monthIndex + 1
         const yearNumber = parseInt(year)
         const date = new Date(yearNumber, monthIndex)
-        
+
         return {
           key,
           value: key,
@@ -356,11 +356,11 @@ export default function ExpensesChartBlockComponent({
     const sidebarContent = (
       <>
         {/* Backdrop overlay */}
-        <div 
+        <div
           className="fixed inset-0 bg-black bg-opacity-25 z-40"
           onClick={handleCancelEdit}
         />
-        
+
         {/* Right Sidebar */}
         <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-background shadow-2xl z-50 flex flex-col border-l border-border">
           {/* Header */}
@@ -398,14 +398,13 @@ export default function ExpensesChartBlockComponent({
                     {previewData.metrics.filter(m => m.enabled).length} of {previewData.metrics.length} selected
                   </span>
                 </div>
-                
+
                 <div className="space-y-4">
                   {previewData.metrics.map((metric) => (
-                    <div key={metric.id} className={`p-4 border rounded-lg transition-all ${
-                      metric.enabled 
-                        ? 'border-border bg-card' 
+                    <div key={metric.id} className={`p-4 border rounded-lg transition-all ${metric.enabled
+                        ? 'border-border bg-card'
                         : 'border-gray-100 bg-muted/50'
-                    }`}>
+                      }`}>
                       {/* Metric Header */}
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center space-x-3">
@@ -423,11 +422,10 @@ export default function ExpensesChartBlockComponent({
                                   <button
                                     key={color.value}
                                     onClick={() => updateMetric(metric.id, { color: color.value })}
-                                    className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
-                                      metric.color === color.value 
-                                        ? 'border-gray-900 ring-2 ring-amber-500' 
+                                    className={`w-7 h-7 rounded border transition-all hover:scale-105 ${metric.color === color.value
+                                        ? 'border-gray-900 ring-2 ring-amber-500'
                                         : 'border-border'
-                                    }`}
+                                      }`}
                                     style={{ backgroundColor: color.color }}
                                     title={color.label}
                                   />
@@ -445,20 +443,18 @@ export default function ExpensesChartBlockComponent({
                         {/* Custom iOS-style Toggle */}
                         <button
                           onClick={() => updateMetric(metric.id, { enabled: !metric.enabled })}
-                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${
-                            metric.enabled 
-                              ? 'bg-green-50 dark:bg-green-900/200' 
+                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${metric.enabled
+                              ? 'bg-green-50 dark:bg-green-900/200'
                               : 'bg-gray-400'
-                          }`}
+                            }`}
                         >
                           <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                              metric.enabled ? 'translate-x-6' : 'translate-x-1'
-                            }`}
+                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${metric.enabled ? 'translate-x-6' : 'translate-x-1'
+                              }`}
                           />
                         </button>
                       </div>
-                      
+
                       {/* Chart Type Dropdown - Only show when enabled */}
                       {metric.enabled && (
                         <div className="space-y-3">
@@ -498,7 +494,7 @@ export default function ExpensesChartBlockComponent({
               {/* Date Range */}
               <div className="space-y-4">
                 <Label className="text-sm font-medium text-foreground">Date Range</Label>
-                
+
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <Label className="text-xs text-muted-foreground uppercase tracking-wide">From</Label>
@@ -534,8 +530,8 @@ export default function ExpensesChartBlockComponent({
                           />
                         </div>
                         {getAvailableMonths().map((month) => (
-                          <SelectItem 
-                            key={month!.value} 
+                          <SelectItem
+                            key={month!.value}
                             value={month!.value}
                             className="bg-popover hover:bg-accent focus:bg-accent cursor-pointer"
                             data-month-item
@@ -580,8 +576,8 @@ export default function ExpensesChartBlockComponent({
                           />
                         </div>
                         {getAvailableMonths().map((month) => (
-                          <SelectItem 
-                            key={month!.value} 
+                          <SelectItem
+                            key={month!.value}
                             value={month!.value}
                             className="bg-popover hover:bg-accent focus:bg-accent cursor-pointer"
                             data-month-item-end
@@ -593,7 +589,7 @@ export default function ExpensesChartBlockComponent({
                     </Select>
                   </div>
                 </div>
-                
+
                 {/* Data range info and quick actions */}
                 {getAvailableMonths().length > 0 && (
                   <div className="space-y-2">
@@ -616,17 +612,17 @@ export default function ExpensesChartBlockComponent({
                           const currentDate = new Date()
                           const currentYear = currentDate.getFullYear()
                           const currentMonth = currentDate.getMonth() // 0-based
-                          
+
                           // Filter available months to only include data up to current month/year or earlier
                           const pastMonths = getAvailableMonths().filter(month => {
                             const monthDate = new Date(month!.year, month!.month - 1) // month is 1-based, convert to 0-based
                             const currentDateObj = new Date(currentYear, currentMonth)
                             return monthDate <= currentDateObj
                           })
-                          
+
                           // Take the last 6 months from the filtered past data
                           const lastSixMonths = pastMonths.slice(-6)
-                          
+
                           if (lastSixMonths.length > 0) {
                             updatePreviewData('dateRange', {
                               startMonth: lastSixMonths[0]!.value,
@@ -648,22 +644,20 @@ export default function ExpensesChartBlockComponent({
               {/* Chart Options */}
               <div className="space-y-4">
                 <Label className="text-sm font-medium text-foreground">Display Options</Label>
-                
+
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">Legend</span>
                     <button
                       onClick={() => updatePreviewData('showLegend', !previewData.showLegend)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${
-                        previewData.showLegend 
-                          ? 'bg-green-50 dark:bg-green-900/200' 
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${previewData.showLegend
+                          ? 'bg-green-50 dark:bg-green-900/200'
                           : 'bg-gray-400'
-                      }`}
+                        }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          previewData.showLegend ? 'translate-x-6' : 'translate-x-1'
-                        }`}
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${previewData.showLegend ? 'translate-x-6' : 'translate-x-1'
+                          }`}
                       />
                     </button>
                   </div>
@@ -672,16 +666,14 @@ export default function ExpensesChartBlockComponent({
                     <span className="text-sm text-muted-foreground">Grid lines</span>
                     <button
                       onClick={() => updatePreviewData('showGrid', !previewData.showGrid)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${
-                        previewData.showGrid 
-                          ? 'bg-green-50 dark:bg-green-900/200' 
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${previewData.showGrid
+                          ? 'bg-green-50 dark:bg-green-900/200'
                           : 'bg-gray-400'
-                      }`}
+                        }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          previewData.showGrid ? 'translate-x-6' : 'translate-x-1'
-                        }`}
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${previewData.showGrid ? 'translate-x-6' : 'translate-x-1'
+                          }`}
                       />
                     </button>
                   </div>
@@ -690,16 +682,14 @@ export default function ExpensesChartBlockComponent({
                     <span className="text-sm text-muted-foreground">Summary cards</span>
                     <button
                       onClick={() => updatePreviewData('showSummary', !previewData.showSummary)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${
-                        previewData.showSummary 
-                          ? 'bg-green-50 dark:bg-green-900/200' 
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${previewData.showSummary
+                          ? 'bg-green-50 dark:bg-green-900/200'
                           : 'bg-gray-400'
-                      }`}
+                        }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          previewData.showSummary ? 'translate-x-6' : 'translate-x-1'
-                        }`}
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${previewData.showSummary ? 'translate-x-6' : 'translate-x-1'
+                          }`}
                       />
                     </button>
                   </div>
@@ -711,14 +701,14 @@ export default function ExpensesChartBlockComponent({
           {/* Footer Actions */}
           <div className="border-t border-border p-6">
             <div className="flex space-x-3">
-              <Button 
+              <Button
                 onClick={handleSaveEdit}
                 className="flex-1 h-9 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium"
               >
                 Apply
               </Button>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={handleCancelEdit}
                 className="flex-1 h-9 text-sm font-medium border-border text-foreground hover:bg-muted"
               >
@@ -756,8 +746,8 @@ export default function ExpensesChartBlockComponent({
 
   const blockContainerClass = `
     relative group rounded-lg transition-all duration-200 border-2 p-4
-    ${isSelected 
-      ? 'border-amber-300 bg-amber-50 shadow-md' 
+    ${isSelected
+      ? 'border-amber-300 bg-amber-50 shadow-md'
       : 'border-transparent hover:border-amber-200 hover:bg-amber-50/50'
     }
     ${isDragging ? 'opacity-50' : ''}
@@ -841,14 +831,14 @@ export default function ExpensesChartBlockComponent({
   return (
     <>
       {/* Main Content Section */}
-      <div className="relative group border border-transparent hover:border-border rounded-lg p-6 transition-colors">
+      <div className="relative group transition-colors">
         {/* Block Header with Drag Handle */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-2">
             <Receipt className="w-5 h-5 text-amber-600" />
             <h3 className="text-lg font-semibold text-foreground">{block.title || 'Expenses Chart'}</h3>
           </div>
-          
+
           <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
             {loggedIn && canEdit && <Button
               size="sm"
@@ -862,7 +852,7 @@ export default function ExpensesChartBlockComponent({
             }
           </div>
         </div>
-        
+
         <ExpensesChartSection
           loggedIn={loggedIn}
           canEdit={canEdit}
