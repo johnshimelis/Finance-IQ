@@ -182,7 +182,7 @@ export default function DashboardGLAccountChart({
         const value = periodData
           .filter((item) => item.account_type === accountType)
           .reduce(
-            (sum, item) => sum + Math.abs(parseFloat(item.balance || 0)),
+            (sum, item) => sum + Math.abs(parseFloat(item.balance || "0")),
             0
           );
 
@@ -276,7 +276,9 @@ export default function DashboardGLAccountChart({
         const account = periodData.find(
           (item) => item.account_name === accountName
         );
-        const value = account ? Math.abs(parseFloat(account.balance || 0)) : 0;
+        const value = account
+          ? Math.abs(parseFloat(account.balance || "0"))
+          : 0;
 
         return {
           date: period.date.toISOString(),
@@ -401,10 +403,12 @@ export default function DashboardGLAccountChart({
 
         <div className="h-64">
           <ChartComponent
+            loggedIn={true}
             metrics={chartData}
             yearRange="2024"
             height={250}
-            showLegend={chartConfig?.showLegend !== false}
+            // showLegend={chartConfig?.showLegend !== false}
+            showLegend={false}
             showGrid={chartConfig?.showGrid !== false}
           />
         </div>

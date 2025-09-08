@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 
 interface Class {
   id: string;
@@ -21,11 +21,15 @@ interface ClassesTableProps {
   error: string | null;
 }
 
-export default function ClassesTable({ data, loading, error }: ClassesTableProps) {
-  const [viewMode, setViewMode] = useState<'table' | 'json'>('table');
+export default function ClassesTable({
+  data,
+  loading,
+  error,
+}: ClassesTableProps) {
+  const [viewMode, setViewMode] = useState<"table" | "json">("table");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [activeTab, setActiveTab] = useState<'all' | 'main' | 'sub'>('all');
+  const [activeTab, setActiveTab] = useState<"all" | "main" | "sub">("all");
 
   if (loading) {
     return (
@@ -61,16 +65,18 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
   if (!data || !data.items || data.items.length === 0) {
     return (
       <div className="w-full p-4 bg-white rounded-lg border border-border shadow-sm">
-        <h2 className="text-lg font-medium text-foreground">No classes data available</h2>
+        <h2 className="text-lg font-medium text-foreground">
+          No classes data available
+        </h2>
       </div>
     );
   }
 
   // Filter classes based on active tab
-  const filteredClasses = data.items.filter(cls => {
-    if (activeTab === 'all') return true;
-    if (activeTab === 'main') return !cls.parent;
-    if (activeTab === 'sub') return !!cls.parent;
+  const filteredClasses = data.items.filter((cls) => {
+    if (activeTab === "all") return true;
+    if (activeTab === "main") return !cls.parent;
+    if (activeTab === "sub") return !!cls.parent;
     return true;
   });
 
@@ -82,8 +88,9 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
 
   // Pagination controls
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-  const nextPage = () => setCurrentPage(prev => Math.min(prev + 1, totalPages));
-  const prevPage = () => setCurrentPage(prev => Math.max(prev - 1, 1));
+  const nextPage = () =>
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+  const prevPage = () => setCurrentPage((prev) => Math.max(prev - 1, 1));
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
@@ -91,21 +98,21 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
         <h2 className="text-lg font-medium text-foreground">CLASSES</h2>
         <div className="flex space-x-2">
           <button
-            onClick={() => setViewMode('table')}
+            onClick={() => setViewMode("table")}
             className={`px-3 py-1 text-sm rounded-md ${
-              viewMode === 'table'
-                ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                : 'bg-secondary text-foreground hover:bg-secondary'
+              viewMode === "table"
+                ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                : "bg-secondary text-foreground hover:bg-secondary"
             }`}
           >
             Table View
           </button>
           <button
-            onClick={() => setViewMode('json')}
+            onClick={() => setViewMode("json")}
             className={`px-3 py-1 text-sm rounded-md ${
-              viewMode === 'json'
-                ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                : 'bg-secondary text-foreground hover:bg-secondary'
+              viewMode === "json"
+                ? "bg-blue-50 dark:bg-blue-900/200 text-white"
+                : "bg-secondary text-foreground hover:bg-secondary"
             }`}
           >
             JSON View
@@ -113,46 +120,46 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
         </div>
       </div>
 
-      {viewMode === 'table' ? (
+      {viewMode === "table" ? (
         <>
           <div className="px-6 py-3 bg-muted border-b border-border">
             <div className="flex items-center">
               <div className="flex space-x-1">
                 <button
                   onClick={() => {
-                    setActiveTab('all');
+                    setActiveTab("all");
                     setCurrentPage(1);
                   }}
                   className={`px-3 py-1 text-sm rounded-md ${
-                    activeTab === 'all'
-                      ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                      : 'bg-white text-foreground hover:bg-secondary'
+                    activeTab === "all"
+                      ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                      : "bg-white text-foreground hover:bg-secondary"
                   }`}
                 >
                   All
                 </button>
                 <button
                   onClick={() => {
-                    setActiveTab('main');
+                    setActiveTab("main");
                     setCurrentPage(1);
                   }}
                   className={`px-3 py-1 text-sm rounded-md ${
-                    activeTab === 'main'
-                      ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                      : 'bg-white text-foreground hover:bg-secondary'
+                    activeTab === "main"
+                      ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                      : "bg-white text-foreground hover:bg-secondary"
                   }`}
                 >
                   Main Classes
                 </button>
                 <button
                   onClick={() => {
-                    setActiveTab('sub');
+                    setActiveTab("sub");
                     setCurrentPage(1);
                   }}
                   className={`px-3 py-1 text-sm rounded-md ${
-                    activeTab === 'sub'
-                      ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                      : 'bg-white text-foreground hover:bg-secondary'
+                    activeTab === "sub"
+                      ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                      : "bg-white text-foreground hover:bg-secondary"
                   }`}
                 >
                   Sub Classes
@@ -161,8 +168,8 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
 
               <div className="ml-auto flex items-center space-x-2">
                 <span className="text-sm text-muted-foreground">Show:</span>
-                <select 
-                  value={itemsPerPage} 
+                <select
+                  value={itemsPerPage}
                   onChange={(e) => {
                     setItemsPerPage(Number(e.target.value));
                     setCurrentPage(1);
@@ -193,14 +200,16 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
                     className="border-b border-border text-sm text-foreground last:border-0 hover:bg-muted"
                   >
                     <td className="px-6 py-4 font-medium">{cls.name}</td>
-                    <td className="px-6 py-4">{cls.parent_name || '-'}</td>
+                    <td className="px-6 py-4">{cls.parent_name || "-"}</td>
                     <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded-full text-xs ${
-                        !cls.parent 
-                          ? 'bg-yellow-100 text-yellow-800 dark:text-yellow-300' 
-                          : 'bg-orange-100 text-orange-800'
-                      }`}>
-                        {!cls.parent ? 'Main Class' : 'Sub Class'}
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs ${
+                          !cls.parent
+                            ? "bg-yellow-100 text-yellow-800 dark:text-yellow-300 dark:bg-yellow-900/20"
+                            : "bg-orange-100 text-orange-800"
+                        }`}
+                      >
+                        {!cls.parent ? "Main Class" : "Sub Class"}
                       </span>
                     </td>
                   </tr>
@@ -211,7 +220,9 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
 
           <div className="px-6 py-3 bg-muted border-t border-border flex items-center justify-between">
             <div className="text-sm text-muted-foreground">
-              Showing {indexOfFirstItem + 1}-{Math.min(indexOfLastItem, filteredClasses.length)} of {filteredClasses.length} classes
+              Showing {indexOfFirstItem + 1}-
+              {Math.min(indexOfLastItem, filteredClasses.length)} of{" "}
+              {filteredClasses.length} classes
             </div>
             <div className="flex space-x-1">
               <button
@@ -233,15 +244,15 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
                 } else {
                   pageNum = currentPage - 2 + i;
                 }
-                
+
                 return (
                   <button
                     key={pageNum}
                     onClick={() => paginate(pageNum)}
                     className={`w-8 h-8 flex items-center justify-center rounded ${
                       currentPage === pageNum
-                        ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                        : 'border border-border bg-white text-foreground hover:bg-secondary'
+                        ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                        : "border border-border bg-white text-foreground hover:bg-secondary"
                     }`}
                   >
                     {pageNum}
@@ -267,4 +278,4 @@ export default function ClassesTable({ data, loading, error }: ClassesTableProps
       )}
     </div>
   );
-} 
+}

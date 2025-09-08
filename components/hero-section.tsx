@@ -2,59 +2,60 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TrendingUp, BarChart3, PieChart, DollarSign } from "lucide-react";
 import Image from "next/image";
-import { createClient } from "@/utils/supabase/client"
-import { useEffect, useState } from "react"
+import { createClient } from "@/utils/supabase/client";
+import { useEffect, useState } from "react";
 
 export default function HeroSection() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
-  
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
   useEffect(() => {
     const checkAuthStatus = async () => {
-      const supabase = createClient()
-      const { data } = await supabase.auth.getSession()
-      setIsLoggedIn(!! data.session)
-    }
-    
-    checkAuthStatus()       
-  }, [])
+      const supabase = createClient();
+      const { data } = await supabase.auth.getSession();
+      setIsLoggedIn(!!data.session);
+    };
+
+    checkAuthStatus();
+  }, []);
   return (
-    <section className="bg-[#081D40] py-2 md:py-10 px-4 overflow-hidden">
+    <section className="bg-[#081D40] dark:bg-gray-900 py-2 md:py-10 px-4 overflow-hidden">
       <div className="container mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
         <div className="space-y-8">
-
-          <h1 className="text-4xl md:text-5xl xl:text-6xl font-bold text-white leading-tight">
+          <h1 className="text-4xl md:text-5xl xl:text-6xl font-bold text-white dark:text-gray-100 leading-tight">
             NetSuite Financial Reporting & AI-Powered Insights
           </h1>
 
-          <p className="text-white/80 text-lg md:text-xl leading-relaxed max-w-2xl">
+          <p className="text-white/80 dark:text-gray-300 text-lg md:text-xl leading-relaxed max-w-2xl">
             Effortlessly transform your NetSuite data into real-time dashboards,
             board-ready reports, and CFO-level insights — in minutes, not days.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4">
-            
-            {!isLoggedIn && <Button asChild className="bg-[#FFC615] hover:bg-[#FFC615]/90 text-foreground border-none px-8 py-6 text-lg font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl">
-              <a href="/sign-up">
-                Start Free Trial
-              </a>
-            </Button>}
-            {!isLoggedIn && <Button
-              asChild
-              variant="outline"
-              className="bg-[#0074C7] text-white hover:bg-[#0074C7]/90 px-8 py-6 text-lg font-semibold border-none rounded-lg transition-all duration-200"
-            >
-              <a href="/sign-up">
-                View Demo
-              </a>
-            </Button>}
+            {!isLoggedIn && (
+              <Button
+                asChild
+                className="bg-[#FFC615] hover:bg-[#FFC615]/90 text-foreground border-none px-8 py-6 text-lg font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+              >
+                <a href="/sign-up">Start Free Trial</a>
+              </Button>
+            )}
+            {!isLoggedIn && (
+              <Button
+                asChild
+                variant="outline"
+                className="bg-[#0074C7] text-white hover:bg-[#0074C7]/90 px-8 py-6 text-lg font-semibold border-none rounded-lg transition-all duration-200"
+              >
+                <a href="/sign-up">View Demo</a>
+              </Button>
+            )}
           </div>
 
           {/* Professional FP&A Features */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-8">
-            <div className="group relative bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-xl hover:shadow-[#3788d8]/20 hover:-translate-y-1 overflow-hidden">
+            <div className="group relative bg-white/5 dark:bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 border border-white/10 dark:border-gray-700/50 hover:border-[#3788d8]/40 dark:hover:border-blue-400/50 transition-all duration-500 hover:shadow-xl hover:shadow-[#3788d8]/20 dark:hover:shadow-blue-400/20 hover:-translate-y-1 overflow-hidden">
               {/* Animated background glow */}
               <div className="absolute inset-0 bg-gradient-to-r from-[#3788d8]/10 via-transparent to-[#3265b8]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-              
+
               <div className="relative z-10 flex items-start space-x-3">
                 {/* Premium Icon Container */}
                 <div className="relative flex-shrink-0">
@@ -64,22 +65,23 @@ export default function HeroSection() {
                   {/* Animated pulse ring */}
                   <div className="absolute inset-0 rounded-xl border-2 border-[#3788d8]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 </div>
-                
+
                 <div>
-                  <h3 className="text-white font-semibold text-base mb-1 group-hover:text-[#FFC615] transition-colors duration-300">
+                  <h3 className="text-white dark:text-gray-200 font-semibold text-base mb-1 group-hover:text-[#FFC615] dark:group-hover:text-yellow-400 transition-colors duration-300">
                     Real-Time P&L Analysis
                   </h3>
-                  <p className="text-white/80 text-xs leading-relaxed group-hover:text-white/90 transition-colors duration-300">
-                    Automated variance reporting with <strong>drill-down</strong> capabilities
+                  <p className="text-white/80 dark:text-gray-400 text-xs leading-relaxed group-hover:text-white/90 dark:group-hover:text-gray-300 transition-colors duration-300">
+                    Automated variance reporting with{" "}
+                    <strong>drill-down</strong> capabilities
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="group relative bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-xl hover:shadow-[#3788d8]/20 hover:-translate-y-1 overflow-hidden">
+            <div className="group relative bg-white/5 dark:bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 border border-white/10 dark:border-gray-700/50 hover:border-[#3788d8]/40 dark:hover:border-blue-400/50 transition-all duration-500 hover:shadow-xl hover:shadow-[#3788d8]/20 dark:hover:shadow-blue-400/20 hover:-translate-y-1 overflow-hidden">
               {/* Animated background glow */}
               <div className="absolute inset-0 bg-gradient-to-r from-[#3265b8]/10 via-transparent to-[#3788d8]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-              
+
               <div className="relative z-10 flex items-start space-x-3">
                 {/* Premium Icon Container */}
                 <div className="relative flex-shrink-0">
@@ -89,22 +91,23 @@ export default function HeroSection() {
                   {/* Animated pulse ring */}
                   <div className="absolute inset-0 rounded-xl border-2 border-[#3788d8]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 </div>
-                
+
                 <div>
-                  <h3 className="text-white font-semibold text-base mb-1 group-hover:text-[#FFC615] transition-colors duration-300">
+                  <h3 className="text-white dark:text-gray-200 font-semibold text-base mb-1 group-hover:text-[#FFC615] dark:group-hover:text-yellow-400 transition-colors duration-300">
                     Rolling Forecasts
                   </h3>
-                  <p className="text-white/80 text-xs leading-relaxed group-hover:text-white/90 transition-colors duration-300">
-                    Dynamic <strong>13-week</strong> cash flow and budget modeling
+                  <p className="text-white/80 dark:text-gray-400 text-xs leading-relaxed group-hover:text-white/90 dark:group-hover:text-gray-300 transition-colors duration-300">
+                    Dynamic <strong>13-week</strong> cash flow and budget
+                    modeling
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="group relative bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-xl hover:shadow-[#3788d8]/20 hover:-translate-y-1 overflow-hidden">
+            <div className="group relative bg-white/5 dark:bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 border border-white/10 dark:border-gray-700/50 hover:border-[#3788d8]/40 dark:hover:border-blue-400/50 transition-all duration-500 hover:shadow-xl hover:shadow-[#3788d8]/20 dark:hover:shadow-blue-400/20 hover:-translate-y-1 overflow-hidden">
               {/* Animated background glow */}
               <div className="absolute inset-0 bg-gradient-to-r from-[#FFC615]/5 via-transparent to-[#3788d8]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-              
+
               <div className="relative z-10 flex items-start space-x-3">
                 {/* Premium Icon Container */}
                 <div className="relative flex-shrink-0">
@@ -114,22 +117,22 @@ export default function HeroSection() {
                   {/* Animated pulse ring */}
                   <div className="absolute inset-0 rounded-xl border-2 border-[#3788d8]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 </div>
-                
+
                 <div>
-                  <h3 className="text-white font-semibold text-base mb-1 group-hover:text-[#FFC615] transition-colors duration-300">
+                  <h3 className="text-white dark:text-gray-200 font-semibold text-base mb-1 group-hover:text-[#FFC615] dark:group-hover:text-yellow-400 transition-colors duration-300">
                     Executive Dashboards
                   </h3>
-                  <p className="text-white/80 text-xs leading-relaxed group-hover:text-white/90 transition-colors duration-300">
+                  <p className="text-white/80 dark:text-gray-400 text-xs leading-relaxed group-hover:text-white/90 dark:group-hover:text-gray-300 transition-colors duration-300">
                     Board-ready KPIs with <strong>automated</strong> commentary
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="group relative bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:border-[#3788d8]/40 transition-all duration-500 hover:shadow-xl hover:shadow-[#3788d8]/20 hover:-translate-y-1 overflow-hidden">
+            <div className="group relative bg-white/5 dark:bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 border border-white/10 dark:border-gray-700/50 hover:border-[#3788d8]/40 dark:hover:border-blue-400/50 transition-all duration-500 hover:shadow-xl hover:shadow-[#3788d8]/20 dark:hover:shadow-blue-400/20 hover:-translate-y-1 overflow-hidden">
               {/* Animated background glow */}
               <div className="absolute inset-0 bg-gradient-to-r from-[#2c5aa0]/10 via-transparent to-[#3788d8]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-              
+
               <div className="relative z-10 flex items-start space-x-3">
                 {/* Premium Icon Container */}
                 <div className="relative flex-shrink-0">
@@ -139,13 +142,14 @@ export default function HeroSection() {
                   {/* Animated pulse ring */}
                   <div className="absolute inset-0 rounded-xl border-2 border-[#3788d8]/30 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 </div>
-                
+
                 <div>
-                  <h3 className="text-white font-semibold text-base mb-1 group-hover:text-[#FFC615] transition-colors duration-300">
+                  <h3 className="text-white dark:text-gray-200 font-semibold text-base mb-1 group-hover:text-[#FFC615] dark:group-hover:text-yellow-400 transition-colors duration-300">
                     Scenario Planning
                   </h3>
-                  <p className="text-white/80 text-xs leading-relaxed group-hover:text-white/90 transition-colors duration-300">
-                    Multi-dimensional <strong>what-if</strong> analysis and modeling
+                  <p className="text-white/80 dark:text-gray-400 text-xs leading-relaxed group-hover:text-white/90 dark:group-hover:text-gray-300 transition-colors duration-300">
+                    Multi-dimensional <strong>what-if</strong> analysis and
+                    modeling
                   </p>
                 </div>
               </div>
@@ -174,30 +178,32 @@ function FinancialDashboardPreview() {
       </div>
 
       {/* Large Oracle NetSuite Logo - Prominent Display */}
-      <div className="absolute top-0 right-0 bg-white rounded-2xl p-6 md:p-8 shadow-2xl border border-border z-10">
+      <div className="absolute top-0 right-0 bg-white dark:bg-gray-800 rounded-2xl p-6 md:p-8 shadow-2xl border border-border dark:border-gray-700 z-10">
         <div className="flex flex-col items-center space-y-2">
           <Image
-            src="/netsuite-logo.svg"
+            src="/Design 2_logo@4x.png"
             alt="Oracle NetSuite"
             width={280}
             height={80}
             className="h-12 md:h-16 w-auto"
           />
-          <div className="text-center">
+          {/* <div className="text-center">
             <div className="text-[#3788d8] font-bold text-base md:text-lg">
               Powered by Oracle
             </div>
             <div className="text-muted-foreground text-xs md:text-sm">
               Enterprise ERP Integration
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
 
       {/* Revenue Chart */}
-      <Card className="absolute top-[120px] left-0 w-[280px] md:w-[320px] p-4 md:p-6 shadow-2xl bg-white/95 backdrop-blur-sm border-l-4 border-l-[#3788d8]">
+      <Card className="absolute top-[120px] left-0 w-[280px] md:w-[320px] p-4 md:p-6 shadow-2xl bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm border-l-4 border-l-[#3788d8] dark:border-l-blue-400">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base md:text-lg font-semibold text-foreground">Revenue Analysis</h3>
+          <h3 className="text-base md:text-lg font-semibold text-foreground">
+            Revenue Analysis
+          </h3>
           <div className="text-xs text-muted-foreground bg-secondary px-2 py-1 rounded">
             Live Data
           </div>
@@ -212,13 +218,17 @@ function FinancialDashboardPreview() {
           />
         </div>
         <div className="mt-3 text-center">
-          <div className="text-sm text-muted-foreground">Current Month Performance</div>
-          <div className="text-lg font-bold text-[#3788d8]">↗ 12.5% Growth</div>
+          <div className="text-sm text-muted-foreground">
+            Current Month Performance
+          </div>
+          <div className="text-lg font-bold text-[#3788d8] dark:text-blue-400">
+            ↗ 12.5% Growth
+          </div>
         </div>
       </Card>
 
       {/* Profitability Chart */}
-      <Card className="absolute top-[320px] right-0 w-[300px] md:w-[340px] p-4 md:p-6 shadow-2xl bg-white/95 backdrop-blur-sm border-l-4 border-l-[#3788d8]">
+      <Card className="absolute top-[320px] right-0 w-[300px] md:w-[340px] p-4 md:p-6 shadow-2xl bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm border-l-4 border-l-[#3788d8] dark:border-l-blue-400">
         <h3 className="text-base md:text-lg font-semibold text-foreground mb-4">
           Profitability Analysis
         </h3>
@@ -233,20 +243,24 @@ function FinancialDashboardPreview() {
         </div>
         <div className="mt-3 grid grid-cols-2 gap-4 text-sm">
           <div className="text-center">
-            <div className="text-[#3788d8] font-bold text-lg">68%</div>
+            <div className="text-[#3788d8] dark:text-blue-400 font-bold text-lg">
+              68%
+            </div>
             <div className="text-muted-foreground text-xs">Gross Margin</div>
           </div>
           <div className="text-center">
-            <div className="text-[#3788d8] font-bold text-lg">18%</div>
+            <div className="text-[#3788d8] dark:text-blue-400 font-bold text-lg">
+              18%
+            </div>
             <div className="text-muted-foreground text-xs">Net Margin</div>
           </div>
         </div>
       </Card>
 
       {/* AI Chat Interface Overlay */}
-      <Card className="absolute bottom-4 left-4 right-4 bg-card rounded-lg shadow-2xl p-3 md:p-4 border border-border">
+      <Card className="absolute bottom-4 left-4 right-4 bg-card dark:bg-gray-800 rounded-lg shadow-2xl p-3 md:p-4 border border-border dark:border-gray-700">
         <div className="flex items-start space-x-3">
-          <div className="w-8 h-8 bg-[#3788d8] rounded-full flex items-center justify-center flex-shrink-0">
+          <div className="w-8 h-8 bg-[#3788d8] dark:bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
             <svg
               className="w-4 h-4 text-white"
               fill="currentColor"
@@ -263,13 +277,13 @@ function FinancialDashboardPreview() {
             </div>
             <div className="flex items-center space-x-2">
               <div className="flex space-x-1">
-                <div className="w-2 h-2 bg-[#3788d8] rounded-full animate-bounce"></div>
+                <div className="w-2 h-2 bg-[#3788d8] dark:bg-blue-400 rounded-full animate-bounce"></div>
                 <div
-                  className="w-2 h-2 bg-[#3265b8] rounded-full animate-bounce"
+                  className="w-2 h-2 bg-[#3265b8] dark:bg-blue-500 rounded-full animate-bounce"
                   style={{ animationDelay: "0.1s" }}
                 ></div>
                 <div
-                  className="w-2 h-2 bg-[#3788d8] rounded-full animate-bounce"
+                  className="w-2 h-2 bg-[#3788d8] dark:bg-blue-400 rounded-full animate-bounce"
                   style={{ animationDelay: "0.2s" }}
                 ></div>
               </div>

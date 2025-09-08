@@ -2,7 +2,7 @@ import UnifiedDashboard from '@/app/components/UnifiedDashboard';
 import React from 'react';
 import { FeedbackButton } from "@/components/ui/feedback-button";
 
-const UnifiedDashboardSection = () => {
+const   UnifiedDashboardSection = () => {
   return (
     <div className="mx-auto max-w-7xl">
       <div className="mb-6">

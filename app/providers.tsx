@@ -11,6 +11,7 @@ import { NotificationProvider } from "@/app/context/NotificationContext";
 import { DateProvider } from "@/app/context/DateContext";
 import { GlobalErrorMonitor } from "@/app/components/GlobalErrorMonitor";
 import { NetSuiteAuthProvider } from "@/app/context/NetSuiteAuthContext";
+import { AuthProvider } from "@/app/context/AuthProvider";
 
 export function Providers({ children }: { children: ReactNode }) {
   const [isPublicReportPage, setIsPublicReportPage] = useState(false);
@@ -18,7 +19,7 @@ export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Check if we're on a public report page
     const pathname = window.location.pathname;
-    const isPublicPage = pathname.includes('/finance-report/public/');
+    const isPublicPage = pathname.includes("/finance-report/public/");
     setIsPublicReportPage(isPublicPage);
   }, []);
 
@@ -28,15 +29,17 @@ export function Providers({ children }: { children: ReactNode }) {
       <DateProvider>
         <LoadingProvider>
           <NetSuiteInstanceProvider>
-            <BackgroundSyncProvider>
-              <NetSuiteAuthProvider>
-                <InstanceRedirectHandler>
-                  {children}
-                  <LoadingSpinner />
-                  <GlobalBackgroundSyncToast />
-                </InstanceRedirectHandler>
-              </NetSuiteAuthProvider>
-            </BackgroundSyncProvider>
+            <AuthProvider>
+              <BackgroundSyncProvider>
+                <NetSuiteAuthProvider>
+                  <InstanceRedirectHandler>
+                    {children}
+                    <LoadingSpinner />
+                    <GlobalBackgroundSyncToast />
+                  </InstanceRedirectHandler>
+                </NetSuiteAuthProvider>
+              </BackgroundSyncProvider>
+            </AuthProvider>
           </NetSuiteInstanceProvider>
         </LoadingProvider>
       </DateProvider>
@@ -49,14 +52,16 @@ export function Providers({ children }: { children: ReactNode }) {
       <DateProvider>
         <LoadingProvider>
           <NetSuiteInstanceProvider>
-            <BackgroundSyncProvider>
-              <InstanceRedirectHandler>
-                {children}
-                <LoadingSpinner />
-                <GlobalBackgroundSyncToast />
-                <GlobalErrorMonitor />
-              </InstanceRedirectHandler>
-            </BackgroundSyncProvider>
+            <AuthProvider>
+              <BackgroundSyncProvider>
+                <InstanceRedirectHandler>
+                  {children}
+                  <LoadingSpinner />
+                  <GlobalBackgroundSyncToast />
+                  <GlobalErrorMonitor />
+                </InstanceRedirectHandler>
+              </BackgroundSyncProvider>
+            </AuthProvider>
           </NetSuiteInstanceProvider>
         </LoadingProvider>
       </DateProvider>

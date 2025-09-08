@@ -342,9 +342,7 @@ export default function DashboardCashFlow({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <p className="text-muted-foreground">
-              No financial data available
-            </p>
+            <p className="text-muted-foreground">No financial data available</p>
           </div>
         </CardContent>
       </Card>
@@ -366,9 +364,7 @@ export default function DashboardCashFlow({
             </h3>
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="font-medium text-foreground">
-                  Net Income
-                </span>
+                <span className="font-medium text-foreground">Net Income</span>
                 <span
                   className={`text-lg font-semibold ${
                     cashFlowData.operating.netIncome >= 0
@@ -443,9 +439,7 @@ export default function DashboardCashFlow({
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-medium text-foreground">
-                  Investments
-                </span>
+                <span className="font-medium text-foreground">Investments</span>
                 <span className="text-lg font-semibold text-red-600 dark:text-red-400">
                   ({formatCurrency(cashFlowData.investing.investments)})
                 </span>
@@ -494,9 +488,7 @@ export default function DashboardCashFlow({
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-medium text-foreground">
-                  Dividends
-                </span>
+                <span className="font-medium text-foreground">Dividends</span>
                 <span className="text-lg font-semibold text-red-600 dark:text-red-400">
                   ({formatCurrency(cashFlowData.financing.dividends)})
                 </span>
@@ -554,9 +546,7 @@ export default function DashboardCashFlow({
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-medium text-foreground">
-                  Ending Cash
-                </span>
+                <span className="font-medium text-foreground">Ending Cash</span>
                 <span className="text-lg font-semibold text-blue-600 dark:text-blue-400">
                   {formatCurrency(cashFlowData.endingCash)}
                 </span>
@@ -569,13 +559,13 @@ export default function DashboardCashFlow({
             <h4 className="font-medium text-foreground mb-3">
               Cash Flow Summary
             </h4>
-            <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
                 <span className="text-muted-foreground">
                   Operating Cash Flow:
                 </span>
                 <span
-                  className={`ml-2 font-medium ${
+                  className={`ml-1 font-medium ${
                     cashFlowData.operating.total >= 0
                       ? "text-green-600 dark:text-green-400"
                       : "text-red-600 dark:text-red-400"
@@ -589,7 +579,7 @@ export default function DashboardCashFlow({
                   Investing Cash Flow:
                 </span>
                 <span
-                  className={`ml-2 font-medium ${
+                  className={`ml-1 font-medium ${
                     cashFlowData.investing.total >= 0
                       ? "text-green-600 dark:text-green-400"
                       : "text-red-600 dark:text-red-400"
@@ -603,7 +593,7 @@ export default function DashboardCashFlow({
                   Financing Cash Flow:
                 </span>
                 <span
-                  className={`ml-2 font-medium ${
+                  className={`ml-1 font-medium ${
                     cashFlowData.financing.total >= 0
                       ? "text-green-600 dark:text-green-400"
                       : "text-red-600 dark:text-red-400"
@@ -613,11 +603,9 @@ export default function DashboardCashFlow({
                 </span>
               </div>
               <div>
-                <span className="text-muted-foreground">
-                  Net Cash Flow:
-                </span>
+                <span className="text-muted-foreground">Net Cash Flow:</span>
                 <span
-                  className={`ml-2 font-medium ${
+                  className={`ml-1 font-medium ${
                     cashFlowData.netCashFlow >= 0
                       ? "text-green-600 dark:text-green-400"
                       : "text-red-600 dark:text-red-400"

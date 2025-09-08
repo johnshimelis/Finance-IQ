@@ -83,7 +83,10 @@ export default function NetSuiteConnectionStatus({
     setError(null);
 
     try {
-      window.location.href = "/api/auth/netsuite/authorize";
+      const params = new URLSearchParams({
+        returnTo: "/dashboard/settings",
+      });
+      window.location.href = `/api/auth/netsuite/authorize?${params.toString()}`;
     } catch (err) {
       setError("Failed to initiate NetSuite connection");
       setLoading(false);
@@ -264,7 +267,7 @@ export default function NetSuiteConnectionStatus({
                           key={instance.id}
                           className={`flex items-center justify-between p-2 rounded ${
                             instance.id === connection.id
-                              ? "bg-blue-100 border border-blue-300"
+                              ? "bg-blue-100 border border-blue-300 dark:border-blue-800 dark:bg-blue-900/20"
                               : "bg-white border border-blue-200 dark:border-blue-800"
                           }`}
                         >

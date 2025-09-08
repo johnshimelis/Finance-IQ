@@ -255,9 +255,7 @@ export default function DashboardBalanceSheet({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <p className="text-muted-foreground">
-              No financial data available
-            </p>
+            <p className="text-muted-foreground">No financial data available</p>
           </div>
         </CardContent>
       </Card>
@@ -380,11 +378,9 @@ export default function DashboardBalanceSheet({
             <h4 className="font-medium text-foreground mb-3">
               Financial Ratios
             </h4>
-            <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-muted-foreground">
-                  Current Ratio:
-                </span>
+                <span className="text-muted-foreground">Current Ratio:</span>
                 <span className="ml-2 font-medium text-foreground">
                   {balanceSheetData.liabilities.current > 0
                     ? (
@@ -395,9 +391,7 @@ export default function DashboardBalanceSheet({
                 </span>
               </div>
               <div>
-                <span className="text-muted-foreground">
-                  Debt-to-Equity:
-                </span>
+                <span className="text-muted-foreground">Debt-to-Equity:</span>
                 <span className="ml-2 font-medium text-foreground">
                   {balanceSheetData.equity.total > 0
                     ? (
@@ -408,9 +402,7 @@ export default function DashboardBalanceSheet({
                 </span>
               </div>
               <div>
-                <span className="text-muted-foreground">
-                  Asset Turnover:
-                </span>
+                <span className="text-muted-foreground">Asset Turnover:</span>
                 <span className="ml-2 font-medium text-foreground">
                   {balanceSheetData.assets.total > 0
                     ? (
@@ -421,9 +413,7 @@ export default function DashboardBalanceSheet({
                 </span>
               </div>
               <div>
-                <span className="text-muted-foreground">
-                  Working Capital:
-                </span>
+                <span className="text-muted-foreground">Working Capital:</span>
                 <span className="ml-2 font-medium text-foreground">
                   {formatCurrency(
                     balanceSheetData.assets.current -
@@ -452,7 +442,7 @@ export default function DashboardBalanceSheet({
                 Chart shows $0 values for missing data.
               </div>
             )}
-            <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
                 <span className="text-blue-700 dark:text-blue-300">
                   Total Assets:

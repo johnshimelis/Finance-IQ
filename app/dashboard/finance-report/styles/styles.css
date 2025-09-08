@@ -1,0 +1,377 @@
+/* Finance Report Specific Styles - Scoped to prevent global impact */
+
+/* Ensure text decorations work consistently for all EditableContent within finance report */
+.report-container u, 
+.report-container u *,
+.report-container span[style*="text-decoration: underline"], 
+.report-container span[style*="text-decoration: underline"] *,
+.report-container span[style*="text-decoration-line: underline"],
+.report-container span[style*="text-decoration-line: underline"] * {
+  text-decoration: underline !important;
+  text-underline-offset: 0.1em !important;
+}
+
+/* Ensure bold formatting is preserved within finance report */
+.report-container strong, 
+.report-container b,
+.report-container span[style*="font-weight: bold"],
+.report-container span[style*="font-weight: 700"] {
+  font-weight: bold !important;
+}
+
+/* Ensure italic formatting is preserved within finance report */
+.report-container em,
+.report-container i,
+.report-container span[style*="font-style: italic"] {
+  font-style: italic !important;
+}
+
+/* Force text decoration to render properly - scoped to finance report */
+.report-container * {
+  text-decoration-skip-ink: none !important;
+}
+
+/* PDF Generation: Hide borders and shadows from Card components */
+.pdf-generation .border {
+  border: none !important;
+}
+
+.pdf-generation .shadow-sm,
+.pdf-generation .shadow,
+.pdf-generation .shadow-md,
+.pdf-generation .shadow-lg {
+  box-shadow: none !important;
+}
+
+/* Target Card component specifically */
+.pdf-generation div[class*="rounded-lg border"] {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Target any element with border classes */
+.pdf-generation [class*="border"] {
+  border: none !important;
+}
+
+/* Target any element with shadow classes */
+.pdf-generation [class*="shadow"] {
+  box-shadow: none !important;
+}
+
+/* Hide web-only footer during PDF generation */
+.pdf-generation .report-footer-web-only {
+  display: none !important;
+}
+
+/* Force page breaks in PDF generation */
+.pdf-generation [data-page-break="true"] {
+  page-break-after: always !important;
+  page-break-before: always !important;
+  break-after: page !important;
+  break-before: page !important;
+  /* Keep visible for html2canvas to capture */
+  visibility: visible !important;
+  height: auto !important;
+  padding: 20px 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  /* Add visual indicator for page break */
+  border-top: 2px dashed #ccc !important;
+  border-bottom: 2px dashed #ccc !important;
+  background: #f9f9f9 !important;
+}
+
+/* Hide edit buttons and UI elements during PDF generation - but keep content visible */
+.pdf-generation .pdf-hide-element {
+  display: none !important;
+}
+
+/* Hide specific interactive elements during PDF generation */
+.pdf-generation button[class*="absolute top-1 right-1"],
+.pdf-generation .group button[class*="text-red-500"],
+.pdf-generation button[title="Delete"],
+.pdf-generation .opacity-0.group-hover\:opacity-100 {
+  display: none !important;
+}
+
+/* Hide drag handles during PDF generation */
+.pdf-generation [class*="GripVertical"] {
+  display: none !important;
+}
+
+/* Hide block editor UI elements during PDF generation */
+.pdf-generation .group .opacity-0 {
+  display: none !important;
+}
+
+/* Remove hover effects and interactivity during PDF generation */
+.pdf-generation [class*="cursor-pointer hover:bg"] {
+  pointer-events: none !important;
+}
+
+
+/* Downloading Indicator Progress Animation */
+@keyframes progress {
+  0% {
+    width: 0%;
+    opacity: 1;
+  }
+  50% {
+    width: 70%;
+    opacity: 0.8;
+  }
+  100% {
+    width: 100%;
+    opacity: 0.6;
+  }
+}
+
+/* Downloading Indicator Entrance Animation */
+@keyframes slideInFromTop {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Downloading Indicator Hover Effects */
+.downloading-indicator {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: slideInFromTop 0.5s ease-out;
+}
+
+.downloading-indicator:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 25px 50px -12px rgba(59, 130, 246, 0.25);
+}
+.pdf-generation [class*="hover:border-gray-200"],
+.pdf-generation [class*="hover:bg-gray-50"] {
+  cursor: default !important;
+  background-color: transparent !important;
+}
+
+/* Hide typing area and block selector during PDF generation */
+.pdf-generation [data-placeholder],
+.pdf-generation [contenteditable="true"]:empty::before {
+  display: none !important;
+}
+
+/* Don't hide the actual content, just make contenteditable non-interactive */
+.pdf-generation [contenteditable="true"] {
+  cursor: default !important;
+  pointer-events: none !important;
+}
+
+/* Ensure block content is properly spaced in PDF */
+.pdf-generation .group.relative.p-4 {
+  margin-bottom: 1rem !important;
+  padding: 0.5rem !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Make sure images render properly in PDF */
+.pdf-generation img {
+  max-width: 100% !important;
+  height: auto !important;
+  display: block !important;
+}
+
+/* Ensure banner backgrounds are visible in PDF */
+.pdf-generation [style*="background-color"] {
+  print-color-adjust: exact !important;
+  -webkit-print-color-adjust: exact !important;
+}
+
+/* Improve text rendering in PDF */
+.pdf-generation * {
+  text-rendering: optimizeLegibility !important;
+}
+
+/* Ensure proper text rendering in PDF */
+.report-container {
+  color: #000;
+}
+
+/* Add page break styling */
+.pdf-page-break {
+  break-after: page;
+  page-break-after: always;
+}
+
+/* Prose styling for rich text content */
+.prose {
+  max-width: 100%;
+  color: #374151;
+}
+
+.prose ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose li {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.prose strong {
+  font-weight: 600;
+  color: #111827;
+}
+
+.prose em {
+  font-style: italic;
+}
+
+/* Ensure proper section spacing */
+.report-section {
+  margin-bottom: 1.5rem;
+}
+
+/* Add print-specific styles */
+@media print {
+  .prose {
+    max-width: 100%;
+  }
+  
+  button {
+    display: none !important;
+  }
+  
+  .report-container {
+    padding: 0;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+  }
+}
+
+/* Add the following styles to ensure title section renders properly in PDF */
+
+/* Title section styling for PDF generation */
+.pdf-generation .report-section {
+  page-break-inside: avoid; /* Keep title section together */
+  break-inside: avoid;
+}
+
+/* Custom period text fallback styling */
+.pdf-generation .period-text-for-pdf {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  font-size: 16px !important;
+  font-weight: bold !important;
+  color: #000 !important;
+  margin: 20px 0 !important;
+  text-align: center !important;
+}
+
+/* Hide the original date container in PDF to prevent duplication */
+.pdf-generation .relative.flex.justify-center.items-center:not(.period-text-for-pdf) {
+  display: none !important;
+}
+
+.pdf-generation .date-picker-container {
+  border-bottom: none !important;
+}
+
+/* Ensure date span is visible in PDF */
+.pdf-generation .date-picker-container span {
+  border-bottom: none !important;
+  font-weight: bold !important;
+  color: #000 !important;
+  display: inline !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Make the period text container more visible */
+.pdf-generation .relative.flex.justify-center.items-center {
+  padding-top: 15px !important;
+  padding-bottom: 15px !important;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Make the "Generated for" text visible */
+.pdf-generation .text-gray-500 {
+  color: #333 !important;
+  display: inline !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Hide interactive elements in PDF */
+.pdf-generation button,
+.pdf-generation [class*="cursor-grab"],
+.pdf-generation [data-placeholder],
+.pdf-generation [contenteditable="true"]::after {
+  display: none !important;
+}
+
+/* Make sure content is visible even if interactive elements are hidden */
+.pdf-generation [contenteditable="true"] {
+  border: none !important;
+  outline: none !important;
+  padding: 0 !important;
+  cursor: default !important;
+}
+
+/* Ensure the title text renders properly */
+.pdf-generation .text-5xl, 
+.pdf-generation .text-2xl {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Card title layout fixes for long text */
+.card-title-container {
+  min-width: 0;
+  flex: 1;
+}
+
+.card-title {
+  min-width: 0;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Ensure proper flex behavior for card headers */
+.card-header-content {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.card-title-section {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.card-actions-section {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  margin-left: 0.75rem;
+}
+
+/* Ensure cards can expand to fit content */
+.finance-report-card {
+  min-height: fit-content;
+  height: auto;
+} 

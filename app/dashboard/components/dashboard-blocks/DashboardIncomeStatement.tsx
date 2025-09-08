@@ -252,9 +252,7 @@ export default function DashboardIncomeStatement({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <p className="text-muted-foreground">
-              No financial data available
-            </p>
+            <p className="text-muted-foreground">No financial data available</p>
           </div>
         </CardContent>
       </Card>
@@ -280,9 +278,7 @@ export default function DashboardIncomeStatement({
           {/* Revenue Section */}
           <div className="border-b border-border pb-3">
             <div className="flex justify-between items-center">
-              <span className="font-medium text-foreground">
-                Revenue
-              </span>
+              <span className="font-medium text-foreground">Revenue</span>
               <span className="text-lg font-semibold text-green-600 dark:text-green-400">
                 {formatCurrency(incomeStatementData.revenue)}
               </span>
@@ -435,9 +431,7 @@ export default function DashboardIncomeStatement({
 
         {/* Summary Statistics */}
         <div className="mt-6 p-4 bg-muted dark:bg-gray-800 rounded-lg">
-          <h4 className="font-medium text-foreground mb-3">
-            Period Summary
-          </h4>
+          <h4 className="font-medium text-foreground mb-3">Period Summary</h4>
           {/* Data availability note */}
           {(incomeStatementData.revenue === 0 ||
             incomeStatementData.cogs === 0) && (
@@ -449,35 +443,27 @@ export default function DashboardIncomeStatement({
               Chart shows $0 values for missing data.
             </div>
           )}
-          <div className="grid grid-cols-2 gap-4 text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
-              <span className="text-muted-foreground">
-                Total Revenue:
-              </span>
+              <span className="text-muted-foreground">Total Revenue:</span>
               <span className="ml-2 font-medium text-foreground">
                 {formatCurrency(incomeStatementData.revenue)}
               </span>
             </div>
             <div>
-              <span className="text-muted-foreground">
-                Total COGS:
-              </span>
+              <span className="text-muted-foreground">Total COGS:</span>
               <span className="ml-2 font-medium text-foreground">
                 {formatCurrency(incomeStatementData.cogs)}
               </span>
             </div>
             <div>
-              <span className="text-muted-foreground">
-                Total Expenses:
-              </span>
+              <span className="text-muted-foreground">Total Expenses:</span>
               <span className="ml-2 font-medium text-foreground">
                 {formatCurrency(incomeStatementData.operatingExpenses)}
               </span>
             </div>
             <div>
-              <span className="text-muted-foreground">
-                Net Income:
-              </span>
+              <span className="text-muted-foreground">Net Income:</span>
               <span
                 className={`ml-2 font-medium ${
                   incomeStatementData.netIncome >= 0

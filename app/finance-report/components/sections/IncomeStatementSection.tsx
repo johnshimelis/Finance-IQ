@@ -10,8 +10,8 @@ import EditableContent from "../EditableContent";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
 
 interface IncomeStatementSectionProps {
-  canEdit?: boolean
-  loggedIn?: boolean
+  canEdit?: boolean;
+  loggedIn?: boolean;
   reportData: typeof defaultReportData;
   onContentChange: (
     field: keyof typeof defaultReportData,
@@ -38,7 +38,6 @@ interface Row {
   parentId?: string;
   accountId?: string;
   parent_account?: string;
-  
 }
 
 interface Account {
@@ -147,19 +146,19 @@ const getIndentationClass = (level: number) => {
 // Helper function to get font weight and styling based on row type
 const getRowStyling = (row: Row) => {
   if (row.isNetTotal) {
-    return "font-bold text-slate-900 border-t-2 border-b-2 border-slate-800";
+    return "font-bold text-slate-900 dark:text-white dark:text-white border-t-2 border-b-2 border-slate-800 dark:border-white";
   }
   if (row.isTotal) {
     // Different styling for section totals vs main totals
     if (row.section && row.id.endsWith("-total")) {
-      return "font-bold text-slate-800 border-t border-b border-slate-300";
+      return "font-bold text-slate-800 dark:text-white border-t border-b border-slate-300";
     }
-    return "font-semibold text-slate-800 border-t border-b border-slate-300";
+    return "font-semibold text-slate-800 dark:text-white border-t border-b border-slate-300";
   }
   if (row.isSubheader) {
-    return "font-medium text-slate-700";
+    return "font-medium text-slate-700 dark:text-white";
   }
-  return "text-slate-600";
+  return "text-slate-600 dark:text-white";
 };
 
 export default function IncomeStatementSection({
@@ -286,24 +285,38 @@ export default function IncomeStatementSection({
   // This ensures the data is persisted when the report is saved
   React.useEffect(() => {
     if (rows && rows.length > 0 && onDataUpdate) {
-      console.log('Income Statement: Capturing table data for persistence:', rows.length, 'rows')
-      onDataUpdate(rows)
+      console.log(
+        "Income Statement: Capturing table data for persistence:",
+        rows.length,
+        "rows"
+      );
+      onDataUpdate(rows);
     }
-  }, [rows, onDataUpdate])
+  }, [rows, onDataUpdate]);
 
   // Ensure data is saved to the block when it's first created and has no saved data
   React.useEffect(() => {
-    if (rows && rows.length > 0 && (!savedTableData || savedTableData.length === 0) && onDataUpdate) {
-      console.log('Income Statement: Initializing block with calculated data:', rows.length, 'rows')
-      onDataUpdate(rows)
+    if (
+      rows &&
+      rows.length > 0 &&
+      (!savedTableData || savedTableData.length === 0) &&
+      onDataUpdate
+    ) {
+      console.log(
+        "Income Statement: Initializing block with calculated data:",
+        rows.length,
+        "rows"
+      );
+      onDataUpdate(rows);
     }
-  }, [rows, savedTableData, onDataUpdate])
+  }, [rows, savedTableData, onDataUpdate]);
 
   // Determine which data to render - prioritize saved data over calculated data
   // This ensures shared reports show the correct saved data
-  const rowsToRender: Row[] = savedTableData && savedTableData.length > 0
-    ? savedTableData  // Use saved data if it exists
-    : rows  // Fall back to calculated data
+  const rowsToRender: Row[] =
+    savedTableData && savedTableData.length > 0
+      ? savedTableData // Use saved data if it exists
+      : rows; // Fall back to calculated data
 
   // Visibility logic matching financials-table.tsx
   const isRowVisible = (row: Row) => {
@@ -368,14 +381,14 @@ export default function IncomeStatementSection({
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-t-2 border-b-2 border-slate-800">
-              <th className="px-4 py-3 text-left font-semibold text-slate-900 text-xs uppercase tracking-wide">
+            <tr className="border-t-2 border-b-2 border-slate-800 dark:border-white ">
+              <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wide">
                 Account
               </th>
-              <th className="px-4 py-3 text-right font-semibold text-slate-900 text-xs uppercase tracking-wide">
+              <th className="px-4 py-3 text-right font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wide">
                 Account Type
               </th>
-              <th className="px-4 py-3 text-right font-semibold text-slate-900 text-xs uppercase tracking-wide">
+              <th className="px-4 py-3 text-right font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wide">
                 Amount
               </th>
             </tr>
@@ -395,7 +408,7 @@ export default function IncomeStatementSection({
                     {r.isSubheader && r.section && (
                       <button
                         onClick={() => r.section && toggleSection(r.section)}
-                        className="mr-3 inline-flex items-center text-slate-400 hover:text-slate-600 focus:outline-none transition-colors"
+                        className="mr-3 inline-flex items-center text-slate-400 dark:text-white hover:text-slate-600 dark:text-white focus:outline-none transition-colors"
                       >
                         {expandedSections[r.section || ""] ? (
                           <ChevronDownIcon className="h-3 w-3" />
@@ -468,7 +481,7 @@ export default function IncomeStatementSection({
                     />
                   </div>
                 </td>
-                <td className="px-4 py-2 text-right text-xs text-slate-600">
+                <td className="px-4 py-2 text-right text-xs text-slate-600 dark:text-white">
                   {/* Hide account type for section headers when expanded, just like amounts */}
                   {r.isSubheader && r.section
                     ? !expandedSections[r.section]

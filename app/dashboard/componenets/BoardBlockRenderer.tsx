@@ -135,7 +135,9 @@ export default function BoardBlockRenderer({
   // Render sparkline function - defined at the top for reuse across all cases
   const renderSparkline = (values: number[] = []) => {
     if (!values || values.length < 2) {
-      return <div className="h-8 bg-secondary dark:bg-gray-700 rounded opacity-50" />;
+      return (
+        <div className="h-8 bg-secondary dark:bg-gray-700 rounded opacity-50" />
+      );
     }
 
     const min = Math.min(...values);
@@ -337,8 +339,8 @@ export default function BoardBlockRenderer({
         // For board view, render only the text content without wrapper
         const textBlock = block as TextBlock;
         return (
-          <div className="w-full h-full p-4">
-            <div className="prose max-w-none">
+          <div className="w-full h-full p-4 dashboard-text-container">
+            <div className="prose max-w-none text-responsive-base">
               {textBlock.content ||
                 "This is a sample text block. You can edit this content to add your own text, headings, or descriptions."}
             </div>
@@ -908,9 +910,12 @@ export default function BoardBlockRenderer({
         };
 
         return (
-          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm">
-            <div className="flex items-center justify-between border-b border-border pb-2 mb-2">
-              <div className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm kpi-card-container">
+            <div className="kpi-card-header">
+              <div
+                className="dashboard-text-title"
+                title={metricBlock.title || "Metric"}
+              >
                 {metricBlock.title || "Metric"}
               </div>
 
@@ -1021,80 +1026,86 @@ export default function BoardBlockRenderer({
               </div>
             </div>
 
-            <div className="text-2xl font-semibold text-foreground mb-2">
-              {formatValue(
-                metricData.value,
-                metricData.format,
-                metricData.decimals
+            <div className="kpi-card-content">
+              <div className="kpi-card-value-section">
+                <div className="dashboard-text-value">
+                  {formatValue(
+                    metricData.value,
+                    metricData.format,
+                    metricData.decimals
+                  )}
+                </div>
+              </div>
+
+              {/* Loading indicator for data processing */}
+              {!contextFinancialData && (
+                <div className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
+                  <svg
+                    className="w-3 h-3 animate-spin"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
+                  Using demo data
+                </div>
               )}
-            </div>
 
-            {/* Loading indicator for data processing */}
-            {!contextFinancialData && (
-              <div className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
-                <svg
-                  className="w-3 h-3 animate-spin"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  ></circle>
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  ></path>
-                </svg>
-                Using demo data
-              </div>
-            )}
+              {/* Data source and period indicator */}
+              {contextFinancialData && (
+                <div className="text-xs text-muted-foreground mb-2">
+                  <span className="font-medium">Data:</span>{" "}
+                  {Object.keys(contextFinancialData).length} periods
+                  {contextPeriod && (
+                    <span className="ml-2">
+                      ({contextPeriod.startMonth} - {contextPeriod.endMonth})
+                    </span>
+                  )}
+                </div>
+              )}
 
-            {/* Data source and period indicator */}
-            {contextFinancialData && (
-              <div className="text-xs text-muted-foreground mb-2">
-                <span className="font-medium">Data:</span>{" "}
-                {Object.keys(contextFinancialData).length} periods
-                {contextPeriod && (
-                  <span className="ml-2">
-                    ({contextPeriod.startMonth} - {contextPeriod.endMonth})
+              {metricData.delta && (
+                <div className="kpi-card-trend-section">
+                  <span
+                    className={`dashboard-text-trend inline-flex items-center gap-1 ${
+                      metricData.delta.tone === "negative"
+                        ? "text-red-600 dark:text-red-400"
+                        : metricData.delta.tone === "neutral"
+                        ? "text-muted-foreground"
+                        : "text-green-600 dark:text-green-400"
+                    }`}
+                  >
+                    <span className="flex-shrink-0">
+                      {metricData.delta.direction === "down" ? "↓" : "↑"}
+                      {metricData.delta.value}
+                    </span>
                   </span>
-                )}
+                  <span className="dashboard-text-secondary flex-shrink-0">
+                    from last period
+                  </span>
+                </div>
+              )}
+              <div className="kpi-card-sparkline">
+                {renderSparkline(metricData.sparkline)}
               </div>
-            )}
-
-            {metricData.delta && (
-              <div className="flex items-center gap-2 text-sm mb-3">
-                <span
-                  className={`inline-flex items-center gap-1 ${
-                    metricData.delta.tone === "negative"
-                      ? "text-red-600 dark:text-red-400"
-                      : metricData.delta.tone === "neutral"
-                      ? "text-muted-foreground"
-                      : "text-green-600 dark:text-green-400"
-                  }`}
-                >
-                  {metricData.delta.direction === "down" ? "↓" : "↑"}
-                  {metricData.delta.value}
-                </span>
-                <span className="text-muted-foreground">
-                  from last period
-                </span>
-              </div>
-            )}
-            <div className="mt-auto">
-              {renderSparkline(metricData.sparkline)}
             </div>
 
             {/* Metric summary */}
-            <div className="mt-3 text-xs text-muted-foreground border-t border-gray-900 pt-2">
+            <div className="mt-3 text-responsive-xs text-muted-foreground border-t border-gray-900 pt-2">
               <div className="font-medium mb-1">Summary:</div>
-              <div className="leading-relaxed">
+              <div className="leading-relaxed text-truncate-multiline-3">
                 {(() => {
                   const metricType = element.data?.metricType || "revenue";
                   const summaries: { [key: string]: string } = {
@@ -1574,9 +1585,12 @@ export default function BoardBlockRenderer({
         const metrics = calculateGroupedMetrics();
 
         return (
-          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm">
-            <div className="flex items-center justify-between border-b border-border pb-2 mb-4">
-              <div className="text-sm font-semibold text-foreground">
+          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm kpi-card-container">
+            <div className="kpi-card-header">
+              <div
+                className="dashboard-text-title"
+                title={groupedMetricsBlock.title || "Key Financial Metrics"}
+              >
                 {groupedMetricsBlock.title || "Key Financial Metrics"}
               </div>
 
@@ -1749,19 +1763,22 @@ export default function BoardBlockRenderer({
               {metrics.map((metric, index) => (
                 <div
                   key={metric.id}
-                  className="text-center p-3 bg-muted rounded-lg border border-border hover:border-blue-300 transition-colors"
+                  className="text-center p-3 bg-muted rounded-lg border border-border hover:border-blue-300 transition-colors min-w-0"
                 >
-                  <div className="text-lg font-semibold text-foreground mb-1">
+                  <div className="text-responsive-lg font-semibold text-foreground mb-1 break-words">
                     {metric.value}
                   </div>
-                  <div className="text-xs text-muted-foreground mb-2 capitalize">
+                  <div
+                    className="text-responsive-xs text-muted-foreground mb-2 capitalize truncate"
+                    title={metric.label}
+                  >
                     {metric.label}
                   </div>
 
                   {/* Trend indicator */}
-                  <div className="flex items-center justify-center gap-1 text-xs">
+                  <div className="flex items-center justify-center gap-1 text-responsive-xs">
                     <span
-                      className={`inline-flex items-center gap-1 ${
+                      className={`dashboard-text-trend inline-flex items-center gap-1 ${
                         metric.trend === "up"
                           ? "text-green-600 dark:text-green-400"
                           : metric.trend === "down"
@@ -1769,12 +1786,14 @@ export default function BoardBlockRenderer({
                           : "text-muted-foreground"
                       }`}
                     >
-                      {metric.trend === "up"
-                        ? "↑"
-                        : metric.trend === "down"
-                        ? "↓"
-                        : "→"}
-                      {metric.change}
+                      <span className="flex-shrink-0">
+                        {metric.trend === "up"
+                          ? "↑"
+                          : metric.trend === "down"
+                          ? "↓"
+                          : "→"}
+                        {metric.change}
+                      </span>
                     </span>
                   </div>
 
@@ -1812,9 +1831,9 @@ export default function BoardBlockRenderer({
             </div>
 
             {/* Summary */}
-            <div className="mt-4 text-xs text-muted-foreground border-t border-gray-100 pt-3">
+            <div className="mt-4 text-responsive-xs text-muted-foreground border-t border-gray-100 pt-3">
               <div className="font-medium mb-1">Summary:</div>
-              <div className="leading-relaxed">
+              <div className="leading-relaxed text-truncate-multiline-3">
                 {`Displaying ${metrics.length} key financial metrics across ${
                   groupedContextFinancialData
                     ? Object.keys(groupedContextFinancialData).length

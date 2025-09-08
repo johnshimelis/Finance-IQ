@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { AlertTriangle, Eye, Lock, Home, LogIn, UserPlus } from "lucide-react";
 import Board from "../../../componenets/board";
 import { BoardFinanceProvider } from "../../../componenets/BoardFinanceContext";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 interface BoardData {
   id: string;
@@ -22,8 +23,6 @@ interface BoardData {
   is_public: boolean;
   public_key: string;
 }
-
-
 
 export default function PublicBoardPage() {
   const params = useParams();
@@ -43,8 +42,8 @@ export default function PublicBoardPage() {
     localStorage.setItem("redirectAfterLogin", currentPath);
     console.log("Stored redirect path for login:", currentPath);
 
-    // Force a full page navigation to ensure providers are properly initialized
-    window.location.href = "/log-in";
+    // Use Next.js router for navigation
+    router.push("/log-in");
   };
 
   const handleSignUpClick = (e: React.MouseEvent) => {
@@ -74,8 +73,10 @@ export default function PublicBoardPage() {
         // Get the current origin dynamically
         const currentOrigin = window.location.origin;
         console.log("🌐 Current origin:", currentOrigin);
-        
-        const apiUrl = `/api/saved-boards/private/${publicKey}?baseUrl=${encodeURIComponent(currentOrigin)}`;
+
+        const apiUrl = `/api/saved-boards/private/${publicKey}?baseUrl=${encodeURIComponent(
+          currentOrigin
+        )}`;
         console.log("🔗 Calling API:", apiUrl);
         console.log("🔑 Public Key from params:", publicKey);
 
@@ -91,7 +92,9 @@ export default function PublicBoardPage() {
 
         if (!response.ok) {
           if (response.status === 401) {
-            throw new Error("Authentication required to access this private board");
+            throw new Error(
+              "Authentication required to access this private board"
+            );
           } else if (response.status === 403) {
             throw new Error("You don't have permission to access this board");
           } else if (response.status === 404) {
@@ -101,9 +104,7 @@ export default function PublicBoardPage() {
         }
 
         if (!result.success) {
-          throw new Error(
-            result.error || "Board not found or access denied"
-          );
+          throw new Error(result.error || "Board not found or access denied");
         }
 
         console.log("=== PUBLIC BOARD DATA RECEIVED ===");
@@ -130,18 +131,12 @@ export default function PublicBoardPage() {
   }, [publicKey]);
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-muted flex items-center justify-center">
-        <div className="text-center">
-          <LoadingScreen />
-          <p className="mt-4 text-muted-foreground">Loading board...</p>
-        </div>
-      </div>
-    );
+    return <LoadingScreen />;
   }
 
   if (error) {
-    const isAuthError = error.includes("Authentication required") || error.includes("permission");
+    const isAuthError =
+      error.includes("Authentication required") || error.includes("permission");
 
     return (
       <div className="min-h-screen bg-muted flex items-center justify-center">
@@ -202,6 +197,7 @@ export default function PublicBoardPage() {
           </button>
 
           <div className="flex items-center space-x-2 md:space-x-4 ml-12 md:ml-24">
+            <ThemeToggle />
             <button
               onClick={handleLoginClick}
               className="px-4 py-2 border-2 border-white/30 rounded-lg text-white hover:border-[#3788d8] hover:text-[#3788d8] transition-all duration-300"

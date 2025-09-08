@@ -378,10 +378,10 @@ export default function CashMovementsSummary({
       <div className="space-y-2">
         {/* Opening Balance */}
         <div className="bg-[#59C1E8]/20 rounded-md p-4 flex justify-between items-center">
-          <div className="text-slate-700 font-medium text-lg mr-2">
+          <div className=" font-medium text-lg mr-2">
             Opening Balance - {openingBalance.date}
           </div>
-          <div className="text-slate-700 font-medium text-lg">
+          <div className=" font-medium text-lg">
             {formatCurrency(openingBalance.value)}
           </div>
         </div>
@@ -451,7 +451,7 @@ export default function CashMovementsSummary({
                       ></div>
                     )}
                     <span
-                      className={`text-slate-700 dark:text-slate-300 ${
+                      className={` dark:text-slate-300 ${
                         item.isGrossProfit ||
                         item.isEBIT ||
                         item.isOperatingCashFlow ||
@@ -468,7 +468,7 @@ export default function CashMovementsSummary({
                     {item.type === "summary" ? (
                       <div className="flex justify-center h-full items-center">
                         <div
-                          className={`text-slate-700 font-medium ${
+                          className={` font-medium ${
                             item.isGrossProfit ||
                             item.isEBIT ||
                             item.isOperatingCashFlow ||
@@ -551,10 +551,10 @@ export default function CashMovementsSummary({
 
         {/* Closing Balance */}
         <div className="bg-[#59C1E8]/20 rounded-md p-4 flex justify-between items-center">
-          <div className="text-slate-700 font-medium text-lg mr-2">
+          <div className="font-medium text-lg mr-2">
             Closing Balance - {closingBalance.date}
           </div>
-          <div className="text-slate-700 font-medium text-lg">
+          <div className="font-medium text-lg">
             {formatCurrency(closingBalance.value)}
           </div>
         </div>
