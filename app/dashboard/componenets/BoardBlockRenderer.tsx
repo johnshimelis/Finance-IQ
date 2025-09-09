@@ -116,8 +116,8 @@ interface BoardBlockRendererProps {
 }
 
 // Default functions for board context
-const mockOnUpdate = (block: any) => {};
-const mockOnDelete = (blockId: string) => {};
+const mockOnUpdate = (block: any) => { };
+const mockOnDelete = (blockId: string) => { };
 
 export default function BoardBlockRenderer({
   element,
@@ -135,7 +135,9 @@ export default function BoardBlockRenderer({
   // Render sparkline function - defined at the top for reuse across all cases
   const renderSparkline = (values: number[] = []) => {
     if (!values || values.length < 2) {
-      return <div className="h-8 bg-secondary dark:bg-gray-700 rounded opacity-50" />;
+      return (
+        <div className="h-8 bg-secondary dark:bg-gray-700 rounded opacity-50" />
+      );
     }
 
     const min = Math.min(...values);
@@ -193,12 +195,12 @@ export default function BoardBlockRenderer({
           individualMetricDemo &&
           individualMetricDemo.metricTypes &&
           individualMetricDemo.metricTypes[
-            metricType as keyof typeof individualMetricDemo.metricTypes
+          metricType as keyof typeof individualMetricDemo.metricTypes
           ]
         ) {
           metricData =
             individualMetricDemo.metricTypes[
-              metricType as keyof typeof individualMetricDemo.metricTypes
+            metricType as keyof typeof individualMetricDemo.metricTypes
             ];
         } else {
           // Provide fallback data if demo data is not available
@@ -337,8 +339,8 @@ export default function BoardBlockRenderer({
         // For board view, render only the text content without wrapper
         const textBlock = block as TextBlock;
         return (
-          <div className="w-full h-full p-4">
-            <div className="prose max-w-none">
+          <div className="w-full h-full p-4 dashboard-text-container">
+            <div className="prose max-w-none text-responsive-base">
               {textBlock.content ||
                 "This is a sample text block. You can edit this content to add your own text, headings, or descriptions."}
             </div>
@@ -381,7 +383,7 @@ export default function BoardBlockRenderer({
               const metricType = element.data?.metricType || "revenue";
               const demoData =
                 DEMO_DATA_CONTRACTS.individualMetric?.metricTypes?.[
-                  metricType as keyof typeof DEMO_DATA_CONTRACTS.individualMetric.metricTypes
+                metricType as keyof typeof DEMO_DATA_CONTRACTS.individualMetric.metricTypes
                 ];
 
               if (demoData) {
@@ -812,14 +814,14 @@ export default function BoardBlockRenderer({
             const delta =
               previousValue > 0
                 ? {
-                    value: `${(
-                      ((currentValue - previousValue) / previousValue) *
-                      100
-                    ).toFixed(1)}%`,
-                    direction: currentValue >= previousValue ? "up" : "down",
-                    tone:
-                      currentValue >= previousValue ? "positive" : "negative",
-                  }
+                  value: `${(
+                    ((currentValue - previousValue) / previousValue) *
+                    100
+                  ).toFixed(1)}%`,
+                  direction: currentValue >= previousValue ? "up" : "down",
+                  tone:
+                    currentValue >= previousValue ? "positive" : "negative",
+                }
                 : null;
 
             // Determine format based on metric type
@@ -908,9 +910,12 @@ export default function BoardBlockRenderer({
         };
 
         return (
-          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm">
-            <div className="flex items-center justify-between border-b border-border pb-2 mb-2">
-              <div className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm kpi-card-container">
+            <div className="kpi-card-header">
+              <div
+                className="dashboard-text-title"
+                title={metricBlock.title || "Metric"}
+              >
                 {metricBlock.title || "Metric"}
               </div>
 
@@ -1021,80 +1026,85 @@ export default function BoardBlockRenderer({
               </div>
             </div>
 
-            <div className="text-2xl font-semibold text-foreground mb-2">
-              {formatValue(
-                metricData.value,
-                metricData.format,
-                metricData.decimals
+            <div className="kpi-card-content">
+              <div className="kpi-card-value-section">
+                <div className="dashboard-text-value">
+                  {formatValue(
+                    metricData.value,
+                    metricData.format,
+                    metricData.decimals
+                  )}
+                </div>
+              </div>
+
+              {/* Loading indicator for data processing */}
+              {!contextFinancialData && (
+                <div className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
+                  <svg
+                    className="w-3 h-3 animate-spin"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
+                  Using demo data
+                </div>
               )}
-            </div>
 
-            {/* Loading indicator for data processing */}
-            {!contextFinancialData && (
-              <div className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
-                <svg
-                  className="w-3 h-3 animate-spin"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  ></circle>
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  ></path>
-                </svg>
-                Using demo data
-              </div>
-            )}
+              {/* Data source and period indicator */}
+              {contextFinancialData && (
+                <div className="text-xs text-muted-foreground mb-2">
+                  <span className="font-medium">Data:</span>{" "}
+                  {Object.keys(contextFinancialData).length} periods
+                  {contextPeriod && (
+                    <span className="ml-2">
+                      ({contextPeriod.startMonth} - {contextPeriod.endMonth})
+                    </span>
+                  )}
+                </div>
+              )}
 
-            {/* Data source and period indicator */}
-            {contextFinancialData && (
-              <div className="text-xs text-muted-foreground mb-2">
-                <span className="font-medium">Data:</span>{" "}
-                {Object.keys(contextFinancialData).length} periods
-                {contextPeriod && (
-                  <span className="ml-2">
-                    ({contextPeriod.startMonth} - {contextPeriod.endMonth})
-                  </span>
-                )}
-              </div>
-            )}
-
-            {metricData.delta && (
-              <div className="flex items-center gap-2 text-sm mb-3">
-                <span
-                  className={`inline-flex items-center gap-1 ${
-                    metricData.delta.tone === "negative"
+              {metricData.delta && (
+                <div className="kpi-card-trend-section">
+                  <span
+                    className={`dashboard-text-trend inline-flex items-center gap-1 ${metricData.delta.tone === "negative"
                       ? "text-red-600 dark:text-red-400"
                       : metricData.delta.tone === "neutral"
-                      ? "text-muted-foreground"
-                      : "text-green-600 dark:text-green-400"
-                  }`}
-                >
-                  {metricData.delta.direction === "down" ? "↓" : "↑"}
-                  {metricData.delta.value}
-                </span>
-                <span className="text-muted-foreground">
-                  from last period
-                </span>
+                        ? "text-muted-foreground"
+                        : "text-green-600 dark:text-green-400"
+                      }`}
+                  >
+                    <span className="flex-shrink-0">
+                      {metricData.delta.direction === "down" ? "↓" : "↑"}
+                      {metricData.delta.value}
+                    </span>
+                  </span>
+                  <span className="dashboard-text-secondary flex-shrink-0">
+                    from last period
+                  </span>
+                </div>
+              )}
+              <div className="kpi-card-sparkline">
+                {renderSparkline(metricData.sparkline)}
               </div>
-            )}
-            <div className="mt-auto">
-              {renderSparkline(metricData.sparkline)}
             </div>
 
             {/* Metric summary */}
-            <div className="mt-3 text-xs text-muted-foreground border-t border-gray-900 pt-2">
+            <div className="mt-3 text-responsive-xs text-muted-foreground border-t border-gray-900 pt-2">
               <div className="font-medium mb-1">Summary:</div>
-              <div className="leading-relaxed">
+              <div className="leading-relaxed text-truncate-multiline-3">
                 {(() => {
                   const metricType = element.data?.metricType || "revenue";
                   const summaries: { [key: string]: string } = {
@@ -1404,7 +1414,7 @@ export default function BoardBlockRenderer({
                             periodValue =
                               periodValue > 0
                                 ? periodValue /
-                                  Math.abs(parseFloat(item.balance || "0") || 0)
+                                Math.abs(parseFloat(item.balance || "0") || 0)
                                 : 0;
                           }
                           break;
@@ -1425,7 +1435,7 @@ export default function BoardBlockRenderer({
                             periodValue =
                               periodValue > 0
                                 ? periodValue /
-                                  Math.abs(parseFloat(item.balance || "0") || 0)
+                                Math.abs(parseFloat(item.balance || "0") || 0)
                                 : 0;
                           }
                           break;
@@ -1440,10 +1450,10 @@ export default function BoardBlockRenderer({
                               periodValue =
                                 periodValue > 0
                                   ? (periodValue /
-                                      Math.abs(
-                                        parseFloat(item.balance || "0") || 0
-                                      )) *
-                                    100
+                                    Math.abs(
+                                      parseFloat(item.balance || "0") || 0
+                                    )) *
+                                  100
                                   : 0;
                             }
                           } else if (
@@ -1453,10 +1463,10 @@ export default function BoardBlockRenderer({
                             periodValue =
                               periodValue > 0
                                 ? (periodValue /
-                                    Math.abs(
-                                      parseFloat(item.balance || "0") || 0
-                                    )) *
-                                  100
+                                  Math.abs(
+                                    parseFloat(item.balance || "0") || 0
+                                  )) *
+                                100
                                 : 0;
                           }
                           break;
@@ -1489,9 +1499,8 @@ export default function BoardBlockRenderer({
                 const changePercent =
                   ((currentValue - previousValue) / previousValue) * 100;
                 trend = changePercent >= 0 ? "up" : "down";
-                change = `${
-                  changePercent >= 0 ? "+" : ""
-                }${changePercent.toFixed(1)}%`;
+                change = `${changePercent >= 0 ? "+" : ""
+                  }${changePercent.toFixed(1)}%`;
               }
 
               // Format value based on metric type
@@ -1574,9 +1583,12 @@ export default function BoardBlockRenderer({
         const metrics = calculateGroupedMetrics();
 
         return (
-          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm">
-            <div className="flex items-center justify-between border-b border-border pb-2 mb-4">
-              <div className="text-sm font-semibold text-foreground">
+          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm kpi-card-container">
+            <div className="kpi-card-header">
+              <div
+                className="dashboard-text-title"
+                title={groupedMetricsBlock.title || "Key Financial Metrics"}
+              >
                 {groupedMetricsBlock.title || "Key Financial Metrics"}
               </div>
 
@@ -1668,11 +1680,11 @@ export default function BoardBlockRenderer({
                           if (onUpdate) {
                             const currentMetrics = element.data
                               ?.metricsToShow || [
-                              "revenue",
-                              "profit",
-                              "cash",
-                              "assets",
-                            ];
+                                "revenue",
+                                "profit",
+                                "cash",
+                                "assets",
+                              ];
                             let newMetrics;
                             if (e.target.checked) {
                               newMetrics = [...currentMetrics, metric];
@@ -1751,30 +1763,34 @@ export default function BoardBlockRenderer({
                   key={metric.id}
                   className="text-center p-3 bg-card rounded-lg border border-border hover:border-blue-300 transition-colors"
                 >
-                  <div className="text-lg font-semibold text-foreground mb-1">
+                  <div className="text-responsive-lg font-semibold text-foreground mb-1 break-words">
                     {metric.value}
                   </div>
-                  <div className="text-xs text-muted-foreground mb-2 capitalize">
+                  <div
+                    className="text-responsive-xs text-muted-foreground mb-2 capitalize truncate"
+                    title={metric.label}
+                  >
                     {metric.label}
                   </div>
 
                   {/* Trend indicator */}
-                  <div className="flex items-center justify-center gap-1 text-xs">
+                  <div className="flex items-center justify-center gap-1 text-responsive-xs">
                     <span
-                      className={`inline-flex items-center gap-1 ${
-                        metric.trend === "up"
-                          ? "text-green-600 dark:text-green-400"
-                          : metric.trend === "down"
+                      className={`dashboard-text-trend inline-flex items-center gap-1 ${metric.trend === "up"
+                        ? "text-green-600 dark:text-green-400"
+                        : metric.trend === "down"
                           ? "text-red-600 dark:text-red-400"
                           : "text-muted-foreground"
-                      }`}
+                        }`}
                     >
-                      {metric.trend === "up"
-                        ? "↑"
-                        : metric.trend === "down"
-                        ? "↓"
-                        : "→"}
-                      {metric.change}
+                      <span className="flex-shrink-0">
+                        {metric.trend === "up"
+                          ? "↑"
+                          : metric.trend === "down"
+                            ? "↓"
+                            : "→"}
+                        {metric.change}
+                      </span>
                     </span>
                   </div>
 
@@ -1796,7 +1812,7 @@ export default function BoardBlockRenderer({
                                 ((value - Math.min(...metric.sparkline)) /
                                   (Math.max(...metric.sparkline) -
                                     Math.min(...metric.sparkline) || 1)) *
-                                  16;
+                                16;
                               return `${i === 0 ? "M" : "L"}${x},${y}`;
                             })
                             .join(" ")}
@@ -1812,14 +1828,13 @@ export default function BoardBlockRenderer({
             </div>
 
             {/* Summary */}
-            <div className="mt-4 text-xs text-muted-foreground border-t border-gray-100 pt-3">
+            <div className="mt-4 text-responsive-xs text-muted-foreground border-t border-gray-100 pt-3">
               <div className="font-medium mb-1">Summary:</div>
-              <div className="leading-relaxed">
-                {`Displaying ${metrics.length} key financial metrics across ${
-                  groupedContextFinancialData
-                    ? Object.keys(groupedContextFinancialData).length
-                    : 0
-                } periods. `}
+              <div className="leading-relaxed text-truncate-multiline-3">
+                {`Displaying ${metrics.length} key financial metrics across ${groupedContextFinancialData
+                  ? Object.keys(groupedContextFinancialData).length
+                  : 0
+                  } periods. `}
                 {metrics.some((m) => m.trend === "up") &&
                   "Most metrics show positive trends. "}
                 {metrics.some((m) => m.trend === "down") &&
@@ -2220,8 +2235,8 @@ export default function BoardBlockRenderer({
           <div className="w-full h-full">
             <MediaBlockComponent
               block={mediaBlock}
-              onUpdate={() => {}}
-              onDelete={() => {}}
+              onUpdate={() => { }}
+              onDelete={() => { }}
               isSelected={false}
               loggedIn={true}
               permissions={null}
@@ -2236,8 +2251,8 @@ export default function BoardBlockRenderer({
           <div className="w-full h-full">
             <ColumnWrapperComponent
               block={columnWrapperBlock}
-              onUpdate={() => {}}
-              onDelete={() => {}}
+              onUpdate={() => { }}
+              onDelete={() => { }}
               isSelected={false}
               renderChildBlock={() => null}
               loggedIn={true}
@@ -2723,48 +2738,48 @@ export default function BoardBlockRenderer({
           const grossProfitMargin =
             currentYearMetrics.revenue > 0
               ? (currentYearMetrics.grossProfit / currentYearMetrics.revenue) *
-                100
+              100
               : 0;
           const grossProfitMarginPrev =
             previousYearMetrics.revenue > 0
               ? (previousYearMetrics.grossProfit /
-                  previousYearMetrics.revenue) *
-                100
+                previousYearMetrics.revenue) *
+              100
               : 0;
 
           const operatingMargin =
             currentYearMetrics.revenue > 0
               ? (currentYearMetrics.operatingIncome /
-                  currentYearMetrics.revenue) *
-                100
+                currentYearMetrics.revenue) *
+              100
               : 0;
           const operatingMarginPrev =
             previousYearMetrics.revenue > 0
               ? (previousYearMetrics.operatingIncome /
-                  previousYearMetrics.revenue) *
-                100
+                previousYearMetrics.revenue) *
+              100
               : 0;
 
           const netProfitMargin =
             currentYearMetrics.revenue > 0
               ? (currentYearMetrics.netIncome / currentYearMetrics.revenue) *
-                100
+              100
               : 0;
           const netProfitMarginPrev =
             previousYearMetrics.revenue > 0
               ? (previousYearMetrics.netIncome / previousYearMetrics.revenue) *
-                100
+              100
               : 0;
 
           const currentRatio =
             currentYearMetrics.currentLiabilities > 0
               ? currentYearMetrics.currentAssets /
-                currentYearMetrics.currentLiabilities
+              currentYearMetrics.currentLiabilities
               : 0;
           const currentRatioPrev =
             previousYearMetrics.currentLiabilities > 0
               ? previousYearMetrics.currentAssets /
-                previousYearMetrics.currentLiabilities
+              previousYearMetrics.currentLiabilities
               : 0;
 
           const debtToEquity =
@@ -2774,20 +2789,20 @@ export default function BoardBlockRenderer({
           const debtToEquityPrev =
             previousYearMetrics.equity > 0
               ? previousYearMetrics.totalLiabilities /
-                previousYearMetrics.equity
+              previousYearMetrics.equity
               : 0;
 
           const roa =
             currentYearMetrics.totalAssets > 0
               ? (currentYearMetrics.netIncome /
-                  currentYearMetrics.totalAssets) *
-                100
+                currentYearMetrics.totalAssets) *
+              100
               : 0;
           const roaPrev =
             previousYearMetrics.totalAssets > 0
               ? (previousYearMetrics.netIncome /
-                  previousYearMetrics.totalAssets) *
-                100
+                previousYearMetrics.totalAssets) *
+              100
               : 0;
 
           const roe =
@@ -2797,7 +2812,7 @@ export default function BoardBlockRenderer({
           const roePrev =
             previousYearMetrics.equity > 0
               ? (previousYearMetrics.netIncome / previousYearMetrics.equity) *
-                100
+              100
               : 0;
 
           const metrics = [
@@ -2965,17 +2980,15 @@ export default function BoardBlockRenderer({
             currentYearMetrics.revenue > 0 &&
             currentYearMetrics.netIncome > 0
           ) {
-            summary += ` Revenue growth of ${
-              calculateChange(
-                currentYearMetrics.revenue,
-                previousYearMetrics.revenue
-              ).change
-            } supported by ${
-              calculateChange(
+            summary += ` Revenue growth of ${calculateChange(
+              currentYearMetrics.revenue,
+              previousYearMetrics.revenue
+            ).change
+              } supported by ${calculateChange(
                 currentYearMetrics.netIncome,
                 previousYearMetrics.netIncome
               ).change
-            } net income growth. `;
+              } net income growth. `;
           }
 
           if (currentRatio > 2) {
@@ -3089,13 +3102,12 @@ export default function BoardBlockRenderer({
                           {metric.name}
                         </div>
                         <div
-                          className={`text-xs px-2 py-1 rounded-full ${
-                            metric.trend === "up"
-                              ? "bg-green-100 text-green-800 dark:text-green-300"
-                              : metric.trend === "down"
+                          className={`text-xs px-2 py-1 rounded-full ${metric.trend === "up"
+                            ? "bg-green-100 text-green-800 dark:text-green-300"
+                            : metric.trend === "down"
                               ? "bg-red-100 text-red-800"
                               : "bg-secondary text-foreground"
-                          }`}
+                            }`}
                         >
                           {metric.change}
                         </div>
@@ -3123,19 +3135,18 @@ export default function BoardBlockRenderer({
                       {/* Trend indicator */}
                       <div className="flex items-center justify-center mt-2">
                         <span
-                          className={`text-xs font-medium ${
-                            metric.trend === "up"
-                              ? "text-green-600 dark:text-green-400"
-                              : metric.trend === "down"
+                          className={`text-xs font-medium ${metric.trend === "up"
+                            ? "text-green-600 dark:text-green-400"
+                            : metric.trend === "down"
                               ? "text-red-600 dark:text-red-400"
                               : "text-muted-foreground"
-                          }`}
+                            }`}
                         >
                           {metric.trend === "up"
                             ? "↗"
                             : metric.trend === "down"
-                            ? "↘"
-                            : "→"}{" "}
+                              ? "↘"
+                              : "→"}{" "}
                           {metric.change}
                         </span>
                       </div>
@@ -3160,13 +3171,12 @@ export default function BoardBlockRenderer({
                           {metric.name}
                         </div>
                         <div
-                          className={`text-xs px-2 py-1 rounded-full ${
-                            metric.trend === "up"
-                              ? "bg-green-100 text-green-800 dark:text-green-300"
-                              : metric.trend === "down"
+                          className={`text-xs px-2 py-1 rounded-full ${metric.trend === "up"
+                            ? "bg-green-100 text-green-800 dark:text-green-300"
+                            : metric.trend === "down"
                               ? "bg-red-100 text-red-800"
                               : "bg-secondary text-foreground"
-                          }`}
+                            }`}
                         >
                           {metric.change}
                         </div>
@@ -3194,19 +3204,18 @@ export default function BoardBlockRenderer({
                       {/* Trend indicator */}
                       <div className="flex items-center justify-center mt-2">
                         <span
-                          className={`text-xs font-medium ${
-                            metric.trend === "up"
-                              ? "text-green-600 dark:text-green-400"
-                              : metric.trend === "down"
+                          className={`text-xs font-medium ${metric.trend === "up"
+                            ? "text-green-600 dark:text-green-400"
+                            : metric.trend === "down"
                               ? "text-red-600 dark:text-red-400"
                               : "text-muted-foreground"
-                          }`}
+                            }`}
                         >
                           {metric.trend === "up"
                             ? "↗"
                             : metric.trend === "down"
-                            ? "↘"
-                            : "→"}{" "}
+                              ? "↘"
+                              : "→"}{" "}
                           {metric.change}
                         </span>
                       </div>
@@ -3231,13 +3240,12 @@ export default function BoardBlockRenderer({
                           {metric.name}
                         </div>
                         <div
-                          className={`text-xs px-2 py-1 rounded-full ${
-                            metric.trend === "up"
-                              ? "bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-300 dark:text-green-300"
-                              : metric.trend === "down"
+                          className={`text-xs px-2 py-1 rounded-full ${metric.trend === "up"
+                            ? "bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-300 dark:text-green-300"
+                            : metric.trend === "down"
                               ? "bg-red-100 dark:bg-red-900/20 text-red-800 dark:text-red-300"
                               : "bg-secondary dark:bg-gray-600 text-foreground dark:text-gray-300"
-                          }`}
+                            }`}
                         >
                           {metric.change}
                         </div>
@@ -3265,19 +3273,18 @@ export default function BoardBlockRenderer({
                       {/* Trend indicator */}
                       <div className="flex items-center justify-center mt-2">
                         <span
-                          className={`text-xs font-medium ${
-                            metric.trend === "up"
-                              ? "text-green-600 dark:text-green-400"
-                              : metric.trend === "down"
+                          className={`text-xs font-medium ${metric.trend === "up"
+                            ? "text-green-600 dark:text-green-400"
+                            : metric.trend === "down"
                               ? "text-red-600 dark:text-red-400"
                               : "text-muted-foreground"
-                          }`}
+                            }`}
                         >
                           {metric.trend === "up"
                             ? "↗"
                             : metric.trend === "down"
-                            ? "↘"
-                            : "→"}{" "}
+                              ? "↘"
+                              : "→"}{" "}
                           {metric.change}
                         </span>
                       </div>

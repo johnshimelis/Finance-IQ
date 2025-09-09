@@ -170,7 +170,7 @@ const layouts = useMemo(() => {
       w: element.width,
       h: element.height,
       // Use element-specific constraints if available, fallback to global constraints
-      minW: element.minWidth || blockOption?.minWidth || resizeConfig.minW,
+        minW: element.minWidth || blockOption?.minWidth || resizeConfig.minW,
       minH: element.minHeight || blockOption?.minHeight || resizeConfig.minH,
       maxW: element.maxWidth || blockOption?.maxWidth || resizeConfig.maxW,
       maxH: element.maxHeight || blockOption?.maxHeight || resizeConfig.maxH,

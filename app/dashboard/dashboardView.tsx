@@ -20,6 +20,7 @@ import {
   Target,
   Wallet,
 } from "lucide-react";
+import NetSuiteExpirationBar from "@/components/netsuite-expiration-bar";
 
 export default function Dashboard() {
   const [activeView, setActiveView] = useState<DashboardView>("kpi");
@@ -106,7 +107,8 @@ export default function Dashboard() {
 
   return (
     <div className="flex h-screen flex-col">
-      <Navbar />
+      {/* <NetSuiteExpirationBar />
+      <Navbar /> */}
       <div className="flex flex-1 overflow-hidden">
         <Sidebar onViewChange={handleViewChange} activeView={activeView} />
         <main className="flex-1 overflow-auto bg-muted p-6">

@@ -1,0 +1,186 @@
+/* Block container that supports flexible layouts */
+.block-container {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 1rem;
+  width: 100%;
+  min-height: 2rem;
+  margin-bottom: 1rem;
+  align-items: flex-start;
+}
+
+/* Individual resizable block styling */
+.resizable-block {
+  position: relative;
+  min-width: 50%;
+  max-width: 100%;
+  flex-shrink: 0; /* Prevent shrinking */
+  flex-grow: 0; /* Prevent growing to fill space */
+  margin-bottom: 2rem; /* Space for controls */
+  overflow: hidden; /* Prevent content overflow */
+  transform: translateZ(0); /* Force hardware acceleration */
+  z-index: 1;
+  isolation: isolate; /* Create new stacking context */
+}
+
+/* Remove transition during resize for smooth interaction */
+.resizable-block.resizing {
+  transition: none !important;
+  will-change: width;
+  z-index: 50;
+}
+
+/* Resize handle styling */
+.resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 100%;
+  cursor: ew-resize;
+  background: transparent;
+  transition: background-color 0.15s ease;
+  z-index: 30 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateZ(0); /* Force hardware acceleration */
+}
+
+.resize-handle:hover {
+  background-color: rgba(59, 130, 246, 0.1);
+}
+
+.resize-handle::after {
+  content: '';
+  width: 4px;
+  height: 32px;
+  background-color: rgb(59, 130, 246);
+  border-radius: 2px;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.resize-handle:hover::after {
+  opacity: 1;
+}
+
+/* Resize handle visibility is controlled by React state, not CSS */
+
+/* Make block content more compact */
+.resizable-block .card {
+  padding: 0.75rem;
+}
+
+.resizable-block .card-header {
+  padding-bottom: 0.5rem;
+}
+
+.resizable-block .card-content {
+  padding: 0.75rem;
+  padding-top: 0;
+}
+
+.resizable-block table {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.resizable-block h1,
+.resizable-block h2,
+.resizable-block h3 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.resizable-block p:not(.card-title):not([class*="text-"]),
+.resizable-block div:not(.card-title):not([class*="text-"]) {
+  font-size: 0.875rem;
+  line-height: 1rem;
+}
+
+/* Responsive behavior */
+@media (max-width: 768px) {
+  .block-container {
+    flex-direction: column;
+  }
+  
+  .resizable-block {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+  }
+  
+  .resize-handle,
+  .block-controls {
+    display: none;
+  }
+}
+
+/* Prevent text selection during resize */
+.resizing * {
+  user-select: none !important;
+  pointer-events: none !important;
+}
+
+/* Visual feedback during resize */
+.resizable-block.resizing {
+  /* Remove all border and box-shadow */
+  box-shadow: none;
+  border: none;
+  border-radius: 4px;
+}
+
+/* Animation for width changes - only when not resizing */
+.resizable-block:not(.resizing) {
+  transition: width 0.15s ease-out, flex-basis 0.15s ease-out;
+}
+
+/* Ensure width is properly applied */
+.resizable-block {
+  width: var(--block-width, 100%) !important;
+  flex-basis: var(--block-width, 100%) !important;
+}
+
+/* All blocks should maintain their exact size and position */
+.resizable-block {
+  flex-grow: 0; /* Never grow to fill space */
+  flex-shrink: 0; /* Never shrink from their set size */
+}
+
+/* Smooth hover transitions */
+.resizable-block {
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* Button positioning and styling */
+.resizable-block .reset-button {
+  position: absolute;
+  top: -2rem;
+  right: 0;
+  z-index: 30;
+  height: 1.5rem;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  background: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Resize feedback tooltip */
+.resize-tooltip {
+  position: absolute;
+  top: -1.5rem;
+  left: 0;
+  background: rgb(37, 99, 235);
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  z-index: 30;
+  white-space: nowrap;
+}
+
+/* Block controls */
+.block-controls {
+  z-index: 40 !important;
+} 

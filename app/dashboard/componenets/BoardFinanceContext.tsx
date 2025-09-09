@@ -4,8 +4,10 @@ import React, {
   ReactNode,
   useState,
   useEffect,
+  useMemo,
 } from "react";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
+import { useDateContext } from "@/app/context/DateContext";
 import { createClient } from "@/utils/supabase/client";
 import { getDemoFinancialData } from "@/app/lib/demoData";
 
@@ -21,6 +23,70 @@ interface FinancialDataItem {
   statement?: string;
   [key: string]: any;
 }
+
+// Helper functions for date conversion and filtering
+const formatDateToMonthYear = (dateString: string): string => {
+  const date = new Date(dateString);
+  const monthNames = [
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+  ];
+  const month = monthNames[date.getMonth()];
+  const year = date.getFullYear().toString();
+  return `${month}-${year}`;
+};
+
+const parsePeriodToDate = (period: string): Date => {
+  const [month, year] = period.split("-");
+  const monthNames = [
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+  ];
+  const monthIndex = monthNames.indexOf(month.toLowerCase());
+  return new Date(parseInt(year), monthIndex);
+};
+
+const filterFinancialDataByTimeRange = (
+  data: { [key: string]: FinancialDataItem[] } | null,
+  startDate: string | null,
+  endDate: string | null
+): { [key: string]: FinancialDataItem[] } | null => {
+  if (!data || !startDate || !endDate) return data;
+
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+
+  const filteredData: { [key: string]: FinancialDataItem[] } = {};
+
+  Object.keys(data).forEach((period) => {
+    const periodDate = parsePeriodToDate(period);
+    if (periodDate >= start && periodDate <= end) {
+      filteredData[period] = data[period];
+    }
+  });
+
+  return filteredData;
+};
 
 interface Account {
   id: string;
@@ -81,22 +147,70 @@ export function BoardFinanceProvider({
   publicBoardData?: any;
 }) {
   const { selectedInstance } = useNetSuiteInstance();
-  const [financialData, setFinancialData] = useState<{
+  const {
+    year,
+    month,
+    viewMode,
+    activeQuarter,
+    startDate,
+    endDate,
+    isInitialized,
+  } = useDateContext();
+
+  const [rawFinancialData, setRawFinancialData] = useState<{
     [key: string]: FinancialDataItem[];
   } | null>(null);
-  const [selectedPeriod, setSelectedPeriod] = useState({
-    startMonth: "january-2024",
-    endMonth: "december-2024",
-    viewMode: "monthly" as "monthly" | "quarterly" | "yearly",
-    month: "01",
-    year: "2024",
-    activeQuarter: 1,
-  });
   const [loadingFinancialData, setLoadingFinancialData] = useState(false);
   const [errorFinancialData, setErrorFinancialData] = useState<string | null>(
     null
   );
   const [accountsData, setAccountsData] = useState<Account[] | null>(null);
+
+  // Create selectedPeriod from global DateContext
+  const selectedPeriod = useMemo(() => {
+    if (!isInitialized) {
+      return {
+        startMonth: "january-2024",
+        endMonth: "december-2024",
+        viewMode: "monthly" as "monthly" | "quarterly" | "yearly",
+        month: "01",
+        year: "2024",
+        activeQuarter: 1,
+      };
+    }
+
+    return {
+      startMonth: startDate ? formatDateToMonthYear(startDate) : "january-2024",
+      endMonth: endDate ? formatDateToMonthYear(endDate) : "december-2024",
+      viewMode: viewMode as "monthly" | "quarterly" | "yearly",
+      month: month,
+      year: year,
+      activeQuarter: activeQuarter,
+    };
+  }, [year, month, viewMode, activeQuarter, startDate, endDate, isInitialized]);
+
+  // Filter financial data based on time range from Settings
+  const financialData = useMemo(() => {
+    const filtered = filterFinancialDataByTimeRange(
+      rawFinancialData,
+      startDate,
+      endDate
+    );
+
+    // Debug logging for time range filtering
+    if (rawFinancialData && (startDate || endDate)) {
+      console.log("🔍 BoardFinanceContext: Time range filtering applied");
+      console.log("Raw data periods:", Object.keys(rawFinancialData).length);
+      console.log(
+        "Filtered data periods:",
+        filtered ? Object.keys(filtered).length : 0
+      );
+      console.log("Time range from Settings:", { startDate, endDate });
+      console.log("Selected period:", selectedPeriod);
+    }
+
+    return filtered;
+  }, [rawFinancialData, startDate, endDate, selectedPeriod]);
 
   // Fetch financial data with retry mechanism
   const fetchFinancialData = async (retryCount = 0) => {
@@ -213,7 +327,9 @@ export function BoardFinanceProvider({
       if (financeData.success && financeData.data) {
         // Store all financial data
         if (financeData.data.financial_data) {
-          console.log("=== BoardFinanceContext: Setting Financial Data ===");
+          console.log(
+            "=== BoardFinanceContext: Setting Raw Financial Data ==="
+          );
           console.log(
             "Data source:",
             selectedInstance?.id === "demo-instance" ? "DEMO DATA" : "DATABASE"
@@ -232,85 +348,12 @@ export function BoardFinanceProvider({
           if (Array.isArray(firstPeriodData)) {
             console.log("First period sample:", firstPeriodData.slice(0, 2));
           }
-          console.log("=== End Financial Data Debug ===");
+          console.log("=== End Raw Financial Data Debug ===");
 
-          setFinancialData(financeData.data.financial_data);
+          setRawFinancialData(financeData.data.financial_data);
 
-          // Find available periods and set initial period
-          const monthsWithData = Object.keys(financeData.data.financial_data);
-          if (monthsWithData.length > 0) {
-            // Sort months chronologically
-            monthsWithData.sort((a, b) => {
-              const [aMonth, aYear] = a.split("-");
-              const [bMonth, bYear] = b.split("-");
-
-              if (aYear !== bYear) {
-                return parseInt(aYear) - parseInt(bYear);
-              }
-
-              const monthOrder = {
-                january: 0,
-                february: 1,
-                march: 2,
-                april: 3,
-                may: 4,
-                june: 5,
-                july: 6,
-                august: 7,
-                september: 8,
-                october: 9,
-                november: 10,
-                december: 11,
-              };
-
-              return (
-                monthOrder[aMonth.toLowerCase() as keyof typeof monthOrder] -
-                monthOrder[bMonth.toLowerCase() as keyof typeof monthOrder]
-              );
-            });
-
-            // Use the last available month
-            const lastAvailableMonth =
-              monthsWithData[monthsWithData.length - 1];
-            const [monthName, year] = lastAvailableMonth.split("-");
-
-            // Convert month name to number
-            const monthToNumber = {
-              january: "01",
-              february: "02",
-              march: "03",
-              april: "04",
-              may: "05",
-              june: "06",
-              july: "07",
-              august: "08",
-              september: "09",
-              october: "10",
-              november: "11",
-              december: "12",
-            };
-
-            const monthNumber =
-              monthToNumber[
-                monthName.toLowerCase() as keyof typeof monthToNumber
-              ];
-
-            // Determine quarter
-            let quarter: 1 | 2 | 3 | 4 = 1;
-            if (parseInt(monthNumber) <= 3) quarter = 1;
-            else if (parseInt(monthNumber) <= 6) quarter = 2;
-            else if (parseInt(monthNumber) <= 9) quarter = 3;
-            else quarter = 4;
-
-            setSelectedPeriod((prev) => ({
-              ...prev,
-              startMonth: lastAvailableMonth,
-              endMonth: lastAvailableMonth,
-              month: monthNumber,
-              year: year,
-              activeQuarter: quarter,
-            }));
-          }
+          // Note: selectedPeriod is now managed by global DateContext
+          // No need to set it here as it's derived from the global state
         }
 
         // Set accounts data if available
@@ -364,9 +407,11 @@ export function BoardFinanceProvider({
 
   // Update selected period and refresh data
   const updateSelectedPeriod = (newPeriod: any) => {
-    setSelectedPeriod((prev) => ({ ...prev, ...newPeriod }));
-    // Refresh data when period changes
-    fetchFinancialData();
+    // Note: selectedPeriod is now managed by global DateContext
+    // This function is kept for compatibility but doesn't need to do anything
+    // as the global DateContext will trigger re-renders when it changes
+    console.log("updateSelectedPeriod called with:", newPeriod);
+    console.log("Note: selectedPeriod is now managed by global DateContext");
   };
 
   // Handle content changes
@@ -393,8 +438,8 @@ export function BoardFinanceProvider({
   }, [selectedInstance, isPublicView, publicBoardData]);
 
   const contextValue: BoardFinanceContextType = {
-    financialData,
-    selectedPeriod,
+    financialData, // This is now the filtered data based on Settings time range
+    selectedPeriod, // This is now derived from global DateContext
     reportData: {}, // Empty for board view
     onContentChange,
     accountsData,

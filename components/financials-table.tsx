@@ -262,13 +262,11 @@ export default function IncomeStatementTable({
   return (
     <div className={`${className}`}>
       {/* Header */}
-      <div className="flex justify-between items-center px-2 py-6 border-b border-slate-200">
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-          INCOME STATEMENT
-        </h1>
+      <div className="flex justify-between items-center px-2 py-6 border-b ">
+        <h1 className="text-2xl font-bold  tracking-tight">INCOME STATEMENT</h1>
         <div className="flex items-center space-x-3">
           <select
-            className="border border-slate-300 rounded-md px-3 py-2 text-sm bg-white text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="border rounded-md px-3 py-2 text-sm bg-white text focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             value={exportFormat}
             onChange={(e) => setExportFormat(e.target.value as any)}
           >
@@ -286,9 +284,7 @@ export default function IncomeStatementTable({
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-slate-500">
-          Loading financial data...
-        </div>
+        <div className="py-12 text-center text">Loading financial data...</div>
       ) : error ? (
         <div className="py-12 text-center text-red-600 dark:text-red-400">
           {error}
@@ -334,11 +330,10 @@ export default function IncomeStatementTable({
                         </button>
                       )}
                       <span
-                        className={`text-sm ${
-                          r.isTotal || r.isNetTotal
-                            ? "uppercase tracking-wide font-medium"
-                            : ""
-                        }`}
+                        className={`text-sm ${r.isTotal || r.isNetTotal
+                          ? "uppercase tracking-wide font-medium"
+                          : ""
+                          }`}
                       >
                         {r.label}
                       </span>
@@ -609,9 +604,8 @@ function buildCategorizedIncomeStatement(
             // Add parent account total
             rows.push({
               id: `${title}-${code}-parent-${parentId}-total`,
-              label: `TOTAL ${
-                parentAccount?.name || `Account Group ${parentIdx + 1}`
-              }`,
+              label: `TOTAL ${parentAccount?.name || `Account Group ${parentIdx + 1}`
+                }`,
               amount: formatCurrency(totalValue, "USD"),
               isTotal: true,
               level: 2,

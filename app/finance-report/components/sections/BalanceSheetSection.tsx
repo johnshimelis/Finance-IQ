@@ -8,14 +8,14 @@ import { ChevronRightIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import EditableContent from "../EditableContent";
 
 interface BalanceSheetSectionProps {
-  canEdit?: boolean
+  canEdit?: boolean;
   reportData: typeof defaultReportData;
   onContentChange: (
     field: keyof typeof defaultReportData,
     value: string
   ) => void;
   selectedPeriod: SelectedPeriod;
-  loggedIn?: boolean
+  loggedIn?: boolean;
   onDataUpdate?: (tableData: any[]) => void;
   savedTableData?: any[];
 }
@@ -181,15 +181,15 @@ const getIndentationClass = (level: number) => {
 // Helper function to get font weight and styling based on row type
 const getRowStyling = (row: Row) => {
   if (row.isNetTotal) {
-    return "font-bold text-black border-t-2 border-b-2 border-black";
+    return "font-bold text-black dark:text-white border-t-2 border-b-2 border-black dark:border-white";
   }
   if (row.isTotal) {
-    return "font-semibold text-black border-t border-b border-black";
+    return "font-semibold text-black dark:text-white border-t border-b border-black dark:border-white";
   }
   if (row.isSubheader) {
-    return "font-medium text-black";
+    return "font-medium text-black dark:text-white";
   }
-  return "text-black";
+  return "text-black dark:text-white";
 };
 
 export default function BalanceSheetSection({
@@ -276,56 +276,79 @@ export default function BalanceSheetSection({
   // This ensures the data is persisted when the report is saved
   React.useEffect(() => {
     if (rows && rows.length > 0 && onDataUpdate) {
-      console.log('Balance Sheet: Capturing table data for persistence:', rows.length, 'rows')
-      onDataUpdate(rows)
+      console.log(
+        "Balance Sheet: Capturing table data for persistence:",
+        rows.length,
+        "rows"
+      );
+      onDataUpdate(rows);
     }
-  }, [rows, onDataUpdate])
+  }, [rows, onDataUpdate]);
 
   // Ensure data is saved to the block when it's first created and has no saved data
   React.useEffect(() => {
-    if (rows && rows.length > 0 && (!savedTableData || savedTableData.length === 0) && onDataUpdate) {
-      console.log('Balance Sheet: Initializing block with calculated data:', rows.length, 'rows')
-      onDataUpdate(rows)
+    if (
+      rows &&
+      rows.length > 0 &&
+      (!savedTableData || savedTableData.length === 0) &&
+      onDataUpdate
+    ) {
+      console.log(
+        "Balance Sheet: Initializing block with calculated data:",
+        rows.length,
+        "rows"
+      );
+      onDataUpdate(rows);
     }
-  }, [rows, savedTableData, onDataUpdate])
+  }, [rows, savedTableData, onDataUpdate]);
 
   // Determine which data to render - prioritize saved data over calculated data
   // This ensures shared reports show the correct saved data
   const rowsToRender: Row[] = React.useMemo(() => {
-    console.log('Balance Sheet Debug:', {
+    console.log("Balance Sheet Debug:", {
       hasSavedData: !!savedTableData,
       savedDataLength: savedTableData?.length || 0,
       hasCalculatedData: !!rows,
       calculatedDataLength: rows?.length || 0,
       hasContextData: !!contextFinancialData,
-      savedTableData: savedTableData?.slice(0, 3) // Show first 3 items for debugging
-    })
-    
+      savedTableData: savedTableData?.slice(0, 3), // Show first 3 items for debugging
+    });
+
     // If we have saved data, use it (this is the case for shared reports)
     if (savedTableData && savedTableData.length > 0) {
-      console.log('Balance Sheet: Using saved table data:', savedTableData.length, 'rows')
-      return savedTableData
+      console.log(
+        "Balance Sheet: Using saved table data:",
+        savedTableData.length,
+        "rows"
+      );
+      return savedTableData;
     }
-    
+
     // Otherwise, use calculated data (this is the case for report creators)
     if (rows && rows.length > 0) {
-      console.log('Balance Sheet: Using calculated table data:', rows.length, 'rows')
-      return rows
+      console.log(
+        "Balance Sheet: Using calculated table data:",
+        rows.length,
+        "rows"
+      );
+      return rows;
     }
-    
+
     // No data available
-    console.log('Balance Sheet: No table data available')
-    return []
-  }, [savedTableData, rows, contextFinancialData])
-
-
+    console.log("Balance Sheet: No table data available");
+    return [];
+  }, [savedTableData, rows, contextFinancialData]);
 
   // Add state for edited rows
   const [editedRows, setEditedRows] = useState<Row[]>([]);
 
   // Update edited rows when rowsToRender changes
   useEffect(() => {
-    console.log('Balance Sheet: Updating editedRows with rowsToRender:', rowsToRender.length, 'rows')
+    console.log(
+      "Balance Sheet: Updating editedRows with rowsToRender:",
+      rowsToRender.length,
+      "rows"
+    );
     setEditedRows(rowsToRender);
   }, [rowsToRender]);
 
@@ -429,22 +452,23 @@ export default function BalanceSheetSection({
           onContentChange("balanceSheetDescription", value)
         }
       >
-        {!contextFinancialData && (!savedTableData || savedTableData.length === 0) ? (
-          <div className="py-4 text-center text-black">
+        {!contextFinancialData &&
+          (!savedTableData || savedTableData.length === 0) ? (
+          <div className="py-4 text-center text-black dark:text-white">
             No financial data available. Please select a different period.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs sm:text-sm min-w-full">
               <thead>
-                <tr className="border-t-2 border-b-2 border-black">
-                  <th className="px-2 sm:px-4 py-3 text-left font-semibold text-black text-xs sm:text-sm uppercase tracking-wide">
+                <tr className="border-t-2 border-b-2 border-black dark:border-white">
+                  <th className="px-2 sm:px-4 py-3 text-left font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
                     Account
                   </th>
-                  <th className="px-2 sm:px-4 py-3 text-right font-semibold text-black text-xs sm:text-sm uppercase tracking-wide">
+                  <th className="px-2 sm:px-4 py-3 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
                     Type
                   </th>
-                  <th className="px-2 sm:px-4 py-3 text-right font-semibold text-black text-xs sm:text-sm uppercase tracking-wide">
+                  <th className="px-2 sm:px-4 py-3 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
                     Amount
                   </th>
                 </tr>
@@ -452,7 +476,10 @@ export default function BalanceSheetSection({
               <tbody>
                 {rowsToRender.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="py-12 text-center text-black">
+                    <td
+                      colSpan={3}
+                      className="py-12 text-center text-black dark:text-white"
+                    >
                       No data available for the selected period
                     </td>
                   </tr>
@@ -477,7 +504,7 @@ export default function BalanceSheetSection({
                                   r.level === 0 ? r.section! : r.id;
                                 toggleSection(sectionToToggle);
                               }}
-                              className="mr-3 inline-flex items-center text-black hover:text-foreground focus:outline-none transition-colors"
+                              className="mr-3 inline-flex items-center text-black dark:text-white hover:text-foreground focus:outline-none transition-colors"
                             >
                               {expandedSections[
                                 r.level === 0 ? r.section! : r.id
@@ -489,11 +516,10 @@ export default function BalanceSheetSection({
                             </button>
                           )}
                           <span
-                            className={`text-sm ${
-                              r.isTotal || r.isNetTotal
+                            className={`text-sm ${r.isTotal || r.isNetTotal
                                 ? "uppercase tracking-wide font-medium"
                                 : ""
-                            }`}
+                              }`}
                           >
                             {/* Editable section headers */}
                             {r.isSubheader && r.level === 0 ? (
@@ -502,9 +528,9 @@ export default function BalanceSheetSection({
                                 loggedIn={loggedIn}
                                 initialValue={
                                   (reportData as any)[
-                                    `${r.id
-                                      .replace("sec-", "")
-                                      .toLowerCase()}SectionTitle`
+                                  `${r.id
+                                    .replace("sec-", "")
+                                    .toLowerCase()}SectionTitle`
                                   ] || r.label
                                 }
                                 onSave={(val) =>
@@ -515,7 +541,7 @@ export default function BalanceSheetSection({
                                     val
                                   )
                                 }
-                                className="text-black"
+                                className="text-black dark:text-white"
                                 isTitle={true}
                               />
                             ) : r.isSubheader && r.level === 1 ? (
@@ -524,7 +550,7 @@ export default function BalanceSheetSection({
                                 loggedIn={loggedIn}
                                 initialValue={
                                   (reportData as any)[
-                                    `${r.id.replace(/-/g, "")}Title`
+                                  `${r.id.replace(/-/g, "")}Title`
                                   ] || r.label
                                 }
                                 onSave={(val) =>
@@ -536,7 +562,7 @@ export default function BalanceSheetSection({
                                     val
                                   )
                                 }
-                                className="text-black"
+                                className="text-black dark:text-white"
                                 isTitle={true}
                               />
                             ) : r.isSubheader && r.level === 2 ? (
@@ -545,7 +571,7 @@ export default function BalanceSheetSection({
                                 loggedIn={loggedIn}
                                 initialValue={
                                   (reportData as any)[
-                                    `${r.id.replace(/-/g, "")}Title`
+                                  `${r.id.replace(/-/g, "")}Title`
                                   ] || r.label
                                 }
                                 onSave={(val) =>
@@ -557,7 +583,7 @@ export default function BalanceSheetSection({
                                     val
                                   )
                                 }
-                                className="text-black"
+                                className="text-black dark:text-white"
                                 isTitle={true}
                               />
                             ) : r.isTotal || r.isNetTotal ? (
@@ -566,7 +592,7 @@ export default function BalanceSheetSection({
                                 loggedIn={loggedIn}
                                 initialValue={
                                   (reportData as any)[
-                                    `${r.id.replace(/-/g, "")}Title`
+                                  `${r.id.replace(/-/g, "")}Title`
                                   ] || r.label
                                 }
                                 onSave={(val) =>
@@ -578,7 +604,7 @@ export default function BalanceSheetSection({
                                     val
                                   )
                                 }
-                                className="text-black"
+                                className="text-black dark:text-white"
                                 isTitle={true}
                               />
                             ) : (
@@ -587,14 +613,14 @@ export default function BalanceSheetSection({
                                 loggedIn={loggedIn}
                                 initialValue={r.label}
                                 onSave={(val) => updateRow(r.id, "label", val)}
-                                className="text-black"
+                                className="text-black dark:text-white"
                                 isTitle={true}
                               />
                             )}
                           </span>
                         </div>
                       </td>
-                      <td className="px-2 sm:px-4 py-2 text-right text-xs sm:text-sm text-black min-w-0">
+                      <td className="px-2 sm:px-4 py-2 text-right text-xs sm:text-sm text-black dark:text-white min-w-0">
                         {/* Hide account type for section headers when expanded, just like amounts */}
                         {r.isSubheader ? (
                           !expandedSections[
@@ -641,8 +667,8 @@ export default function BalanceSheetSection({
                           {/* Show amount for section headers only when collapsed, or always for other rows */}
                           {r.isSubheader
                             ? !expandedSections[
-                                r.level === 0 ? r.section! : r.id
-                              ]
+                              r.level === 0 ? r.section! : r.id
+                            ]
                               ? r.amount
                               : ""
                             : r.amount || ""}

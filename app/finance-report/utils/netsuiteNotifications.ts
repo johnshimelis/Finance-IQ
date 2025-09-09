@@ -3,8 +3,10 @@ import { useNotification } from '@/app/context/NotificationContext';
 /**
  * Shows user-friendly notifications for NetSuite-related errors
  * @param error - The error message from the API
+ * @param instanceName - Optional NetSuite instance name (company and role)
+ * @param instanceId - Optional NetSuite instance ID
  */
-export function showNetSuiteErrorNotification(error: string) {
+export function showNetSuiteErrorNotification(error: string, instanceName?: string, instanceId?: string) {
   // Get the notification context
   let addNotification: any;
   
@@ -20,26 +22,29 @@ export function showNetSuiteErrorNotification(error: string) {
 
   // Show user-friendly notification for NetSuite token refresh errors
   if (error.includes('NetSuite token refresh failed')) {
-    addNotification('error', '🔐 NetSuite Connection Issue', 'Your NetSuite session has expired. Please reconnect your NetSuite account to continue.', {
+    const displayName = instanceName || 'NetSuite';
+    addNotification('error', '🔐 NetSuite Connection Issue', `Your ${displayName} session has expired. Please reconnect your NetSuite account to continue.`, {
       label: 'Reconnect',
       onClick: () => {
         window.location.href = '/dashboard/settings?tab=netsuite';
       }
-    });
+    }, 'netsuite', 'netsuite', instanceId);
   } else if (error.includes('NetSuite authorization expired')) {
-    addNotification('error', '⚠️ NetSuite Authorization Expired', 'Your NetSuite authorization has expired. Please re-authenticate to access your data.', {
+    const displayName = instanceName || 'NetSuite';
+    addNotification('error', '⚠️ NetSuite Authorization Expired', `Your ${displayName} authorization has expired. Please re-authenticate to access your data.`, {
       label: 'Reconnect',
       onClick: () => {
         window.location.href = '/dashboard/settings?tab=netsuite';
       }
-    });
+    }, 'netsuite', 'netsuite', instanceId);
   } else if (error.includes('NetSuite authentication required')) {
-    addNotification('warning', '🔗 NetSuite Not Connected', 'Please connect your NetSuite account to access financial data.', {
+    const displayName = instanceName || 'NetSuite';
+    addNotification('warning', '🔗 NetSuite Not Connected', `Please connect your ${displayName} account to access financial data.`, {
       label: 'Connect NetSuite',
       onClick: () => {
         window.location.href = '/dashboard/settings?tab=netsuite';
       }
-    });
+    }, 'netsuite', 'netsuite', instanceId);
   } else if (error.includes('User authentication required')) {
     addNotification('error', '🔒 Authentication Required', 'Please log in to access your financial data.', {
       label: 'Login',

@@ -137,7 +137,7 @@ export default function KpiResults({
       aria-labelledby="kpi-results-title"
     >
       <header>
-        {/* <h2 id="kpi-results-title" className="text-3xl font-semibold tracking-tight text-slate-900">
+        {/* <h2 id="kpi-results-title" className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
           {title}
           
         </h2> */}

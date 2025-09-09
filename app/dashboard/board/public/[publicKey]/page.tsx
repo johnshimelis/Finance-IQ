@@ -6,6 +6,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle, Eye, Lock, Home, LogIn, UserPlus } from "lucide-react";
 import Board from "../../../componenets/board";
 import { BoardFinanceProvider } from "../../../componenets/BoardFinanceContext";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 interface BoardData {
   id: string;
@@ -79,8 +80,10 @@ export default function PublicBoardPage() {
         // Get the current origin dynamically
         const currentOrigin = window.location.origin;
         console.log("🌐 Current origin:", currentOrigin);
-        
-        const apiUrl = `/api/saved-boards/public/${publicKey}?isPublic=true&baseUrl=${encodeURIComponent(currentOrigin)}`;
+
+        const apiUrl = `/api/saved-boards/public/${publicKey}?isPublic=true&baseUrl=${encodeURIComponent(
+          currentOrigin
+        )}`;
         console.log("🔗 Calling API:", apiUrl);
         console.log("🔑 Public Key from params:", publicKey);
 
@@ -128,14 +131,7 @@ export default function PublicBoardPage() {
   }, [publicKey]);
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-muted flex items-center justify-center">
-        <div className="text-center">
-          <LoadingScreen />
-          <p className="mt-4 text-muted-foreground">Loading board...</p>
-        </div>
-      </div>
-    );
+    return <LoadingScreen />;
   }
 
   if (error) {
@@ -181,6 +177,7 @@ export default function PublicBoardPage() {
           </button>
 
           <div className="flex items-center space-x-2 md:space-x-4 ml-12 md:ml-24">
+            <ThemeToggle />
             <button
               onClick={handleLoginClick}
               className="px-4 py-2 border-2 border-white/30 rounded-lg text-white hover:border-[#3788d8] hover:text-[#3788d8] transition-all duration-300"

@@ -80,9 +80,9 @@ const getIndentationClass = (level: number) => {
 // Helper function to get font weight and styling based on row type
 const getRowStyling = (row: Row) => {
   if (row.type === "summary") {
-    return "font-semibold text-slate-800 border-t border-b border-slate-300";
+    return "font-semibold  border-t border-b border-slate-300";
   }
-  return "text-slate-600";
+  return "";
 };
 
 /* ═════════ COMPONENT ═════════ */
@@ -405,11 +405,7 @@ export default function CashFlowStatement({
 
   /* ─────────── RENDER ─────────── */
   if (loading)
-    return (
-      <div className="py-12 text-center text-slate-500">
-        Loading financial data...
-      </div>
-    );
+    return <div className="py-12 text-center ">Loading financial data...</div>;
   if (error)
     return (
       <div className="py-12 text-center text-red-600 dark:text-red-400">
@@ -429,7 +425,7 @@ export default function CashFlowStatement({
     return (
       <>
         {transactions.map((transaction, idx) => (
-          <tr key={`${type}-${idx}`} className="text-slate-600">
+          <tr key={`${type}-${idx}`}>
             <td className="pl-12 pr-4 py-1.5">
               <span className="text-xs">
                 {transaction.account_name || "Unnamed Account"}
@@ -448,12 +444,12 @@ export default function CashFlowStatement({
     <div className={`${className}`}>
       {/* Header */}
       <div className="flex justify-between items-center px-2 py-6 border-b border-slate-200">
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+        <h1 className="text-2xl font-bold tracking-tight">
           CASH-FLOW STATEMENT
         </h1>
         <div className="flex items-center space-x-3">
           <select
-            className="border border-slate-300 rounded-md px-3 py-2 text-sm bg-white text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="border border-slate-300 rounded-md px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             value={exportFormat}
             onChange={(e) => setExportFormat(e.target.value as any)}
           >
@@ -473,11 +469,9 @@ export default function CashFlowStatement({
 
       <div className="p-6">
         {/* Opening Balance */}
-        <div className="border-t-2 border-b-2 border-slate-800 py-3 flex justify-between items-center mb-4">
-          <div className="text-slate-900 font-bold text-lg px-4">
-            OPENING BALANCE
-          </div>
-          <div className="text-slate-900 font-bold text-lg px-4">
+        <div className="border-t-2 border-b-2 py-3 flex justify-between items-center mb-4">
+          <div className=" font-bold text-lg px-4">OPENING BALANCE</div>
+          <div className=" font-bold text-lg px-4">
             {formatCurrency(beginningCash)}
           </div>
         </div>
@@ -494,11 +488,11 @@ export default function CashFlowStatement({
                 <td className="px-4 py-2">
                   <div className="flex items-center">
                     {expandedSections.revenue ? (
-                      <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400" />
+                      <ChevronDownIcon className="h-3 w-3 mr-3 " />
                     ) : (
-                      <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400" />
+                      <ChevronRightIcon className="h-3 w-3 mr-3 " />
                     )}
-                    <span className="text-sm text-slate-700">Revenue</span>
+                    <span className="text-sm ">Revenue</span>
                   </div>
                 </td>
                 <td className="px-4 py-2 text-right font-mono text-sm">
@@ -508,7 +502,7 @@ export default function CashFlowStatement({
               {expandedSections.revenue && (
                 <>
                   {renderTransactionDetails(revenueTransactions, "revenue")}
-                  <tr className="font-semibold text-slate-800 border-t border-b border-slate-300">
+                  <tr className="font-semibold  border-t border-b border-slate-300">
                     <td className="pl-8 pr-4 py-1.5">
                       <span className="text-xs uppercase tracking-wide font-medium">
                         Total Revenue
@@ -529,13 +523,11 @@ export default function CashFlowStatement({
                 <td className="px-4 py-2">
                   <div className="flex items-center">
                     {expandedSections.cogs ? (
-                      <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400" />
+                      <ChevronDownIcon className="h-3 w-3 mr-3 " />
                     ) : (
-                      <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400" />
+                      <ChevronRightIcon className="h-3 w-3 mr-3" />
                     )}
-                    <span className="text-sm text-slate-700">
-                      Cost of Goods Sold
-                    </span>
+                    <span className="text-sm">Cost of Goods Sold</span>
                   </div>
                 </td>
                 <td className="px-4 py-2 text-right font-mono text-sm">
@@ -545,7 +537,7 @@ export default function CashFlowStatement({
               {expandedSections.cogs && (
                 <>
                   {renderTransactionDetails(cogsTransactions, "cogs")}
-                  <tr className="font-semibold text-slate-800 border-t border-b border-slate-300">
+                  <tr className="font-semibold border-t border-b border-slate-300">
                     <td className="pl-8 pr-4 py-1.5">
                       <span className="text-xs uppercase tracking-wide font-medium">
                         Total Cost of Goods Sold
@@ -559,7 +551,7 @@ export default function CashFlowStatement({
               )}
 
               {/* Gross Profit Row */}
-              <tr className="font-semibold text-slate-800 border-t border-b border-slate-300">
+              <tr className="font-semibold border-t border-b border-slate-300">
                 <td className="px-4 py-2">
                   <span className="text-sm uppercase tracking-wide font-medium">
                     Gross Profit
@@ -578,13 +570,11 @@ export default function CashFlowStatement({
                 <td className="px-4 py-2">
                   <div className="flex items-center">
                     {expandedSections.expenses ? (
-                      <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400" />
+                      <ChevronDownIcon className="h-3 w-3 mr-3" />
                     ) : (
-                      <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400" />
+                      <ChevronRightIcon className="h-3 w-3 mr-3" />
                     )}
-                    <span className="text-sm text-slate-700">
-                      Operating Expenses
-                    </span>
+                    <span className="text-sm">Operating Expenses</span>
                   </div>
                 </td>
                 <td className="px-4 py-2 text-right font-mono text-sm">
@@ -595,7 +585,7 @@ export default function CashFlowStatement({
               {expandedSections.expenses && (
                 <>
                   {renderTransactionDetails(expenseTransactions, "expenses")}
-                  <tr className="font-semibold text-slate-800 border-t border-b border-slate-300">
+                  <tr className="font-semibold border-t border-b border-slate-300">
                     <td className="pl-8 pr-4 py-1.5">
                       <span className="text-xs uppercase tracking-wide font-medium">
                         Total Operating Expenses
@@ -609,7 +599,7 @@ export default function CashFlowStatement({
               )}
 
               {/* EBIT Row */}
-              <tr className="font-semibold text-slate-800 border-t border-b border-slate-300">
+              <tr className="font-semibold border-t border-b border-slate-300">
                 <td className="px-4 py-2">
                   <span className="text-sm uppercase tracking-wide font-medium">
                     EBIT
@@ -628,7 +618,7 @@ export default function CashFlowStatement({
                       className={`text-sm ${
                         row.type === "summary"
                           ? "uppercase tracking-wide font-medium"
-                          : "text-slate-600"
+                          : ""
                       }`}
                     >
                       {row.label}
@@ -649,10 +639,8 @@ export default function CashFlowStatement({
 
         {/* Closing Balance */}
         <div className="border-t-2 border-b-2 border-slate-800 py-3 flex justify-between items-center">
-          <div className="text-slate-900 font-bold text-lg px-4">
-            CLOSING BALANCE
-          </div>
-          <div className="text-slate-900 font-bold text-lg px-4">
+          <div className="font-bold text-lg px-4">CLOSING BALANCE</div>
+          <div className="font-bold text-lg px-4">
             {formatCurrency(calculatedClosingBalance)}
           </div>
         </div>

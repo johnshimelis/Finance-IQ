@@ -235,9 +235,7 @@ export default function DashboardKPIProfitabilityTable({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <p className="text-muted-foreground">
-              No financial data available
-            </p>
+            <p className="text-muted-foreground">No financial data available</p>
           </div>
         </CardContent>
       </Card>
@@ -249,40 +247,6 @@ export default function DashboardKPIProfitabilityTable({
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           {title}
-          <div className="flex items-center space-x-2">
-            {[
-              "grossProfitMargin",
-              "netProfitMargin",
-              "operatingMargin",
-              "ebitdaMargin",
-              "returnOnEquity",
-              "returnOnAssets",
-            ].map((kpiId) => (
-              <button
-                key={kpiId}
-                onClick={() => handleKPIToggle(kpiId)}
-                className={`px-2 py-1 text-xs rounded ${
-                  selectedKPIs.includes(kpiId)
-                    ? "bg-cyan-100 dark:bg-cyan-900/20 text-cyan-700 dark:text-cyan-300"
-                    : "bg-secondary dark:bg-gray-600 text-muted-foreground"
-                }`}
-              >
-                {kpiId === "grossProfitMargin"
-                  ? "GPM"
-                  : kpiId === "netProfitMargin"
-                  ? "NPM"
-                  : kpiId === "operatingMargin"
-                  ? "OM"
-                  : kpiId === "ebitdaMargin"
-                  ? "EBITDA"
-                  : kpiId === "returnOnEquity"
-                  ? "ROE"
-                  : kpiId === "returnOnAssets"
-                  ? "ROA"
-                  : kpiId}
-              </button>
-            ))}
-          </div>
         </CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
@@ -342,10 +306,7 @@ export default function DashboardKPIProfitabilityTable({
               </thead>
               <tbody>
                 {tableData.map((row) => (
-                  <tr
-                    key={row.period}
-                    className="border-b hover:bg-muted"
-                  >
+                  <tr key={row.period} className="border-b hover:bg-muted">
                     <td className="py-2 font-medium">{row.period}</td>
                     {selectedKPIs.includes("grossProfitMargin") && (
                       <td className="text-right py-2">

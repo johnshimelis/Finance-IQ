@@ -64,6 +64,11 @@ function LoadingOverlay({
   currentMonth,
   onSyncInBackground,
 }: LoadingOverlayProps) {
+  useEffect(() => {
+    console.log("progress", progress);
+    console.log("message", message);
+  }, []);
+
   return (
     <div className="fixed inset-0 bg-white/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <Card className="w-full max-w-sm sm:w-80 shadow-lg">
@@ -75,7 +80,7 @@ function LoadingOverlay({
 
             <div className="text-center space-y-2">
               <h3 className="font-semibold text-slate-800 text-lg">
-                {message}
+                {/* {message} */}
               </h3>
               {currentMonth && (
                 <p className="text-sm text-slate-600">
@@ -1018,7 +1023,7 @@ export default function UpdateSourceData() {
     const fetchUser = async () => {
       setInitialLoading(true);
       setLoading(true);
-      setLoadingMessage("Initializing workspace...");
+      // setLoadingMessage("Initializing workspace...");
 
       const supabase = createClient();
       const { data } = await supabase.auth.getSession();
@@ -1206,9 +1211,9 @@ export default function UpdateSourceData() {
     }
   }, [startDate, endDate, lastDateRange]);
 
-  if (initialLoading) {
-    return <LoadingOverlay message="Initializing your workspace..." />;
-  }
+  // if (initialLoading) {
+  //   return <LoadingOverlay message="Initializing your workspace..." />;
+  // }
 
   if (processingMonths) {
     return (
@@ -1291,7 +1296,7 @@ export default function UpdateSourceData() {
                           </p>
                         </div>
                       </div>
-                      <div className="px-3 py-1 bg-blue-100 text-blue-800 dark:text-blue-300 rounded-full text-sm font-medium self-start sm:self-center">
+                      <div className="px-3 py-1 bg-blue-100 text-blue-800 dark:text-blue-300 rounded-full text-sm font-medium self-start sm:self-center dark:bg-blue-900/20 dark:text-blue-300">
                         Active
                       </div>
                     </div>
@@ -1505,7 +1510,9 @@ export default function UpdateSourceData() {
               <div className="px-4 py-3 border-b border-border">
                 <div className="flex items-center space-x-2">
                   <BarChart3 className="w-4 h-4 text-muted-foreground" />
-                  <h3 className="font-semibold text-foreground">System Status</h3>
+                  <h3 className="font-semibold text-foreground">
+                    System Status
+                  </h3>
                 </div>
               </div>
               <div className="p-4 space-y-4">
@@ -1524,7 +1531,9 @@ export default function UpdateSourceData() {
                   <div className="flex items-center gap-2">
                     <div
                       className={`w-2 h-2 rounded-full ${
-                        netsuiteConnected ? "bg-[#0074C7]" : "bg-red-50 dark:bg-red-900/200"
+                        netsuiteConnected
+                          ? "bg-[#0074C7]"
+                          : "bg-red-50 dark:bg-red-900/200"
                       }`}
                     ></div>
                     <span
@@ -1543,7 +1552,7 @@ export default function UpdateSourceData() {
                     <span className="text-sm font-medium text-foreground">
                       Instance
                     </span>
-                    <span className="px-2 py-1 bg-blue-100 text-blue-800 dark:text-blue-300 rounded text-sm font-medium truncate max-w-24">
+                    <span className="px-2 py-1 bg-blue-100 text-blue-800 dark:text-blue-300 dark:bg-blue-900/20 rounded text-sm font-medium truncate max-w-24">
                       {selectedInstance.netsuite_company}
                     </span>
                   </div>
@@ -1599,7 +1608,7 @@ export default function UpdateSourceData() {
                       <span className="text-sm font-medium text-foreground">
                         Instance
                       </span>
-                      <span className="px-2 py-1 bg-blue-100 text-blue-800 dark:text-blue-300 rounded text-sm font-medium truncate max-w-24">
+                      <span className="px-2 py-1 bg-blue-100 text-blue-800 dark:text-blue-300 dark:bg-blue-900/20 rounded text-sm font-medium truncate max-w-24">
                         {selectedInstance.netsuite_company}
                       </span>
                     </div>
@@ -1729,7 +1738,9 @@ export default function UpdateSourceData() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <div className="bg-muted border border-border rounded-lg p-4">
-                    <h4 className="font-medium text-foreground mb-2">Features</h4>
+                    <h4 className="font-medium text-foreground mb-2">
+                      Features
+                    </h4>
                     <ul className="text-sm text-muted-foreground space-y-1">
                       <li>• Department & class breakdown</li>
                       <li>• Monthly timeline analysis</li>
@@ -1841,7 +1852,9 @@ export default function UpdateSourceData() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <div className="bg-muted border border-border rounded-lg p-4">
-                    <h4 className="font-medium text-foreground mb-2">Features</h4>
+                    <h4 className="font-medium text-foreground mb-2">
+                      Features
+                    </h4>
                     <ul className="text-sm text-muted-foreground space-y-1">
                       <li>• Execute custom SuiteQL queries</li>
                       <li>• Real-time results with execution time</li>

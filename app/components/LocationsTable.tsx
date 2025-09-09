@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 
 interface Location {
   id: string;
@@ -18,14 +18,18 @@ interface LocationsTableProps {
     links: any[];
   } | null;
   loading: boolean;
-  error: string | null; 
+  error: string | null;
 }
 
-export default function LocationsTable({ data, loading, error }: LocationsTableProps) {
-  const [viewMode, setViewMode] = useState<'table' | 'json'>('table');
+export default function LocationsTable({
+  data,
+  loading,
+  error,
+}: LocationsTableProps) {
+  const [viewMode, setViewMode] = useState<"table" | "json">("table");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [activeTab, setActiveTab] = useState<'all' | 'main' | 'sub'>('all');
+  const [activeTab, setActiveTab] = useState<"all" | "main" | "sub">("all");
 
   if (loading) {
     return (
@@ -61,16 +65,18 @@ export default function LocationsTable({ data, loading, error }: LocationsTableP
   if (!data || !data.items || data.items.length === 0) {
     return (
       <div className="w-full p-4 bg-white rounded-lg border border-border shadow-sm">
-        <h2 className="text-lg font-medium text-foreground">No locations data available</h2>
+        <h2 className="text-lg font-medium text-foreground">
+          No locations data available
+        </h2>
       </div>
     );
   }
 
   // Filter locations based on active tab
-  const filteredLocations = data.items.filter(location => {
-    if (activeTab === 'all') return true;
-    if (activeTab === 'main') return !location.parent;
-    if (activeTab === 'sub') return !!location.parent;
+  const filteredLocations = data.items.filter((location) => {
+    if (activeTab === "all") return true;
+    if (activeTab === "main") return !location.parent;
+    if (activeTab === "sub") return !!location.parent;
     return true;
   });
 
@@ -78,12 +84,16 @@ export default function LocationsTable({ data, loading, error }: LocationsTableP
   const totalPages = Math.ceil(filteredLocations.length / itemsPerPage);
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = filteredLocations.slice(indexOfFirstItem, indexOfLastItem);
+  const currentItems = filteredLocations.slice(
+    indexOfFirstItem,
+    indexOfLastItem
+  );
 
   // Pagination controls
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-  const nextPage = () => setCurrentPage(prev => Math.min(prev + 1, totalPages));
-  const prevPage = () => setCurrentPage(prev => Math.max(prev - 1, 1));
+  const nextPage = () =>
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+  const prevPage = () => setCurrentPage((prev) => Math.max(prev - 1, 1));
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
@@ -91,21 +101,21 @@ export default function LocationsTable({ data, loading, error }: LocationsTableP
         <h2 className="text-lg font-medium text-foreground">LOCATIONS</h2>
         <div className="flex space-x-2">
           <button
-            onClick={() => setViewMode('table')}
+            onClick={() => setViewMode("table")}
             className={`px-3 py-1 text-sm rounded-md ${
-              viewMode === 'table'
-                ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                : 'bg-secondary text-foreground hover:bg-secondary'
+              viewMode === "table"
+                ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                : "bg-secondary text-foreground hover:bg-secondary"
             }`}
           >
             Table View
           </button>
           <button
-            onClick={() => setViewMode('json')}
+            onClick={() => setViewMode("json")}
             className={`px-3 py-1 text-sm rounded-md ${
-              viewMode === 'json'
-                ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                : 'bg-secondary text-foreground hover:bg-secondary'
+              viewMode === "json"
+                ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                : "bg-secondary text-foreground hover:bg-secondary"
             }`}
           >
             JSON View
@@ -113,46 +123,46 @@ export default function LocationsTable({ data, loading, error }: LocationsTableP
         </div>
       </div>
 
-      {viewMode === 'table' ? (
+      {viewMode === "table" ? (
         <>
           <div className="px-6 py-3 bg-muted border-b border-border">
             <div className="flex items-center">
               <div className="flex space-x-1">
                 <button
                   onClick={() => {
-                    setActiveTab('all');
+                    setActiveTab("all");
                     setCurrentPage(1);
                   }}
                   className={`px-3 py-1 text-sm rounded-md ${
-                    activeTab === 'all'
-                      ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                      : 'bg-white text-foreground hover:bg-secondary'
+                    activeTab === "all"
+                      ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                      : "bg-white text-foreground hover:bg-secondary"
                   }`}
                 >
                   All
                 </button>
                 <button
                   onClick={() => {
-                    setActiveTab('main');
+                    setActiveTab("main");
                     setCurrentPage(1);
                   }}
                   className={`px-3 py-1 text-sm rounded-md ${
-                    activeTab === 'main'
-                      ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                      : 'bg-white text-foreground hover:bg-secondary'
+                    activeTab === "main"
+                      ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                      : "bg-white text-foreground hover:bg-secondary"
                   }`}
                 >
                   Main Locations
                 </button>
                 <button
                   onClick={() => {
-                    setActiveTab('sub');
+                    setActiveTab("sub");
                     setCurrentPage(1);
                   }}
                   className={`px-3 py-1 text-sm rounded-md ${
-                    activeTab === 'sub'
-                      ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                      : 'bg-white text-foreground hover:bg-secondary'
+                    activeTab === "sub"
+                      ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                      : "bg-white text-foreground hover:bg-secondary"
                   }`}
                 >
                   Sub Locations
@@ -161,8 +171,8 @@ export default function LocationsTable({ data, loading, error }: LocationsTableP
 
               <div className="ml-auto flex items-center space-x-2">
                 <span className="text-sm text-muted-foreground">Show:</span>
-                <select 
-                  value={itemsPerPage} 
+                <select
+                  value={itemsPerPage}
                   onChange={(e) => {
                     setItemsPerPage(Number(e.target.value));
                     setCurrentPage(1);
@@ -193,14 +203,16 @@ export default function LocationsTable({ data, loading, error }: LocationsTableP
                     className="border-b border-border text-sm text-foreground last:border-0 hover:bg-muted"
                   >
                     <td className="px-6 py-4 font-medium">{location.name}</td>
-                    <td className="px-6 py-4">{location.parent_name || '-'}</td>
+                    <td className="px-6 py-4">{location.parent_name || "-"}</td>
                     <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded-full text-xs ${
-                        !location.parent 
-                          ? 'bg-blue-100 text-blue-800 dark:text-blue-300' 
-                          : 'bg-purple-100 text-purple-800'
-                      }`}>
-                        {!location.parent ? 'Main Location' : 'Sub Location'}
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs ${
+                          !location.parent
+                            ? "bg-blue-100 text-blue-800 dark:text-blue-300 dark:bg-blue-900/20"
+                            : "bg-purple-100 text-purple-800"
+                        }`}
+                      >
+                        {!location.parent ? "Main Location" : "Sub Location"}
                       </span>
                     </td>
                   </tr>
@@ -211,7 +223,9 @@ export default function LocationsTable({ data, loading, error }: LocationsTableP
 
           <div className="px-6 py-3 bg-muted border-t border-border flex items-center justify-between">
             <div className="text-sm text-muted-foreground">
-              Showing {indexOfFirstItem + 1}-{Math.min(indexOfLastItem, filteredLocations.length)} of {filteredLocations.length} locations
+              Showing {indexOfFirstItem + 1}-
+              {Math.min(indexOfLastItem, filteredLocations.length)} of{" "}
+              {filteredLocations.length} locations
             </div>
             <div className="flex space-x-1">
               <button
@@ -223,7 +237,7 @@ export default function LocationsTable({ data, loading, error }: LocationsTableP
               </button>
               {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                 // Show 5 pages max, centered around current page
-                let pageNum;    
+                let pageNum;
                 if (totalPages <= 5) {
                   pageNum = i + 1;
                 } else if (currentPage <= 3) {
@@ -233,19 +247,19 @@ export default function LocationsTable({ data, loading, error }: LocationsTableP
                 } else {
                   pageNum = currentPage - 2 + i;
                 }
-                
+
                 return (
                   <button
                     key={pageNum}
                     onClick={() => paginate(pageNum)}
                     className={`w-8 h-8 flex items-center justify-center rounded ${
                       currentPage === pageNum
-                        ? 'bg-blue-50 dark:bg-blue-900/200 text-white'
-                        : 'border border-border bg-white text-foreground hover:bg-secondary'
+                        ? "bg-blue-500 dark:bg-blue-900/20 text-white"
+                        : "border border-border bg-white text-foreground hover:bg-secondary"
                     }`}
                   >
                     {pageNum}
-                  </button> 
+                  </button>
                 );
               })}
               <button
@@ -267,4 +281,4 @@ export default function LocationsTable({ data, loading, error }: LocationsTableP
       )}
     </div>
   );
-} 
+}

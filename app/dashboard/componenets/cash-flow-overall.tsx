@@ -1,16 +1,16 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { createClient } from '@/utils/supabase/client';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { useNetSuiteInstance } from '@/app/context/NetSuiteInstanceContext';
-import { 
-  calculateTotalIncomeBalance, 
-  getAllIncomeEntries, 
+import React, { useEffect, useState, useCallback } from "react";
+import { createClient } from "@/utils/supabase/client";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronDown, ChevronUp, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
+import {
+  calculateTotalIncomeBalance,
+  getAllIncomeEntries,
   getCOGSEntries,
   calculateTotalCOGSBalance,
   getExpenseEntries,
-  calculateTotalExpenseBalance,  
+  calculateTotalExpenseBalance,
   getAccountsReceivableEntries,
   calculateTotalAccountsReceivableBalance,
   calculateAccountsReceivableChange,
@@ -33,21 +33,19 @@ import {
   calculateOtherNonCurrentAssetsChange,
   calculateShortTermDebtChange,
   calculateLongTermDebtChange,
-  calculateEquityChange
-} from '../utils/cashFlowUtils';
-import CashMovementsSummary from './cash-flow-table';
-
-
+  calculateEquityChange,
+} from "../utils/cashFlowUtils";
+import CashMovementsSummary from "./cash-flow-table";
 
 const CashFlowOverall = () => {
-  const { selectedInstance } = useNetSuiteInstance()
+  const { selectedInstance } = useNetSuiteInstance();
   // Add date selector states
   const currentDate = new Date();
   const currentYear = currentDate.getFullYear();
-  const [month, setMonth] = useState('01');
+  const [month, setMonth] = useState("01");
   const [year, setYear] = useState(currentYear.toString());
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<'monthly' | 'quarterly'>('monthly');
+  const [viewMode, setViewMode] = useState<"monthly" | "quarterly">("monthly");
   const [activeQuarter, setActiveQuarter] = useState<1 | 2 | 3 | 4>(1);
   const [startDate, setStartDate] = useState<string | null>(null);
   const [endDate, setEndDate] = useState<string | null>(null);
@@ -55,10 +53,12 @@ const CashFlowOverall = () => {
   const [hasUserSelectedMonth, setHasUserSelectedMonth] = useState(false);
 
   // Existing states
-  const [allFinancialData, setAllFinancialData] = useState<Record<string, any>>({});
+  const [allFinancialData, setAllFinancialData] = useState<Record<string, any>>(
+    {}
+  );
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [dataError, setDataError] = useState<string | null>(null);
-  const [userId, setUserId] = useState('');
+  const [userId, setUserId] = useState("");
   const [cashMovementsData, setCashMovementsData] = useState<{
     openingBalance: { date: string; value: number };
     closingBalance: { date: string; value: number };
@@ -155,7 +155,7 @@ const CashFlowOverall = () => {
         name: "Tax Liability",
         value: 0,
         type: "positive",
-        icon: "positive",   
+        icon: "positive",
       },
       {
         name: "Deferred Revenue",
@@ -205,12 +205,12 @@ const CashFlowOverall = () => {
         type: "negative",
         icon: "negative",
       },
-              {
-          name: "Dividends",
-          value: 0,
-          type: "negative",
-          icon: "negative",
-        },
+      {
+        name: "Dividends",
+        value: 0,
+        type: "negative",
+        icon: "negative",
+      },
     ],
   });
 
@@ -219,169 +219,204 @@ const CashFlowOverall = () => {
 
   // Get current month/year based on view mode
   const getCurrentMonthYear = useCallback(() => {
-    if (viewMode === 'quarterly') {
+    if (viewMode === "quarterly") {
       const quarterMonths = {
-        1: '01', // Jan-Mar (Q1)
-        2: '04', // Apr-Jun (Q2)
-        3: '07', // Jul-Sep (Q3)
-        4: '10'  // Oct-Dec (Q4)
+        1: "01", // Jan-Mar (Q1)
+        2: "04", // Apr-Jun (Q2)
+        3: "07", // Jul-Sep (Q3)
+        4: "10", // Oct-Dec (Q4)
       };
       return {
         month: quarterMonths[activeQuarter as 1 | 2 | 3 | 4],
         year,
         previousMonth: {
           month: quarterMonths[activeQuarter as 1 | 2 | 3 | 4],
-          year: parseInt(year) - 1
-        }
+          year: parseInt(year) - 1,
+        },
       };
     }
-    
+
     // Handle year transition for monthly view
     let prevMonth = parseInt(month) - 1;
     let prevYear = parseInt(year);
-    
+
     if (prevMonth === 0) {
       prevMonth = 12;
       prevYear -= 1;
     }
-    
-    return { 
-      month, 
+
+    return {
+      month,
       year,
       previousMonth: {
-        month: prevMonth.toString().padStart(2, '0'),
-        year: prevYear
-      }
+        month: prevMonth.toString().padStart(2, "0"),
+        year: prevYear,
+      },
     };
   }, [month, year, viewMode, activeQuarter]);
 
   // Get the month-year key in the format stored in Supabase
   const getMonthYearKey = useCallback((numMonth: string, numYear: string) => {
     const monthNames = [
-      'january', 'february', 'march', 'april', 'may', 'june',
-      'july', 'august', 'september', 'october', 'november', 'december'
+      "january",
+      "february",
+      "march",
+      "april",
+      "may",
+      "june",
+      "july",
+      "august",
+      "september",
+      "october",
+      "november",
+      "december",
     ];
-    
+
     const monthIndex = parseInt(numMonth) - 1;
     const monthName = monthNames[monthIndex];
-    
+
     return `${monthName}-${numYear}`;
   }, []);
 
   // Add helper functions for date handling
   const parseDateString = (dateString: string) => {
     if (!dateString) return null;
-    
-    const [month, year] = dateString.split('-');
+
+    const [month, year] = dateString.split("-");
     const monthMap: Record<string, string> = {
-      'january': '01', 'february': '02', 'march': '03', 'april': '04',
-      'may': '05', 'june': '06', 'july': '07', 'august': '08',
-      'september': '09', 'october': '10', 'november': '11', 'december': '12'
-    };     
-    
+      january: "01",
+      february: "02",
+      march: "03",
+      april: "04",
+      may: "05",
+      june: "06",
+      july: "07",
+      august: "08",
+      september: "09",
+      october: "10",
+      november: "11",
+      december: "12",
+    };
+
     return {
       month: monthMap[month.toLowerCase()],
-      year: year
+      year: year,
     };
-  };   
+  };
 
   const generateAvailableYears = useCallback(() => {
     if (!startDate || !endDate) return [currentYear];
-    
+
     const start = parseDateString(startDate);
     const end = parseDateString(endDate);
-    
+
     if (!start || !end) return [currentYear];
-    
+
     const startYear = parseInt(start.year);
     const endYear = parseInt(end.year);
-    
+
     const years = [];
     for (let year = startYear; year <= endYear; year++) {
       years.push(year);
     }
-    
+
     return years;
   }, [startDate, endDate, currentYear]);
 
-  const isMonthInRange = useCallback((monthNum: string, yearVal: string) => {
-    if (!startDate || !endDate) return true;
-    
-    const start = parseDateString(startDate);   
-    const end = parseDateString(endDate);
-    
-    if (!start || !end) return true;
-    
-    const startYear = parseInt(start.year);
-    const endYear = parseInt(end.year);
-    const monthYear = parseInt(yearVal);
-    
-    if (monthYear < startYear || monthYear > endYear) return false;   
-    
-    if (monthYear === startYear) {
-      return monthNum >= start.month;
-    }
-    
-    if (monthYear === endYear) {
-      return monthNum <= end.month;
-    }
-    
-    return true;
-  }, [startDate, endDate]);   
+  const isMonthInRange = useCallback(
+    (monthNum: string, yearVal: string) => {
+      if (!startDate || !endDate) return true;
+
+      const start = parseDateString(startDate);
+      const end = parseDateString(endDate);
+
+      if (!start || !end) return true;
+
+      const startYear = parseInt(start.year);
+      const endYear = parseInt(end.year);
+      const monthYear = parseInt(yearVal);
+
+      if (monthYear < startYear || monthYear > endYear) return false;
+
+      if (monthYear === startYear) {
+        return monthNum >= start.month;
+      }
+
+      if (monthYear === endYear) {
+        return monthNum <= end.month;
+      }
+
+      return true;
+    },
+    [startDate, endDate]
+  );
 
   const getMonthName = (monthNum: string) => {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June', 
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];   
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ];
     return months[parseInt(monthNum) - 1];
   };
 
   const getQuarterName = (quarter: number) => {
     const quarters = {
-      1: 'Q1 (Jan-Mar)',
-      2: 'Q2 (Apr-Jun)',
-      3: 'Q3 (Jul-Sep)',
-      4: 'Q4 (Oct-Dec)'   
+      1: "Q1 (Jan-Mar)",
+      2: "Q2 (Apr-Jun)",
+      3: "Q3 (Jul-Sep)",
+      4: "Q4 (Oct-Dec)",
     };
     return quarters[quarter as 1 | 2 | 3 | 4];
   };
 
-  const isQuarterInRange = useCallback((quarter: number, yearVal: string) => {
-    if (!startDate || !endDate) return true;
-    
-    const start = parseDateString(startDate);
-    const end = parseDateString(endDate);
-    
-    if (!start || !end) return true;
-    
-    const startYear = parseInt(start.year);
-    const endYear = parseInt(end.year);
-    const currentYear = parseInt(yearVal);
-    
-    if (currentYear < startYear || currentYear > endYear) return false;
-    
-    const getQuarterFromMonth = (month: string) => {
-      const monthNum = parseInt(month);
-      if (monthNum <= 3) return 1;
-      if (monthNum <= 6) return 2;
-      if (monthNum <= 9) return 3;
-      return 4;   
-    };
-    
-    const startQuarter = getQuarterFromMonth(start.month);
-    const endQuarter = getQuarterFromMonth(end.month);
-    
-    if (currentYear === startYear && quarter < startQuarter) {
-      return false;   
-    }
-    
-    if (currentYear === endYear && quarter > endQuarter) {
-      return false;   
-    }    
-    
-    return true;
-  }, [startDate, endDate]);
+  const isQuarterInRange = useCallback(
+    (quarter: number, yearVal: string) => {
+      if (!startDate || !endDate) return true;
+
+      const start = parseDateString(startDate);
+      const end = parseDateString(endDate);
+
+      if (!start || !end) return true;
+
+      const startYear = parseInt(start.year);
+      const endYear = parseInt(end.year);
+      const currentYear = parseInt(yearVal);
+
+      if (currentYear < startYear || currentYear > endYear) return false;
+
+      const getQuarterFromMonth = (month: string) => {
+        const monthNum = parseInt(month);
+        if (monthNum <= 3) return 1;
+        if (monthNum <= 6) return 2;
+        if (monthNum <= 9) return 3;
+        return 4;
+      };
+
+      const startQuarter = getQuarterFromMonth(start.month);
+      const endQuarter = getQuarterFromMonth(end.month);
+
+      if (currentYear === startYear && quarter < startQuarter) {
+        return false;
+      }
+
+      if (currentYear === endYear && quarter > endQuarter) {
+        return false;
+      }
+
+      return true;
+    },
+    [startDate, endDate]
+  );
 
   // Add handlers for date selection
   const handleMonthChange = (value: string) => {
@@ -397,10 +432,10 @@ const CashFlowOverall = () => {
   const handleQuarterChange = (quarter: 1 | 2 | 3 | 4) => {
     setActiveQuarter(quarter);
     const quarterMonths = {
-      1: '01',
-      2: '04',
-      3: '07',
-      4: '10'
+      1: "01",
+      2: "04",
+      3: "07",
+      4: "10",
     };
     setMonth(quarterMonths[quarter]);
     setHasUserSelectedMonth(true);
@@ -415,100 +450,152 @@ const CashFlowOverall = () => {
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-      if (isDatePickerOpen && !target.closest('.date-picker-container')) {
+      if (isDatePickerOpen && !target.closest(".date-picker-container")) {
         setIsDatePickerOpen(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);        
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isDatePickerOpen]);
 
   // Filter financial data for current month/quarter
   const filterFinancialData = useCallback(() => {
-    setIsLoadingData(true);     
-    
+    setIsLoadingData(true);
+
     try {
-      const { month: currentMonth, year: currentYear, previousMonth } = getCurrentMonthYear();
+      const {
+        month: currentMonth,
+        year: currentYear,
+        previousMonth,
+      } = getCurrentMonthYear();
       const monthYearKey = getMonthYearKey(currentMonth, currentYear);
-      const previousMonthYearKey = getMonthYearKey(previousMonth.month, previousMonth.year.toString());
-      
+      const previousMonthYearKey = getMonthYearKey(
+        previousMonth.month,
+        previousMonth.year.toString()
+      );
+
       console.log(`Cash Flow Overall - Processing period: ${monthYearKey}`);
       console.log(`Looking for previous month data: ${previousMonthYearKey}`);
-      
+
       // Check if we have data for this month/year and previous month/year
       if (allFinancialData && allFinancialData[monthYearKey]) {
-        const currentData = allFinancialData[monthYearKey];  
+        const currentData = allFinancialData[monthYearKey];
         let previousData = allFinancialData[previousMonthYearKey] || {};
-        
+
         // Enhanced previous month detection for year transitions (like January 2025 -> December 2024)
-        if ((!previousData || Object.keys(previousData).length === 0) && currentMonth === '01' && currentYear === '2025') {
-          console.log('January 2025 detected, trying december-2024 explicitly');
-          previousData = allFinancialData['december-2024'] || {};
+        if (
+          (!previousData || Object.keys(previousData).length === 0) &&
+          currentMonth === "01" &&
+          currentYear === "2025"
+        ) {
+          console.log("January 2025 detected, trying december-2024 explicitly");
+          previousData = allFinancialData["december-2024"] || {};
         }
-        
+
         // If still no data, try a few more previous months
         if (!previousData || Object.keys(previousData).length === 0) {
-          console.log('No previous month data found, attempting smart fallback...');
+          console.log(
+            "No previous month data found, attempting smart fallback..."
+          );
           const monthNames = [
-            'january', 'february', 'march', 'april', 'may', 'june',
-            'july', 'august', 'september', 'october', 'november', 'december'
+            "january",
+            "february",
+            "march",
+            "april",
+            "may",
+            "june",
+            "july",
+            "august",
+            "september",
+            "october",
+            "november",
+            "december",
           ];
-          
+
           // Try up to 3 months back
           for (let i = 2; i <= 4; i++) {
             let testYear = parseInt(currentYear);
             let testMonth = parseInt(currentMonth) - i;
-            
+
             if (testMonth <= 0) {
               testMonth += 12;
               testYear -= 1;
             }
-            
-            const testKey = `${monthNames[testMonth-1]}-${testYear}`;
+
+            const testKey = `${monthNames[testMonth - 1]}-${testYear}`;
             console.log(`Trying fallback month: ${testKey}`);
             previousData = allFinancialData[testKey] || {};
-            
+
             if (previousData && Object.keys(previousData).length > 0) {
               console.log(`Found data in fallback month: ${testKey}`);
               break;
             }
           }
         }
-        
-        console.log(`Previous month data found: ${Object.keys(previousData).length} entries for key: ${previousMonthYearKey}`);   
+
+        console.log(
+          `Previous month data found: ${
+            Object.keys(previousData).length
+          } entries for key: ${previousMonthYearKey}`
+        );
 
         const filterAccounts = (data: any) => {
-          return Array.isArray(data) 
-            ? data.filter(item => item !== null && item !== undefined && typeof item === 'object' && 'account_type' in item) 
-            : Object.values(data || {}).filter(item => item !== null && item !== undefined && typeof item === 'object' && 'account_type' in item);
+          return Array.isArray(data)
+            ? data.filter(
+                (item) =>
+                  item !== null &&
+                  item !== undefined &&
+                  typeof item === "object" &&
+                  "account_type" in item
+              )
+            : Object.values(data || {}).filter(
+                (item) =>
+                  item !== null &&
+                  item !== undefined &&
+                  typeof item === "object" &&
+                  "account_type" in item
+              );
         };
         // Ensure both are arrays
-        const currentDataArr = filterAccounts(Array.isArray(currentData) 
-          ? currentData.filter(item => item !== null && item !== undefined) 
-          : Object.values(currentData || {}).filter(item => item !== null && item !== undefined));
-        
-        const previousDataArr = filterAccounts(Array.isArray(previousData) 
-          ? previousData.filter(item => item !== null && item !== undefined) 
-          : Object.values(previousData || {}).filter(item => item !== null && item !== undefined));
+        const currentDataArr = filterAccounts(
+          Array.isArray(currentData)
+            ? currentData.filter((item) => item !== null && item !== undefined)
+            : Object.values(currentData || {}).filter(
+                (item) => item !== null && item !== undefined
+              )
+        );
 
-      
+        const previousDataArr = filterAccounts(
+          Array.isArray(previousData)
+            ? previousData.filter((item) => item !== null && item !== undefined)
+            : Object.values(previousData || {}).filter(
+                (item) => item !== null && item !== undefined
+              )
+        );
 
-        
         // Calculate bank account change between periods
-        console.log('previousDataArr', previousDataArr);
-        console.log('currentDataArr', currentDataArr);
-        const bankAccountChange = calculateBankAccountChange(previousDataArr, currentDataArr);
-       
-        
+        console.log("previousDataArr", previousDataArr);
+        console.log("currentDataArr", currentDataArr);
+        const bankAccountChange = calculateBankAccountChange(
+          previousDataArr,
+          currentDataArr
+        );
+
         // Log the current month's bank account total
-        console.log('Current Month Bank Total:', bankAccountChange.currentMonthTotal);
-        console.log('Previous Month Bank Total:', bankAccountChange.previousMonthTotal);   
-        
+        console.log(
+          "Current Month Bank Total:",
+          bankAccountChange.currentMonthTotal
+        );
+        console.log(
+          "Previous Month Bank Total:",
+          bankAccountChange.previousMonthTotal
+        );
+
         // Update cashMovementsData with new values
-        setCashMovementsData(prev => ({
+        setCashMovementsData((prev) => ({
           ...prev,
           openingBalance: {
             date: previousMonthYearKey,
@@ -518,14 +605,14 @@ const CashFlowOverall = () => {
             date: monthYearKey,
             value: 0,
           },
-          items: prev.items.map(item => {
+          items: prev.items.map((item) => {
             if (item.name === "Revenue") {
               const totalBalance = calculateTotalIncomeBalance(currentDataArr);
               return {
                 ...item,
                 value: Math.abs(totalBalance),
-                type: 'positive',
-                icon: 'positive'
+                type: "positive",
+                icon: "positive",
               };
             }
             if (item.name === "Cost of Goods Sold") {
@@ -533,197 +620,254 @@ const CashFlowOverall = () => {
               return {
                 ...item,
                 value: -totalCOGS,
-                type: totalCOGS <= 0 ? 'positive' : 'negative',
-                icon: totalCOGS <= 0 ? 'positive' : 'negative'
+                type: totalCOGS <= 0 ? "positive" : "negative",
+                icon: totalCOGS <= 0 ? "positive" : "negative",
               };
             }
             if (item.name === "Operating Expenses") {
-              const totalExpenses = calculateTotalExpenseBalance(currentDataArr);
+              const totalExpenses =
+                calculateTotalExpenseBalance(currentDataArr);
               return {
                 ...item,
                 value: -totalExpenses,
-                type: totalExpenses <= 0 ? 'positive' : 'negative',
-                icon: totalExpenses <= 0 ? 'positive' : 'negative'
+                type: totalExpenses <= 0 ? "positive" : "negative",
+                icon: totalExpenses <= 0 ? "positive" : "negative",
               };
-            }   
+            }
             if (item.name === "COGS Depreciation") {
-              const cogsDepreciation = calculateTotalCOGSDepreciationBalance(currentDataArr);
+              const cogsDepreciation =
+                calculateTotalCOGSDepreciationBalance(currentDataArr);
               return {
                 ...item,
                 value: cogsDepreciation,
-                type: cogsDepreciation >= 0 ? 'positive' : 'negative',
-                icon: cogsDepreciation >= 0 ? 'positive' : 'negative'
+                type: cogsDepreciation >= 0 ? "positive" : "negative",
+                icon: cogsDepreciation >= 0 ? "positive" : "negative",
               };
             }
             if (item.name === "General Depreciation") {
-              const generalDepreciation = calculateTotalGeneralDepreciationBalance(currentDataArr);
+              const generalDepreciation =
+                calculateTotalGeneralDepreciationBalance(currentDataArr);
               return {
                 ...item,
                 value: generalDepreciation,
-                type: generalDepreciation >= 0 ? 'positive' : 'negative',
-                icon: generalDepreciation >= 0 ? 'positive' : 'negative'
-              };  
+                type: generalDepreciation >= 0 ? "positive" : "negative",
+                icon: generalDepreciation >= 0 ? "positive" : "negative",
+              };
             }
             if (item.name === "Amortization") {
-              const amortization = calculateTotalAmortizationBalance(currentDataArr);
+              const amortization =
+                calculateTotalAmortizationBalance(currentDataArr);
               return {
                 ...item,
                 value: amortization,
-                type: amortization >= 0 ? 'positive' : 'negative',
-                icon: amortization >= 0 ? 'positive' : 'negative'
+                type: amortization >= 0 ? "positive" : "negative",
+                icon: amortization >= 0 ? "positive" : "negative",
               };
             }
             if (item.name === "Accounts Receivable") {
-              const arChange = calculateAccountsReceivableChange(previousDataArr,currentDataArr);
+              const arChange = calculateAccountsReceivableChange(
+                previousDataArr,
+                currentDataArr
+              );
               return {
                 ...item,
                 value: arChange.value,
                 type: arChange.type,
-                icon: arChange.icon
+                icon: arChange.icon,
               };
             }
             if (item.name === "Unbilled Receivable") {
-              const unbilledReceivableChange = calculateUnbilledReceivableChange(previousDataArr, currentDataArr);
+              const unbilledReceivableChange =
+                calculateUnbilledReceivableChange(
+                  previousDataArr,
+                  currentDataArr
+                );
               return {
                 ...item,
                 value: unbilledReceivableChange.value,
                 type: unbilledReceivableChange.type,
-                icon: unbilledReceivableChange.icon
+                icon: unbilledReceivableChange.icon,
               };
             }
             if (item.name === "Inventory") {
-              const inventoryChange = calculateInventoryChange(previousDataArr, currentDataArr);
+              const inventoryChange = calculateInventoryChange(
+                previousDataArr,
+                currentDataArr
+              );
               return {
                 ...item,
                 value: inventoryChange.value,
                 type: inventoryChange.type,
-                icon: inventoryChange.icon
+                icon: inventoryChange.icon,
               };
             }
             if (item.name === "Work in Progress") {
-              const workInProgressChange = calculateWorkInProgressChange(previousDataArr, currentDataArr);
+              const workInProgressChange = calculateWorkInProgressChange(
+                previousDataArr,
+                currentDataArr
+              );
               return {
                 ...item,
                 value: workInProgressChange.value,
                 type: workInProgressChange.type,
-                icon: workInProgressChange.icon
+                icon: workInProgressChange.icon,
               };
             }
             if (item.name === "Other Current Assets") {
-              const assetChange = calculateOtherCurrentAssetChange(previousDataArr, currentDataArr);
+              const assetChange = calculateOtherCurrentAssetChange(
+                previousDataArr,
+                currentDataArr
+              );
               return {
                 ...item,
                 value: assetChange.value,
                 type: assetChange.type,
-                icon: assetChange.icon
+                icon: assetChange.icon,
               };
             }
             if (item.name === "Accounts Payable") {
-              const apChange = calculateAccountsPayableChange(currentDataArr, previousDataArr);
+              const apChange = calculateAccountsPayableChange(
+                currentDataArr,
+                previousDataArr
+              );
               return {
                 ...item,
                 value: apChange.value,
                 type: apChange.type,
-                icon: apChange.icon
+                icon: apChange.icon,
               };
             }
             if (item.name === "Credit Card Liabilities") {
-              const ccChange = calculateCreditCardChange(currentDataArr, previousDataArr);
+              const ccChange = calculateCreditCardChange(
+                currentDataArr,
+                previousDataArr
+              );
               return {
                 ...item,
                 value: ccChange.value,
                 type: ccChange.type,
-                icon: ccChange.icon
+                icon: ccChange.icon,
               };
             }
             if (item.name === "Tax Liability") {
-              const taxLiabilityChange = calculateTaxLiabilityChange(previousDataArr, currentDataArr);
+              const taxLiabilityChange = calculateTaxLiabilityChange(
+                previousDataArr,
+                currentDataArr
+              );
               return {
                 ...item,
                 value: taxLiabilityChange.value,
                 type: taxLiabilityChange.type,
-                icon: taxLiabilityChange.icon
+                icon: taxLiabilityChange.icon,
               };
-            }    
+            }
             if (item.name === "Deferred Revenue") {
-              const drChange = calculateDeferredRevenueChange(currentDataArr, previousDataArr);
+              const drChange = calculateDeferredRevenueChange(
+                currentDataArr,
+                previousDataArr
+              );
               return {
                 ...item,
                 value: drChange.value,
                 type: drChange.type,
-                icon: drChange.icon
+                icon: drChange.icon,
               };
             }
             if (item.name === "Other Current Liabilities") {
-              const liabChange = calculateOtherCurrentLiabilitiesChange(currentDataArr, previousDataArr);
+              const liabChange = calculateOtherCurrentLiabilitiesChange(
+                currentDataArr,
+                previousDataArr
+              );
               return {
                 ...item,
                 value: liabChange.value,
                 type: liabChange.type,
-                icon: liabChange.icon
+                icon: liabChange.icon,
               };
             }
             if (item.name === "Fixed Assets") {
-              const fixedAssetsChange = calculateFixedAssetsChange(previousDataArr, currentDataArr);
+              const fixedAssetsChange = calculateFixedAssetsChange(
+                previousDataArr,
+                currentDataArr
+              );
               return {
                 ...item,
                 value: fixedAssetsChange.value,
                 type: fixedAssetsChange.type,
-                icon: fixedAssetsChange.icon
+                icon: fixedAssetsChange.icon,
               };
             }
             if (item.name === "Intangible Assets") {
-              const intangibleAssetsChange = calculateIntangibleAssetsChange(previousDataArr, currentDataArr);
+              const intangibleAssetsChange = calculateIntangibleAssetsChange(
+                previousDataArr,
+                currentDataArr
+              );
               return {
                 ...item,
                 value: intangibleAssetsChange.value,
                 type: intangibleAssetsChange.type,
-                icon: intangibleAssetsChange.icon
+                icon: intangibleAssetsChange.icon,
               };
             }
             if (item.name === "Other Non-Current Assets") {
-              const otherNonCurrentAssetsChange = calculateOtherNonCurrentAssetsChange(previousDataArr, currentDataArr);
+              const otherNonCurrentAssetsChange =
+                calculateOtherNonCurrentAssetsChange(
+                  previousDataArr,
+                  currentDataArr
+                );
               return {
                 ...item,
                 value: otherNonCurrentAssetsChange.value,
                 type: otherNonCurrentAssetsChange.type,
-                icon: otherNonCurrentAssetsChange.icon
+                icon: otherNonCurrentAssetsChange.icon,
               };
             }
             if (item.name === "Short Term Debt") {
-              const shortTermDebtChange = calculateShortTermDebtChange(previousDataArr, currentDataArr);
+              const shortTermDebtChange = calculateShortTermDebtChange(
+                previousDataArr,
+                currentDataArr
+              );
               return {
                 ...item,
                 value: shortTermDebtChange.value,
                 type: shortTermDebtChange.type,
-                icon: shortTermDebtChange.icon
+                icon: shortTermDebtChange.icon,
               };
             }
             if (item.name === "Long Term Debt") {
-              const longTermDebtChange = calculateLongTermDebtChange(previousDataArr, currentDataArr);
+              const longTermDebtChange = calculateLongTermDebtChange(
+                previousDataArr,
+                currentDataArr
+              );
               return {
                 ...item,
                 value: longTermDebtChange.value,
                 type: longTermDebtChange.type,
-                icon: longTermDebtChange.icon
+                icon: longTermDebtChange.icon,
               };
-            }    
+            }
             if (item.name === "Dividends") {
-              const equityChange = calculateEquityChange(previousDataArr, currentDataArr);
+              const equityChange = calculateEquityChange(
+                previousDataArr,
+                currentDataArr
+              );
               return {
                 ...item,
                 value: equityChange.value,
                 type: equityChange.type,
-                icon: equityChange.icon
+                icon: equityChange.icon,
               };
             }
             if (item.name === "Included in Other Income") {
-              const otherIncomeChange = calculateOtherIncomeChange(previousDataArr, currentDataArr);
+              const otherIncomeChange = calculateOtherIncomeChange(
+                previousDataArr,
+                currentDataArr
+              );
               return {
                 ...item,
                 value: otherIncomeChange.value,
                 type: otherIncomeChange.type,
-                icon: otherIncomeChange.icon
+                icon: otherIncomeChange.icon,
               };
             }
             if (item.name === "Change in Taxes") {
@@ -731,11 +875,11 @@ const CashFlowOverall = () => {
               return item;
             }
             return item;
-          })
+          }),
         }));
       } else {
         // No data available for this month/year
-        setCashMovementsData(prev => ({
+        setCashMovementsData((prev) => ({
           ...prev,
           openingBalance: {
             date: monthYearKey,
@@ -744,20 +888,20 @@ const CashFlowOverall = () => {
           closingBalance: {
             date: monthYearKey,
             value: 0,
-          },    
-          items: prev.items.map(item => ({
+          },
+          items: prev.items.map((item) => ({
             ...item,
-            value: 0
-          }))
+            value: 0,
+          })),
         }));
       }
-      
+
       setDataError(null);
     } catch (error) {
-      console.error('Error filtering financial data:', error);
-      setDataError('Failed to process financial data for the selected period');
+      console.error("Error filtering financial data:", error);
+      setDataError("Failed to process financial data for the selected period");
     } finally {
-      setIsLoadingData(false);   
+      setIsLoadingData(false);
     }
   }, [allFinancialData, getCurrentMonthYear, getMonthYearKey]);
 
@@ -766,7 +910,14 @@ const CashFlowOverall = () => {
     if (Object.keys(allFinancialData).length > 0) {
       filterFinancialData();
     }
-  }, [month, year, viewMode, activeQuarter, allFinancialData, filterFinancialData]);
+  }, [
+    month,
+    year,
+    viewMode,
+    activeQuarter,
+    allFinancialData,
+    filterFinancialData,
+  ]);
 
   useEffect(() => {
     const fetchUserAndFinancialData = async () => {
@@ -778,19 +929,21 @@ const CashFlowOverall = () => {
           const currentUserId = sessionData.session.user.id;
           setUserId(currentUserId);
           try {
-            const response = await fetch(`/api/financial-data?userId=${currentUserId}&instanceId=${selectedInstance?.id}`);
+            const response = await fetch(
+              `/api/financial-data?userId=${currentUserId}&instanceId=${selectedInstance?.id}`
+            );
             const userData = await response.json();
-            console.log('userData', userData);
+            console.log("userData", userData);
             if (userData.success && userData.data) {
               if (userData.data.start_date && userData.data.end_date) {
                 setStartDate(userData.data.start_date);
                 setEndDate(userData.data.end_date);
-                
+
                 if (!hasUserSelectedMonth) {
                   // Use end date (most recent month) as default with fallback to start date
                   const end = parseDateString(userData.data.end_date);
                   const start = parseDateString(userData.data.start_date);
-                  
+
                   if (end) {
                     setMonth(end.month);
                     setYear(end.year);
@@ -805,45 +958,50 @@ const CashFlowOverall = () => {
               }
               setDataError(null);
             } else {
-              setDataError('No financial data available');
+              setDataError("No financial data available");
             }
           } catch (error) {
-            console.error('Error fetching financial data:', error);
-            setDataError('Failed to load financial data');
+            console.error("Error fetching financial data:", error);
+            setDataError("Failed to load financial data");
           }
         } else {
-          setDataError('Authentication required');
+          setDataError("Authentication required");
         }
       } catch (error) {
-        console.error('Error fetching user data:', error);
-        setDataError('Failed to authenticate user');
+        console.error("Error fetching user data:", error);
+        setDataError("Failed to authenticate user");
       } finally {
-        setIsLoadingData(false);    
+        setIsLoadingData(false);
       }
     };
     if (selectedInstance) {
       fetchUserAndFinancialData();
     }
-  }, [selectedInstance, getCurrentMonthYear, getMonthYearKey, hasUserSelectedMonth]);
+  }, [
+    selectedInstance,
+    getCurrentMonthYear,
+    getMonthYearKey,
+    hasUserSelectedMonth,
+  ]);
 
   const handleRefresh = async () => {
-    setIsLoadingData(true);   
-    
+    setIsLoadingData(true);
+
     try {
       // Re-fetch data from API
       if (userId) {
         const response = await fetch(`/api/financial-data?userId=${userId}`);
         const userData = await response.json();
-        
+
         if (userData.success && userData.data && userData.data.financial_data) {
           setAllFinancialData(userData.data.financial_data);
           setDataError(null);
-          
+
           // Update date settings based on user data
           if (userData.data.start_date && userData.data.end_date) {
             setStartDate(userData.data.start_date);
             setEndDate(userData.data.end_date);
-            
+
             // Initialize with a valid month/year from the range
             const start = parseDateString(userData.data.start_date);
             if (start) {
@@ -852,12 +1010,12 @@ const CashFlowOverall = () => {
             }
           }
         } else {
-          setDataError('No financial data available');
+          setDataError("No financial data available");
         }
       }
     } catch (error) {
-      console.error('Error refreshing data:', error);
-      setDataError('Failed to refresh financial data');
+      console.error("Error refreshing data:", error);
+      setDataError("Failed to refresh financial data");
     } finally {
       setIsLoadingData(false);
     }
@@ -866,53 +1024,62 @@ const CashFlowOverall = () => {
   // In renderMonthOptions, show the first month but make it disabled instead of hiding it
   const renderMonthOptions = () => {
     const months = [
-      { num: '01', name: 'Jan' },
-      { num: '02', name: 'Feb' },
-      { num: '03', name: 'Mar' },
-      { num: '04', name: 'Apr' },
-      { num: '05', name: 'May' },
-      { num: '06', name: 'Jun' },
-      { num: '07', name: 'Jul' },
-      { num: '08', name: 'Aug' },
-      { num: '09', name: 'Sep' },
-      { num: '10', name: 'Oct' },
-      { num: '11', name: 'Nov' },
-      { num: '12', name: 'Dec' },  
+      { num: "01", name: "Jan" },
+      { num: "02", name: "Feb" },
+      { num: "03", name: "Mar" },
+      { num: "04", name: "Apr" },
+      { num: "05", name: "May" },
+      { num: "06", name: "Jun" },
+      { num: "07", name: "Jul" },
+      { num: "08", name: "Aug" },
+      { num: "09", name: "Sep" },
+      { num: "10", name: "Oct" },
+      { num: "11", name: "Nov" },
+      { num: "12", name: "Dec" },
     ];
-    const startYear = startDate ? parseInt(parseDateString(startDate)?.year || '0') : 0;
-    const endYear = endDate ? parseInt(parseDateString(endDate)?.year || '0') : 0;
+    const startYear = startDate
+      ? parseInt(parseDateString(startDate)?.year || "0")
+      : 0;
+    const endYear = endDate
+      ? parseInt(parseDateString(endDate)?.year || "0")
+      : 0;
     const currentYearNum = parseInt(year);
-    const startMonth = startDate ? parseDateString(startDate)?.month || '01' : '01';
-    const endMonth = endDate ? parseDateString(endDate)?.month || '12' : '12';
-    
+    const startMonth = startDate
+      ? parseDateString(startDate)?.month || "01"
+      : "01";
+    const endMonth = endDate ? parseDateString(endDate)?.month || "12" : "12";
+
     return months.map((m) => {
       // Check if the month is within the date range
       const inRange = isMonthInRange(m.num, year);
-      
+
       // Check if month is the start month (for cash flow needs previous month data)
       const isStartMonth = currentYearNum === startYear && m.num === startMonth;
-      
+
       // Check if month is after end date
-      const isAfterEndDate = 
-        (currentYearNum === endYear && m.num > endMonth) || 
-        (currentYearNum > endYear);
-      
+      const isAfterEndDate =
+        (currentYearNum === endYear && m.num > endMonth) ||
+        currentYearNum > endYear;
+
       // For cash flow we always need previous month data
       let hasPreviousMonth = false;
-      if (m.num === '01') {
+      if (m.num === "01") {
         // For January, check if December of previous year is available
-        hasPreviousMonth = isMonthInRange('12', (currentYearNum - 1).toString());
+        hasPreviousMonth = isMonthInRange(
+          "12",
+          (currentYearNum - 1).toString()
+        );
       } else {
         // For other months, check if previous month is available
-        const prevMonth = (parseInt(m.num) - 1).toString().padStart(2, '0');
+        const prevMonth = (parseInt(m.num) - 1).toString().padStart(2, "0");
         hasPreviousMonth = isMonthInRange(prevMonth, year);
       }
-      
+
       // Disable if month is out of range, after end date, or has no previous data
       const isDisabled = !inRange || isAfterEndDate || !hasPreviousMonth;
-      
+
       return (
-        <div 
+        <div
           key={m.num}
           onClick={() => {
             if (!isDisabled) {
@@ -923,7 +1090,11 @@ const CashFlowOverall = () => {
           className={cn(
             "py-1.5 text-center text-xs",
             !isDisabled ? "cursor-pointer" : "cursor-not-allowed opacity-40",
-            month === m.num ? "bg-[#0074C7]/10" : !isDisabled ? "hover:bg-muted" : ""
+            month === m.num
+              ? "bg-[#0074C7]/10"
+              : !isDisabled
+              ? "hover:bg-muted"
+              : ""
           )}
         >
           {m.name}
@@ -936,54 +1107,79 @@ const CashFlowOverall = () => {
     <div className="relative min-h-[200px]">
       {/* Add date selector UI */}
       <div className="mb-6 flex justify-between items-center">
-        <h1 className="text-3xl font-medium text-foreground">Cash Flow Statement</h1>
+        <h1 className="text-3xl font-medium text-foreground">
+          Cash Flow Statement
+        </h1>
         <div className="flex items-center gap-2 ml-auto">
-          <div className={cn("relative date-picker-container mr-6", isLoadingData && "opacity-50 pointer-events-none")}>
-            <div 
-              className="text-center mb-1 cursor-pointer" 
-              onClick={() => !isLoadingData && setIsDatePickerOpen(!isDatePickerOpen)}
+          <div
+            className={cn(
+              "relative date-picker-container mr-6",
+              isLoadingData && "opacity-50 pointer-events-none"
+            )}
+          >
+            <div
+              className="text-center mb-1 cursor-pointer"
+              onClick={() =>
+                !isLoadingData && setIsDatePickerOpen(!isDatePickerOpen)
+              }
             >
               <span className="text-muted-foreground text-xs">For the </span>
               <span className="text-foreground text-xs font-medium">
-                {viewMode === 'monthly' ? 'Month' : 'Quarter'}
+                {viewMode === "monthly" ? "Month" : "Quarter"}
               </span>
               <span className="text-muted-foreground text-xs"> of </span>
               <span className="text-foreground text-xs font-medium">
-                {viewMode === 'monthly' 
+                {viewMode === "monthly"
                   ? `${getMonthName(month)} ${year}`
                   : `${getQuarterName(activeQuarter)} ${year}`}
               </span>
-            </div>        
-            
+            </div>
+
             <div className="flex relative">
               <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7] rounded-l-sm"></div>
-              
+
               <button
                 className="py-1.5 px-4 flex items-center gap-2 border border-border rounded-md w-full justify-between"
-                onClick={() => !isLoadingData && setIsDatePickerOpen(!isDatePickerOpen)}
+                onClick={() =>
+                  !isLoadingData && setIsDatePickerOpen(!isDatePickerOpen)
+                }
                 disabled={isLoadingData}
               >
                 <div className="flex items-center">
                   <span className="text-xs">
-                    {viewMode === 'monthly' 
+                    {viewMode === "monthly"
                       ? `${getMonthName(month)} ${year}`
                       : `${getQuarterName(activeQuarter)} ${year}`}
                   </span>
                 </div>
-                <svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M2.5 4.5L6 8L9.5 4.5" stroke="#6B7280" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <svg
+                  width="8"
+                  height="8"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M2.5 4.5L6 8L9.5 4.5"
+                    stroke="#6B7280"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </button>
-              
+
               {isDatePickerOpen && !isLoadingData && (
                 <div className="absolute top-full left-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col min-w-[320px] max-w-xs p-4">
                   <div className="flex border-b border-border">
                     <button
                       className={cn(
                         "flex-1 py-1.5 text-xs",
-                        viewMode === 'monthly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
+                        viewMode === "monthly"
+                          ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                          : "hover:bg-muted"
                       )}
-                      onClick={() => setViewMode('monthly')}
+                      onClick={() => setViewMode("monthly")}
                     >
                       Monthly View
                     </button>
@@ -999,16 +1195,17 @@ const CashFlowOverall = () => {
                     </button>
                     */}
                   </div>
-                  
+
                   <div className="flex">
                     <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
                       {availableYears.map((yearVal) => (
-                        <div 
+                        <div
                           key={yearVal}
                           onClick={() => handleYearChange(yearVal.toString())}
                           className={cn(
                             "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
-                            parseInt(year) === yearVal && "bg-[#0074C7]/10 relative"
+                            parseInt(year) === yearVal &&
+                              "bg-[#0074C7]/10 relative"
                           )}
                         >
                           {parseInt(year) === yearVal && (
@@ -1018,9 +1215,9 @@ const CashFlowOverall = () => {
                         </div>
                       ))}
                     </div>
-                    
+
                     <div className="w-[65%] py-1">
-                      {viewMode === 'monthly' ? (
+                      {viewMode === "monthly" ? (
                         <div className="grid grid-cols-3 gap-0.5">
                           {renderMonthOptions()}
                         </div>
@@ -1058,10 +1255,10 @@ const CashFlowOverall = () => {
                     </div>
                   </div>
                 </div>
-              )}     
+              )}
             </div>
           </div>
-          
+
           <button
             onClick={handleRefresh}
             disabled={isLoadingData}
@@ -1069,16 +1266,43 @@ const CashFlowOverall = () => {
           >
             {isLoadingData ? (
               <>
-                <svg className="animate-spin -ml-1 mr-2 h-3 w-3 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                <svg
+                  className="animate-spin -ml-1 mr-2 h-3 w-3 "
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
                 </svg>
                 Refreshing...
               </>
             ) : (
               <>
-                <svg className="w-3 h-3 mr-1 transition-transform duration-300 group-hover:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                <svg
+                  className="w-3 h-3 mr-1 transition-transform duration-300 group-hover:rotate-180"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
                 </svg>
                 Refresh
               </>
@@ -1107,4 +1331,4 @@ const CashFlowOverall = () => {
   );
 };
 
-export default CashFlowOverall; 
+export default CashFlowOverall;

@@ -10,8 +10,8 @@ import EditableContent from "../EditableContent";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
 
 interface IncomeStatementSectionProps {
-  canEdit?: boolean
-  loggedIn?: boolean
+  canEdit?: boolean;
+  loggedIn?: boolean;
   reportData: typeof defaultReportData;
   onContentChange: (
     field: keyof typeof defaultReportData,
@@ -38,7 +38,6 @@ interface Row {
   parentId?: string;
   accountId?: string;
   parent_account?: string;
-  
 }
 
 interface Account {
@@ -286,24 +285,38 @@ export default function IncomeStatementSection({
   // This ensures the data is persisted when the report is saved
   React.useEffect(() => {
     if (rows && rows.length > 0 && onDataUpdate) {
-      console.log('Income Statement: Capturing table data for persistence:', rows.length, 'rows')
-      onDataUpdate(rows)
+      console.log(
+        "Income Statement: Capturing table data for persistence:",
+        rows.length,
+        "rows"
+      );
+      onDataUpdate(rows);
     }
-  }, [rows, onDataUpdate])
+  }, [rows, onDataUpdate]);
 
   // Ensure data is saved to the block when it's first created and has no saved data
   React.useEffect(() => {
-    if (rows && rows.length > 0 && (!savedTableData || savedTableData.length === 0) && onDataUpdate) {
-      console.log('Income Statement: Initializing block with calculated data:', rows.length, 'rows')
-      onDataUpdate(rows)
+    if (
+      rows &&
+      rows.length > 0 &&
+      (!savedTableData || savedTableData.length === 0) &&
+      onDataUpdate
+    ) {
+      console.log(
+        "Income Statement: Initializing block with calculated data:",
+        rows.length,
+        "rows"
+      );
+      onDataUpdate(rows);
     }
-  }, [rows, savedTableData, onDataUpdate])
+  }, [rows, savedTableData, onDataUpdate]);
 
   // Determine which data to render - prioritize saved data over calculated data
   // This ensures shared reports show the correct saved data
-  const rowsToRender: Row[] = savedTableData && savedTableData.length > 0
-    ? savedTableData  // Use saved data if it exists
-    : rows  // Fall back to calculated data
+  const rowsToRender: Row[] =
+    savedTableData && savedTableData.length > 0
+      ? savedTableData // Use saved data if it exists
+      : rows; // Fall back to calculated data
 
   // Visibility logic matching financials-table.tsx
   const isRowVisible = (row: Row) => {
@@ -411,28 +424,28 @@ export default function IncomeStatementSection({
                         r.label === "REVENUE"
                           ? reportData.revenueTitle
                           : r.label === "COGS"
-                          ? reportData.cogsTitle
-                          : r.label ===
-                            "GROSS PROFIT (Revenue − Cost of Goods Sold)"
-                          ? reportData.grossProfitLabel
-                          : r.label === "OPEX"
-                          ? reportData.opexTitle
-                          : r.label ===
-                            "OPERATING INCOME (Gross Profit − Operating Expenses)"
-                          ? reportData.operatingIncomeLabel
-                          : r.label === "OTHER INCOME"
-                          ? reportData.otherIncomeTitle
-                          : r.label === "OTHER EXPENSES"
-                          ? reportData.otherExpensesTitle
-                          : r.label ===
-                            "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)"
-                          ? reportData.incomeBeforeTaxLabel
-                          : r.label === "TAX"
-                          ? reportData.taxTitle
-                          : r.label ===
-                            "NET INCOME (Income Before Tax − Tax Expenses)"
-                          ? reportData.netIncomeLabel
-                          : r.label
+                            ? reportData.cogsTitle
+                            : r.label ===
+                              "GROSS PROFIT (Revenue − Cost of Goods Sold)"
+                              ? reportData.grossProfitLabel
+                              : r.label === "OPEX"
+                                ? reportData.opexTitle
+                                : r.label ===
+                                  "OPERATING INCOME (Gross Profit − Operating Expenses)"
+                                  ? reportData.operatingIncomeLabel
+                                  : r.label === "OTHER INCOME"
+                                    ? reportData.otherIncomeTitle
+                                    : r.label === "OTHER EXPENSES"
+                                      ? reportData.otherExpensesTitle
+                                      : r.label ===
+                                        "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)"
+                                        ? reportData.incomeBeforeTaxLabel
+                                        : r.label === "TAX"
+                                          ? reportData.taxTitle
+                                          : r.label ===
+                                            "NET INCOME (Income Before Tax − Tax Expenses)"
+                                            ? reportData.netIncomeLabel
+                                            : r.label
                       }
                       onSave={(val: string) => {
                         const propertyMap: Record<
@@ -459,11 +472,10 @@ export default function IncomeStatementSection({
                           onContentChange(property, val);
                         }
                       }}
-                      className={`text-sm ${
-                        r.isTotal || r.isNetTotal
-                          ? "uppercase tracking-wide font-medium"
-                          : ""
-                      }`}
+                      className={`text-sm ${r.isTotal || r.isNetTotal
+                        ? "uppercase tracking-wide font-medium"
+                        : ""
+                        }`}
                       isTitle={true}
                     />
                   </div>
@@ -718,9 +730,8 @@ function buildCategorizedIncomeStatement(
             // Add parent account total
             rows.push({
               id: `${title}-${code}-parent-${parentId}-total`,
-              label: `TOTAL ${
-                parentAccount?.name || `Account Group ${parentIdx + 1}`
-              }`,
+              label: `TOTAL ${parentAccount?.name || `Account Group ${parentIdx + 1}`
+                }`,
               amount: totalValue,
               formattedAmount: formatCurrency(totalValue, "USD"),
               isTotal: true,

@@ -340,9 +340,7 @@ export default function DashboardExpensesChart({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <p className="text-muted-foreground">
-              No financial data available
-            </p>
+            <p className="text-muted-foreground">No financial data available</p>
           </div>
         </CardContent>
       </Card>
@@ -354,32 +352,6 @@ export default function DashboardExpensesChart({
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           {title}
-          <div className="flex items-center space-x-2">
-            {[
-              "totalExpenses",
-              "operatingExpenses",
-              "expensesPercentage",
-              "expensesTrend",
-            ].map((metricId) => (
-              <button
-                key={metricId}
-                onClick={() => handleMetricToggle(metricId)}
-                className={`px-2 py-1 text-xs rounded ${
-                  selectedMetrics.includes(metricId)
-                    ? "bg-purple-100 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300"
-                    : "bg-secondary dark:bg-gray-600 text-muted-foreground"
-                }`}
-              >
-                {metricId === "totalExpenses"
-                  ? "Total"
-                  : metricId === "operatingExpenses"
-                  ? "Operating"
-                  : metricId === "expensesPercentage"
-                  ? "Expenses %"
-                  : "Trend"}
-              </button>
-            ))}
-          </div>
         </CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
@@ -390,39 +362,32 @@ export default function DashboardExpensesChart({
               <div className="text-1xl font-bold text-purple-600">
                 {summaryStats.total}
               </div>
-              <div className="text-xs text-muted-foreground">
-                Total
-              </div>
+              <div className="text-xs text-muted-foreground">Total</div>
             </div>
             <div className="text-center">
               <div className="text-1xl font-bold text-violet-600">
                 {summaryStats.average}
               </div>
-              <div className="text-xs text-muted-foreground">
-                Average
-              </div>
+              <div className="text-xs text-muted-foreground">Average</div>
             </div>
             <div className="text-center">
               <div className="text-1xl font-bold text-purple-700">
                 {summaryStats.max}
               </div>
-              <div className="text-xs text-muted-foreground">
-                Peak
-              </div>
+              <div className="text-xs text-muted-foreground">Peak</div>
             </div>
             <div className="text-center">
               <div className="text-1xl font-bold text-purple-800">
                 {summaryStats.trend}%
               </div>
-              <div className="text-xs text-muted-foreground">
-                Trend
-              </div>
+              <div className="text-xs text-muted-foreground">Trend</div>
             </div>
           </div>
         )}
 
         <div className="h-64">
           <ChartComponent
+            loggedIn={true}
             metrics={chartData}
             yearRange="2024"
             height={250}

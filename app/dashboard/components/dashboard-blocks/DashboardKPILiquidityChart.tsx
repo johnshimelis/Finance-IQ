@@ -403,9 +403,7 @@ export default function DashboardKPILiquidityChart({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <p className="text-muted-foreground">
-              No financial data available
-            </p>
+            <p className="text-muted-foreground">No financial data available</p>
           </div>
         </CardContent>
       </Card>
@@ -417,7 +415,7 @@ export default function DashboardKPILiquidityChart({
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           {title}
-          <div className="flex items-center space-x-2">
+          {/* <div className="flex items-center space-x-2">
             {[
               "currentRatio",
               "quickRatio",
@@ -450,7 +448,7 @@ export default function DashboardKPILiquidityChart({
                   : kpiId}
               </button>
             ))}
-          </div>
+          </div> */}
         </CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
@@ -458,36 +456,28 @@ export default function DashboardKPILiquidityChart({
         {summaryStats && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <div className="text-center">
-              <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+              <div className="text-xl font-bold text-blue-600 dark:text-blue-400">
                 {summaryStats.average}
               </div>
-              <div className="text-xs text-muted-foreground">
-                Average
-              </div>
+              <div className="text-xs text-muted-foreground">Average</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-600 dark:text-green-400">
+              <div className="text-xl font-bold text-green-600 dark:text-green-400">
                 {summaryStats.max}
               </div>
-              <div className="text-xs text-muted-foreground">
-                Peak
-              </div>
+              <div className="text-xs text-muted-foreground">Peak</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-red-600 dark:text-red-400">
+              <div className="text-xl font-bold text-red-600 dark:text-red-400">
                 {summaryStats.min}
               </div>
-              <div className="text-xs text-muted-foreground">
-                Low
-              </div>
+              <div className="text-xs text-muted-foreground">Low</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-orange-600">
+              <div className="text-xl font-bold text-orange-600">
                 {summaryStats.trend}%
               </div>
-              <div className="text-xs text-muted-foreground">
-                Trend
-              </div>
+              <div className="text-xs text-muted-foreground">Trend</div>
             </div>
           </div>
         )}
@@ -497,7 +487,8 @@ export default function DashboardKPILiquidityChart({
             metrics={chartData}
             yearRange="2024"
             height={250}
-            showLegend={chartConfig?.showLegend !== false}
+            // showLegend={chartConfig?.showLegend !== false}
+            showLegend={false}
             showGrid={chartConfig?.showGrid !== false}
             loggedIn={true}
           />
