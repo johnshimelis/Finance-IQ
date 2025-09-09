@@ -44,17 +44,17 @@ export interface ExecutiveSummaryProps {
 
 const trendConfig: Record<Trend, { tint: string; icon: React.ReactNode; badgeText: string }> = {
   up: {
-    tint: "text-emerald-600",
+    tint: "text-emerald-600 dark:text-emerald-400",
     icon: <ThumbsUp className="h-4 w-4" aria-hidden />,
     badgeText: "Positive",
   },
   down: {
-    tint: "text-rose-600",
+    tint: "text-rose-600 dark:text-rose-400",
     icon: <ThumbsDown className="h-4 w-4" aria-hidden />,
     badgeText: "Negative",
   },
   neutral: {
-    tint: "text-slate-500",
+    tint: "text-muted-foreground",
     icon: <TrendingUp className="h-4 w-4" aria-hidden />,
     badgeText: "Neutral",
   },
@@ -72,7 +72,7 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 function SoftDivider() {
-  return <div className="h-px w-full bg-slate-200" />;
+  return <div className="h-px w-full bg-border" />;
 }
 
 // EditableItem component following the same pattern as EditableContent
@@ -156,7 +156,7 @@ function EditableItem({
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-1/2 -translate-y-1/2 right-1 h-5 w-5 p-0 bg-white/80 hover:bg-white border border-border shadow-sm opacity-0 group-hover/editable:opacity-100 transition-opacity duration-200"
+            className="absolute top-1/2 -translate-y-1/2 right-1 h-5 w-5 p-0 bg-background/80 dark:bg-background/80 hover:bg-background dark:hover:bg-background border border-border dark:border-border shadow-sm opacity-0 group-hover/editable:opacity-100 transition-opacity duration-200"
             onClick={() => handleEdit(field)}
             title="Edit this content"
           >
@@ -169,15 +169,15 @@ function EditableItem({
 
   return (
     <div className="-mt-0.5">
-      <div className="text-xs font-semibold tracking-wider text-slate-500">{item.label}</div>
+      <div className="text-xs sm:text-sm font-semibold tracking-wider text-muted-foreground">{item.label}</div>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-        {renderEditableField(loggedIn, 'title', item.title, 'font-semibold text-slate-900', 'Enter title')}
-        {renderEditableField(loggedIn, 'subtitle', item.subtitle || '', 'text-sm text-slate-500', 'Add subtitle (optional)')}
+        {renderEditableField(loggedIn, 'title', item.title, 'font-semibold text-foreground', 'Enter title')}
+        {renderEditableField(loggedIn, 'subtitle', item.subtitle || '', 'text-sm text-muted-foreground', 'Add subtitle (optional)')}
       </div>
 
      <div>
 
-{renderEditableField(loggedIn, 'description', item.description, 'mt-2 text-sm leading-6 text-slate-700', 'Enter description')}
+{renderEditableField(loggedIn, 'description', item.description, 'mt-2 text-sm leading-6 text-foreground', 'Enter description')}
 
      </div>
 
@@ -213,7 +213,7 @@ export default function ExecutiveSummary({
 
       <SoftDivider />
 
-      <ul className="mt-6 space-y-6">
+      <ul className="mt-6 space-y-6 w-full">
         {items.map((item, idx) => {
           const cfg = trendConfig[item.trend];
           const iconElement = item.icon ? iconMap[item.icon] : cfg.icon;
@@ -222,7 +222,9 @@ export default function ExecutiveSummary({
                 <li key={item.id} className="grid grid-cols-[28px_1fr] gap-3">
               {/* Leading trend glyph */}
               <div className={`flex h-7 w-7 items-center justify-center rounded-full ring-1 ring-inset ${
-                item.trend === "up" ? "bg-emerald-50 ring-emerald-200" : item.trend === "down" ? "bg-rose-50 ring-rose-200" : "bg-slate-50 ring-slate-200"
+                item.trend === "up" ? "bg-emerald-50 dark:bg-emerald-900/20 ring-emerald-200 dark:ring-emerald-800" : 
+                item.trend === "down" ? "bg-rose-50 dark:bg-rose-900/20 ring-rose-200 dark:ring-rose-800" : 
+                "bg-muted ring-border"
               }`}>
                 <span className={cfg.tint}>{cfg.icon}</span>
               </div>

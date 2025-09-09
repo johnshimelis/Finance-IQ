@@ -279,7 +279,7 @@ const OverlappedBarChart: React.FC<OverlappedBarChartProps> = ({
           }}
         >
           <div className="font-medium">{tooltip.data.label}</div>
-          <div className="text-gray-300">
+          <div className="text-muted-foreground dark:text-muted-foreground">
             Current: {new Intl.NumberFormat('en-US', {
               style: 'currency',
               currency: 'USD',
@@ -289,7 +289,7 @@ const OverlappedBarChart: React.FC<OverlappedBarChartProps> = ({
           </div>
           {comparisonMode !== 'none' && (
             <>
-              <div className="text-gray-300">
+              <div className="text-muted-foreground dark:text-muted-foreground">
                 Previous: {new Intl.NumberFormat('en-US', {
                   style: 'currency',
                   currency: 'USD',
@@ -300,7 +300,7 @@ const OverlappedBarChart: React.FC<OverlappedBarChartProps> = ({
               <div className={`${
                 tooltip.data.changePercent > 0 ? 'text-green-400' :
                 tooltip.data.changePercent < 0 ? 'text-red-400' :
-                'text-gray-300'
+                'text-muted-foreground dark:text-muted-foreground'
               }`}>
                 Change: {tooltip.data.changePercent > 0 ? '+' : ''}{tooltip.data.changePercent.toFixed(1)}%
               </div>

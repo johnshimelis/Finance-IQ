@@ -175,7 +175,7 @@ export default function FiscalRangePicker({
     <div className="absolute top-full right-0 mt-1 z-[9999]">
       <div 
         ref={pickerRef}
-        className="fiscal-range-picker bg-white border border-border rounded-md shadow-lg"
+        className="fiscal-range-picker bg-card dark:bg-card border border-border rounded-md shadow-lg"
       >
         <div className="fiscal-range-picker__body flex">
 
@@ -220,7 +220,7 @@ export default function FiscalRangePicker({
                         year === selectedYear && !isDisabled
                           ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium' 
                           : isDisabled
-                          ? 'text-gray-300 cursor-not-allowed'
+                          ? 'text-muted-foreground dark:text-muted-foreground cursor-not-allowed'
                           : 'text-foreground hover:bg-muted'
                       }`}
                     >
@@ -253,7 +253,7 @@ export default function FiscalRangePicker({
                         month === selectedMonth && !isDisabled
                           ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
                           : isDisabled
-                          ? 'text-gray-300 cursor-not-allowed'
+                          ? 'text-muted-foreground dark:text-muted-foreground cursor-not-allowed'
                           : 'text-foreground hover:bg-muted'
                       }`}
                     >

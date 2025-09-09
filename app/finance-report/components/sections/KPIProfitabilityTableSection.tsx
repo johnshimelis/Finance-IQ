@@ -402,7 +402,7 @@ export default function KPIProfitabilityTableSection({
                     )}
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-background dark:bg-background divide-y divide-border dark:divide-border">
                   {dataToUse.map((dataPoint, index) => (
                     <tr key={index} className="hover:bg-muted">
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">

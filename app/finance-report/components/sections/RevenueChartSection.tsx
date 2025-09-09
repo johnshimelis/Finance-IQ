@@ -197,8 +197,8 @@ export default function RevenueChartSection({
           metricId === "revenue"
             ? "Revenue"
             : metricId === "grossProfit"
-            ? "Gross Profit"
-            : "Net Profit",
+              ? "Gross Profit"
+              : "Net Profit",
         chartType:
           (chartConfig?.metricsConfig?.[metricId]?.chartType as
             | "line"
@@ -348,8 +348,8 @@ export default function RevenueChartSection({
         metricId === "revenue"
           ? "Revenue"
           : metricId === "grossProfit"
-          ? "Gross Profit"
-          : "Net Profit",
+            ? "Gross Profit"
+            : "Net Profit",
       chartType:
         (chartConfig?.metricsConfig?.[metricId]?.chartType as
           | "line"
@@ -401,7 +401,7 @@ export default function RevenueChartSection({
 
   return (
     <div className="report-section">
-      <Card className="border-border bg-white dark:bg-gray-800">
+      <Card className="border-border dark:border-border bg-card dark:bg-card">
         <CardHeader>
           <CardTitle
             className="text-xl font-semibold text-foreground outline-none"
@@ -450,13 +450,12 @@ export default function RevenueChartSection({
             </div>
           ) : (
             <>
-              <div className="h-80">
+              <div className="min-h-[300px] h-full flex flex-col">
                 <ChartComponent
                   canEdit={canEdit}
                   loggedIn={loggedIn || true}
                   metrics={allMetricsData}
                   yearRange={selectedPeriod.year}
-                  height={320}
                   showLegend={chartConfig?.showLegend ?? true}
                   showGrid={chartConfig?.showGrid ?? true}
                   disableInteraction={true}
@@ -465,20 +464,15 @@ export default function RevenueChartSection({
 
               {/* Summary Cards - Conditional based on showSummary */}
               {(chartConfig?.showSummary ?? true) && (
-                <div className="mt-4 grid grid-cols-3 gap-4">
-                  <div className="p-3 bg-muted rounded-lg">
-                    <div className="text-sm text-muted-foreground">
-                      Revenue
-                    </div>
-                    <div
-                      className="mt-1 text-lg font-semibold"
-                      style={{ color: getMetricColor("revenue") }}
-                    >
-                      {formatCurrency(currentRevenue, "USD")}
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
+                    <div className="text-sm text-muted-foreground dark:text-muted-foreground">Revenue</div>
+                    <div className="mt-1 text-lg font-semibold" style={{ color: getMetricColor('revenue') }}>
+                      {formatCurrency(currentRevenue, 'USD')}
                     </div>
                   </div>
-                  <div className="p-3 bg-muted rounded-lg">
-                    <div className="text-sm text-muted-foreground">
+                  <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
+                    <div className="text-sm text-muted-foreground dark:text-muted-foreground">
                       Gross Profit
                     </div>
                     <div
@@ -488,8 +482,8 @@ export default function RevenueChartSection({
                       {formatCurrency(currentGrossProfit, "USD")}
                     </div>
                   </div>
-                  <div className="p-3 bg-muted rounded-lg">
-                    <div className="text-sm text-muted-foreground">
+                  <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
+                    <div className="text-sm text-muted-foreground dark:text-muted-foreground">
                       Net Profit
                     </div>
                     <div

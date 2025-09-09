@@ -446,7 +446,7 @@ export default function ExpensesChartSection({
   };
 
   return (
-    <Card className="w-full border border-border shadow-sm bg-white dark:bg-gray-800">
+    <Card className="w-full border border-border shadow-sm bg-card dark:bg-card">
       <CardContent className="space-y-6">
         {/* Summary Statistics */}
         {chartConfig?.showSummary !== false && (
@@ -471,7 +471,7 @@ export default function ExpensesChartSection({
         )}
 
         {/* Chart Component */}
-        <div className="h-[400px] w-full">
+        <div className="min-h-[300px] h-full w-full flex flex-col">
           <ChartComponent
             loggedIn={loggedIn}
             canEdit={canEdit}

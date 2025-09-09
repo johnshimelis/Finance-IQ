@@ -453,22 +453,22 @@ export default function BalanceSheetSection({
         }
       >
         {!contextFinancialData &&
-        (!savedTableData || savedTableData.length === 0) ? (
+          (!savedTableData || savedTableData.length === 0) ? (
           <div className="py-4 text-center text-black dark:text-white">
             No financial data available. Please select a different period.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-xs sm:text-sm min-w-full">
               <thead>
                 <tr className="border-t-2 border-b-2 border-black dark:border-white">
-                  <th className="px-4 py-3 text-left font-semibold text-black dark:text-white text-xs uppercase tracking-wide">
+                  <th className="px-2 sm:px-4 py-3 text-left font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
                     Account
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-black dark:text-white text-xs uppercase tracking-wide">
+                  <th className="px-2 sm:px-4 py-3 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
                     Type
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-black dark:text-white text-xs uppercase tracking-wide">
+                  <th className="px-2 sm:px-4 py-3 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
                     Amount
                   </th>
                 </tr>
@@ -516,11 +516,10 @@ export default function BalanceSheetSection({
                             </button>
                           )}
                           <span
-                            className={`text-sm ${
-                              r.isTotal || r.isNetTotal
+                            className={`text-sm ${r.isTotal || r.isNetTotal
                                 ? "uppercase tracking-wide font-medium"
                                 : ""
-                            }`}
+                              }`}
                           >
                             {/* Editable section headers */}
                             {r.isSubheader && r.level === 0 ? (
@@ -529,9 +528,9 @@ export default function BalanceSheetSection({
                                 loggedIn={loggedIn}
                                 initialValue={
                                   (reportData as any)[
-                                    `${r.id
-                                      .replace("sec-", "")
-                                      .toLowerCase()}SectionTitle`
+                                  `${r.id
+                                    .replace("sec-", "")
+                                    .toLowerCase()}SectionTitle`
                                   ] || r.label
                                 }
                                 onSave={(val) =>
@@ -551,7 +550,7 @@ export default function BalanceSheetSection({
                                 loggedIn={loggedIn}
                                 initialValue={
                                   (reportData as any)[
-                                    `${r.id.replace(/-/g, "")}Title`
+                                  `${r.id.replace(/-/g, "")}Title`
                                   ] || r.label
                                 }
                                 onSave={(val) =>
@@ -572,7 +571,7 @@ export default function BalanceSheetSection({
                                 loggedIn={loggedIn}
                                 initialValue={
                                   (reportData as any)[
-                                    `${r.id.replace(/-/g, "")}Title`
+                                  `${r.id.replace(/-/g, "")}Title`
                                   ] || r.label
                                 }
                                 onSave={(val) =>
@@ -593,7 +592,7 @@ export default function BalanceSheetSection({
                                 loggedIn={loggedIn}
                                 initialValue={
                                   (reportData as any)[
-                                    `${r.id.replace(/-/g, "")}Title`
+                                  `${r.id.replace(/-/g, "")}Title`
                                   ] || r.label
                                 }
                                 onSave={(val) =>
@@ -621,7 +620,7 @@ export default function BalanceSheetSection({
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-2 text-right text-xs text-black dark:text-white">
+                      <td className="px-2 sm:px-4 py-2 text-right text-xs sm:text-sm text-black dark:text-white min-w-0">
                         {/* Hide account type for section headers when expanded, just like amounts */}
                         {r.isSubheader ? (
                           !expandedSections[
@@ -659,7 +658,7 @@ export default function BalanceSheetSection({
                           ""
                         )}
                       </td>
-                      <td className="px-4 py-2 text-right font-mono text-sm">
+                      <td className="px-2 sm:px-4 py-2 text-right font-mono text-xs sm:text-sm min-w-0">
                         <span
                           className={
                             r.isTotal || r.isNetTotal ? "font-semibold" : ""
@@ -668,8 +667,8 @@ export default function BalanceSheetSection({
                           {/* Show amount for section headers only when collapsed, or always for other rows */}
                           {r.isSubheader
                             ? !expandedSections[
-                                r.level === 0 ? r.section! : r.id
-                              ]
+                              r.level === 0 ? r.section! : r.id
+                            ]
                               ? r.amount
                               : ""
                             : r.amount || ""}

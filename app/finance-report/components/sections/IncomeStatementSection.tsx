@@ -146,19 +146,19 @@ const getIndentationClass = (level: number) => {
 // Helper function to get font weight and styling based on row type
 const getRowStyling = (row: Row) => {
   if (row.isNetTotal) {
-    return "font-bold text-slate-900 dark:text-white dark:text-white border-t-2 border-b-2 border-slate-800 dark:border-white";
+    return "font-bold text-foreground border-t-2 border-b-2 border-border";
   }
   if (row.isTotal) {
     // Different styling for section totals vs main totals
     if (row.section && row.id.endsWith("-total")) {
-      return "font-bold text-slate-800 dark:text-white border-t border-b border-slate-300";
+      return "font-bold text-foreground dark:text-foreground border-t border-b border-border dark:border-border";
     }
-    return "font-semibold text-slate-800 dark:text-white border-t border-b border-slate-300";
+    return "font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border";
   }
   if (row.isSubheader) {
-    return "font-medium text-slate-700 dark:text-white";
+    return "font-medium text-foreground dark:text-foreground";
   }
-  return "text-slate-600 dark:text-white";
+  return "text-muted-foreground dark:text-muted-foreground";
 };
 
 export default function IncomeStatementSection({
@@ -379,16 +379,16 @@ export default function IncomeStatementSection({
   return (
     <div className="w-full">
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm text-foreground dark:text-foreground">
           <thead>
-            <tr className="border-t-2 border-b-2 border-slate-800 dark:border-white ">
-              <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wide">
+            <tr className="border-t-2 border-b-2 border-border dark:border-border">
+              <th className="px-4 py-3 text-left font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
                 Account
               </th>
-              <th className="px-4 py-3 text-right font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wide">
+              <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
                 Account Type
               </th>
-              <th className="px-4 py-3 text-right font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wide">
+              <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
                 Amount
               </th>
             </tr>
@@ -400,7 +400,7 @@ export default function IncomeStatementSection({
                 className={`
                   ${getRowStyling(r)}
                   ${index % 2 === 0 ? "" : ""}
-                  hover:bg-slate-25 transition-colors
+                  hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors
                 `}
               >
                 <td className={`${getIndentationClass(r.level)} py-2 pr-4`}>
@@ -408,7 +408,7 @@ export default function IncomeStatementSection({
                     {r.isSubheader && r.section && (
                       <button
                         onClick={() => r.section && toggleSection(r.section)}
-                        className="mr-3 inline-flex items-center text-slate-400 dark:text-white hover:text-slate-600 dark:text-white focus:outline-none transition-colors"
+                        className="mr-3 inline-flex items-center text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground focus:outline-none transition-colors"
                       >
                         {expandedSections[r.section || ""] ? (
                           <ChevronDownIcon className="h-3 w-3" />
@@ -424,28 +424,28 @@ export default function IncomeStatementSection({
                         r.label === "REVENUE"
                           ? reportData.revenueTitle
                           : r.label === "COGS"
-                          ? reportData.cogsTitle
-                          : r.label ===
-                            "GROSS PROFIT (Revenue − Cost of Goods Sold)"
-                          ? reportData.grossProfitLabel
-                          : r.label === "OPEX"
-                          ? reportData.opexTitle
-                          : r.label ===
-                            "OPERATING INCOME (Gross Profit − Operating Expenses)"
-                          ? reportData.operatingIncomeLabel
-                          : r.label === "OTHER INCOME"
-                          ? reportData.otherIncomeTitle
-                          : r.label === "OTHER EXPENSES"
-                          ? reportData.otherExpensesTitle
-                          : r.label ===
-                            "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)"
-                          ? reportData.incomeBeforeTaxLabel
-                          : r.label === "TAX"
-                          ? reportData.taxTitle
-                          : r.label ===
-                            "NET INCOME (Income Before Tax − Tax Expenses)"
-                          ? reportData.netIncomeLabel
-                          : r.label
+                            ? reportData.cogsTitle
+                            : r.label ===
+                              "GROSS PROFIT (Revenue − Cost of Goods Sold)"
+                              ? reportData.grossProfitLabel
+                              : r.label === "OPEX"
+                                ? reportData.opexTitle
+                                : r.label ===
+                                  "OPERATING INCOME (Gross Profit − Operating Expenses)"
+                                  ? reportData.operatingIncomeLabel
+                                  : r.label === "OTHER INCOME"
+                                    ? reportData.otherIncomeTitle
+                                    : r.label === "OTHER EXPENSES"
+                                      ? reportData.otherExpensesTitle
+                                      : r.label ===
+                                        "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)"
+                                        ? reportData.incomeBeforeTaxLabel
+                                        : r.label === "TAX"
+                                          ? reportData.taxTitle
+                                          : r.label ===
+                                            "NET INCOME (Income Before Tax − Tax Expenses)"
+                                            ? reportData.netIncomeLabel
+                                            : r.label
                       }
                       onSave={(val: string) => {
                         const propertyMap: Record<
@@ -472,16 +472,15 @@ export default function IncomeStatementSection({
                           onContentChange(property, val);
                         }
                       }}
-                      className={`text-sm ${
-                        r.isTotal || r.isNetTotal
-                          ? "uppercase tracking-wide font-medium"
-                          : ""
-                      }`}
+                      className={`text-sm ${r.isTotal || r.isNetTotal
+                        ? "uppercase tracking-wide font-medium"
+                        : ""
+                        }`}
                       isTitle={true}
                     />
                   </div>
                 </td>
-                <td className="px-4 py-2 text-right text-xs text-slate-600 dark:text-white">
+                <td className="px-4 py-2 text-right text-xs text-muted-foreground dark:text-muted-foreground">
                   {/* Hide account type for section headers when expanded, just like amounts */}
                   {r.isSubheader && r.section
                     ? !expandedSections[r.section]
@@ -731,9 +730,8 @@ function buildCategorizedIncomeStatement(
             // Add parent account total
             rows.push({
               id: `${title}-${code}-parent-${parentId}-total`,
-              label: `TOTAL ${
-                parentAccount?.name || `Account Group ${parentIdx + 1}`
-              }`,
+              label: `TOTAL ${parentAccount?.name || `Account Group ${parentIdx + 1}`
+                }`,
               amount: totalValue,
               formattedAmount: formatCurrency(totalValue, "USD"),
               isTotal: true,

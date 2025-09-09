@@ -108,10 +108,10 @@ export default function CustomTableBlockComponent({
     <div
       className={`group relative p-4 rounded-lg border-2 transition-all ${
         isSelected 
-          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
+          ? 'border-primary bg-primary/10' 
           : isDropTarget
           ? 'border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed'
-          : 'border-transparent hover:border-border hover:bg-muted'
+          : 'border-transparent'
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable
@@ -122,18 +122,11 @@ export default function CustomTableBlockComponent({
       onDrop={onDrop}
     >
       <div className="flex items-start gap-3">
-        <div 
-          className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <GripVertical className="w-4 h-4 text-muted-foreground" />
-        </div>
-        
         <div className="flex-1">
           {isEditing ? (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">Table Title</label>
+                <label className="block text-sm font-medium mb-2 text-foreground">Table Title</label>
                 <Input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -143,7 +136,7 @@ export default function CustomTableBlockComponent({
 
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <label className="block text-sm font-medium">Table Data</label>
+                  <label className="block text-sm font-medium text-foreground">Table Data</label>
                   <div className="flex gap-2">
                     <Button size="sm" onClick={addColumn} variant="outline">
                       <Plus className="w-4 h-4 mr-1" />
@@ -156,13 +149,13 @@ export default function CustomTableBlockComponent({
                   </div>
                 </div>
 
-                <div className="border rounded-lg overflow-hidden">
+                <div className="border border-border rounded-lg overflow-hidden">
                   <div className="overflow-x-auto max-h-96">
-                    <table className="w-full border-collapse">
+                    <table className="w-full border-collapse bg-background">
                       <thead>
                         <tr className="bg-muted">
                           {columnHeaders.map((header, columnIndex) => (
-                            <th key={columnIndex} className="border p-2 relative group/header">
+                            <th key={columnIndex} className="border border-border p-2 relative group/header">
                               <Input
                                 value={header}
                                 onChange={(e) => updateColumnHeader(columnIndex, e.target.value)}
@@ -172,7 +165,7 @@ export default function CustomTableBlockComponent({
                               {columnHeaders.length > 1 && (
                                 <button
                                   onClick={() => removeColumn(columnIndex)}
-                                  className="absolute top-1 right-1 opacity-0 group-hover/header:opacity-100 transition-opacity bg-red-50 dark:bg-red-900/200 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"
+                                  className="absolute top-1 right-1 opacity-0 group-hover/header:opacity-100 transition-opacity bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"
                                   title="Remove column"
                                 >
                                   ×
@@ -186,7 +179,7 @@ export default function CustomTableBlockComponent({
                         {rows.map((row, rowIndex) => (
                           <tr key={rowIndex} className="group/row">
                             {row.map((cell, columnIndex) => (
-                              <td key={columnIndex} className="border p-2 relative">
+                              <td key={columnIndex} className="border border-border p-2 relative">
                                 <Input
                                   value={cell}
                                   onChange={(e) => updateCell(rowIndex, columnIndex, e.target.value)}
@@ -196,10 +189,10 @@ export default function CustomTableBlockComponent({
                               </td>
                             ))}
                             {rows.length > 1 && (
-                              <td className="border p-2 w-8">
+                              <td className="border border-border p-2 w-8">
                                 <button
                                   onClick={() => removeRow(rowIndex)}
-                                  className="opacity-0 group-hover/row:opacity-100 transition-opacity bg-red-50 dark:bg-red-900/200 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"
+                                  className="opacity-0 group-hover/row:opacity-100 transition-opacity bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"
                                   title="Remove row"
                                 >
                                   ×
@@ -231,7 +224,7 @@ export default function CustomTableBlockComponent({
                 setIsEditing(true)
               }}
             >
-              <h3 className={`font-semibold mb-4 ${getTitleSize()}`}>
+              <h3 className={`font-semibold mb-4 text-foreground ${getTitleSize()}`}>
                 {block.title || 'Untitled Table'}
               </h3>
               <div className="border rounded-lg overflow-hidden">
@@ -240,7 +233,7 @@ export default function CustomTableBlockComponent({
                     <thead>
                       <tr className="bg-muted">
                         {block.columnHeaders.map((header, index) => (
-                          <th key={index} className={`border p-3 text-left font-semibold ${getFontSize()}`}>
+                          <th key={index} className={`border border-border p-3 text-left font-semibold text-foreground ${getFontSize()}`}>
                             {header}
                           </th>
                         ))}
@@ -250,7 +243,7 @@ export default function CustomTableBlockComponent({
                       {block.rows.map((row, rowIndex) => (
                         <tr key={rowIndex} className="hover:bg-muted">
                           {row.map((cell, columnIndex) => (
-                            <td key={columnIndex} className={`border p-3 ${getFontSize()}`}>
+                            <td key={columnIndex} className={`border border-border p-3 text-foreground ${getFontSize()}`}>
                               {cell || '-'}
                             </td>
                           ))}
@@ -261,7 +254,7 @@ export default function CustomTableBlockComponent({
                 </div>
               </div>
               {block.rows.length === 0 && (
-                <div className="text-center text-muted-foreground py-8 border border-dashed rounded">
+                <div className="text-center text-muted-foreground py-8 border border-dashed border-border rounded">
                   Click to add table data
                 </div>
               )}
@@ -277,7 +270,7 @@ export default function CustomTableBlockComponent({
               e.stopPropagation()
               onDelete(block.id)
             }}
-            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
+            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
           >
             <Trash2 className="w-4 h-4" />
           </Button>

@@ -440,9 +440,9 @@ export default function ReportSidebar({
   if (!isOpen) return null;
 
   return (
-    <div className="w-full bg-white h-full flex flex-col">
+    <div className="w-full bg-card dark:bg-card h-full flex flex-col">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-border bg-muted">
+      <div className="px-4 py-3 border-b border-border dark:border-border bg-muted dark:bg-muted">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-foreground">Components</h3>
           <Button
@@ -463,7 +463,7 @@ export default function ReportSidebar({
             placeholder="Search..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 pr-4 h-8 text-sm border-border bg-white focus:border-blue-500 focus:ring-blue-500"
+            className="pl-10 pr-4 h-8 text-sm border-border bg-background dark:bg-background focus:border-blue-500 focus:ring-blue-500"
           />
           {searchQuery && (
             <Button
@@ -498,11 +498,11 @@ export default function ReportSidebar({
                 return (
                   <div
                     key={categoryKey}
-                    className="border border-gray-100 rounded-lg overflow-hidden bg-white"
+                    className="border border-border dark:border-border rounded-lg overflow-hidden bg-card dark:bg-card"
                   >
                     <button
                       onClick={() => toggleCategory(categoryKey)}
-                      className="w-full p-3 flex items-center justify-between hover:bg-muted transition-colors text-left"
+                      className="w-full p-3 flex items-center justify-between hover:bg-muted dark:hover:bg-muted text-left"
                     >
                       <div className="flex items-center gap-3">
                         <CategoryIcon
@@ -544,6 +544,7 @@ export default function ReportSidebar({
                                           ]);
                                         }
                                       } else {
+                                        onClose()
                                         // Pass metricType if it exists on the block
                                         onAddBlock(
                                           block.type,
@@ -551,7 +552,7 @@ export default function ReportSidebar({
                                         );
                                       }
                                     }}
-                                    className="flex-1 flex items-center justify-start p-2 hover:bg-white rounded text-left transition-colors"
+                                    className="flex-1 flex items-center justify-start p-2 hover:bg-background dark:hover:bg-background rounded text-left"
                                   >
                                     <BlockIcon className="h-4 w-4 mr-3 text-muted-foreground" />
                                     <div className="flex-1 min-w-0">
@@ -589,7 +590,7 @@ export default function ReportSidebar({
                                                   subOption.category
                                               )
                                             }
-                                            className="w-full flex items-center justify-between p-2 hover:bg-white rounded text-left transition-colors group"
+                                            className="w-full flex items-center justify-between p-2 hover:bg-background dark:hover:bg-background rounded text-left group"
                                           >
                                             <div className="flex items-center flex-1 min-w-0">
                                               <SubIcon className="h-4 w-4 mr-3 text-muted-foreground" />
@@ -618,8 +619,8 @@ export default function ReportSidebar({
       </div>
 
       {/* Footer */}
-      <div className="p-3 border-t border-gray-100 bg-white">
-        <div className="text-xs text-muted-foreground text-center">
+      <div className="p-3 border-t border-border dark:border-border bg-card dark:bg-card">
+        <div className="text-xs text-muted-foreground dark:text-muted-foreground text-center">
           Click components to add them to your report
         </div>
       </div>

@@ -63,11 +63,11 @@ interface Row {
 }
 
 // Helper function to get font weight and styling based on row type
-const getRowStyling = (row: Row) => {
-  if (row.type === "summary") {
-    return "font-semibold text-slate-800 dark:text-white dark:text-white dark:text-white border-t border-b border-slate-300";
+const getRowStyling = (row: any) => {
+  if (row.isTotal) {
+    return 'font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border'
   }
-  return "text-slate-600 dark:text-white";
+  return "text-muted-foreground dark:text-muted-foreground dark:text-white";
 };
 
 export default function CashFlowSection({
@@ -883,8 +883,8 @@ export default function CashFlowSection({
 
   const cashMovementsRows: Row[] =
     shouldUseSavedData &&
-    savedCashFlowData &&
-    Object.keys(savedCashFlowData).length > 0
+      savedCashFlowData &&
+      Object.keys(savedCashFlowData).length > 0
       ? createCompleteTableStructure(savedCashFlowData, expandedSections) // Use saved data if available
       : createCompleteTableStructure(finalCashFlowData, expandedSections); // Fall back to calculated data
 
@@ -901,8 +901,8 @@ export default function CashFlowSection({
   // This ensures that when we have saved data, we use it completely instead of falling back to calculated data
   const dataToUse =
     shouldUseSavedData &&
-    savedCashFlowData &&
-    Object.keys(savedCashFlowData).length > 0
+      savedCashFlowData &&
+      Object.keys(savedCashFlowData).length > 0
       ? savedCashFlowData // Use saved data if it exists
       : finalCashFlowData; // Fall back to calculated data
 
@@ -918,8 +918,8 @@ export default function CashFlowSection({
       // For invited users: save the saved data
       const dataToSave =
         shouldUseSavedData &&
-        savedCashFlowData &&
-        Object.keys(savedCashFlowData).length > 0
+          savedCashFlowData &&
+          Object.keys(savedCashFlowData).length > 0
           ? savedCashFlowData
           : finalCashFlowData;
 
@@ -955,8 +955,8 @@ export default function CashFlowSection({
       );
       const dataToSave =
         shouldUseSavedData &&
-        savedCashFlowData &&
-        Object.keys(savedCashFlowData).length > 0
+          savedCashFlowData &&
+          Object.keys(savedCashFlowData).length > 0
           ? savedCashFlowData
           : finalCashFlowData;
 
@@ -983,14 +983,12 @@ export default function CashFlowSection({
     return (
       <>
         {transactions.map((transaction, idx) => (
-          <tr key={`${type}-${idx}`} className="text-slate-600 dark:text-white">
+          <tr key={`${type}-${idx}`} className="text-muted-foreground/70 dark:text-muted-foreground/70">
             <td className="pl-12 pr-4 py-1.5">
-              <span className="text-xs">
-                {transaction.account_name || "Unnamed Account"}
-              </span>
+              <span className="text-xs text-muted-foreground/80 dark:text-muted-foreground/80">{transaction.account_name || 'Unnamed Account'}</span>
             </td>
-            <td className="px-4 py-1.5 text-right font-mono text-xs">
-              {formatCurrency(parseFloat(transaction.balance || "0"))}
+            <td className="px-4 py-1.5 text-right font-mono text-xs text-muted-foreground/80 dark:text-muted-foreground/80">
+              {formatCurrency(parseFloat(transaction.balance || '0'))}
             </td>
           </tr>
         ))}
@@ -1014,7 +1012,7 @@ export default function CashFlowSection({
     >
       {/* Check if we have saved data or can calculate from current data */}
       {(!savedCashFlowData || Object.keys(savedCashFlowData).length === 0) &&
-      previousPeriodData.length === 0 ? (
+        previousPeriodData.length === 0 ? (
         <div className="p-6 text-center text-yellow-600 dark:text-yellow-400">
           Cannot calculate cash flow for this period - No previous month data
           available.
@@ -1023,19 +1021,17 @@ export default function CashFlowSection({
         <div className="p-6">
           {/* Opening Balance */}
           <div className="border-t-2 border-b-2 border-slate-800 dark:border-white py-3 flex justify-between items-center mb-4">
-            <div className="text-slate-800 dark:text-white font-bold text-lg px-4">
+            <div className="text-foreground dark:text-white font-bold text-lg px-4">
               <EditableContent
                 loggedIn={loggedIn}
                 canEdit={canEdit}
                 initialValue={reportData.cashFlowOpeningBalanceTitle}
-                onSave={(val) =>
-                  onContentChange("cashFlowOpeningBalanceTitle", val)
-                }
-                className="text-slate-800 dark:text-white font-bold text-lg"
+                onSave={val => onContentChange('cashFlowOpeningBalanceTitle', val)}
+                className="text-foreground font-bold text-lg dark:text-white"
                 isTitle={true}
               />
             </div>
-            <div className="text-slate-800 dark:text-white font-bold text-lg px-4">
+            <div className="text-foreground font-bold text-lg px-4 dark:text-white">
               {formatCurrency(dataToUse.beginningCash)}
             </div>
           </div>
@@ -1045,25 +1041,19 @@ export default function CashFlowSection({
             <table className="w-full text-sm">
               <tbody>
                 {/* Revenue Row with Expand/Collapse */}
-                <tr
-                  className="cursor-pointer hover:bg-slate-25 transition-colors"
-                  onClick={() => toggleSection("revenue")}
-                >
+                <tr className="cursor-pointer hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors" onClick={() => toggleSection('revenue')}>
                   <td className="px-4 py-2">
                     <div className="flex items-center">
-                      {expandedSections.revenue ? (
-                        <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400 dark:text-white" />
-                      ) : (
-                        <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400 dark:text-white" />
-                      )}
+                      {expandedSections.revenue ?
+                        <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400" /> :
+                        <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400" />
+                      }
                       <EditableContent
                         loggedIn={loggedIn}
                         canEdit={canEdit}
                         initialValue={reportData.cashFlowRevenueTitle}
-                        onSave={(val) =>
-                          onContentChange("cashFlowRevenueTitle", val)
-                        }
-                        className="text-sm text-slate-700 dark:text-white dark:text-white"
+                        onSave={val => onContentChange('cashFlowRevenueTitle', val)}
+                        className="text-sm text-foreground dark:text-foreground"
                         isTitle={true}
                       />
                     </div>
@@ -1075,11 +1065,8 @@ export default function CashFlowSection({
                 </tr>
                 {expandedSections.revenue && (
                   <>
-                    {renderTransactionDetails(
-                      dataToUse.revenueTransactions,
-                      "revenue"
-                    )}
-                    <tr className="font-semibold text-slate-800 dark:text-white border-t border-b border-slate-300">
+                    {renderTransactionDetails(dataToUse.revenueTransactions, 'revenue')}
+                    <tr className="font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border">
                       <td className="pl-8 pr-4 py-1.5">
                         <span className="text-xs uppercase tracking-wide font-medium">
                           Total Revenue
@@ -1093,25 +1080,19 @@ export default function CashFlowSection({
                 )}
 
                 {/* COGS Row with Expand/Collapse */}
-                <tr
-                  className="cursor-pointer hover:bg-slate-25 transition-colors"
-                  onClick={() => toggleSection("cogs")}
-                >
+                <tr className="cursor-pointer hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors" onClick={() => toggleSection('cogs')}>
                   <td className="px-4 py-2">
                     <div className="flex items-center">
-                      {expandedSections.cogs ? (
-                        <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400 dark:text-white" />
-                      ) : (
-                        <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400 dark:text-white" />
-                      )}
+                      {expandedSections.cogs ?
+                        <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400" /> :
+                        <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400" />
+                      }
                       <EditableContent
                         canEdit={canEdit}
                         loggedIn={loggedIn}
                         initialValue={reportData.cashFlowCOGSTitle}
-                        onSave={(val) =>
-                          onContentChange("cashFlowCOGSTitle", val)
-                        }
-                        className="text-sm text-slate-700 dark:text-white dark:text-white"
+                        onSave={val => onContentChange('cashFlowCOGSTitle', val)}
+                        className="text-sm text-foreground dark:text-foreground"
                         isTitle={true}
                       />
                     </div>
@@ -1122,11 +1103,8 @@ export default function CashFlowSection({
                 </tr>
                 {expandedSections.cogs && (
                   <>
-                    {renderTransactionDetails(
-                      dataToUse.cogsTransactions,
-                      "cogs"
-                    )}
-                    <tr className="font-semibold text-slate-800 dark:text-white border-t border-b border-slate-300">
+                    {renderTransactionDetails(dataToUse.cogsTransactions, 'cogs')}
+                    <tr className="font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border">
                       <td className="pl-8 pr-4 py-1.5">
                         <span className="text-xs uppercase tracking-wide font-medium">
                           Total Cost of Goods Sold
@@ -1140,7 +1118,7 @@ export default function CashFlowSection({
                 )}
 
                 {/* Gross Profit Row */}
-                <tr className="font-semibold text-slate-800 dark:text-white border-t border-b border-slate-300">
+                <tr className="font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border">
                   <td className="px-4 py-2">
                     <EditableContent
                       canEdit={canEdit}
@@ -1159,25 +1137,19 @@ export default function CashFlowSection({
                 </tr>
 
                 {/* Operating Expenses Row with Expand/Collapse */}
-                <tr
-                  className="cursor-pointer hover:bg-slate-25 transition-colors"
-                  onClick={() => toggleSection("expenses")}
-                >
+                <tr className="cursor-pointer hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors" onClick={() => toggleSection('expenses')}>
                   <td className="px-4 py-2">
                     <div className="flex items-center">
-                      {expandedSections.expenses ? (
-                        <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400 dark:text-white" />
-                      ) : (
-                        <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400 dark:text-white" />
-                      )}
-                      <EditableContent
+                      {expandedSections.expenses ?
+                        <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400" /> :
+                        <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400" />
+                      }
+                      < EditableContent
                         canEdit={canEdit}
                         loggedIn={loggedIn}
                         initialValue={reportData.cashFlowOperatingExpensesTitle}
-                        onSave={(val) =>
-                          onContentChange("cashFlowOperatingExpensesTitle", val)
-                        }
-                        className="text-sm text-slate-700 dark:text-white dark:text-white"
+                        onSave={val => onContentChange('cashFlowOperatingExpensesTitle', val)}
+                        className="text-sm text-foreground dark:text-foreground"
                         isTitle={true}
                       />
                     </div>
@@ -1189,11 +1161,8 @@ export default function CashFlowSection({
                 </tr>
                 {expandedSections.expenses && (
                   <>
-                    {renderTransactionDetails(
-                      dataToUse.expenseTransactions,
-                      "expenses"
-                    )}
-                    <tr className="font-semibold text-slate-800 dark:text-white border-t border-b border-slate-300">
+                    {renderTransactionDetails(dataToUse.expenseTransactions, 'expenses')}
+                    <tr className="font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border">
                       <td className="pl-8 pr-4 py-1.5">
                         <span className="text-xs uppercase tracking-wide font-medium">
                           Total Operating Expenses
@@ -1207,7 +1176,7 @@ export default function CashFlowSection({
                 )}
 
                 {/* EBIT Row */}
-                <tr className="font-semibold text-slate-800 dark:text-white border-t border-b border-slate-300">
+                <tr className="font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border">
                   <td className="px-4 py-2">
                     <EditableContent
                       canEdit={canEdit}
@@ -1233,104 +1202,63 @@ export default function CashFlowSection({
                         canEdit={canEdit}
                         loggedIn={loggedIn}
                         initialValue={
-                          row.label === "Depreciation – COGS"
-                            ? reportData.cashFlowDepreciationCOGSTitle
-                            : row.label === "Depreciation – General"
-                            ? reportData.cashFlowDepreciationGeneralTitle
-                            : row.label === "Amortisation"
-                            ? reportData.cashFlowAmortisationTitle
-                            : row.label === "Accounts Receivable"
-                            ? reportData.cashFlowAccountsReceivableTitle
-                            : row.label === "Unbilled Receivable"
-                            ? reportData.cashFlowUnbilledReceivableTitle
-                            : row.label === "Inventory"
-                            ? reportData.cashFlowInventoryTitle
-                            : row.label === "Work in Progress"
-                            ? reportData.cashFlowWorkInProgressTitle
-                            : row.label === "Other Current Assets"
-                            ? reportData.cashFlowOtherCurrentAssetsTitle
-                            : row.label === "Accounts Payable"
-                            ? reportData.cashFlowAccountsPayableTitle
-                            : row.label === "Credit Card Liabilities"
-                            ? reportData.cashFlowCreditCardLiabilitiesTitle
-                            : row.label === "Tax Liability"
-                            ? reportData.cashFlowTaxLiabilityTitle
-                            : row.label === "Deferred Revenue"
-                            ? reportData.cashFlowDeferredRevenueTitle
-                            : row.label === "Other Current Liabilities"
-                            ? reportData.cashFlowOtherCurrentLiabilitiesTitle
-                            : row.label === "Operating Cash Flow"
-                            ? reportData.cashFlowOperatingCashFlowTitle
-                            : row.label === "Fixed Assets"
-                            ? reportData.cashFlowFixedAssetsTitle
-                            : row.label === "Intangible Assets"
-                            ? reportData.cashFlowIntangibleAssetsTitle
-                            : row.label === "Included in Other Income"
-                            ? reportData.cashFlowIncludedInOtherIncomeTitle
-                            : row.label === "Other Non-Current Assets"
-                            ? reportData.cashFlowOtherNonCurrentAssetsTitle
-                            : row.label === "Free Cash Flow"
-                            ? reportData.cashFlowFreeCashFlowTitle
-                            : row.label === "Short Term Debt"
-                            ? reportData.cashFlowShortTermDebtTitle
-                            : row.label === "Long Term Debt"
-                            ? reportData.cashFlowLongTermDebtTitle
-                            : row.label === "Dividends"
-                            ? reportData.cashFlowDividendsTitle
-                            : row.label === "Net Cash Flow"
-                            ? reportData.cashFlowNetCashFlowTitle
-                            : row.label
+                          row.label === 'Depreciation – COGS' ? reportData.cashFlowDepreciationCOGSTitle :
+                            row.label === 'Depreciation – General' ? reportData.cashFlowDepreciationGeneralTitle :
+                              row.label === 'Amortisation' ? reportData.cashFlowAmortisationTitle :
+                                row.label === 'Accounts Receivable' ? reportData.cashFlowAccountsReceivableTitle :
+                                  row.label === 'Unbilled Receivable' ? reportData.cashFlowUnbilledReceivableTitle :
+                                    row.label === 'Inventory' ? reportData.cashFlowInventoryTitle :
+                                      row.label === 'Work in Progress' ? reportData.cashFlowWorkInProgressTitle :
+                                        row.label === 'Other Current Assets' ? reportData.cashFlowOtherCurrentAssetsTitle :
+                                          row.label === 'Accounts Payable' ? reportData.cashFlowAccountsPayableTitle :
+                                            row.label === 'Credit Card Liabilities' ? reportData.cashFlowCreditCardLiabilitiesTitle :
+                                              row.label === 'Tax Liability' ? reportData.cashFlowTaxLiabilityTitle :
+                                                row.label === 'Deferred Revenue' ? reportData.cashFlowDeferredRevenueTitle :
+                                                  row.label === 'Other Current Liabilities' ? reportData.cashFlowOtherCurrentLiabilitiesTitle :
+                                                    row.label === 'Operating Cash Flow' ? reportData.cashFlowOperatingCashFlowTitle :
+                                                      row.label === 'Fixed Assets' ? reportData.cashFlowFixedAssetsTitle :
+                                                        row.label === 'Intangible Assets' ? reportData.cashFlowIntangibleAssetsTitle :
+                                                          row.label === 'Included in Other Income' ? reportData.cashFlowIncludedInOtherIncomeTitle :
+                                                            row.label === 'Other Non-Current Assets' ? reportData.cashFlowOtherNonCurrentAssetsTitle :
+                                                              row.label === 'Free Cash Flow' ? reportData.cashFlowFreeCashFlowTitle :
+                                                                row.label === 'Short Term Debt' ? reportData.cashFlowShortTermDebtTitle :
+                                                                  row.label === 'Long Term Debt' ? reportData.cashFlowLongTermDebtTitle :
+                                                                    row.label === 'Dividends' ? reportData.cashFlowDividendsTitle :
+                                                                      row.label === 'Net Cash Flow' ? reportData.cashFlowNetCashFlowTitle :
+                                                                        row.label
                         }
-                        onSave={(val) => {
-                          const propertyMap: Record<
-                            string,
-                            keyof typeof reportData
-                          > = {
-                            "Depreciation – COGS":
-                              "cashFlowDepreciationCOGSTitle",
-                            "Depreciation – General":
-                              "cashFlowDepreciationGeneralTitle",
-                            Amortisation: "cashFlowAmortisationTitle",
-                            "Accounts Receivable":
-                              "cashFlowAccountsReceivableTitle",
-                            "Unbilled Receivable":
-                              "cashFlowUnbilledReceivableTitle",
-                            Inventory: "cashFlowInventoryTitle",
-                            "Work in Progress": "cashFlowWorkInProgressTitle",
-                            "Other Current Assets":
-                              "cashFlowOtherCurrentAssetsTitle",
-                            "Accounts Payable": "cashFlowAccountsPayableTitle",
-                            "Credit Card Liabilities":
-                              "cashFlowCreditCardLiabilitiesTitle",
-                            "Tax Liability": "cashFlowTaxLiabilityTitle",
-                            "Deferred Revenue": "cashFlowDeferredRevenueTitle",
-                            "Other Current Liabilities":
-                              "cashFlowOtherCurrentLiabilitiesTitle",
-                            "Operating Cash Flow":
-                              "cashFlowOperatingCashFlowTitle",
-                            "Fixed Assets": "cashFlowFixedAssetsTitle",
-                            "Intangible Assets":
-                              "cashFlowIntangibleAssetsTitle",
-                            "Included in Other Income":
-                              "cashFlowIncludedInOtherIncomeTitle",
-                            "Other Non-Current Assets":
-                              "cashFlowOtherNonCurrentAssetsTitle",
-                            "Free Cash Flow": "cashFlowFreeCashFlowTitle",
-                            "Short Term Debt": "cashFlowShortTermDebtTitle",
-                            "Long Term Debt": "cashFlowLongTermDebtTitle",
-                            Dividends: "cashFlowDividendsTitle",
-                            "Net Cash Flow": "cashFlowNetCashFlowTitle",
+                        onSave={val => {
+                          const propertyMap: Record<string, keyof typeof reportData> = {
+                            'Depreciation – COGS': 'cashFlowDepreciationCOGSTitle',
+                            'Depreciation – General': 'cashFlowDepreciationGeneralTitle',
+                            'Amortisation': 'cashFlowAmortisationTitle',
+                            'Accounts Receivable': 'cashFlowAccountsReceivableTitle',
+                            'Unbilled Receivable': 'cashFlowUnbilledReceivableTitle',
+                            'Inventory': 'cashFlowInventoryTitle',
+                            'Work in Progress': 'cashFlowWorkInProgressTitle',
+                            'Other Current Assets': 'cashFlowOtherCurrentAssetsTitle',
+                            'Accounts Payable': 'cashFlowAccountsPayableTitle',
+                            'Credit Card Liabilities': 'cashFlowCreditCardLiabilitiesTitle',
+                            'Tax Liability': 'cashFlowTaxLiabilityTitle',
+                            'Deferred Revenue': 'cashFlowDeferredRevenueTitle',
+                            'Other Current Liabilities': 'cashFlowOtherCurrentLiabilitiesTitle',
+                            'Operating Cash Flow': 'cashFlowOperatingCashFlowTitle',
+                            'Fixed Assets': 'cashFlowFixedAssetsTitle',
+                            'Intangible Assets': 'cashFlowIntangibleAssetsTitle',
+                            'Included in Other Income': 'cashFlowIncludedInOtherIncomeTitle',
+                            'Other Non-Current Assets': 'cashFlowOtherNonCurrentAssetsTitle',
+                            'Free Cash Flow': 'cashFlowFreeCashFlowTitle',
+                            'Short Term Debt': 'cashFlowShortTermDebtTitle',
+                            'Long Term Debt': 'cashFlowLongTermDebtTitle',
+                            'Dividends': 'cashFlowDividendsTitle',
+                            'Net Cash Flow': 'cashFlowNetCashFlowTitle'
                           };
                           const property = propertyMap[row.label];
                           if (property) {
                             onContentChange(property, val);
                           }
                         }}
-                        className={`text-sm ${
-                          row.type === "summary"
-                            ? "uppercase tracking-wide font-medium"
-                            : "text-slate-600 dark:text-white"
-                        }`}
+                        className={`text-sm ${row.type === "summary" ? 'uppercase tracking-wide font-medium' : 'text-slate-600'}`}
                         isTitle={true}
                       />
                     </td>
@@ -1350,20 +1278,18 @@ export default function CashFlowSection({
           </div>
 
           {/* Closing Balance */}
-          <div className="border-t-2 border-b-2 border-slate-800 dark:border-white py-3 flex justify-between items-center">
-            <div className="text-slate-800 dark:text-white font-bold text-lg px-4">
+          <div className="border-t-2 border-b-2 border-border py-3 flex justify-between items-center">
+            <div className="text-foreground font-bold text-lg px-4">
               <EditableContent
                 canEdit={canEdit}
                 loggedIn={loggedIn}
                 initialValue={reportData.cashFlowClosingBalanceTitle}
-                onSave={(val) =>
-                  onContentChange("cashFlowClosingBalanceTitle", val)
-                }
-                className="text-slate-800 dark:text-white font-bold text-lg"
+                onSave={val => onContentChange('cashFlowClosingBalanceTitle', val)}
+                className="text-foreground dark:text-foreground font-bold text-lg"
                 isTitle={true}
               />
             </div>
-            <div className="text-slate-800 dark:text-white font-bold text-lg px-4">
+            <div className="text-foreground font-bold text-lg px-4">
               {formatCurrency(dataToUse.calculatedClosingBalance)}
             </div>
           </div>

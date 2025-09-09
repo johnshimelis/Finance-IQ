@@ -97,7 +97,7 @@ export default function GraphBlockComponent({
   const renderChart = () => {
     if (!data || data.length === 0) {
       return (
-        <div className="h-64 flex items-center justify-center text-muted-foreground border-2 border-dashed border-border rounded">
+        <div className="h-64 flex items-center justify-center text-muted-foreground border-2 border-dashed border-border rounded bg-muted/20">
           No data to display. Add data points to see the chart.
         </div>
       )
@@ -177,10 +177,10 @@ export default function GraphBlockComponent({
     <div
       className={`group relative p-4 rounded-lg border-2 transition-all ${
         isSelected 
-          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
+          ? 'border-primary bg-primary/10' 
           : isDropTarget
           ? 'border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed'
-          : 'border-transparent hover:border-border hover:bg-muted'
+          : 'border-transparent '
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable
@@ -191,18 +191,11 @@ export default function GraphBlockComponent({
       onDrop={onDrop}
     >
       <div className="flex items-start gap-3">
-        <div 
-          className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <GripVertical className="w-4 h-4 text-muted-foreground" />
-        </div>
-        
         <div className="flex-1">
           {isEditing ? (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">Chart Title</label>
+                <label className="block text-sm font-medium mb-2 text-foreground">Chart Title</label>
                 <Input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -212,21 +205,21 @@ export default function GraphBlockComponent({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-2">Chart Type</label>
+                  <label className="block text-sm font-medium mb-2 text-foreground">Chart Type</label>
                   <Select value={chartType} onValueChange={(value: 'line' | 'bar' | 'pie' | 'area') => setChartType(value)}>
                     <SelectTrigger className="bg-card">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-white border border-border shadow-lg z-50">
-                      <SelectItem value="bar" className="bg-white hover:bg-secondary">Bar Chart</SelectItem>
-                      <SelectItem value="line" className="bg-white hover:bg-secondary">Line Chart</SelectItem>
-                      <SelectItem value="area" className="bg-white hover:bg-secondary">Area Chart</SelectItem>
-                      <SelectItem value="pie" className="bg-white hover:bg-secondary">Pie Chart</SelectItem>
+                    <SelectContent className="bg-popover border border-border shadow-lg z-50">
+                      <SelectItem value="bar" className="bg-popover hover:bg-accent">Bar Chart</SelectItem>
+                      <SelectItem value="line" className="bg-popover hover:bg-accent">Line Chart</SelectItem>
+                      <SelectItem value="area" className="bg-popover hover:bg-accent">Area Chart</SelectItem>
+                      <SelectItem value="pie" className="bg-popover hover:bg-accent">Pie Chart</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-2">X-Axis Label</label>
+                  <label className="block text-sm font-medium mb-2 text-foreground">X-Axis Label</label>
                   <Input
                     value={xAxisLabel}
                     onChange={(e) => setXAxisLabel(e.target.value)}
@@ -234,7 +227,7 @@ export default function GraphBlockComponent({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-2">Y-Axis Label</label>
+                  <label className="block text-sm font-medium mb-2 text-foreground">Y-Axis Label</label>
                   <Input
                     value={yAxisLabel}
                     onChange={(e) => setYAxisLabel(e.target.value)}
@@ -245,7 +238,7 @@ export default function GraphBlockComponent({
 
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <label className="block text-sm font-medium">Data Points</label>
+                  <label className="block text-sm font-medium text-foreground">Data Points</label>
                   <Button size="sm" onClick={addDataPoint} variant="outline">
                     <Plus className="w-4 h-4 mr-1" />
                     Add Point
@@ -297,7 +290,7 @@ export default function GraphBlockComponent({
                 setIsEditing(true)
               }}
             >
-              <h3 className={`font-semibold mb-4 ${isInColumn ? 'text-lg' : 'text-xl'}`}>
+              <h3 className={`font-semibold mb-4 text-foreground ${isInColumn ? 'text-lg' : 'text-xl'}`}>
                 {block.title || 'Untitled Chart'}
               </h3>
               {renderChart()}
@@ -319,7 +312,7 @@ export default function GraphBlockComponent({
               e.stopPropagation()
               onDelete(block.id)
             }}
-            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
+            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
           >
             <Trash2 className="w-4 h-4" />
           </Button>

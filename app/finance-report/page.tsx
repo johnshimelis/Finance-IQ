@@ -257,7 +257,7 @@ export default function FinanceReportPage() {
                   };
                   return (
                     monthOrder[
-                      aMonth.toLowerCase() as keyof typeof monthOrder
+                    aMonth.toLowerCase() as keyof typeof monthOrder
                     ] -
                     monthOrder[bMonth.toLowerCase() as keyof typeof monthOrder]
                   );
@@ -286,7 +286,7 @@ export default function FinanceReportPage() {
 
                 const monthNumber =
                   monthToNumber[
-                    monthName.toLowerCase() as keyof typeof monthToNumber
+                  monthName.toLowerCase() as keyof typeof monthToNumber
                   ];
 
                 // Determine quarter if it's a quarterly view
@@ -390,69 +390,68 @@ export default function FinanceReportPage() {
     <div className="min-h-screen bg-muted">
       <main className="pt-0">
         <FinanceDataProvider initialFinancialData={financialData}>
-        <BlurryFeature
-  message="Add netsuite company to use Finance Reports feature"
-  subMessage="Connect your NetSuite account to access the full Finance Reports functionality"
-  className={isDemoMode ? "hidden" : ""}
->
-  {currentView === "dashboard" ? (
-    <FinanceReportDashboard
-      onSelectTemplate={handleSelectTemplate}
-      onCreateFromScratch={handleCreateFromScratch}
-      onLoadSavedReport={handleLoadSavedReport}
-      selectedPeriod={initialPeriod}
-      onPeriodChange={handlePeriodChange}
-      preloadedFinancialData={financialData}
-      dateRange={dateRange}
-      userId={userId || undefined}
-    />
-  ) : (
-    <div className="min-h-screen">
-      {/* Back to Dashboard Button */}
-      <div className="bg-card border-b border-border px-6 py-3">
-        <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            onClick={handleBackToDashboard}
-            className="flex items-center gap-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Dashboard
-          </Button>
-          <div className="h-6 w-px bg-border" />
-          <div>
-            <h2 className="font-semibold text-foreground">
-              {selectedTemplate?.name || "Financial Report"}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {selectedTemplate?.description || "Custom financial report"}
-            </p>
-          </div>
-        </div>
-      </div>
+          {/* <BlurryFeature 
+            message="Add netsuite company to use Finance Reports feature"
+            subMessage="Connect your NetSuite account to access the full Finance Reports functionality"
+            className={isDemoMode ? "hidden" : ""}
+          > */}
+          {currentView === 'dashboard' ? (
+            <FinanceReportDashboard
+              onSelectTemplate={handleSelectTemplate}
+              onCreateFromScratch={handleCreateFromScratch}
+              onLoadSavedReport={handleLoadSavedReport}
+              selectedPeriod={initialPeriod}
+              onPeriodChange={handlePeriodChange}
+              preloadedFinancialData={financialData}
+              dateRange={dateRange}
+              userId={userId || undefined}
+            />
+          ) : (
+            <div className="min-h-screen">
+              {/* Back to Dashboard Button */}
+              <div className="bg-white dark:bg-gray-800 border-b border-border dark:border-gray-700 px-6 py-3">
+                <div className="flex items-center gap-4">
+                  <Button
+                    variant="ghost"
+                    onClick={handleBackToDashboard}
+                    className="flex items-center gap-2 text-foreground hover:bg-muted dark:hover:bg-gray-600"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    Back to Dashboard
+                  </Button>
+                  <div className="h-6 w-px bg-border dark:bg-gray-600" />
+                  <div>
+                    <h2 className="font-semibold text-foreground">
+                      {selectedTemplate?.name || 'Financial Report'}
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      {selectedTemplate?.description || 'Custom financial report'}
+                    </p>
+                  </div>
+                </div>
+              </div>
 
-      {/* Report Editor */}
-      <div className="min-h-screen">
-        <FinanceReportView
-          initialPeriod={initialPeriod}
-          financialData={financialData}
-          dateRange={dateRange}
-          templateBlocks={templateBlocks}
-          templateName={selectedTemplate?.name}
-          permissions={{
-            canView: true,
-            canEdit: false,
-            canDelete: false,
-            canShare: true,
-            canDownload: true,
-            canManageSettings: true,
-          }}
-        />
-      </div>
-    </div>
-  )}
-</BlurryFeature>
-
+              {/* Report Editor */}
+              <div className="min-h-screen">
+                <FinanceReportView
+                  initialPeriod={initialPeriod}
+                  financialData={financialData}
+                  dateRange={dateRange}
+                  templateBlocks={templateBlocks}
+                  templateName={selectedTemplate?.name}
+                  permissions={{
+                    canView: true,
+                    canEdit: false,
+                    canDelete: false,
+                    canShare: true,
+                    canDownload: true,
+                    canManageSettings: true
+                  }}
+                />
+              </div>
+            </div>
+          )}
+          {/* </BlurryFeature> */}
         </FinanceDataProvider>
       </main>
     </div>

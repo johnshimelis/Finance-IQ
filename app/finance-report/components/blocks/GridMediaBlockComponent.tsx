@@ -176,17 +176,6 @@ export default function GridMediaBlockComponent({
             alt={item.alt || 'Media item'}
             className="w-full h-48 object-cover"
           />
-          {loggedIn && canEdit &&
-          <button 
-            className="absolute top-2 right-2 bg-white rounded-full p-1 shadow-sm opacity-0 hover:opacity-100 transition-opacity"
-            onClick={(e) => {
-              e.stopPropagation()
-              handleDeleteItem(item.id)
-            }}
-          >
-            <Trash2 className="w-4 h-4 text-red-500" />
-          </button>
-          }
         </div>
         {item.caption && (
           <div className="p-3">

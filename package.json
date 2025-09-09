@@ -47,6 +47,7 @@
     "@supabase/auth-helpers-nextjs": "^0.10.0",
     "@supabase/ssr": "^0.6.1",
     "@supabase/supabase-js": "^2.49.4",
+    "@tailwindcss/container-queries": "^0.1.1",
     "@types/d3": "^7.4.3",
     "@types/nodemailer": "^7.0.0",
     "@types/react-grid-layout": "^1.3.5",

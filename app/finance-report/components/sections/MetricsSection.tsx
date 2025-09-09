@@ -442,7 +442,7 @@ export default React.memo(function MetricsSection({
             return (
               <Card
                 key={metric.key}
-                className="border border-border bg-white dark:bg-gray-800"
+                className="border border-border bg-card dark:bg-card"
               >
                 <CardContent className={isInColumn ? "p-3" : "p-4"}>
                   <div className="flex items-center justify-between mb-2">

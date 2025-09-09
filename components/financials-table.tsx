@@ -131,19 +131,19 @@ const getIndentationClass = (level: number) => {
 // Helper function to get font weight and styling based on row type
 const getRowStyling = (row: Row) => {
   if (row.isNetTotal) {
-    return "font-bold text border-t-2 border-b-2 ";
+    return "font-bold text-foreground dark:text-foreground border-t-2 border-b-2 border-border dark:border-border";
   }
   if (row.isTotal) {
     // Different styling for section totals vs main totals
     if (row.section && row.id.endsWith("-total")) {
-      return "font-bold text border-t border-b ";
+      return "font-bold text-foreground dark:text-foreground border-t border-b border-border dark:border-border";
     }
-    return "font-semibold text border-t border-b";
+    return "font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border";
   }
   if (row.isSubheader) {
-    return "font-medium ";
+    return "font-medium text-foreground dark:text-foreground";
   }
-  return "text";
+  return "text-muted-foreground dark:text-muted-foreground";
 };
 
 export default function IncomeStatementTable({
@@ -293,14 +293,14 @@ export default function IncomeStatementTable({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-t-2 border-b-2 ">
-                <th className="px-4 py-3 text-left font-semibold text-xs uppercase tracking-wide">
+              <tr className="border-t-2 border-b-2 border-border dark:border-border">
+                <th className="px-4 py-3 text-left font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
                   Account
                 </th>
-                <th className="px-4 py-3 text-right font-semibold  text-xs uppercase tracking-wide">
+                <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
                   Account Type
                 </th>
-                <th className="px-4 py-3 text-right font-semibold  text-xs uppercase tracking-wide">
+                <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
                   Amount
                 </th>
               </tr>
@@ -312,7 +312,7 @@ export default function IncomeStatementTable({
                   className={`
                     ${getRowStyling(r)}
                     ${index % 2 === 0 ? "" : ""}
-                    hover:transition-colors
+                    hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors
                   `}
                 >
                   <td className={`${getIndentationClass(r.level)} py-2 pr-4`}>
@@ -320,7 +320,7 @@ export default function IncomeStatementTable({
                       {r.isSubheader && r.section && (
                         <button
                           onClick={() => r.section && toggleSection(r.section)}
-                          className="mr-3 inline-flex items-center   focus:outline-none transition-colors"
+                          className="mr-3 inline-flex items-center text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground focus:outline-none transition-colors"
                         >
                           {expandedSections[r.section || ""] ? (
                             <ChevronDownIcon className="h-3 w-3" />
@@ -330,17 +330,16 @@ export default function IncomeStatementTable({
                         </button>
                       )}
                       <span
-                        className={`text-sm ${
-                          r.isTotal || r.isNetTotal
-                            ? "uppercase tracking-wide font-medium"
-                            : ""
-                        }`}
+                        className={`text-sm ${r.isTotal || r.isNetTotal
+                          ? "uppercase tracking-wide font-medium"
+                          : ""
+                          }`}
                       >
                         {r.label}
                       </span>
                     </div>
                   </td>
-                  <td className="px-4 py-2 text-right text-xs ">
+                  <td className="px-4 py-2 text-right text-xs text-muted-foreground dark:text-muted-foreground">
                     {/* Hide account type for section headers when expanded, just like amounts */}
                     {r.isSubheader && r.section
                       ? !expandedSections[r.section]
@@ -605,9 +604,8 @@ function buildCategorizedIncomeStatement(
             // Add parent account total
             rows.push({
               id: `${title}-${code}-parent-${parentId}-total`,
-              label: `TOTAL ${
-                parentAccount?.name || `Account Group ${parentIdx + 1}`
-              }`,
+              label: `TOTAL ${parentAccount?.name || `Account Group ${parentIdx + 1}`
+                }`,
               amount: formatCurrency(totalValue, "USD"),
               isTotal: true,
               level: 2,

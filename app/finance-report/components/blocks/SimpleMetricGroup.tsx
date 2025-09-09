@@ -34,14 +34,14 @@ const categoryConfig = {
   },
   liquidity: {
     label: 'Liquidity',
-    color: 'bg-purple-100 text-purple-800', 
-    bgColor: 'bg-purple-50',
+    color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-300', 
+    bgColor: 'bg-purple-50 dark:bg-purple-900/20',
     icon: '💧'
   },
   growth: {
     label: 'Growth',
-    color: 'bg-orange-100 text-orange-800',
-    bgColor: 'bg-orange-50', 
+    color: 'bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-300',
+    bgColor: 'bg-orange-50 dark:bg-orange-900/20', 
     icon: '📈'
   }
 }
@@ -122,6 +122,7 @@ export default function SimpleMetricGroup({
                   </Button>
                   
                   <IndividualMetricBlockComponent
+                    permissions={null}
                     block={metric}
                     onUpdate={onUpdateMetric}
                     onDelete={onDeleteMetric}

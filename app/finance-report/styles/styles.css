@@ -1,5 +1,30 @@
 /* Finance Report Specific Styles - Scoped to prevent global impact */
 
+/* Eliminate theme switching delays - disable transitions on theme-sensitive properties */
+.finance-report-view *,
+.finance-report-view *::before,
+.finance-report-view *::after {
+  transition-property: transform, opacity, box-shadow, filter !important;
+  transition-duration: 0.2s !important;
+}
+
+/* Specifically disable color/background transitions to prevent theme switching glitches */
+.finance-report-view * {
+  transition-property: transform, opacity, box-shadow, filter !important;
+}
+
+/* Force immediate theme changes - no transitions on color properties */
+.finance-report-view .dark *,
+.finance-report-view .light * {
+  transition: none !important;
+}
+
+.finance-report-view [class*="bg-"],
+.finance-report-view [class*="text-"],
+.finance-report-view [class*="border-"] {
+  transition-property: transform, opacity, box-shadow, filter !important;
+}
+
 /* Ensure text decorations work consistently for all EditableContent within finance report */
 .report-container u, 
 .report-container u *,

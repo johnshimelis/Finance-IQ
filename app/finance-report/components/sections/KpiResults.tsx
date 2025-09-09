@@ -50,9 +50,9 @@ const formatValue = (value: number, fmt: NumberFormat, decimals = 2) => {
 };
 
 const toneClasses = (tone: Delta["tone"]) => {
-  if (tone === "negative") return "text-rose-600";
-  if (tone === "neutral") return "text-slate-600";
-  return "text-emerald-600"; // positive default
+  if (tone === "negative") return "text-rose-600 dark:text-rose-400";
+  if (tone === "neutral") return "text-muted-foreground";
+  return "text-emerald-600 dark:text-emerald-400"; // positive default
 };
 
 // ===== Tiny Sparkline SVG =====
@@ -76,10 +76,10 @@ function Sparkline({ values = [] as number[] }) {
 
   return (
     <svg className="w-full h-12" preserveAspectRatio="none" aria-hidden>
-      <path d={areaD} className="fill-emerald-100" />
+      <path d={areaD} className="fill-emerald-100 dark:fill-emerald-900/20" />
       <path
         d={pathD}
-        className="stroke-emerald-600"
+        className="stroke-emerald-600 dark:stroke-emerald-400"
         strokeWidth={2}
         fill="none"
       />
@@ -99,11 +99,11 @@ function KpiCard({ item }: { item: KpiItem }) {
   const deltaTone = toneClasses(item.delta?.tone);
 
   return (
-    <div className="rounded-xl  p-5 shadow-sm">
-      <div className="text-xs border-b border-slate-200 font-semibold tracking-wider text-slate-500 uppercase">
+    <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="text-xs border-b border-border font-semibold tracking-wider text-muted-foreground uppercase">
         {item.label.toUpperCase()}
       </div>
-      <div className="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">
+      <div className="mt-2 text-3xl font-semibold text-foreground">
         {display}
       </div>
       {item.delta && (
@@ -112,10 +112,10 @@ function KpiCard({ item }: { item: KpiItem }) {
             <Icon className="h-4 w-4" />
             {item.delta.value}
           </span>
-          <span className="text-slate-500">{note}</span>
+          <span className="text-muted-foreground">{note}</span>
         </div>
       )}
-      <div className="mt-4 items-center justify-center border-slate-200 pt-3">
+      <div className="mt-4 items-center justify-center border-border pt-3">
         <Sparkline values={item.sparkline ?? []} />
       </div>
     </div>
@@ -142,10 +142,10 @@ export default function KpiResults({
           
         </h2> */}
 
-        <div className="mt-3 h-px w-full bg-slate-200" />
+        <div className="mt-3 h-px w-full bg-border" />
       </header>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-6 grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
         {items.map((it) => (
           <KpiCard key={it.id} item={it} />
         ))}

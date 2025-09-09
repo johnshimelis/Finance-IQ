@@ -156,16 +156,16 @@ export default function TextBlockComponent({
     const getTextStyle = () => {
       const baseStyles = isInColumn
         ? {
-            heading1: "text-xl font-bold text-foreground",
-            heading2: "text-lg font-bold text-foreground",
-            heading3: "text-base font-semibold text-foreground",
-            paragraph: "text-sm text-foreground whitespace-pre-wrap",
+            heading1: "text-lg sm:text-xl font-bold text-foreground dark:text-foreground",
+            heading2: "text-base sm:text-lg font-bold text-foreground dark:text-foreground",
+            heading3: "text-sm sm:text-base font-semibold text-foreground dark:text-foreground",
+            paragraph: "text-xs sm:text-sm text-muted-foreground dark:text-muted-foreground whitespace-pre-wrap",
           }
         : {
-            heading1: "text-3xl font-bold text-foreground",
-            heading2: "text-2xl font-bold text-foreground",
-            heading3: "text-xl font-semibold text-foreground",
-            paragraph: "text-base text-foreground whitespace-pre-wrap",
+            heading1: "text-xl sm:text-2xl md:text-3xl font-bold text-foreground dark:text-foreground",
+            heading2: "text-lg sm:text-xl md:text-2xl font-bold text-foreground dark:text-foreground",
+            heading3: "text-base sm:text-lg md:text-xl font-semibold text-foreground dark:text-foreground",
+            paragraph: "text-sm sm:text-base text-muted-foreground dark:text-muted-foreground whitespace-pre-wrap",
           };
 
       return baseStyles[style] || baseStyles.paragraph;
@@ -174,7 +174,7 @@ export default function TextBlockComponent({
     return (
       <div
         className={`cursor-pointer ${getTextStyle()} ${
-          content ? "" : "text-muted-foreground italic"
+          content ? "" : "text-muted-foreground dark:text-muted-foreground italic"
         }`}
         onClick={() => setIsEditing(true)}
       >
@@ -190,10 +190,10 @@ export default function TextBlockComponent({
           data-block-id={block.id} // Required for PDF generation
           className={`group relative p-4 rounded-lg border-2 transition-all ${
             isSelected
-              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+              ? "border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20"
               : isDropTarget
-              ? "border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed"
-              : "border-transparent hover:border-border hover:bg-muted"
+              ? "border-green-400 dark:border-green-300 bg-green-50 dark:bg-green-900/20 border-dashed"
+              : "border-transparent hover:border-border dark:hover:border-border"
           } ${isDragging ? "opacity-50 transform scale-95" : ""}`}
           onClick={onSelect}
           draggable
@@ -204,28 +204,7 @@ export default function TextBlockComponent({
           onDrop={onDrop}
         >
           <div className="flex items-start gap-3">
-            <div
-              className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-              onMouseDown={(e) => e.stopPropagation()}
-            >
-              <GripVertical className="w-4 h-4 text-muted-foreground" />
-            </div>
-
             <div className="flex-1">{renderContent()}</div>
-
-            <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete(block.id);
-                }}
-                className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
-              >
-                <Trash2 className="w-4 h-4" />
-              </Button>
-            </div>
           </div>
         </div>
       )}

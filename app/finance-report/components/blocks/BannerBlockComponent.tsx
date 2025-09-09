@@ -59,7 +59,7 @@ export default function BannerBlockComponent({
       ...block,
       text,
       backgroundColor,
-      textColor: '#000000', // Always black text
+      textColor: 'inherit', // Use inherited text color for theme support
       alignment: 'left' // Always left aligned
     })
     setIsEditing(false)
@@ -76,17 +76,17 @@ export default function BannerBlockComponent({
   }
 
   const getFontSize = () => {
-    return isInColumn ? 'text-sm' : 'text-base'
+    return isInColumn ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'
   }
 
   return (
     <div
       className={`group relative p-4 rounded-lg border-2 transition-all ${
         isSelected 
-          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
+          ? 'border-primary bg-primary/10' 
           : isDropTarget
           ? 'border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed'
-          : 'border-transparent hover:border-border hover:bg-muted'
+          : 'border-transparent'
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable
@@ -97,21 +97,12 @@ export default function BannerBlockComponent({
       onDrop={onDrop}
     >
       <div className="flex items-start gap-3">
-        {loggedIn && 
-        <div 
-          className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <GripVertical className="w-4 h-4 text-muted-foreground" />
-        </div>
-        }
-        
         <div className="flex-1">
           { loggedIn && canEdit && isEditing ? (
             <div className="space-y-4">
               {/* Text Input */}
               <div>
-                <label className="block text-sm font-medium mb-2">Banner Text</label>
+                <label className="block text-sm font-medium mb-2 text-foreground">Banner Text</label>
                 <Textarea
                   value={text}
                   onChange={(e) => setText(e.target.value)}
@@ -123,15 +114,15 @@ export default function BannerBlockComponent({
 
               {/* Color Options */}
               <div>
-                <label className="block text-sm font-medium mb-2">Background Color</label>
+                <label className="block text-sm font-medium mb-2 text-foreground">Background Color</label>
                 <div className="flex gap-2">
                   {colorOptions.map((option) => (
                     <button
                       key={option.name}
                       onClick={() => handleColorChange(option.color)}
                       className={`w-8 h-8 rounded-full border-2 transition-all hover:scale-110 ${
-                        backgroundColor === option.color 
-                          ? 'border-gray-800 ring-2 ring-gray-400' 
+                        backgroundColor === option.color
+                          ? 'border-foreground ring-2 ring-muted-foreground'
                           : 'border-border'
                       }`}
                       style={{ backgroundColor: option.color }}
@@ -153,11 +144,10 @@ export default function BannerBlockComponent({
           ) : (
             <div
               className={`rounded-lg p-4 cursor-pointer transition-all ${getFontSize()} text-left ${
-                text ? '' : 'border-2 border-dashed border-border text-muted-foreground'
+                text ? 'text-foreground' : 'border-2 border-dashed border-border text-muted-foreground'
               }`}
               style={{
-                backgroundColor: text ? backgroundColor : 'transparent',
-                color: text ? '#000000' : '#9CA3AF'
+                backgroundColor: text ? backgroundColor : 'transparent'
               }}
               onClick={(e) => {
                 e.stopPropagation()
@@ -167,22 +157,6 @@ export default function BannerBlockComponent({
               {text || 'Click to add banner text...'}
             </div>
           )}
-        </div>
-        
-        <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-          {loggedIn &&  canEdit &&
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={(e) => {
-              e.stopPropagation()
-              onDelete(block.id)
-            }}
-            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
-          }
         </div>
 
       </div>

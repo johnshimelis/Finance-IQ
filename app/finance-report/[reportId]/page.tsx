@@ -672,7 +672,7 @@ export default function EditReportPage() {
         <FinanceDataProvider initialFinancialData={financialData}>
           <div className="min-h-screen">
               {/* Header with ReportHeader integration */}
-              <div className="bg-white border-b border-border px-6 py-3">
+              <div className="bg-white dark:bg-gray-800 border-b border-border dark:border-gray-700 px-6 py-3">
                 <div className="flex flex-col gap-2">
                   {/* Top row: Back button, Dropdown, Feedback button, and ReportHeader */}
                   <div className="flex items-center justify-start">
@@ -686,20 +686,20 @@ export default function EditReportPage() {
                         <ArrowLeft className="w-4 h-4" />
                         Back to Dashboard
                       </Button>
-                      <div className="h-6 w-px bg-gray-300" />
+                      <div className="h-6 w-px bg-border" />
                       <div className="template-dropdown relative">
                         <button
                           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                          className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-foreground bg-white border border-border rounded-md hover:bg-muted focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-foreground bg-white dark:bg-gray-700 border border-border rounded-md hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         >
                           <span className="w-48 truncate text-left">{getCurrentReportName()}</span>
                           <ChevronDown className={`w-4 h-4 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
                         </button>
 
                         {isDropdownOpen && (
-                          <div className="absolute top-full left-0 mt-1 w-80 bg-white border border-border rounded-md shadow-lg z-50 max-h-96 overflow-y-auto">
+                          <div className="absolute top-full left-0 mt-1 w-80 bg-white dark:bg-gray-800 border border-border dark:border-gray-700 rounded-md shadow-lg z-50 max-h-96 overflow-y-auto">
                             {/* Templates Section */}
-                            <div className="p-3 border-b border-gray-100">
+                            <div className="p-3 border-b border-border">
                               <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Templates</h3>
                               {/* Create from Scratch Option */}
                               <div className="mb-3">
@@ -745,12 +745,12 @@ export default function EditReportPage() {
                                           onClick={() => handleSwitchToTemplate(template)}
                                           className={`w-full text-left px-3 py-2 text-sm rounded-md flex items-center justify-between ${
                                             isSelected
-                                              ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-900'
+                                              ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-100'
                                               : 'hover:bg-muted'
                                           }`}
                                         >
                                           <div>
-                                            <div className={`font-medium ${isSelected ? 'text-blue-900' : 'text-foreground'}`}>
+                                            <div className={`font-medium ${isSelected ? 'text-blue-900 dark:text-blue-100' : 'text-foreground'}`}>
                                               {template.name}
                                             </div>
                                             <div className={`text-xs ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>
@@ -762,7 +762,7 @@ export default function EditReportPage() {
                                               {template.estimatedTime}
                                             </div>
                                             {isSelected && (
-                                              <div className="w-4 h-4 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center">
+                                              <div className="w-4 h-4 bg-blue-600 dark:bg-blue-400 rounded-full flex items-center justify-center">
                                                 <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
                                                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                                 </svg>
@@ -793,12 +793,12 @@ export default function EditReportPage() {
                                           onClick={() => handleSwitchToTemplate(template)}
                                           className={`w-full text-left px-3 py-2 text-sm rounded-md flex items-center justify-between ${
                                             isSelected 
-                                              ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-900' 
+                                              ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-100' 
                                               : 'hover:bg-muted'
                                           }`}
                                         >
                                           <div>
-                                            <div className={`font-medium ${isSelected ? 'text-blue-900' : 'text-foreground'}`}>
+                                            <div className={`font-medium ${isSelected ? 'text-blue-900 dark:text-blue-100' : 'text-foreground'}`}>
                                               {template.name}
                                             </div>
                                             <div className={`text-xs ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>
@@ -810,7 +810,7 @@ export default function EditReportPage() {
                                               {template.estimatedTime}
                                             </div>
                                             {isSelected && (
-                                              <div className="w-4 h-4 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center">
+                                              <div className="w-4 h-4 bg-blue-600 dark:bg-blue-400 rounded-full flex items-center justify-center">
                                                 <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
                                                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                                 </svg>
@@ -841,12 +841,12 @@ export default function EditReportPage() {
                                           onClick={() => handleSwitchToTemplate(template)}
                                           className={`w-full text-left px-3 py-2 text-sm rounded-md flex items-center justify-between ${
                                             isSelected 
-                                              ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-900' 
+                                              ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-100' 
                                               : 'hover:bg-muted'
                                           }`}
                                         >
                                           <div>
-                                            <div className={`font-medium ${isSelected ? 'text-blue-900' : 'text-foreground'}`}>
+                                            <div className={`font-medium ${isSelected ? 'text-blue-900 dark:text-blue-100' : 'text-foreground'}`}>
                                               {template.name}
                                             </div>
                                             <div className={`text-xs ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>
@@ -858,7 +858,7 @@ export default function EditReportPage() {
                                               {template.estimatedTime}
                                             </div>
                                             {isSelected && (
-                                              <div className="w-4 h-4 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center">
+                                              <div className="w-4 h-4 bg-blue-600 dark:bg-blue-400 rounded-full flex items-center justify-center">
                                                 <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
                                                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                                 </svg>
@@ -889,12 +889,12 @@ export default function EditReportPage() {
                                           onClick={() => handleSwitchToTemplate(template)}
                                           className={`w-full text-left px-3 py-2 text-sm rounded-md flex items-center justify-between ${
                                             isSelected 
-                                              ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-900' 
+                                              ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-100' 
                                               : 'hover:bg-muted'
                                           }`}
                                         >
                                           <div>
-                                            <div className={`font-medium ${isSelected ? 'text-blue-900' : 'text-foreground'}`}>
+                                            <div className={`font-medium ${isSelected ? 'text-blue-900 dark:text-blue-100' : 'text-foreground'}`}>
                                               {template.name}
                                             </div>
                                             <div className={`text-xs ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>
@@ -906,7 +906,7 @@ export default function EditReportPage() {
                                               {template.estimatedTime}
                                             </div>
                                             {isSelected && (
-                                              <div className="w-4 h-4 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center">
+                                              <div className="w-4 h-4 bg-blue-600 dark:bg-blue-400 rounded-full flex items-center justify-center">
                                                 <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
                                                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                                 </svg>
@@ -936,19 +936,19 @@ export default function EditReportPage() {
                                         onClick={() => handleSwitchToSavedReport(report)}
                                         className={`w-full text-left px-3 py-2 text-sm rounded-md flex items-center justify-between ${
                                           isSelected 
-                                            ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-900' 
+                                            ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' 
                                             : 'hover:bg-muted'
                                         }`}
                                       >
                                         <div className="flex-1">
                                           <div className="flex items-center gap-2">
-                                            <div className={`font-medium ${isSelected ? 'text-green-900' : 'text-foreground'}`}>
+                                            <div className={`font-medium ${isSelected ? 'text-green-900 dark:text-green-100' : 'text-foreground'}`}>
                                               {report.report_name}
                                             </div>
                                             {isShared && (
                                               <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-                                                role === 'owner' ? 'bg-purple-100 text-purple-800' :
-                                                role === 'editor' ? 'bg-blue-100 text-blue-800 dark:text-blue-300' :
+                                                role === 'owner' ? 'bg-purple-100 dark:bg-purple-900/20 text-purple-800 dark:text-purple-300' :
+                                                role === 'editor' ? 'bg-blue-100 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300' :
                                                 'bg-secondary text-foreground'
                                               }`}>
                                                 {role === 'owner' ? 'Owner' : 
@@ -970,7 +970,7 @@ export default function EditReportPage() {
                                             {report.estimated_time}
                                           </div>
                                           {isSelected && (
-                                            <div className="w-4 h-4 bg-green-50 dark:bg-green-900/200 rounded-full flex items-center justify-center">
+                                            <div className="w-4 h-4 bg-green-600 dark:bg-green-400 rounded-full flex items-center justify-center">
                                               <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
                                                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                               </svg>
@@ -993,6 +993,7 @@ export default function EditReportPage() {
                         variant="outline"
                         size="sm"
                         iconOnly
+                        className="bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 border-border dark:border-gray-600"
                       />
                     </div>
 

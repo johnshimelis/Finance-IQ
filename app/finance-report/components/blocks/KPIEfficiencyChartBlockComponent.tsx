@@ -371,7 +371,7 @@ export default function KPIEfficiencyChartBlockComponent({
       const dataPoint = rowsToRender.find(dp => dp.period === label)
       
       return (
-        <div className="bg-white p-3 border border-border rounded-lg shadow-lg">
+        <div className="bg-background dark:bg-background p-3 border border-border rounded-lg shadow-lg">
           <p className="font-medium text-foreground mb-2">{label}</p>
           {payload.map((entry: any, index: number) => (
             <div key={index} className="flex items-center space-x-2 text-sm">
@@ -437,8 +437,6 @@ export default function KPIEfficiencyChartBlockComponent({
     setEditSidebarOpen(false)
   }
 
-  const canEdit = permissions?.canEdit;
-
   const updatePreviewData = (field: string, value: any) => {
     setPreviewData(prev => ({
       ...prev,
@@ -482,7 +480,7 @@ export default function KPIEfficiencyChartBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-background dark:bg-background shadow-2xl z-50 flex flex-col border-l border-border dark:border-border">
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <h2 className="text-base font-semibold text-foreground">Chart Settings</h2>
@@ -523,7 +521,7 @@ export default function KPIEfficiencyChartBlockComponent({
                   {previewData.metrics.map((metric) => (
                     <div key={metric.id} className={`p-4 border rounded-lg transition-all ${
                       metric.enabled 
-                        ? 'border-border bg-white' 
+                        ? 'border-border bg-background dark:bg-background' 
                         : 'border-gray-100 bg-muted/50'
                     }`}>
                       {/* Metric Header */}
@@ -537,7 +535,7 @@ export default function KPIEfficiencyChartBlockComponent({
                                 disabled={!metric.enabled}
                               />
                             </PopoverTrigger>
-                            <PopoverContent className="w-40 p-3 bg-white border border-border shadow-lg" side="right" align="start" sideOffset={10}>
+                            <PopoverContent className="w-40 p-3 bg-background dark:bg-background border border-border shadow-lg" side="right" align="start" sideOffset={10}>
                               <div className="grid grid-cols-4 gap-1.5">
                                 {chartColors.map((color) => (
                                   <button
@@ -582,7 +580,7 @@ export default function KPIEfficiencyChartBlockComponent({
                           }`}
                         >
                           <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                            className={`inline-block h-4 w-4 transform rounded-full bg-background dark:bg-background transition-transform ${
                               metric.enabled ? 'translate-x-6' : 'translate-x-1'
                             }`}
                           />
@@ -601,7 +599,7 @@ export default function KPIEfficiencyChartBlockComponent({
                               <SelectTrigger className="h-8 w-28 text-sm border-border">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="bg-white border border-border shadow-lg">
+                              <SelectContent className="bg-background dark:bg-background border border-border shadow-lg">
                                 {chartTypeOptions.map((option) => {
                                   const IconComponent = option.icon
                                   return (
@@ -639,10 +637,10 @@ export default function KPIEfficiencyChartBlockComponent({
                         startMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-background dark:bg-background focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="Start month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-border shadow-lg">
+                      <SelectContent className="bg-background dark:bg-background border border-border shadow-lg">
                         {availableMonths.map((month) => (
                           <SelectItem key={month.key} value={month.key}>
                             {month.label}
@@ -661,10 +659,10 @@ export default function KPIEfficiencyChartBlockComponent({
                         endMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-background dark:bg-background focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="End month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-border shadow-lg">
+                      <SelectContent className="bg-background dark:bg-background border border-border shadow-lg">
                         {availableMonths.map((month) => (
                           <SelectItem key={month.key} value={month.key}>
                             {month.label}
@@ -694,7 +692,7 @@ export default function KPIEfficiencyChartBlockComponent({
                       }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        className={`inline-block h-4 w-4 transform rounded-full bg-background dark:bg-background transition-transform ${
                           previewData.showLegend ? 'translate-x-6' : 'translate-x-1'
                         }`}
                       />
@@ -712,7 +710,7 @@ export default function KPIEfficiencyChartBlockComponent({
                       }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        className={`inline-block h-4 w-4 transform rounded-full bg-background dark:bg-background transition-transform ${
                           previewData.showGrid ? 'translate-x-6' : 'translate-x-1'
                         }`}
                       />
@@ -750,7 +748,7 @@ export default function KPIEfficiencyChartBlockComponent({
   return (
     <>
       <div
-        className={`group relative rounded-lg border bg-white transition-all duration-200 ${
+        className={`group relative rounded-lg border bg-card dark:bg-card transition-all duration-200 ${
           isSelected ? 'ring-2 ring-blue-500 border-blue-200 dark:border-blue-800' : 'border-border hover:border-border'
         } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}
@@ -775,7 +773,7 @@ export default function KPIEfficiencyChartBlockComponent({
           
           <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
 
-            {loggedIn && canEdit &&
+            {loggedIn && permissions?.canEdit &&
             <div>
             <Button
               size="sm"
@@ -786,16 +784,6 @@ export default function KPIEfficiencyChartBlockComponent({
             >
               <Edit className="w-4 h-4" />
             </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleDelete}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
-              title="Delete chart"
-            >
-              <Trash2 className="w-4 h-4" />
-            </Button>
-
             </div>
             }
 
@@ -830,21 +818,41 @@ export default function KPIEfficiencyChartBlockComponent({
                       {previewData.showLegend && <Legend />}
                       {enabledMetrics.map((metricId) => {
                         const config = metricsConfig[metricId] || { chartType: 'line', color: '#3b82f6' }
-                        const Component = config.chartType === 'bar' ? Bar : 
-                                        config.chartType === 'area' ? Area : Line
                         
-                        return (
-                          <Component
-                            key={metricId}
-                            type="monotone"
-                            dataKey={metricId}
-                            stroke={config.color}
-                            fill={config.chartType === 'area' ? config.color : undefined}
-                            fillOpacity={config.chartType === 'area' ? 0.3 : undefined}
-                            name={metricLabels[metricId] || metricId}
-                            strokeWidth={2}
-                          />
-                        )
+                        if (config.chartType === 'bar') {
+                          return (
+                            <Bar
+                              key={metricId}
+                              dataKey={metricId}
+                              fill={config.color}
+                              name={metricLabels[metricId] || metricId}
+                            />
+                          )
+                        } else if (config.chartType === 'area') {
+                          return (
+                            <Area
+                              key={metricId}
+                              type="monotone"
+                              dataKey={metricId}
+                              stroke={config.color}
+                              fill={config.color}
+                              fillOpacity={0.3}
+                              name={metricLabels[metricId] || metricId}
+                              strokeWidth={2}
+                            />
+                          )
+                        } else {
+                          return (
+                            <Line
+                              key={metricId}
+                              type="monotone"
+                              dataKey={metricId}
+                              stroke={config.color}
+                              name={metricLabels[metricId] || metricId}
+                              strokeWidth={2}
+                            />
+                          )
+                        }
                       })}
                     </ComposedChart>
                   ) : (

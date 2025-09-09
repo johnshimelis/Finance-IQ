@@ -90,6 +90,16 @@ export function useReportLogic(initialBlocks?: Block[], customTitle?: string, cu
     }))
   }
 
+  const handleBlockUpdateFn = (updateFn: (prevBlocks: Block[]) => Block[]) => {
+    setReportData(prev => ({
+      ...prev,
+      blocks: updateFn(prev.blocks).map(block => ({
+        ...block,
+        id: block.id || crypto.randomUUID()
+      }))
+    }));
+  };
+
   return {
     reportData,
     handleContentChange,
@@ -97,6 +107,7 @@ export function useReportLogic(initialBlocks?: Block[], customTitle?: string, cu
     handleTableHeaderChange,
     handleTextContentChange,
     handleBlockUpdate,
+    handleBlockUpdateFn,
     chartData
   }
 } 

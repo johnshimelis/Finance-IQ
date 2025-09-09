@@ -95,10 +95,10 @@ export default function RevenueChartBlockComponent({
 }: RevenueChartBlockComponentProps) {
   const canEdit = permissions?.canEdit;
   const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false)
-  
+
   // Get financial data context at the top level
   const { financialData: contextFinancialData } = useFinanceData()
-  
+
   // Initialize with default values - all 3 metrics enabled with different yellowish colors and line charts
   const getDefaultMetrics = () => [
     {
@@ -128,7 +128,7 @@ export default function RevenueChartBlockComponent({
     // Get chronologically sorted months for proper date range
     const getChronologicalMonths = () => {
       if (!contextFinancialData) return []
-      
+
       return Object.keys(contextFinancialData)
         .filter(key => {
           const parts = key.split('-')
@@ -136,14 +136,14 @@ export default function RevenueChartBlockComponent({
         })
         .map(key => {
           const [monthName, year] = key.split('-')
-          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
-                             'july', 'august', 'september', 'october', 'november', 'december']
+          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
+            'july', 'august', 'september', 'october', 'november', 'december']
           const monthIndex = monthNames.indexOf(monthName.toLowerCase())
-          
+
           if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
             return null
           }
-          
+
           const date = new Date(parseInt(year), monthIndex)
           return { key, date }
         })
@@ -151,9 +151,9 @@ export default function RevenueChartBlockComponent({
         .sort((a, b) => a!.date.getTime() - b!.date.getTime())
         .map(item => item!.key)
     }
-    
+
     const availableMonths = getChronologicalMonths()
-    
+
     return {
       title: block.title || 'Cumulative Revenue',
       description: block.description || 'Revenue growth trends over time',
@@ -178,7 +178,7 @@ export default function RevenueChartBlockComponent({
     // Get chronologically sorted months for proper date range
     const getChronologicalMonths = () => {
       if (!contextFinancialData) return []
-      
+
       return Object.keys(contextFinancialData)
         .filter(key => {
           const parts = key.split('-')
@@ -186,14 +186,14 @@ export default function RevenueChartBlockComponent({
         })
         .map(key => {
           const [monthName, year] = key.split('-')
-          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
-                             'july', 'august', 'september', 'october', 'november', 'december']
+          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
+            'july', 'august', 'september', 'october', 'november', 'december']
           const monthIndex = monthNames.indexOf(monthName.toLowerCase())
-          
+
           if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
             return null
           }
-          
+
           const date = new Date(parseInt(year), monthIndex)
           return { key, date }
         })
@@ -201,7 +201,7 @@ export default function RevenueChartBlockComponent({
         .sort((a, b) => a!.date.getTime() - b!.date.getTime())
         .map(item => item!.key)
     }
-    
+
     const availableMonths = getChronologicalMonths()
 
     setPreviewData({
@@ -295,7 +295,7 @@ export default function RevenueChartBlockComponent({
   // Get available months from financial data
   const getAvailableMonths = () => {
     if (!contextFinancialData) return []
-    
+
     return Object.keys(contextFinancialData)
       .filter(key => {
         // Ensure the key has the correct format (monthName-year)
@@ -304,20 +304,20 @@ export default function RevenueChartBlockComponent({
       })
       .map(key => {
         const [monthName, year] = key.split('-')
-        
+
         // Convert month name to month number
-        const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
-                           'july', 'august', 'september', 'october', 'november', 'december']
+        const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
+          'july', 'august', 'september', 'october', 'november', 'december']
         const monthIndex = monthNames.indexOf(monthName.toLowerCase())
-        
+
         if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
           return null
         }
-        
+
         const monthNumber = monthIndex + 1
         const yearNumber = parseInt(year)
         const date = new Date(yearNumber, monthIndex)
-        
+
         return {
           key,
           value: key,
@@ -337,15 +337,15 @@ export default function RevenueChartBlockComponent({
     const sidebarContent = (
       <>
         {/* Backdrop overlay */}
-        <div 
+        <div
           className="fixed inset-0 bg-black bg-opacity-25 z-40"
           onClick={handleCancelEdit}
         />
-        
+
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-full @md:w-80 @lg:w-96 bg-background shadow-2xl z-50 flex flex-col border-l border-border">
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-border">
             <h2 className="text-base font-semibold text-foreground">Chart Settings</h2>
             <Button
               variant="ghost"
@@ -379,14 +379,13 @@ export default function RevenueChartBlockComponent({
                     {previewData.metrics.filter(m => m.enabled).length} of {previewData.metrics.length} selected
                   </span>
                 </div>
-                
+
                 <div className="space-y-4">
                   {previewData.metrics.map((metric) => (
-                    <div key={metric.id} className={`p-4 border rounded-lg transition-all ${
-                      metric.enabled 
-                        ? 'border-border bg-white' 
+                    <div key={metric.id} className={`p-4 border rounded-lg transition-all ${metric.enabled
+                        ? 'border-border bg-card'
                         : 'border-gray-100 bg-muted/50'
-                    }`}>
+                      }`}>
                       {/* Metric Header */}
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center space-x-3">
@@ -398,17 +397,16 @@ export default function RevenueChartBlockComponent({
                                 disabled={!metric.enabled}
                               />
                             </PopoverTrigger>
-                            <PopoverContent className="w-40 p-3 bg-white border border-border shadow-lg" side="right" align="start" sideOffset={10}>
+                            <PopoverContent className="w-40 p-3 bg-popover border border-border shadow-lg" side="right" align="start" sideOffset={10}>
                               <div className="grid grid-cols-4 gap-1.5">
                                 {chartColors.map((color) => (
                                   <button
                                     key={color.value}
                                     onClick={() => updateMetric(metric.id, { color: color.value })}
-                                    className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
-                                      metric.color === color.value 
-                                        ? 'border-gray-900 ring-2 ring-blue-500' 
+                                    className={`w-7 h-7 rounded border transition-all hover:scale-105 ${metric.color === color.value
+                                        ? 'border-gray-900 ring-2 ring-blue-500'
                                         : 'border-border'
-                                    }`}
+                                      }`}
                                     style={{ backgroundColor: color.color }}
                                     title={color.label}
                                   />
@@ -418,8 +416,8 @@ export default function RevenueChartBlockComponent({
                           </Popover>
                           <div>
                             <div className="text-sm font-medium text-foreground">
-                              {metric.id === 'revenue' ? 'Revenue' : 
-                               metric.id === 'grossProfit' ? 'Gross Profit' : 'Net Profit'}
+                              {metric.id === 'revenue' ? 'Revenue' :
+                                metric.id === 'grossProfit' ? 'Gross Profit' : 'Net Profit'}
                             </div>
                             <div className="text-xs text-muted-foreground">Revenue metric</div>
                           </div>
@@ -427,20 +425,18 @@ export default function RevenueChartBlockComponent({
                         {/* Custom iOS-style Toggle */}
                         <button
                           onClick={() => updateMetric(metric.id, { enabled: !metric.enabled })}
-                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                            metric.enabled 
-                              ? 'bg-green-50 dark:bg-green-900/200' 
+                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${metric.enabled
+                              ? 'bg-green-50 dark:bg-green-900/200'
                               : 'bg-gray-400'
-                          }`}
+                            }`}
                         >
                           <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                              metric.enabled ? 'translate-x-6' : 'translate-x-1'
-                            }`}
+                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${metric.enabled ? 'translate-x-6' : 'translate-x-1'
+                              }`}
                           />
                         </button>
                       </div>
-                      
+
                       {/* Chart Type Dropdown - Only show when enabled */}
                       {metric.enabled && (
                         <div className="space-y-3">
@@ -453,7 +449,7 @@ export default function RevenueChartBlockComponent({
                               <SelectTrigger className="h-8 w-28 text-sm border-border">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="bg-white border border-border shadow-lg">
+                              <SelectContent className="bg-popover border border-border shadow-lg">
                                 {chartTypeOptions.map((option) => {
                                   const IconComponent = option.icon
                                   return (
@@ -480,7 +476,7 @@ export default function RevenueChartBlockComponent({
               {/* Date Range */}
               <div className="space-y-4">
                 <Label className="text-sm font-medium text-foreground">Date Range</Label>
-                
+
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <Label className="text-xs text-muted-foreground uppercase tracking-wide">From</Label>
@@ -491,15 +487,15 @@ export default function RevenueChartBlockComponent({
                         startMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary">
                         <SelectValue placeholder="Start month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
-                        <div className="sticky top-0 p-2 bg-white border-b border-gray-100">
+                      <SelectContent className="bg-popover border border-border shadow-lg max-h-[200px] overflow-y-auto">
+                        <div className="sticky top-0 p-2 bg-popover border-b border-border">
                           <input
                             type="text"
                             placeholder="Search months..."
-                            className="w-full px-2 py-1 text-xs border border-border rounded focus:outline-none focus:border-blue-500"
+                            className="w-full px-2 py-1 text-xs border border-input bg-background rounded focus:outline-none focus:border-primary"
                             onChange={(e) => {
                               // Filter logic will be handled by the search
                               const searchTerm = e.target.value.toLowerCase()
@@ -516,10 +512,10 @@ export default function RevenueChartBlockComponent({
                           />
                         </div>
                         {getAvailableMonths().map((month) => (
-                          <SelectItem 
-                            key={month!.value} 
+                          <SelectItem
+                            key={month!.value}
                             value={month!.value}
-                            className="bg-white hover:bg-blue-50 dark:bg-blue-900/20 focus:bg-blue-50 dark:bg-blue-900/20 cursor-pointer"
+                            className="bg-popover hover:bg-accent focus:bg-accent cursor-pointer"
                             data-month-item
                           >
                             {month!.label}
@@ -537,15 +533,15 @@ export default function RevenueChartBlockComponent({
                         endMonth: value
                       })}
                     >
-                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary">
                         <SelectValue placeholder="End month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
-                        <div className="sticky top-0 p-2 bg-white border-b border-gray-100">
+                      <SelectContent className="bg-popover border border-border shadow-lg max-h-[200px] overflow-y-auto">
+                        <div className="sticky top-0 p-2 bg-popover border-b border-border">
                           <input
                             type="text"
                             placeholder="Search months..."
-                            className="w-full px-2 py-1 text-xs border border-border rounded focus:outline-none focus:border-blue-500"
+                            className="w-full px-2 py-1 text-xs border border-input bg-background rounded focus:outline-none focus:border-primary"
                             onChange={(e) => {
                               // Filter logic will be handled by the search
                               const searchTerm = e.target.value.toLowerCase()
@@ -562,10 +558,10 @@ export default function RevenueChartBlockComponent({
                           />
                         </div>
                         {getAvailableMonths().map((month) => (
-                          <SelectItem 
-                            key={month!.value} 
+                          <SelectItem
+                            key={month!.value}
                             value={month!.value}
-                            className="bg-white hover:bg-blue-50 dark:bg-blue-900/20 focus:bg-blue-50 dark:bg-blue-900/20 cursor-pointer"
+                            className="bg-popover hover:bg-accent focus:bg-accent cursor-pointer"
                             data-month-item-end
                           >
                             {month!.label}
@@ -575,7 +571,7 @@ export default function RevenueChartBlockComponent({
                     </Select>
                   </div>
                 </div>
-                
+
                 {/* Data range info and quick actions */}
                 {getAvailableMonths().length > 0 && (
                   <div className="space-y-2">
@@ -598,17 +594,17 @@ export default function RevenueChartBlockComponent({
                           const currentDate = new Date()
                           const currentYear = currentDate.getFullYear()
                           const currentMonth = currentDate.getMonth() // 0-based
-                          
+
                           // Filter available months to only include data up to current month/year or earlier
                           const pastMonths = getAvailableMonths().filter(month => {
                             const monthDate = new Date(month!.year, month!.month - 1) // month is 1-based, convert to 0-based
                             const currentDateObj = new Date(currentYear, currentMonth)
                             return monthDate <= currentDateObj
                           })
-                          
+
                           // Take the last 6 months from the filtered past data
                           const lastSixMonths = pastMonths.slice(-6)
-                          
+
                           if (lastSixMonths.length > 0) {
                             updatePreviewData('dateRange', {
                               startMonth: lastSixMonths[0]!.value,
@@ -630,22 +626,20 @@ export default function RevenueChartBlockComponent({
               {/* Chart Options */}
               <div className="space-y-4">
                 <Label className="text-sm font-medium text-foreground">Display Options</Label>
-                
+
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">Legend</span>
                     <button
                       onClick={() => updatePreviewData('showLegend', !previewData.showLegend)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                        previewData.showLegend 
-                          ? 'bg-green-50 dark:bg-green-900/200' 
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${previewData.showLegend
+                          ? 'bg-green-50 dark:bg-green-900/200'
                           : 'bg-gray-400'
-                      }`}
+                        }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          previewData.showLegend ? 'translate-x-6' : 'translate-x-1'
-                        }`}
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${previewData.showLegend ? 'translate-x-6' : 'translate-x-1'
+                          }`}
                       />
                     </button>
                   </div>
@@ -654,16 +648,14 @@ export default function RevenueChartBlockComponent({
                     <span className="text-sm text-muted-foreground">Grid lines</span>
                     <button
                       onClick={() => updatePreviewData('showGrid', !previewData.showGrid)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                        previewData.showGrid 
-                          ? 'bg-green-50 dark:bg-green-900/200' 
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${previewData.showGrid
+                          ? 'bg-green-50 dark:bg-green-900/200'
                           : 'bg-gray-400'
-                      }`}
+                        }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          previewData.showGrid ? 'translate-x-6' : 'translate-x-1'
-                        }`}
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${previewData.showGrid ? 'translate-x-6' : 'translate-x-1'
+                          }`}
                       />
                     </button>
                   </div>
@@ -672,16 +664,14 @@ export default function RevenueChartBlockComponent({
                     <span className="text-sm text-muted-foreground">Summary cards</span>
                     <button
                       onClick={() => updatePreviewData('showSummary', !previewData.showSummary)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                        previewData.showSummary 
-                          ? 'bg-green-50 dark:bg-green-900/200' 
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${previewData.showSummary
+                          ? 'bg-green-50 dark:bg-green-900/200'
                           : 'bg-gray-400'
-                      }`}
+                        }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          previewData.showSummary ? 'translate-x-6' : 'translate-x-1'
-                        }`}
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${previewData.showSummary ? 'translate-x-6' : 'translate-x-1'
+                          }`}
                       />
                     </button>
                   </div>
@@ -691,16 +681,16 @@ export default function RevenueChartBlockComponent({
           </div>
 
           {/* Footer Actions */}
-          <div className="border-t border-gray-100 p-6">
+          <div className="border-t border-border p-6">
             <div className="flex space-x-3">
-              <Button 
+              <Button
                 onClick={handleSaveEdit}
                 className="flex-1 h-9 bg-green-600 hover:bg-green-700 text-white text-sm font-medium"
               >
                 Apply
               </Button>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={handleCancelEdit}
                 className="flex-1 h-9 text-sm font-medium border-border text-foreground hover:bg-muted"
               >
@@ -744,11 +734,10 @@ export default function RevenueChartBlockComponent({
   return (
     <>
       <div
-        className={`group relative p-4 rounded-lg border-2 transition-all ${
-          isSelected 
-            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
-            : 'border-transparent hover:border-border hover:bg-muted'
-        } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
+        className={`@container group relative rounded-lg transition-all ${isSelected
+            ? 'border-primary bg-primary/10'
+            : 'border-transparent '
+          } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
         onClick={onSelect}
         draggable
         onDragStart={onDragStart}
@@ -756,15 +745,6 @@ export default function RevenueChartBlockComponent({
         onDrop={onDrop}
       >
         <div className="flex items-start gap-3">
-          {loggedIn && canEdit &&
-          <div 
-            className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            <GripVertical className="w-4 h-4 text-muted-foreground" />
-          </div>
-          }
-          
           <div className="flex-1">
             {/* Use preview data when editing, otherwise use block data */}
             <RevenueChartSection
@@ -786,32 +766,18 @@ export default function RevenueChartBlockComponent({
               title={editSidebarOpen ? previewData.title : block.title}
             />
           </div>
-          
+
           <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
             {loggedIn && canEdit &&
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleEdit}
-              className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
-              title="Edit chart settings"
-            >
-              <Edit className="w-4 h-4" />
-            </Button>
-            }
-            {loggedIn && canEdit &&
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={(e) => {
-                e.stopPropagation()
-                onDelete(block.id)
-              }}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
-              title="Delete chart"
-            >
-              <Trash2 className="w-4 h-4" />
-            </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={handleEdit}
+                className="h-8 w-8 p-0 text-primary hover:text-primary/80 hover:bg-primary/10"
+                title="Edit chart settings"
+              >
+                <Edit className="w-4 h-4" />
+              </Button>
             }
           </div>
         </div>
