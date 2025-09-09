@@ -1023,15 +1023,7 @@ export default function GLAccountComparisonBlockComponent({
       onDragEnter={onDragEnter}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
-    >
-      {/* Drag handle */}
-      <div className="absolute top-2 left-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-        <div className="flex-shrink-0 cursor-grab active:cursor-grabbing">
-          {loggedIn && canEdit &&
-          <GripVertical className="w-4 h-4 text-muted-foreground" />
-          }
-        </div>
-      </div>
+    >s
 
       {/* Edit and Delete buttons - appear on hover */}
       <div className="absolute top-2 right-2 z-10 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1044,14 +1036,6 @@ export default function GLAccountComparisonBlockComponent({
           className="h-8 w-8 p-0 hover:bg-secondary bg-white/80 backdrop-blur-sm"
         >
           <Edit className="h-4 w-4 text-muted-foreground" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => onDelete(block.id)}
-          className="h-8 w-8 p-0 hover:bg-red-50 dark:bg-red-900/20 bg-white/80 backdrop-blur-sm text-red-600 dark:text-red-400"
-        >
-          <Trash2 className="h-4 w-4" />
         </Button>
         </div>
 

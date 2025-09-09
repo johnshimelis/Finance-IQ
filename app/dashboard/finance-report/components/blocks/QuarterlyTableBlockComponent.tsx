@@ -176,14 +176,6 @@ export default function QuarterlyTableBlockComponent({
       onDrop={onDrop}
     >
       <div className="flex items-start gap-3">
-        { loggedIn && canEdit &&
-        <div
-          className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <GripVertical className="w-4 h-4 text-muted-foreground" />
-        </div>
-        }
         <div className="flex-1">
           {/* Pass the selectedPeriod and data update handler to the QuarterlyTableSection */}
           <QuarterlyTableSection 
@@ -197,22 +189,6 @@ export default function QuarterlyTableBlockComponent({
             savedHeaders={dataToUse?.headers as any}
             financialData={financialData}
           />
-        </div>
-
-        <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-          { loggedIn && canEdit &&
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={(e) => {
-              e.stopPropagation()
-              onDelete(block.id)
-            }}
-            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
-          }
         </div>
       </div>
     </div>

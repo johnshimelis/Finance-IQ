@@ -1317,15 +1317,6 @@ export default function MetricsBlockComponent({
       }}
     >
       <div className="flex items-start gap-3">
-        {loggedIn && canEdit && (
-          <div
-            className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            <GripVertical className="w-4 h-4 text-muted-foreground" />
-          </div>
-        )}
-
         <div className="flex-1">
           {/* Header with title and controls */}
           <div className="flex items-center justify-between mb-4">
@@ -1364,7 +1355,7 @@ export default function MetricsBlockComponent({
                 e.stopPropagation();
                 setShowSettings(!showSettings);
               }}
-              className="opacity-0 group-hover:opacity-100 transition-opacity"
+              className="opacity-0 group-hover:opacity-100 transition-opacity mt-8"
             >
               <Settings className="w-4 h-4" />
             </Button>

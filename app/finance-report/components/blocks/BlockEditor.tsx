@@ -35,7 +35,7 @@ import {
 } from '../../types/blocks'
 import { type SelectedPeriod } from '../../utils/financialDataService'
 import BlockSelector from './BlockSelector'
-import { Plus, Move, Edit3, Trash2, GripVertical } from 'lucide-react';
+import { Plus, Move, Edit3, Trash2, GripVertical, ChevronLeft, ChevronRight } from 'lucide-react';
 import KpiResultsBlockComponent from './KpiResultsBlockComponent';
 import ExecutiveSummaryBlockComponent from './ExecutiveSummaryBlockComponent';
 import MetricsBlockComponent from './MetricsBlockComponent';
@@ -615,6 +615,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
   const [showBlockSelector, setShowBlockSelector] = useState(false)
   const [selectorPosition, setSelectorPosition] = useState({ top: 0, left: 0 })
   const [openEditSidebar, setOpenEditSidebar] = useState<string | null>(null)
+  const [showResizeTools, setShowResizeTools] = useState(true)
   const [deleteConfirmation, setDeleteConfirmation] = useState<{
     isOpen: boolean;
     blockId: string | null;
@@ -2784,7 +2785,30 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                       )
                     }
 
+                    {/* Size Controls Toggle */}
+                    <div className="flex items-center border-l border-border pl-1 react-grid-no-drag">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                          e.nativeEvent.stopImmediatePropagation();
+                          setShowResizeTools(!showResizeTools);
+                        }}
+                        onMouseDown={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                        }}
+                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                        title={showResizeTools ? "Hide resize tools" : "Show resize tools"}
+                      >
+                        {showResizeTools ? <ChevronRight className="h-3 w-3" />  : <ChevronLeft className="h-3 w-3" />}
+                      </Button>
+                    </div>
+
                     {/* Size Controls */}
+                    {showResizeTools && (
                     <div className="flex items-center space-x-1 border-l border-border pl-1 react-grid-no-drag">
                       <div className="text-xs text-foreground bg-muted px-2 py-1 rounded text-center">
                         {block.w || blockOptions.find(opt => opt.type === block.type)?.defaultWidth || 6}×{block.h || blockOptions.find(opt => opt.type === block.type)?.defaultHeight || 4}
@@ -2882,6 +2906,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                         </Button>
                       </div>
                     </div>
+                    )}
 
                     {/* Constraints Info Panel (from board.tsx) */}
                     <div className="flex items-center space-x-1 border-l border-border pl-1 react-grid-no-drag">

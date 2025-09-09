@@ -1,7 +1,7 @@
 import React from "react";
 import { CashFlowBlock } from "../../types/blocks";
 import { Button } from "@/components/ui/button";
-import { Trash2, GripVertical } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import CashFlowSection from "../sections/CashFlowSection";
 import { type SelectedPeriod } from "../../utils/financialDataService";
 import { Permissions } from "../../types/permissions";
@@ -75,15 +75,6 @@ export default function CashFlowBlockComponent({
       onDrop={onDrop}
     >
       <div className="flex items-start gap-3">
-        {loggedIn && canEdit && (
-          <div
-            className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            <GripVertical className="w-4 h-4 text-muted-foreground" />
-          </div>
-        )}
-
         <div className="flex-1">
           {/* Pass the selectedPeriod and data update handler to the CashFlowSection */}
           <CashFlowSection

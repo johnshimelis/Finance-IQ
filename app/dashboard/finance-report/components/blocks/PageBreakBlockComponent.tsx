@@ -53,32 +53,6 @@ export default function PageBreakBlockComponent({
     >
       {/* Control buttons */}
       <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 z-10">
-        {loggedIn && canEdit &&
-        <div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-5 w-5 p-0 hover:bg-secondary"
-          draggable
-          onDragStart={onDragStart}
-        >
-          <GripVertical className="h-3 w-3 text-muted-foreground" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={(e) => {
-            e.stopPropagation()
-            onDelete(block.id)
-          }}
-          className="h-5 w-5 p-0 hover:bg-red-100"
-        >
-          <Trash2 className="h-3 w-3 text-red-400" />
-        </Button>
-        </div>
-        }
-      </div>
-
       {/* Simple line with centered text */}
       <div className="flex items-center justify-center py-3">
         <div className="flex items-center w-full">

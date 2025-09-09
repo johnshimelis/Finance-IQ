@@ -122,12 +122,6 @@ export default function CustomTableBlockComponent({
       onDrop={onDrop}
     >
       <div className="flex items-start gap-3">
-        <div 
-          className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <GripVertical className="w-4 h-4 text-muted-foreground" />
-        </div>
         
         <div className="flex-1">
           {isEditing ? (
