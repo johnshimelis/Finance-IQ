@@ -1528,12 +1528,12 @@ export default function GLAccountChartBlockComponent({
 
     return (
       <div
-        className={`group relative p-4 rounded-lg border-2 transition-all ${
+        className={`group relative rounded-lg transition-all ${
           isSelected
-            ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+            ? "bg-blue-50 dark:bg-blue-900/20"
             : isDropTarget
-            ? "border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed"
-            : "border-transparent hover:border-border hover:bg-muted"
+            ? "bg-green-50 dark:bg-green-900/20"
+            : "border-transparent hover:bg-muted"
         } ${isDragging ? "opacity-50 transform scale-95" : ""}`}
         onClick={onSelect}
         draggable

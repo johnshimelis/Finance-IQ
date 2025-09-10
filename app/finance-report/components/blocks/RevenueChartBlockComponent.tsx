@@ -734,8 +734,8 @@ export default function RevenueChartBlockComponent({
   return (
     <>
       <div
-        className={`@container group relative rounded-lg transition-all ${isSelected
-            ? 'border-primary bg-primary/10'
+        className={`@container group relative rounded-lg transition-all border-none ${isSelected
+            ? 'bg-primary/10'
             : 'border-transparent '
           } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
         onClick={onSelect}
@@ -744,7 +744,7 @@ export default function RevenueChartBlockComponent({
         onDragOver={onDragOver}
         onDrop={onDrop}
       >
-        <div className="flex items-start gap-3">
+        <div className="px-2">
           <div className="flex-1">
             {/* Use preview data when editing, otherwise use block data */}
             <RevenueChartSection

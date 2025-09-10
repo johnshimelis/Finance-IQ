@@ -780,17 +780,17 @@ export default function ProfitabilityGraphBlockComponent({
   return (
     <>
       <div
-        className={`group relative rounded-lg border bg-white transition-all duration-200 ${
+        className={`group relative rounded-lg bg-white transition-all duration-200 ${
           isSelected
-            ? "ring-2 ring-blue-500 border-blue-200 dark:border-blue-800"
-            : "border-border hover:border-border"
+            ? "ring-2 ring-blue-500"
+            : ""
         } ${isDragging ? "opacity-50" : ""}`}
         onClick={onSelect}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
         {/* Header with controls - Matching KPI style */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-100">
+        <div className="flex items-center justify-between border-b border-gray-100">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
               <BarChart3 className="w-4 h-4 text-green-600 dark:text-green-400" />
@@ -824,9 +824,9 @@ export default function ProfitabilityGraphBlockComponent({
         </div>
 
         {/* Block content */}
-        <div className="p-6 md:hidden">
+        <div className="p-2 md:hidden">
           {/* Metrics summary card (matches original) */}
-          <div className="rounded-md bg-white p-4 mb-4 shadow-sm border border-gray-100 md:hidden">
+          <div className="rounded-md bg-white p-4 mb-4 md:hidden">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {/* Revenue */}
               <div className="flex flex-col items-start">

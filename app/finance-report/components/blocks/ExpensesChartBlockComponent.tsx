@@ -839,7 +839,7 @@ export default function ExpensesChartBlockComponent({
             <h3 className="text-lg font-semibold text-foreground">{block.title || 'Expenses Chart'}</h3>
           </div>
 
-          <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+          <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 mt-8">
             {loggedIn && canEdit && <Button
               size="sm"
               variant="ghost"

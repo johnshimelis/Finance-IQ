@@ -446,11 +446,11 @@ export default function ExpensesChartSection({
   };
 
   return (
-    <Card className="w-full border border-border shadow-sm bg-card dark:bg-card">
-      <CardContent className="space-y-6">
+    <Card className="w-full bg-card dark:bg-card border-none shadow-none">
+      <CardContent className="space-y-6 border-none p-0">
         {/* Summary Statistics */}
         {chartConfig?.showSummary !== false && (
-          <div className="grid grid-cols-2 gap-4 p-4 bg-amber-50 rounded-lg border border-amber-100">
+          <div className="grid grid-cols-2 gap-4 p-4 bg-amber-50 rounded-lg">
             <div className="text-center">
               <div className="text-2xl font-bold text-amber-600">
                 {formatCurrency(summaryStats.totalExpenses)}
