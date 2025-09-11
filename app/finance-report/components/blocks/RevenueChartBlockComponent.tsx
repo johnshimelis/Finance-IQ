@@ -739,10 +739,6 @@ export default function RevenueChartBlockComponent({
             : 'border-transparent '
           } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
         onClick={onSelect}
-        draggable
-        onDragStart={onDragStart}
-        onDragOver={onDragOver}
-        onDrop={onDrop}
       >
         <div className="px-2">
           <div className="flex-1">
