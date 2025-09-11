@@ -54,7 +54,7 @@ export default function GLAccountChartSection({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-popover p-4 border border-border rounded-lg shadow-lg">
+        <div className="bg-popover p-4 rounded-lg">
           <p className="font-medium text-foreground mb-2">{formatPeriod(label)}</p>
           {payload.map((entry: any, index: number) => (
             <p key={index} className="text-sm flex items-center justify-between gap-4 py-1">
@@ -116,7 +116,7 @@ export default function GLAccountChartSection({
   }
 
   return (
-    <Card className="bg-card shadow-sm">
+    <Card className="bg-card border-none shadow-none">
       <CardHeader className="pb-2">
         <CardTitle className="text-lg font-semibold text-foreground">
           {title}

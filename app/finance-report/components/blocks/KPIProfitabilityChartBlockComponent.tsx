@@ -803,8 +803,8 @@ export default function KPIProfitabilityChartBlockComponent({
   return (
     <>
       <div
-        className={`group relative rounded-lg border bg-white transition-all duration-200 ${
-          isSelected ? 'ring-2 ring-blue-500 border-blue-200 dark:border-blue-800' : 'border-border hover:border-border'
+        className={`group relative rounded-lg bg-white transition-all duration-200 ${
+          isSelected ? 'ring-2 ring-blue-500 ' : ''
         } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}
         onDragStart={onDragStart}
@@ -813,7 +813,7 @@ export default function KPIProfitabilityChartBlockComponent({
         draggable
       >
         {/* Header with controls - Matching Revenue style */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-100">
+        <div className="flex items-center justify-between border-b border-gray-100">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
               <BarChart3 className="w-4 h-4 text-green-600 dark:text-green-400" />
@@ -851,7 +851,7 @@ export default function KPIProfitabilityChartBlockComponent({
         </div>
 
         {/* Content */}
-        <div className="p-6">
+        <div className="pt-4">
           <KPIProfitabilityChartSection
             loggedIn={loggedIn}
             canEdit={canEdit || false}
