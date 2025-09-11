@@ -626,6 +626,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
     blockTitle: null,
   });
   const [gridKey, setGridKey] = useState(0)
+  const [storedLayouts, setStoredLayouts] = useState({})
   const editorRef = useRef<HTMLDivElement>(null)
   const blockRefsMap = useRef<Map<string, HTMLDivElement>>(new Map())
 
@@ -2673,28 +2674,21 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
         ) : (
           <ResponsiveGridLayout
             className="layout"
-            layouts={layouts}
+            layouts={Object.keys(storedLayouts).length > 0 ? {
+              ...storedLayouts,
+              // Merge with current layouts to ensure new blocks get proper defaults
+              lg: [...(storedLayouts.lg || []), ...layouts.lg.filter(item => !storedLayouts.lg?.find(stored => stored.i === item.i))],
+              md: [...(storedLayouts.md || []), ...layouts.md.filter(item => !storedLayouts.md?.find(stored => stored.i === item.i))],
+              sm: [...(storedLayouts.sm || []), ...layouts.sm.filter(item => !storedLayouts.sm?.find(stored => stored.i === item.i))],
+              xs: [...(storedLayouts.xs || []), ...layouts.xs.filter(item => !storedLayouts.xs?.find(stored => stored.i === item.i))],
+              xxs: [...(storedLayouts.xxs || []), ...layouts.xxs.filter(item => !storedLayouts.xxs?.find(stored => stored.i === item.i))]
+            } : layouts}
             breakpoints={breakpoints}
             cols={cols}
             rowHeight={rowHeight}
             onLayoutChange={(layout, allLayouts) => {
-              const updatedBlocks = blocks.map(block => {
-                const layoutItem = layout.find((item: any) => item.i === block.id);
-                if (layoutItem) {
-                  return {
-                    ...block,
-                    x: layoutItem.x,
-                    y: layoutItem.y,
-                    w: layoutItem.w,
-                    h: layoutItem.h,
-                  };
-                }
-                return block;
-              });
-
-              if (JSON.stringify(blocks) !== JSON.stringify(updatedBlocks)) {
-                onChange(updatedBlocks);
-              }
+              // Store all layouts like dashboard does - this preserves responsive behavior
+              setStoredLayouts(allLayouts);
             }}
             // Remove live onResize updates to avoid racing with parent state; update only on stop
             onResizeStart={handleResizeStart}
