@@ -855,6 +855,9 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
     };
 
     const newSize = sizeMap[size];
+    const targetBlock = blocks.find(b => b.id === blockId);
+    if (!targetBlock) return;
+
     const updatedBlocks = blocks.map(block => {
       if (block.id === blockId) {
         const blockOption = blockOptions.find(opt => opt.type === block.type);
@@ -868,7 +871,26 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
       return block;
     });
 
-
+    // Update stored layouts to preserve current positions but change the resized block
+    if (Object.keys(storedLayouts).length > 0) {
+      const newStoredLayouts = { ...storedLayouts };
+      Object.keys(newStoredLayouts).forEach(breakpoint => {
+        if (newStoredLayouts[breakpoint]) {
+          newStoredLayouts[breakpoint] = newStoredLayouts[breakpoint].map((item: any) => {
+            if (item.i === blockId) {
+              const blockOption = blockOptions.find(opt => opt.type === targetBlock.type);
+              if (blockOption) {
+                const w = Math.max(blockOption.minWidth, Math.min(blockOption.maxWidth, newSize.w));
+                const h = Math.max(blockOption.minHeight, Math.min(blockOption.maxHeight, newSize.h));
+                return { ...item, w, h };
+              }
+            }
+            return item;
+          });
+        }
+      });
+      setStoredLayouts(newStoredLayouts);
+    }
     onChange(updatedBlocks);
   };
 
