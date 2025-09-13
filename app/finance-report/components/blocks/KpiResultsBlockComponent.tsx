@@ -313,7 +313,7 @@ export default function KpiResultsBlockComponent({
   return (
     <div
       data-block-id={block.id}
-      className={`group relative p-6 ${isDragging ? "opacity-50" : ""}`}
+      className={`group relative w-full h-full p-6 ${isDragging ? "opacity-50" : ""}`}
       onClick={onSelect}
       draggable
       onDragStart={onDragStart}

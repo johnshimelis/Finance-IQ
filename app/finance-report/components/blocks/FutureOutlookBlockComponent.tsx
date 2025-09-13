@@ -41,6 +41,7 @@ export default function FutureOutlookBlockComponent({
   const canEdit = permissions?.canEdit;
   return (
     <div
+      data-block-id={block.id}
       className={`group relative rounded-lg border-2 transition-all ${
         isSelected
           ? 'border-blue-500 bg-blue-50'

@@ -63,7 +63,7 @@ export default function CashFlowBlockComponent({
 
   return (
     <div
-      className={`group relative rounded-lg border-2 transition-all ${isSelected
+      className={`group relative rounded-lg border-2 transition-all h-full ${isSelected
           ? 'border-blue-500 bg-blue-50'
           : 'border-transparent'
         } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
@@ -72,6 +72,7 @@ export default function CashFlowBlockComponent({
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDrop={onDrop}
+      data-block-id={block.id}
     >
       <div className="flex items-start gap-3">
         {loggedIn && canEdit && (
