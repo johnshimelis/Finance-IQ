@@ -130,43 +130,6 @@ function hasMeaningfulContent(element: HTMLElement): boolean {
   return false;
 }
 
-// Helper function to force element visibility and dimensions
-function forceElementVisibility(element: HTMLElement): void {
-  const originalStyles = {
-    display: element.style.display,
-    visibility: element.style.visibility,
-    opacity: element.style.opacity,
-    position: element.style.position,
-    width: element.style.width,
-    height: element.style.height,
-    minWidth: element.style.minWidth,
-    minHeight: element.style.minHeight,
-  };
-
-  // Force element to be visible and sized
-  element.style.display = 'block';
-  element.style.visibility = 'visible';
-  element.style.opacity = '1';
-  element.style.position = 'relative';
-
-  // Ensure minimum dimensions
-  if (!element.style.width || element.style.width === '0px') {
-    element.style.width = '100%';
-  }
-  if (!element.style.height || element.style.height === '0px') {
-    element.style.height = 'auto';
-  }
-  if (!element.style.minWidth || element.style.minWidth === '0px') {
-    element.style.minWidth = '100px';
-  }
-  if (!element.style.minHeight || element.style.minHeight === '0px') {
-    element.style.minHeight = '100px';
-  }
-
-  // Store original styles for restoration
-  (element as any)._originalStyles = originalStyles;
-}
-
 // Helper function to restore element styles
 function restoreElementStyles(element: HTMLElement): void {
   if ((element as any)._originalStyles) {
@@ -186,9 +149,6 @@ function restoreElementStyles(element: HTMLElement): void {
 // Helper function to create a fallback canvas with error handling
 async function createSafeCanvas(element: HTMLElement): Promise<HTMLCanvasElement | null> {
   try {
-    // Force element visibility and dimensions
-    forceElementVisibility(element);
-
     // First, wait for the element to have proper dimensions
     const hasDimensions = await waitForElementDimensions(element);
     if (!hasDimensions) {
@@ -573,10 +533,26 @@ export async function generatePDF({
   reportDate,
   useHeaderPage = true,
 }: GeneratePDFOptions): Promise<void> {
-  try {
-    const root = elementRef.current;
-    if (!root) throw new Error('No element found to generate PDF from.');
+  const originalRoot = elementRef.current;
+  if (!originalRoot) throw new Error('No element found to generate PDF from.');
 
+  // 1. Create a clone of the report container
+  const root = originalRoot.cloneNode(true) as HTMLElement;
+  root.id = 'pdf-clone-root'; // Give it a unique ID
+
+  // Create a container for the clone that will be positioned off-screen
+  const cloneContainer = document.createElement('div');
+  cloneContainer.style.position = 'absolute';
+  cloneContainer.style.left = '-9999px';
+  cloneContainer.style.top = '0';
+  cloneContainer.appendChild(root);
+
+  document.body.appendChild(cloneContainer);
+
+  const pdfCaptureStyles = document.createElement('style');
+  pdfCaptureStyles.id = 'pdf-capture-styles';
+
+  try {
     // Validate blocks array
     if (!blocks || !Array.isArray(blocks) || blocks.length === 0) {
       console.warn('No blocks provided or blocks array is empty, creating minimal PDF');
@@ -594,57 +570,96 @@ export async function generatePDF({
       return;
     }
 
-    // Validate block structure
-    const invalidBlocks = blocks.filter(block => !block || typeof block !== 'object' || !block.id);
-    if (invalidBlocks.length > 0) {
-      console.warn('Some blocks have invalid structure:', invalidBlocks);
-      // Filter out invalid blocks
-      const validBlocks = blocks.filter(block => block && typeof block === 'object' && block.id);
-      if (validBlocks.length === 0) {
-        console.error('No valid blocks found after filtering');
-        const fallbackPdf = new jsPDF({ unit: 'pt', format: 'a4' });
-        fallbackPdf.setFontSize(16);
-        fallbackPdf.setFont('helvetica', 'bold');
-        fallbackPdf.setTextColor(0, 0, 0);
-        fallbackPdf.text('Financial Report', 40, 40);
-        fallbackPdf.setFontSize(12);
-        fallbackPdf.setFont('helvetica', 'normal');
-        fallbackPdf.setTextColor(100, 100, 100);
-        fallbackPdf.text('All report blocks are invalid. Please check your report configuration.', 40, 80);
-        fallbackPdf.text(`Generated on: ${new Date().toLocaleDateString()}`, 40, 120);
-        fallbackPdf.save(filename);
-        return;
-      }
-      console.log(`Using ${validBlocks.length} valid blocks out of ${blocks.length} total`);
-      // Use the filtered blocks
-      blocks = validBlocks;
-    }
-
-    // Apply capture mode styles
+    // Apply capture mode styles to the clone
     root.classList.add('pdf-generation');
-    const prevRootFontSize = root.style.fontSize;
-    // Use a saner base font for PDF to avoid oversized text (matches ~12pt)
     root.style.fontSize = '16px';
 
-    // Add minimal styles for React Grid Layout PDF capture
-    const pdfCaptureStyles = document.createElement('style');
-    pdfCaptureStyles.id = 'pdf-capture-styles';
     pdfCaptureStyles.textContent = `
       .pdf-generation .react-grid-layout {
         position: static !important;
+        width: 100% !important;
+        min-width: 100% !important;
       }
       .pdf-generation .react-grid-item {
         position: static !important;
         transform: none !important;
         transition: none !important;
+        margin-bottom: 20px !important;
+        display: block !important;
+        width: 100% !important;
       }
       .pdf-generation .react-grid-item > .react-resizable-handle {
         display: none !important;
       }
+      .pdf-generation .react-grid-item::before,
+      .pdf-generation .react-grid-item::after {
+        display: none !important;
+      }
+      .pdf-generation * {
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+      .pdf-generation .hidden {
+        display: block !important;
+      }
+      .pdf-generation .future-outlook-content {
+        width: 100% !important;
+      }
+      .pdf-generation .report-section,
+      .pdf-generation .report-section > * {
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .pdf-generation .report-section .w-full {
+        width: 100% !important;
+      }
+      .pdf-generation [data-block-id] {
+          width: 100% !important;
+          min-width: 100% !important;
+          max-width: 100% !important;
+        }
+        .pdf-generation [data-block-id] .w-full,
+        .pdf-generation [data-block-id] > *,
+        .pdf-generation [data-block-id] .flex-1,
+        .pdf-generation [data-block-id] .editable-card,
+        .pdf-generation [data-block-id] table {
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+        .pdf-generation .overflow-x-auto {
+            width: 100% !important;
+          }
+          .pdf-generation [data-block-id] .mb-4 {
+            width: 100% !important;
+          }
+          .pdf-generation table.text-sm {
+            font-size: 14px !important;
+          }
+          
+          .pdf-generation .group\/editable {
+            display: block !important;
+            width: 100% !important;
+          }
+          .pdf-generation .overflow-x-auto table {
+            min-width: 600px !important;
+            width: 100% !important;
+          }
+          .pdf-generation [data-block-id] {
+            width: 100% !important;
+          }
+          .pdf-generation .mb-4.overflow-x-auto {
+            width: 100% !important;
+            min-width: 700px !important;
+          }
     `;
     document.head.appendChild(pdfCaptureStyles);
 
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    // Force re-render for the clone
+    await new Promise(resolve => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(resolve);
+      });
+    });
 
     // Force multiple layout recalculations to ensure React Grid Layout is done
     root.offsetHeight; // Trigger reflow
@@ -679,6 +694,7 @@ export async function generatePDF({
         console.warn(`No element found for block ${block.id}`);
       }
     }
+    
 
     if (elements.length < blocks.length) {
       const missingBlocks = blocks.filter(block =>
@@ -689,7 +705,6 @@ export async function generatePDF({
 
     if (elements.length === 0) {
       root.classList.remove('pdf-generation');
-      root.style.fontSize = prevRootFontSize;
       console.warn('No elements found to render, creating fallback PDF');
       const fallbackPdf = new jsPDF({ unit: 'pt', format: 'a4' });
       fallbackPdf.setFontSize(16);
@@ -946,7 +961,6 @@ export async function generatePDF({
 
     // Cleanup styles
     root.classList.remove('pdf-generation');
-    root.style.fontSize = prevRootFontSize;
 
     // Remove injected CSS styles
     const injectedStyles = document.getElementById('pdf-capture-styles');
@@ -968,17 +982,6 @@ export async function generatePDF({
       pdf.text(`Generated on: ${new Date().toLocaleDateString()}`, margin, margin + 120);
     }
 
-    // Add generation summary
-    // try {
-    //   const summaryText = `PDF generated successfully with ${blocks.length} blocks processed.`;
-    //   pdf.setFontSize(10);
-    //   pdf.setFont('helvetica', 'italic');
-    //   pdf.setTextColor(150, 150, 150);
-    //   pdf.text(summaryText, margin, pageHeight - margin - 20);
-    // } catch (summaryError) {
-    //   console.warn('Failed to add generation summary:', summaryError);
-    // }
-
     try {
       pdf.save(filename);
       console.log('PDF saved successfully');
@@ -995,15 +998,7 @@ export async function generatePDF({
       }
     }
   } catch (error) {
-    if (elementRef.current) {
-      elementRef.current.classList.remove('pdf-generation');
-      try { (elementRef.current as HTMLElement).style.fontSize = ''; } catch { }
-    }
-    const existingPdfStylesError = document.getElementById('pdf-capture-styles');
-    if (existingPdfStylesError) {
-      existingPdfStylesError.remove();
-    }
-
+    console.error('Error during PDF generation:', error);
     // Create a minimal fallback PDF if everything else fails
     try {
       console.log('Creating fallback PDF due to error:', error);
@@ -1024,5 +1019,5 @@ export async function generatePDF({
     }
 
     throw error;
-  }
+  } 
 }

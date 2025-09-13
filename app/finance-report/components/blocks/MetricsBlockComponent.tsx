@@ -611,6 +611,7 @@ export default function MetricsBlockComponent({
     
     return (
       <div
+        data-block-id={block.id}
         key={zoneKey}
         className={`
           border-2 border-dashed transition-all duration-200 rounded-lg
@@ -1038,7 +1039,7 @@ export default function MetricsBlockComponent({
                 loggedIn={loggedIn}
                 initialValue={currentBlock.title || 'Financial Metrics'}
                 onSave={(value) => onUpdate({ ...currentBlock, title: value })}
-                className={isInColumn ? "text-lg font-semibold text-foreground" : "text-xl font-semibold text-foreground"}
+                className={isInColumn ? "text-lg font-semibold text-foreground title" : "text-xl font-semibold text-foreground title"}
                 isTitle={true}
                 richText={false}
               />

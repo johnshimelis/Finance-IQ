@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -32,6 +32,16 @@ const EditableContent: React.FC<EditableContentProps> = ({
 }) => {
   const [isEditing, setIsEditing] = useState(false)
   const [value, setValue] = useState(initialValue)
+  const ref = useRef<HTMLDivElement>(null);
+  const [isPdfMode, setIsPdfMode] = useState(false);
+
+  useEffect(() => {
+    if (ref.current) {
+      // Check if the component or any of its ancestors are in PDF generation mode
+      const pdfRoot = ref.current.closest('.pdf-generation');
+      setIsPdfMode(!!pdfRoot);
+    }
+  }, []);
 
   // Sync local state when initialValue changes
   useEffect(() => {
@@ -49,12 +59,19 @@ const EditableContent: React.FC<EditableContentProps> = ({
   }
 
   const handleContentClick = () => {
-    if (loggedIn) {
+    if (loggedIn && !isPdfMode) {
       setIsEditing(true)
     }
   }
 
-  if (isEditing) {
+  // Helper function to strip HTML tags for PDF generation
+  const stripHtmlTags = (html: string): string => {
+    return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  }
+
+  const shouldUseHtml = richText && !isPdfMode;
+
+  if (isEditing && !isPdfMode) {
     return (
       <div className="space-y-3 w-full">
         {richText ? (
@@ -95,16 +112,16 @@ const EditableContent: React.FC<EditableContentProps> = ({
   // For titles, use inline-flex to make the container fit the content width
   if (isTitle) {
     return (
-      <div className="group/editable inline-flex items-center gap-1">
+      <div ref={ref} className="group/editable inline-flex items-center gap-1">
         <div
-          className={`${className} ${multiline ? 'whitespace-pre-wrap' : ''} ${loggedIn ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200' : ''} ${multiline ? 'p-2 rounded min-h-[40px]' : 'p-1 rounded'} ${isTitle ? 'min-h-[2rem]' : ''} ${loggedIn ? 'pr-6' : ''}`}
+          className={`${className} ${multiline ? 'whitespace-pre-wrap' : ''} ${loggedIn && !isPdfMode ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200' : ''} ${multiline ? 'p-2 rounded min-h-[40px]' : 'p-1 rounded'} ${isTitle ? 'min-h-[2rem]' : ''} ${loggedIn && !isPdfMode ? 'pr-6' : ''}`}
           onClick={handleContentClick}
-          title={loggedIn ? "Click to edit" : ""}
-          dangerouslySetInnerHTML={richText ? { __html: value } : undefined}
+          title={loggedIn && !isPdfMode ? "Click to edit" : ""}
+          dangerouslySetInnerHTML={shouldUseHtml ? { __html: value } : undefined}
         >
-          {richText ? null : value}
+          {richText ? (shouldUseHtml ? null : stripHtmlTags(value)) : value}
         </div>
-        {showEditButton && loggedIn && (
+        {showEditButton && loggedIn && !isPdfMode && (
           <Button
             size="sm"
             variant="ghost"
@@ -121,16 +138,16 @@ const EditableContent: React.FC<EditableContentProps> = ({
 
   // For regular content, use full width
   return (
-    <div className="group/editable relative w-full">
+    <div ref={ref} className="group/editable relative w-full">
       <div 
-        className={`${className} ${multiline ? 'whitespace-pre-wrap' : ''} ${loggedIn ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200' : ''} ${multiline ? 'p-2 rounded min-h-[40px]' : 'p-1 rounded'} ${isTitle ? 'min-h-[2rem]' : ''} ${loggedIn ? 'pr-6' : ''}`}
+        className={`${className} ${multiline ? 'whitespace-pre-wrap' : ''} ${loggedIn && !isPdfMode ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200' : ''} ${multiline ? 'p-2 rounded min-h-[40px]' : 'p-1 rounded'} ${isTitle ? 'min-h-[2rem]' : ''} ${loggedIn && !isPdfMode ? 'pr-6' : ''}`}
         onClick={handleContentClick}
-        title={loggedIn ? "Click to edit" : ""}
-        dangerouslySetInnerHTML={richText ? { __html: value } : undefined}
+        title={loggedIn && !isPdfMode ? "Click to edit" : ""}
+        dangerouslySetInnerHTML={shouldUseHtml ? { __html: value } : undefined}
       >
-        {richText ? null : value}
+        {richText ? (shouldUseHtml ? null : stripHtmlTags(value)) : value}
       </div>
-      {showEditButton && loggedIn && (
+      {showEditButton && loggedIn && !isPdfMode && (
         <Button
           size="sm"
           variant="ghost"
