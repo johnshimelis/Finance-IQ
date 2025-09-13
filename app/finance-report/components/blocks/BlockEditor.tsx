@@ -112,7 +112,7 @@ const blockOptions = [
     category: "content",
     defaultWidth: 12,
     defaultHeight: 12,
-    minWidth: 6,
+    minWidth: 4,
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 18,
