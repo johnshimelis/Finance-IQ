@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import { useAutoHeight } from '../../hooks/useAutoHeight';
 import { Block } from '../../types/blocks';
 
@@ -40,8 +40,6 @@ export const AutoHeightBlockWrapper: React.FC<AutoHeightBlockWrapperProps> = ({
 }) => {
   const contentType = useMemo(() => getContentTypeFromBlockType(block.type), [block.type]);
   
-  console.log(`[AutoHeightBlockWrapper] Rendering block ${block.id} (${block.type}) as ${contentType}`);
-  console.log(`[AutoHeightBlockWrapper] About to call useAutoHeight for ${block.type}...`);
   
   // Block options for constraints (imported from blockOptions in BlockEditor)
   const blockOptions = useMemo(() => {
@@ -60,10 +58,13 @@ export const AutoHeightBlockWrapper: React.FC<AutoHeightBlockWrapperProps> = ({
     if (block.type === 'text' || block.type === 'executiveSummary') {
       return { minHeight: 1, maxHeight: 10 };
     }
+    if (block.type === 'metrics' || block.type === 'individualMetric' || block.type === 'groupedMetrics') {
+      return { minHeight: 1, maxHeight: 8 }; // Allow very small heights for single metric cards
+    }
     return { minHeight: 1, maxHeight: 20 };
   }, [block.type]);
 
-  const { ref } = useAutoHeight(
+  const { ref, triggerRecalculation } = useAutoHeight(
     (gridUnits) => onHeightChange(block.id, gridUnits),
     {
       contentType,
@@ -73,12 +74,36 @@ export const AutoHeightBlockWrapper: React.FC<AutoHeightBlockWrapperProps> = ({
       maxHeight: blockOptions.maxHeight,
       enabled,
     },
-    [block.content, block.data, block.title, block.metrics, block.items, block.metricsToShow] // Re-measure when content changes
+    // Disable content-based triggers for metrics to prevent disrupting manual arrangements
+    block.type === 'metrics' ? [] : [(block as any).data, (block as any).title, (block as any).metrics, (block as any).items, (block as any).metricsToShow]
   );
 
+  // Listen for manual recalculation triggers from BlockEditor
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    const handleManualRecalc = (event: CustomEvent) => {
+      // Only trigger if this is a resize-complete event (user finished resizing)
+      if (event.detail?.reason === 'resize-complete') {
+        triggerRecalculation();
+      }
+    };
+
+    // Listen for custom recalculation events
+    element.addEventListener('force-remeasure', handleManualRecalc as EventListener);
+
+    return () => {
+      element.removeEventListener('force-remeasure', handleManualRecalc as EventListener);
+    };
+  }, [ref, block.id, triggerRecalculation]);
 
   return (
-    <div ref={ref} className={className}>
+    <div
+      ref={ref}
+      className={className}
+      data-block-id={block.id}
+    >
       {children}
     </div>
   );

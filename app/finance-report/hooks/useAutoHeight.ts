@@ -1,26 +1,4 @@
-import { useEffect, useRef, useCallback, useMemo } from 'react';
-
-// Simple debounce implementation
-function debounce<T extends (...args: any[]) => any>(
-  func: T,
-  wait: number
-): T & { cancel: () => void } {
-  let timeout: NodeJS.Timeout | null = null;
-  
-  const debounced = ((...args: Parameters<T>) => {
-    if (timeout) clearTimeout(timeout);
-    timeout = setTimeout(() => func(...args), wait);
-  }) as T & { cancel: () => void };
-  
-  debounced.cancel = () => {
-    if (timeout) {
-      clearTimeout(timeout);
-      timeout = null;
-    }
-  };
-  
-  return debounced;
-}
+import { useEffect, useRef, useCallback } from 'react';
 
 interface AutoHeightConfig {
   contentType: 'text' | 'chart' | 'table' | 'media' | 'mixed';
@@ -32,35 +10,43 @@ interface AutoHeightConfig {
 }
 
 interface AutoHeightResult {
-  ref: React.RefObject<HTMLDivElement>;
+  ref: React.RefObject<HTMLDivElement | null>;
   currentHeight: number;
   gridUnits: number;
+  triggerRecalculation: () => void;
 }
 
 export const useAutoHeight = (
   onHeightChange: (gridUnits: number) => void,
   config: AutoHeightConfig,
-  dependencies: any[] = []
+  _dependencies: any[] = []
 ): AutoHeightResult => {
-  console.log(`[useAutoHeight] Hook initialized for ${config.contentType}, enabled: ${config.enabled}`);
-  
+
   const containerRef = useRef<HTMLDivElement>(null);
   const observerRef = useRef<ResizeObserver | null>(null);
-  const intersectionObserverRef = useRef<IntersectionObserver | null>(null);
   const currentHeightRef = useRef<number>(0);
   const currentGridUnitsRef = useRef<number>(-1); // Start with -1 to force initial update
-  const isVisibleRef = useRef<boolean>(true); // Start as visible by default
+  const lastCalculationRef = useRef<number>(0); // Prevent rapid-fire calculations
 
   const { contentType, rowHeight, marginY, minHeight = 1, maxHeight = 20, enabled = true } = config;
 
-  // Immediate height calculation (no debounce for faster response)
   const calculateHeight = useCallback((contentHeight: number) => {
-    if (!enabled || !isVisibleRef.current) {
-      console.log(`[AutoHeight] Skipped - enabled: ${enabled}, visible: ${isVisibleRef.current}`);
+    if (!enabled) {
       return;
     }
 
-    console.log(`[AutoHeight] Calculating height for ${contentType}: ${contentHeight}px`);
+    // Much stronger throttling to prevent double triggers
+    const now = Date.now();
+    if (now - lastCalculationRef.current < 2000) {
+      return;
+    }
+    lastCalculationRef.current = now;
+
+    // Check if content height actually changed significantly before calculating
+    const heightDifference = Math.abs(contentHeight - currentHeightRef.current);
+    if (currentHeightRef.current > 0 && heightDifference < 20) {
+      return; // Skip if height change is less than 20px
+    }
 
     // Content-specific height calculation strategies
     let adjustedHeight = contentHeight;
@@ -79,43 +65,26 @@ export const useAutoHeight = (
         adjustedHeight = contentHeight;
         break;
       case 'mixed':
-        adjustedHeight = contentHeight + 30;
+        // Reduce padding for metrics and other mixed content to prevent excessive height
+        adjustedHeight = contentHeight + 20;
         break;
     }
 
-    // Convert to grid units with margin consideration
     const gridUnits = Math.ceil((adjustedHeight + marginY) / (rowHeight + marginY));
-    
-    // Apply min/max constraints
     const constrainedGridUnits = Math.max(minHeight, Math.min(maxHeight, gridUnits));
 
-    console.log(`[AutoHeight] ${adjustedHeight}px → ${constrainedGridUnits} units (current: ${currentGridUnitsRef.current})`);
-
-    // Only trigger update if height actually changed
     if (constrainedGridUnits !== currentGridUnitsRef.current) {
       currentHeightRef.current = adjustedHeight;
       currentGridUnitsRef.current = constrainedGridUnits;
-      console.log(`[AutoHeight] ✅ Triggering onHeightChange: ${constrainedGridUnits} units`);
       onHeightChange(constrainedGridUnits);
-    } else {
-      console.log(`[AutoHeight] ❌ No change needed`);
     }
   }, [onHeightChange, contentType, rowHeight, marginY, minHeight, maxHeight, enabled]);
-
-  // Light debounce only for rapid fire changes
-  const debouncedCalculateHeight = useMemo(
-    () => debounce(calculateHeight, 50), // Much faster: 50ms instead of 16ms
-    [calculateHeight]
-  );
 
   // Measure content height based on type
   const measureContentHeight = useCallback((element: HTMLElement): number => {
     if (!element) {
-      console.log(`[AutoHeight] ❌ No element provided to measureContentHeight`);
       return 0;
     }
-
-    console.log(`[AutoHeight] Measuring ${contentType} element:`, element.className, `scrollHeight: ${element.scrollHeight}px`);
 
     switch (contentType) {
       case 'chart': {
@@ -143,78 +112,75 @@ export const useAutoHeight = (
       }
       case 'mixed':
       default: {
-        // For mixed content, use scrollHeight (fastest measurement)
+        // For mixed content (like metrics), measure the full content including footer text
+        // Look for the main content area that includes all elements
+        const contentContainer = element.querySelector('.space-y-4, .grid, .flex, [data-content]');
+        if (contentContainer) {
+          const rect = contentContainer.getBoundingClientRect();
+          // Add some buffer for footer text and spacing
+          return rect.height + 30;
+        }
+        // Fallback: use scrollHeight which includes all content including footer
         return element.scrollHeight;
       }
     }
   }, [contentType]);
 
-  // ResizeObserver callback with layout settling delay for width changes
+  const previousWidthRef = useRef<number>(0);
+  const isInitializedRef = useRef<boolean>(false);
+  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
   const handleResize = useCallback((entries: ResizeObserverEntry[]) => {
-    for (const entry of entries) {
-      const element = entry.target as HTMLElement;
-      
-      // For width changes, add small delay to let grid layout settle
-      setTimeout(() => {
-        const contentHeight = measureContentHeight(element);
-        if (contentHeight > 0) {
-          calculateHeight(contentHeight);
-        }
-      }, 100); // Let grid layout settle before measuring
-    }
-  }, [measureContentHeight, calculateHeight]);
+    // COMPLETELY DISABLE ResizeObserver auto-height triggers
+    // Auto-height will ONLY be triggered by manual events from BlockEditor
+    return;
+  }, []);
 
-  // Intersection Observer callback for performance optimization (non-blocking)
-  const handleIntersection = useCallback((entries: IntersectionObserverEntry[]) => {
-    for (const entry of entries) {
-      // Only set to false if element is completely out of view, but don't block calculations
-      const wasVisible = isVisibleRef.current;
-      isVisibleRef.current = entry.isIntersecting || entry.intersectionRatio > 0.01;
-      
-      console.log(`[AutoHeight] Visibility changed: ${wasVisible} → ${isVisibleRef.current} (ratio: ${entry.intersectionRatio})`);
-      
-      // Trigger measurement when element becomes visible OR if it was already supposed to be visible
-      if (isVisibleRef.current && containerRef.current) {
-        const contentHeight = measureContentHeight(containerRef.current);
-        if (contentHeight > 0) {
-          calculateHeight(contentHeight);
-        }
-      }
-    }
-  }, [measureContentHeight, calculateHeight]);
+  const handleWindowResize = useCallback(() => {
+    if (!enabled || !containerRef.current) return;
 
-  // Setup observers
-  useEffect(() => {
-    console.log(`[useAutoHeight] Setup useEffect for ${contentType}, enabled: ${enabled}, element: ${containerRef.current ? 'found' : 'null'}`);
-    
+    isInitializedRef.current = false;
+    const contentHeight = measureContentHeight(containerRef.current);
+    if (contentHeight > 0) {
+      calculateHeight(contentHeight);
+    }
+  }, [enabled, measureContentHeight, calculateHeight, contentType]);
+  const triggerRecalculation = useCallback(() => {
     if (!enabled || !containerRef.current) {
-      console.log(`[useAutoHeight] ❌ Setup aborted - enabled: ${enabled}, element: ${containerRef.current ? 'found' : 'null'}`);
+      return;
+    }
+
+    // Clear any pending debounced calculation
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current);
+      debounceTimeoutRef.current = null;
+    }
+
+    // Reset initialization to force fresh calculation
+    isInitializedRef.current = false;
+
+    const contentHeight = measureContentHeight(containerRef.current);
+    if (contentHeight > 0) {
+      currentGridUnitsRef.current = -1; // Force update
+      calculateHeight(contentHeight);
+    }
+  }, [enabled, contentType, measureContentHeight, calculateHeight]);
+
+  useEffect(() => {
+    if (!enabled || !containerRef.current) {
       return;
     }
 
     const element = containerRef.current;
 
-    // Setup ResizeObserver
     observerRef.current = new ResizeObserver(handleResize);
     observerRef.current.observe(element);
 
-    // Temporarily disable IntersectionObserver - it was blocking measurements
-    // intersectionObserverRef.current = new IntersectionObserver(
-    //   handleIntersection,
-    //   { 
-    //     threshold: [0, 0.01],
-    //     rootMargin: '200px'
-    //   }
-    // );
-    // intersectionObserverRef.current.observe(element);
+    window.addEventListener('resize', handleWindowResize, { passive: true });
 
-    // Initial measurement (immediate)
     const contentHeight = measureContentHeight(element);
-    console.log(`[AutoHeight] Initial measurement for ${contentType}: ${contentHeight}px`);
     if (contentHeight > 0) {
-      calculateHeight(contentHeight); // Direct call for immediate response
-    } else {
-      console.log(`[AutoHeight] ❌ Zero content height detected - will rely on ResizeObserver`);
+      calculateHeight(contentHeight);
     }
 
     return () => {
@@ -222,37 +188,19 @@ export const useAutoHeight = (
         observerRef.current.disconnect();
         observerRef.current = null;
       }
-      if (intersectionObserverRef.current) {
-        intersectionObserverRef.current.disconnect();
-        intersectionObserverRef.current = null;
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+        debounceTimeoutRef.current = null;
       }
-      debouncedCalculateHeight.cancel();
+      window.removeEventListener('resize', handleWindowResize);
     };
-  }, [enabled, handleResize, handleIntersection, measureContentHeight, calculateHeight]);
+  }, [enabled, handleResize, measureContentHeight, calculateHeight, handleWindowResize]);
 
-  // Re-measure when dependencies change
-  useEffect(() => {
-    if (!enabled || !containerRef.current) return;
-
-    // Reset to force update
-    currentGridUnitsRef.current = -1;
-
-    // Immediate re-measurement when dependencies change
-    if (containerRef.current) {
-      const contentHeight = measureContentHeight(containerRef.current);
-      console.log(`[AutoHeight] Dependency change measurement: ${contentHeight}px`);
-      if (contentHeight > 0) {
-        calculateHeight(contentHeight);
-      } else {
-        console.log(`[AutoHeight] Zero content height on dependency change - will rely on ResizeObserver`);
-      }
-    }
-
-  }, [enabled, measureContentHeight, calculateHeight, ...dependencies]);
 
   return {
     ref: containerRef,
     currentHeight: currentHeightRef.current,
     gridUnits: currentGridUnitsRef.current,
+    triggerRecalculation,
   };
 };

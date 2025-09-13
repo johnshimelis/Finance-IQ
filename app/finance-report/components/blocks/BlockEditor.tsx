@@ -151,7 +151,7 @@ const blockOptions = [
     category: "financial",
     defaultWidth: 12,
     defaultHeight: 3,
-    minWidth: 4,
+    minWidth: 2, // Allow smaller width for flexible metric card layouts
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 24,
@@ -660,6 +660,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
     const isAutoHeightUpdating = useRef<boolean>(false);
     const gridUpdateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const lastGridUpdateRef = useRef<number>(0);
+    const currentLayoutRef = useRef<any[]>([]);
 
     // Generate layout directly from blocks prop to ensure sync
     const generatedLayout = blocks.map((block) => {
@@ -695,7 +696,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
       const overlapping =
         blocks.filter((block) => (block.y || 0) === 0).length > 1;
       if (overlapping) {
-        console.log("🔶 Overlapping blocks detected.");
+        // Overlapping blocks detected
       }
       return overlapping;
     }, [blocks]);
@@ -730,11 +731,11 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
         transition: height 300ms cubic-bezier(0.2, 0.0, 0.13, 1.0);
       }
       .react-grid-item {
-        transition: all 300ms cubic-bezier(0.2, 0.0, 0.13, 1.0);
+        transition: all 600ms cubic-bezier(0.4, 0.0, 0.2, 1.0);
         transition-property: left, top, width, height, transform;
       }
       .react-grid-item.auto-height-updating {
-        transition: all 400ms cubic-bezier(0.2, 0.0, 0.13, 1.0);
+        transition: all 800ms cubic-bezier(0.4, 0.0, 0.2, 1.0);
       }
       .react-grid-item.resizing {
         z-index: 1;
@@ -974,40 +975,27 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
     // Auto-height update function for blocks
     const updateBlockHeight = useCallback(
       (blockId: string, newGridUnits: number) => {
-        console.log(
-          `[BlockEditor] ⚡ Height update request: ${blockId} → ${newGridUnits} units`
-        );
-
         // Set flag to prevent overlapping blocks system from interfering
         isAutoHeightUpdating.current = true;
 
         // Check if auto-height is enabled for this block
         if (autoHeightEnabled.current.get(blockId) === false) {
-          console.log(
-            `[BlockEditor] ❌ Auto-height disabled for block ${blockId}`
-          );
           isAutoHeightUpdating.current = false;
           return;
         }
 
         const block = blocks.find((b) => b.id === blockId);
         if (!block) {
-          console.log(`[BlockEditor] ❌ Block ${blockId} not found`);
           isAutoHeightUpdating.current = false;
           return;
         }
 
         if (block.h === newGridUnits) {
-          console.log(
-            `[BlockEditor] ❌ No change needed for ${blockId}: ${block.h} → ${newGridUnits}`
-          );
           isAutoHeightUpdating.current = false;
           return;
         }
 
-        console.log(
-          `[BlockEditor] ✅ Updating block ${blockId} height: ${block.h} → ${newGridUnits}`
-        );
+        // Updating block height
 
         // Add visual feedback class
         const blockElement = blockRefsMap.current.get(blockId);
@@ -1035,21 +1023,26 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
           });
           setStoredLayouts(newStoredLayouts);
         } else {
-          // If no stored layouts, create them with the new height
+          // If no stored layouts, create them from current layout to preserve manual changes
+          const baseLayout =
+            currentLayoutRef.current.length > 0
+              ? currentLayoutRef.current
+              : generatedLayout;
+          // Creating new stored layouts
           const newLayouts = {
-            lg: generatedLayout.map((item) =>
+            lg: baseLayout.map((item) =>
               item.i === blockId ? { ...item, h: newGridUnits } : item
             ),
-            md: generatedLayout.map((item) =>
+            md: baseLayout.map((item) =>
               item.i === blockId ? { ...item, h: newGridUnits } : item
             ),
-            sm: generatedLayout.map((item) =>
+            sm: baseLayout.map((item) =>
               item.i === blockId ? { ...item, h: newGridUnits } : item
             ),
-            xs: generatedLayout.map((item) =>
+            xs: baseLayout.map((item) =>
               item.i === blockId ? { ...item, h: newGridUnits } : item
             ),
-            xxs: generatedLayout.map((item) =>
+            xxs: baseLayout.map((item) =>
               item.i === blockId ? { ...item, h: newGridUnits } : item
             ),
           };
@@ -1103,33 +1096,17 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
 
           // Add visual feedback class
           targetBlockElement.classList.add("height-updating");
-          console.log(
-            `[BlockEditor] 🎯 Applied height ${exactHeight}px to block ${blockId}`
-          );
+          // Applied height to block
 
+          // Remove class immediately to prevent visual lag
           setTimeout(() => {
             targetBlockElement.classList.remove("height-updating");
-          }, 300);
+          }, 100);
         }
 
-        // Force immediate grid re-render for visual update
+        // Single immediate grid update - no multiple re-renders to prevent bouncing
         setGridKey((prev) => prev + 1);
         lastGridUpdateRef.current = Date.now();
-
-        // Force multiple re-renders to ensure React Grid Layout updates
-        requestAnimationFrame(() => {
-          setGridKey((prev) => prev + 1);
-        });
-
-        // Also trigger a small delay re-render to ensure layout settles
-        if (gridUpdateTimeoutRef.current) {
-          clearTimeout(gridUpdateTimeoutRef.current);
-        }
-
-        gridUpdateTimeoutRef.current = setTimeout(() => {
-          setGridKey((prev) => prev + 1);
-          gridUpdateTimeoutRef.current = null;
-        }, 100); // Small delay to ensure layout is fully settled
 
         // Reset flag immediately after update
         isAutoHeightUpdating.current = false;
@@ -1146,10 +1123,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
       e: any,
       element: any
     ) => {
-      // Disable auto-height for this block during manual resize
-      autoHeightEnabled.current.set(oldItem.i, false);
-
-      // Add resizing class to the grid container
+      // Add resizing class to the grid container for visual feedback
       const gridContainer = document.querySelector(".react-grid-layout");
       if (gridContainer) {
         gridContainer.classList.add("resizing");
@@ -1166,9 +1140,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
       e: any,
       element: any
     ) => {
-      console.log(
-        `[BlockEditor] Resize stop for block ${oldItem.i}, new size: ${newItem.w}x${newItem.h}`
-      );
+      // Resize stop for block
 
       // Remove resizing class from the grid container
       const gridContainer = document.querySelector(".react-grid-layout");
@@ -1176,46 +1148,42 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
         gridContainer.classList.remove("resizing");
       }
 
-      // Wait for grid layout to fully settle, then re-enable auto-height and trigger re-measurement
-      setTimeout(() => {
-        console.log(
-          `[BlockEditor] Re-enabling auto-height for block ${oldItem.i} after resize`
-        );
-        autoHeightEnabled.current.set(oldItem.i, true);
+      // Trigger auto-height recalculation only if width actually changed - WITH DELAY
+      const widthChanged = oldItem.w !== newItem.w;
+      if (widthChanged) {
+        // Width changed for block - scheduling auto-height
 
-        // Force a re-measurement by triggering the auto-height system
-        // This ensures the block gets measured with its new width
-        const blockElement = blockRefsMap.current.get(oldItem.i);
-        if (blockElement) {
-          // Trigger a resize event to force re-measurement
-          const resizeEvent = new Event("resize");
-          blockElement.dispatchEvent(resizeEvent);
-
-          // Also trigger a custom event that our auto-height system can listen to
-          const customEvent = new CustomEvent("force-remesure", {
-            detail: { blockId: oldItem.i, reason: "resize-complete" },
-          });
-          blockElement.dispatchEvent(customEvent);
+        // Clear any existing timeout for this block to prevent double triggers
+        const existingTimeout = gridUpdateTimeoutRef.current;
+        if (existingTimeout) {
+          clearTimeout(existingTimeout);
         }
 
-        // Force mark all components as stable after resize
-        setTimeout(() => {
-          console.log(
-            `[BlockEditor] 🔧 Force-marking all components as stable after resize`
-          );
-          // Force re-enable auto-height by clearing scroll state
-          const allBlocks = document.querySelectorAll("[data-block-id]");
-          allBlocks.forEach((block) => {
-            const customEvent = new CustomEvent("force-remesure", {
-              detail: {
-                blockId: block.getAttribute("data-block-id"),
-                reason: "resize-force",
-              },
-            });
-            block.dispatchEvent(customEvent);
-          });
-        }, 50);
-      }, 100); // Reduced delay for faster response
+        // Wait longer to ensure user is completely done resizing
+        gridUpdateTimeoutRef.current = setTimeout(() => {
+          // Double-check we're not still resizing
+          if (!document.querySelector(".react-grid-layout.resizing")) {
+            // Triggering auto-height after resize complete
+            const blockElement = blockRefsMap.current.get(oldItem.i);
+            if (blockElement) {
+              const customEvent = new CustomEvent("force-remeasure", {
+                detail: {
+                  blockId: oldItem.i,
+                  reason: "resize-complete",
+                  oldWidth: oldItem.w,
+                  newWidth: newItem.w,
+                },
+              });
+              blockElement.dispatchEvent(customEvent);
+            }
+          } else {
+            // Skipping auto-height - still resizing
+          }
+          gridUpdateTimeoutRef.current = null;
+        }, 1000); // Wait 1 second to ensure user is done
+      } else {
+        // No width change for block - skipping auto-height trigger
+      }
     };
 
     const handleDragStart = (
@@ -3113,15 +3081,30 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               cols={cols}
               rowHeight={rowHeight}
               onLayoutChange={(layout, allLayouts) => {
+                // Layout change detected
+
+                // Add updating class to prevent auto-height interference
+                const gridElement =
+                  document.querySelector(".react-grid-layout");
+                if (gridElement) {
+                  gridElement.classList.add("updating");
+                }
+
+                // Store current layout to preserve manual changes
+                currentLayoutRef.current = layout;
+
                 // Temporarily disable auto-height during layout changes to prevent loops
                 isAutoHeightUpdating.current = true;
 
                 // Store all layouts like dashboard does - this preserves responsive behavior
                 setStoredLayouts(allLayouts);
 
-                // Re-enable auto-height after layout settles
+                // Re-enable auto-height after layout stabilizes
                 setTimeout(() => {
                   isAutoHeightUpdating.current = false;
+                  if (gridElement) {
+                    gridElement.classList.remove("updating");
+                  }
                 }, 100);
               }}
               // Remove live onResize updates to avoid racing with parent state; update only on stop
