@@ -529,7 +529,7 @@ export default function GLAccountComparisonBlockComponent({
     const comparisonData = getComparisonData()
     if (!comparisonData.length) {
       return (
-        <Card className="bg-card shadow-sm">
+        <Card className="bg-card shadow-none border-none">
           <CardContent className="flex items-center justify-center h-64">
             <div className="text-center">
               <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
@@ -548,8 +548,8 @@ export default function GLAccountComparisonBlockComponent({
     }))
 
     return (
-      <Card className="bg-card shadow-sm">
-        <CardHeader className="pb-2">
+      <Card className="bg-card shadow-none border-none">
+        <CardHeader className="p-0 pb-2">
           <CardTitle className="text-lg font-semibold text-foreground">
             {previewData.title}
           </CardTitle>
@@ -578,7 +578,7 @@ export default function GLAccountComparisonBlockComponent({
             )}
           </div>
         </CardHeader>
-        <CardContent className="p-6">
+        <CardContent className="p-0">
           {/* Chart Legend */}
           <div className="flex items-center justify-center gap-6 mb-4 flex-wrap">
             {comparisonData.map((item) => (
@@ -593,7 +593,7 @@ export default function GLAccountComparisonBlockComponent({
           </div>
           
           {/* Chart Container - Main Focus - Full Width Responsive */}
-          <div className="w-full bg-white rounded-lg border border-gray-100 p-4 mb-6">
+          <div className="w-full bg-white rounded-lg border border-gray-100 p-2 mb-6">
             <OverlappedBarChart
               data={chartData}
               height={400}
@@ -607,7 +607,7 @@ export default function GLAccountComparisonBlockComponent({
           {previewData.showValues && (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
               {comparisonData.map((item) => (
-                <div key={item.id} className={`bg-muted rounded-lg p-3 text-center relative ${
+                <div key={item.id} className={` rounded-lg p-3 text-center relative ${
                   previewData.comparisonMode !== 'none' ? 'pt-6' : ''
                 }`}>
                   {/* Thumbs up/down icon in top right corner */}
@@ -740,7 +740,7 @@ export default function GLAccountComparisonBlockComponent({
                           className={`text-left w-full px-3 py-2 text-sm rounded-lg transition-colors ${
                             isAlreadyAdded 
                               ? 'text-blue-600 dark:text-blue-400 cursor-pointer bg-blue-50 dark:bg-blue-900/20/50' 
-                              : 'text-muted-foreground hover:bg-muted hover:text-blue-600 dark:text-blue-400 cursor-pointer'
+                              : 'text-muted-foreground hover:text-blue-600 dark:text-blue-400 cursor-pointer'
                           }`}
                           title={isAlreadyAdded ? 'Click to remove' : 'Click to add'}
                         >
@@ -1010,12 +1010,12 @@ export default function GLAccountComparisonBlockComponent({
 
   return (
     <div
-      className={`group relative p-4 rounded-lg border-2 transition-all ${
+      className={`group relative rounded-lg transition-all ${
         isSelected 
-          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
+          ? 'bg-blue-50 dark:bg-blue-900/20' 
           : isDropTarget
-          ? 'border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed'
-          : 'border-transparent hover:border-border hover:bg-muted'
+          ? 'bg-green-50 dark:bg-green-900/20'
+          : 'border-transparent'
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable

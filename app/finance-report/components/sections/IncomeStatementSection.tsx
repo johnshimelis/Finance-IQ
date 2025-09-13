@@ -378,6 +378,7 @@ export default function IncomeStatementSection({
 
   return (
     <div className="w-full">
+      <div className="text-2xl font-bold pb-4">Income Statement</div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-foreground dark:text-foreground">
           <thead>

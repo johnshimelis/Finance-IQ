@@ -711,7 +711,7 @@ export default function COGSChartBlockComponent({
                           <SelectItem
                             key={month!.value}
                             value={month!.value}
-                            className="bg-white hover:bg-red-50 dark:bg-red-900/20 focus:bg-red-50 dark:bg-red-900/20 cursor-pointer"
+                            className="bg-white hover:bg-red-50 focus:bg-red-50 dark:bg-red-900/20 cursor-pointer"
                             data-cogs-month-item
                           >
                             {month!.label}
@@ -764,7 +764,7 @@ export default function COGSChartBlockComponent({
                           <SelectItem
                             key={month!.value}
                             value={month!.value}
-                            className="bg-white hover:bg-red-50 dark:bg-red-900/20 focus:bg-red-50 dark:bg-red-900/20 cursor-pointer"
+                            className="bg-white hover:bg-red-50 focus:bg-red-50 dark:bg-red-900/20 cursor-pointer"
                             data-cogs-month-item-end
                           >
                             {month!.label}

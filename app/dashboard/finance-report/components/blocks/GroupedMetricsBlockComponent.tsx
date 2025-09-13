@@ -308,7 +308,7 @@ export default function GroupedMetricsBlockComponent({
         </div>
       )}
 
-      <div className="bg-white rounded-lg border shadow-sm p-4">
+      <div className="bg-white rounded-lg p-2">
         {/* Header */}
         <div className="mb-4 flex justify-between items-center">
           <h3 className="text-lg font-semibold text-foreground">{block.title || "Financial Metrics"}</h3>

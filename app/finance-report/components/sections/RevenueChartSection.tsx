@@ -401,8 +401,8 @@ export default function RevenueChartSection({
 
   return (
     <div className="report-section">
-      <Card className="border-border dark:border-border bg-card dark:bg-card">
-        <CardHeader>
+      <Card className="border-none shadow-none bg-card dark:bg-card">
+        <CardHeader className="p-0">
           <CardTitle
             className="text-xl font-semibold text-foreground outline-none"
             contentEditable
@@ -430,7 +430,7 @@ export default function RevenueChartSection({
             Revenue growth trends over time
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           {!contextFinancialData ? (
             <div className="flex items-center justify-center h-64 bg-muted rounded-lg">
               <div className="text-center">
