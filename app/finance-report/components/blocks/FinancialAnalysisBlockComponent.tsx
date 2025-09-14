@@ -289,14 +289,7 @@ export default function FinancialAnalysisBlockComponent({
                         // Clear drag state
                         clearDragState();
                       }}
-                    >
-                      {/* Drag handle in top-left */}
-                      <div className="absolute top-2 left-2 z-10 opacity-0 group-hover/card:opacity-100 transition-opacity">
-                        <div className="flex items-center justify-center h-6 w-6 rounded-full bg-secondary hover:bg-secondary cursor-grab active:cursor-grabbing">
-                          <GripVertical className="w-3 h-3 text-muted-foreground" />
-                        </div>
-                      </div>
-                      
+                    >                      
                       <CardHeader className="pb-2 pt-8">
                         <CardTitle>
                           <EditableContent
@@ -441,21 +434,6 @@ export default function FinancialAnalysisBlockComponent({
           
           {/* Content */}
           {renderCards}
-        </div>
-        
-        {/* Delete button */}
-        <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(currentBlock.id);
-            }}
-            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
         </div>
       </div>
     </div>

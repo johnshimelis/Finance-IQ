@@ -3,6 +3,7 @@ import ChartComponent from "@/components/chart-component";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
 import { formatCurrency } from "@/lib/utils";
 import { type SelectedPeriod } from "../../utils/financialDataService";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 // Interface to match ChartComponent's expected structure
 interface MetricData {
@@ -371,6 +372,28 @@ export default function COGSChartSection({
 
   return (
     <div className="w-full space-y-6">
+      <Card className="border-none shadow-none">
+        <CardHeader className="p-0">
+          <CardTitle
+            className="text-xl font-semibold text-foreground outline-none"
+            contentEditable
+            suppressContentEditableWarning
+            onBlur={(e) =>
+              onContentChange(
+                "revenueChartTitle",
+                e.currentTarget.textContent || "COGS Chart Analysis"
+              )
+            }
+          >
+            {title || "COGS Chart Analysis"}
+          </CardTitle>
+          <CardDescription
+            className="text-muted-foreground outline-none"
+          >
+            Revenue growth trends over time
+          </CardDescription>
+        </CardHeader>
+      </Card>
       {/* Summary Statistics */}
       {chartConfig?.showSummary !== false && (
         <div className="grid grid-cols-2 gap-4 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-100">

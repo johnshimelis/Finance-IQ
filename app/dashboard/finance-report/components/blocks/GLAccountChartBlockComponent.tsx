@@ -3,8 +3,6 @@ import { createPortal } from "react-dom";
 import { GLAccountChartBlock } from "../../types/blocks";
 import { Button } from "@/components/ui/button";
 import {
-  Trash2,
-  GripVertical,
   Edit,
   X,
   TrendingUp,
@@ -1543,13 +1541,6 @@ export default function GLAccountChartBlockComponent({
         onDragLeave={onDragLeave}
         onDrop={onDrop}
       >
-        {/* Drag handle */}
-        <div className="absolute top-2 left-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-          <div className="flex-shrink-0 cursor-grab active:cursor-grabbing">
-            <GripVertical className="w-4 h-4 text-muted-foreground" />
-          </div>
-        </div>
-
         {/* Edit button */}
         <div className="absolute top-2 right-2 z-10 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
           <Button
@@ -1559,14 +1550,6 @@ export default function GLAccountChartBlockComponent({
             className="h-8 w-8 p-0 hover:bg-secondary"
           >
             <Edit className="h-4 w-4 text-muted-foreground" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onDelete(block.id)}
-            className="h-8 w-8 p-0 hover:bg-secondary"
-          >
-            <Trash2 className="h-4 w-4 text-muted-foreground" />
           </Button>
         </div>
 

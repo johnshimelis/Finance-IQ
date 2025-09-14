@@ -290,12 +290,6 @@ export default function FinancialAnalysisBlockComponent({
                         clearDragState();
                       }}
                     >
-                      {/* Drag handle in top-left */}
-                      <div className="absolute top-2 left-2 z-10 opacity-0 group-hover/card:opacity-100 transition-opacity">
-                        <div className="flex items-center justify-center h-6 w-6 rounded-full bg-secondary hover:bg-secondary cursor-grab active:cursor-grabbing">
-                          <GripVertical className="w-3 h-3 text-muted-foreground" />
-                        </div>
-                      </div>
                       
                       <CardHeader className="pb-2 pt-8">
                         <CardTitle>
@@ -376,12 +370,6 @@ export default function FinancialAnalysisBlockComponent({
       }}
     >
       <div className="flex items-start gap-3">
-        <div 
-          className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <GripVertical className="w-4 h-4 text-muted-foreground" />
-        </div>
         
         <div className="flex-1">
           {/* Header with title and controls */}

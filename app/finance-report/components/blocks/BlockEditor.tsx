@@ -1,5 +1,15 @@
-import React, { useState, useRef, useEffect, useMemo, useCallback, forwardRef, useImperativeHandle } from 'react';
-import { Responsive, WidthProvider } from 'react-grid-layout';
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useMemo,
+  useCallback,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
+import { Responsive, WidthProvider } from "react-grid-layout";
+import { useAutoHeight } from "../../hooks/useAutoHeight";
+import { AutoHeightBlockWrapper } from "./AutoHeightBlockWrapper";
 import {
   Block,
   TextBlock,
@@ -32,44 +42,52 @@ import {
   KPIEfficiencyChartBlock,
   KPIEfficiencyTableBlock,
   KpiResultsBlock,
-} from '../../types/blocks'
-import { type SelectedPeriod } from '../../utils/financialDataService'
-import BlockSelector from './BlockSelector'
-import { Plus, Move, Edit3, Trash2, GripVertical } from 'lucide-react';
-import KpiResultsBlockComponent from './KpiResultsBlockComponent';
-import ExecutiveSummaryBlockComponent from './ExecutiveSummaryBlockComponent';
-import MetricsBlockComponent from './MetricsBlockComponent';
-import TextBlockComponent from './TextBlockComponent';
+} from "../../types/blocks";
+import { type SelectedPeriod } from "../../utils/financialDataService";
+import BlockSelector from "./BlockSelector";
+import {
+  Plus,
+  Move,
+  Edit3,
+  Trash2,
+  GripVertical,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+import KpiResultsBlockComponent from "./KpiResultsBlockComponent";
+import ExecutiveSummaryBlockComponent from "./ExecutiveSummaryBlockComponent";
+import MetricsBlockComponent from "./MetricsBlockComponent";
+import TextBlockComponent from "./TextBlockComponent";
 import { Permissions } from "../../types/permissions";
-import ProfitabilityGraphBlockComponent from './ProfitabilityGraphBlockComponent';
-import KPIEfficiencyTableBlockComponent from './KPIEfficiencyTableBlockComponent';
-import KPIEfficiencyChartBlockComponent from './KPIEfficiencyChartBlockComponent';
-import KPILiquidityTableBlockComponent from './KPILiquidityTableBlockComponent';
-import KPILiquidityChartBlockComponent from './KPILiquidityChartBlockComponent';
-import GridFinancialAnalysisBlockComponent from './GridFinancialAnalysisBlockComponent';
-import GridMediaBlockComponent from './GridMediaBlockComponent';
-import { Button } from '@/components/ui/button';
-import ResizableBlockWrapper from './ResizableBlockWrapper';
-import PageBreakBlockComponent from './PageBreakBlockComponent';
-import MediaBlockComponent from './MediaBlockComponent';
-import BannerBlockComponent from './BannerBlockComponent';
-import ColumnWrapperComponent from './ColumnWrapperComponent';
-import FooterBlockComponent from './FooterBlockComponent';
-import FutureOutlookBlockComponent from './FutureOutlookBlockComponent';
-import KPIProfitabilityTableBlockComponent from './KPIProfitabilityTableBlockComponent';
-import KPIProfitabilityChartBlockComponent from './KPIProfitabilityChartBlockComponent';
-import GLAccountComparisonBlockComponent from './GLAccountComparisonBlockComponent';
-import GLAccountChartBlockComponent from './GLAccountChartBlockComponent';
-import ExpensesChartBlockComponent from './ExpensesChartBlockComponent';
-import COGSChartBlockComponent from './COGSChartBlockComponent';
-import RevenueChartBlockComponent from './RevenueChartBlockComponent';
-import CashFlowBlockComponent from './CashFlowBlockComponent';
-import BalanceSheetBlockComponent from './BalanceSheetBlockComponent';
-import IncomeStatementBlockComponent from './IncomeStatementBlockComponent';
-import QuarterlyTableBlockComponent from './QuarterlyTableBlockComponent';
-import FinancialAnalysisBlockComponent from './FinancialAnalysisBlockComponent';
-import GroupedMetricsBlockComponent from './GroupedMetricsBlockComponent';
-import IndividualMetricBlockComponent from './IndividualMetricBlockComponent';
+import ProfitabilityGraphBlockComponent from "./ProfitabilityGraphBlockComponent";
+import KPIEfficiencyTableBlockComponent from "./KPIEfficiencyTableBlockComponent";
+import KPIEfficiencyChartBlockComponent from "./KPIEfficiencyChartBlockComponent";
+import KPILiquidityTableBlockComponent from "./KPILiquidityTableBlockComponent";
+import KPILiquidityChartBlockComponent from "./KPILiquidityChartBlockComponent";
+import GridFinancialAnalysisBlockComponent from "./GridFinancialAnalysisBlockComponent";
+import GridMediaBlockComponent from "./GridMediaBlockComponent";
+import { Button } from "@/components/ui/button";
+import ResizableBlockWrapper from "./ResizableBlockWrapper";
+import PageBreakBlockComponent from "./PageBreakBlockComponent";
+import MediaBlockComponent from "./MediaBlockComponent";
+import BannerBlockComponent from "./BannerBlockComponent";
+import ColumnWrapperComponent from "./ColumnWrapperComponent";
+import FooterBlockComponent from "./FooterBlockComponent";
+import FutureOutlookBlockComponent from "./FutureOutlookBlockComponent";
+import KPIProfitabilityTableBlockComponent from "./KPIProfitabilityTableBlockComponent";
+import KPIProfitabilityChartBlockComponent from "./KPIProfitabilityChartBlockComponent";
+import GLAccountComparisonBlockComponent from "./GLAccountComparisonBlockComponent";
+import GLAccountChartBlockComponent from "./GLAccountChartBlockComponent";
+import ExpensesChartBlockComponent from "./ExpensesChartBlockComponent";
+import COGSChartBlockComponent from "./COGSChartBlockComponent";
+import RevenueChartBlockComponent from "./RevenueChartBlockComponent";
+import CashFlowBlockComponent from "./CashFlowBlockComponent";
+import BalanceSheetBlockComponent from "./BalanceSheetBlockComponent";
+import IncomeStatementBlockComponent from "./IncomeStatementBlockComponent";
+import QuarterlyTableBlockComponent from "./QuarterlyTableBlockComponent";
+import FinancialAnalysisBlockComponent from "./FinancialAnalysisBlockComponent";
+import GroupedMetricsBlockComponent from "./GroupedMetricsBlockComponent";
+import IndividualMetricBlockComponent from "./IndividualMetricBlockComponent";
 
 // Block options matching BlockSelector exactly (grid units only)
 const blockOptions = [
@@ -133,7 +151,7 @@ const blockOptions = [
     category: "financial",
     defaultWidth: 12,
     defaultHeight: 3,
-    minWidth: 4,
+    minWidth: 2, // Allow smaller width for flexible metric card layouts
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 24,
@@ -245,7 +263,8 @@ const blockOptions = [
   {
     type: "glAccountChart",
     label: "GL Account Chart",
-    description: "Compare GL account groups from income statement, balance sheet, and chart of accounts",
+    description:
+      "Compare GL account groups from income statement, balance sheet, and chart of accounts",
     icon: "Folder",
     category: "gl-accounts",
     defaultWidth: 12,
@@ -258,7 +277,8 @@ const blockOptions = [
   {
     type: "glAccountComparison",
     label: "GL Account Comparison",
-    description: "Compare chart of accounts metrics between periods with horizontal bar charts",
+    description:
+      "Compare chart of accounts metrics between periods with horizontal bar charts",
     icon: "BarChart3",
     category: "gl-accounts",
     defaultWidth: 12,
@@ -532,12 +552,18 @@ const blockOptions = [
 
 // Function to validate and constrain block dimensions
 const validateBlockDimensions = (block: Block): Block => {
-  const blockOption = blockOptions.find(opt => opt.type === block.type);
+  const blockOption = blockOptions.find((opt) => opt.type === block.type);
   if (!blockOption) return block;
 
   // Ensure the block has the required grid properties
-  const w = Math.max(blockOption.minWidth, Math.min(blockOption.maxWidth, block.w || blockOption.defaultWidth));
-  const h = Math.max(blockOption.minHeight, Math.min(blockOption.maxHeight, block.h || blockOption.defaultHeight));
+  const w = Math.max(
+    blockOption.minWidth,
+    Math.min(blockOption.maxWidth, block.w || blockOption.defaultWidth)
+  );
+  const h = Math.max(
+    blockOption.minHeight,
+    Math.min(blockOption.maxHeight, block.h || blockOption.defaultHeight)
+  );
 
   return {
     ...block,
@@ -548,13 +574,13 @@ const validateBlockDimensions = (block: Block): Block => {
 
 // Define default heights for different block types using blockOptions
 const getBlockDefaultHeight = (blockType: string): number => {
-  const blockOption = blockOptions.find(opt => opt.type === blockType);
+  const blockOption = blockOptions.find((opt) => opt.type === blockType);
   return blockOption?.defaultHeight || 4; // Default to 4 grid units if not found
 };
 
 // Define default widths for different block types using blockOptions
 const getBlockDefaultWidth = (blockType: string): number => {
-  const blockOption = blockOptions.find(opt => opt.type === blockType);
+  const blockOption = blockOptions.find((opt) => opt.type === blockType);
   return blockOption?.defaultWidth || 6; // Default to 6 grid units if not found
 };
 
@@ -563,156 +589,167 @@ const defaultBreakpoints = { lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 };
 const defaultCols = { lg: 12, md: 10, sm: 6, xs: 4, xxs: 2 };
 const defaultRowHeight = 100;
 
-
 interface BlockEditorProps {
   permissions: any;
-  blocks: Block[]
-  onChange: (blocks: Block[]) => void
-  onChangeFn?: (updateFn: (prevBlocks: Block[]) => Block[]) => void
-  reportData: any
-  onContentChange: (field: string, value: string) => void
-  onTableDataChange: (data: any[]) => void
-  onTableHeaderChange: (headers: any) => void
-  financialData: any
-  chartData: any[]
-  selectedPeriod: SelectedPeriod
-  onSetClickPosition?: (position: number) => void
-  loggedIn?: boolean
+  blocks: Block[];
+  onChange: (blocks: Block[]) => void;
+  onChangeFn?: (updateFn: (prevBlocks: Block[]) => Block[]) => void;
+  reportData: any;
+  onContentChange: (field: string, value: string) => void;
+  onTableDataChange: (data: any[]) => void;
+  onTableHeaderChange: (headers: any) => void;
+  financialData: any;
+  chartData: any[];
+  selectedPeriod: SelectedPeriod;
+  onSetClickPosition?: (position: number) => void;
+  loggedIn?: boolean;
 }
-
 
 export interface BlockEditorMethods {
   handleSelectBlock: (blockType: string, metricType?: string) => void;
 }
 
-const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, ref) => {
-  const {
-    permissions,
-    blocks,
-    onChange,
-    onChangeFn,
-    reportData,
-    onContentChange,
-    onTableDataChange,
-    onTableHeaderChange,
-    financialData,
-    chartData,
-    selectedPeriod,
-    onSetClickPosition,
-    loggedIn = true
-  } = props;
+const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
+  (props, ref) => {
+    const {
+      permissions,
+      blocks,
+      onChange,
+      onChangeFn,
+      reportData,
+      onContentChange,
+      onTableDataChange,
+      onTableHeaderChange,
+      financialData,
+      chartData,
+      selectedPeriod,
+      onSetClickPosition,
+      loggedIn = true,
+    } = props;
 
-  // React Grid Layout configuration with useMemo to prevent re-rendering issues
-  const ResponsiveGridLayout = useMemo(() => WidthProvider(Responsive), []);
+    // React Grid Layout configuration with useMemo to prevent re-rendering issues
+    const ResponsiveGridLayout = useMemo(() => WidthProvider(Responsive), []);
 
-  const canEdit = permissions?.canEdit;
-  // Layout configuration state - matching board.tsx
-  const [breakpoints, setBreakpoints] = useState(defaultBreakpoints);
-  const [cols, setCols] = useState(defaultCols);
-  const [rowHeight, setRowHeight] = useState(defaultRowHeight);
+    const canEdit = permissions?.canEdit;
+    // Layout configuration state - matching board.tsx
+    const [breakpoints, setBreakpoints] = useState(defaultBreakpoints);
+    const [cols, setCols] = useState(defaultCols);
+    const [rowHeight, setRowHeight] = useState(defaultRowHeight);
 
+    const [showBlockSelector, setShowBlockSelector] = useState(false);
+    const [selectorPosition, setSelectorPosition] = useState({
+      top: 0,
+      left: 0,
+    });
+    const [openEditSidebar, setOpenEditSidebar] = useState<string | null>(null);
+    const [showResizeTools, setShowResizeTools] = useState(true);
+    const [deleteConfirmation, setDeleteConfirmation] = useState<{
+      isOpen: boolean;
+      blockId: string | null;
+      blockTitle: string | null;
+    }>({
+      isOpen: false,
+      blockId: null,
+      blockTitle: null,
+    });
+    const [gridKey, setGridKey] = useState(0);
+    const [storedLayouts, setStoredLayouts] = useState({});
+    const editorRef = useRef<HTMLDivElement>(null);
+    const blockRefsMap = useRef<Map<string, HTMLDivElement>>(new Map());
+    const autoHeightEnabled = useRef<Map<string, boolean>>(new Map());
+    const isAutoHeightUpdating = useRef<boolean>(false);
+    const gridUpdateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const lastGridUpdateRef = useRef<number>(0);
+    const currentLayoutRef = useRef<any[]>([]);
 
-  const [showBlockSelector, setShowBlockSelector] = useState(false)
-  const [selectorPosition, setSelectorPosition] = useState({ top: 0, left: 0 })
-  const [openEditSidebar, setOpenEditSidebar] = useState<string | null>(null)
-  const [deleteConfirmation, setDeleteConfirmation] = useState<{
-    isOpen: boolean;
-    blockId: string | null;
-    blockTitle: string | null;
-  }>({
-    isOpen: false,
-    blockId: null,
-    blockTitle: null,
-  });
-  const [gridKey, setGridKey] = useState(0)
-  const editorRef = useRef<HTMLDivElement>(null)
-  const blockRefsMap = useRef<Map<string, HTMLDivElement>>(new Map())
+    // Generate layout directly from blocks prop to ensure sync
+    const generatedLayout = blocks.map((block) => {
+      const width = block.w || getBlockDefaultWidth(block.type);
+      const height = block.h || getBlockDefaultHeight(block.type);
+      const blockOption = blockOptions.find((opt) => opt.type === block.type);
 
-  // Generate layout directly from blocks prop to ensure sync
-  const generatedLayout = blocks.map((block) => {
-    const width = block.w || getBlockDefaultWidth(block.type);
-    const height = block.h || getBlockDefaultHeight(block.type);
-    const blockOption = blockOptions.find(opt => opt.type === block.type);
+      return {
+        i: block.id,
+        x: block.x !== undefined ? block.x : 0,
+        y: block.y !== undefined ? block.y : 0,
+        w: width,
+        h: height,
+        minW: blockOption?.minWidth || 1,
+        minH: blockOption?.minHeight || 1,
+        maxW: blockOption?.maxWidth || 12,
+        maxH: blockOption?.maxHeight || 20,
+      };
+    });
 
-    return {
-      i: block.id,
-      x: block.x !== undefined ? block.x : 0,
-      y: block.y !== undefined ? block.y : 0,
-      w: width,
-      h: height,
-      minW: blockOption?.minWidth || 1,
-      minH: blockOption?.minHeight || 1,
-      maxW: blockOption?.maxWidth || 12,
-      maxH: blockOption?.maxHeight || 20,
+    const layouts = {
+      lg: generatedLayout,
+      md: generatedLayout.map((item) => ({ ...item, w: Math.min(item.w, 10) })),
+      sm: generatedLayout.map((item) => ({ ...item, w: Math.min(item.w, 6) })),
+      xs: generatedLayout.map((item) => ({ ...item, w: Math.min(item.w, 4) })),
+      xxs: generatedLayout.map((item) => ({ ...item, w: Math.min(item.w, 2) })),
     };
-  });
 
-  const layouts = {
-    lg: generatedLayout,
-    md: generatedLayout.map(item => ({ ...item, w: Math.min(item.w, 10) })),
-    sm: generatedLayout.map(item => ({ ...item, w: Math.min(item.w, 6) })),
-    xs: generatedLayout.map(item => ({ ...item, w: Math.min(item.w, 4) })),
-    xxs: generatedLayout.map(item => ({ ...item, w: Math.min(item.w, 2) }))
-  };
+    // Memoize the check for overlapping blocks to prevent re-calculating on every render
+    const hasOverlappingBlocks = useMemo(() => {
+      if (blocks.length <= 1) return false;
+      // Check if multiple blocks have a y-position of 0
+      const overlapping =
+        blocks.filter((block) => (block.y || 0) === 0).length > 1;
+      if (overlapping) {
+        // Overlapping blocks detected
+      }
+      return overlapping;
+    }, [blocks]);
 
-  // Memoize the check for overlapping blocks to prevent re-calculating on every render
-  const hasOverlappingBlocks = useMemo(() => {
-    if (blocks.length <= 1) return false;
-    // Check if multiple blocks have a y-position of 0
-    const overlapping = blocks.filter(block => (block.y || 0) === 0).length > 1;
-    if (overlapping) {
-      console.log('🔶 Overlapping blocks detected.');
-    }
-    return overlapping;
-  }, [blocks]);
+    // Effect to fix overlapping blocks by redistributing them vertically
+    useEffect(() => {
+      // Only run if overlapping blocks are detected AND we're not doing auto-height updates
+      if (hasOverlappingBlocks && !isAutoHeightUpdating.current) {
+        let currentY = 0;
+        const fixedBlocks = blocks.map((block) => {
+          // PRESERVE existing height if it exists (from auto-height calculations)
+          const height = block.h || getBlockDefaultHeight(block.type);
+          const fixedBlock = {
+            ...block,
+            x: block.x !== undefined ? block.x : 0,
+            y: currentY,
+            w: block.w || getBlockDefaultWidth(block.type),
+            h: height, // Keep the existing height (auto-calculated or manual)
+          };
+          currentY += height; // Stack them directly, grid layout will add margin
+          return fixedBlock;
+        });
 
-  // Effect to fix overlapping blocks by redistributing them vertically
-  useEffect(() => {
-    // Only run if overlapping blocks are detected
-    if (hasOverlappingBlocks) {
+        onChange(fixedBlocks);
+      }
+    }, [hasOverlappingBlocks, onChange, blocks]);
 
-      let currentY = 0;
-      const fixedBlocks = blocks.map((block) => {
-        const height = block.h || getBlockDefaultHeight(block.type);
-        const fixedBlock = {
-          ...block,
-          x: block.x !== undefined ? block.x : 0,
-          y: currentY,
-          w: block.w || getBlockDefaultWidth(block.type),
-          h: height
-        };
-        currentY += height; // Stack them directly, grid layout will add margin
-        return fixedBlock;
-      });
-
-
-      onChange(fixedBlocks);
-    }
-  }, [hasOverlappingBlocks, onChange, blocks]);
-
-
-  useEffect(() => {
-    const style = document.createElement("style");
-    style.textContent = `
+    useEffect(() => {
+      const style = document.createElement("style");
+      style.textContent = `
       .react-grid-layout {
         transition: height 300ms cubic-bezier(0.2, 0.0, 0.13, 1.0);
       }
       .react-grid-item {
-        transition: all 300ms cubic-bezier(0.2, 0.0, 0.13, 1.0);
+        transition: all 600ms cubic-bezier(0.4, 0.0, 0.2, 1.0);
         transition-property: left, top, width, height, transform;
       }
       .react-grid-item.auto-height-updating {
-        transition: all 400ms cubic-bezier(0.2, 0.0, 0.13, 1.0);
+        transition: all 800ms cubic-bezier(0.4, 0.0, 0.2, 1.0);
       }
       .react-grid-item.resizing {
         z-index: 1;
         will-change: width, height;
       }
-      .react-grid-item.react-draggable-dragging {
-        transition: none;
-        z-index: 3;
-        will-change: transform;
-      }
+        .react-grid-item.react-draggable-dragging {
+          transition: none;
+          z-index: 3;
+          will-change: transform;
+        }
+        .height-updating {
+          border: 2px solid #3b82f6 !important;
+          box-shadow: 0 0 10px rgba(59, 130, 246, 0.3) !important;
+        }
       .react-grid-item.react-grid-placeholder {
         background: #f0f0f0;
         border: 2px dashed #ccc;
@@ -811,1324 +848,1622 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
         transform: rotate(45deg);
       }
     `;
-    document.head.appendChild(style);
+      document.head.appendChild(style);
 
-    return () => {
-      document.head.removeChild(style);
-    };
-  }, []);
+      return () => {
+        document.head.removeChild(style);
+      };
+    }, []);
 
-  // Expose methods to parent component
-  useImperativeHandle(ref, () => ({
-    handleSelectBlock
-  }), []);
+    // Expose methods to parent component
+    useImperativeHandle(
+      ref,
+      () => ({
+        handleSelectBlock,
+      }),
+      []
+    );
 
-  // Normalize incoming blocks to guarantee unique, stable ids
-  useEffect(() => {
-    if (!blocks || blocks.length === 0) return;
-    const seen = new Set<string>();
-    let changed = false;
-    const normalized = blocks.map((b) => {
-      let id = b.id as string | undefined;
-      if (!id || seen.has(id)) {
-        id = `block-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-        changed = true;
-      }
-      seen.add(id);
-      return id === b.id ? b : { ...b, id } as Block;
-    });
-    if (changed) {
-      onChange(normalized);
-    }
-  }, [blocks, onChange]);
-
-  // Quick resize functionality matching board.tsx
-  const quickResizeBlock = (blockId: string, size: 'small' | 'medium' | 'large' | 'wide' | 'tall') => {
-    const sizeMap = {
-      small: { w: 3, h: 2 },
-      medium: { w: 6, h: 4 },
-      large: { w: 8, h: 6 },
-      wide: { w: 10, h: 3 },
-      tall: { w: 4, h: 8 }
-    };
-
-    const newSize = sizeMap[size];
-    const updatedBlocks = blocks.map(block => {
-      if (block.id === blockId) {
-        const blockOption = blockOptions.find(opt => opt.type === block.type);
-        if (!blockOption) return block;
-
-        const w = Math.max(blockOption.minWidth, Math.min(blockOption.maxWidth, newSize.w));
-        const h = Math.max(blockOption.minHeight, Math.min(blockOption.maxHeight, newSize.h));
-
-        return { ...block, w, h };
-      }
-      return block;
-    });
-
-
-    onChange(updatedBlocks);
-  };
-
-  // Enhanced resize handlers with visual feedback (from board.tsx)
-  const handleResizeStart = (layout: any, oldItem: any, newItem: any, placeholder: any, e: any, element: any) => {
-    // Add resizing class to the grid container
-    const gridContainer = document.querySelector(".react-grid-layout");
-    if (gridContainer) {
-      gridContainer.classList.add("resizing");
-    }
-  };
-
-  // Removed onResize handler to test pure React Grid Layout behavior
-
-  const handleResizeStop = (layout: any, oldItem: any, newItem: any, placeholder: any, e: any, element: any) => {
-    // Remove resizing class from the grid container
-    const gridContainer = document.querySelector(".react-grid-layout");
-    if (gridContainer) {
-      gridContainer.classList.remove("resizing");
-    }
-  };
-
-  const handleDragStart = (layout: any, oldItem: any, newItem: any, placeholder: any, e: any, element: any) => {
-    // Add dragging class to the grid container
-    const gridContainer = document.querySelector(".react-grid-layout");
-    if (gridContainer) {
-      gridContainer.classList.add("dragging");
-    }
-  };
-
-  const handleDragStop = (layout: any, oldItem: any, newItem: any, placeholder: any, e: any, element: any) => {
-    // Remove dragging class from the grid container
-    const gridContainer = document.querySelector(".react-grid-layout");
-    if (gridContainer) {
-      gridContainer.classList.remove("dragging");
-    }
-  };
-
-  // Handle drop functionality
-  const handleDrop = useCallback(
-    (layout: any, item: any, e: any) => {
-      // Handle drop logic here
-    },
-    []
-  );
-
-  const handleDropDragOver = useCallback((e: any) => {
-    // Handle drop drag over logic here
-    e.preventDefault();
-    return false;
-  }, []);
-
-
-  const findOptimalPosition = (
-    newWidth: number,
-    newHeight: number,
-    existingBlocks: Block[]
-  ): { x: number; y: number } => {
-    if (existingBlocks.length === 0) {
-      return { x: 0, y: 0 };
-    }
-
-
-    let x = 0;
-    let y = 0;
-    let attempts = 0;
-    const maxAttempts = 100; // Prevent infinite loops
-
-    while (attempts < maxAttempts) {
-      let canPlace = true;
-
-      // Check if this position overlaps with any existing block (DASHBOARD'S EXACT LOGIC)
-      for (const block of existingBlocks) {
-        const blockX = block.x || 0;
-        const blockY = block.y || 0;
-        const blockWidth = block.w || getBlockDefaultWidth(block.type);
-        const blockHeight = block.h || getBlockDefaultHeight(block.type);
-
-        // Dashboard's collision detection logic
-        if (
-          x < blockX + blockWidth &&
-          x + newWidth > blockX &&
-          y < blockY + blockHeight &&
-          y + newHeight > blockY
-        ) {
-          canPlace = false;
-          break;
+    // Normalize incoming blocks to guarantee unique, stable ids
+    useEffect(() => {
+      if (!blocks || blocks.length === 0) return;
+      const seen = new Set<string>();
+      let changed = false;
+      const normalized = blocks.map((b) => {
+        let id = b.id as string | undefined;
+        if (!id || seen.has(id)) {
+          id = `block-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+          changed = true;
         }
-      }
-
-      if (canPlace) {
-        return { x, y };
-      }
-
-      // Try next position (move right, then down)
-      x += 1;
-      if (x + newWidth > 12) { // Grid width limit
-        x = 0;
-        y += 1;
-      }
-
-      attempts++;
-    }
-
-    // Fallback: place at the bottom (DASHBOARD'S EXACT LOGIC)
-    const maxY = Math.max(
-      0,
-      ...existingBlocks.map((block) => (block.y || 0) + (block.h || getBlockDefaultHeight(block.type)))
-    );
-    return { x: 0, y: maxY };
-  };
-
-  const generateId = () => `block-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-
-
-  const createBlockWithGridLayoutFromBlocks = (blockType: string, existingBlocks: Block[], partialBlock: Partial<Block> = {}): Block => {
-    const width = getBlockDefaultWidth(blockType);
-    const height = getBlockDefaultHeight(blockType);
-
-    // Dashboard approach: Don't pre-position, let React Grid Layout handle it
-    // Use dashboard's optimal positioning algorithm ONLY for our collision detection
-    const position = findOptimalPosition(width, height, existingBlocks);
-    const baseBlock: Block = {
-      id: generateId(),
-      type: blockType,
-      position: existingBlocks.length,
-      // Use calculated position from findOptimalPosition
-      x: position.x,
-      y: position.y,
-      w: width,
-      h: height,
-      static: false,
-      // Merge any specific properties for this block type
-      ...partialBlock
-    };
-    // Handle specific block types with default data
-    switch (blockType) {
-      case 'text':
-        return {
-          ...baseBlock,
-          content: '',
-          style: 'paragraph'
-        } as TextBlock;
-
-      case 'metrics':
-        const metricsBlock: MetricsBlock = {
-          ...baseBlock,
-          type: 'metrics',
-          title: 'Metrics Cards',
-          description: 'Display key financial metrics',
-          layout: 'grid',
-          cardsPerRow: 4,
-          cardSize: 'medium',
-          availableCards: [
-            {
-              id: 'revenue',
-              type: 'revenue',
-              label: 'Q4 Revenue',
-              value: '$0K',
-              icon: 'DollarSign',
-              color: '#10B981',
-              isVisible: true,
-              rowIndex: 0,
-              columnIndex: 0
-            },
-            {
-              id: 'profitMargin',
-              type: 'profitMargin',
-              label: 'Profit Margin',
-              value: '0%',
-              icon: 'TrendingUp',
-              color: '#3B82F6',
-              isVisible: true,
-              rowIndex: 0,
-              columnIndex: 1
-            },
-            {
-              id: 'yoyGrowth',
-              type: 'yoyGrowth',
-              label: 'YoY Growth',
-              value: '0%',
-              icon: 'ArrowUp',
-              color: '#8B5CF6',
-              isVisible: true,
-              rowIndex: 0,
-              columnIndex: 2
-            },
-            {
-              id: 'roi',
-              type: 'roi',
-              label: 'ROI',
-              value: '0%',
-              icon: 'Target',
-              color: '#F59E0B',
-              isVisible: true,
-              rowIndex: 0,
-              columnIndex: 3
-            }
-          ],
-          metrics: {
-            q4Revenue: '$0K',
-            profitMargin: '0%',
-            yoyGrowth: '0%',
-            roi: '0%'
-          }
-        };
-        return metricsBlock;
-
-      case 'executiveSummary':
-        return {
-          ...baseBlock,
-          title: 'Executive Summary',
-          description: 'Key highlights and performance overview',
-          content: '',
-          items: []
-        } as ExecutiveSummaryBlock;
-
-      case 'kpiResults':
-        return {
-          ...baseBlock,
-          title: 'KPI Results',
-          description: 'Key performance indicators with trends and sparklines',
-          items: [],
-          kpiConfig: {
-            showSummary: true,
-            showSparklines: true,
-            showDeltas: true,
-            metricsToShow: ['total-revenue', 'revenue-growth', 'gross-margin', 'npatm'],
-            dateRange: { startMonth: '', endMonth: '' }
-          }
-        } as KpiResultsBlock;
-
-      case 'incomeStatement':
-        return {
-          ...baseBlock,
-          title: 'Income Statement',
-          description: 'Income statement table',
-          tableData: []
-        } as IncomeStatementBlock;
-
-      case 'balanceSheet':
-        return {
-          ...baseBlock,
-          title: 'Balance Sheet',
-          description: 'Balance sheet table',
-          tableData: []
-        } as BalanceSheetBlock;
-
-      case 'cashFlow':
-        return {
-          ...baseBlock,
-          title: 'Cash Flow',
-          description: 'Cash flow table',
-          tableData: [],
-          cashFlowData: {}
-        } as CashFlowBlock;
-
-      case 'futureOutlook':
-        return {
-          ...baseBlock,
-          title: 'Future Outlook',
-          description: 'Future outlook and projections',
-          content: ''
-        } as FutureOutlookBlock;
-
-      case 'individualMetric':
-        return {
-          ...baseBlock,
-          metricType: 'revenue',
-          title: 'Revenue',
-          description: 'Total revenue metric',
-          category: 'profitability'
-        } as IndividualMetricBlock;
-
-      case 'groupedMetrics':
-        return {
-          ...baseBlock,
-          title: 'Grouped Metrics',
-          description: 'Multiple metrics in a grid',
-          metricsToShow: ['total-revenue', 'gross-profit'],
-          layout: 'grid'
-        } as GroupedMetricsBlock;
-
-      case 'financialAnalysis':
-        return {
-          ...baseBlock,
-          title: 'Financial Analysis',
-          description: 'Revenue and expense analysis',
-          layout: 'grid',
-          items: []
-        } as FinancialAnalysisBlock;
-
-      case 'quarterlyTable':
-        return {
-          ...baseBlock,
-          title: 'Quarterly Performance',
-          description: 'Quarterly financial data table',
-          headers: {},
-          data: []
-        } as QuarterlyTableBlock;
-
-      case 'revenueChart':
-        return {
-          ...baseBlock,
-          title: 'Revenue Chart',
-          description: 'Visual revenue growth trends',
-          chartConfig: {
-            chartType: 'line',
-            chartColor: '#10B981',
-            showLegend: true,
-            showGrid: true,
-            showSummary: true
-          }
-        } as RevenueChartBlock;
-
-      case 'cogsChart':
-        return {
-          ...baseBlock,
-          title: 'COGS Chart',
-          description: 'Cost of goods sold trends',
-          chartConfig: {
-            chartType: 'bar',
-            chartColor: '#F59E0B',
-            showLegend: true,
-            showGrid: true,
-            showSummary: true
-          }
-        } as COGSChartBlock;
-
-      case 'expensesChart':
-        return {
-          ...baseBlock,
-          title: 'Expenses Chart',
-          description: 'Operating expenses trends',
-          chartConfig: {
-            chartType: 'line',
-            chartColor: '#EF4444',
-            showLegend: true,
-            showGrid: true,
-            showSummary: true
-          }
-        } as ExpensesChartBlock;
-
-      case 'glAccountChart':
-        return {
-          ...baseBlock,
-          title: 'GL Account Chart',
-          description: 'Compare GL account groups and trends over time',
-          chartConfig: {
-            chartType: 'line',
-            chartColor: '#f59e0b', // Amber theme for GL Account Chart
-            showLegend: true,
-            showGrid: true,
-            showSummary: true,
-            groupsToShow: ['revenue', 'cogs'],
-            dateRange: {
-              startMonth: '',
-              endMonth: '',
-            },
-            groupsConfig: {
-              revenue: {
-                chartType: 'line',
-                color: '#3b82f6',
-                category: 'incomeStatement',
-                enabled: true,
-              },
-              cogs: {
-                chartType: 'bar',
-                color: '#ef4444',
-                category: 'incomeStatement',
-                enabled: true,
-              },
-            },
-          }
-        } as GLAccountChartBlock;
-
-      case 'glAccountComparison':
-        return {
-          ...baseBlock,
-          title: 'GL Account Comparison',
-          comparisonMode: 'previous',
-          accounts: [],
-          showValues: true,
-          showPercentages: true,
-          sortBy: 'value',
-          sortOrder: 'desc',
-          showGrid: true
-        } as GLAccountComparisonBlock;
-
-      case 'profitabilityGraph':
-        return {
-          ...baseBlock,
-          title: 'Profitability Graph',
-          description: 'Revenue vs costs analysis'
-        } as ProfitabilityGraphBlock;
-
-      case 'kpiProfitabilityChart':
-        return {
-          ...baseBlock,
-          title: 'KPI Profitability Chart',
-          description: 'Profitability metrics chart visualization',
-          chartConfig: {
-            chartType: 'line',
-            chartColor: '#22c55e',
-            showLegend: true,
-            showGrid: true,
-            metricsToShow: [
-              'revenue',
-              'grossProfit',
-              'operatingProfit',
-              'grossProfitMargin',
-              'operatingProfitMargin',
-            ],
-          }
-        } as KPIProfitabilityChartBlock;
-
-      case 'kpiProfitabilityTable':
-        return {
-          ...baseBlock,
-          title: 'KPI Profitability Table',
-          description: 'Profitability KPI cards and data table',
-          tableConfig: {
-            showSummary: true,
-            showTable: true,
-            metricsToShow: [
-              'revenue',
-              'grossProfit',
-              'operatingProfit',
-              'grossProfitMargin',
-              'operatingProfitMargin',
-            ],
-          }
-        } as KPIProfitabilityTableBlock;
-
-      case 'kpiLiquidityChart':
-        return {
-          ...baseBlock,
-          title: 'KPI Liquidity Chart',
-          description: 'Liquidity metrics chart visualization',
-          chartConfig: {
-            chartType: 'line',
-            chartColor: '#3b82f6',
-            showLegend: true,
-            showGrid: true,
-            metricsToShow: [
-              'currentRatio',
-              'quickRatio',
-              'cashRatio',
-              'workingCapital',
-            ],
-          }
-        } as KPILiquidityChartBlock;
-
-      case 'kpiLiquidityTable':
-        return {
-          ...baseBlock,
-          title: 'KPI Liquidity Table',
-          description: 'Liquidity KPI cards and data table',
-          tableConfig: {
-            showSummary: true,
-            showTable: true,
-            metricsToShow: [
-              'currentRatio',
-              'quickRatio',
-              'cashRatio',
-              'workingCapital',
-            ],
-          }
-        } as KPILiquidityTableBlock;
-
-      case 'kpiEfficiencyChart':
-        return {
-          ...baseBlock,
-          title: 'KPI Efficiency Chart',
-          description: 'Efficiency metrics chart visualization',
-          chartConfig: {
-            chartType: 'line',
-            chartColor: '#f59e0b',
-            showLegend: true,
-            showGrid: true,
-            metricsToShow: [
-              'assetTurnover',
-              'inventoryTurnover',
-              'receivablesTurnover',
-              'payablesTurnover',
-            ],
-          }
-        } as KPIEfficiencyChartBlock;
-
-      case 'kpiEfficiencyTable':
-        return {
-          ...baseBlock,
-          title: 'KPI Efficiency Table',
-          description: 'Efficiency KPI cards and data table',
-          tableConfig: {
-            showSummary: true,
-            showTable: true,
-            metricsToShow: [
-              'assetTurnover',
-              'inventoryTurnover',
-              'receivablesTurnover',
-              'payablesTurnover',
-            ],
-          }
-        } as KPIEfficiencyTableBlock;
-
-      case 'footer':
-        return {
-          ...baseBlock,
-          companyText: 'Your Company Name',
-          copyrightText: `© ${new Date().getFullYear()} All rights reserved.`
-        } as FooterBlock;
-
-      case 'columnWrapper':
-        return {
-          ...baseBlock,
-          columns: [[], []],
-          columnCount: 2
-        } as ColumnWrapper;
-
-      case 'pageBreak':
-        return {
-          ...baseBlock,
-          label: 'Page Break'
-        } as PageBreakBlock;
-
-      case 'banner':
-        return {
-          ...baseBlock,
-          text: 'Banner Text',
-          backgroundColor: '#3B82F6',
-          textColor: '#FFFFFF',
-          alignment: 'center'
-        } as BannerBlock;
-
-      case 'media':
-        return {
-          ...baseBlock,
-          mediaType: 'image',
-          title: 'Media Block',
-          caption: 'Add your media here',
-          url: '',
-          alt: 'Media content'
-        } as MediaBlock;
-
-      case 'gridMedia':
-        return {
-          ...baseBlock,
-          title: 'Media Grid',
-          description: 'Multiple images in a grid',
-          mediaItems: []
-        } as GridMediaBlock;
-
-      case 'glRevenueVsExpensesChart':
-        return {
-          ...baseBlock,
-          title: 'Revenue vs Expenses Analysis',
-          description: 'Compare revenue and expense trends over time',
-          chartConfig: {
-            chartType: 'line',
-            chartColor: '#10b981', // Emerald theme
-            showLegend: true,
-            showGrid: true,
-            showSummary: true,
-            groupsToShow: ['revenue', 'opex'],
-            dateRange: {
-              startMonth: '',
-              endMonth: '',
-            },
-            groupsConfig: {
-              revenue: {
-                chartType: 'line',
-                color: '#10b981', // Emerald for revenue
-                category: 'incomeStatement',
-                enabled: true,
-              },
-              opex: {
-                chartType: 'line',
-                color: '#ef4444', // Red for expenses
-                category: 'incomeStatement',
-                enabled: true,
-              },
-            },
-          }
-        } as any; // Will need proper type definition
-
-      case 'glExpensesAnalysis':
-        return {
-          ...baseBlock,
-          title: 'Expenses Analysis',
-          width: 98.67,
-          comparisonMode: 'next',
-          accounts: [
-            {
-              id: '6000',
-              color: '#3B82F6',
-              label: 'Expenses',
-              enabled: true,
-            },
-            {
-              id: '6650',
-              color: '#10B981',
-              label: 'IT Expenses',
-              enabled: true,
-            },
-            {
-              id: '6100',
-              color: '#F59E0B',
-              label: 'G&A Expenses',
-              enabled: true,
-            },
-            {
-              id: '6600',
-              color: '#EF4444',
-              label: 'Facilities Related Expenses',
-              enabled: true,
-            },
-            {
-              id: '6400',
-              color: '#06B6D4',
-              label: 'T&E Expenses',
-              enabled: true,
-            },
-            {
-              id: '6750',
-              color: '#06B6D4',
-              label: 'Marketing Expenses',
-              enabled: true,
-            },
-          ],
-          showGrid: true,
-          sortBy: 'value',
-          sortOrder: 'desc',
-          showValues: true,
-          showPercentages: true,
-        } as any; // Will need proper type definition
-
-      default:
-        return baseBlock;
-    }
-  };
-
-  const createBlockWithGridLayout = (blockType: string, partialBlock: Partial<Block> = {}): Block => {
-    const width = getBlockDefaultWidth(blockType);
-    const height = getBlockDefaultHeight(blockType);
-
-    const position = findOptimalPosition(width, height, blocks);
-    const baseBlock: Block = {
-      id: generateId(),
-      type: blockType,
-      position: blocks.length,
-
-      x: position.x,
-      y: position.y,
-      w: width,
-      h: height,
-      ...partialBlock
-    } as Block;
-
-    switch (blockType) {
-      case 'text':
-        return {
-          ...baseBlock,
-          content: '',
-          style: 'paragraph'
-        } as TextBlock;
-
-      case 'metrics':
-        const metricsBlock: MetricsBlock = {
-          ...baseBlock,
-          type: 'metrics',
-          title: 'Metrics Cards',
-          description: 'Display key financial metrics',
-          layout: 'grid',
-          cardsPerRow: 4,
-          cardSize: 'medium',
-          availableCards: [
-            {
-              id: 'revenue',
-              type: 'revenue',
-              label: 'Q4 Revenue',
-              value: '$0K',
-              icon: 'DollarSign',
-              color: '#10B981',
-              isVisible: true,
-              rowIndex: 0,
-              columnIndex: 0
-            },
-            {
-              id: 'profitMargin',
-              type: 'profitMargin',
-              label: 'Profit Margin',
-              value: '0%',
-              icon: 'TrendingUp',
-              color: '#3B82F6',
-              isVisible: true,
-              rowIndex: 0,
-              columnIndex: 1
-            },
-            {
-              id: 'yoyGrowth',
-              type: 'yoyGrowth',
-              label: 'YoY Growth',
-              value: '0%',
-              icon: 'ArrowUp',
-              color: '#8B5CF6',
-              isVisible: true,
-              rowIndex: 0,
-              columnIndex: 2
-            },
-            {
-              id: 'roi',
-              type: 'roi',
-              label: 'ROI',
-              value: '0%',
-              icon: 'Target',
-              color: '#F59E0B',
-              isVisible: true,
-              rowIndex: 0,
-              columnIndex: 3
-            }
-          ],
-          metrics: {
-            q4Revenue: '$0K',
-            profitMargin: '0%',
-            yoyGrowth: '0%',
-            roi: '0%'
-          }
-        };
-        return metricsBlock;
-
-      case 'executiveSummary':
-        return {
-          ...baseBlock,
-          title: 'Executive Summary',
-          description: 'Key highlights and performance overview',
-          content: '',
-          items: []
-        } as ExecutiveSummaryBlock;
-
-      case 'kpiResults':
-        return {
-          ...baseBlock,
-          title: 'KPI Results',
-          description: 'Key performance indicators with trends and sparklines',
-          items: [],
-          kpiConfig: {
-            showSummary: true,
-            showSparklines: true,
-            showDeltas: true,
-            metricsToShow: ['total-revenue', 'revenue-growth', 'gross-margin', 'npatm'],
-            dateRange: { startMonth: '', endMonth: '' }
-          }
-        } as KpiResultsBlock;
-
-      case 'incomeStatement':
-        return {
-          ...baseBlock,
-          title: 'Income Statement',
-          description: 'Income statement table',
-          tableData: []
-        } as IncomeStatementBlock;
-
-      case 'balanceSheet':
-        return {
-          ...baseBlock,
-          title: 'Balance Sheet',
-          description: 'Balance sheet table',
-          tableData: []
-        } as BalanceSheetBlock;
-
-      case 'cashFlow':
-        return {
-          ...baseBlock,
-          title: 'Cash Flow',
-          description: 'Cash flow table',
-          tableData: [],
-          cashFlowData: {}
-        } as CashFlowBlock;
-
-      case 'futureOutlook':
-        return {
-          ...baseBlock,
-          title: 'Future Outlook',
-          description: 'Future outlook and projections',
-          content: ''
-        } as FutureOutlookBlock;
-
-      case 'individualMetric':
-        return {
-          ...baseBlock,
-          metricType: 'revenue',
-          title: 'Revenue',
-          description: 'Total revenue metric',
-          category: 'profitability'
-        } as IndividualMetricBlock;
-
-      case 'groupedMetrics':
-        return {
-          ...baseBlock,
-          title: 'Grouped Metrics',
-          description: 'Multiple metrics in a grid',
-          metricsToShow: ['total-revenue', 'gross-profit'],
-          layout: 'grid'
-        } as GroupedMetricsBlock;
-
-      case 'financialAnalysis':
-        return {
-          ...baseBlock,
-          title: 'Financial Analysis',
-          description: 'Revenue and expense analysis',
-          layout: 'grid',
-          items: []
-        } as FinancialAnalysisBlock;
-
-      case 'quarterlyTable':
-        return {
-          ...baseBlock,
-          title: 'Quarterly Performance',
-          description: 'Quarterly financial data table',
-          headers: {},
-          data: []
-        } as QuarterlyTableBlock;
-
-      case 'revenueChart':
-        return {
-          ...baseBlock,
-          title: 'Revenue Chart',
-          description: 'Visual revenue growth trends',
-          chartConfig: {
-            chartType: 'line',
-            chartColor: '#10B981',
-            showLegend: true,
-            showGrid: true,
-            showSummary: true
-          }
-        } as RevenueChartBlock;
-
-      case 'cogsChart':
-        return {
-          ...baseBlock,
-          title: 'COGS Chart',
-          description: 'Cost of goods sold trends',
-          chartConfig: {
-            chartType: 'bar',
-            chartColor: '#F59E0B',
-            showLegend: true,
-            showGrid: true,
-            showSummary: true
-          }
-        } as COGSChartBlock;
-
-      case 'expensesChart':
-        return {
-          ...baseBlock,
-          title: 'Expenses Chart',
-          description: 'Operating expenses trends',
-          chartConfig: {
-            chartType: 'line',
-            chartColor: '#EF4444',
-            showLegend: true,
-            showGrid: true,
-            showSummary: true
-          }
-        } as ExpensesChartBlock;
-
-      case 'glAccountChart':
-        return {
-          ...baseBlock,
-          title: 'GL Account Chart',
-          description: 'Compare GL account groups and trends over time',
-          chartConfig: {
-            chartType: 'line',
-            chartColor: '#f59e0b', // Amber theme for GL Account Chart
-            showLegend: true,
-            showGrid: true,
-            showSummary: true,
-            groupsToShow: ['revenue', 'cogs'],
-            dateRange: {
-              startMonth: '',
-              endMonth: '',
-            },
-            groupsConfig: {
-              revenue: {
-                chartType: 'line',
-                color: '#3b82f6',
-                category: 'incomeStatement',
-                enabled: true,
-              },
-              cogs: {
-                chartType: 'bar',
-                color: '#ef4444',
-                category: 'incomeStatement',
-                enabled: true,
-              },
-            },
-          }
-        } as GLAccountChartBlock;
-
-      case 'glAccountComparison':
-        return {
-          ...baseBlock,
-          title: 'GL Account Comparison',
-          comparisonMode: 'previous',
-          accounts: [],
-          showValues: true,
-          showPercentages: true,
-          sortBy: 'value',
-          sortOrder: 'desc',
-          showGrid: true
-        } as GLAccountComparisonBlock;
-
-      case 'profitabilityGraph':
-        return {
-          ...baseBlock,
-          title: 'Profitability Graph',
-          description: 'Revenue vs costs analysis'
-        } as ProfitabilityGraphBlock;
-
-      case 'kpiProfitabilityChart':
-        return {
-          ...baseBlock,
-          title: 'KPI Profitability Chart',
-          description: 'Profitability metrics chart visualization',
-          chartConfig: {
-            chartType: 'line',
-            chartColor: '#22c55e',
-            showLegend: true,
-            showGrid: true,
-            metricsToShow: [
-              'revenue',
-              'grossProfit',
-              'operatingProfit',
-              'grossProfitMargin',
-              'operatingProfitMargin',
-            ],
-          }
-        } as KPIProfitabilityChartBlock;
-
-      case 'kpiProfitabilityTable':
-        return {
-          ...baseBlock,
-          title: 'KPI Profitability Table',
-          description: 'Profitability KPI cards and data table',
-          tableConfig: {
-            showSummary: true,
-            showTable: true,
-            metricsToShow: [
-              'revenue',
-              'grossProfit',
-              'operatingProfit',
-              'grossProfitMargin',
-              'operatingProfitMargin',
-            ],
-          }
-        } as KPIProfitabilityTableBlock;
-
-      case 'kpiLiquidityChart':
-        return {
-          ...baseBlock,
-          title: 'KPI Liquidity Chart',
-          description: 'Liquidity metrics chart visualization',
-          chartConfig: {
-            chartType: 'line',
-            chartColor: '#3b82f6',
-            showLegend: true,
-            showGrid: true,
-            metricsToShow: [
-              'currentRatio',
-              'quickRatio',
-              'cashRatio',
-              'workingCapital',
-            ],
-          }
-        } as KPILiquidityChartBlock;
-
-      case 'kpiLiquidityTable':
-        return {
-          ...baseBlock,
-          title: 'KPI Liquidity Table',
-          description: 'Liquidity KPI cards and data table',
-          tableConfig: {
-            showSummary: true,
-            showTable: true,
-            metricsToShow: [
-              'currentRatio',
-              'quickRatio',
-              'cashRatio',
-              'workingCapital',
-            ],
-          }
-        } as KPILiquidityTableBlock;
-
-      case 'kpiEfficiencyChart':
-        return {
-          ...baseBlock,
-          title: 'KPI Efficiency Chart',
-          description: 'Efficiency metrics chart visualization',
-          chartConfig: {
-            chartType: 'line',
-            chartColor: '#f59e0b',
-            showLegend: true,
-            showGrid: true,
-            metricsToShow: [
-              'assetTurnover',
-              'inventoryTurnover',
-              'receivablesTurnover',
-              'payablesTurnover',
-            ],
-          }
-        } as KPIEfficiencyChartBlock;
-
-      case 'kpiEfficiencyTable':
-        return {
-          ...baseBlock,
-          title: 'KPI Efficiency Table',
-          description: 'Efficiency KPI cards and data table',
-          tableConfig: {
-            showSummary: true,
-            showTable: true,
-            metricsToShow: [
-              'assetTurnover',
-              'inventoryTurnover',
-              'receivablesTurnover',
-              'payablesTurnover',
-            ],
-          }
-        } as KPIEfficiencyTableBlock;
-
-      case 'footer':
-        return {
-          ...baseBlock,
-          companyText: 'Your Company Name',
-          copyrightText: `© ${new Date().getFullYear()} All rights reserved.`
-        } as FooterBlock;
-
-      case 'columnWrapper':
-        return {
-          ...baseBlock,
-          columns: [[], []],
-          columnCount: 2
-        } as ColumnWrapper;
-
-      case 'pageBreak':
-        return {
-          ...baseBlock,
-          label: 'Page Break'
-        } as PageBreakBlock;
-
-      case 'banner':
-        return {
-          ...baseBlock,
-          text: 'Banner Text',
-          backgroundColor: '#3B82F6',
-          textColor: '#FFFFFF',
-          alignment: 'center'
-        } as BannerBlock;
-
-      case 'media':
-        return {
-          ...baseBlock,
-          mediaType: 'image',
-          title: 'Media Block',
-          caption: 'Add your media here',
-          url: '',
-          alt: 'Media content'
-        } as MediaBlock;
-
-      case 'gridMedia':
-        return {
-          ...baseBlock,
-          title: 'Media Grid',
-          description: 'Multiple images in a grid',
-          mediaItems: []
-        } as GridMediaBlock;
-
-      case 'glRevenueVsExpensesChart':
-        return {
-          ...baseBlock,
-          title: 'Revenue vs Expenses Analysis',
-          description: 'Compare revenue and expense trends over time',
-          chartConfig: {
-            chartType: 'line',
-            chartColor: '#10b981', // Emerald theme
-            showLegend: true,
-            showGrid: true,
-            showSummary: true,
-            groupsToShow: ['revenue', 'opex'],
-            dateRange: {
-              startMonth: '',
-              endMonth: '',
-            },
-            groupsConfig: {
-              revenue: {
-                chartType: 'line',
-                color: '#10b981', // Emerald for revenue
-                category: 'incomeStatement',
-                enabled: true,
-              },
-              opex: {
-                chartType: 'line',
-                color: '#ef4444', // Red for expenses
-                category: 'incomeStatement',
-                enabled: true,
-              },
-            },
-          }
-        } as any; // Will need proper type definition
-
-      case 'glExpensesAnalysis':
-        return {
-          ...baseBlock,
-          title: 'Expenses Analysis',
-          width: 98.67,
-          comparisonMode: 'next',
-          accounts: [
-            {
-              id: '6000',
-              color: '#3B82F6',
-              label: 'Expenses',
-              enabled: true,
-            },
-            {
-              id: '6650',
-              color: '#10B981',
-              label: 'IT Expenses',
-              enabled: true,
-            },
-            {
-              id: '6100',
-              color: '#F59E0B',
-              label: 'G&A Expenses',
-              enabled: true,
-            },
-            {
-              id: '6600',
-              color: '#EF4444',
-              label: 'Facilities Related Expenses',
-              enabled: true,
-            },
-            {
-              id: '6400',
-              color: '#06B6D4',
-              label: 'T&E Expenses',
-              enabled: true,
-            },
-            {
-              id: '6750',
-              color: '#06B6D4',
-              label: 'Marketing Expenses',
-              enabled: true,
-            },
-          ],
-          showGrid: true,
-          sortBy: 'value',
-          sortOrder: 'desc',
-          showValues: true,
-          showPercentages: true,
-        } as any; // Will need proper type definition
-
-      default:
-        return baseBlock;
-    }
-  };
-
-
-
-  const handleSelectBlock = (blockType: string) => {
-
-    // Use functional update if available (like dashboard), otherwise use direct approach
-    if (onChangeFn) {
-      onChangeFn((prevBlocks) => {
-        const newBlock = createBlockWithGridLayoutFromBlocks(blockType, prevBlocks);
-        const updatedBlocks = [...prevBlocks, newBlock];
-        return updatedBlocks;
+        seen.add(id);
+        return id === b.id ? b : ({ ...b, id } as Block);
       });
-    } else {
-      const newBlock = createBlockWithGridLayout(blockType);
+      if (changed) {
+        onChange(normalized);
+      }
+    }, [blocks, onChange]);
 
-      const existingIds = blocks.map(b => b.id);
-      if (existingIds.includes(newBlock.id)) {
-        console.error('🚨 DUPLICATE ID DETECTED!', newBlock.id);
+    // Quick resize functionality matching board.tsx
+    const quickResizeBlock = (
+      blockId: string,
+      size: "small" | "medium" | "large" | "wide" | "tall"
+    ) => {
+      const sizeMap = {
+        small: { w: 3, h: 2 },
+        medium: { w: 6, h: 4 },
+        large: { w: 8, h: 6 },
+        wide: { w: 10, h: 3 },
+        tall: { w: 4, h: 8 },
+      };
+
+      const newSize = sizeMap[size];
+      const targetBlock = blocks.find((b) => b.id === blockId);
+      if (!targetBlock) return;
+
+      const updatedBlocks = blocks.map((block) => {
+        if (block.id === blockId) {
+          const blockOption = blockOptions.find(
+            (opt) => opt.type === block.type
+          );
+          if (!blockOption) return block;
+
+          const w = Math.max(
+            blockOption.minWidth,
+            Math.min(blockOption.maxWidth, newSize.w)
+          );
+          const h = Math.max(
+            blockOption.minHeight,
+            Math.min(blockOption.maxHeight, newSize.h)
+          );
+
+          return { ...block, w, h };
+        }
+        return block;
+      });
+
+      // Update stored layouts to preserve current positions but change the resized block
+      if (Object.keys(storedLayouts).length > 0) {
+        const newStoredLayouts = { ...storedLayouts };
+        Object.keys(newStoredLayouts).forEach((breakpoint) => {
+          if (newStoredLayouts[breakpoint]) {
+            newStoredLayouts[breakpoint] = newStoredLayouts[breakpoint].map(
+              (item: any) => {
+                if (item.i === blockId) {
+                  const blockOption = blockOptions.find(
+                    (opt) => opt.type === targetBlock.type
+                  );
+                  if (blockOption) {
+                    const w = Math.max(
+                      blockOption.minWidth,
+                      Math.min(blockOption.maxWidth, newSize.w)
+                    );
+                    const h = Math.max(
+                      blockOption.minHeight,
+                      Math.min(blockOption.maxHeight, newSize.h)
+                    );
+                    return { ...item, w, h };
+                  }
+                }
+                return item;
+              }
+            );
+          }
+        });
+        setStoredLayouts(newStoredLayouts);
+      }
+      onChange(updatedBlocks);
+    };
+
+    // Enable auto-height for new blocks
+    useEffect(() => {
+      blocks.forEach((block) => {
+        if (!autoHeightEnabled.current.has(block.id)) {
+          autoHeightEnabled.current.set(block.id, true);
+        }
+      });
+    }, [blocks]);
+
+    // Cleanup timeout on unmount
+    useEffect(() => {
+      return () => {
+        if (gridUpdateTimeoutRef.current) {
+          clearTimeout(gridUpdateTimeoutRef.current);
+        }
+      };
+    }, []);
+
+    // Auto-height update function for blocks
+    const updateBlockHeight = useCallback(
+      (blockId: string, newGridUnits: number) => {
+        // Set flag to prevent overlapping blocks system from interfering
+        isAutoHeightUpdating.current = true;
+
+        // Check if auto-height is enabled for this block
+        if (autoHeightEnabled.current.get(blockId) === false) {
+          isAutoHeightUpdating.current = false;
+          return;
+        }
+
+        const block = blocks.find((b) => b.id === blockId);
+        if (!block) {
+          isAutoHeightUpdating.current = false;
+          return;
+        }
+
+        if (block.h === newGridUnits) {
+          isAutoHeightUpdating.current = false;
+          return;
+        }
+
+        // Updating block height
+
+        // Add visual feedback class
+        const blockElement = blockRefsMap.current.get(blockId);
+        if (blockElement) {
+          blockElement.classList.add("auto-height-updating");
+          setTimeout(() => {
+            blockElement.classList.remove("auto-height-updating");
+          }, 400);
+        }
+
+        // Update stored layouts to reflect the new height
+        if (Object.keys(storedLayouts).length > 0) {
+          const newStoredLayouts = { ...storedLayouts };
+          Object.keys(newStoredLayouts).forEach((breakpoint) => {
+            if (newStoredLayouts[breakpoint]) {
+              newStoredLayouts[breakpoint] = newStoredLayouts[breakpoint].map(
+                (item: any) => {
+                  if (item.i === blockId) {
+                    return { ...item, h: newGridUnits };
+                  }
+                  return item;
+                }
+              );
+            }
+          });
+          setStoredLayouts(newStoredLayouts);
+        } else {
+          // If no stored layouts, create them from current layout to preserve manual changes
+          const baseLayout =
+            currentLayoutRef.current.length > 0
+              ? currentLayoutRef.current
+              : generatedLayout;
+          // Creating new stored layouts
+          const newLayouts = {
+            lg: baseLayout.map((item) =>
+              item.i === blockId ? { ...item, h: newGridUnits } : item
+            ),
+            md: baseLayout.map((item) =>
+              item.i === blockId ? { ...item, h: newGridUnits } : item
+            ),
+            sm: baseLayout.map((item) =>
+              item.i === blockId ? { ...item, h: newGridUnits } : item
+            ),
+            xs: baseLayout.map((item) =>
+              item.i === blockId ? { ...item, h: newGridUnits } : item
+            ),
+            xxs: baseLayout.map((item) =>
+              item.i === blockId ? { ...item, h: newGridUnits } : item
+            ),
+          };
+          setStoredLayouts(newLayouts);
+        }
+
+        // Update block dimensions
+        const updatedBlocks = blocks.map((b) =>
+          b.id === blockId ? { ...b, h: newGridUnits } : b
+        );
+        onChange(updatedBlocks);
+
+        // Force immediate visual update by updating the block element directly
+        const targetBlockElement = blockRefsMap.current.get(blockId);
+        if (targetBlockElement) {
+          // Force immediate style update with exact pixel height
+          const exactHeight = newGridUnits * (rowHeight + 16);
+
+          // Remove any existing height constraints
+          targetBlockElement.style.height = "";
+          targetBlockElement.style.minHeight = "";
+          targetBlockElement.style.maxHeight = "";
+
+          // Force a reflow
+          targetBlockElement.offsetHeight;
+
+          // Set new height with !important to override React Grid Layout
+          targetBlockElement.style.setProperty(
+            "height",
+            `${exactHeight}px`,
+            "important"
+          );
+          targetBlockElement.style.setProperty(
+            "min-height",
+            `${exactHeight}px`,
+            "important"
+          );
+          targetBlockElement.style.setProperty(
+            "max-height",
+            `${exactHeight}px`,
+            "important"
+          );
+          targetBlockElement.style.setProperty(
+            "transition",
+            "height 0.3s ease-out",
+            "important"
+          );
+
+          // Force immediate reflow
+          targetBlockElement.offsetHeight;
+
+          // Add visual feedback class
+          targetBlockElement.classList.add("height-updating");
+          // Applied height to block
+
+          // Remove class immediately to prevent visual lag
+          setTimeout(() => {
+            targetBlockElement.classList.remove("height-updating");
+          }, 100);
+        }
+
+        // Single immediate grid update - no multiple re-renders to prevent bouncing
+        setGridKey((prev) => prev + 1);
+        lastGridUpdateRef.current = Date.now();
+
+        // Reset flag immediately after update
+        isAutoHeightUpdating.current = false;
+      },
+      [blocks, onChange, storedLayouts]
+    );
+
+    // Enhanced resize handlers with visual feedback (from board.tsx)
+    const handleResizeStart = (
+      layout: any,
+      oldItem: any,
+      newItem: any,
+      placeholder: any,
+      e: any,
+      element: any
+    ) => {
+      // Add resizing class to the grid container for visual feedback
+      const gridContainer = document.querySelector(".react-grid-layout");
+      if (gridContainer) {
+        gridContainer.classList.add("resizing");
+      }
+    };
+
+    // Removed onResize handler to test pure React Grid Layout behavior
+
+    const handleResizeStop = (
+      layout: any,
+      oldItem: any,
+      newItem: any,
+      placeholder: any,
+      e: any,
+      element: any
+    ) => {
+      // Resize stop for block
+
+      // Remove resizing class from the grid container
+      const gridContainer = document.querySelector(".react-grid-layout");
+      if (gridContainer) {
+        gridContainer.classList.remove("resizing");
       }
 
-      // Dashboard's approach: Single state update, let React Grid Layout handle the rest
-      const updatedBlocks = [...blocks, newBlock];
-      onChange(updatedBlocks);
-    }
-    setShowBlockSelector(false);
-  };
+      // Trigger auto-height recalculation only if width actually changed - WITH DELAY
+      const widthChanged = oldItem.w !== newItem.w;
+      if (widthChanged) {
+        // Width changed for block - scheduling auto-height
 
-  // Handle block update
-  const handleBlockUpdate = (updatedBlock: Block) => {
-    const updatedBlocks = blocks.map(block =>
-      block.id === updatedBlock.id ? updatedBlock : block
-    );
-    onChange(updatedBlocks);
-  };
+        // Clear any existing timeout for this block to prevent double triggers
+        const existingTimeout = gridUpdateTimeoutRef.current;
+        if (existingTimeout) {
+          clearTimeout(existingTimeout);
+        }
 
-  // Handle block deletion
-  const handleBlockDelete = (blockId: string) => {
-    const filteredBlocks = blocks.filter(block => block.id !== blockId);
-    onChange(filteredBlocks);
-  };
-
-  // Function to validate and constrain element dimensions (from board.tsx)
-  const validateElementDimensions = (block: Block): Block => {
-    const blockOption = blockOptions.find(opt => opt.type === block.type);
-    if (!blockOption) return block;
-
-    // Apply blockOptions constraints
-    const constrainedWidth = Math.max(blockOption.minWidth, Math.min(blockOption.maxWidth, block.w || blockOption.defaultWidth));
-    const constrainedHeight = Math.max(blockOption.minHeight, Math.min(blockOption.maxHeight, block.h || blockOption.defaultHeight));
-
-    return {
-      ...block,
-      w: constrainedWidth,
-      h: constrainedHeight,
+        // Wait longer to ensure user is completely done resizing
+        gridUpdateTimeoutRef.current = setTimeout(() => {
+          // Double-check we're not still resizing
+          if (!document.querySelector(".react-grid-layout.resizing")) {
+            // Triggering auto-height after resize complete
+            const blockElement = blockRefsMap.current.get(oldItem.i);
+            if (blockElement) {
+              const customEvent = new CustomEvent("force-remeasure", {
+                detail: {
+                  blockId: oldItem.i,
+                  reason: "resize-complete",
+                  oldWidth: oldItem.w,
+                  newWidth: newItem.w,
+                },
+              });
+              blockElement.dispatchEvent(customEvent);
+            }
+          } else {
+            // Skipping auto-height - still resizing
+          }
+          gridUpdateTimeoutRef.current = null;
+        }, 1000); // Wait 1 second to ensure user is done
+      } else {
+        // No width change for block - skipping auto-height trigger
+      }
     };
-  };
 
-  // Function to refresh all elements with latest constraints from blockOptions
-  const refreshAllBlockConstraints = () => {
-    const updatedBlocks = blocks.map(validateElementDimensions);
-    onChange(updatedBlocks);
-  };
+    const handleDragStart = (
+      layout: any,
+      oldItem: any,
+      newItem: any,
+      placeholder: any,
+      e: any,
+      element: any
+    ) => {
+      // Add dragging class to the grid container
+      const gridContainer = document.querySelector(".react-grid-layout");
+      if (gridContainer) {
+        gridContainer.classList.add("dragging");
+      }
+    };
 
-  // Function to reset all elements to their new default dimensions from blockOptions
-  const resetAllBlocksToDefaults = () => {
-    const updatedBlocks = blocks.map((block) => {
-      const blockOption = blockOptions.find(opt => opt.type === block.type);
+    const handleDragStop = (
+      layout: any,
+      oldItem: any,
+      newItem: any,
+      placeholder: any,
+      e: any,
+      element: any
+    ) => {
+      // Remove dragging class from the grid container
+      const gridContainer = document.querySelector(".react-grid-layout");
+      if (gridContainer) {
+        gridContainer.classList.remove("dragging");
+      }
+    };
+
+    // Handle drop functionality
+    const handleDrop = useCallback((layout: any, item: any, e: any) => {
+      // Handle drop logic here
+    }, []);
+
+    const handleDropDragOver = useCallback((e: any) => {
+      // Handle drop drag over logic here
+      e.preventDefault();
+      return false;
+    }, []);
+
+    const findOptimalPosition = (
+      newWidth: number,
+      newHeight: number,
+      existingBlocks: Block[]
+    ): { x: number; y: number } => {
+      if (existingBlocks.length === 0) {
+        return { x: 0, y: 0 };
+      }
+
+      let x = 0;
+      let y = 0;
+      let attempts = 0;
+      const maxAttempts = 100; // Prevent infinite loops
+
+      while (attempts < maxAttempts) {
+        let canPlace = true;
+
+        // Check if this position overlaps with any existing block (DASHBOARD'S EXACT LOGIC)
+        for (const block of existingBlocks) {
+          const blockX = block.x || 0;
+          const blockY = block.y || 0;
+          const blockWidth = block.w || getBlockDefaultWidth(block.type);
+          const blockHeight = block.h || getBlockDefaultHeight(block.type);
+
+          // Dashboard's collision detection logic
+          if (
+            x < blockX + blockWidth &&
+            x + newWidth > blockX &&
+            y < blockY + blockHeight &&
+            y + newHeight > blockY
+          ) {
+            canPlace = false;
+            break;
+          }
+        }
+
+        if (canPlace) {
+          return { x, y };
+        }
+
+        // Try next position (move right, then down)
+        x += 1;
+        if (x + newWidth > 12) {
+          // Grid width limit
+          x = 0;
+          y += 1;
+        }
+
+        attempts++;
+      }
+
+      // Fallback: place at the bottom (DASHBOARD'S EXACT LOGIC)
+      const maxY = Math.max(
+        0,
+        ...existingBlocks.map(
+          (block) =>
+            (block.y || 0) + (block.h || getBlockDefaultHeight(block.type))
+        )
+      );
+      return { x: 0, y: maxY };
+    };
+
+    const generateId = () =>
+      `block-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+    const createBlockWithGridLayoutFromBlocks = (
+      blockType: string,
+      existingBlocks: Block[],
+      partialBlock: Partial<Block> = {}
+    ): Block => {
+      const width = getBlockDefaultWidth(blockType);
+      const height = getBlockDefaultHeight(blockType);
+
+      // Dashboard approach: Don't pre-position, let React Grid Layout handle it
+      // Use dashboard's optimal positioning algorithm ONLY for our collision detection
+      const position = findOptimalPosition(width, height, existingBlocks);
+      const baseBlock: Block = {
+        id: generateId(),
+        type: blockType,
+        position: existingBlocks.length,
+        // Use calculated position from findOptimalPosition
+        x: position.x,
+        y: position.y,
+        w: width,
+        h: height,
+        static: false,
+        // Merge any specific properties for this block type
+        ...partialBlock,
+      };
+      // Handle specific block types with default data
+      switch (blockType) {
+        case "text":
+          return {
+            ...baseBlock,
+            content: "",
+            style: "paragraph",
+          } as TextBlock;
+
+        case "metrics":
+          const metricsBlock: MetricsBlock = {
+            ...baseBlock,
+            type: "metrics",
+            title: "Metrics Cards",
+            description: "Display key financial metrics",
+            layout: "grid",
+            cardsPerRow: 4,
+            cardSize: "medium",
+            availableCards: [
+              {
+                id: "revenue",
+                type: "revenue",
+                label: "Q4 Revenue",
+                value: "$0K",
+                icon: "DollarSign",
+                color: "#10B981",
+                isVisible: true,
+                rowIndex: 0,
+                columnIndex: 0,
+              },
+              {
+                id: "profitMargin",
+                type: "profitMargin",
+                label: "Profit Margin",
+                value: "0%",
+                icon: "TrendingUp",
+                color: "#3B82F6",
+                isVisible: true,
+                rowIndex: 0,
+                columnIndex: 1,
+              },
+              {
+                id: "yoyGrowth",
+                type: "yoyGrowth",
+                label: "YoY Growth",
+                value: "0%",
+                icon: "ArrowUp",
+                color: "#8B5CF6",
+                isVisible: true,
+                rowIndex: 0,
+                columnIndex: 2,
+              },
+              {
+                id: "roi",
+                type: "roi",
+                label: "ROI",
+                value: "0%",
+                icon: "Target",
+                color: "#F59E0B",
+                isVisible: true,
+                rowIndex: 0,
+                columnIndex: 3,
+              },
+            ],
+            metrics: {
+              q4Revenue: "$0K",
+              profitMargin: "0%",
+              yoyGrowth: "0%",
+              roi: "0%",
+            },
+          };
+          return metricsBlock;
+
+        case "executiveSummary":
+          return {
+            ...baseBlock,
+            title: "Executive Summary",
+            description: "Key highlights and performance overview",
+            content: "",
+            items: [],
+          } as ExecutiveSummaryBlock;
+
+        case "kpiResults":
+          return {
+            ...baseBlock,
+            title: "KPI Results",
+            description:
+              "Key performance indicators with trends and sparklines",
+            items: [],
+            kpiConfig: {
+              showSummary: true,
+              showSparklines: true,
+              showDeltas: true,
+              metricsToShow: [
+                "total-revenue",
+                "revenue-growth",
+                "gross-margin",
+                "npatm",
+              ],
+              dateRange: { startMonth: "", endMonth: "" },
+            },
+          } as KpiResultsBlock;
+
+        case "incomeStatement":
+          return {
+            ...baseBlock,
+            title: "Income Statement",
+            description: "Income statement table",
+            tableData: [],
+          } as IncomeStatementBlock;
+
+        case "balanceSheet":
+          return {
+            ...baseBlock,
+            title: "Balance Sheet",
+            description: "Balance sheet table",
+            tableData: [],
+          } as BalanceSheetBlock;
+
+        case "cashFlow":
+          return {
+            ...baseBlock,
+            title: "Cash Flow",
+            description: "Cash flow table",
+            tableData: [],
+            cashFlowData: {},
+          } as CashFlowBlock;
+
+        case "futureOutlook":
+          return {
+            ...baseBlock,
+            title: "Future Outlook",
+            description: "Future outlook and projections",
+            content: "",
+          } as FutureOutlookBlock;
+
+        case "individualMetric":
+          return {
+            ...baseBlock,
+            metricType: "revenue",
+            title: "Revenue",
+            description: "Total revenue metric",
+            category: "profitability",
+          } as IndividualMetricBlock;
+
+        case "groupedMetrics":
+          return {
+            ...baseBlock,
+            title: "Grouped Metrics",
+            description: "Multiple metrics in a grid",
+            metricsToShow: ["total-revenue", "gross-profit"],
+            layout: "grid",
+          } as GroupedMetricsBlock;
+
+        case "financialAnalysis":
+          return {
+            ...baseBlock,
+            title: "Financial Analysis",
+            description: "Revenue and expense analysis",
+            layout: "grid",
+            items: [],
+          } as FinancialAnalysisBlock;
+
+        case "quarterlyTable":
+          return {
+            ...baseBlock,
+            title: "Quarterly Performance",
+            description: "Quarterly financial data table",
+            headers: {},
+            data: [],
+          } as QuarterlyTableBlock;
+
+        case "revenueChart":
+          return {
+            ...baseBlock,
+            title: "Revenue Chart",
+            description: "Visual revenue growth trends",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#10B981",
+              showLegend: true,
+              showGrid: true,
+              showSummary: true,
+            },
+          } as RevenueChartBlock;
+
+        case "cogsChart":
+          return {
+            ...baseBlock,
+            title: "COGS Chart",
+            description: "Cost of goods sold trends",
+            chartConfig: {
+              chartType: "bar",
+              chartColor: "#F59E0B",
+              showLegend: true,
+              showGrid: true,
+              showSummary: true,
+            },
+          } as COGSChartBlock;
+
+        case "expensesChart":
+          return {
+            ...baseBlock,
+            title: "Expenses Chart",
+            description: "Operating expenses trends",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#EF4444",
+              showLegend: true,
+              showGrid: true,
+              showSummary: true,
+            },
+          } as ExpensesChartBlock;
+
+        case "glAccountChart":
+          return {
+            ...baseBlock,
+            title: "GL Account Chart",
+            description: "Compare GL account groups and trends over time",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#f59e0b", // Amber theme for GL Account Chart
+              showLegend: true,
+              showGrid: true,
+              showSummary: true,
+              groupsToShow: ["revenue", "cogs"],
+              dateRange: {
+                startMonth: "",
+                endMonth: "",
+              },
+              groupsConfig: {
+                revenue: {
+                  chartType: "line",
+                  color: "#3b82f6",
+                  category: "incomeStatement",
+                  enabled: true,
+                },
+                cogs: {
+                  chartType: "bar",
+                  color: "#ef4444",
+                  category: "incomeStatement",
+                  enabled: true,
+                },
+              },
+            },
+          } as GLAccountChartBlock;
+
+        case "glAccountComparison":
+          return {
+            ...baseBlock,
+            title: "GL Account Comparison",
+            comparisonMode: "previous",
+            accounts: [],
+            showValues: true,
+            showPercentages: true,
+            sortBy: "value",
+            sortOrder: "desc",
+            showGrid: true,
+          } as GLAccountComparisonBlock;
+
+        case "profitabilityGraph":
+          return {
+            ...baseBlock,
+            title: "Profitability Graph",
+            description: "Revenue vs costs analysis",
+          } as ProfitabilityGraphBlock;
+
+        case "kpiProfitabilityChart":
+          return {
+            ...baseBlock,
+            title: "KPI Profitability Chart",
+            description: "Profitability metrics chart visualization",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#22c55e",
+              showLegend: true,
+              showGrid: true,
+              metricsToShow: [
+                "revenue",
+                "grossProfit",
+                "operatingProfit",
+                "grossProfitMargin",
+                "operatingProfitMargin",
+              ],
+            },
+          } as KPIProfitabilityChartBlock;
+
+        case "kpiProfitabilityTable":
+          return {
+            ...baseBlock,
+            title: "KPI Profitability Table",
+            description: "Profitability KPI cards and data table",
+            tableConfig: {
+              showSummary: true,
+              showTable: true,
+              metricsToShow: [
+                "revenue",
+                "grossProfit",
+                "operatingProfit",
+                "grossProfitMargin",
+                "operatingProfitMargin",
+              ],
+            },
+          } as KPIProfitabilityTableBlock;
+
+        case "kpiLiquidityChart":
+          return {
+            ...baseBlock,
+            title: "KPI Liquidity Chart",
+            description: "Liquidity metrics chart visualization",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#3b82f6",
+              showLegend: true,
+              showGrid: true,
+              metricsToShow: [
+                "currentRatio",
+                "quickRatio",
+                "cashRatio",
+                "workingCapital",
+              ],
+            },
+          } as KPILiquidityChartBlock;
+
+        case "kpiLiquidityTable":
+          return {
+            ...baseBlock,
+            title: "KPI Liquidity Table",
+            description: "Liquidity KPI cards and data table",
+            tableConfig: {
+              showSummary: true,
+              showTable: true,
+              metricsToShow: [
+                "currentRatio",
+                "quickRatio",
+                "cashRatio",
+                "workingCapital",
+              ],
+            },
+          } as KPILiquidityTableBlock;
+
+        case "kpiEfficiencyChart":
+          return {
+            ...baseBlock,
+            title: "KPI Efficiency Chart",
+            description: "Efficiency metrics chart visualization",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#f59e0b",
+              showLegend: true,
+              showGrid: true,
+              metricsToShow: [
+                "assetTurnover",
+                "inventoryTurnover",
+                "receivablesTurnover",
+                "payablesTurnover",
+              ],
+            },
+          } as KPIEfficiencyChartBlock;
+
+        case "kpiEfficiencyTable":
+          return {
+            ...baseBlock,
+            title: "KPI Efficiency Table",
+            description: "Efficiency KPI cards and data table",
+            tableConfig: {
+              showSummary: true,
+              showTable: true,
+              metricsToShow: [
+                "assetTurnover",
+                "inventoryTurnover",
+                "receivablesTurnover",
+                "payablesTurnover",
+              ],
+            },
+          } as KPIEfficiencyTableBlock;
+
+        case "footer":
+          return {
+            ...baseBlock,
+            companyText: "Your Company Name",
+            copyrightText: `© ${new Date().getFullYear()} All rights reserved.`,
+          } as FooterBlock;
+
+        case "columnWrapper":
+          return {
+            ...baseBlock,
+            columns: [[], []],
+            columnCount: 2,
+          } as ColumnWrapper;
+
+        case "pageBreak":
+          return {
+            ...baseBlock,
+            label: "Page Break",
+          } as PageBreakBlock;
+
+        case "banner":
+          return {
+            ...baseBlock,
+            text: "Banner Text",
+            backgroundColor: "#3B82F6",
+            textColor: "#FFFFFF",
+            alignment: "center",
+          } as BannerBlock;
+
+        case "media":
+          return {
+            ...baseBlock,
+            mediaType: "image",
+            title: "Media Block",
+            caption: "Add your media here",
+            url: "",
+            alt: "Media content",
+          } as MediaBlock;
+
+        case "gridMedia":
+          return {
+            ...baseBlock,
+            title: "Media Grid",
+            description: "Multiple images in a grid",
+            mediaItems: [],
+          } as GridMediaBlock;
+
+        case "glRevenueVsExpensesChart":
+          return {
+            ...baseBlock,
+            title: "Revenue vs Expenses Analysis",
+            description: "Compare revenue and expense trends over time",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#10b981", // Emerald theme
+              showLegend: true,
+              showGrid: true,
+              showSummary: true,
+              groupsToShow: ["revenue", "opex"],
+              dateRange: {
+                startMonth: "",
+                endMonth: "",
+              },
+              groupsConfig: {
+                revenue: {
+                  chartType: "line",
+                  color: "#10b981", // Emerald for revenue
+                  category: "incomeStatement",
+                  enabled: true,
+                },
+                opex: {
+                  chartType: "line",
+                  color: "#ef4444", // Red for expenses
+                  category: "incomeStatement",
+                  enabled: true,
+                },
+              },
+            },
+          } as any; // Will need proper type definition
+
+        case "glExpensesAnalysis":
+          return {
+            ...baseBlock,
+            title: "Expenses Analysis",
+            width: 98.67,
+            comparisonMode: "next",
+            accounts: [
+              {
+                id: "6000",
+                color: "#3B82F6",
+                label: "Expenses",
+                enabled: true,
+              },
+              {
+                id: "6650",
+                color: "#10B981",
+                label: "IT Expenses",
+                enabled: true,
+              },
+              {
+                id: "6100",
+                color: "#F59E0B",
+                label: "G&A Expenses",
+                enabled: true,
+              },
+              {
+                id: "6600",
+                color: "#EF4444",
+                label: "Facilities Related Expenses",
+                enabled: true,
+              },
+              {
+                id: "6400",
+                color: "#06B6D4",
+                label: "T&E Expenses",
+                enabled: true,
+              },
+              {
+                id: "6750",
+                color: "#06B6D4",
+                label: "Marketing Expenses",
+                enabled: true,
+              },
+            ],
+            showGrid: true,
+            sortBy: "value",
+            sortOrder: "desc",
+            showValues: true,
+            showPercentages: true,
+          } as any; // Will need proper type definition
+
+        default:
+          return baseBlock;
+      }
+    };
+
+    const createBlockWithGridLayout = (
+      blockType: string,
+      partialBlock: Partial<Block> = {}
+    ): Block => {
+      const width = getBlockDefaultWidth(blockType);
+      const height = getBlockDefaultHeight(blockType);
+
+      const position = findOptimalPosition(width, height, blocks);
+      const baseBlock: Block = {
+        id: generateId(),
+        type: blockType,
+        position: blocks.length,
+
+        x: position.x,
+        y: position.y,
+        w: width,
+        h: height,
+        ...partialBlock,
+      } as Block;
+
+      switch (blockType) {
+        case "text":
+          return {
+            ...baseBlock,
+            content: "",
+            style: "paragraph",
+          } as TextBlock;
+
+        case "metrics":
+          const metricsBlock: MetricsBlock = {
+            ...baseBlock,
+            type: "metrics",
+            title: "Metrics Cards",
+            description: "Display key financial metrics",
+            layout: "grid",
+            cardsPerRow: 4,
+            cardSize: "medium",
+            availableCards: [
+              {
+                id: "revenue",
+                type: "revenue",
+                label: "Q4 Revenue",
+                value: "$0K",
+                icon: "DollarSign",
+                color: "#10B981",
+                isVisible: true,
+                rowIndex: 0,
+                columnIndex: 0,
+              },
+              {
+                id: "profitMargin",
+                type: "profitMargin",
+                label: "Profit Margin",
+                value: "0%",
+                icon: "TrendingUp",
+                color: "#3B82F6",
+                isVisible: true,
+                rowIndex: 0,
+                columnIndex: 1,
+              },
+              {
+                id: "yoyGrowth",
+                type: "yoyGrowth",
+                label: "YoY Growth",
+                value: "0%",
+                icon: "ArrowUp",
+                color: "#8B5CF6",
+                isVisible: true,
+                rowIndex: 0,
+                columnIndex: 2,
+              },
+              {
+                id: "roi",
+                type: "roi",
+                label: "ROI",
+                value: "0%",
+                icon: "Target",
+                color: "#F59E0B",
+                isVisible: true,
+                rowIndex: 0,
+                columnIndex: 3,
+              },
+            ],
+            metrics: {
+              q4Revenue: "$0K",
+              profitMargin: "0%",
+              yoyGrowth: "0%",
+              roi: "0%",
+            },
+          };
+          return metricsBlock;
+
+        case "executiveSummary":
+          return {
+            ...baseBlock,
+            title: "Executive Summary",
+            description: "Key highlights and performance overview",
+            content: "",
+            items: [],
+          } as ExecutiveSummaryBlock;
+
+        case "kpiResults":
+          return {
+            ...baseBlock,
+            title: "KPI Results",
+            description:
+              "Key performance indicators with trends and sparklines",
+            items: [],
+            kpiConfig: {
+              showSummary: true,
+              showSparklines: true,
+              showDeltas: true,
+              metricsToShow: [
+                "total-revenue",
+                "revenue-growth",
+                "gross-margin",
+                "npatm",
+              ],
+              dateRange: { startMonth: "", endMonth: "" },
+            },
+          } as KpiResultsBlock;
+
+        case "incomeStatement":
+          return {
+            ...baseBlock,
+            title: "Income Statement",
+            description: "Income statement table",
+            tableData: [],
+          } as IncomeStatementBlock;
+
+        case "balanceSheet":
+          return {
+            ...baseBlock,
+            title: "Balance Sheet",
+            description: "Balance sheet table",
+            tableData: [],
+          } as BalanceSheetBlock;
+
+        case "cashFlow":
+          return {
+            ...baseBlock,
+            title: "Cash Flow",
+            description: "Cash flow table",
+            tableData: [],
+            cashFlowData: {},
+          } as CashFlowBlock;
+
+        case "futureOutlook":
+          return {
+            ...baseBlock,
+            title: "Future Outlook",
+            description: "Future outlook and projections",
+            content: "",
+          } as FutureOutlookBlock;
+
+        case "individualMetric":
+          return {
+            ...baseBlock,
+            metricType: "revenue",
+            title: "Revenue",
+            description: "Total revenue metric",
+            category: "profitability",
+          } as IndividualMetricBlock;
+
+        case "groupedMetrics":
+          return {
+            ...baseBlock,
+            title: "Grouped Metrics",
+            description: "Multiple metrics in a grid",
+            metricsToShow: ["total-revenue", "gross-profit"],
+            layout: "grid",
+          } as GroupedMetricsBlock;
+
+        case "financialAnalysis":
+          return {
+            ...baseBlock,
+            title: "Financial Analysis",
+            description: "Revenue and expense analysis",
+            layout: "grid",
+            items: [],
+          } as FinancialAnalysisBlock;
+
+        case "quarterlyTable":
+          return {
+            ...baseBlock,
+            title: "Quarterly Performance",
+            description: "Quarterly financial data table",
+            headers: {},
+            data: [],
+          } as QuarterlyTableBlock;
+
+        case "revenueChart":
+          return {
+            ...baseBlock,
+            title: "Revenue Chart",
+            description: "Visual revenue growth trends",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#10B981",
+              showLegend: true,
+              showGrid: true,
+              showSummary: true,
+            },
+          } as RevenueChartBlock;
+
+        case "cogsChart":
+          return {
+            ...baseBlock,
+            title: "COGS Chart",
+            description: "Cost of goods sold trends",
+            chartConfig: {
+              chartType: "bar",
+              chartColor: "#F59E0B",
+              showLegend: true,
+              showGrid: true,
+              showSummary: true,
+            },
+          } as COGSChartBlock;
+
+        case "expensesChart":
+          return {
+            ...baseBlock,
+            title: "Expenses Chart",
+            description: "Operating expenses trends",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#EF4444",
+              showLegend: true,
+              showGrid: true,
+              showSummary: true,
+            },
+          } as ExpensesChartBlock;
+
+        case "glAccountChart":
+          return {
+            ...baseBlock,
+            title: "GL Account Chart",
+            description: "Compare GL account groups and trends over time",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#f59e0b", // Amber theme for GL Account Chart
+              showLegend: true,
+              showGrid: true,
+              showSummary: true,
+              groupsToShow: ["revenue", "cogs"],
+              dateRange: {
+                startMonth: "",
+                endMonth: "",
+              },
+              groupsConfig: {
+                revenue: {
+                  chartType: "line",
+                  color: "#3b82f6",
+                  category: "incomeStatement",
+                  enabled: true,
+                },
+                cogs: {
+                  chartType: "bar",
+                  color: "#ef4444",
+                  category: "incomeStatement",
+                  enabled: true,
+                },
+              },
+            },
+          } as GLAccountChartBlock;
+
+        case "glAccountComparison":
+          return {
+            ...baseBlock,
+            title: "GL Account Comparison",
+            comparisonMode: "previous",
+            accounts: [],
+            showValues: true,
+            showPercentages: true,
+            sortBy: "value",
+            sortOrder: "desc",
+            showGrid: true,
+          } as GLAccountComparisonBlock;
+
+        case "profitabilityGraph":
+          return {
+            ...baseBlock,
+            title: "Profitability Graph",
+            description: "Revenue vs costs analysis",
+          } as ProfitabilityGraphBlock;
+
+        case "kpiProfitabilityChart":
+          return {
+            ...baseBlock,
+            title: "KPI Profitability Chart",
+            description: "Profitability metrics chart visualization",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#22c55e",
+              showLegend: true,
+              showGrid: true,
+              metricsToShow: [
+                "revenue",
+                "grossProfit",
+                "operatingProfit",
+                "grossProfitMargin",
+                "operatingProfitMargin",
+              ],
+            },
+          } as KPIProfitabilityChartBlock;
+
+        case "kpiProfitabilityTable":
+          return {
+            ...baseBlock,
+            title: "KPI Profitability Table",
+            description: "Profitability KPI cards and data table",
+            tableConfig: {
+              showSummary: true,
+              showTable: true,
+              metricsToShow: [
+                "revenue",
+                "grossProfit",
+                "operatingProfit",
+                "grossProfitMargin",
+                "operatingProfitMargin",
+              ],
+            },
+          } as KPIProfitabilityTableBlock;
+
+        case "kpiLiquidityChart":
+          return {
+            ...baseBlock,
+            title: "KPI Liquidity Chart",
+            description: "Liquidity metrics chart visualization",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#3b82f6",
+              showLegend: true,
+              showGrid: true,
+              metricsToShow: [
+                "currentRatio",
+                "quickRatio",
+                "cashRatio",
+                "workingCapital",
+              ],
+            },
+          } as KPILiquidityChartBlock;
+
+        case "kpiLiquidityTable":
+          return {
+            ...baseBlock,
+            title: "KPI Liquidity Table",
+            description: "Liquidity KPI cards and data table",
+            tableConfig: {
+              showSummary: true,
+              showTable: true,
+              metricsToShow: [
+                "currentRatio",
+                "quickRatio",
+                "cashRatio",
+                "workingCapital",
+              ],
+            },
+          } as KPILiquidityTableBlock;
+
+        case "kpiEfficiencyChart":
+          return {
+            ...baseBlock,
+            title: "KPI Efficiency Chart",
+            description: "Efficiency metrics chart visualization",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#f59e0b",
+              showLegend: true,
+              showGrid: true,
+              metricsToShow: [
+                "assetTurnover",
+                "inventoryTurnover",
+                "receivablesTurnover",
+                "payablesTurnover",
+              ],
+            },
+          } as KPIEfficiencyChartBlock;
+
+        case "kpiEfficiencyTable":
+          return {
+            ...baseBlock,
+            title: "KPI Efficiency Table",
+            description: "Efficiency KPI cards and data table",
+            tableConfig: {
+              showSummary: true,
+              showTable: true,
+              metricsToShow: [
+                "assetTurnover",
+                "inventoryTurnover",
+                "receivablesTurnover",
+                "payablesTurnover",
+              ],
+            },
+          } as KPIEfficiencyTableBlock;
+
+        case "footer":
+          return {
+            ...baseBlock,
+            companyText: "Your Company Name",
+            copyrightText: `© ${new Date().getFullYear()} All rights reserved.`,
+          } as FooterBlock;
+
+        case "columnWrapper":
+          return {
+            ...baseBlock,
+            columns: [[], []],
+            columnCount: 2,
+          } as ColumnWrapper;
+
+        case "pageBreak":
+          return {
+            ...baseBlock,
+            label: "Page Break",
+          } as PageBreakBlock;
+
+        case "banner":
+          return {
+            ...baseBlock,
+            text: "Banner Text",
+            backgroundColor: "#3B82F6",
+            textColor: "#FFFFFF",
+            alignment: "center",
+          } as BannerBlock;
+
+        case "media":
+          return {
+            ...baseBlock,
+            mediaType: "image",
+            title: "Media Block",
+            caption: "Add your media here",
+            url: "",
+            alt: "Media content",
+          } as MediaBlock;
+
+        case "gridMedia":
+          return {
+            ...baseBlock,
+            title: "Media Grid",
+            description: "Multiple images in a grid",
+            mediaItems: [],
+          } as GridMediaBlock;
+
+        case "glRevenueVsExpensesChart":
+          return {
+            ...baseBlock,
+            title: "Revenue vs Expenses Analysis",
+            description: "Compare revenue and expense trends over time",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#10b981", // Emerald theme
+              showLegend: true,
+              showGrid: true,
+              showSummary: true,
+              groupsToShow: ["revenue", "opex"],
+              dateRange: {
+                startMonth: "",
+                endMonth: "",
+              },
+              groupsConfig: {
+                revenue: {
+                  chartType: "line",
+                  color: "#10b981", // Emerald for revenue
+                  category: "incomeStatement",
+                  enabled: true,
+                },
+                opex: {
+                  chartType: "line",
+                  color: "#ef4444", // Red for expenses
+                  category: "incomeStatement",
+                  enabled: true,
+                },
+              },
+            },
+          } as any; // Will need proper type definition
+
+        case "glExpensesAnalysis":
+          return {
+            ...baseBlock,
+            title: "Expenses Analysis",
+            width: 98.67,
+            comparisonMode: "next",
+            accounts: [
+              {
+                id: "6000",
+                color: "#3B82F6",
+                label: "Expenses",
+                enabled: true,
+              },
+              {
+                id: "6650",
+                color: "#10B981",
+                label: "IT Expenses",
+                enabled: true,
+              },
+              {
+                id: "6100",
+                color: "#F59E0B",
+                label: "G&A Expenses",
+                enabled: true,
+              },
+              {
+                id: "6600",
+                color: "#EF4444",
+                label: "Facilities Related Expenses",
+                enabled: true,
+              },
+              {
+                id: "6400",
+                color: "#06B6D4",
+                label: "T&E Expenses",
+                enabled: true,
+              },
+              {
+                id: "6750",
+                color: "#06B6D4",
+                label: "Marketing Expenses",
+                enabled: true,
+              },
+            ],
+            showGrid: true,
+            sortBy: "value",
+            sortOrder: "desc",
+            showValues: true,
+            showPercentages: true,
+          } as any; // Will need proper type definition
+
+        default:
+          return baseBlock;
+      }
+    };
+
+    const handleSelectBlock = (blockType: string) => {
+      // Use functional update if available (like dashboard), otherwise use direct approach
+      if (onChangeFn) {
+        onChangeFn((prevBlocks) => {
+          const newBlock = createBlockWithGridLayoutFromBlocks(
+            blockType,
+            prevBlocks
+          );
+          const updatedBlocks = [...prevBlocks, newBlock];
+          return updatedBlocks;
+        });
+      } else {
+        const newBlock = createBlockWithGridLayout(blockType);
+
+        const existingIds = blocks.map((b) => b.id);
+        if (existingIds.includes(newBlock.id)) {
+          console.error("🚨 DUPLICATE ID DETECTED!", newBlock.id);
+        }
+
+        // Dashboard's approach: Single state update, let React Grid Layout handle the rest
+        const updatedBlocks = [...blocks, newBlock];
+        onChange(updatedBlocks);
+      }
+      setShowBlockSelector(false);
+    };
+
+    // Handle block update
+    const handleBlockUpdate = (updatedBlock: Block) => {
+      const updatedBlocks = blocks.map((block) =>
+        block.id === updatedBlock.id ? updatedBlock : block
+      );
+      onChange(updatedBlocks);
+    };
+
+    // Handle block deletion
+    const handleBlockDelete = (blockId: string) => {
+      const filteredBlocks = blocks.filter((block) => block.id !== blockId);
+      onChange(filteredBlocks);
+    };
+
+    // Function to validate and constrain element dimensions (from board.tsx)
+    const validateElementDimensions = (block: Block): Block => {
+      const blockOption = blockOptions.find((opt) => opt.type === block.type);
       if (!blockOption) return block;
+
+      // Apply blockOptions constraints
+      const constrainedWidth = Math.max(
+        blockOption.minWidth,
+        Math.min(blockOption.maxWidth, block.w || blockOption.defaultWidth)
+      );
+      const constrainedHeight = Math.max(
+        blockOption.minHeight,
+        Math.min(blockOption.maxHeight, block.h || blockOption.defaultHeight)
+      );
 
       return {
         ...block,
-        w: blockOption.defaultWidth,
-        h: blockOption.defaultHeight,
+        w: constrainedWidth,
+        h: constrainedHeight,
       };
-    });
-    onChange(updatedBlocks);
-  };
-
-  // Quick resize handlers for standard grid units (1x1, 2x2, 3x3, 4x4)
-
-  // Handle edit sidebar
-  const handleEditSidebarChange = (blockId: string, isOpen: boolean) => {
-    setOpenEditSidebar(isOpen ? blockId : null);
-  };
-
-  // Render individual block with proper grid wrapper
-  // Pure block content renderer for grid layout
-  const renderBlockContent = (block: Block) => {
-    const commonProps = {
-      onDelete: handleBlockDelete,
-      isSelected: false,
-      onSelect: () => {},
-      isInColumn: false,
-      isDropTarget: false,
     };
 
-    switch (block.type) {
-        case 'text':
+    // Function to refresh all elements with latest constraints from blockOptions
+    const refreshAllBlockConstraints = () => {
+      const updatedBlocks = blocks.map(validateElementDimensions);
+      onChange(updatedBlocks);
+    };
+
+    // Function to reset all elements to their new default dimensions from blockOptions
+    const resetAllBlocksToDefaults = () => {
+      const updatedBlocks = blocks.map((block) => {
+        const blockOption = blockOptions.find((opt) => opt.type === block.type);
+        if (!blockOption) return block;
+
+        return {
+          ...block,
+          w: blockOption.defaultWidth,
+          h: blockOption.defaultHeight,
+        };
+      });
+      onChange(updatedBlocks);
+    };
+
+    // Quick resize handlers for standard grid units (1x1, 2x2, 3x3, 4x4)
+
+    // Handle edit sidebar
+    const handleEditSidebarChange = (blockId: string, isOpen: boolean) => {
+      setOpenEditSidebar(isOpen ? blockId : null);
+    };
+
+    // Render individual block with proper grid wrapper
+    // Pure block content renderer for grid layout
+    const renderBlockContent = (block: Block) => {
+      const commonProps = {
+        onDelete: handleBlockDelete,
+        isSelected: false,
+        onSelect: () => {},
+        isInColumn: false,
+        isDropTarget: false,
+      };
+
+      switch (block.type) {
+        case "text":
           return (
             <TextBlockComponent
               permissions={permissions}
@@ -2140,7 +2475,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'metrics':
+        case "metrics":
           return (
             <MetricsBlockComponent
               permissions={permissions}
@@ -2156,7 +2491,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'executiveSummary':
+        case "executiveSummary":
           return (
             <ExecutiveSummaryBlockComponent
               permissions={permissions}
@@ -2171,7 +2506,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'kpiResults':
+        case "kpiResults":
           return (
             <KpiResultsBlockComponent
               loggedIn={loggedIn}
@@ -2187,35 +2522,35 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-          case 'futureOutlook':
-            return (
-              <FutureOutlookBlockComponent
+        case "futureOutlook":
+          return (
+            <FutureOutlookBlockComponent
               loggedIn={loggedIn}
               permissions={permissions}
-                key={block.id}
-                block={block as FutureOutlookBlock}
-                onUpdate={handleBlockUpdate}
-                reportData={reportData}
-                onContentChange={onContentChange}
-                financialData={financialData}
-                {...commonProps}
-              />
-            );
+              key={block.id}
+              block={block as FutureOutlookBlock}
+              onUpdate={handleBlockUpdate}
+              reportData={reportData}
+              onContentChange={onContentChange}
+              financialData={financialData}
+              {...commonProps}
+            />
+          );
 
-          case 'footer':
-            return (
-              <FooterBlockComponent
+        case "footer":
+          return (
+            <FooterBlockComponent
               loggedIn={loggedIn}
               permissions={permissions}
-                key={block.id}
-                block={block as FooterBlock}
-                onUpdate={handleBlockUpdate}
-                {...commonProps}
-              />
-            )
-          case 'columnWrapper':
-            return (
-              <ColumnWrapperComponent
+              key={block.id}
+              block={block as FooterBlock}
+              onUpdate={handleBlockUpdate}
+              {...commonProps}
+            />
+          );
+        case "columnWrapper":
+          return (
+            <ColumnWrapperComponent
               loggedIn={loggedIn}
               permissions={permissions}
               key={block.id}
@@ -2224,11 +2559,13 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
               onDelete={handleBlockDelete}
               isSelected={false}
               onSelect={() => {}}
-              renderChildBlock={(childBlock, columnIndex) => renderBlockContent(childBlock)}
+              renderChildBlock={(childBlock, columnIndex) =>
+                renderBlockContent(childBlock)
+              }
               showColumnDropZones={true}
-              />
-            )
-        case 'banner':
+            />
+          );
+        case "banner":
           return (
             <BannerBlockComponent
               permissions={permissions}
@@ -2238,9 +2575,9 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
               onUpdate={handleBlockUpdate}
               {...commonProps}
             />
-          )
+          );
 
-        case 'media':
+        case "media":
           return (
             <MediaBlockComponent
               loggedIn={loggedIn}
@@ -2250,8 +2587,8 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
               onUpdate={handleBlockUpdate}
               {...commonProps}
             />
-          )
-        case 'pageBreak':
+          );
+        case "pageBreak":
           return (
             <PageBreakBlockComponent
               permissions={permissions}
@@ -2261,23 +2598,23 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
               onUpdate={handleBlockUpdate}
               {...commonProps}
             />
-          )
+          );
 
-        case 'gridMedia':
+        case "gridMedia":
           return (
             <GridMediaBlockComponent
-            loggedIn={loggedIn}
-            permissions={permissions}
-            key={block.id}
-            block={block as GridMediaBlock}
-            onUpdate={handleBlockUpdate}
-            onDelete={handleBlockDelete}
-            isSelected={false}
-            onSelect={() => {}}
+              loggedIn={loggedIn}
+              permissions={permissions}
+              key={block.id}
+              block={block as GridMediaBlock}
+              onUpdate={handleBlockUpdate}
+              onDelete={handleBlockDelete}
+              isSelected={false}
+              onSelect={() => {}}
             />
-          )
+          );
 
-        case 'incomeStatement':
+        case "incomeStatement":
           return (
             <IncomeStatementBlockComponent
               loggedIn={loggedIn}
@@ -2292,7 +2629,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'balanceSheet':
+        case "balanceSheet":
           return (
             <BalanceSheetBlockComponent
               permissions={permissions}
@@ -2308,7 +2645,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'cashFlow':
+        case "cashFlow":
           return (
             <CashFlowBlockComponent
               permissions={permissions}
@@ -2324,7 +2661,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'quarterlyTable':
+        case "quarterlyTable":
           return (
             <QuarterlyTableBlockComponent
               permissions={permissions}
@@ -2340,7 +2677,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'financialAnalysis':
+        case "financialAnalysis":
           return (
             <FinancialAnalysisBlockComponent
               key={block.id}
@@ -2352,7 +2689,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'revenueChart':
+        case "revenueChart":
           return (
             <RevenueChartBlockComponent
               permissions={permissions}
@@ -2368,7 +2705,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'cogsChart':
+        case "cogsChart":
           return (
             <COGSChartBlockComponent
               loggedIn={loggedIn}
@@ -2383,7 +2720,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'expensesChart':
+        case "expensesChart":
           return (
             <ExpensesChartBlockComponent
               permissions={permissions}
@@ -2399,7 +2736,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'glAccountChart':
+        case "glAccountChart":
           return (
             <GLAccountChartBlockComponent
               loggedIn={loggedIn}
@@ -2411,19 +2748,23 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
               financialData={financialData}
               selectedPeriod={selectedPeriod}
               isEditSidebarOpen={openEditSidebar === block.id}
-              onEditSidebarChange={(isOpen) => handleEditSidebarChange(block.id, isOpen)}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
               {...commonProps}
             />
           );
 
-        case 'glAccountComparison':
+        case "glAccountComparison":
           return (
             <GLAccountComparisonBlockComponent
               permissions={permissions}
               loggedIn={loggedIn}
               key={block.id}
               block={block as GLAccountComparisonBlock}
-              onUpdate={(updatedBlock) => handleBlockUpdate(updatedBlock as Block)}
+              onUpdate={(updatedBlock) =>
+                handleBlockUpdate(updatedBlock as Block)
+              }
               reportData={reportData}
               onContentChange={onContentChange}
               financialData={financialData}
@@ -2432,20 +2773,22 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'profitabilityGraph':
+        case "profitabilityGraph":
           return (
             <ProfitabilityGraphBlockComponent
               permissions={permissions}
               loggedIn={loggedIn}
               key={block.id}
               block={block as ProfitabilityGraphBlock}
-              onUpdate={(updatedBlock) => handleBlockUpdate(updatedBlock as Block)}
+              onUpdate={(updatedBlock) =>
+                handleBlockUpdate(updatedBlock as Block)
+              }
               selectedPeriod={selectedPeriod}
               {...commonProps}
             />
           );
 
-        case 'kpiProfitabilityChart':
+        case "kpiProfitabilityChart":
           return (
             <KPIProfitabilityChartBlockComponent
               permissions={permissions}
@@ -2461,7 +2804,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'kpiProfitabilityTable':
+        case "kpiProfitabilityTable":
           return (
             <KPIProfitabilityTableBlockComponent
               permissions={permissions}
@@ -2477,7 +2820,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'kpiLiquidityChart':
+        case "kpiLiquidityChart":
           return (
             <KPILiquidityChartBlockComponent
               permissions={permissions}
@@ -2493,7 +2836,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'kpiLiquidityTable':
+        case "kpiLiquidityTable":
           return (
             <KPILiquidityTableBlockComponent
               permissions={permissions}
@@ -2509,7 +2852,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'kpiEfficiencyChart':
+        case "kpiEfficiencyChart":
           return (
             <KPIEfficiencyChartBlockComponent
               permissions={permissions}
@@ -2525,7 +2868,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'kpiEfficiencyTable':
+        case "kpiEfficiencyTable":
           return (
             <KPIEfficiencyTableBlockComponent
               permissions={permissions}
@@ -2541,7 +2884,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'individualMetric':
+        case "individualMetric":
           return (
             <IndividualMetricBlockComponent
               permissions={permissions}
@@ -2555,7 +2898,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'groupedMetrics':
+        case "groupedMetrics":
           return (
             <GroupedMetricsBlockComponent
               permissions={permissions}
@@ -2569,7 +2912,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
             />
           );
 
-        case 'glRevenueVsExpensesChart':
+        case "glRevenueVsExpensesChart":
           return (
             <GLAccountChartBlockComponent
               loggedIn={loggedIn}
@@ -2581,19 +2924,23 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
               financialData={financialData}
               selectedPeriod={selectedPeriod}
               isEditSidebarOpen={openEditSidebar === block.id}
-              onEditSidebarChange={(isOpen) => handleEditSidebarChange(block.id, isOpen)}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
               {...commonProps}
             />
           );
 
-        case 'glExpensesAnalysis':
+        case "glExpensesAnalysis":
           return (
             <GLAccountComparisonBlockComponent
               permissions={permissions}
               loggedIn={loggedIn}
               key={block.id}
               block={block as GLAccountComparisonBlock}
-              onUpdate={(updatedBlock) => handleBlockUpdate(updatedBlock as Block)}
+              onUpdate={(updatedBlock) =>
+                handleBlockUpdate(updatedBlock as Block)
+              }
               reportData={reportData}
               onContentChange={onContentChange}
               financialData={financialData}
@@ -2605,144 +2952,208 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
         default:
           return <div>Unsupported block type: {block.type}</div>;
       }
-  };
+    };
 
-  // Show delete confirmation
-  const showDeleteConfirmation = (blockId: string, blockTitle: string) => {
-    setDeleteConfirmation({
-      isOpen: true,
-      blockId,
-      blockTitle,
-    });
-  };
-
-  // Handle delete block
-  const handleDeleteBlock = (blockId: string) => {
-    const updatedBlocks = blocks.filter((block: Block) => block.id !== blockId);
-    onChange(updatedBlocks);
-    // Close the confirmation modal
-    setDeleteConfirmation({
-      isOpen: false,
-      blockId: null,
-      blockTitle: null,
-    });
-  };
-
-  // Handle add block
-  const handleAddBlock = () => {
-    if (editorRef.current) {
-      const rect = editorRef.current.getBoundingClientRect();
-      setSelectorPosition({
-        top: rect.top + 50,
-        left: rect.left + rect.width / 2 - 160
+    // Show delete confirmation
+    const showDeleteConfirmation = (blockId: string, blockTitle: string) => {
+      setDeleteConfirmation({
+        isOpen: true,
+        blockId,
+        blockTitle,
       });
-      setShowBlockSelector(true);
-    }
-  };
+    };
 
-  return (
-    <div ref={editorRef} className="block-editor min-h-screen">
-      {/* Block Selector */}
-      {showBlockSelector && (
-        <BlockSelector
-          onSelectBlock={handleSelectBlock}
-          onClose={() => setShowBlockSelector(false)}
-          position={selectorPosition}
-          query=""
-        />
-      )}
+    // Handle delete block
+    const handleDeleteBlock = (blockId: string) => {
+      const updatedBlocks = blocks.filter(
+        (block: Block) => block.id !== blockId
+      );
+      onChange(updatedBlocks);
+      // Close the confirmation modal
+      setDeleteConfirmation({
+        isOpen: false,
+        blockId: null,
+        blockTitle: null,
+      });
+    };
 
-      {/* Floating Add Block Button (Alternative) */}
-      <div className="fixed bottom-6 right-6 z-50">
-        <Button
-          onClick={handleAddBlock}
-          className="h-14 w-14 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
-          title="Add Block"
-        >
-          <Plus className="h-6 w-6" />
-        </Button>
-      </div>
+    // Handle add block
+    const handleAddBlock = () => {
+      if (editorRef.current) {
+        const rect = editorRef.current.getBoundingClientRect();
+        setSelectorPosition({
+          top: rect.top + 50,
+          left: rect.left + rect.width / 2 - 160,
+        });
+        setShowBlockSelector(true);
+      }
+    };
 
-      {/* Grid Layout Container */}
-      <div className="grid-container">
-        {hasOverlappingBlocks ? (
-          <div className="flex items-center justify-center h-96">
-            <p className="text-muted-foreground">Initializing and validating layout...</p>
-          </div>
-        ) : (
-          <ResponsiveGridLayout
-            className="layout"
-            layouts={layouts}
-            breakpoints={breakpoints}
-            cols={cols}
-            rowHeight={rowHeight}
-            onLayoutChange={(layout, allLayouts) => {
-              const updatedBlocks = blocks.map(block => {
-                const layoutItem = layout.find((item: any) => item.i === block.id);
-                if (layoutItem) {
-                  return {
-                    ...block,
-                    x: layoutItem.x,
-                    y: layoutItem.y,
-                    w: layoutItem.w,
-                    h: layoutItem.h,
-                  };
-                }
-                return block;
-              });
+    return (
+      <div ref={editorRef} className="block-editor min-h-screen">
+        {/* Block Selector */}
+        {showBlockSelector && (
+          <BlockSelector
+            onSelectBlock={handleSelectBlock}
+            onClose={() => setShowBlockSelector(false)}
+            position={selectorPosition}
+            query=""
+          />
+        )}
 
-              if (JSON.stringify(blocks) !== JSON.stringify(updatedBlocks)) {
-                onChange(updatedBlocks);
-              }
-            }}
-            // Remove live onResize updates to avoid racing with parent state; update only on stop
-            onResizeStart={handleResizeStart}
-            onResizeStop={handleResizeStop}
-            onDragStart={handleDragStart}
-            onDragStop={handleDragStop}
-            isDraggable={true}
-            isResizable={true}
-            draggableHandle=".drag-handle"
-            resizeHandles={['se', 'sw', 'ne', 'nw', 's', 'n', 'e', 'w']}
-            margin={[16, 16]}
-            containerPadding={[0, 0]}
-            useCSSTransforms={true}
-            preventCollision={false}
-            compactType={'vertical'}
-            allowOverlap={false}
-            autoSize={true}
-            verticalCompact={true}
-            maxRows={Infinity}
-            onDrop={handleDrop}
-            onDropDragOver={handleDropDragOver}
-            droppingItem={{
-              i: "__dropping-elem__",
-              h: 4,
-              w: 6,
-            }}
-            key={`grid-${blocks.length}-${gridKey}`}
+        {/* Floating Add Block Button (Alternative) */}
+        <div className="fixed bottom-6 right-6 z-50">
+          <Button
+            onClick={handleAddBlock}
+            className="h-14 w-14 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
+            title="Add Block"
           >
-            {blocks.map((block) => (
-              <div
-                key={block.id}
-                ref={(el) => {
-                  if (el) {
-                    blockRefsMap.current.set(block.id, el);
-                  } else {
-                    blockRefsMap.current.delete(block.id);
+            <Plus className="h-6 w-6" />
+          </Button>
+        </div>
+
+        {/* Grid Layout Container */}
+        <div className="grid-container">
+          {hasOverlappingBlocks ? (
+            <div className="flex items-center justify-center h-96">
+              <p className="text-muted-foreground">
+                Initializing and validating layout...
+              </p>
+            </div>
+          ) : (
+            <ResponsiveGridLayout
+              key={gridKey}
+              className="layout"
+              layouts={
+                Object.keys(storedLayouts).length > 0
+                  ? {
+                      ...storedLayouts,
+                      // Merge with current layouts to ensure new blocks get proper defaults
+                      lg: [
+                        ...(storedLayouts.lg || []),
+                        ...layouts.lg.filter(
+                          (item) =>
+                            !storedLayouts.lg?.find(
+                              (stored) => stored.i === item.i
+                            )
+                        ),
+                      ],
+                      md: [
+                        ...(storedLayouts.md || []),
+                        ...layouts.md.filter(
+                          (item) =>
+                            !storedLayouts.md?.find(
+                              (stored) => stored.i === item.i
+                            )
+                        ),
+                      ],
+                      sm: [
+                        ...(storedLayouts.sm || []),
+                        ...layouts.sm.filter(
+                          (item) =>
+                            !storedLayouts.sm?.find(
+                              (stored) => stored.i === item.i
+                            )
+                        ),
+                      ],
+                      xs: [
+                        ...(storedLayouts.xs || []),
+                        ...layouts.xs.filter(
+                          (item) =>
+                            !storedLayouts.xs?.find(
+                              (stored) => stored.i === item.i
+                            )
+                        ),
+                      ],
+                      xxs: [
+                        ...(storedLayouts.xxs || []),
+                        ...layouts.xxs.filter(
+                          (item) =>
+                            !storedLayouts.xxs?.find(
+                              (stored) => stored.i === item.i
+                            )
+                        ),
+                      ],
+                    }
+                  : layouts
+              }
+              breakpoints={breakpoints}
+              cols={cols}
+              rowHeight={rowHeight}
+              onLayoutChange={(layout, allLayouts) => {
+                // Layout change detected
+
+                // Add updating class to prevent auto-height interference
+                const gridElement =
+                  document.querySelector(".react-grid-layout");
+                if (gridElement) {
+                  gridElement.classList.add("updating");
+                }
+
+                // Store current layout to preserve manual changes
+                currentLayoutRef.current = layout;
+
+                // Temporarily disable auto-height during layout changes to prevent loops
+                isAutoHeightUpdating.current = true;
+
+                // Store all layouts like dashboard does - this preserves responsive behavior
+                setStoredLayouts(allLayouts);
+
+                // Re-enable auto-height after layout stabilizes
+                setTimeout(() => {
+                  isAutoHeightUpdating.current = false;
+                  if (gridElement) {
+                    gridElement.classList.remove("updating");
                   }
-                }}
-                className="group relative bg-white dark:bg-gray-800 border border-border rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
-                data-element-id={block.id}
-                data-testid={`element-${block.id}`}
-                data-block-id={block.id}
-              >
-                {/* Block Controls Header */}
-                <div className="absolute top-2 right-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 react-grid-no-drag">
-                  <div className="flex items-center space-x-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
-                    {/* Edit and Delete Controls */}
-                    {
-                      loggedIn && canEdit && (
+                }, 100);
+              }}
+              // Remove live onResize updates to avoid racing with parent state; update only on stop
+              onResizeStart={handleResizeStart}
+              onResizeStop={handleResizeStop}
+              onDragStart={handleDragStart}
+              onDragStop={handleDragStop}
+              isDraggable={true}
+              isResizable={true}
+              draggableHandle=".drag-handle"
+              resizeHandles={["se", "sw", "ne", "nw", "s", "n", "e", "w"]}
+              margin={[16, 16]}
+              containerPadding={[0, 0]}
+              useCSSTransforms={true}
+              preventCollision={false}
+              compactType={"vertical"}
+              allowOverlap={false}
+              autoSize={true}
+              verticalCompact={true}
+              maxRows={Infinity}
+              onDrop={handleDrop}
+              onDropDragOver={handleDropDragOver}
+              droppingItem={{
+                i: "__dropping-elem__",
+                h: 4,
+                w: 6,
+              }}
+              key={`grid-${blocks.length}-${gridKey}`}
+            >
+              {blocks.map((block) => (
+                <div
+                  key={block.id}
+                  ref={(el) => {
+                    if (el) {
+                      blockRefsMap.current.set(block.id, el);
+                    } else {
+                      blockRefsMap.current.delete(block.id);
+                    }
+                  }}
+                  className="group relative bg-white dark:bg-gray-800 border border-border rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
+                  data-element-id={block.id}
+                  data-testid={`element-${block.id}`}
+                  data-block-id={block.id}
+                >
+                  {/* Block Controls Header */}
+                  <div className="absolute top-2 right-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 react-grid-no-drag">
+                    <div className="flex items-center space-x-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
+                      {/* Edit and Delete Controls */}
+                      {loggedIn && canEdit && (
                         <div className="flex items-center space-x-1">
                           <Button
                             variant="ghost"
@@ -2751,7 +3162,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                               e.stopPropagation();
                               e.preventDefault();
                               e.nativeEvent.stopImmediatePropagation();
-                              handleEditSidebarChange(block.id, !openEditSidebar || openEditSidebar !== block.id);
+                              handleEditSidebarChange(
+                                block.id,
+                                !openEditSidebar || openEditSidebar !== block.id
+                              );
                             }}
                             onMouseDown={(e) => {
                               e.stopPropagation();
@@ -2781,15 +3195,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                             <Trash2 className="h-3 w-3" />
                           </Button>
                         </div>
-                      )
-                    }
+                      )}
 
-                    {/* Size Controls */}
-                    <div className="flex items-center space-x-1 border-l border-border pl-1 react-grid-no-drag">
-                      <div className="text-xs text-foreground bg-muted px-2 py-1 rounded text-center">
-                        {block.w || blockOptions.find(opt => opt.type === block.type)?.defaultWidth || 6}×{block.h || blockOptions.find(opt => opt.type === block.type)?.defaultHeight || 4}
-                      </div>
-                      <div className="flex items-center gap-1">
+                      {/* Size Controls Toggle */}
+                      <div className="flex items-center border-l border-border pl-1 react-grid-no-drag">
                         <Button
                           variant="ghost"
                           size="sm"
@@ -2797,192 +3206,294 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>( (props, re
                             e.stopPropagation();
                             e.preventDefault();
                             e.nativeEvent.stopImmediatePropagation();
-                            quickResizeBlock(block.id, 'small');
+                            setShowResizeTools(!showResizeTools);
                           }}
                           onMouseDown={(e) => {
                             e.stopPropagation();
                             e.preventDefault();
                           }}
                           className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                          title="Small (3×2)"
+                          title={
+                            showResizeTools
+                              ? "Hide resize tools"
+                              : "Show resize tools"
+                          }
                         >
-                          S
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                            e.nativeEvent.stopImmediatePropagation();
-                            quickResizeBlock(block.id, 'medium');
-                          }}
-                          onMouseDown={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                          }}
-                          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                          title="Medium (6×4)"
-                        >
-                          M
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                            e.nativeEvent.stopImmediatePropagation();
-                            quickResizeBlock(block.id, 'large');
-                          }}
-                          onMouseDown={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                          }}
-                          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                          title="Large (8×6)"
-                        >
-                          L
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                            e.nativeEvent.stopImmediatePropagation();
-                            quickResizeBlock(block.id, 'wide');
-                          }}
-                          onMouseDown={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                          }}
-                          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                          title="Wide (10×3)"
-                        >
-                          W
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                            e.nativeEvent.stopImmediatePropagation();
-                            quickResizeBlock(block.id, 'tall');
-                          }}
-                          onMouseDown={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                          }}
-                          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                          title="Tall (4×8)"
-                        >
-                          T
+                          {showResizeTools ? (
+                            <ChevronRight className="h-3 w-3" />
+                          ) : (
+                            <ChevronLeft className="h-3 w-3" />
+                          )}
                         </Button>
                       </div>
-                    </div>
 
-                    {/* Constraints Info Panel (from board.tsx) */}
-                    <div className="flex items-center space-x-1 border-l border-border pl-1 react-grid-no-drag">
-                      <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
-                        <span className="font-medium">Constraints:</span>
-                        <div className="text-[10px]">
-                          Min: {blockOptions.find(opt => opt.type === block.type)?.minWidth}×{blockOptions.find(opt => opt.type === block.type)?.minHeight}
+                      {/* Size Controls */}
+                      {showResizeTools && (
+                        <div className="flex items-center space-x-1 border-l border-border pl-1 react-grid-no-drag">
+                          <div className="text-xs text-foreground bg-muted px-2 py-1 rounded text-center">
+                            {block.w ||
+                              blockOptions.find(
+                                (opt) => opt.type === block.type
+                              )?.defaultWidth ||
+                              6}
+                            ×
+                            {block.h ||
+                              blockOptions.find(
+                                (opt) => opt.type === block.type
+                              )?.defaultHeight ||
+                              4}
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                                e.nativeEvent.stopImmediatePropagation();
+                                quickResizeBlock(block.id, "small");
+                              }}
+                              onMouseDown={(e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                              }}
+                              className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                              title="Small (3×2)"
+                            >
+                              S
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                                e.nativeEvent.stopImmediatePropagation();
+                                quickResizeBlock(block.id, "medium");
+                              }}
+                              onMouseDown={(e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                              }}
+                              className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                              title="Medium (6×4)"
+                            >
+                              M
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                                e.nativeEvent.stopImmediatePropagation();
+                                quickResizeBlock(block.id, "large");
+                              }}
+                              onMouseDown={(e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                              }}
+                              className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                              title="Large (8×6)"
+                            >
+                              L
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                                e.nativeEvent.stopImmediatePropagation();
+                                quickResizeBlock(block.id, "wide");
+                              }}
+                              onMouseDown={(e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                              }}
+                              className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                              title="Wide (10×3)"
+                            >
+                              W
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                                e.nativeEvent.stopImmediatePropagation();
+                                quickResizeBlock(block.id, "tall");
+                              }}
+                              onMouseDown={(e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                              }}
+                              className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                              title="Tall (4×8)"
+                            >
+                              T
+                            </Button>
+                          </div>
                         </div>
-                        <div className="text-[10px]">
-                          Max: {blockOptions.find(opt => opt.type === block.type)?.maxWidth}×{blockOptions.find(opt => opt.type === block.type)?.maxHeight}
+                      )}
+
+                      {/* Constraints Info Panel (from board.tsx) */}
+                      <div className="flex items-center space-x-1 border-l border-border pl-1 react-grid-no-drag">
+                        <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
+                          <span className="font-medium">Constraints:</span>
+                          <div className="text-[10px]">
+                            Min:{" "}
+                            {
+                              blockOptions.find(
+                                (opt) => opt.type === block.type
+                              )?.minWidth
+                            }
+                            ×
+                            {
+                              blockOptions.find(
+                                (opt) => opt.type === block.type
+                              )?.minHeight
+                            }
+                          </div>
+                          <div className="text-[10px]">
+                            Max:{" "}
+                            {
+                              blockOptions.find(
+                                (opt) => opt.type === block.type
+                              )?.maxWidth
+                            }
+                            ×
+                            {
+                              blockOptions.find(
+                                (opt) => opt.type === block.type
+                              )?.maxHeight
+                            }
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Drag Handle */}
-                {loggedIn && canEdit && (
-                <div className="absolute top-3 left-3 transform opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 cursor-move drag-handle">
-                  <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
-                    <GripVertical className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                  {/* Drag Handle */}
+                  {loggedIn && canEdit && (
+                    <div className="absolute top-3 left-3 transform opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 cursor-move drag-handle">
+                      <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
+                        <GripVertical className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                      </div>
+                    </div>
+                  )}
+
+                  <AutoHeightBlockWrapper
+                    block={block}
+                    onHeightChange={updateBlockHeight}
+                    rowHeight={rowHeight}
+                    marginY={16}
+                    enabled={true} // Force enable auto-height for all blocks
+                    className={`block-content-wrapper w-full relative p-8 transition-all duration-300 ease-out ${
+                      [
+                        "futureOutlook",
+                        "text",
+                        "executiveSummary",
+                        "banner",
+                        "financialAnalysis",
+                        "columnWrapper",
+                        "footer",
+                        "incomeStatement",
+                        "balanceSheet",
+                        "cashFlow",
+                        "kpiResults",
+                        "metrics",
+                        "individualMetric",
+                        "groupedMetrics",
+                        "revenueChart",
+                        "expensesChart",
+                        "cogsChart",
+                        "glAccountChart",
+                        "kpiProfitabilityChart",
+                        "kpiLiquidityChart",
+                        "kpiEfficiencyChart",
+                        "profitabilityGraph",
+                        "quarterlyTable",
+                        "kpiLiquidityTable",
+                        "kpiProfitabilityTable",
+                        "kpiEfficiencyTable",
+                        "glAccountComparison",
+                      ].includes(block.type)
+                        ? "overflow-visible"
+                        : "h-full overflow-hidden"
+                    }`}
+                  >
+                    {renderBlockContent(block)}
+                  </AutoHeightBlockWrapper>
+                </div>
+              ))}
+            </ResponsiveGridLayout>
+          )}
+        </div>
+
+        {/* Delete Confirmation Modal */}
+        {deleteConfirmation.isOpen && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-xl border border-border">
+              <div className="flex items-center space-x-3 mb-4">
+                <div className="flex-shrink-0">
+                  <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                    <Trash2 className="h-5 w-5 text-red-600" />
                   </div>
                 </div>
-                )}
-
-                <div
-                  className={`block-content-wrapper w-full relative p-8 ${
-                    ['futureOutlook', 'text', 'executiveSummary', 'banner', 'financialAnalysis', 'columnWrapper', 'footer', 'incomeStatement', 'balanceSheet', 'cashFlow', 'kpiResults', 'metrics', 'individualMetric', 'groupedMetrics', 'revenueChart', 'expensesChart', 'cogsChart', 'glAccountChart', 'kpiProfitabilityChart', 'kpiLiquidityChart', 'kpiEfficiencyChart', 'profitabilityGraph', 'quarterlyTable', 'kpiLiquidityTable', 'kpiProfitabilityTable', 'kpiEfficiencyTable', 'glAccountComparison'].includes(block.type)
-                      ? 'overflow-visible'
-                      : 'h-full overflow-hidden'
-                  }`}
-                >
-                  {renderBlockContent(block)}
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    Delete Block
+                  </h3>
+                  <p className="text-sm text-gray-600">
+                    This action cannot be undone
+                  </p>
                 </div>
               </div>
-            ))}
-          </ResponsiveGridLayout>
-        )}
-      </div>
 
-      {/* Delete Confirmation Modal */}
-      {deleteConfirmation.isOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-xl border border-border">
-            <div className="flex items-center space-x-3 mb-4">
-              <div className="flex-shrink-0">
-                <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-                  <Trash2 className="h-5 w-5 text-red-600" />
-                </div>
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900">
-                  Delete Block
-                </h3>
-                <p className="text-sm text-gray-600">
-                  This action cannot be undone
+              <div className="mb-6">
+                <p className="text-gray-700">
+                  Are you sure you want to delete{" "}
+                  <span className="font-medium text-gray-900">
+                    "{deleteConfirmation.blockTitle}"
+                  </span>{" "}
+                  block?
                 </p>
               </div>
-            </div>
 
-            <div className="mb-6">
-              <p className="text-gray-700">
-                Are you sure you want to delete{" "}
-                <span className="font-medium text-gray-900">
-                  "{deleteConfirmation.blockTitle}"
-                </span>{" "}
-                block?
-              </p>
-            </div>
-
-            <div className="flex justify-end space-x-3">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setDeleteConfirmation({
-                    isOpen: false,
-                    blockId: null,
-                    blockTitle: null,
-                  });
-                }}
-                className="border-gray-300 text-gray-700 hover:bg-gray-50"
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="destructive"
-                onClick={() => {
-                  if (deleteConfirmation.blockId) {
-                    handleDeleteBlock(deleteConfirmation.blockId);
-                  }
-                }}
-                className="bg-red-600 hover:bg-red-700 text-white"
-              >
-                Delete
-              </Button>
+              <div className="flex justify-end space-x-3">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setDeleteConfirmation({
+                      isOpen: false,
+                      blockId: null,
+                      blockTitle: null,
+                    });
+                  }}
+                  className="border-gray-300 text-gray-700 hover:bg-gray-50"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    if (deleteConfirmation.blockId) {
+                      handleDeleteBlock(deleteConfirmation.blockId);
+                    }
+                  }}
+                  className="bg-red-600 hover:bg-red-700 text-white"
+                >
+                  Delete
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
-  );
-});
-BlockEditor.displayName = 'BlockEditor';
+        )}
+      </div>
+    );
+  }
+);
+BlockEditor.displayName = "BlockEditor";
 export default BlockEditor;

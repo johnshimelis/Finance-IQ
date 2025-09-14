@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { BannerBlock } from '../../types/blocks'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { Trash2, GripVertical } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { Permissions } from '../../types/permissions'
 
 interface BannerBlockComponentProps {
@@ -96,16 +96,7 @@ export default function BannerBlockComponent({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
     >
-      <div className="flex items-start gap-3">
-        {loggedIn && 
-        <div 
-          className="flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <GripVertical className="w-4 h-4 text-muted-foreground" />
-        </div>
-        }
-        
+      <div className="flex items-start gap-3"> 
         <div className="flex-1">
           { loggedIn && canEdit && isEditing ? (
             <div className="space-y-4">

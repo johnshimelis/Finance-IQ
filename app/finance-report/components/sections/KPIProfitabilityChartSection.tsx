@@ -170,7 +170,7 @@ export default function KPIProfitabilityChartSection({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-background dark:bg-background p-3 border border-border rounded-lg shadow-lg">
+        <div className="bg-background dark:bg-background p-3 rounded-lg shadow-lg">
           <p className="font-medium text-foreground mb-2">{label}</p>
           {payload.map((entry: any, index: number) => (
             <div key={index} className="flex items-center space-x-2 text-sm">

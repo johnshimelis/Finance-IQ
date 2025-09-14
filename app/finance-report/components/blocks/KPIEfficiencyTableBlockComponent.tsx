@@ -608,7 +608,7 @@ export default function KPIEfficiencyTableBlockComponent({
   return (
     <>
       <div
-        className={`group relative rounded-lg border bg-white transition-all duration-200 ${isSelected ? 'ring-2 ring-blue-500 border-blue-200 dark:border-blue-800' : 'border-border hover:border-border'
+        className={`group relative rounded-lg bg-white transition-all duration-200 ${isSelected ? 'ring-2 ring-blue-500' : ''
           } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}
         onDragStart={onDragStart}

@@ -171,7 +171,7 @@ export default function GLAccountChartBlockComponent({
       // If we're in a board context (no onUpdate function), show a simplified view
       if (!onUpdate) {
         return (
-          <div className="flex flex-col items-center justify-center h-full bg-muted rounded-lg border-2 border-dashed border-border p-4">
+          <div className="flex flex-col items-center justify-center h-full bg-muted rounded-lg p-4">
             <div className="text-center text-muted-foreground">
               <BarChart3 className="h-8 w-8 mx-auto mb-2 opacity-50" />
               <h3 className="text-sm font-medium mb-1">
@@ -187,7 +187,7 @@ export default function GLAccountChartBlockComponent({
       }
 
       return (
-        <div className="flex items-center justify-center h-full bg-muted rounded-lg border-2 border-dashed border-border">
+        <div className="flex items-center justify-center h-full bg-muted rounded-lg">
           <div className="text-center text-muted-foreground">
             <Loader2 className="h-8 w-8 mx-auto mb-2 animate-spin opacity-50" />
             <p className="text-sm">Loading financial data...</p>
@@ -1528,12 +1528,12 @@ export default function GLAccountChartBlockComponent({
 
     return (
       <div
-        className={`group relative p-4 rounded-lg border-2 transition-all ${
+        className={`group relative rounded-lg transition-all ${
           isSelected
-            ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+            ? "bg-blue-50 dark:bg-blue-900/20"
             : isDropTarget
-            ? "border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed"
-            : "border-transparent hover:border-border hover:bg-muted"
+            ? "bg-green-50 dark:bg-green-900/20"
+            : "border-transparent hover:bg-muted"
         } ${isDragging ? "opacity-50 transform scale-95" : ""}`}
         onClick={onSelect}
         draggable
@@ -1593,7 +1593,7 @@ export default function GLAccountChartBlockComponent({
     // Fallback render for board context
     if (!onUpdate) {
       return (
-        <div className="flex flex-col items-center justify-center h-full bg-muted rounded-lg border-2 border-dashed border-border p-4">
+        <div className="flex flex-col items-center justify-center h-full bg-muted rounded-lg p-4">
           <div className="text-center text-muted-foreground">
             <BarChart3 className="h-8 w-8 mx-auto mb-2 opacity-50" />
             <h3 className="text-sm font-medium mb-1">
@@ -1610,7 +1610,7 @@ export default function GLAccountChartBlockComponent({
 
     // Error fallback for report context
     return (
-      <div className="flex flex-col items-center justify-center h-full bg-red-50 dark:bg-red-900/20 rounded-lg border-2 border-dashed border-red-200 dark:border-red-800 p-4">
+      <div className="flex flex-col items-center justify-center h-full bg-red-50 dark:bg-red-900/20 rounded-lg p-4">
         <div className="text-center text-red-500">
           <AlertCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
           <h3 className="text-sm font-medium mb-1">Error Loading Chart</h3>

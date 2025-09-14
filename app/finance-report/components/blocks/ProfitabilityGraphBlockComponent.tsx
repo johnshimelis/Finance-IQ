@@ -780,17 +780,17 @@ export default function ProfitabilityGraphBlockComponent({
   return (
     <>
       <div
-        className={`group relative rounded-lg border bg-white transition-all duration-200 ${
+        className={`group relative rounded-lg bg-white transition-all duration-200 ${
           isSelected
-            ? "ring-2 ring-blue-500 border-blue-200 dark:border-blue-800"
-            : "border-border hover:border-border"
+            ? "ring-2 ring-blue-500"
+            : ""
         } ${isDragging ? "opacity-50" : ""}`}
         onClick={onSelect}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
         {/* Header with controls - Matching KPI style */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-100">
+        <div className="flex items-center justify-between border-b border-gray-100">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
               <BarChart3 className="w-4 h-4 text-green-600 dark:text-green-400" />
@@ -824,9 +824,9 @@ export default function ProfitabilityGraphBlockComponent({
         </div>
 
         {/* Block content */}
-        <div className="p-6 md:hidden">
+        <div className="p-2 ">
           {/* Metrics summary card (matches original) */}
-          <div className="rounded-md bg-white p-4 mb-4 shadow-sm border border-gray-100 md:hidden">
+          <div className="rounded-md bg-white p-4 mb-4 ">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {/* Revenue */}
               <div className="flex flex-col items-start">
@@ -1026,7 +1026,7 @@ export default function ProfitabilityGraphBlockComponent({
                   fontSize={Math.max(9, Math.min(13, chartWidth / 50))}
                   fill="#6b7280"
                   fontFamily="system-ui, -apple-system, sans-serif"
-                  className="md:hidden"
+                  className=""
                   style={{
                     userSelect: "none",
                     pointerEvents: "none",
@@ -1051,7 +1051,7 @@ export default function ProfitabilityGraphBlockComponent({
                   fontSize={Math.max(8, Math.min(12, chartWidth / 60))}
                   fill="#6b7280"
                   fontFamily="system-ui, -apple-system, sans-serif"
-                  className="md:hidden"
+                  className=""
                   style={{
                     userSelect: "none",
                     pointerEvents: "none",
@@ -1071,7 +1071,7 @@ export default function ProfitabilityGraphBlockComponent({
                 fill="#6b7280"
                 fontFamily="system-ui, -apple-system, sans-serif"
                 transform={`rotate(-90, 20, ${chartHeight / 2})`}
-                className="md:hidden"
+                className=""
                 style={{
                   userSelect: "none",
                   pointerEvents: "none",
@@ -1089,7 +1089,7 @@ export default function ProfitabilityGraphBlockComponent({
                 fontSize={Math.max(9, Math.min(13, chartWidth / 50))}
                 fill="#6b7280"
                 fontFamily="system-ui, -apple-system, sans-serif"
-                className="md:hidden"
+                className=""
                 style={{
                   userSelect: "none",
                   pointerEvents: "none",
@@ -1446,7 +1446,7 @@ export default function ProfitabilityGraphBlockComponent({
           </div>
 
           {/* Legend positioned below the chart */}
-          <div className="mt-4 flex justify-center items-center space-x-6 md:hidden">
+          <div className="mt-4 flex justify-center items-center space-x-6 ">
             <div className="flex items-center">
               <div className="w-4 h-0.5 bg-green-50 dark:bg-green-900/200 mr-2"></div>
               <span className="text-sm font-medium text-foreground">Revenue</span>

@@ -1,0 +1,302 @@
+import { useEffect, useRef, useCallback } from "react";
+
+interface AutoHeightConfig {
+  contentType: "text" | "chart" | "table" | "media" | "mixed";
+  rowHeight: number;
+  marginY: number;
+  minHeight?: number;
+  maxHeight?: number;
+  enabled?: boolean;
+}
+
+interface AutoHeightResult {
+  ref: React.RefObject<HTMLDivElement | null>;
+  currentHeight: number;
+  gridUnits: number;
+  triggerRecalculation: () => void;
+}
+
+export const useAutoHeight = (
+  onHeightChange: (gridUnits: number) => void,
+  config: AutoHeightConfig,
+  _dependencies: any[] = []
+): AutoHeightResult => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const observerRef = useRef<ResizeObserver | null>(null);
+  const currentHeightRef = useRef<number>(0);
+  const currentGridUnitsRef = useRef<number>(-1); // Start with -1 to force initial update
+  const lastCalculationRef = useRef<number>(0); // Prevent rapid-fire calculations
+
+  const {
+    contentType,
+    rowHeight,
+    marginY,
+    minHeight = 1,
+    maxHeight = 20,
+    enabled = true,
+  } = config;
+
+  const calculateHeight = useCallback(
+    (contentHeight: number) => {
+      if (!enabled) {
+        console.log("[useAutoHeight] Auto-height disabled");
+        return;
+      }
+
+      console.log(
+        `[useAutoHeight] Calculating height for ${contentType}: ${contentHeight}px`
+      );
+
+      // Throttling to prevent double triggers
+      const now = Date.now();
+      if (now - lastCalculationRef.current < 100) {
+        console.log("[useAutoHeight] Throttled, skipping calculation");
+        return;
+      }
+      lastCalculationRef.current = now;
+
+      // Check if content height actually changed significantly before calculating
+      const heightDifference = Math.abs(
+        contentHeight - currentHeightRef.current
+      );
+      if (currentHeightRef.current > 0 && heightDifference < 5) {
+        return; // Skip if height change is less than 5px
+      }
+
+      // Content-specific height calculation strategies
+      let adjustedHeight = contentHeight;
+
+      switch (contentType) {
+        case "chart":
+          adjustedHeight = contentHeight + 40;
+          break;
+        case "table":
+          adjustedHeight = contentHeight + 40;
+          break;
+        case "text":
+          adjustedHeight = contentHeight + 10;
+          break;
+        case "media":
+          adjustedHeight = contentHeight;
+          break;
+        case "mixed":
+          // Reduce padding for metrics and other mixed content to prevent excessive height
+          adjustedHeight = contentHeight + 15;
+          break;
+      }
+
+      const gridUnits = Math.ceil(
+        (adjustedHeight + marginY) / (rowHeight + marginY)
+      );
+
+      // Ensure height is at least minimum, but allow growth when content needs it
+      const constrainedGridUnits = Math.max(
+        minHeight, // Always respect minimum height
+        Math.min(maxHeight, gridUnits) // But allow growth up to maximum
+      );
+
+      console.log(
+        `[useAutoHeight] Height calculation: ${contentHeight}px → ${adjustedHeight}px → ${gridUnits} grid units → ${constrainedGridUnits} grid units (current: ${currentGridUnitsRef.current})`
+      );
+
+      // Debug: Show if we're hitting constraints
+      if (gridUnits > maxHeight) {
+        console.log(
+          `[useAutoHeight] Content needs ${gridUnits} grid units but max is ${maxHeight}`
+        );
+      }
+      if (gridUnits < minHeight) {
+        console.log(
+          `[useAutoHeight] Content needs ${gridUnits} grid units but min is ${minHeight}`
+        );
+      }
+
+      if (constrainedGridUnits !== currentGridUnitsRef.current) {
+        console.log(
+          `[useAutoHeight] Height changed: ${currentGridUnitsRef.current} → ${constrainedGridUnits} grid units`
+        );
+        currentHeightRef.current = adjustedHeight;
+        currentGridUnitsRef.current = constrainedGridUnits;
+        onHeightChange(constrainedGridUnits);
+      } else {
+        console.log(
+          `[useAutoHeight] No height change needed: ${constrainedGridUnits} grid units (same as current)`
+        );
+      }
+    },
+    [
+      onHeightChange,
+      contentType,
+      rowHeight,
+      marginY,
+      minHeight,
+      maxHeight,
+      enabled,
+    ]
+  );
+
+  // Measure content height based on type
+  const measureContentHeight = useCallback(
+    (element: HTMLElement): number => {
+      if (!element) {
+        return 0;
+      }
+
+      switch (contentType) {
+        case "chart": {
+          // For charts, look for canvas or svg elements
+          const chartElement = element.querySelector(
+            "canvas, svg, .recharts-wrapper"
+          );
+          return chartElement
+            ? chartElement.getBoundingClientRect().height
+            : element.scrollHeight;
+        }
+        case "table": {
+          // For tables, measure the actual table element
+          const tableElement = element.querySelector("table, .table-container");
+          if (tableElement) {
+            // Use scrollHeight to get full content height, not just visible height
+            const scrollHeight = tableElement.scrollHeight;
+            const rectHeight = tableElement.getBoundingClientRect().height;
+            console.log(
+              `[useAutoHeight] Table measurement: scrollHeight=${scrollHeight}px, rectHeight=${rectHeight}px`
+            );
+            return Math.max(scrollHeight, rectHeight);
+          }
+          return element.scrollHeight;
+        }
+        case "text": {
+          // For text, use scrollHeight which accounts for line wrapping
+          return element.scrollHeight;
+        }
+        case "media": {
+          // For media, look for img, video elements
+          const mediaElement = element.querySelector(
+            "img, video, .media-container"
+          );
+          if (mediaElement) {
+            const rect = mediaElement.getBoundingClientRect();
+            return rect.height > 0 ? rect.height : element.scrollHeight;
+          }
+          return element.scrollHeight;
+        }
+        case "mixed":
+        default: {
+          // For mixed content (like metrics, executive summary), measure the full content
+          // Look for the main content area that includes all elements
+          const contentContainer = element.querySelector(
+            ".space-y-4, .grid, .flex, [data-content], .space-y-6, ul, .report-section"
+          );
+          if (contentContainer) {
+            const rect = contentContainer.getBoundingClientRect();
+            // Add some buffer for footer text and spacing
+            return rect.height + 30;
+          }
+          // For Executive Summary, also try to measure the ul element specifically
+          const ulElement = element.querySelector("ul");
+          if (ulElement) {
+            const rect = ulElement.getBoundingClientRect();
+            return rect.height + 50; // Add more buffer for Executive Summary
+          }
+          // Fallback: use scrollHeight which includes all content including footer
+          return element.scrollHeight;
+        }
+      }
+    },
+    [contentType]
+  );
+
+  const previousWidthRef = useRef<number>(0);
+  const isInitializedRef = useRef<boolean>(false);
+  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleResize = useCallback((entries: ResizeObserverEntry[]) => {
+    // COMPLETELY DISABLE ResizeObserver auto-height triggers
+    // Auto-height will ONLY be triggered by manual events from BlockEditor
+    return;
+  }, []);
+
+  const handleWindowResize = useCallback(() => {
+    if (!enabled || !containerRef.current) return;
+
+    isInitializedRef.current = false;
+    const contentHeight = measureContentHeight(containerRef.current);
+    if (contentHeight > 0) {
+      calculateHeight(contentHeight);
+    }
+  }, [enabled, measureContentHeight, calculateHeight, contentType]);
+  const triggerRecalculation = useCallback(() => {
+    if (!enabled || !containerRef.current) {
+      console.log(
+        "[useAutoHeight] triggerRecalculation: disabled or no container"
+      );
+      return;
+    }
+
+    console.log("[useAutoHeight] triggerRecalculation: manual trigger");
+
+    // Clear any pending debounced calculation
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current);
+      debounceTimeoutRef.current = null;
+    }
+
+    // Reset initialization to force fresh calculation
+    isInitializedRef.current = false;
+
+    const contentHeight = measureContentHeight(containerRef.current);
+    if (contentHeight > 0) {
+      console.log(
+        `[useAutoHeight] Content height measured: ${contentHeight}px`
+      );
+      currentGridUnitsRef.current = -1; // Force update
+      calculateHeight(contentHeight);
+    } else {
+      console.log("[useAutoHeight] No content height measured");
+    }
+  }, [enabled, contentType, measureContentHeight, calculateHeight]);
+
+  useEffect(() => {
+    if (!enabled || !containerRef.current) {
+      return;
+    }
+
+    const element = containerRef.current;
+
+    observerRef.current = new ResizeObserver(handleResize);
+    observerRef.current.observe(element);
+
+    window.addEventListener("resize", handleWindowResize, { passive: true });
+
+    const contentHeight = measureContentHeight(element);
+    if (contentHeight > 0) {
+      calculateHeight(contentHeight);
+    }
+
+    return () => {
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+        observerRef.current = null;
+      }
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+        debounceTimeoutRef.current = null;
+      }
+      window.removeEventListener("resize", handleWindowResize);
+    };
+  }, [
+    enabled,
+    handleResize,
+    measureContentHeight,
+    calculateHeight,
+    handleWindowResize,
+  ]);
+
+  return {
+    ref: containerRef,
+    currentHeight: currentHeightRef.current,
+    gridUnits: currentGridUnitsRef.current,
+    triggerRecalculation,
+  };
+};
