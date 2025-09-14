@@ -813,7 +813,7 @@ export default function KPIProfitabilityChartBlockComponent({
         draggable
       >
         {/* Header with controls - Matching Revenue style */}
-        <div className="flex items-center justify-between border-b border-gray-100">
+        <div className="flex items-center justify-between border-b border-gray-100  mt-10">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
               <BarChart3 className="w-4 h-4 text-green-600 dark:text-green-400" />
@@ -835,15 +835,6 @@ export default function KPIProfitabilityChartBlockComponent({
               title="Edit chart settings"
             >
               <Edit className="w-4 h-4" />
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleDelete}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
-              title="Delete chart"
-            >
-              <Trash2 className="w-4 h-4" />
             </Button>
             </div>
             }
