@@ -12,12 +12,14 @@ import { useDataFetchOAuth2 } from "@/app/hooks/useDataFetchOAuth2";
 import { createClient } from "@/utils/supabase/client";
 import NetSuiteExpirationBar from "@/components/netsuite-expiration-bar";
 import TokenRefreshDebugger from "@/app/components/TokenRefreshDebugger";
+import Navbar from "@/components/navbar";
 
 export default function SettingsPage() {
   const [userId, setUserId] = useState("");
   const [autoSyncProgress, setAutoSyncProgress] = useState(0);
   const [autoSyncCurrentMonth, setAutoSyncCurrentMonth] = useState("");
   const [isAutoSyncing, setIsAutoSyncing] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   // Get NetSuite instance context
   const { selectedInstance, instances, selectInstance, fetchInstances } =
@@ -205,14 +207,6 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="flex-1 overflow-auto">
-      <BlurryFeature
-        message="Add netsuite company to use Finance Reports feature"
-        subMessage="Connect your NetSuite account to access the full Finance Reports functionality"
-        className={isDemoMode ? "hidden" : ""}
-      >
-        <UpdateSourceData />
-      </BlurryFeature>
     <div className="flex flex-col min-h-screen dark:text-foreground">
       <NetSuiteExpirationBar />
       <Navbar />
