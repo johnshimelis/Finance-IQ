@@ -663,7 +663,14 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
     const currentLayoutRef = useRef<any[]>([]);
 
     // Generate layout directly from blocks prop to ensure sync
-    const generatedLayout = blocks.map((block) => {
+
+    const sortedBlocks = [...blocks].sort((a, b) => {
+      const aY = a.y !== undefined ? a.y : 0;
+      const bY = b.y !== undefined ? b.y : 0;
+      return aY - bY;
+    });
+
+    const generatedLayout = sortedBlocks.map((block) => {
       const width = block.w || getBlockDefaultWidth(block.type);
       const height = block.h || getBlockDefaultHeight(block.type);
       const blockOption = blockOptions.find((opt) => opt.type === block.type);
@@ -1104,8 +1111,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
           }, 100);
         }
 
-        // Single immediate grid update - no multiple re-renders to prevent bouncing
-        setGridKey((prev) => prev + 1);
+
         lastGridUpdateRef.current = Date.now();
 
         // Reset flag immediately after update
@@ -1278,14 +1284,11 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
         attempts++;
       }
 
-      // Fallback: place at the bottom (DASHBOARD'S EXACT LOGIC)
-      const maxY = Math.max(
-        0,
-        ...existingBlocks.map(
-          (block) =>
-            (block.y || 0) + (block.h || getBlockDefaultHeight(block.type))
-        )
-      );
+
+      const maxY = Math.max(...existingBlocks.map(block =>
+        (block.y || 0) + (block.h || getBlockDefaultHeight(block.type))
+      ));
+
       return { x: 0, y: maxY };
     };
 
@@ -2369,7 +2372,13 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             blockType,
             prevBlocks
           );
+          autoHeightEnabled.current.set(newBlock.id, false);
+
           const updatedBlocks = [...prevBlocks, newBlock];
+          setTimeout(() => {
+            autoHeightEnabled.current.set(newBlock.id, true);
+          }, 2000);
+
           return updatedBlocks;
         });
       } else {
@@ -2380,9 +2389,13 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
           console.error("🚨 DUPLICATE ID DETECTED!", newBlock.id);
         }
 
+        autoHeightEnabled.current.set(newBlock.id, false);
         // Dashboard's approach: Single state update, let React Grid Layout handle the rest
         const updatedBlocks = [...blocks, newBlock];
         onChange(updatedBlocks);
+        setTimeout(() => {
+          autoHeightEnabled.current.set(newBlock.id, true);
+        }, 2000);
       }
       setShowBlockSelector(false);
     };
@@ -3030,49 +3043,49 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                       ...storedLayouts,
                       // Merge with current layouts to ensure new blocks get proper defaults
                       lg: [
-                        ...(storedLayouts.lg || []),
                         ...layouts.lg.filter(
                           (item) =>
                             !storedLayouts.lg?.find(
                               (stored) => stored.i === item.i
                             )
                         ),
+                        ...(storedLayouts.lg || []),
                       ],
                       md: [
-                        ...(storedLayouts.md || []),
                         ...layouts.md.filter(
                           (item) =>
                             !storedLayouts.md?.find(
                               (stored) => stored.i === item.i
                             )
                         ),
+                        ...(storedLayouts.md || []),
                       ],
                       sm: [
-                        ...(storedLayouts.sm || []),
                         ...layouts.sm.filter(
                           (item) =>
                             !storedLayouts.sm?.find(
                               (stored) => stored.i === item.i
                             )
                         ),
+                        ...(storedLayouts.sm || []),
                       ],
                       xs: [
-                        ...(storedLayouts.xs || []),
                         ...layouts.xs.filter(
                           (item) =>
                             !storedLayouts.xs?.find(
                               (stored) => stored.i === item.i
                             )
                         ),
+                        ...(storedLayouts.xs || []),
                       ],
                       xxs: [
-                        ...(storedLayouts.xxs || []),
                         ...layouts.xxs.filter(
                           (item) =>
                             !storedLayouts.xxs?.find(
                               (stored) => stored.i === item.i
                             )
                         ),
+                        ...(storedLayouts.xxs || []),
                       ],
                     }
                   : layouts
@@ -3096,8 +3109,16 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                 // Temporarily disable auto-height during layout changes to prevent loops
                 isAutoHeightUpdating.current = true;
 
-                // Store all layouts like dashboard does - this preserves responsive behavior
-                setStoredLayouts(allLayouts);
+
+                const sortedLayouts = {
+                  ...allLayouts,
+                  lg: allLayouts.lg?.sort((a, b) => a.y - b.y) || [],
+                  md: allLayouts.md?.sort((a, b) => a.y - b.y) || [],
+                  sm: allLayouts.sm?.sort((a, b) => a.y - b.y) || [],
+                  xs: allLayouts.xs?.sort((a, b) => a.y - b.y) || [],
+                  xxs: allLayouts.xxs?.sort((a, b) => a.y - b.y) || [],
+                };
+                setStoredLayouts(sortedLayouts);
 
                 // Re-enable auto-height after layout stabilizes
                 setTimeout(() => {
