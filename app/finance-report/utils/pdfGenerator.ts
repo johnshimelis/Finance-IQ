@@ -719,6 +719,7 @@ export async function generatePDF({
     const elements: HTMLElement[] = [];
     const foundElementsDebug: { blockId: string; found: boolean; rect?: DOMRect; visible?: boolean }[] = [];
 
+    // First, process all blocks from the blocks array
     for (const block of blocks) {
       const el = root.querySelector<HTMLElement>(`[data-block-id="${block.id}"]`);
       if (el) {
@@ -731,6 +732,21 @@ export async function generatePDF({
         console.warn(`No element found for block ${block.id}`);
       }
     }
+
+    // Additionally, find ALL elements with data-block-id that might not be in the blocks array
+    const allBlockElements = root.querySelectorAll<HTMLElement>('[data-block-id]');
+    const processedBlockIds = new Set(blocks.map(b => b.id));
+
+    allBlockElements.forEach(el => {
+      const blockId = el.getAttribute('data-block-id');
+      if (blockId && !processedBlockIds.has(blockId)) {
+        const rect = el.getBoundingClientRect();
+        const visible = rect.width > 0 && rect.height > 0;
+        elements.push(el);
+        foundElementsDebug.push({ blockId, found: true, rect, visible });
+        console.log(`Found additional element not in blocks array: ${blockId}`);
+      }
+    });
 
 
     if (elements.length < blocks.length) {
@@ -809,7 +825,7 @@ export async function generatePDF({
     for (let i = 0; i < elements.length; i++) {
       const el = elements[i];
       const blockId = el.getAttribute('data-block-id');
-      const block = blocks.find(b => b.id === blockId);
+      let block = blocks.find(b => b.id === blockId);
       const isTitle = blockId === 'title-section';
 
       // Check if this is a page break element
@@ -938,13 +954,11 @@ export async function generatePDF({
         continue;
       }
 
-      // Normal blocks
+      // Normal blocks - handle elements that don't have corresponding block objects
       if (!block) {
-        console.warn(`No block data found for element with ID ${blockId}, using text fallback`);
-        const blockText = el.textContent || `Block ${blockId || 'Unknown'}`;
-        const fallbackHeight = addTextFallback(pdf, blockText, 0, cursorY, pageWidth);
-        cursorY += fallbackHeight + 20;
-        continue;
+        console.log(`Processing element without block data: ${blockId}, treating as regular content`);
+        // Create a temporary block object for elements found but not in blocks array
+        block = { id: blockId || 'unknown', type: 'content' };
       }
 
       const canvas = await createSafeCanvas(el);
