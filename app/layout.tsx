@@ -13,7 +13,11 @@ import { FullPageLoading } from "@/components/ui/full-page-loading";
 import { ClientThemeProvider } from "@/components/client-theme-provider";
 import { GlobalNavigationHandler } from "@/app/components/GlobalNavigationHandler";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({
+  subsets: ["latin"],
+  display: 'swap',
+  fallback: ['system-ui', 'arial']
+});
 
 export const metadata: Metadata = {
   title: "FianaceIQ - All-in-one reporting, analysis & forecasting",
