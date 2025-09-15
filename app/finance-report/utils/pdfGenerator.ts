@@ -225,7 +225,7 @@ async function createSafeCanvas(element: HTMLElement): Promise<HTMLCanvasElement
       allowTaint: true,
       scrollX: -window.scrollX,
       scrollY: -window.scrollY,
-      backgroundColor: '#ffffff', // Ensure white background
+      backgroundColor: null, // Don't force a background color
       logging: false, // Disable logging for production
       imageTimeout: 15000, // 15 second timeout for images
       // Additional options for better chart rendering
