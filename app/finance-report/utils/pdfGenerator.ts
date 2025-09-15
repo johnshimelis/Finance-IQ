@@ -914,21 +914,27 @@ export async function generatePDF({
         // Determine the format from the image data
         const titleImageFormat = imgData.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG';
 
-        // Center the title horizontally
+        // Center the title both horizontally and vertically
         const titleX = (pageWidth - widthPt) / 2;
+        const titleY = (pageHeight - heightPt) / 2;
 
-        if (safeAddImage(pdf, imgData, titleImageFormat, titleX, cursorY, widthPt, heightPt)) {
+        if (safeAddImage(pdf, imgData, titleImageFormat, titleX, titleY, widthPt, heightPt)) {
           cursorY += heightPt;
         } else {
           console.warn('Failed to add title section image to PDF, using text fallback');
           const titleText = el.textContent || 'Title Section';
-          const fallbackHeight = addTextFallback(pdf, titleText, 0, cursorY, pageWidth);
-          cursorY += fallbackHeight;
+          const fallbackY = pageHeight / 2;
+          const fallbackHeight = addTextFallback(pdf, titleText, 0, fallbackY, pageWidth);
         }
 
         // 4) Restore original styles
         el.style.backgroundImage = prevBgImage;
         el.style.backgroundColor = prevBgColor;
+
+        // Add a new page after title section to start other content on page 2
+        pdf.addPage();
+        applyPageBackground();
+        cursorY = 0;
         continue;
       }
 
