@@ -760,9 +760,9 @@ export async function generatePDF({
     const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
-    // Reduced margin to ~10mm for better space utilization
-    const margin = Math.round((10 / 25.4) * 72); // ≈ 28pt
-    const availableHeight = pageHeight - margin * 2;
+    // No margins - components already have their own spacing
+    const margin = 0;
+    const availableHeight = pageHeight;
 
     if (useHeaderPage) {
       createHeaderPage(pdf, companyName, reportTitle, reportSubtitle, reportDate);
@@ -771,33 +771,41 @@ export async function generatePDF({
 
     // Get background color from the first element to apply consistently across all pages
     let pageBackgroundColor: string | undefined;
-    let pageBackgroundImageUrl: string | undefined;
     if (elements.length > 0) {
       const firstElement = elements[0];
-      const { color, imageUrl } = getComputedBackground(firstElement);
+      const { color } = getComputedBackground(firstElement);
       pageBackgroundColor = color;
-      pageBackgroundImageUrl = imageUrl;
     }
+
+    // Helper function to parse color
+    const parseColor = (c: string): [number, number, number] => {
+      if (c.startsWith('rgb')) {
+        const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+        if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+      }
+      if (c.startsWith('#')) {
+        const hex = c.replace('#', '');
+        const bigint = parseInt(hex.length === 3 ? hex.split('').map(h => h + h).join('') : hex, 16);
+        return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+      }
+      return [52, 55, 65]; // Default dark background (dark gray)
+    };
+
+    // Helper function to apply background to current page
+    const applyPageBackground = () => {
+      if (pageBackgroundColor) {
+        const [r, g, b] = parseColor(pageBackgroundColor);
+        pdf.setFillColor(r, g, b);
+        pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+      }
+    };
 
     // Apply background to first page if not using header page
-    if (!useHeaderPage && pageBackgroundColor) {
-      const [r, g, b] = (function parseColor(c: string): [number, number, number] {
-        if (c.startsWith('rgb')) {
-          const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-          if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
-        }
-        if (c.startsWith('#')) {
-          const hex = c.replace('#', '');
-          const bigint = parseInt(hex.length === 3 ? hex.split('').map(h => h + h).join('') : hex, 16);
-          return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
-        }
-        return [255, 255, 255];
-      })(pageBackgroundColor);
-      pdf.setFillColor(r, g, b);
-      pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+    if (!useHeaderPage) {
+      applyPageBackground();
     }
 
-    let cursorY = margin;
+    let cursorY = 0;
     for (let i = 0; i < elements.length; i++) {
       const el = elements[i];
       const blockId = el.getAttribute('data-block-id');
@@ -813,32 +821,17 @@ export async function generatePDF({
           pdf.addPage();
 
           // Apply background color to new page
-          if (pageBackgroundColor) {
-            const [r, g, b] = (function parseColor(c: string): [number, number, number] {
-              if (c.startsWith('rgb')) {
-                const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-                if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
-              }
-              if (c.startsWith('#')) {
-                const hex = c.replace('#', '');
-                const bigint = parseInt(hex.length === 3 ? hex.split('').map(h => h + h).join('') : hex, 16);
-                return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
-              }
-              return [255, 255, 255];
-            })(pageBackgroundColor);
-            pdf.setFillColor(r, g, b);
-            pdf.rect(0, 0, pageWidth, pageHeight, 'F');
-          }
+          applyPageBackground();
 
-          cursorY = margin;
+          cursorY = 0;
 
           // Add a visual indicator for the page break if there's a label
           if (block?.type === 'pageBreak' && (block as any).label) {
             pdf.setFontSize(10);
             pdf.setFont('helvetica', 'italic');
             pdf.setTextColor(150, 150, 150);
-            pdf.text((block as any).label, margin, cursorY);
-            cursorY += 20;
+            pdf.text((block as any).label, 0, cursorY);
+            cursorY += 0;
           }
 
           console.log(`Added page break for block ${blockId}`);
@@ -851,23 +844,10 @@ export async function generatePDF({
 
       if (!useHeaderPage && i === 0 && isTitle) {
         // 1) Paint page background color/image
-        const { color, imageUrl } = getComputedBackground(el);
-        if (color) {
-          const [r, g, b] = (function parseColor(c: string): [number, number, number] {
-            if (c.startsWith('rgb')) {
-              const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-              if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
-            }
-            if (c.startsWith('#')) {
-              const hex = c.replace('#', '');
-              const bigint = parseInt(hex.length === 3 ? hex.split('').map(h => h + h).join('') : hex, 16);
-              return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
-            }
-            return [255, 255, 255];
-          })(color);
-          pdf.setFillColor(r, g, b);
-          pdf.rect(0, 0, pageWidth, pageHeight, 'F');
-        }
+        const { imageUrl } = getComputedBackground(el);
+        // Always apply the consistent background color
+        applyPageBackground();
+
         if (imageUrl) {
           try {
             const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -915,8 +895,8 @@ export async function generatePDF({
         if (!imgData) {
           console.warn('Canvas validation failed for title section, using text fallback');
           const titleText = el.textContent || 'Title Section';
-          const fallbackHeight = addTextFallback(pdf, titleText, margin, cursorY, pageWidth - margin * 2);
-          cursorY += fallbackHeight + 20;
+          const fallbackHeight = addTextFallback(pdf, titleText, 0, cursorY, pageWidth);
+          cursorY += fallbackHeight;
           el.style.backgroundImage = prevBgImage;
           el.style.backgroundColor = prevBgColor;
           continue;
@@ -925,20 +905,25 @@ export async function generatePDF({
         const ptPerPx = 72 / 96; // 0.75pt per CSS px
         let widthPt = rect.width * ptPerPx;
         let heightPt = rect.height * ptPerPx;
-        const scaleTitle = Math.min(1, (pageWidth - margin * 2) / widthPt, availableHeight / heightPt);
+
+        // For title section, make it 50% size and center it
+        const scaleTitle = 0.5; // Fixed 50% scale
         widthPt = widthPt * scaleTitle;
         heightPt = heightPt * scaleTitle;
 
         // Determine the format from the image data
         const titleImageFormat = imgData.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG';
 
-        if (safeAddImage(pdf, imgData, titleImageFormat, margin, cursorY, widthPt, heightPt)) {
-          cursorY += heightPt + 20;
+        // Center the title horizontally
+        const titleX = (pageWidth - widthPt) / 2;
+
+        if (safeAddImage(pdf, imgData, titleImageFormat, titleX, cursorY, widthPt, heightPt)) {
+          cursorY += heightPt;
         } else {
           console.warn('Failed to add title section image to PDF, using text fallback');
           const titleText = el.textContent || 'Title Section';
-          const fallbackHeight = addTextFallback(pdf, titleText, margin, cursorY, pageWidth - margin * 2);
-          cursorY += fallbackHeight + 20;
+          const fallbackHeight = addTextFallback(pdf, titleText, 0, cursorY, pageWidth);
+          cursorY += fallbackHeight;
         }
 
         // 4) Restore original styles
@@ -951,7 +936,7 @@ export async function generatePDF({
       if (!block) {
         console.warn(`No block data found for element with ID ${blockId}, using text fallback`);
         const blockText = el.textContent || `Block ${blockId || 'Unknown'}`;
-        const fallbackHeight = addTextFallback(pdf, blockText, margin, cursorY, pageWidth - margin * 2);
+        const fallbackHeight = addTextFallback(pdf, blockText, 0, cursorY, pageWidth);
         cursorY += fallbackHeight + 20;
         continue;
       }
@@ -960,8 +945,8 @@ export async function generatePDF({
       if (!canvas) {
         console.warn(`Failed to create canvas for block ${block?.id || blockId || 'Unknown'}, using text fallback`);
         const blockText = el.textContent || `Block ${block?.id || blockId || 'Unknown'}`;
-        const fallbackHeight = addTextFallback(pdf, blockText, margin, cursorY, pageWidth - margin * 2);
-        cursorY += fallbackHeight + 15;
+        const fallbackHeight = addTextFallback(pdf, blockText, 0, cursorY, pageWidth);
+        cursorY += fallbackHeight;
         continue;
       }
 
@@ -969,8 +954,8 @@ export async function generatePDF({
       if (!imgData) {
         console.warn(`Canvas validation failed for block ${block?.id || blockId || 'Unknown'}, using text fallback`);
         const blockText = el.textContent || `Block ${block?.id || blockId || 'Unknown'}`;
-        const fallbackHeight = addTextFallback(pdf, blockText, margin, cursorY, pageWidth - margin * 2);
-        cursorY += fallbackHeight + 15;
+        const fallbackHeight = addTextFallback(pdf, blockText, 0, cursorY, pageWidth);
+        cursorY += fallbackHeight;
         continue;
       }
 
@@ -981,8 +966,8 @@ export async function generatePDF({
         } catch (propsError) {
           console.warn(`Failed to get image properties for block ${block?.id || blockId || 'Unknown'}:`, propsError);
           const blockText = el.textContent || `Block ${block?.id || blockId || 'Unknown'}`;
-          const fallbackHeight = addTextFallback(pdf, blockText, margin, cursorY, pageWidth - margin * 2);
-          cursorY += fallbackHeight + 15;
+          const fallbackHeight = addTextFallback(pdf, blockText, 0, cursorY, pageWidth);
+          cursorY += fallbackHeight;
           continue;
         }
 
@@ -990,109 +975,81 @@ export async function generatePDF({
         if (!props || typeof props.width !== 'number' || typeof props.height !== 'number' || props.width <= 0 || props.height <= 0) {
           console.warn(`Invalid image properties for block ${block?.id || blockId || 'Unknown'}, using text fallback`);
           const blockText = el.textContent || `Block ${block?.id || blockId || 'Unknown'}`;
-          const fallbackHeight = addTextFallback(pdf, blockText, margin, cursorY, pageWidth - margin * 2);
-          cursorY += fallbackHeight + 15;
+          const fallbackHeight = addTextFallback(pdf, blockText, 0, cursorY, pageWidth);
+          cursorY += fallbackHeight;
           continue;
         }
 
-        const availableWidth = pageWidth - margin * 2;
-        const availableHeightForBlock = pageHeight - cursorY - margin; // Available height on current page
+        const availableWidth = pageWidth;
+        let availableHeightForBlock = pageHeight - cursorY; // Available height on current page
+
+        // Check if this content is too big for remaining space on current page
+        const minHeightNeeded = (props.height / props.width) * availableWidth + 100; // Estimate height needed + buffer
+        const shouldMoveToNewPage = availableHeightForBlock < minHeightNeeded && cursorY > 100;
+
+        if (shouldMoveToNewPage) {
+          // Move to new page for large content
+          pdf.addPage();
+          applyPageBackground();
+          cursorY = 0;
+          availableHeightForBlock = pageHeight;
+        }
 
         let ratio = Math.min(
           1,
           availableWidth / props.width,
-          Math.min(availableHeightForBlock * 0.8, availableHeight * 0.8) / props.height // Use 80% of available height to leave space
+          (availableHeightForBlock * 0.9) / props.height // Use 90% of available height
         );
 
-        // For large content (like tables), be more conservative with sizing
-        if (props.height > 600) {
-          ratio = Math.min(ratio, 0.6);
-        }
-
-        // For tables specifically, ensure better width utilization
+        // For tables specifically, ensure they get good sizing
         const isTable = el.querySelector('table') || blockId?.includes('table') || blockId?.includes('yearly') || blockId?.includes('performance');
         if (isTable) {
           // Ensure tables use full width available
           ratio = Math.min(ratio, availableWidth / props.width);
-          // For very tall tables, consider moving to new page
-          if (props.height > 400 && availableHeightForBlock < props.height * ratio + 100) {
-            // Move to new page if table is too tall for remaining space
-            pdf.addPage();
+        }
 
-            // Apply background color to new page
-            if (pageBackgroundColor) {
-              const [r, g, b] = (function parseColor(c: string): [number, number, number] {
-                if (c.startsWith('rgb')) {
-                  const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-                  if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
-                }
-                if (c.startsWith('#')) {
-                  const hex = c.replace('#', '');
-                  const bigint = parseInt(hex.length === 3 ? hex.split('').map(h => h + h).join('') : hex, 16);
-                  return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
-                }
-                return [255, 255, 255];
-              })(pageBackgroundColor);
-              pdf.setFillColor(r, g, b);
-              pdf.rect(0, 0, pageWidth, pageHeight, 'F');
-            }
-
-            cursorY = margin;
-            // Recalculate ratio for full page
-            ratio = Math.min(1, availableWidth / props.width, availableHeight / props.height);
-          }
+        // Don't make content too small - especially for executive summary
+        const isExecutiveSummary = blockId?.includes('executive') || blockId?.includes('summary');
+        const minScale = isExecutiveSummary ? 0.6 : 0.4; // Higher minimum for executive summary
+        if (ratio < minScale) {
+          ratio = minScale;
         }
 
         const imgWidth = Math.max(props.width * ratio, 200);
         const imgHeight = Math.max(props.height * ratio, 100);
 
         const bufferSpace = 40;
-        if (cursorY + imgHeight + bufferSpace > pageHeight - margin) {
+        if (cursorY + imgHeight + bufferSpace > pageHeight) {
           try {
             pdf.addPage();
 
             // Apply background color to new page
-            if (pageBackgroundColor) {
-              const [r, g, b] = (function parseColor(c: string): [number, number, number] {
-                if (c.startsWith('rgb')) {
-                  const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-                  if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
-                }
-                if (c.startsWith('#')) {
-                  const hex = c.replace('#', '');
-                  const bigint = parseInt(hex.length === 3 ? hex.split('').map(h => h + h).join('') : hex, 16);
-                  return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
-                }
-                return [255, 255, 255];
-              })(pageBackgroundColor);
-              pdf.setFillColor(r, g, b);
-              pdf.rect(0, 0, pageWidth, pageHeight, 'F');
-            }
+            applyPageBackground();
 
-            cursorY = margin;
+            cursorY = 0;
           } catch (pageError) {
             console.warn(`Failed to add new page for block ${block?.id || blockId || 'Unknown'}:`, pageError);
-            cursorY = pageHeight - margin - imgHeight;
+            cursorY = pageHeight - imgHeight;
           }
         }
 
         // Determine the format from the image data
         const imageFormat = imgData.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG';
 
-        if (safeAddImage(pdf, imgData, imageFormat, margin, cursorY, imgWidth, imgHeight)) {
-          cursorY += imgHeight + 20;
+        if (safeAddImage(pdf, imgData, imageFormat, 0, cursorY, imgWidth, imgHeight)) {
+          cursorY += imgHeight;
         } else {
           console.warn(`Failed to add block ${block?.id || blockId || 'Unknown'} image to PDF, using text fallback`);
           // Add text fallback for failed blocks
           const blockText = el.textContent || `Block ${block?.id || blockId || 'Unknown'}`;
-          const fallbackHeight = addTextFallback(pdf, blockText, margin, cursorY, pageWidth - margin * 2);
-          cursorY += fallbackHeight + 20;
+          const fallbackHeight = addTextFallback(pdf, blockText, 0, cursorY, pageWidth);
+          cursorY += fallbackHeight;
         }
       } catch (blockError) {
         console.error(`Error processing block ${block?.id || blockId || 'Unknown'}:`, blockError);
         // Add text fallback for completely failed blocks
         const blockText = el.textContent || `Block ${block?.id || blockId || 'Unknown'} (Error: ${blockError instanceof Error ? blockError.message : 'Unknown error'})`;
-        const fallbackHeight = addTextFallback(pdf, blockText, margin, cursorY, pageWidth - margin * 2);
+        const fallbackHeight = addTextFallback(pdf, blockText, 0, cursorY, pageWidth);
         cursorY += fallbackHeight + 20;
       }
     }
@@ -1107,17 +1064,17 @@ export async function generatePDF({
     }
 
     // Final validation - ensure we have at least some content
-    if (cursorY <= margin) {
+    if (cursorY <= 0) {
       // No content was added, add a fallback message
       pdf.setFontSize(16);
       pdf.setFont('helvetica', 'bold');
       pdf.setTextColor(0, 0, 0);
-      pdf.text('Financial Report', margin, margin + 40);
+      pdf.text('Financial Report', 40, 40);
       pdf.setFontSize(12);
       pdf.setFont('helvetica', 'normal');
       pdf.setTextColor(100, 100, 100);
-      pdf.text('Report content could not be generated. Please check your data and try again.', margin, margin + 80);
-      pdf.text(`Generated on: ${new Date().toLocaleDateString()}`, margin, margin + 120);
+      pdf.text('Report content could not be generated. Please check your data and try again.', 40, 80);
+      pdf.text(`Generated on: ${new Date().toLocaleDateString()}`, 40, 120);
     }
 
     try {
