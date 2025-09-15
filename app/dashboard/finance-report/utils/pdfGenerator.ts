@@ -673,7 +673,7 @@ export async function generatePDF({
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
     // Align margin to ~20mm (Report container uses 20mm padding)
-    const margin = Math.round((20 / 25.4) * 72); // ≈ 57pt
+    const margin = Math.round((10 / 25.4) * 72); // ≈ 28pt (reduced for better space utilization)
     const availableHeight = pageHeight - margin * 2;
 
     if (useHeaderPage) {

@@ -16,29 +16,29 @@ export const pdfStyles = StyleSheet.create({
   page: {
     flexDirection: 'column',
     backgroundColor: '#FFFFFF',
-    padding: 40,
-    paddingBottom: 65, // Extra padding for footer
+    padding: 20,
+    paddingBottom: 30, // Reduced padding for footer
     fontFamily: 'Open Sans',
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 1.5,
     color: '#333'
   },
   
   // Header styles
   header: {
-    marginBottom: 30,
+    marginBottom: 20,
     textAlign: 'center',
     borderBottom: '2 solid #2563eb',
-    paddingBottom: 20,
+    paddingBottom: 15,
   },
   title: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: 700,
     color: '#1e40af',
     marginBottom: 8,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: 16,
     color: '#64748b',
     marginBottom: 15,
   },
@@ -49,11 +49,11 @@ export const pdfStyles = StyleSheet.create({
   
   // Section styles
   section: {
-    marginBottom: 25,
+    marginBottom: 15,
     breakInside: 'avoid',
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 700,
     color: '#1e40af',
     marginBottom: 6,
@@ -67,7 +67,7 @@ export const pdfStyles = StyleSheet.create({
     fontStyle: 'italic',
   },
   sectionContent: {
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 1.6,
     color: '#374151',
   },
