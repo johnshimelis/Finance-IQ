@@ -790,7 +790,7 @@ export default function ProfitabilityGraphBlockComponent({
         onMouseLeave={() => setIsHovered(false)}
       >
         {/* Header with controls - Matching KPI style */}
-        <div className="flex items-center justify-between border-b border-gray-100">
+        <div className="flex items-center justify-between border-b border-gray-100 mt-10">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
               <BarChart3 className="w-4 h-4 text-green-600 dark:text-green-400" />

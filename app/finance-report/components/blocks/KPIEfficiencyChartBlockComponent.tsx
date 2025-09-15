@@ -760,7 +760,7 @@ export default function KPIEfficiencyChartBlockComponent({
         draggable
       >
         {/* Header with controls - Matching Profitability style */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-100">
+        <div className="flex items-center justify-between p-4 border-b border-gray-100 mt-10">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
               <BarChart3 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
