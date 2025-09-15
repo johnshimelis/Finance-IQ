@@ -572,7 +572,7 @@ export async function generatePDF({
 
     // Apply capture mode styles to the clone
     root.classList.add('pdf-generation');
-    root.style.fontSize = '16px';
+    root.style.fontSize = '18px'; // Increased base font size for better readability
 
     pdfCaptureStyles.textContent = `
       .pdf-generation .react-grid-layout {
@@ -633,7 +633,44 @@ export async function generatePDF({
             width: 100% !important;
           }
           .pdf-generation table.text-sm {
+            font-size: 16px !important;
+          }
+          .pdf-generation h1 {
+            font-size: 32px !important;
+          }
+          .pdf-generation h2 {
+            font-size: 28px !important;
+          }
+          .pdf-generation h3 {
+            font-size: 24px !important;
+          }
+          .pdf-generation h4 {
+            font-size: 20px !important;
+          }
+          .pdf-generation p, .pdf-generation div, .pdf-generation span {
+            font-size: 16px !important;
+            line-height: 1.5 !important;
+          }
+          .pdf-generation .text-xs {
             font-size: 14px !important;
+          }
+          .pdf-generation .text-sm {
+            font-size: 16px !important;
+          }
+          .pdf-generation .text-base {
+            font-size: 18px !important;
+          }
+          .pdf-generation .text-lg {
+            font-size: 20px !important;
+          }
+          .pdf-generation .text-xl {
+            font-size: 24px !important;
+          }
+          .pdf-generation .text-2xl {
+            font-size: 28px !important;
+          }
+          .pdf-generation .text-3xl {
+            font-size: 32px !important;
           }
           
           .pdf-generation .group\/editable {
@@ -694,7 +731,7 @@ export async function generatePDF({
         console.warn(`No element found for block ${block.id}`);
       }
     }
-    
+
 
     if (elements.length < blocks.length) {
       const missingBlocks = blocks.filter(block =>
@@ -732,6 +769,34 @@ export async function generatePDF({
       pdf.addPage();
     }
 
+    // Get background color from the first element to apply consistently across all pages
+    let pageBackgroundColor: string | undefined;
+    let pageBackgroundImageUrl: string | undefined;
+    if (elements.length > 0) {
+      const firstElement = elements[0];
+      const { color, imageUrl } = getComputedBackground(firstElement);
+      pageBackgroundColor = color;
+      pageBackgroundImageUrl = imageUrl;
+    }
+
+    // Apply background to first page if not using header page
+    if (!useHeaderPage && pageBackgroundColor) {
+      const [r, g, b] = (function parseColor(c: string): [number, number, number] {
+        if (c.startsWith('rgb')) {
+          const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+          if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+        }
+        if (c.startsWith('#')) {
+          const hex = c.replace('#', '');
+          const bigint = parseInt(hex.length === 3 ? hex.split('').map(h => h + h).join('') : hex, 16);
+          return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+        }
+        return [255, 255, 255];
+      })(pageBackgroundColor);
+      pdf.setFillColor(r, g, b);
+      pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+    }
+
     let cursorY = margin;
     for (let i = 0; i < elements.length; i++) {
       const el = elements[i];
@@ -746,6 +811,25 @@ export async function generatePDF({
         // Force a page break by adding a new page
         try {
           pdf.addPage();
+
+          // Apply background color to new page
+          if (pageBackgroundColor) {
+            const [r, g, b] = (function parseColor(c: string): [number, number, number] {
+              if (c.startsWith('rgb')) {
+                const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+                if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+              }
+              if (c.startsWith('#')) {
+                const hex = c.replace('#', '');
+                const bigint = parseInt(hex.length === 3 ? hex.split('').map(h => h + h).join('') : hex, 16);
+                return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+              }
+              return [255, 255, 255];
+            })(pageBackgroundColor);
+            pdf.setFillColor(r, g, b);
+            pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+          }
+
           cursorY = margin;
 
           // Add a visual indicator for the page break if there's a label
@@ -920,8 +1004,43 @@ export async function generatePDF({
           Math.min(availableHeightForBlock * 0.8, availableHeight * 0.8) / props.height // Use 80% of available height to leave space
         );
 
+        // For large content (like tables), be more conservative with sizing
         if (props.height > 600) {
           ratio = Math.min(ratio, 0.6);
+        }
+
+        // For tables specifically, ensure better width utilization
+        const isTable = el.querySelector('table') || blockId?.includes('table') || blockId?.includes('yearly') || blockId?.includes('performance');
+        if (isTable) {
+          // Ensure tables use full width available
+          ratio = Math.min(ratio, availableWidth / props.width);
+          // For very tall tables, consider moving to new page
+          if (props.height > 400 && availableHeightForBlock < props.height * ratio + 100) {
+            // Move to new page if table is too tall for remaining space
+            pdf.addPage();
+
+            // Apply background color to new page
+            if (pageBackgroundColor) {
+              const [r, g, b] = (function parseColor(c: string): [number, number, number] {
+                if (c.startsWith('rgb')) {
+                  const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+                  if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+                }
+                if (c.startsWith('#')) {
+                  const hex = c.replace('#', '');
+                  const bigint = parseInt(hex.length === 3 ? hex.split('').map(h => h + h).join('') : hex, 16);
+                  return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+                }
+                return [255, 255, 255];
+              })(pageBackgroundColor);
+              pdf.setFillColor(r, g, b);
+              pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+            }
+
+            cursorY = margin;
+            // Recalculate ratio for full page
+            ratio = Math.min(1, availableWidth / props.width, availableHeight / props.height);
+          }
         }
 
         const imgWidth = Math.max(props.width * ratio, 200);
@@ -931,6 +1050,25 @@ export async function generatePDF({
         if (cursorY + imgHeight + bufferSpace > pageHeight - margin) {
           try {
             pdf.addPage();
+
+            // Apply background color to new page
+            if (pageBackgroundColor) {
+              const [r, g, b] = (function parseColor(c: string): [number, number, number] {
+                if (c.startsWith('rgb')) {
+                  const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+                  if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+                }
+                if (c.startsWith('#')) {
+                  const hex = c.replace('#', '');
+                  const bigint = parseInt(hex.length === 3 ? hex.split('').map(h => h + h).join('') : hex, 16);
+                  return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+                }
+                return [255, 255, 255];
+              })(pageBackgroundColor);
+              pdf.setFillColor(r, g, b);
+              pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+            }
+
             cursorY = margin;
           } catch (pageError) {
             console.warn(`Failed to add new page for block ${block?.id || blockId || 'Unknown'}:`, pageError);
@@ -1019,5 +1157,5 @@ export async function generatePDF({
     }
 
     throw error;
-  } 
+  }
 }
