@@ -575,6 +575,9 @@ export async function generatePDF({
     root.style.fontSize = '18px'; // Increased base font size for better readability
 
     pdfCaptureStyles.textContent = `
+      .pdf-generation * {
+        border-radius: 0 !important;
+      }
       .pdf-generation .react-grid-layout {
         position: static !important;
         width: 100% !important;
