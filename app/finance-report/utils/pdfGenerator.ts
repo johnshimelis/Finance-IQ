@@ -721,6 +721,7 @@ export async function generatePDF({
     const gridLayout = root.querySelector('.react-grid-layout');
     const elements: HTMLElement[] = [];
     const foundElementsDebug: { blockId: string; found: boolean; rect?: DOMRect; visible?: boolean }[] = [];
+    const processedBlockIds = new Set<string>();
 
     // First, process all blocks from the blocks array
     for (const block of blocks) {
@@ -730,6 +731,7 @@ export async function generatePDF({
         const visible = rect.width > 0 && rect.height > 0;
         elements.push(el);
         foundElementsDebug.push({ blockId: block.id, found: true, rect, visible });
+        processedBlockIds.add(block.id);
       } else {
         foundElementsDebug.push({ blockId: block.id, found: false });
         console.warn(`No element found for block ${block.id}`);
@@ -737,8 +739,8 @@ export async function generatePDF({
     }
 
     // Additionally, find ALL elements with data-block-id that might not be in the blocks array
+    // This ensures we capture elements that exist in DOM but not in the blocks array
     const allBlockElements = root.querySelectorAll<HTMLElement>('[data-block-id]');
-    const processedBlockIds = new Set(blocks.map(b => b.id));
 
     allBlockElements.forEach(el => {
       const blockId = el.getAttribute('data-block-id');
@@ -747,6 +749,7 @@ export async function generatePDF({
         const visible = rect.width > 0 && rect.height > 0;
         elements.push(el);
         foundElementsDebug.push({ blockId, found: true, rect, visible });
+        processedBlockIds.add(blockId);
         console.log(`Found additional element not in blocks array: ${blockId}`);
       }
     });
