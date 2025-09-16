@@ -691,6 +691,32 @@ export async function generatePDF({
             width: 100% !important;
             min-width: 700px !important;
           }
+
+          /* Force simple flex layout ONLY for MetricsBlock containers - bypass @container issues */
+          .pdf-generation .\\@container {
+            width: 100% !important;
+            max-width: 100% !important;
+          }
+          .pdf-generation .\\@container .grid {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            gap: 16px !important;
+            width: 100% !important;
+          }
+          .pdf-generation .\\@container .grid > * {
+            flex: 1 1 200px !important;
+            min-width: 200px !important;
+            max-width: none !important;
+          }
+          /* Force metric cards to be visible - ONLY in @container elements */
+          .pdf-generation .\\@container .bg-card {
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            min-height: 120px !important;
+            background: white !important;
+            border: 1px solid #e5e7eb !important;
+          }
     `;
     document.head.appendChild(pdfCaptureStyles);
 
