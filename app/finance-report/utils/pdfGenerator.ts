@@ -220,7 +220,7 @@ async function createSafeCanvas(element: HTMLElement): Promise<HTMLCanvasElement
     }
 
     const canvas = await html2canvas(element, {
-      scale: 1, // Reduce scale to avoid memory issues
+      scale: 2, // Keep the working scale
       useCORS: true,
       allowTaint: true,
       scrollX: -window.scrollX,
@@ -572,7 +572,9 @@ export async function generatePDF({
 
     // Apply capture mode styles to the clone
     root.classList.add('pdf-generation');
-    root.style.fontSize = '18px'; // Increased base font size for better readability
+    root.style.fontSize = '15px'; // Smaller base font for more compact content
+    root.style.width = '1100px'; // Set fixed width to ensure proper card wrapping
+    root.style.maxWidth = '1100px';
 
     pdfCaptureStyles.textContent = `
       .pdf-generation * {
@@ -620,6 +622,8 @@ export async function generatePDF({
           width: 100% !important;
           min-width: 100% !important;
           max-width: 100% !important;
+          overflow: visible !important;
+          word-wrap: break-word !important;
         }
         .pdf-generation [data-block-id] .w-full,
         .pdf-generation [data-block-id] > *,
@@ -639,41 +643,47 @@ export async function generatePDF({
             font-size: 16px !important;
           }
           .pdf-generation h1 {
-            font-size: 32px !important;
+            font-size: 40px !important;
           }
           .pdf-generation h2 {
-            font-size: 28px !important;
+            font-size: 34px !important;
           }
           .pdf-generation h3 {
-            font-size: 24px !important;
+            font-size: 28px !important;
           }
           .pdf-generation h4 {
-            font-size: 20px !important;
+            font-size: 24px !important;
           }
           .pdf-generation p, .pdf-generation div, .pdf-generation span {
             font-size: 16px !important;
-            line-height: 1.5 !important;
+            line-height: 1 !important;
+            word-wrap: normal !important;
+            word-break: normal !important;
+            white-space: normal !important;
+            overflow-wrap: normal !important;
+            hyphens: none !important;
+            max-width: 100% !important;
           }
           .pdf-generation .text-xs {
-            font-size: 14px !important;
+            font-size: 15px !important;
           }
           .pdf-generation .text-sm {
-            font-size: 16px !important;
-          }
-          .pdf-generation .text-base {
             font-size: 18px !important;
           }
-          .pdf-generation .text-lg {
+          .pdf-generation .text-base {
             font-size: 20px !important;
           }
+          .pdf-generation .text-lg {
+            font-size: 22px !important;
+          }
           .pdf-generation .text-xl {
-            font-size: 24px !important;
+            font-size: 26px !important;
           }
           .pdf-generation .text-2xl {
-            font-size: 28px !important;
+            font-size: 30px !important;
           }
           .pdf-generation .text-3xl {
-            font-size: 32px !important;
+            font-size: 36px !important;
           }
           
           .pdf-generation .group\/editable {
@@ -702,11 +712,23 @@ export async function generatePDF({
             flex-wrap: wrap !important;
             gap: 16px !important;
             width: 100% !important;
+            justify-content: flex-start !important;
           }
           .pdf-generation .\\@container .grid > * {
             flex: 1 1 200px !important;
             min-width: 200px !important;
             max-width: none !important;
+          }
+          /* Responsive card wrapping based on container width */
+          .pdf-generation .\\@container[style*="width: 800px"] .grid > * {
+            width: calc(50% - 8px) !important;
+            max-width: calc(50% - 8px) !important;
+            min-width: 150px !important;
+          }
+          /* If container is very narrow, force single column */
+          .pdf-generation .\\@container[style*="width: 600px"] .grid > * {
+            width: calc(100% - 16px) !important;
+            max-width: calc(100% - 16px) !important;
           }
           /* Force metric cards to be visible - ONLY in @container elements */
           .pdf-generation .\\@container .bg-card {
@@ -954,8 +976,8 @@ export async function generatePDF({
         let widthPt = rect.width * ptPerPx;
         let heightPt = rect.height * ptPerPx;
 
-        // For title section, make it 50% size and center it
-        const scaleTitle = 0.5; // Fixed 50% scale
+        // For title section, make it 100% size and center it
+        const scaleTitle = .8; // Fixed 100% scale
         widthPt = widthPt * scaleTitle;
         heightPt = heightPt * scaleTitle;
 
@@ -1047,28 +1069,22 @@ export async function generatePDF({
           availableHeightForBlock = pageHeight;
         }
 
-        let ratio = Math.min(
-          1,
-          availableWidth / props.width,
-          (availableHeightForBlock * 0.9) / props.height // Use 90% of available height
-        );
+        // Use natural dimensions with max width constraint - no scaling
+        const maxAllowedWidth = availableWidth * 0.95; // 95% of page width
 
-        // For tables specifically, ensure they get good sizing
-        const isTable = el.querySelector('table') || blockId?.includes('table') || blockId?.includes('yearly') || blockId?.includes('performance');
-        if (isTable) {
-          // Ensure tables use full width available
-          ratio = Math.min(ratio, availableWidth / props.width);
+        // Let content maintain natural size, only constrain if it's too wide
+        let imgWidth, imgHeight;
+
+        if (props.width > maxAllowedWidth) {
+          // Only scale if content is actually wider than page
+          const ratio = maxAllowedWidth / props.width;
+          imgWidth = maxAllowedWidth;
+          imgHeight = props.height * ratio;
+        } else {
+          // Use natural dimensions - content should wrap internally
+          imgWidth = props.width;
+          imgHeight = props.height;
         }
-
-        // Don't make content too small - especially for executive summary
-        const isExecutiveSummary = blockId?.includes('executive') || blockId?.includes('summary');
-        const minScale = isExecutiveSummary ? 0.6 : 0.4; // Higher minimum for executive summary
-        if (ratio < minScale) {
-          ratio = minScale;
-        }
-
-        const imgWidth = Math.max(props.width * ratio, 200);
-        const imgHeight = Math.max(props.height * ratio, 100);
 
         const bufferSpace = 40;
         if (cursorY + imgHeight + bufferSpace > pageHeight) {
@@ -1088,7 +1104,7 @@ export async function generatePDF({
         // Determine the format from the image data
         const imageFormat = imgData.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG';
 
-        if (safeAddImage(pdf, imgData, imageFormat, 0, cursorY, imgWidth, imgHeight)) {
+        if (safeAddImage(pdf, imgData, imageFormat, 0, cursorY, imgWidth * 0.99, imgHeight * 0.99)) {
           cursorY += imgHeight;
         } else {
           console.warn(`Failed to add block ${block?.id || blockId || 'Unknown'} image to PDF, using text fallback`);

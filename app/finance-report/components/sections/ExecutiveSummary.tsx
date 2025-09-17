@@ -146,7 +146,7 @@ function EditableItem({
     return (
       <div className="group/editable relative">
         <div
-          className={`${className} ${isEditable && loggedIn ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200 p-1 rounded min-h-[2rem] pr-6' : 'p-1 rounded min-h-[2rem]'}`}
+          className={`${className} ${isEditable && loggedIn ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200 px-1 py-0.5 rounded min-h-[1rem] pr-6' : 'px-1 py-0.5 rounded min-h-[1rem]'}`}
           onClick={() => isEditable && loggedIn && handleEdit(field)}
           title={isEditable && loggedIn ? "Click to edit" : ""}
         >
@@ -170,14 +170,14 @@ function EditableItem({
   return (
     <div className="-mt-0.5">
       <div className="text-xs sm:text-sm font-semibold tracking-wider text-muted-foreground">{item.label}</div>
-      <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+      <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
         {renderEditableField(loggedIn, 'title', item.title, 'font-semibold text-foreground', 'Enter title')}
         {renderEditableField(loggedIn, 'subtitle', item.subtitle || '', 'text-sm text-muted-foreground', 'Add subtitle (optional)')}
       </div>
 
      <div>
 
-{renderEditableField(loggedIn, 'description', item.description, 'mt-2 text-sm leading-6 text-foreground', 'Enter description')}
+{renderEditableField(loggedIn, 'description', item.description, 'mt-1 text-sm leading-5 text-foreground', 'Enter description')}
 
      </div>
 
@@ -213,7 +213,7 @@ export default function ExecutiveSummary({
 
       <SoftDivider />
 
-      <ul className="mt-6 space-y-6 w-full">
+      <ul className="mt-4 space-y-4 w-full">
         {items.map((item, idx) => {
           const cfg = trendConfig[item.trend];
           const iconElement = item.icon ? iconMap[item.icon] : cfg.icon;
@@ -240,7 +240,7 @@ export default function ExecutiveSummary({
 
               {/* Divider between rows */}
               {idx < items.length - 1 && (
-                <div className="col-span-2 mt-6">
+                <div className="col-span-2 mt-3">
                   <SoftDivider />
                 </div>
               )}
