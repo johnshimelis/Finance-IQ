@@ -2,12 +2,11 @@ import React, { useState, useRef, useEffect } from 'react'
 import { MetricsBlock } from '../../types/blocks'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { 
-  Trash2, 
-  GripVertical, 
-  Settings, 
-  Plus, 
-  Eye, 
+import {
+  Trash2,
+  Settings,
+  Plus,
+  Eye,
   EyeOff,
   Grid3X3,
   LayoutGrid,
@@ -595,69 +594,9 @@ export default function MetricsBlockComponent({
 
   // Render drop zone that doesn't take up space
   const renderDropZone = React.useCallback((rowIndex: number, columnIndex: number, isNewRow: boolean = false) => {
-    const isActive = dropZone?.rowIndex === rowIndex && dropZone?.columnIndex === columnIndex;
-    const hasCard = grid[rowIndex]?.[columnIndex];
-    
-    if (hasCard && !isActive && !isNewRow) return null;
-    
-    // Don't render if not dragging
-    if (!draggedCardId && !isDraggingRef.current) return null;
-    
-    // Limit to max 4 columns unless it's a new row
-    if (!isNewRow && columnIndex >= 4) return null;
-    
-    // Generate a stable key with a unique suffix
-    const zoneKey = `dropzone-${rowIndex}-${columnIndex}-${isNewRow ? 'new' : 'existing'}`;
-    
-    return (
-      <div
-        data-block-id={block.id}
-        key={zoneKey}
-        className={`
-          border-2 border-dashed transition-all duration-200 rounded-lg
-          ${isActive 
-            ? 'border-blue-400 bg-blue-50 scale-105' 
-            : 'border-gray-300 bg-gray-50/50 hover:border-blue-300 hover:bg-blue-50/50'
-          }
-          ${isNewRow ? 'min-h-[120px] w-full' : 'min-h-[120px] flex-1 min-w-0'}
-          flex items-center justify-center group cursor-pointer
-        `}
-        onDragOver={(e) => {
-          e.preventDefault(); // Required for drop to work
-          e.stopPropagation();
-          handleDropZoneEnter(e, rowIndex, columnIndex);
-        }}
-        onDragEnter={(e) => {
-          e.preventDefault(); // Required for consistent behavior
-          e.stopPropagation();
-          handleDropZoneEnter(e, rowIndex, columnIndex);
-        }}
-        onDragLeave={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          if (dropZone?.rowIndex === rowIndex && dropZone?.columnIndex === columnIndex) {
-            setDropZone(null);
-          }
-        }}
-        onDrop={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          handleCardDrop(e, rowIndex, columnIndex);
-        }}
-      >
-        <div className="flex flex-col items-center gap-2 text-muted-foreground dark:text-muted-foreground transition-colors">
-          <Plus className={isActive ? "w-8 h-8" : "w-6 h-6"} />
-          <span className="text-xs font-medium">
-            {isNewRow 
-              ? rowIndex === grid.length 
-                ? 'Drop here to create new row' 
-                : 'Drop here to create another row'
-              : 'Drop card here'}
-          </span>
-        </div>
-      </div>
-    );
-  }, [draggedCardId, dropZone, grid, handleCardDrop, handleDropZoneEnter, isDraggingRef]);
+    // Return null to remove all "drop card here" placeholder boxes for cleaner interface
+    return null;
+  }, []);
 
   // Render the flexible layout with proper drop zones even when there are gaps
   const renderFlexibleLayout = React.useCallback(() => {
@@ -700,8 +639,12 @@ export default function MetricsBlockComponent({
                           border border-border transition-all group/card
                           flex-1 min-w-0
                           cursor-grab hover:cursor-grab bg-card
+                          react-grid-no-drag
                         `}
                         draggable={true}
+                        onMouseDown={(e) => {
+                          e.stopPropagation();
+                        }}
                         onDragStart={(e) => {
                           e.stopPropagation();
                           handleCardDragStart(e, card.id);
@@ -780,29 +723,6 @@ export default function MetricsBlockComponent({
                             <div className={`p-2 rounded-lg ${card.color} transition-colors`}>
                               <IconComponent className={textSizes.icon} />
                             </div>
-                            { loggedIn && canEdit &&
-                            <div 
-                              className="opacity-0 group-hover/card:opacity-100 transition-opacity cursor-grab active:cursor-grabbing p-1 rounded hover:bg-muted"
-                              onMouseDown={(e) => {
-                                // Prevent interference with parent events
-                                e.stopPropagation();
-                              }}
-                              draggable={true}
-                              onDragStart={(e) => {
-                                // Make the grip icon trigger the same drag operation as the card
-                                e.stopPropagation();
-                                handleCardDragStart(e, card.id);
-                              }}
-                              onDragEnd={(e) => {
-                                e.stopPropagation();
-                                handleDragEnd(e);
-                              }}
-                              title="Drag to reposition"
-                            >
-                              <GripVertical className="w-4 h-4 text-muted-foreground hover:text-foreground" />
-                            </div>
-
-                            }
                           </div>
                           <div className="space-y-1">
                             <EditableContent
@@ -863,7 +783,7 @@ export default function MetricsBlockComponent({
                             hover:shadow-md hover:border-muted-foreground
 
                           `}
-                          draggable={true}
+                          draggable={false}
                           onDragStart={(e) => {
                             e.stopPropagation();
                             handleCardDragStart(e, card.id);
@@ -920,28 +840,6 @@ export default function MetricsBlockComponent({
                               <div className={`p-2 rounded-lg ${card.color} transition-colors`}>
                                 <IconComponent className={textSizes.icon} />
                               </div>
-                              { loggedIn && canEdit &&
-                              <div 
-                                className="opacity-0 group-hover/card:opacity-100 transition-opacity cursor-grab active:cursor-grabbing p-1 rounded hover:bg-muted"
-                                onMouseDown={(e) => {
-                                  // Prevent interference with parent events
-                                  e.stopPropagation();
-                                }}
-                                draggable={true}
-                                onDragStart={(e) => {
-                                  // Make the grip icon trigger the same drag operation as the card
-                                  e.stopPropagation();
-                                  handleCardDragStart(e, card.id);
-                                }}
-                                onDragEnd={(e) => {
-                                  e.stopPropagation();
-                                  handleDragEnd(e);
-                                }}
-                                title="Drag to reposition"
-                              >
-                                <GripVertical className="w-4 h-4 text-muted-foreground hover:text-foreground" />
-                              </div>
-                             }
                             </div>
                             <div className="space-y-1">
                               <EditableContent
@@ -1015,7 +913,6 @@ export default function MetricsBlockComponent({
           : 'border-transparent '
       } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
-      draggable={true}
       onDragStart={(e) => {
         if (blockDragStart) blockDragStart(e);
       }}
@@ -1062,7 +959,7 @@ export default function MetricsBlockComponent({
                 e.stopPropagation()
                 setShowSettings(!showSettings)
               }}
-              className="opacity-0 group-hover:opacity-100 transition-opacity"
+              className="opacity-0 group-hover:opacity-100 transition-opacity react-grid-no-drag"
             >
               <Settings className="w-4 h-4" />
             </Button>
@@ -1070,7 +967,7 @@ export default function MetricsBlockComponent({
 
           {/* Settings Panel */}
           {showSettings && loggedIn && canEdit && (
-            <div className="mb-4 p-3 bg-muted/50 rounded-lg border border-border">
+            <div className="mb-4 p-3 bg-muted/50 rounded-lg border border-border react-grid-no-drag">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Layout Controls */}
                 <div>

@@ -50,7 +50,6 @@ import {
   Move,
   Edit3,
   Trash2,
-  GripVertical,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -3135,7 +3134,6 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onDragStop={handleDragStop}
               isDraggable={true}
               isResizable={true}
-              draggableHandle=".drag-handle"
               resizeHandles={["se", "sw", "ne", "nw", "s", "n", "e", "w"]}
               margin={[16, 16]}
               containerPadding={[0, 0]}
@@ -3396,14 +3394,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                     </div>
                   </div>
 
-                  {/* Drag Handle */}
-                  {loggedIn && canEdit && (
-                    <div className="absolute top-3 left-3 transform opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 cursor-move drag-handle">
-                      <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
-                        <GripVertical className="h-4 w-4 text-muted-foreground hover:text-primary" />
-                      </div>
-                    </div>
-                  )}
+                  {/* Drag Handle - Hidden since entire component is draggable */}
 
                   <AutoHeightBlockWrapper
                     block={block}
