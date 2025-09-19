@@ -523,6 +523,223 @@ function getComputedBackground(el: HTMLElement): { color?: string; imageUrl?: st
   return {};
 }
 
+// Function to find good split points for tables to avoid cutting rows
+function findTableSplitPoint(canvas: HTMLCanvasElement, targetHeight: number, isTable: boolean): number {
+  if (!isTable) {
+    return targetHeight; // For non-tables, use exact height
+  }
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    return targetHeight;
+  }
+
+  try {
+    const maxHeight = Math.min(targetHeight * 1.5, canvas.height);
+
+    // Look for whitespace/spacing that indicates row boundaries
+    const searchRange = 40; // pixels to search around target
+    const searchStart = Math.max(0, targetHeight - searchRange);
+    const searchEnd = Math.min(maxHeight, targetHeight + searchRange);
+
+    let bestSplitPoint = targetHeight;
+    let bestScore = 0;
+
+    // Sample rows to find whitespace patterns (row separators)
+    for (let y = searchEnd; y >= searchStart; y -= 2) { // Check every 2px for performance
+      let whitespaceScore = 0;
+      let sampleCount = 0;
+
+      // Sample across the width to detect row separators
+      for (let x = 20; x < canvas.width - 20; x += 15) { // Sample every 15px
+        try {
+          const imageData = ctx.getImageData(x, y, 1, 1);
+          const [r, g, b, a] = imageData.data;
+
+          if (a > 0) {
+            sampleCount++;
+            // Look for light colors (whitespace/background)
+            const brightness = (r + g + b) / 3;
+            if (brightness > 200) { // Light colors
+              whitespaceScore++;
+            }
+          }
+        } catch (e) {
+          // Skip if we can't read this pixel
+        }
+      }
+
+      // Calculate score based on whitespace percentage
+      if (sampleCount > 0) {
+        const whitespacePercentage = whitespaceScore / sampleCount;
+
+        // Prefer rows with high whitespace (row separators)
+        if (whitespacePercentage > 0.7 && whitespacePercentage > bestScore) {
+          bestScore = whitespacePercentage;
+          bestSplitPoint = y;
+        }
+      }
+    }
+
+    // If we found a good split point, use it
+    if (bestScore > 0.7) {
+      console.log(`Found table row boundary at ${bestSplitPoint}px (whitespace: ${Math.round(bestScore * 100)}%)`);
+      return bestSplitPoint;
+    }
+
+    // Fallback: Round to nearest multiple of typical row height (25-30px)
+    const estimatedRowHeight = 28;
+    const roundedHeight = Math.round(targetHeight / estimatedRowHeight) * estimatedRowHeight;
+    const adjustedHeight = Math.max(roundedHeight, targetHeight - 15); // Don't go too far back
+
+    console.log(`Using estimated row boundary at ${adjustedHeight}px (estimated ${estimatedRowHeight}px rows)`);
+    return adjustedHeight;
+
+  } catch (error) {
+    console.warn('Error finding table split point:', error);
+    return targetHeight;
+  }
+}
+
+// Function to handle splitting large content across multiple pages
+async function handleContentSplitting(
+  pdf: jsPDF,
+  canvas: HTMLCanvasElement,
+  imgData: string,
+  imgWidth: number,
+  imgHeight: number,
+  currentY: number,
+  pageWidth: number,
+  pageHeight: number,
+  applyPageBackground: () => void,
+  blockId: string,
+  isTable: boolean = false,
+  isChart: boolean = false,
+  leftMargin: number = 20,
+  topMargin: number = 25,
+  bottomMargin: number = 20
+): Promise<number> {
+  try {
+    console.log(`Starting content splitting for block: ${blockId} (Table: ${isTable}, Chart: ${isChart})`);
+
+    // Calculate how much space we have on current page
+    const remainingHeight = pageHeight - currentY - bottomMargin; // Use bottom margin for calculations
+
+    // For the first chunk, use available space on current page
+    // For subsequent chunks, use optimal page height
+    let firstChunkHeight: number;
+    let subsequentChunkHeight: number;
+
+    if (isTable) {
+      // For tables, use more space but leave proper bottom margin
+      firstChunkHeight = Math.max(remainingHeight - 30, 200); // Leave 30pt bottom margin for proper spacing
+      subsequentChunkHeight = pageHeight - topMargin - bottomMargin - 30; // Use available space minus extra bottom buffer
+    } else if (isChart) {
+      // For charts, be more generous to avoid awkward splits
+      firstChunkHeight = Math.max(remainingHeight - 25, 250); // Leave 25pt bottom margin
+      subsequentChunkHeight = pageHeight - topMargin - bottomMargin - 25; // Use available space minus extra bottom buffer
+    } else {
+      // Default for other content
+      firstChunkHeight = Math.max(remainingHeight - 30, 200); // Leave 30pt bottom margin
+      subsequentChunkHeight = pageHeight - topMargin - bottomMargin - 30; // Use available space minus extra bottom buffer
+    }
+
+    // Calculate total chunks needed and their heights
+    let remainingContentHeight = imgHeight;
+    let chunks: Array<{startY: number; height: number}> = [];
+    let currentStartY = 0;
+
+    // First chunk uses available space on current page
+    if (remainingContentHeight > 0) {
+      const targetFirstHeight = Math.min(firstChunkHeight, remainingContentHeight);
+      // For tables, find a good split point to avoid cutting rows
+      const actualFirstHeight = findTableSplitPoint(canvas, targetFirstHeight, isTable);
+      chunks.push({startY: currentStartY, height: actualFirstHeight});
+      currentStartY += actualFirstHeight;
+      remainingContentHeight -= actualFirstHeight;
+    }
+
+    // Subsequent chunks use optimal page height
+    while (remainingContentHeight > 0) {
+      const targetChunkHeight = Math.min(subsequentChunkHeight, remainingContentHeight);
+      // For tables, find a good split point to avoid cutting rows
+      const actualChunkHeight = findTableSplitPoint(canvas, currentStartY + targetChunkHeight, isTable) - currentStartY;
+
+      // Ensure we don't create negative or zero height chunks
+      const finalChunkHeight = Math.max(Math.min(actualChunkHeight, remainingContentHeight), 50);
+
+      chunks.push({startY: currentStartY, height: finalChunkHeight});
+      currentStartY += finalChunkHeight;
+      remainingContentHeight -= finalChunkHeight;
+    }
+
+    console.log(`Splitting ${isTable ? 'table' : isChart ? 'chart' : 'content'} into ${chunks.length} chunks:`,
+                chunks.map((c, i) => `Chunk ${i+1}: ${c.height}pt`).join(', '));
+
+    for (let chunkIndex = 0; chunkIndex < chunks.length; chunkIndex++) {
+      const chunk = chunks[chunkIndex];
+      const startY = chunk.startY;
+      const actualChunkHeight = chunk.height;
+
+      // Create a temporary canvas for this chunk
+      const chunkCanvas = document.createElement('canvas');
+      const scale = canvas.width / imgWidth; // Get the scale factor
+
+      chunkCanvas.width = canvas.width;
+      chunkCanvas.height = actualChunkHeight * scale;
+
+      const chunkCtx = chunkCanvas.getContext('2d');
+      if (!chunkCtx) {
+        console.warn(`Failed to get context for chunk ${chunkIndex}, skipping`);
+        continue;
+      }
+
+      // Copy the relevant portion of the original canvas
+      chunkCtx.drawImage(
+        canvas,
+        0, startY * scale, // Source x, y
+        canvas.width, actualChunkHeight * scale, // Source width, height
+        0, 0, // Destination x, y
+        chunkCanvas.width, chunkCanvas.height // Destination width, height
+      );
+
+      // Convert chunk to data URL
+      const chunkDataUrl = chunkCanvas.toDataURL('image/png', 0.9);
+
+      // If this is not the first chunk, add a new page with proper top padding
+      if (chunkIndex > 0) {
+        pdf.addPage();
+        applyPageBackground();
+        currentY = topMargin; // Use top margin for new pages
+      }
+
+      // Add the chunk to the PDF
+      const imageFormat = chunkDataUrl.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG';
+      if (safeAddImage(pdf, chunkDataUrl, imageFormat, leftMargin, currentY, imgWidth, actualChunkHeight)) {
+        console.log(`Added chunk ${chunkIndex + 1}/${chunks.length} for block ${blockId}`);
+        currentY += actualChunkHeight;
+
+        // No continuation text - make it natural like Word document
+        // Just add a small buffer space for the last chunk
+        if (chunkIndex === chunks.length - 1) {
+          currentY += 10; // Small buffer after the complete content
+        }
+      } else {
+        console.warn(`Failed to add chunk ${chunkIndex} for block ${blockId}`);
+      }
+    }
+
+    console.log(`Completed content splitting for block: ${blockId}. Final cursor position: ${currentY}`);
+    return currentY;
+  } catch (error) {
+    console.error(`Error in content splitting for block ${blockId}:`, error);
+    // Fallback: try to add the content normally (it will be cut off but better than nothing)
+    const imageFormat = imgData.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG';
+    safeAddImage(pdf, imgData, imageFormat, 0, currentY, imgWidth, imgHeight);
+    return currentY + imgHeight;
+  }
+}
+
 export async function generatePDF({
   elementRef,
   blocks,
@@ -771,36 +988,63 @@ export async function generatePDF({
     const foundElementsDebug: { blockId: string; found: boolean; rect?: DOMRect; visible?: boolean }[] = [];
     const processedBlockIds = new Set<string>();
 
-    // First, process all blocks from the blocks array
-    for (const block of blocks) {
-      const el = root.querySelector<HTMLElement>(`[data-block-id="${block.id}"]`);
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        const visible = rect.width > 0 && rect.height > 0;
-        elements.push(el);
-        foundElementsDebug.push({ blockId: block.id, found: true, rect, visible });
-        processedBlockIds.add(block.id);
-      } else {
-        foundElementsDebug.push({ blockId: block.id, found: false });
-        console.warn(`No element found for block ${block.id}`);
-      }
-    }
-
-    // Additionally, find ALL elements with data-block-id that might not be in the blocks array
-    // This ensures we capture elements that exist in DOM but not in the blocks array
+    // Find ALL elements with data-block-id in DOM order (this preserves layout order)
     const allBlockElements = root.querySelectorAll<HTMLElement>('[data-block-id]');
 
+    // Create a map of block IDs to blocks for quick lookup
+    const blockMap = new Map(blocks.map(block => [block.id, block]));
+
+    // Process elements in DOM order to maintain frontend layout sequence
     allBlockElements.forEach(el => {
       const blockId = el.getAttribute('data-block-id');
       if (blockId && !processedBlockIds.has(blockId)) {
         const rect = el.getBoundingClientRect();
         const visible = rect.width > 0 && rect.height > 0;
-        elements.push(el);
-        foundElementsDebug.push({ blockId, found: true, rect, visible });
-        processedBlockIds.add(blockId);
-        console.log(`Found additional element not in blocks array: ${blockId}`);
+
+        // Only include elements that are either in the blocks array or have meaningful content
+        const hasBlock = blockMap.has(blockId);
+        const hasContent = visible || el.textContent?.trim();
+
+        if (hasBlock || hasContent) {
+          elements.push(el);
+          foundElementsDebug.push({ blockId, found: true, rect, visible });
+          processedBlockIds.add(blockId);
+
+          if (!hasBlock) {
+            console.log(`Found element in DOM but not in blocks array: ${blockId} - including in PDF`);
+          }
+        }
       }
     });
+
+    // Log any blocks from the blocks array that weren't found in DOM
+    for (const block of blocks) {
+      if (!processedBlockIds.has(block.id)) {
+        foundElementsDebug.push({ blockId: block.id, found: false });
+        console.warn(`Block ${block.id} exists in blocks array but not found in DOM`);
+      }
+    }
+
+    // Sort elements by their visual position to handle side-by-side layouts correctly
+    // This ensures side-by-side items appear in the correct order in PDF
+    elements.sort((a, b) => {
+      const aRect = a.getBoundingClientRect();
+      const bRect = b.getBoundingClientRect();
+
+      // First sort by Y position (row order)
+      const yDiff = aRect.top - bRect.top;
+      if (Math.abs(yDiff) > 20) { // 20px threshold for being on same "row"
+        return yDiff;
+      }
+
+      // If elements are on the same row (within 20px), sort by X position (left to right)
+      return aRect.left - bRect.left;
+    });
+
+    console.log('PDF element processing order:', elements.map(el => {
+      const rect = el.getBoundingClientRect();
+      return `${el.getAttribute('data-block-id')} (${Math.round(rect.left)}, ${Math.round(rect.top)})`;
+    }).join(' -> '));
 
 
     if (elements.length < blocks.length) {
@@ -830,9 +1074,13 @@ export async function generatePDF({
     const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
-    // No margins - components already have their own spacing
-    const margin = 0;
-    const availableHeight = pageHeight;
+    // Professional margins for better layout - reduced for more content space
+    const leftMargin = 20;   // 20pt left margin (reduced from 40pt)
+    const rightMargin = 15;  // 15pt right margin (reduced from 30pt)
+    const topMargin = 25;    // 25pt top margin (reduced from 50pt)
+    const bottomMargin = 20; // 20pt bottom margin (reduced from 40pt)
+    const contentWidth = pageWidth - leftMargin - rightMargin;
+    const availableHeight = pageHeight - topMargin - bottomMargin;
 
     if (useHeaderPage) {
       createHeaderPage(pdf, companyName, reportTitle, reportSubtitle, reportDate);
@@ -875,7 +1123,7 @@ export async function generatePDF({
       applyPageBackground();
     }
 
-    let cursorY = 0;
+    let cursorY = topMargin;
     for (let i = 0; i < elements.length; i++) {
       const el = elements[i];
       const blockId = el.getAttribute('data-block-id');
@@ -893,7 +1141,7 @@ export async function generatePDF({
           // Apply background color to new page
           applyPageBackground();
 
-          cursorY = 0;
+          cursorY = topMargin;
 
           // Add a visual indicator for the page break if there's a label
           if (block?.type === 'pageBreak' && (block as any).label) {
@@ -994,7 +1242,7 @@ export async function generatePDF({
           console.warn('Failed to add title section image to PDF, using text fallback');
           const titleText = el.textContent || 'Title Section';
           const fallbackY = pageHeight / 2;
-          const fallbackHeight = addTextFallback(pdf, titleText, 0, fallbackY, pageWidth);
+          const fallbackHeight = addTextFallback(pdf, titleText, leftMargin, fallbackY, contentWidth);
         }
 
         // 4) Restore original styles
@@ -1004,15 +1252,20 @@ export async function generatePDF({
         // Add a new page after title section to start other content on page 2
         pdf.addPage();
         applyPageBackground();
-        cursorY = 0;
+        cursorY = topMargin;
         continue;
       }
 
       // Normal blocks - handle elements that don't have corresponding block objects
       if (!block) {
-        console.log(`Processing element without block data: ${blockId}, treating as regular content`);
-        // Create a temporary block object for elements found but not in blocks array
-        block = { id: blockId || 'unknown', type: 'content' };
+        // Try to find the block using the blockMap we created earlier
+        block = blockMap.get(blockId || '') || undefined;
+
+        if (!block) {
+          console.log(`Processing element without block data: ${blockId}, treating as regular content`);
+          // Create a temporary block object for elements found but not in blocks array
+          block = { id: blockId || 'unknown', type: 'content' };
+        }
       }
 
       const canvas = await createSafeCanvas(el);
@@ -1040,7 +1293,7 @@ export async function generatePDF({
         } catch (propsError) {
           console.warn(`Failed to get image properties for block ${block?.id || blockId || 'Unknown'}:`, propsError);
           const blockText = el.textContent || `Block ${block?.id || blockId || 'Unknown'}`;
-          const fallbackHeight = addTextFallback(pdf, blockText, 0, cursorY, pageWidth);
+          const fallbackHeight = addTextFallback(pdf, blockText, leftMargin, cursorY, contentWidth);
           cursorY += fallbackHeight;
           continue;
         }
@@ -1049,24 +1302,24 @@ export async function generatePDF({
         if (!props || typeof props.width !== 'number' || typeof props.height !== 'number' || props.width <= 0 || props.height <= 0) {
           console.warn(`Invalid image properties for block ${block?.id || blockId || 'Unknown'}, using text fallback`);
           const blockText = el.textContent || `Block ${block?.id || blockId || 'Unknown'}`;
-          const fallbackHeight = addTextFallback(pdf, blockText, 0, cursorY, pageWidth);
+          const fallbackHeight = addTextFallback(pdf, blockText, leftMargin, cursorY, contentWidth);
           cursorY += fallbackHeight;
           continue;
         }
 
-        const availableWidth = pageWidth;
-        let availableHeightForBlock = pageHeight - cursorY; // Available height on current page
+        const availableWidth = contentWidth;
+        let availableHeightForBlock = pageHeight - cursorY - bottomMargin; // Available height on current page
 
         // Check if this content is too big for remaining space on current page
         const minHeightNeeded = (props.height / props.width) * availableWidth + 100; // Estimate height needed + buffer
-        const shouldMoveToNewPage = availableHeightForBlock < minHeightNeeded && cursorY > 100;
+        const shouldMoveToNewPage = availableHeightForBlock < minHeightNeeded && cursorY > topMargin + 50;
 
         if (shouldMoveToNewPage) {
           // Move to new page for large content
           pdf.addPage();
           applyPageBackground();
-          cursorY = 0;
-          availableHeightForBlock = pageHeight;
+          cursorY = topMargin;
+          availableHeightForBlock = pageHeight - topMargin - bottomMargin;
         }
 
         // Use natural dimensions with max width constraint - no scaling
@@ -1086,31 +1339,54 @@ export async function generatePDF({
           imgHeight = props.height;
         }
 
+        // Check if content is too tall for remaining space and handle splitting
+        const maxAllowedHeight = pageHeight - cursorY - bottomMargin - 30; // Available space minus buffer and proper bottom spacing
+        const shouldSplitContent = imgHeight > maxAllowedHeight && maxAllowedHeight > 200; // Only split if we have reasonable space left
+
+        if (shouldSplitContent) {
+          console.log(`Content too tall for current page, splitting: ${block?.id || blockId || 'Unknown'}`);
+
+          // Detect if this is a table for better splitting strategy
+          const isTable = el.querySelector('table') !== null;
+          const isChart = el.querySelector('.recharts-wrapper, .recharts-surface, svg') !== null;
+
+          console.log(`Content type detection - Table: ${isTable}, Chart: ${isChart}`);
+
+          // Split content across multiple pages and get the final cursor position
+          cursorY = await handleContentSplitting(pdf, canvas, imgData, imgWidth, imgHeight, cursorY, pageWidth, pageHeight, applyPageBackground, block?.id || blockId || 'Unknown', isTable, isChart, leftMargin, topMargin, bottomMargin);
+
+          // Add natural spacing after split content (like Word document spacing between elements)
+          cursorY += 30;
+          continue;
+        }
+
         const bufferSpace = 40;
-        if (cursorY + imgHeight + bufferSpace > pageHeight) {
+        // Only add a new page if there's already content on the current page
+        // If the page is empty (cursorY <= topMargin + 50), allow the content to be placed even if it's large
+        if (cursorY + imgHeight + bufferSpace > pageHeight - bottomMargin && cursorY > topMargin + 50) {
           try {
             pdf.addPage();
 
             // Apply background color to new page
             applyPageBackground();
 
-            cursorY = 0;
+            cursorY = topMargin;
           } catch (pageError) {
             console.warn(`Failed to add new page for block ${block?.id || blockId || 'Unknown'}:`, pageError);
-            cursorY = pageHeight - imgHeight;
+            cursorY = pageHeight - bottomMargin - imgHeight;
           }
         }
 
         // Determine the format from the image data
         const imageFormat = imgData.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG';
 
-        if (safeAddImage(pdf, imgData, imageFormat, 0, cursorY, imgWidth * 0.99, imgHeight * 0.99)) {
+        if (safeAddImage(pdf, imgData, imageFormat, leftMargin, cursorY, imgWidth * 0.99, imgHeight * 0.99)) {
           cursorY += imgHeight;
         } else {
           console.warn(`Failed to add block ${block?.id || blockId || 'Unknown'} image to PDF, using text fallback`);
           // Add text fallback for failed blocks
           const blockText = el.textContent || `Block ${block?.id || blockId || 'Unknown'}`;
-          const fallbackHeight = addTextFallback(pdf, blockText, 0, cursorY, pageWidth);
+          const fallbackHeight = addTextFallback(pdf, blockText, leftMargin, cursorY, contentWidth);
           cursorY += fallbackHeight;
         }
       } catch (blockError) {

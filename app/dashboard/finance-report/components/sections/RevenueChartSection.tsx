@@ -197,8 +197,8 @@ export default function RevenueChartSection({
           metricId === "revenue"
             ? "Revenue"
             : metricId === "grossProfit"
-            ? "Gross Profit"
-            : "Net Profit",
+              ? "Gross Profit"
+              : "Net Profit",
         chartType:
           (chartConfig?.metricsConfig?.[metricId]?.chartType as
             | "line"
@@ -348,8 +348,8 @@ export default function RevenueChartSection({
         metricId === "revenue"
           ? "Revenue"
           : metricId === "grossProfit"
-          ? "Gross Profit"
-          : "Net Profit",
+            ? "Gross Profit"
+            : "Net Profit",
       chartType:
         (chartConfig?.metricsConfig?.[metricId]?.chartType as
           | "line"
@@ -432,7 +432,7 @@ export default function RevenueChartSection({
         </CardHeader>
         <CardContent>
           {!contextFinancialData ? (
-            <div className="flex items-center justify-center h-64 bg-muted rounded-lg">
+            <div className="flex items-center justify-center h-64 bg-muted rounded-lg mt-4">
               <div className="text-center">
                 <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
                 <p className="text-muted-foreground">
@@ -441,7 +441,7 @@ export default function RevenueChartSection({
               </div>
             </div>
           ) : allMetricsData[0]?.data?.length === 0 ? (
-            <div className="flex items-center justify-center h-64 bg-muted rounded-lg">
+            <div className="flex items-center justify-center h-64 bg-muted rounded-lg mt-4">
               <div className="text-center">
                 <p className="text-muted-foreground">
                   No data available for the selected period

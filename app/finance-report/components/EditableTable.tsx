@@ -58,7 +58,7 @@ const EditableTable: React.FC<EditableTableProps> = ({
   };
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto mt-4">
       <table className="w-full border-collapse border border-border dark:border-white rounded-lg overflow-hidden min-w-full">
         <thead>
           <tr className="bg-muted/50">

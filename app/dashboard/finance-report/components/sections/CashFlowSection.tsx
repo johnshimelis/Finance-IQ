@@ -883,8 +883,8 @@ export default function CashFlowSection({
 
   const cashMovementsRows: Row[] =
     shouldUseSavedData &&
-    savedCashFlowData &&
-    Object.keys(savedCashFlowData).length > 0
+      savedCashFlowData &&
+      Object.keys(savedCashFlowData).length > 0
       ? createCompleteTableStructure(savedCashFlowData, expandedSections) // Use saved data if available
       : createCompleteTableStructure(finalCashFlowData, expandedSections); // Fall back to calculated data
 
@@ -901,8 +901,8 @@ export default function CashFlowSection({
   // This ensures that when we have saved data, we use it completely instead of falling back to calculated data
   const dataToUse =
     shouldUseSavedData &&
-    savedCashFlowData &&
-    Object.keys(savedCashFlowData).length > 0
+      savedCashFlowData &&
+      Object.keys(savedCashFlowData).length > 0
       ? savedCashFlowData // Use saved data if it exists
       : finalCashFlowData; // Fall back to calculated data
 
@@ -918,8 +918,8 @@ export default function CashFlowSection({
       // For invited users: save the saved data
       const dataToSave =
         shouldUseSavedData &&
-        savedCashFlowData &&
-        Object.keys(savedCashFlowData).length > 0
+          savedCashFlowData &&
+          Object.keys(savedCashFlowData).length > 0
           ? savedCashFlowData
           : finalCashFlowData;
 
@@ -955,8 +955,8 @@ export default function CashFlowSection({
       );
       const dataToSave =
         shouldUseSavedData &&
-        savedCashFlowData &&
-        Object.keys(savedCashFlowData).length > 0
+          savedCashFlowData &&
+          Object.keys(savedCashFlowData).length > 0
           ? savedCashFlowData
           : finalCashFlowData;
 
@@ -1014,13 +1014,13 @@ export default function CashFlowSection({
     >
       {/* Check if we have saved data or can calculate from current data */}
       {(!savedCashFlowData || Object.keys(savedCashFlowData).length === 0) &&
-      previousPeriodData.length === 0 ? (
+        previousPeriodData.length === 0 ? (
         <div className="p-6 text-center text-yellow-600 dark:text-yellow-400">
           Cannot calculate cash flow for this period - No previous month data
           available.
         </div>
       ) : (
-        <div className="p-6">
+        <div className="py-6">
           {/* Opening Balance */}
           <div className="border-t-2 border-b-2 border-slate-800 dark:border-white py-3 flex justify-between items-center mb-4">
             <div className="text-slate-800 dark:text-white font-bold text-lg px-4">
@@ -1236,50 +1236,50 @@ export default function CashFlowSection({
                           row.label === "Depreciation – COGS"
                             ? reportData.cashFlowDepreciationCOGSTitle
                             : row.label === "Depreciation – General"
-                            ? reportData.cashFlowDepreciationGeneralTitle
-                            : row.label === "Amortisation"
-                            ? reportData.cashFlowAmortisationTitle
-                            : row.label === "Accounts Receivable"
-                            ? reportData.cashFlowAccountsReceivableTitle
-                            : row.label === "Unbilled Receivable"
-                            ? reportData.cashFlowUnbilledReceivableTitle
-                            : row.label === "Inventory"
-                            ? reportData.cashFlowInventoryTitle
-                            : row.label === "Work in Progress"
-                            ? reportData.cashFlowWorkInProgressTitle
-                            : row.label === "Other Current Assets"
-                            ? reportData.cashFlowOtherCurrentAssetsTitle
-                            : row.label === "Accounts Payable"
-                            ? reportData.cashFlowAccountsPayableTitle
-                            : row.label === "Credit Card Liabilities"
-                            ? reportData.cashFlowCreditCardLiabilitiesTitle
-                            : row.label === "Tax Liability"
-                            ? reportData.cashFlowTaxLiabilityTitle
-                            : row.label === "Deferred Revenue"
-                            ? reportData.cashFlowDeferredRevenueTitle
-                            : row.label === "Other Current Liabilities"
-                            ? reportData.cashFlowOtherCurrentLiabilitiesTitle
-                            : row.label === "Operating Cash Flow"
-                            ? reportData.cashFlowOperatingCashFlowTitle
-                            : row.label === "Fixed Assets"
-                            ? reportData.cashFlowFixedAssetsTitle
-                            : row.label === "Intangible Assets"
-                            ? reportData.cashFlowIntangibleAssetsTitle
-                            : row.label === "Included in Other Income"
-                            ? reportData.cashFlowIncludedInOtherIncomeTitle
-                            : row.label === "Other Non-Current Assets"
-                            ? reportData.cashFlowOtherNonCurrentAssetsTitle
-                            : row.label === "Free Cash Flow"
-                            ? reportData.cashFlowFreeCashFlowTitle
-                            : row.label === "Short Term Debt"
-                            ? reportData.cashFlowShortTermDebtTitle
-                            : row.label === "Long Term Debt"
-                            ? reportData.cashFlowLongTermDebtTitle
-                            : row.label === "Dividends"
-                            ? reportData.cashFlowDividendsTitle
-                            : row.label === "Net Cash Flow"
-                            ? reportData.cashFlowNetCashFlowTitle
-                            : row.label
+                              ? reportData.cashFlowDepreciationGeneralTitle
+                              : row.label === "Amortisation"
+                                ? reportData.cashFlowAmortisationTitle
+                                : row.label === "Accounts Receivable"
+                                  ? reportData.cashFlowAccountsReceivableTitle
+                                  : row.label === "Unbilled Receivable"
+                                    ? reportData.cashFlowUnbilledReceivableTitle
+                                    : row.label === "Inventory"
+                                      ? reportData.cashFlowInventoryTitle
+                                      : row.label === "Work in Progress"
+                                        ? reportData.cashFlowWorkInProgressTitle
+                                        : row.label === "Other Current Assets"
+                                          ? reportData.cashFlowOtherCurrentAssetsTitle
+                                          : row.label === "Accounts Payable"
+                                            ? reportData.cashFlowAccountsPayableTitle
+                                            : row.label === "Credit Card Liabilities"
+                                              ? reportData.cashFlowCreditCardLiabilitiesTitle
+                                              : row.label === "Tax Liability"
+                                                ? reportData.cashFlowTaxLiabilityTitle
+                                                : row.label === "Deferred Revenue"
+                                                  ? reportData.cashFlowDeferredRevenueTitle
+                                                  : row.label === "Other Current Liabilities"
+                                                    ? reportData.cashFlowOtherCurrentLiabilitiesTitle
+                                                    : row.label === "Operating Cash Flow"
+                                                      ? reportData.cashFlowOperatingCashFlowTitle
+                                                      : row.label === "Fixed Assets"
+                                                        ? reportData.cashFlowFixedAssetsTitle
+                                                        : row.label === "Intangible Assets"
+                                                          ? reportData.cashFlowIntangibleAssetsTitle
+                                                          : row.label === "Included in Other Income"
+                                                            ? reportData.cashFlowIncludedInOtherIncomeTitle
+                                                            : row.label === "Other Non-Current Assets"
+                                                              ? reportData.cashFlowOtherNonCurrentAssetsTitle
+                                                              : row.label === "Free Cash Flow"
+                                                                ? reportData.cashFlowFreeCashFlowTitle
+                                                                : row.label === "Short Term Debt"
+                                                                  ? reportData.cashFlowShortTermDebtTitle
+                                                                  : row.label === "Long Term Debt"
+                                                                    ? reportData.cashFlowLongTermDebtTitle
+                                                                    : row.label === "Dividends"
+                                                                      ? reportData.cashFlowDividendsTitle
+                                                                      : row.label === "Net Cash Flow"
+                                                                        ? reportData.cashFlowNetCashFlowTitle
+                                                                        : row.label
                         }
                         onSave={(val) => {
                           const propertyMap: Record<
@@ -1326,11 +1326,10 @@ export default function CashFlowSection({
                             onContentChange(property, val);
                           }
                         }}
-                        className={`text-sm ${
-                          row.type === "summary"
+                        className={`text-sm ${row.type === "summary"
                             ? "uppercase tracking-wide font-medium"
                             : "text-slate-600 dark:text-white"
-                        }`}
+                          }`}
                         isTitle={true}
                       />
                     </td>

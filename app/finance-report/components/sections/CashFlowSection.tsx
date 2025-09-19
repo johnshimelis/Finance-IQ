@@ -1018,7 +1018,7 @@ export default function CashFlowSection({
           available.
         </div>
       ) : (
-        <div className="p-6">
+        <div className="py-6">
           {/* Opening Balance */}
           <div className="border-t-2 border-b-2 border-slate-800 dark:border-white py-3 flex justify-between items-center mb-4">
             <div className="text-foreground dark:text-white font-bold text-lg px-4">

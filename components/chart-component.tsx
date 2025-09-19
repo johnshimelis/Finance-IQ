@@ -1067,7 +1067,7 @@ export default function ChartComponent({
   // Loading placeholder
   if (isLoading) {
     return (
-      <div className="relative h-full flex items-center justify-center bg-muted rounded-md">
+      <div className="relative h-full flex items-center justify-center bg-muted rounded-md p-4">
         <div className="animate-pulse flex flex-col items-center space-y-4">
           <div className="h-12 w-12 rounded-full bg-secondary"></div>
           <div className="h-4 w-32 bg-secondary rounded"></div>
@@ -1079,7 +1079,7 @@ export default function ChartComponent({
   // Error state or no data
   if (metrics.length === 0 || visibleData.length === 0) {
     return (
-      <div className="relative h-full flex items-center justify-center bg-muted rounded-md">
+      <div className="relative h-full flex items-center justify-center bg-muted rounded-md p-4">
         <div className="text-center">
           <h3 className="text-lg font-medium text-foreground">
             No data available
@@ -1094,30 +1094,27 @@ export default function ChartComponent({
 
   return (
     <div
-      className={`relative h-full w-full ${
-        !disableInteraction ? "select-none" : ""
-      } transition-all duration-300 ease-out ${
-        !disableInteraction && zoomState.isDragging
+      className={`relative h-full w-full ${!disableInteraction ? "select-none" : ""
+        } transition-all duration-300 ease-out ${!disableInteraction && zoomState.isDragging
           ? "bg-muted/70 shadow-inner"
           : !disableInteraction && zoomState.momentumActive
-          ? "bg-muted/30"
-          : ""
-      }`}
+            ? "bg-muted/30"
+            : ""
+        }`}
       ref={chartRef}
       style={{
         cursor: disableInteraction
           ? "default"
           : zoomState.isDragging
-          ? "grabbing"
-          : "grab",
+            ? "grabbing"
+            : "grab",
         touchAction: disableInteraction ? "auto" : "none", // Prevents default touch behaviors for better touch dragging
       }}
       tabIndex={disableInteraction ? -1 : 0} // Make focusable for keyboard navigation only when interactive
-      aria-label={`Financial chart showing ${metrics.length} metrics${
-        !disableInteraction
+      aria-label={`Financial chart showing ${metrics.length} metrics${!disableInteraction
           ? ". Use arrow keys to navigate, + and - to zoom."
           : "."
-      }`} // Accessibility label
+        }`} // Accessibility label
       role="application" // ARIA role
     >
       {/* Help tooltip for keyboard users */}
@@ -1144,25 +1141,22 @@ export default function ChartComponent({
         zoomState.isDragging && (
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <div
-              className={`absolute top-0 bottom-0 w-12 bg-gradient-to-r from-gray-200/50 to-transparent transition-opacity ${
-                zoomState.left <= 0 ? "opacity-70 left-0" : "opacity-0 -left-12"
-              }`}
+              className={`absolute top-0 bottom-0 w-12 bg-gradient-to-r from-gray-200/50 to-transparent transition-opacity ${zoomState.left <= 0 ? "opacity-70 left-0" : "opacity-0 -left-12"
+                }`}
             ></div>
             <div
-              className={`absolute top-0 bottom-0 w-12 bg-gradient-to-l from-gray-200/50 to-transparent transition-opacity ${
-                zoomState.right >= 1
+              className={`absolute top-0 bottom-0 w-12 bg-gradient-to-l from-gray-200/50 to-transparent transition-opacity ${zoomState.right >= 1
                   ? "opacity-70 right-0"
                   : "opacity-0 -right-12"
-              }`}
+                }`}
             ></div>
           </div>
         )}
 
       <ChartContainer
         config={chartConfig}
-        className={`h-full w-full ${
-          zoomState.isDragging ? "pointer-events-none" : ""
-        }`}
+        className={`h-full w-full ${zoomState.isDragging ? "pointer-events-none" : ""
+          }`}
       >
         <ResponsiveContainer width="100%" height={height}>
           <ComposedChart
@@ -1255,7 +1249,7 @@ export default function ChartComponent({
             {metrics.map((metric) => {
               const yAxisId =
                 (needsSecondaryAxis && metrics.indexOf(metric) > 0) ||
-                (hasDaysMetric && metric.id.toLowerCase().includes("days"))
+                  (hasDaysMetric && metric.id.toLowerCase().includes("days"))
                   ? "right"
                   : "left";
 
