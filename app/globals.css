@@ -74,6 +74,7 @@ body {
 }
 
 @layer components {
+
   /* Force light theme for homepage */
   .homepage-light-theme,
   .homepage-light-theme * {
@@ -227,18 +228,21 @@ body {
   /* Dashboard Element Text Overflow Handling */
   .dashboard-text-container {
     @apply overflow-hidden;
-    min-width: 0; /* Allow flex items to shrink below content size */
+    min-width: 0;
+    /* Allow flex items to shrink below content size */
   }
 
   .dashboard-text-title {
     @apply text-responsive-xs font-semibold tracking-wider text-muted-foreground uppercase;
-    @apply truncate; /* Single line with ellipsis */
+    @apply truncate;
+    /* Single line with ellipsis */
     min-width: 0;
   }
 
   .dashboard-text-value {
     @apply text-responsive-2xl font-semibold text-foreground;
-    @apply break-words; /* Allow wrapping for long values */
+    @apply break-words;
+    /* Allow wrapping for long values */
     word-break: break-word;
     hyphens: auto;
   }
@@ -251,13 +255,16 @@ body {
 
   .dashboard-text-trend {
     @apply text-responsive-sm;
-    @apply whitespace-nowrap; /* Keep trend indicators on one line */
+    @apply whitespace-nowrap;
+    /* Keep trend indicators on one line */
   }
 
   /* KPI Card Responsive Layout */
   .kpi-card-container {
-    @apply flex flex-col h-full min-w-0; /* Allow shrinking */
-    min-width: 120px; /* Minimum readable width */
+    @apply flex flex-col h-full min-w-0;
+    /* Allow shrinking */
+    min-width: 120px;
+    /* Minimum readable width */
   }
 
   .kpi-card-header {
@@ -274,17 +281,20 @@ body {
 
   .kpi-card-trend-section {
     @apply flex items-center gap-1 sm:gap-2 mb-3 min-w-0;
-    flex-wrap: wrap; /* Allow wrapping on very small screens */
+    flex-wrap: wrap;
+    /* Allow wrapping on very small screens */
   }
 
   .kpi-card-sparkline {
     @apply mt-auto flex-1 min-h-0;
-    min-height: 20px; /* Ensure sparkline has minimum height */
+    min-height: 20px;
+    /* Ensure sparkline has minimum height */
   }
 
   /* Grid Item Minimum Constraints */
   .react-grid-item {
-    min-width: 120px !important; /* Prevent elements from becoming too small */
+    min-width: 120px !important;
+    /* Prevent elements from becoming too small */
   }
 
   /* Text truncation utilities */

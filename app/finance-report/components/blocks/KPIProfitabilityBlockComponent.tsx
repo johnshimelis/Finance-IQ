@@ -687,7 +687,7 @@ export default function KPIProfitabilityBlockComponent({
   return (
     <>
       <div
-        className={`group relative rounded-lg border bg-card dark:bg-card transition-all duration-200 ${
+        className={`group relative rounded-lg border-2 bg-card dark:bg-card transition-all duration-200 ${
           isSelected ? 'ring-2 ring-blue-500 border-blue-200 dark:border-blue-800' : 'border-border hover:border-border'
         } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}

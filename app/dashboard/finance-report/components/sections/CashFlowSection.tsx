@@ -67,7 +67,7 @@ const getRowStyling = (row: Row) => {
   if (row.type === "summary") {
     return "font-semibold text-slate-800 dark:text-white dark:text-white dark:text-white border-t border-b border-slate-300";
   }
-  return "text-slate-600 dark:text-white";
+  return "text-slate-200 dark:text-slate-400 dark:text-white";
 };
 
 export default function CashFlowSection({
@@ -983,7 +983,7 @@ export default function CashFlowSection({
     return (
       <>
         {transactions.map((transaction, idx) => (
-          <tr key={`${type}-${idx}`} className="text-slate-600 dark:text-white">
+          <tr key={`${type}-${idx}`} className="text-slate-200 dark:text-slate-400 dark:text-white">
             <td className="pl-12 pr-4 py-1.5">
               <span className="text-xs">
                 {transaction.account_name || "Unnamed Account"}
@@ -1327,8 +1327,8 @@ export default function CashFlowSection({
                           }
                         }}
                         className={`text-sm ${row.type === "summary"
-                            ? "uppercase tracking-wide font-medium"
-                            : "text-slate-600 dark:text-white"
+                          ? "uppercase tracking-wide font-medium"
+                          : "text-slate-200 dark:text-slate-400 dark:text-white"
                           }`}
                         isTitle={true}
                       />

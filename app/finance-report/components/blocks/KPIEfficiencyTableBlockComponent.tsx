@@ -538,10 +538,10 @@ export default function KPIEfficiencyTableBlockComponent({
                         })
                       }
                     >
-                      <SelectTrigger className="h-9 text-sm border-border bg-white dark:bg-gray-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-background focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="Start month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white dark:bg-gray-800 border border-border shadow-lg">
+                      <SelectContent className="bg-card border border-border shadow-lg">
                         {availableMonths.map((month) => (
                           <SelectItem key={month.key} value={month.key}>
                             {month.label}
@@ -564,10 +564,10 @@ export default function KPIEfficiencyTableBlockComponent({
                         })
                       }
                     >
-                      <SelectTrigger className="h-9 text-sm border-border bg-white dark:bg-gray-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-background focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         <SelectValue placeholder="End month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white dark:bg-gray-800 border border-border shadow-lg">
+                      <SelectContent className="bg-card border border-border shadow-lg">
                         {availableMonths.map((month) => (
                           <SelectItem key={month.key} value={month.key}>
                             {month.label}

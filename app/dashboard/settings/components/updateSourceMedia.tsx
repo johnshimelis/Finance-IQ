@@ -83,7 +83,7 @@ function LoadingOverlay({
                 {/* {message} */}
               </h3>
               {currentMonth && (
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-slate-200 dark:text-slate-400">
                   Processing {currentMonth}
                 </p>
               )}

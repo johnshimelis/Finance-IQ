@@ -178,12 +178,12 @@ export default function SettingsPage() {
               <h3 className="font-semibold text-slate-800 text-lg">
                 Syncing Financial Data
               </h3>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-slate-200 dark:text-slate-400">
                 Automatically syncing last 3 months of data for{" "}
                 {selectedInstance?.netsuite_company}
               </p>
               {autoSyncCurrentMonth && (
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-slate-200 dark:text-slate-400">
                   Processing {autoSyncCurrentMonth}
                 </p>
               )}

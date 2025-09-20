@@ -362,7 +362,7 @@ export default function KpiResultsBlockComponent({
             </h3>
             <hr className="my-1 border-t-2 border-gray-500" />
             <div
-              className={`text-slate-600 dark:text-slate-300 mt-2 ${
+              className={`text-slate-200 dark:text-slate-400 dark:text-slate-300 mt-2 ${
                 isInColumn ? "text-sm" : "text-base"
               }`}
             >
@@ -376,8 +376,8 @@ export default function KpiResultsBlockComponent({
                 onSave={(value) => onUpdate({ ...block, description: value })}
                 className={
                   isInColumn
-                    ? "text-sm text-slate-600"
-                    : "text-base text-slate-600"
+                    ? "text-sm text-slate-200 dark:text-slate-400"
+                    : "text-base text-slate-200 dark:text-slate-400"
                 }
                 isTitle={true}
                 richText={true}

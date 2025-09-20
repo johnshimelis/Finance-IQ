@@ -506,7 +506,7 @@ const handleSendInvites = async () => {
               variant="outline"
               size="lg"
               disabled={isSaving || isGenerating}
-              className="bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 border-border dark:border-gray-600"
+              className="bg-card hover:bg-accent text-card-foreground hover:text-accent-foreground border-border"
             >
               {isSaving ? (
                 <>
@@ -528,7 +528,7 @@ const handleSendInvites = async () => {
               variant="outline"
               size="lg"
               disabled={isGenerating || isSaving}
-              className="bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 border-border dark:border-gray-600"
+              className="bg-card hover:bg-accent text-card-foreground hover:text-accent-foreground border-border"
             >
               <Share2 className="w-4 h-4" />
               Share Report

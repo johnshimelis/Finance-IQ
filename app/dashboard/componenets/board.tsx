@@ -3716,7 +3716,7 @@ export default function Board({
                       {elements.map((element) => (
                         <div
                           key={element.id}
-                          className="group relative bg-white dark:bg-gray-800 border border-border rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
+                          className="group relative hover:shadow-md transition-all duration-200 overflow-hidden"
                           data-element-id={element.id}
                           data-testid={`element-${element.id}`}
                         >

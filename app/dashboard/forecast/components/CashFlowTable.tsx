@@ -1001,7 +1001,7 @@ export default function CashFlowTable({
   // Helper function to render transaction details - following the original pattern
   const renderTransactionDetails = (transactions: any[], period: string, type: string) => {
     return transactions.map((transaction: any, idx: number) => (
-      <tr key={`${type}-${period}-${idx}`} className="text-slate-600">
+      <tr key={`${type}-${period}-${idx}`} className="text-slate-200 dark:text-slate-400">
         <td style={createStickyAccountCell(transaction.account_name || 'Unnamed Account', true)}>
           <span className="text-xs">{transaction.account_name || 'Unnamed Account'}</span>
         </td>
