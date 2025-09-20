@@ -51,7 +51,7 @@ const formatValue = (value: number, fmt: NumberFormat, decimals = 2) => {
 
 const toneClasses = (tone: Delta["tone"]) => {
   if (tone === "negative") return "text-rose-600";
-  if (tone === "neutral") return "text-slate-600";
+  if (tone === "neutral") return "text-slate-200 dark:text-slate-400";
   return "text-emerald-600"; // positive default
 };
 

@@ -672,7 +672,7 @@ export default function EditReportPage() {
         <FinanceDataProvider initialFinancialData={financialData}>
           <div className="min-h-screen">
               {/* Header with ReportHeader integration */}
-              <div className="bg-white dark:bg-gray-800 border-b border-border dark:border-gray-700 px-6 py-3">
+              <div className="bg-card border-b border-border px-6 py-3">
                 <div className="flex flex-col gap-2">
                   {/* Top row: Back button, Dropdown, Feedback button, and ReportHeader */}
                   <div className="flex items-center justify-start">
@@ -697,7 +697,7 @@ export default function EditReportPage() {
                         </button>
 
                         {isDropdownOpen && (
-                          <div className="absolute top-full left-0 mt-1 w-80 bg-white dark:bg-gray-800 border border-border dark:border-gray-700 rounded-md shadow-lg z-50 max-h-96 overflow-y-auto">
+                          <div className="absolute top-full left-0 mt-1 w-80 bg-card border border-border rounded-md shadow-lg z-50 max-h-96 overflow-y-auto">
                             {/* Templates Section */}
                             <div className="p-3 border-b border-border">
                               <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Templates</h3>

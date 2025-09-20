@@ -79,7 +79,7 @@ const reportTemplates: ReportTemplate[] = [
       "Executive Summary",
     ],
     color:
-      "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800",
+      "bg-blue-50/50 dark:bg-blue-950/50 border-blue-200/50 dark:border-blue-800/50",
     blocks: [
       "executiveSummary",
       "metrics",
@@ -104,7 +104,7 @@ const reportTemplates: ReportTemplate[] = [
       "Future Outlook",
     ],
     color:
-      "bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800",
+      "bg-purple-50/50 dark:bg-purple-950/50 border-purple-200/50 dark:border-purple-800/50",
     blocks: [
       "executiveSummary",
       "metrics",
@@ -201,7 +201,7 @@ const reportTemplates: ReportTemplate[] = [
       "Trend Analysis",
     ],
     color:
-      "bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800",
+      "bg-orange-50/50 dark:bg-orange-950/50 border-orange-200/50 dark:border-orange-800/50",
     blocks: ["metrics", "revenueChart", "graph", "chart", "quarterlyTable"],
   },
   {
@@ -245,7 +245,7 @@ const reportTemplates: ReportTemplate[] = [
       "Explanatory Notes",
     ],
     color:
-      "bg-rose-50 dark:bg-rose-900/20 border-rose-200 dark:border-rose-800",
+      "bg-rose-50/50 dark:bg-rose-950/50 border-rose-200/50 dark:border-rose-800/50",
     blocks: ["executiveSummary", "customTable", "chart", "graph", "metrics"],
   },
   {
@@ -263,7 +263,7 @@ const reportTemplates: ReportTemplate[] = [
       "Compliance Data",
     ],
     color:
-      "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800",
+      "bg-emerald-50/50 dark:bg-emerald-950/50 border-emerald-200/50 dark:border-emerald-800/50",
     blocks: ["incomeStatement", "balanceSheet", "customTable", "metrics"],
   },
   {
@@ -281,7 +281,7 @@ const reportTemplates: ReportTemplate[] = [
       "Business Overview",
     ],
     color:
-      "bg-cyan-50 dark:bg-cyan-900/20 border-cyan-200 dark:border-cyan-800",
+      "bg-cyan-50/50 dark:bg-cyan-950/50 border-cyan-200/50 dark:border-cyan-800/50",
     blocks: [
       "executiveSummary",
       "incomeStatement",
@@ -1210,7 +1210,10 @@ export default function FinanceReportDashboard({
                             </div>
 
                             {/* Button */}
-                            <Button className="w-full bg-transparent hover:bg-muted border border-border text-sm">
+                            <Button
+                              className="w-full bg-card hover:bg-accent border-border text-card-foreground hover:text-accent-foreground text-sm transition-colors"
+                              variant="outline"
+                            >
                               <FolderOpen className="w-4 h-4 mr-2" />
                               Create Report
                             </Button>
@@ -1299,7 +1302,8 @@ export default function FinanceReportDashboard({
 
                             {/* Use Template Button */}
                             <Button
-                              className="w-full bg-transparent hover:bg-muted border border-border text-sm"
+                              className="w-full bg-card hover:bg-accent border-border text-card-foreground hover:text-accent-foreground text-sm transition-colors"
+                              variant="outline"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onSelectTemplate(template);

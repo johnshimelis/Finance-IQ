@@ -72,6 +72,7 @@ interface GLAccountChartBlockComponentProps {
   isEditSidebarOpen: boolean;
   onEditSidebarChange: (isOpen: boolean) => void;
   loggedIn?: boolean;
+  permissions?: any;
 }
 
 // GL Account Group Configuration
@@ -752,7 +753,7 @@ export default function GLAccountChartBlockComponent({
           />
 
           {/* Right Sidebar */}
-          <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-background dark:bg-background shadow-2xl z-50 flex flex-col border-l border-border dark:border-border">
+          <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-card shadow-2xl z-50 flex flex-col border-l border-border">
             {showMetricsView ? (
               // Metrics Selection View
               <div className="flex flex-col h-full">
@@ -887,7 +888,7 @@ export default function GLAccountChartBlockComponent({
                                 }}
                                 className={`text-left w-full px-3 py-2 text-sm rounded-lg transition-colors ${
                                   isAlreadyAdded
-                                    ? "text-blue-600 dark:text-blue-400 cursor-pointer bg-blue-50 dark:bg-blue-900/20/50"
+                                    ? "text-blue-600 dark:text-blue-400 cursor-pointer bg-blue-50 dark:bg-blue-900/20"
                                     : "text-muted-foreground hover:bg-muted hover:text-blue-600 dark:text-blue-400 cursor-pointer"
                                 }`}
                                 title={
@@ -974,7 +975,7 @@ export default function GLAccountChartBlockComponent({
                                 }}
                                 className={`text-left w-full px-3 py-2 text-sm rounded-lg transition-colors ${
                                   isAlreadyAdded
-                                    ? "text-blue-600 dark:text-blue-400 cursor-pointer bg-blue-50 dark:bg-blue-900/20/50"
+                                    ? "text-blue-600 dark:text-blue-400 cursor-pointer bg-blue-50 dark:bg-blue-900/20"
                                     : "text-muted-foreground hover:bg-muted hover:text-blue-600 dark:text-blue-400 cursor-pointer"
                                 }`}
                                 title={
@@ -1061,7 +1062,7 @@ export default function GLAccountChartBlockComponent({
                                 }}
                                 className={`text-left w-full px-3 py-2 text-sm rounded-lg transition-colors ${
                                   isAlreadyAdded
-                                    ? "text-blue-600 dark:text-blue-400 cursor-pointer bg-blue-50 dark:bg-blue-900/20/50"
+                                    ? "text-blue-600 dark:text-blue-400 cursor-pointer bg-blue-50 dark:bg-blue-900/20"
                                     : "text-muted-foreground hover:bg-muted hover:text-blue-600 dark:text-blue-400 cursor-pointer"
                                 }`}
                                 title={
@@ -1158,8 +1159,8 @@ export default function GLAccountChartBlockComponent({
                             key={group.id}
                             className={`p-4 border rounded-lg transition-all ${
                               group.enabled
-                                ? "border-blue-200 dark:border-blue-800 bg-card dark:bg-card"
-                                : "border-gray-100 bg-muted/50"
+                                ? "border-blue-200 dark:border-blue-800 bg-card"
+                                : "border-muted bg-muted/30"
                             }`}
                           >
                             {/* Group Header */}
@@ -1178,7 +1179,7 @@ export default function GLAccountChartBlockComponent({
                                     />
                                   </PopoverTrigger>
                                   <PopoverContent
-                                    className="w-40 p-3 bg-card dark:bg-card border border-border dark:border-border shadow-lg"
+                                    className="w-40 p-3 bg-card border border-border shadow-lg"
                                     side="right"
                                     align="start"
                                     sideOffset={10}

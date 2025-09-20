@@ -3163,7 +3163,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                       blockRefsMap.current.delete(block.id);
                     }
                   }}
-                  className="group relative bg-white dark:bg-gray-800 border border-border rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
+                  className="group relative bg-card border-2 border-border rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
                   data-element-id={block.id}
                   data-testid={`element-${block.id}`}
                   data-block-id={block.id}
@@ -3447,7 +3447,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
         {/* Delete Confirmation Modal */}
         {deleteConfirmation.isOpen && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-xl border border-border">
+            <div className="bg-card rounded-lg p-6 max-w-md w-full mx-4 shadow-xl border border-border">
               <div className="flex items-center space-x-3 mb-4">
                 <div className="flex-shrink-0">
                   <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">

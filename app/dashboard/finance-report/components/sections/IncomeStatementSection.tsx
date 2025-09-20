@@ -158,7 +158,7 @@ const getRowStyling = (row: Row) => {
   if (row.isSubheader) {
     return "font-medium text-slate-700 dark:text-white";
   }
-  return "text-slate-600 dark:text-white";
+  return "text-slate-200 dark:text-slate-400 dark:text-white";
 };
 
 export default function IncomeStatementSection({
@@ -408,7 +408,7 @@ export default function IncomeStatementSection({
                     {r.isSubheader && r.section && (
                       <button
                         onClick={() => r.section && toggleSection(r.section)}
-                        className="mr-3 inline-flex items-center text-slate-400 dark:text-white hover:text-slate-600 dark:text-white focus:outline-none transition-colors"
+                        className="mr-3 inline-flex items-center text-slate-400 dark:text-white hover:text-slate-200 dark:text-slate-400 dark:text-white focus:outline-none transition-colors"
                       >
                         {expandedSections[r.section || ""] ? (
                           <ChevronDownIcon className="h-3 w-3" />
@@ -481,7 +481,7 @@ export default function IncomeStatementSection({
                     />
                   </div>
                 </td>
-                <td className="px-4 py-2 text-right text-xs text-slate-600 dark:text-white">
+                <td className="px-4 py-2 text-right text-xs text-slate-200 dark:text-slate-400 dark:text-white">
                   {/* Hide account type for section headers when expanded, just like amounts */}
                   {r.isSubheader && r.section
                     ? !expandedSections[r.section]

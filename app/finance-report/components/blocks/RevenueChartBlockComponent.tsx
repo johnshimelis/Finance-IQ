@@ -384,7 +384,7 @@ export default function RevenueChartBlockComponent({
                   {previewData.metrics.map((metric) => (
                     <div key={metric.id} className={`p-4 border rounded-lg transition-all ${metric.enabled
                         ? 'border-border bg-card'
-                        : 'border-gray-100 bg-muted/50'
+                        : 'border-muted bg-muted/30'
                       }`}>
                       {/* Metric Header */}
                       <div className="flex items-center justify-between mb-4">
@@ -392,7 +392,7 @@ export default function RevenueChartBlockComponent({
                           <Popover>
                             <PopoverTrigger asChild>
                               <button
-                                className="w-6 h-6 rounded border border-border hover:border-gray-400 transition-colors"
+                                className="w-6 h-6 rounded border border-border hover:border-muted-foreground transition-colors"
                                 style={{ backgroundColor: metric.enabled ? metric.color : '#e5e7eb' }}
                                 disabled={!metric.enabled}
                               />

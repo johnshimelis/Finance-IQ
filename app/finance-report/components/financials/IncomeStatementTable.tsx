@@ -517,7 +517,7 @@ export default function IncomeStatementTable({
     !periodKey || !currentPeriodData || !accountsData || rows.length === 0;
 
   return (
-    <div className={`rounded-lg border bg-card ${className}`}>
+    <div className={`rounded-lg border-2 bg-card ${className}`}>
       {showHeader && (
         <div className="flex justify-between items-center px-6 py-4 border-b">
           <h2 className="text-lg font-semibold text-foreground">INCOME STATEMENT</h2>
@@ -613,7 +613,7 @@ export default function IncomeStatementTable({
                       </button>
                     )}
 
-                  <span className={r.parentId && r.parentId !== "root" ? "text-muted-foreground/70 dark:text-muted-foreground/70" : ""}>
+                  <span className={r.parentId && r.parentId !== "root" ? "text-muted-foreground" : ""}>
                     {r.label}
                   </span>
 
@@ -625,7 +625,7 @@ export default function IncomeStatementTable({
                     r.parentId === "root" &&
                     parentAccountMap[r.accountId || ""] &&
                     parentAccountMap[r.accountId || ""].length > 0 && (
-                      <span className="text-xs text-muted-foreground ml-2">
+                      <span className="text-xs text-foreground/80 ml-2">
                         ({parentAccountMap[r.accountId || ""].length})
                       </span>
                     )}

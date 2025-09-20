@@ -484,9 +484,9 @@ export default function COGSChartBlockComponent({
         />
 
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-card shadow-2xl z-50 flex flex-col border-l border-border">
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-border">
             <div className="flex items-center gap-2">
               <Package className="h-5 w-5 text-red-600 dark:text-red-400" />
               <h2 className="text-base font-semibold text-foreground">
@@ -557,7 +557,7 @@ export default function COGSChartBlockComponent({
                               />
                             </PopoverTrigger>
                             <PopoverContent
-                              className="w-40 p-3 bg-white border border-border shadow-lg"
+                              className="w-40 p-3 bg-card border border-border shadow-lg"
                               side="right"
                               align="start"
                               sideOffset={10}
@@ -633,7 +633,7 @@ export default function COGSChartBlockComponent({
                               <SelectTrigger className="h-8 w-28 text-sm border-border">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="bg-white border border-border shadow-lg">
+                              <SelectContent className="bg-card border border-border shadow-lg">
                                 {chartTypeOptions.map((option) => {
                                   const IconComponent = option.icon;
                                   return (
@@ -680,11 +680,11 @@ export default function COGSChartBlockComponent({
                         })
                       }
                     >
-                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-red-500 focus:ring-1 focus:ring-red-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-card focus:border-red-500 focus:ring-1 focus:ring-red-500">
                         <SelectValue placeholder="Start month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
-                        <div className="sticky top-0 p-2 bg-white border-b border-gray-100">
+                      <SelectContent className="bg-card border border-border shadow-lg max-h-[200px] overflow-y-auto">
+                        <div className="sticky top-0 p-2 bg-card border-b border-border">
                           <input
                             type="text"
                             placeholder="Search months..."
@@ -711,7 +711,7 @@ export default function COGSChartBlockComponent({
                           <SelectItem
                             key={month!.value}
                             value={month!.value}
-                            className="bg-white hover:bg-red-50 focus:bg-red-50 dark:bg-red-900/20 cursor-pointer"
+                            className="bg-card hover:bg-accent focus:bg-accent cursor-pointer"
                             data-cogs-month-item
                           >
                             {month!.label}
@@ -733,11 +733,11 @@ export default function COGSChartBlockComponent({
                         })
                       }
                     >
-                      <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-red-500 focus:ring-1 focus:ring-red-500">
+                      <SelectTrigger className="h-9 text-sm border-border bg-card focus:border-red-500 focus:ring-1 focus:ring-red-500">
                         <SelectValue placeholder="End month" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
-                        <div className="sticky top-0 p-2 bg-white border-b border-gray-100">
+                      <SelectContent className="bg-card border border-border shadow-lg max-h-[200px] overflow-y-auto">
+                        <div className="sticky top-0 p-2 bg-card border-b border-border">
                           <input
                             type="text"
                             placeholder="Search months..."
@@ -764,7 +764,7 @@ export default function COGSChartBlockComponent({
                           <SelectItem
                             key={month!.value}
                             value={month!.value}
-                            className="bg-white hover:bg-red-50 focus:bg-red-50 dark:bg-red-900/20 cursor-pointer"
+                            className="bg-card hover:bg-accent focus:bg-accent cursor-pointer"
                             data-cogs-month-item-end
                           >
                             {month!.label}
