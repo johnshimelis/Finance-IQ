@@ -117,7 +117,7 @@ function EditableItem({
             <Textarea
               value={editValue}
               onChange={(e) => setEditValue(e.target.value)}
-              className={`${className} min-h-[80px]`}
+              className={`${className} min-h-[80px] react-grid-no-drag`}
               rows={3}
               autoFocus
             />
@@ -125,16 +125,43 @@ function EditableItem({
             loggedIn && canEdit && <Input
               value={editValue}
               onChange={(e) => setEditValue(e.target.value)}
-              className={className}
+              className={`${className} react-grid-no-drag`}
               autoFocus
             />
           )}
-          {loggedIn && canEdit && <div className="flex gap-2 justify-start">
-            <Button size="sm" onClick={handleSave}>
+          {loggedIn && canEdit && <div className="flex gap-2 justify-start react-grid-no-drag">
+            <Button
+              size="sm"
+              className="react-grid-no-drag"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                e.nativeEvent.stopImmediatePropagation()
+                handleSave()
+              }}
+              onMouseDown={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+              }}
+            >
               <Save className="w-3 h-3 mr-1" />
               Save
             </Button>
-            <Button size="sm" variant="outline" onClick={handleCancel}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="react-grid-no-drag"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                e.nativeEvent.stopImmediatePropagation()
+                handleCancel()
+              }}
+              onMouseDown={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+              }}
+            >
               Cancel
             </Button>
           </div>
@@ -144,10 +171,23 @@ function EditableItem({
     }
 
     return (
-      <div className="group/editable relative">
+      <div className="group/editable relative react-grid-no-drag">
         <div
-          className={`${className} ${isEditable && loggedIn ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200 px-1 py-0.5 rounded min-h-[1rem] pr-6' : 'px-1 py-0.5 rounded min-h-[1rem]'}`}
-          onClick={() => isEditable && loggedIn && handleEdit(field)}
+          className={`${className} ${isEditable && loggedIn ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200 p-1 rounded min-h-[2rem] pr-6' : 'p-1 rounded min-h-[2rem]'} react-grid-no-drag`}
+          onClick={(e) => {
+            if (isEditable && loggedIn) {
+              e.preventDefault()
+              e.stopPropagation()
+              e.nativeEvent.stopImmediatePropagation()
+              handleEdit(field)
+            }
+          }}
+          onMouseDown={(e) => {
+            if (isEditable && loggedIn) {
+              e.preventDefault()
+              e.stopPropagation()
+            }
+          }}
           title={isEditable && loggedIn ? "Click to edit" : ""}
         >
           {value || (field === 'subtitle' ? '' : placeholder)}
@@ -156,8 +196,17 @@ function EditableItem({
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-1/2 -translate-y-1/2 right-1 h-5 w-5 p-0 bg-background/80 dark:bg-background/80 hover:bg-background dark:hover:bg-background border border-border dark:border-border shadow-sm opacity-0 group-hover/editable:opacity-100 transition-opacity duration-200"
-            onClick={() => handleEdit(field)}
+            className="absolute top-1/2 -translate-y-1/2 right-1 h-5 w-5 p-0 bg-background/80 dark:bg-background/80 hover:bg-background dark:hover:bg-background border border-border dark:border-border shadow-sm opacity-0 group-hover/editable:opacity-100 transition-opacity duration-200 react-grid-no-drag"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              e.nativeEvent.stopImmediatePropagation()
+              handleEdit(field)
+            }}
+            onMouseDown={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+            }}
             title="Edit this content"
           >
             <Edit3 className="w-3 h-3" />
@@ -219,7 +268,7 @@ export default function ExecutiveSummary({
           const iconElement = item.icon ? iconMap[item.icon] : cfg.icon;
 
           return (
-                <li key={item.id} className="grid grid-cols-[28px_1fr] gap-3">
+                <li key={item.id} className="grid grid-cols-[28px_1fr] gap-3 react-grid-no-drag">
               {/* Leading trend glyph */}
               <div className={`flex h-7 w-7 items-center justify-center rounded-full ring-1 ring-inset ${
                 item.trend === "up" ? "bg-emerald-50 dark:bg-emerald-900/20 ring-emerald-200 dark:ring-emerald-800" : 

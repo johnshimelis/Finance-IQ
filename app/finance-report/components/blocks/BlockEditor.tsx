@@ -50,7 +50,6 @@ import {
   Move,
   Edit3,
   Trash2,
-  GripVertical,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -112,7 +111,7 @@ const blockOptions = [
     category: "content",
     defaultWidth: 12,
     defaultHeight: 12,
-    minWidth: 6,
+    minWidth: 4,
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 18,
@@ -176,7 +175,7 @@ const blockOptions = [
     icon: "Table",
     category: "financial",
     defaultWidth: 12,
-    defaultHeight: 6,
+    defaultHeight: 8,
     minWidth: 8,
     maxWidth: 12,
     minHeight: 4,
@@ -189,7 +188,7 @@ const blockOptions = [
     icon: "FileBarChart",
     category: "financial",
     defaultWidth: 12,
-    defaultHeight: 4,
+    defaultHeight: 7,
     minWidth: 6,
     maxWidth: 12,
     minHeight: 4,
@@ -202,7 +201,7 @@ const blockOptions = [
     icon: "FileBarChart",
     category: "financial",
     defaultWidth: 12,
-    defaultHeight: 3,
+    defaultHeight: 8,
     minWidth: 6,
     maxWidth: 12,
     minHeight: 4,
@@ -215,11 +214,11 @@ const blockOptions = [
     icon: "CreditCard",
     category: "financial",
     defaultWidth: 12,
-    defaultHeight: 13,
+    defaultHeight: 16,
     minWidth: 6,
     maxWidth: 12,
     minHeight: 4,
-    maxHeight: 19,
+    maxHeight: 23,
   },
   {
     type: "revenueChart",
@@ -228,7 +227,7 @@ const blockOptions = [
     icon: "LineChart",
     category: "analysis",
     defaultWidth: 6,
-    defaultHeight: 4,
+    defaultHeight: 6,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
@@ -241,7 +240,7 @@ const blockOptions = [
     icon: "Package",
     category: "analysis",
     defaultWidth: 6,
-    defaultHeight: 4,
+    defaultHeight: 7,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
@@ -254,7 +253,7 @@ const blockOptions = [
     icon: "Receipt",
     category: "analysis",
     defaultWidth: 6,
-    defaultHeight: 4,
+    defaultHeight: 7,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
@@ -295,7 +294,7 @@ const blockOptions = [
     icon: "TrendingUp",
     category: "analysis",
     defaultWidth: 8,
-    defaultHeight: 6,
+    defaultHeight: 9,
     minWidth: 6,
     maxWidth: 12,
     minHeight: 4,
@@ -373,7 +372,7 @@ const blockOptions = [
     icon: "BarChart3",
     category: "kpi",
     defaultWidth: 6,
-    defaultHeight: 4,
+    defaultHeight: 6,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
@@ -386,11 +385,11 @@ const blockOptions = [
     icon: "Table",
     category: "kpi",
     defaultWidth: 12,
-    defaultHeight: 6,
+    defaultHeight: 9,
     minWidth: 6,
     maxWidth: 12,
     minHeight: 4,
-    maxHeight: 12,
+    maxHeight: 14,
   },
   {
     type: "kpiLiquidityChart",
@@ -399,7 +398,7 @@ const blockOptions = [
     icon: "BarChart3",
     category: "kpi",
     defaultWidth: 6,
-    defaultHeight: 4,
+    defaultHeight: 6,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
@@ -412,7 +411,7 @@ const blockOptions = [
     icon: "Table",
     category: "kpi",
     defaultWidth: 12,
-    defaultHeight: 6,
+    defaultHeight: 8,
     minWidth: 6,
     maxWidth: 12,
     minHeight: 4,
@@ -425,7 +424,7 @@ const blockOptions = [
     icon: "BarChart3",
     category: "kpi",
     defaultWidth: 6,
-    defaultHeight: 4,
+    defaultHeight: 6,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
@@ -438,7 +437,7 @@ const blockOptions = [
     icon: "Table",
     category: "kpi",
     defaultWidth: 12,
-    defaultHeight: 6,
+    defaultHeight: 8,
     minWidth: 6,
     maxWidth: 12,
     minHeight: 4,
@@ -542,7 +541,7 @@ const blockOptions = [
     icon: "Receipt",
     category: "gl-accounts",
     defaultWidth: 12,
-    defaultHeight: 6,
+    defaultHeight: 8,
     minWidth: 6,
     maxWidth: 12,
     minHeight: 4,
@@ -663,7 +662,14 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
     const currentLayoutRef = useRef<any[]>([]);
 
     // Generate layout directly from blocks prop to ensure sync
-    const generatedLayout = blocks.map((block) => {
+
+    const sortedBlocks = [...blocks].sort((a, b) => {
+      const aY = a.y !== undefined ? a.y : 0;
+      const bY = b.y !== undefined ? b.y : 0;
+      return aY - bY;
+    });
+
+    const generatedLayout = sortedBlocks.map((block) => {
       const width = block.w || getBlockDefaultWidth(block.type);
       const height = block.h || getBlockDefaultHeight(block.type);
       const blockOption = blockOptions.find((opt) => opt.type === block.type);
@@ -1104,8 +1110,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
           }, 100);
         }
 
-        // Single immediate grid update - no multiple re-renders to prevent bouncing
-        setGridKey((prev) => prev + 1);
+
         lastGridUpdateRef.current = Date.now();
 
         // Reset flag immediately after update
@@ -1278,14 +1283,11 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
         attempts++;
       }
 
-      // Fallback: place at the bottom (DASHBOARD'S EXACT LOGIC)
-      const maxY = Math.max(
-        0,
-        ...existingBlocks.map(
-          (block) =>
-            (block.y || 0) + (block.h || getBlockDefaultHeight(block.type))
-        )
-      );
+
+      const maxY = Math.max(...existingBlocks.map(block =>
+        (block.y || 0) + (block.h || getBlockDefaultHeight(block.type))
+      ));
+
       return { x: 0, y: maxY };
     };
 
@@ -2369,7 +2371,13 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             blockType,
             prevBlocks
           );
+          autoHeightEnabled.current.set(newBlock.id, false);
+
           const updatedBlocks = [...prevBlocks, newBlock];
+          setTimeout(() => {
+            autoHeightEnabled.current.set(newBlock.id, true);
+          }, 2000);
+
           return updatedBlocks;
         });
       } else {
@@ -2380,9 +2388,13 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
           console.error("🚨 DUPLICATE ID DETECTED!", newBlock.id);
         }
 
+        autoHeightEnabled.current.set(newBlock.id, false);
         // Dashboard's approach: Single state update, let React Grid Layout handle the rest
         const updatedBlocks = [...blocks, newBlock];
         onChange(updatedBlocks);
+        setTimeout(() => {
+          autoHeightEnabled.current.set(newBlock.id, true);
+        }, 2000);
       }
       setShowBlockSelector(false);
     };
@@ -3030,49 +3042,49 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                       ...storedLayouts,
                       // Merge with current layouts to ensure new blocks get proper defaults
                       lg: [
-                        ...(storedLayouts.lg || []),
                         ...layouts.lg.filter(
                           (item) =>
                             !storedLayouts.lg?.find(
                               (stored) => stored.i === item.i
                             )
                         ),
+                        ...(storedLayouts.lg || []),
                       ],
                       md: [
-                        ...(storedLayouts.md || []),
                         ...layouts.md.filter(
                           (item) =>
                             !storedLayouts.md?.find(
                               (stored) => stored.i === item.i
                             )
                         ),
+                        ...(storedLayouts.md || []),
                       ],
                       sm: [
-                        ...(storedLayouts.sm || []),
                         ...layouts.sm.filter(
                           (item) =>
                             !storedLayouts.sm?.find(
                               (stored) => stored.i === item.i
                             )
                         ),
+                        ...(storedLayouts.sm || []),
                       ],
                       xs: [
-                        ...(storedLayouts.xs || []),
                         ...layouts.xs.filter(
                           (item) =>
                             !storedLayouts.xs?.find(
                               (stored) => stored.i === item.i
                             )
                         ),
+                        ...(storedLayouts.xs || []),
                       ],
                       xxs: [
-                        ...(storedLayouts.xxs || []),
                         ...layouts.xxs.filter(
                           (item) =>
                             !storedLayouts.xxs?.find(
                               (stored) => stored.i === item.i
                             )
                         ),
+                        ...(storedLayouts.xxs || []),
                       ],
                     }
                   : layouts
@@ -3096,8 +3108,16 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                 // Temporarily disable auto-height during layout changes to prevent loops
                 isAutoHeightUpdating.current = true;
 
-                // Store all layouts like dashboard does - this preserves responsive behavior
-                setStoredLayouts(allLayouts);
+
+                const sortedLayouts = {
+                  ...allLayouts,
+                  lg: allLayouts.lg?.sort((a, b) => a.y - b.y) || [],
+                  md: allLayouts.md?.sort((a, b) => a.y - b.y) || [],
+                  sm: allLayouts.sm?.sort((a, b) => a.y - b.y) || [],
+                  xs: allLayouts.xs?.sort((a, b) => a.y - b.y) || [],
+                  xxs: allLayouts.xxs?.sort((a, b) => a.y - b.y) || [],
+                };
+                setStoredLayouts(sortedLayouts);
 
                 // Re-enable auto-height after layout stabilizes
                 setTimeout(() => {
@@ -3114,7 +3134,6 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onDragStop={handleDragStop}
               isDraggable={true}
               isResizable={true}
-              draggableHandle=".drag-handle"
               resizeHandles={["se", "sw", "ne", "nw", "s", "n", "e", "w"]}
               margin={[16, 16]}
               containerPadding={[0, 0]}
@@ -3375,14 +3394,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                     </div>
                   </div>
 
-                  {/* Drag Handle */}
-                  {loggedIn && canEdit && (
-                    <div className="absolute top-3 left-3 transform opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 cursor-move drag-handle">
-                      <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
-                        <GripVertical className="h-4 w-4 text-muted-foreground hover:text-primary" />
-                      </div>
-                    </div>
-                  )}
+                  {/* Drag Handle - Hidden since entire component is draggable */}
 
                   <AutoHeightBlockWrapper
                     block={block}

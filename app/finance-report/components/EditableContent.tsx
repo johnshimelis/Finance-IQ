@@ -58,9 +58,19 @@ const EditableContent: React.FC<EditableContentProps> = ({
     setIsEditing(false)
   }
 
-  const handleContentClick = () => {
+  const handleContentClick = (e: React.MouseEvent) => {
     if (loggedIn && !isPdfMode) {
+      e.preventDefault()
+      e.stopPropagation()
+      e.nativeEvent.stopImmediatePropagation()
       setIsEditing(true)
+    }
+  }
+
+  const handleContentMouseDown = (e: React.MouseEvent) => {
+    if (loggedIn && !isPdfMode) {
+      e.preventDefault()
+      e.stopPropagation()
     }
   }
 
@@ -73,7 +83,7 @@ const EditableContent: React.FC<EditableContentProps> = ({
 
   if (isEditing && !isPdfMode) {
     return (
-      <div className="space-y-3 w-full">
+      <div className="space-y-3 w-full react-grid-no-drag">
         {richText ? (
           <RichTextEditor
             value={value}
@@ -96,12 +106,39 @@ const EditableContent: React.FC<EditableContentProps> = ({
             autoFocus
           />
         )}
-        <div className="flex gap-2 justify-start">
-          <Button size="sm" onClick={handleSave}>
+        <div className="flex gap-2 justify-start react-grid-no-drag">
+          <Button
+            size="sm"
+            className="react-grid-no-drag"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              e.nativeEvent.stopImmediatePropagation()
+              handleSave()
+            }}
+            onMouseDown={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+            }}
+          >
             <Save className="w-3 h-3 mr-1" />
             Save
           </Button>
-          <Button size="sm" variant="outline" onClick={handleCancel}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="react-grid-no-drag"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              e.nativeEvent.stopImmediatePropagation()
+              handleCancel()
+            }}
+            onMouseDown={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+            }}
+          >
             Cancel
           </Button>
         </div>
@@ -114,8 +151,9 @@ const EditableContent: React.FC<EditableContentProps> = ({
     return (
       <div ref={ref} className="group/editable inline-flex items-center gap-1">
         <div
-          className={`${className} ${multiline ? 'whitespace-pre-wrap' : ''} ${loggedIn && !isPdfMode ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200' : ''} ${multiline ? 'p-2 rounded min-h-[40px]' : 'p-1 rounded'} ${isTitle ? 'min-h-[2rem]' : ''} ${loggedIn && !isPdfMode ? 'pr-6' : ''}`}
+          className={`${className} ${multiline ? 'whitespace-pre-wrap' : ''} ${loggedIn && !isPdfMode ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200' : ''} ${multiline ? 'p-2 rounded min-h-[40px]' : 'p-1 rounded'} ${isTitle ? 'min-h-[2rem]' : ''} ${loggedIn && !isPdfMode ? 'pr-6' : ''} react-grid-no-drag`}
           onClick={handleContentClick}
+          onMouseDown={handleContentMouseDown}
           title={loggedIn && !isPdfMode ? "Click to edit" : ""}
           dangerouslySetInnerHTML={shouldUseHtml ? { __html: value } : undefined}
         >
@@ -125,8 +163,17 @@ const EditableContent: React.FC<EditableContentProps> = ({
           <Button
             size="sm"
             variant="ghost"
-            className="h-5 w-5 p-0 bg-background/80 dark:bg-background/80 hover:bg-background dark:hover:bg-background border border-border shadow-sm opacity-0 group-hover/editable:opacity-100"
-            onClick={() => setIsEditing(true)}
+            className="h-5 w-5 p-0 bg-background/80 dark:bg-background/80 hover:bg-background dark:hover:bg-background border border-border shadow-sm opacity-0 group-hover/editable:opacity-100 react-grid-no-drag"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              e.nativeEvent.stopImmediatePropagation()
+              setIsEditing(true)
+            }}
+            onMouseDown={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+            }}
             title="Edit this content"
           >
             <Edit3 className="w-3 h-3" />
@@ -139,9 +186,10 @@ const EditableContent: React.FC<EditableContentProps> = ({
   // For regular content, use full width
   return (
     <div ref={ref} className="group/editable relative w-full">
-      <div 
-        className={`${className} ${multiline ? 'whitespace-pre-wrap' : ''} ${loggedIn && !isPdfMode ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200' : ''} ${multiline ? 'p-2 rounded min-h-[40px]' : 'p-1 rounded'} ${isTitle ? 'min-h-[2rem]' : ''} ${loggedIn && !isPdfMode ? 'pr-6' : ''}`}
+      <div
+        className={`${className} ${multiline ? 'whitespace-pre-wrap' : ''} ${loggedIn && !isPdfMode ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200' : ''} ${multiline ? 'p-2 rounded min-h-[40px]' : 'p-1 rounded'} ${isTitle ? 'min-h-[2rem]' : ''} ${loggedIn && !isPdfMode ? 'pr-6' : ''} react-grid-no-drag`}
         onClick={handleContentClick}
+        onMouseDown={handleContentMouseDown}
         title={loggedIn && !isPdfMode ? "Click to edit" : ""}
         dangerouslySetInnerHTML={shouldUseHtml ? { __html: value } : undefined}
       >
@@ -151,8 +199,17 @@ const EditableContent: React.FC<EditableContentProps> = ({
         <Button
           size="sm"
           variant="ghost"
-          className="absolute top-1/2 -translate-y-1/2 right-1 h-5 w-5 p-0 bg-background/80 dark:bg-background/80 hover:bg-background dark:hover:bg-background border border-border shadow-sm opacity-0 group-hover/editable:opacity-100"
-          onClick={() => setIsEditing(true)}
+          className="absolute top-1/2 -translate-y-1/2 right-1 h-5 w-5 p-0 bg-background/80 dark:bg-background/80 hover:bg-background dark:hover:bg-background border border-border shadow-sm opacity-0 group-hover/editable:opacity-100 react-grid-no-drag"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            e.nativeEvent.stopImmediatePropagation()
+            setIsEditing(true)
+          }}
+          onMouseDown={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+          }}
           title="Edit this content"
         >
           <Edit3 className="w-3 h-3" />

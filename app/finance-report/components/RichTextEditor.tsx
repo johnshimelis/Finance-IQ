@@ -57,13 +57,22 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ value, onChange, classN
   return (
     <div className="border border-border dark:border-border rounded-md bg-card dark:bg-card">
       {/* Toolbar */}
-      <div className="border-b border-border dark:border-border p-2 flex gap-1 bg-muted/50 dark:bg-muted/50 rounded-t-md">
+      <div className="border-b border-border dark:border-border p-2 flex gap-1 bg-muted/50 dark:bg-muted/50 rounded-t-md react-grid-no-drag">
         <Button
           type="button"
           size="sm"
           variant="ghost"
-          className="h-8 w-8 p-0 hover:bg-background dark:hover:bg-background"
-          onClick={() => handleCommand('bold')}
+          className="h-8 w-8 p-0 hover:bg-background dark:hover:bg-background react-grid-no-drag"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            e.nativeEvent.stopImmediatePropagation()
+            handleCommand('bold')
+          }}
+          onMouseDown={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+          }}
           title="Bold (Ctrl+B)"
         >
           <Bold className="h-4 w-4" />
@@ -72,8 +81,17 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ value, onChange, classN
           type="button"
           size="sm"
           variant="ghost"
-          className="h-8 w-8 p-0 hover:bg-background dark:hover:bg-background"
-          onClick={() => handleCommand('italic')}
+          className="h-8 w-8 p-0 hover:bg-background dark:hover:bg-background react-grid-no-drag"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            e.nativeEvent.stopImmediatePropagation()
+            handleCommand('italic')
+          }}
+          onMouseDown={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+          }}
           title="Italic (Ctrl+I)"
         >
           <Italic className="h-4 w-4" />
@@ -82,8 +100,17 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ value, onChange, classN
           type="button"
           size="sm"
           variant="ghost"
-          className="h-8 w-8 p-0 hover:bg-background dark:hover:bg-background"
-          onClick={() => handleCommand('underline')}
+          className="h-8 w-8 p-0 hover:bg-background dark:hover:bg-background react-grid-no-drag"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            e.nativeEvent.stopImmediatePropagation()
+            handleCommand('underline')
+          }}
+          onMouseDown={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+          }}
           title="Underline (Ctrl+U)"
         >
           <Underline className="h-4 w-4" />
