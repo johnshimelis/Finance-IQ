@@ -81,13 +81,12 @@ export default function BannerBlockComponent({
 
   return (
     <div
-      className={`group relative p-4 rounded-lg border-2 transition-all ${
-        isSelected 
-          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
+      className={`group relative rounded-lg border-2 transition-all ${isSelected
+          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
           : isDropTarget
-          ? 'border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed'
-          : 'border-transparent hover:border-border hover:bg-muted'
-      } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
+            ? 'border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed'
+            : 'border-transparent hover:border-border hover:bg-muted'
+        } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable
       onDragStart={onDragStart}
@@ -96,9 +95,9 @@ export default function BannerBlockComponent({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
     >
-      <div className="flex items-start gap-3"> 
+      <div className="flex items-start gap-3">
         <div className="flex-1">
-          { loggedIn && canEdit && isEditing ? (
+          {loggedIn && canEdit && isEditing ? (
             <div className="space-y-4">
               {/* Text Input */}
               <div>
@@ -120,18 +119,17 @@ export default function BannerBlockComponent({
                     <button
                       key={option.name}
                       onClick={() => handleColorChange(option.color)}
-                      className={`w-8 h-8 rounded-full border-2 transition-all hover:scale-110 ${
-                        backgroundColor === option.color 
-                          ? 'border-gray-800 ring-2 ring-gray-400' 
+                      className={`w-8 h-8 rounded-full border-2 transition-all hover:scale-110 ${backgroundColor === option.color
+                          ? 'border-gray-800 ring-2 ring-gray-400'
                           : 'border-border'
-                      }`}
+                        }`}
                       style={{ backgroundColor: option.color }}
                       title={option.name}
                     />
                   ))}
                 </div>
               </div>
-              
+
               <div className="flex gap-2">
                 <Button size="sm" onClick={handleSave}>
                   Save
@@ -143,9 +141,8 @@ export default function BannerBlockComponent({
             </div>
           ) : (
             <div
-              className={`rounded-lg p-4 cursor-pointer transition-all ${getFontSize()} text-left ${
-                text ? '' : 'border-2 border-dashed border-border text-muted-foreground'
-              }`}
+              className={`rounded-lg p-4 cursor-pointer transition-all ${getFontSize()} text-left ${text ? '' : 'border-2 border-dashed border-border text-muted-foreground'
+                }`}
               style={{
                 backgroundColor: text ? backgroundColor : 'transparent',
                 color: text ? '#000000' : '#9CA3AF'
@@ -159,20 +156,20 @@ export default function BannerBlockComponent({
             </div>
           )}
         </div>
-        
+
         <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-          {loggedIn &&  canEdit &&
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={(e) => {
-              e.stopPropagation()
-              onDelete(block.id)
-            }}
-            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
+          {loggedIn && canEdit &&
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={(e) => {
+                e.stopPropagation()
+                onDelete(block.id)
+              }}
+              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
           }
         </div>
 

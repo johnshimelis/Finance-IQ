@@ -28,7 +28,7 @@ const EditableCard: React.FC<EditableCardProps> = ({
   return (
     <div className={`relative ${className}`}>
       <CardHeader className="pb-4 p-0">
-        <CardTitle className="card-title text-3xl font-bold rounded px-2 transition-all duration-200">
+        <CardTitle className="card-title text-3xl font-bold rounded transition-all duration-200">
           <EditableContent
             initialValue={title}
             onSave={onTitleChange}

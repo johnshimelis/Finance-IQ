@@ -51,7 +51,7 @@ function safeAddImage(pdf: jsPDF, imgData: string, format: string, x: number, y:
     return true;
   } catch (error) {
     console.error('Error adding image to PDF:', error);
-    
+
     // Fallback: try to convert to a different format or skip
     try {
       if (format === 'PNG') {
@@ -66,7 +66,7 @@ function safeAddImage(pdf: jsPDF, imgData: string, format: string, x: number, y:
     } catch (fallbackError) {
       console.error('Fallback image format also failed:', fallbackError);
     }
-    
+
     return false;
   }
 }
@@ -74,23 +74,23 @@ function safeAddImage(pdf: jsPDF, imgData: string, format: string, x: number, y:
 // Helper function to wait for element to have proper dimensions
 async function waitForElementDimensions(element: HTMLElement, maxWaitTime: number = 5000): Promise<boolean> {
   const startTime = Date.now();
-  
+
   while (Date.now() - startTime < maxWaitTime) {
     const rect = element.getBoundingClientRect();
     const computedStyle = window.getComputedStyle(element);
-    
+
     // Check if element has reasonable dimensions
-    if (rect.width > 10 && rect.height > 10 && 
-        computedStyle.display !== 'none' && 
-        computedStyle.visibility !== 'hidden' &&
-        computedStyle.opacity !== '0') {
+    if (rect.width > 10 && rect.height > 10 &&
+      computedStyle.display !== 'none' &&
+      computedStyle.visibility !== 'hidden' &&
+      computedStyle.opacity !== '0') {
       return true;
     }
-    
+
     // Wait a bit before checking again
     await new Promise(resolve => setTimeout(resolve, 100));
   }
-  
+
   console.warn(`Element ${element.getAttribute('data-block-id') || 'unknown'} did not get proper dimensions within ${maxWaitTime}ms`);
   return false;
 }
@@ -101,27 +101,27 @@ function hasMeaningfulContent(element: HTMLElement): boolean {
   if (element.textContent && element.textContent.trim().length > 0) {
     return true;
   }
-  
+
   // Check if element has child elements
   if (element.children.length > 0) {
     return true;
   }
-  
+
   // Check if element has images
   if (element.querySelector('img')) {
     return true;
   }
-  
+
   // Check if element has charts
   if (element.querySelector('.recharts-wrapper, .recharts-surface, svg')) {
     return true;
   }
-  
+
   // Check if element has tables
   if (element.querySelector('table')) {
     return true;
   }
-  
+
   return false;
 }
 
@@ -137,13 +137,13 @@ function forceElementVisibility(element: HTMLElement): void {
     minWidth: element.style.minWidth,
     minHeight: element.style.minHeight,
   };
-  
+
   // Force element to be visible and sized
   element.style.display = 'block';
   element.style.visibility = 'visible';
   element.style.opacity = '1';
   element.style.position = 'relative';
-  
+
   // Ensure minimum dimensions
   if (!element.style.width || element.style.width === '0px') {
     element.style.width = '100%';
@@ -157,7 +157,7 @@ function forceElementVisibility(element: HTMLElement): void {
   if (!element.style.minHeight || element.style.minHeight === '0px') {
     element.style.minHeight = '100px';
   }
-  
+
   // Store original styles for restoration
   (element as any)._originalStyles = originalStyles;
 }
@@ -183,12 +183,12 @@ async function createSafeCanvas(element: HTMLElement): Promise<HTMLCanvasElement
   try {
     // Force element visibility and dimensions
     forceElementVisibility(element);
-    
+
     // First, wait for the element to have proper dimensions
     const hasDimensions = await waitForElementDimensions(element);
     if (!hasDimensions) {
       console.warn(`Element ${element.getAttribute('data-block-id') || 'unknown'} has no dimensions, cannot create canvas`);
-      
+
       // Check if element has meaningful content despite no dimensions
       if (hasMeaningfulContent(element)) {
         console.log(`Element has content but no dimensions, attempting to force size...`);
@@ -197,7 +197,7 @@ async function createSafeCanvas(element: HTMLElement): Promise<HTMLCanvasElement
         element.style.height = '100px';
         element.style.minWidth = '100px';
         element.style.minHeight = '100px';
-        
+
         // Wait a bit and check again
         await new Promise(resolve => setTimeout(resolve, 200));
         const retryDimensions = await waitForElementDimensions(element, 2000);
@@ -212,15 +212,15 @@ async function createSafeCanvas(element: HTMLElement): Promise<HTMLCanvasElement
         return null;
       }
     }
-    
+
     // Check if element contains charts (Recharts components)
     const hasCharts = element.querySelector('.recharts-wrapper, .recharts-surface, svg');
-    
+
     // If charts are present, add a delay to ensure they're fully rendered
     if (hasCharts) {
       console.log('Charts detected, waiting for full render...');
       await new Promise(resolve => setTimeout(resolve, 2000)); // Increased wait time for charts
-      
+
       // Check dimensions again after waiting
       const hasDimensionsAfterWait = await waitForElementDimensions(element, 3000);
       if (!hasDimensionsAfterWait) {
@@ -229,18 +229,18 @@ async function createSafeCanvas(element: HTMLElement): Promise<HTMLCanvasElement
         return null;
       }
     }
-    
+
     // Get final dimensions before creating canvas
     const finalRect = element.getBoundingClientRect();
     console.log(`Creating canvas for element ${element.getAttribute('data-block-id') || 'unknown'} with dimensions:`, {
       width: finalRect.width,
       height: finalRect.height
     });
-    
+
     // Ensure minimum dimensions for html2canvas
     const minWidth = Math.max(finalRect.width, 100);
     const minHeight = Math.max(finalRect.height, 100);
-    
+
     // If element has zero dimensions, try to force a minimum size
     if (finalRect.width === 0 || finalRect.height === 0) {
       console.warn(`Element has zero dimensions, forcing minimum size: ${minWidth}x${minHeight}`);
@@ -248,11 +248,11 @@ async function createSafeCanvas(element: HTMLElement): Promise<HTMLCanvasElement
       element.style.height = `${minHeight}px`;
       element.style.minWidth = `${minWidth}px`;
       element.style.minHeight = `${minHeight}px`;
-      
+
       // Wait a bit for the size change to take effect
       await new Promise(resolve => setTimeout(resolve, 100));
     }
-    
+
     const canvas = await html2canvas(element, {
       scale: 1, // Reduce scale to avoid memory issues
       useCORS: true,
@@ -269,16 +269,16 @@ async function createSafeCanvas(element: HTMLElement): Promise<HTMLCanvasElement
       width: minWidth,
       height: minHeight,
     });
-    
+
     // Validate canvas dimensions
     if (canvas.width === 0 || canvas.height === 0) {
       console.warn(`Canvas created with zero dimensions for element ${element.getAttribute('data-block-id') || 'unknown'}`);
-      
+
       // Try to create a fallback canvas with minimum dimensions
       const fallbackCanvas = document.createElement('canvas');
       fallbackCanvas.width = 100;
       fallbackCanvas.height = 100;
-      
+
       const ctx = fallbackCanvas.getContext('2d');
       if (ctx) {
         // Fill with white background and add placeholder text
@@ -289,16 +289,16 @@ async function createSafeCanvas(element: HTMLElement): Promise<HTMLCanvasElement
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('Content', 50, 50);
-        
+
         console.log('Created fallback canvas for zero-dimension element');
         restoreElementStyles(element);
         return fallbackCanvas;
       }
-      
+
       restoreElementStyles(element);
       return null;
     }
-    
+
     // Restore original styles after successful canvas creation
     restoreElementStyles(element);
     return canvas;
@@ -318,14 +318,14 @@ function validateCanvasData(canvas: HTMLCanvasElement): string | null {
       console.warn('Canvas has zero dimensions, cannot validate');
       return null;
     }
-    
+
     // Check if canvas has content
     const ctx = canvas.getContext('2d');
     if (!ctx) {
       console.warn('Could not get 2D context from canvas');
       return null;
     }
-    
+
     // Safely get image data with error handling
     let imageData: ImageData;
     try {
@@ -335,9 +335,9 @@ function validateCanvasData(canvas: HTMLCanvasElement): string | null {
       // Try to create a fallback canvas with minimum dimensions
       return createFallbackCanvasData(canvas);
     }
-    
+
     const data = imageData.data;
-    
+
     // Check if canvas is completely transparent/empty
     let hasContent = false;
     for (let i = 3; i < data.length; i += 4) {
@@ -346,30 +346,30 @@ function validateCanvasData(canvas: HTMLCanvasElement): string | null {
         break;
       }
     }
-    
+
     if (!hasContent) {
       console.warn('Canvas appears to be empty, skipping');
       return null;
     }
-    
+
     // Convert to PNG with error handling
     try {
       // Try PNG first
       const dataUrl = canvas.toDataURL('image/png', 0.9);
-      
+
       // Validate the data URL
       if (dataUrl && dataUrl !== 'data:,' && dataUrl.length > 100) {
         return dataUrl;
       }
-      
+
       // Fallback to JPEG if PNG fails
       console.log('PNG conversion failed, trying JPEG...');
       const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.9);
-      
+
       if (jpegDataUrl && jpegDataUrl !== 'data:,' && jpegDataUrl.length > 100) {
         return jpegDataUrl;
       }
-      
+
       console.warn('Both PNG and JPEG conversions failed');
       return null;
     } catch (error) {
@@ -386,26 +386,26 @@ function validateCanvasData(canvas: HTMLCanvasElement): string | null {
 function createFallbackCanvasData(canvas: HTMLCanvasElement): string | null {
   try {
     console.log('Creating fallback canvas data...');
-    
+
     // Create a new canvas with minimum dimensions
     const fallbackCanvas = document.createElement('canvas');
     fallbackCanvas.width = Math.max(canvas.width, 100);
     fallbackCanvas.height = Math.max(canvas.height, 100);
-    
+
     const ctx = fallbackCanvas.getContext('2d');
     if (!ctx) return null;
-    
+
     // Fill with white background
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, fallbackCanvas.width, fallbackCanvas.height);
-    
+
     // Add a placeholder text
     ctx.fillStyle = '#666666';
     ctx.font = '14px Arial';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('Content could not be captured', fallbackCanvas.width / 2, fallbackCanvas.height / 2);
-    
+
     // Convert to data URL
     try {
       return fallbackCanvas.toDataURL('image/png', 0.9);
@@ -425,17 +425,17 @@ function addTextFallback(pdf: jsPDF, text: string, x: number, y: number, maxWidt
     pdf.setFontSize(12);
     pdf.setFont('helvetica', 'normal');
     pdf.setTextColor(100, 100, 100);
-    
+
     // Simple text wrapping
     const words = text.split(' ');
     let line = '';
     let currentY = y;
     const lineHeight = 14;
-    
+
     for (let i = 0; i < words.length; i++) {
       const testLine = line + words[i] + ' ';
       const testWidth = pdf.getTextWidth(testLine);
-      
+
       if (testWidth > maxWidth && i > 0) {
         pdf.text(line, x, currentY);
         line = words[i] + ' ';
@@ -444,13 +444,13 @@ function addTextFallback(pdf: jsPDF, text: string, x: number, y: number, maxWidt
         line = testLine;
       }
     }
-    
+
     // Add the last line
     if (line) {
       pdf.text(line, x, currentY);
       currentY += lineHeight;
     }
-    
+
     return currentY - y; // Return height used
   } catch (error) {
     console.error('Error adding text fallback:', error);
@@ -468,44 +468,44 @@ function createHeaderPage(
 ) {
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
-  
+
   // Add company logo placeholder (you can replace this with actual logo later)
   const logoSize = 60;
   const logoX = (pageWidth - logoSize) / 2;
   const logoY = pageHeight * 0.2;
-  
+
   // Draw a simple logo placeholder (circle with company initial)
   pdf.setFillColor(59, 130, 246); // Blue color
-  pdf.circle(logoX + logoSize/2, logoY + logoSize/2, logoSize/2, 'F');
-  
+  pdf.circle(logoX + logoSize / 2, logoY + logoSize / 2, logoSize / 2, 'F');
+
   // Add company initial in the circle
   pdf.setTextColor(255, 255, 255);
   pdf.setFontSize(32);
   pdf.setFont('helvetica', 'bold');
   const initial = companyName.charAt(0).toUpperCase();
   const initialWidth = pdf.getTextWidth(initial);
-  pdf.text(initial, logoX + logoSize/2 - initialWidth/2, logoY + logoSize/2 + 8);
-  
+  pdf.text(initial, logoX + logoSize / 2 - initialWidth / 2, logoY + logoSize / 2 + 8);
+
   // Company name
   pdf.setTextColor(0, 0, 0);
   pdf.setFontSize(24);
   pdf.setFont('helvetica', 'bold');
   const companyWidth = pdf.getTextWidth(companyName);
   pdf.text(companyName, (pageWidth - companyWidth) / 2, logoY + logoSize + 40);
-  
+
   // Horizontal line
   pdf.setLineWidth(2);
   pdf.setDrawColor(59, 130, 246);
   const lineY = logoY + logoSize + 60;
   pdf.line(pageWidth * 0.2, lineY, pageWidth * 0.8, lineY);
-  
+
   // Report title
   pdf.setFontSize(28);
   pdf.setFont('helvetica', 'bold');
   pdf.setTextColor(0, 0, 0);
   const titleWidth = pdf.getTextWidth(reportTitle);
   pdf.text(reportTitle, (pageWidth - titleWidth) / 2, lineY + 50);
-  
+
   // Report subtitle (if provided)
   if (reportSubtitle) {
     pdf.setFontSize(16);
@@ -514,20 +514,20 @@ function createHeaderPage(
     const subtitleWidth = pdf.getTextWidth(reportSubtitle);
     pdf.text(reportSubtitle, (pageWidth - subtitleWidth) / 2, lineY + 80);
   }
-  
+
   // Report date
   const dateText = reportDate || new Date().toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric'
   });
-  
+
   pdf.setFontSize(14);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(120, 120, 120);
   const dateWidth = pdf.getTextWidth(dateText);
   pdf.text(dateText, (pageWidth - dateWidth) / 2, pageHeight * 0.8);
-  
+
   // Footer text
   const footerText = 'Generated by FinanceIQ';
   pdf.setFontSize(10);
@@ -570,7 +570,7 @@ export async function generatePDF({
   try {
     const root = elementRef.current;
     if (!root) throw new Error('No element found to generate PDF from.');
-    
+
     // Validate blocks array
     if (!blocks || !Array.isArray(blocks) || blocks.length === 0) {
       console.warn('No blocks provided or blocks array is empty, creating minimal PDF');
@@ -587,7 +587,7 @@ export async function generatePDF({
       fallbackPdf.save(filename);
       return;
     }
-    
+
     // Validate block structure
     const invalidBlocks = blocks.filter(block => !block || typeof block !== 'object' || !block.id);
     if (invalidBlocks.length > 0) {
@@ -617,16 +617,83 @@ export async function generatePDF({
     // Apply capture mode styles
     root.classList.add('pdf-generation');
     const prevRootFontSize = root.style.fontSize;
-    // Use a saner base font for PDF to avoid oversized text (matches ~12pt)
-    root.style.fontSize = '16px';
-    
+    // Use larger base font for PDF for better readability
+    root.style.fontSize = '18px';
+
+    // Add improved font size styles for PDF generation
+    const pdfCaptureStyles = document.createElement('style');
+    pdfCaptureStyles.id = 'pdf-capture-styles';
+    pdfCaptureStyles.textContent = `
+      .pdf-generation h1 {
+        font-size: 32px !important;
+      }
+      .pdf-generation h2 {
+        font-size: 28px !important;
+      }
+      .pdf-generation h3 {
+        font-size: 24px !important;
+      }
+      .pdf-generation h4 {
+        font-size: 20px !important;
+      }
+      .pdf-generation p, .pdf-generation div, .pdf-generation span {
+        font-size: 16px !important;
+        line-height: 1.6 !important;
+      }
+      .pdf-generation table {
+        font-size: 16px !important;
+      }
+      .pdf-generation * {
+        letter-spacing: normal !important;
+        word-spacing: normal !important;
+        text-align: left !important;
+      }
+      .pdf-generation .text-center {
+        text-align: center !important;
+      }
+      .pdf-generation .text-right {
+        text-align: right !important;
+      }
+      .pdf-generation .text-xs {
+        font-size: 16px !important;
+      }
+      .pdf-generation .text-sm {
+        font-size: 16px !important;
+      }
+      .pdf-generation .text-base {
+        font-size: 16px !important;
+      }
+      .pdf-generation .text-lg {
+        font-size: 18px !important;
+      }
+      .pdf-generation .text-xl {
+        font-size: 20px !important;
+      }
+      .pdf-generation .text-2xl {
+        font-size: 24px !important;
+      }
+      .pdf-generation .text-3xl {
+        font-size: 28px !important;
+      }
+      .pdf-generation td, .pdf-generation th {
+        font-size: 16px !important;
+        line-height: 1.6 !important;
+      }
+
+      /* Ensure proper display for all containers */
+      .pdf-generation [data-block-id] {
+        display: block !important;
+      }
+    `;
+    document.head.appendChild(pdfCaptureStyles);
+
     // Wait for all elements to be properly rendered
     console.log('Waiting for all elements to be properly rendered...');
     await new Promise(resolve => setTimeout(resolve, 1000));
-    
+
     // Force a layout recalculation
     root.offsetHeight; // Trigger reflow
-    
+
     // Wait for any loading states to complete
     const loadingElements = root.querySelectorAll('[data-loading="true"], .loading, .spinner, .skeleton');
     if (loadingElements.length > 0) {
@@ -636,7 +703,7 @@ export async function generatePDF({
 
     const elements: HTMLElement[] = [];
     console.log('Processing blocks:', blocks.map(b => ({ id: b.id, type: b.type })));
-    
+
     for (const block of blocks) {
       const el = root.querySelector<HTMLElement>(`[data-block-id="${block.id}"]`);
       if (el) {
@@ -646,7 +713,7 @@ export async function generatePDF({
         console.warn(`No element found for block ${block.id}`);
       }
     }
-    
+
     console.log(`Found ${elements.length} elements out of ${blocks.length} blocks`);
     console.log('Element IDs found:', elements.map(el => el.getAttribute('data-block-id')));
     console.log('Block IDs expected:', blocks.map(b => b.id));
@@ -654,6 +721,13 @@ export async function generatePDF({
     if (elements.length === 0) {
       root.classList.remove('pdf-generation');
       root.style.fontSize = prevRootFontSize;
+
+      // Remove injected CSS styles
+      const injectedStyles = document.getElementById('pdf-capture-styles');
+      if (injectedStyles) {
+        injectedStyles.remove();
+      }
+
       console.warn('No elements found to render, creating fallback PDF');
       const fallbackPdf = new jsPDF({ unit: 'pt', format: 'a4' });
       fallbackPdf.setFontSize(16);
@@ -673,12 +747,40 @@ export async function generatePDF({
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
     // Align margin to ~20mm (Report container uses 20mm padding)
-    const margin = Math.round((20 / 25.4) * 72); // ≈ 57pt
+    const margin = Math.round((10 / 25.4) * 72); // ≈ 28pt (reduced for better space utilization)
     const availableHeight = pageHeight - margin * 2;
 
     if (useHeaderPage) {
       createHeaderPage(pdf, companyName, reportTitle, reportSubtitle, reportDate);
       pdf.addPage();
+    }
+
+    // Get background color from the first element to apply consistently across all pages
+    let pageBackgroundColor: string | undefined;
+    let pageBackgroundImageUrl: string | undefined;
+    if (elements.length > 0) {
+      const firstElement = elements[0];
+      const { color, imageUrl } = getComputedBackground(firstElement);
+      pageBackgroundColor = color;
+      pageBackgroundImageUrl = imageUrl;
+    }
+
+    // Apply background to first page if not using header page
+    if (!useHeaderPage && pageBackgroundColor) {
+      const [r, g, b] = (function parseColor(c: string): [number, number, number] {
+        if (c.startsWith('rgb')) {
+          const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+          if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+        }
+        if (c.startsWith('#')) {
+          const hex = c.replace('#', '');
+          const bigint = parseInt(hex.length === 3 ? hex.split('').map(h => h + h).join('') : hex, 16);
+          return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+        }
+        return [255, 255, 255];
+      })(pageBackgroundColor);
+      pdf.setFillColor(r, g, b);
+      pdf.rect(0, 0, pageWidth, pageHeight, 'F');
     }
 
     let cursorY = margin;
@@ -687,16 +789,35 @@ export async function generatePDF({
       const blockId = el.getAttribute('data-block-id');
       const block = blocks.find(b => b.id === blockId);
       const isTitle = blockId === 'title-section';
-      
+
       // Check if this is a page break element
       const isPageBreak = el.hasAttribute('data-page-break') || block?.type === 'pageBreak';
-      
+
       if (isPageBreak) {
         // Force a page break by adding a new page
         try {
           pdf.addPage();
+
+          // Apply background color to new page
+          if (pageBackgroundColor) {
+            const [r, g, b] = (function parseColor(c: string): [number, number, number] {
+              if (c.startsWith('rgb')) {
+                const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+                if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+              }
+              if (c.startsWith('#')) {
+                const hex = c.replace('#', '');
+                const bigint = parseInt(hex.length === 3 ? hex.split('').map(h => h + h).join('') : hex, 16);
+                return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+              }
+              return [255, 255, 255];
+            })(pageBackgroundColor);
+            pdf.setFillColor(r, g, b);
+            pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+          }
+
           cursorY = margin;
-          
+
           // Add a visual indicator for the page break if there's a label
           if (block?.type === 'pageBreak' && (block as any).label) {
             pdf.setFontSize(10);
@@ -705,7 +826,7 @@ export async function generatePDF({
             pdf.text((block as any).label, margin, cursorY);
             cursorY += 20;
           }
-          
+
           console.log(`Added page break for block ${blockId}`);
           continue; // Skip processing this element as it's just a page break
         } catch (pageError) {
@@ -773,7 +894,7 @@ export async function generatePDF({
           console.warn('Failed to create canvas for title section, skipping');
           continue;
         }
-        
+
         const imgData = validateCanvasData(canvas);
         if (!imgData) {
           console.warn('Canvas validation failed for title section, using text fallback');
@@ -789,10 +910,10 @@ export async function generatePDF({
         const scaleTitle = Math.min(1, (pageWidth - margin * 2) / widthPt, availableHeight / heightPt);
         widthPt = widthPt * scaleTitle;
         heightPt = heightPt * scaleTitle;
-        
+
         // Determine the format from the image data
         const titleImageFormat = imgData.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG';
-        
+
         if (safeAddImage(pdf, imgData, titleImageFormat, margin, cursorY, widthPt, heightPt)) {
           cursorY += heightPt + 20;
         } else {
@@ -816,7 +937,7 @@ export async function generatePDF({
         cursorY += fallbackHeight + 20;
         continue;
       }
-      
+
       const canvas = await createSafeCanvas(el);
       if (!canvas) {
         console.warn(`Failed to create canvas for block ${block?.id || blockId || 'Unknown'}, using text fallback`);
@@ -825,7 +946,7 @@ export async function generatePDF({
         cursorY += fallbackHeight + 20;
         continue;
       }
-      
+
       const imgData = validateCanvasData(canvas);
       if (!imgData) {
         console.warn(`Canvas validation failed for block ${block?.id || blockId || 'Unknown'}, using text fallback`);
@@ -834,7 +955,7 @@ export async function generatePDF({
         cursorY += fallbackHeight + 20;
         continue;
       }
-      
+
       try {
         let props;
         try {
@@ -846,7 +967,7 @@ export async function generatePDF({
           cursorY += fallbackHeight + 20;
           continue;
         }
-        
+
         // Validate image properties
         if (!props || typeof props.width !== 'number' || typeof props.height !== 'number' || props.width <= 0 || props.height <= 0) {
           console.warn(`Invalid image properties for block ${block?.id || blockId || 'Unknown'}, using text fallback`);
@@ -855,15 +976,71 @@ export async function generatePDF({
           cursorY += fallbackHeight + 20;
           continue;
         }
-        
+
         const availableWidth = pageWidth - margin * 2;
-        const ratio = Math.min(1, availableWidth / props.width, availableHeight / props.height);
+        const availableHeightForBlock = pageHeight - cursorY - margin; // Available height on current page
+
+        let ratio = Math.min(1, availableWidth / props.width, availableHeight / props.height);
+
+        // For tables specifically, ensure better width utilization
+        const isTable = el.querySelector('table') || blockId?.includes('table') || blockId?.includes('yearly') || blockId?.includes('performance');
+        if (isTable) {
+          // Ensure tables use full width available
+          ratio = Math.min(ratio, availableWidth / props.width);
+          // For very tall tables, consider moving to new page
+          if (props.height > 400 && availableHeightForBlock < props.height * ratio + 100) {
+            // Move to new page if table is too tall for remaining space
+            pdf.addPage();
+
+            // Apply background color to new page
+            if (pageBackgroundColor) {
+              const [r, g, b] = (function parseColor(c: string): [number, number, number] {
+                if (c.startsWith('rgb')) {
+                  const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+                  if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+                }
+                if (c.startsWith('#')) {
+                  const hex = c.replace('#', '');
+                  const bigint = parseInt(hex.length === 3 ? hex.split('').map(h => h + h).join('') : hex, 16);
+                  return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+                }
+                return [255, 255, 255];
+              })(pageBackgroundColor);
+              pdf.setFillColor(r, g, b);
+              pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+            }
+
+            cursorY = margin;
+            // Recalculate ratio for full page
+            ratio = Math.min(1, availableWidth / props.width, availableHeight / props.height);
+          }
+        }
+
         const imgWidth = props.width * ratio;
         const imgHeight = props.height * ratio;
-        
+
         if (cursorY + imgHeight > pageHeight - margin) {
           try {
             pdf.addPage();
+
+            // Apply background color to new page
+            if (pageBackgroundColor) {
+              const [r, g, b] = (function parseColor(c: string): [number, number, number] {
+                if (c.startsWith('rgb')) {
+                  const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+                  if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+                }
+                if (c.startsWith('#')) {
+                  const hex = c.replace('#', '');
+                  const bigint = parseInt(hex.length === 3 ? hex.split('').map(h => h + h).join('') : hex, 16);
+                  return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+                }
+                return [255, 255, 255];
+              })(pageBackgroundColor);
+              pdf.setFillColor(r, g, b);
+              pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+            }
+
             cursorY = margin;
           } catch (pageError) {
             console.warn(`Failed to add new page for block ${block?.id || blockId || 'Unknown'}:`, pageError);
@@ -871,10 +1048,10 @@ export async function generatePDF({
             cursorY = pageHeight - margin - imgHeight;
           }
         }
-        
+
         // Determine the format from the image data
         const imageFormat = imgData.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG';
-        
+
         if (safeAddImage(pdf, imgData, imageFormat, margin, cursorY, imgWidth, imgHeight)) {
           cursorY += imgHeight + 20;
         } else {
@@ -896,7 +1073,13 @@ export async function generatePDF({
     // Cleanup styles
     root.classList.remove('pdf-generation');
     root.style.fontSize = prevRootFontSize;
-    
+
+    // Remove injected CSS styles
+    const injectedStyles = document.getElementById('pdf-capture-styles');
+    if (injectedStyles) {
+      injectedStyles.remove();
+    }
+
     // Final validation - ensure we have at least some content
     if (cursorY <= margin) {
       // No content was added, add a fallback message
@@ -910,7 +1093,7 @@ export async function generatePDF({
       pdf.text('Report content could not be generated. Please check your data and try again.', margin, margin + 80);
       pdf.text(`Generated on: ${new Date().toLocaleDateString()}`, margin, margin + 120);
     }
-    
+
     // Add generation summary
     // try {
     //   const summaryText = `PDF generated successfully with ${blocks.length} blocks processed.`;
@@ -921,7 +1104,7 @@ export async function generatePDF({
     // } catch (summaryError) {
     //   console.warn('Failed to add generation summary:', summaryError);
     // }
-    
+
     try {
       pdf.save(filename);
       console.log('PDF saved successfully');
@@ -941,9 +1124,9 @@ export async function generatePDF({
     if (elementRef.current) {
       elementRef.current.classList.remove('pdf-generation');
       // best-effort restore font-size
-      try { (elementRef.current as HTMLElement).style.fontSize = ''; } catch {}
+      try { (elementRef.current as HTMLElement).style.fontSize = ''; } catch { }
     }
-    
+
     // Create a minimal fallback PDF if everything else fails
     try {
       console.log('Creating fallback PDF due to error:', error);
@@ -962,7 +1145,7 @@ export async function generatePDF({
     } catch (fallbackError) {
       console.error('Even fallback PDF creation failed:', fallbackError);
     }
-    
+
     throw error;
   }
 }

@@ -276,7 +276,7 @@ export default function MetricsBlockComponent({
       return { ...block, availableCards: migratedCards, layout: "flexible" };
     }
 
-    return block;
+    return { ...block, layout: block.layout || 'flexible' };
   }, [block]);
 
   // Get current period data with calculations
@@ -872,8 +872,8 @@ export default function MetricsBlockComponent({
 
           return (
             <div key={rowKey} className="w-full relative">
-              {/* When not dragging, only render actual cards in a flexible container that fills the row */}
-              {!draggedCardId && !isDraggingRef.current ? (
+              {/* When not dragging OR in PDF mode, render actual cards in a flexible container that fills the row */}
+              {(!draggedCardId && !isDraggingRef.current) || document.querySelector('.pdf-generation') ? (
                 <div className="flex gap-4 w-full">
                   {sortedCardsInRow.map((card) => {
                     const IconComponent = getIconComponent(card.icon);
@@ -1292,6 +1292,7 @@ export default function MetricsBlockComponent({
 
   return (
     <div
+      data-block-id={block.id}
       className={`group relative p-4 rounded-lg border-2 transition-all ${
         isSelected
           ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"

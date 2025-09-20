@@ -1,6 +1,6 @@
 import type React from "react";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+// Removed Google Fonts import to avoid network timeout issues
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Providers } from "@/app/providers";
@@ -13,11 +13,10 @@ import { FullPageLoading } from "@/components/ui/full-page-loading";
 import { ClientThemeProvider } from "@/components/client-theme-provider";
 import { GlobalNavigationHandler } from "@/app/components/GlobalNavigationHandler";
 
-const inter = Inter({
-  subsets: ["latin"],
-  display: 'swap',
-  fallback: ['system-ui', 'arial']
-});
+// Use system fonts instead of Google Fonts to avoid network issues
+const inter = {
+  className: 'font-sans'
+};
 
 export const metadata: Metadata = {
   title: "FianaceIQ - All-in-one reporting, analysis & forecasting",

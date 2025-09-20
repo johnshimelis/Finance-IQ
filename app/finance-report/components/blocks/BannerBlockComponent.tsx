@@ -81,13 +81,12 @@ export default function BannerBlockComponent({
 
   return (
     <div
-      className={`group relative p-4 rounded-lg border-2 transition-all ${
-        isSelected 
-          ? 'border-primary bg-primary/10' 
+      className={`group relative rounded-lg border-2 transition-all ${isSelected
+          ? 'border-primary bg-primary/10'
           : isDropTarget
-          ? 'border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed'
-          : 'border-transparent'
-      } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
+            ? 'border-green-400 bg-green-50 dark:bg-green-900/20 border-dashed'
+            : 'border-transparent'
+        } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
       onClick={onSelect}
       draggable
       onDragStart={onDragStart}
@@ -98,7 +97,7 @@ export default function BannerBlockComponent({
     >
       <div className="flex items-start gap-3">
         <div className="flex-1">
-          { loggedIn && canEdit && isEditing ? (
+          {loggedIn && canEdit && isEditing ? (
             <div className="space-y-4">
               {/* Text Input */}
               <div>
@@ -120,18 +119,17 @@ export default function BannerBlockComponent({
                     <button
                       key={option.name}
                       onClick={() => handleColorChange(option.color)}
-                      className={`w-8 h-8 rounded-full border-2 transition-all hover:scale-110 ${
-                        backgroundColor === option.color
+                      className={`w-8 h-8 rounded-full border-2 transition-all hover:scale-110 ${backgroundColor === option.color
                           ? 'border-foreground ring-2 ring-muted-foreground'
                           : 'border-border'
-                      }`}
+                        }`}
                       style={{ backgroundColor: option.color }}
                       title={option.name}
                     />
                   ))}
                 </div>
               </div>
-              
+
               <div className="flex gap-2">
                 <Button size="sm" onClick={handleSave}>
                   Save
@@ -143,9 +141,8 @@ export default function BannerBlockComponent({
             </div>
           ) : (
             <div
-              className={`rounded-lg p-4 cursor-pointer transition-all ${getFontSize()} text-left ${
-                text ? 'text-foreground' : 'border-2 border-dashed border-border text-muted-foreground'
-              }`}
+              className={`rounded-lg p-4 cursor-pointer transition-all ${getFontSize()} text-left ${text ? 'text-foreground' : 'border-2 border-dashed border-border text-muted-foreground'
+                }`}
               style={{
                 backgroundColor: text ? backgroundColor : 'transparent'
               }}
