@@ -1041,7 +1041,7 @@ export default function CashFlowSection({
             <table className="w-full text-sm">
               <tbody>
                 {/* Revenue Row with Expand/Collapse */}
-                <tr className="cursor-pointer hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors" onClick={() => toggleSection('revenue')}>
+                <tr className="cursor-pointer hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors" onClick={(e) => { e.stopPropagation(); toggleSection('revenue'); }} onMouseDown={(e) => e.stopPropagation()}>
                   <td className="px-4 py-2">
                     <div className="flex items-center">
                       {expandedSections.revenue ?
@@ -1080,7 +1080,7 @@ export default function CashFlowSection({
                 )}
 
                 {/* COGS Row with Expand/Collapse */}
-                <tr className="cursor-pointer hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors" onClick={() => toggleSection('cogs')}>
+                <tr className="cursor-pointer hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors" onClick={(e) => { e.stopPropagation(); toggleSection('cogs'); }} onMouseDown={(e) => e.stopPropagation()}>
                   <td className="px-4 py-2">
                     <div className="flex items-center">
                       {expandedSections.cogs ?
@@ -1137,7 +1137,7 @@ export default function CashFlowSection({
                 </tr>
 
                 {/* Operating Expenses Row with Expand/Collapse */}
-                <tr className="cursor-pointer hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors" onClick={() => toggleSection('expenses')}>
+                <tr className="cursor-pointer hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors" onClick={(e) => { e.stopPropagation(); toggleSection('expenses'); }} onMouseDown={(e) => e.stopPropagation()}>
                   <td className="px-4 py-2">
                     <div className="flex items-center">
                       {expandedSections.expenses ?
