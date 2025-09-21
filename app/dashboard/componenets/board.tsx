@@ -6,6 +6,7 @@ import React, {
   useCallback,
   useMemo,
   useEffect,
+  useRef,
 } from "react";
 import { Responsive, WidthProvider } from "react-grid-layout";
 import { Button } from "@/components/ui/button";
@@ -701,6 +702,8 @@ export default function Board({
   // Unsaved changes tracking
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [lastSavedState, setLastSavedState] = useState<any>(null);
+  const [isLoadingBoard, setIsLoadingBoard] = useState(true);
+  const isLoadingRef = useRef(true);
 
   // Local state for public view toggle (overrides prop when toggled)
   const [localIsPublicView, setLocalIsPublicView] = useState(isPublicView);
@@ -717,7 +720,9 @@ export default function Board({
 
   // Change detection function
   const detectChanges = useCallback(() => {
-    if (!lastSavedState) return false;
+    if (!lastSavedState || isLoadingRef.current) {
+      return false;
+    }
 
     const currentState = {
       elements: elements,
@@ -749,9 +754,6 @@ export default function Board({
   useEffect(() => {
     const hasChanges = detectChanges();
     setHasUnsavedChanges(hasChanges);
-    if (hasChanges) {
-      console.log("🔄 Unsaved changes detected");
-    }
   }, [detectChanges]);
 
   // Notify parent component of unsaved changes state
@@ -852,8 +854,6 @@ export default function Board({
         instanceId: selectedInstance?.id || null, // Use actual instance ID from context
       };
 
-      console.log("💾 Saving board with payload:", boardPayload);
-      console.log("🔗 Instance ID being saved:", selectedInstance?.id);
 
       let response;
       if (boardData?.id) {
@@ -898,7 +898,6 @@ export default function Board({
         setSaveStatus("saved");
 
         // Reset unsaved changes state and update last saved state
-        setHasUnsavedChanges(false);
         const currentState = {
           elements: elements,
           layouts: layouts,
@@ -911,13 +910,14 @@ export default function Board({
           resizeConfig: resizeConfig,
         };
         setLastSavedState(currentState);
+        setHasUnsavedChanges(false);
+
 
         // Show success message
         setTimeout(() => {
           setSaveStatus("idle");
         }, 2000);
 
-        console.log("✅ Board saved successfully:", result.data);
         return result.data;
       } else {
         throw new Error(result.error || "Failed to save board");
@@ -1018,7 +1018,6 @@ export default function Board({
     setLocalIsPublicView((prev) => !prev);
     // If toggling to public view, store current board state
     if (!localIsPublicView) {
-      console.log("💾 Storing board state for public view");
       setLocalPublicBoardData({
         elements: elements,
         periodConfig: selectedPeriod,
@@ -1125,12 +1124,11 @@ export default function Board({
                     u.role === "owner"
                       ? "owner"
                       : u.role === "editor"
-                      ? "editor"
-                      : "viewer",
+                        ? "editor"
+                        : "viewer",
                   can_edit: u.role === "owner" || u.role === "editor",
                   can_duplicate: u.role === "owner" || u.role === "editor",
                 };
-                console.log("[AutoSave] Sending permission payload:", payload);
 
                 const response = await fetch("/api/board-permissions", {
                   method: "POST",
@@ -1139,7 +1137,6 @@ export default function Board({
                 });
 
                 const result = await response.json();
-                console.log("[AutoSave] Permission response:", result);
                 return result;
               })
             );
@@ -1655,16 +1652,12 @@ export default function Board({
 
     setHasInitialized(true);
 
-    // Initialize last saved state for change detection
-    const initialState = {
-      elements: validatedElements,
-      layouts: {
-        lg: generatedLayout,
-        md: generatedLayout,
-        sm: generatedLayout,
-        xs: generatedLayout,
-        xxs: generatedLayout,
-      },
+  }, []);
+
+  const setFinalBoardState = useCallback((overrideState?: any) => {
+    const currentState = overrideState || {
+      elements: elements,
+      layouts: layouts,
       layoutMode: layoutMode,
       showHiddenElements: showHiddenElements,
       selectedCategory: selectedCategory,
@@ -1673,20 +1666,28 @@ export default function Board({
       rowHeight: rowHeight,
       resizeConfig: resizeConfig,
     };
-    setLastSavedState(initialState);
+    setLastSavedState(currentState);
     setHasUnsavedChanges(false);
+    setIsLoadingBoard(false);
 
-    console.log(
-      "🎯 Default board layout created with",
-      validatedElements.length,
-      "elements"
-    );
-  }, []);
+    setTimeout(() => {
+      isLoadingRef.current = false;
+    }, 5000);
+  }, [
+    elements,
+    layouts,
+    layoutMode,
+    showHiddenElements,
+    selectedCategory,
+    breakpoints,
+    cols,
+    rowHeight,
+    resizeConfig,
+  ]);
 
   // Load user's saved board if it exists
   const loadUserSavedBoard = useCallback(async () => {
     try {
-      console.log("🔍 Checking for existing saved board...");
 
       // Get current user ID from session
       const supabase = createClient();
@@ -1695,6 +1696,7 @@ export default function Board({
       if (!sessionData.session?.user?.id) {
         console.log("❌ No user session found, creating default layout");
         createDefaultBoardLayout();
+        setTimeout(() => setFinalBoardState(), 100);
         return;
       }
 
@@ -1711,6 +1713,7 @@ export default function Board({
       if (!currentInstanceId) {
         console.log("❌ No instance selected, creating default layout");
         createDefaultBoardLayout();
+        setTimeout(() => setFinalBoardState(), 100);
         return;
       }
 
@@ -1731,12 +1734,12 @@ export default function Board({
         if (result.success && result.data) {
           // User has a saved board for this instance, load it
           const savedBoard = result.data;
-          console.log("📋 Loading saved board:", savedBoard.board_name);
 
           // Load saved elements
+          let validatedElements: any[] = [];
           if (savedBoard.elements && Array.isArray(savedBoard.elements)) {
             // Validate and constrain element dimensions
-            const validatedElements = savedBoard.elements.map(
+            validatedElements = savedBoard.elements.map(
               validateElementDimensions
             );
             setElements(validatedElements);
@@ -1768,7 +1771,6 @@ export default function Board({
           // Load saved period configuration
           if (savedBoard.period_config) {
             setSelectedPeriod(savedBoard.period_config);
-            console.log("📅 Loaded saved period config");
           }
 
           // Load saved layout configuration
@@ -1786,7 +1788,6 @@ export default function Board({
             if (savedBoard.layout_config.resizeConfig) {
               setResizeConfig(savedBoard.layout_config.resizeConfig);
             }
-            console.log("🎨 Loaded saved layout config");
           }
 
           // Load saved board configuration
@@ -1800,44 +1801,45 @@ export default function Board({
             if (savedBoard.board_config.selectedCategory) {
               setSelectedCategory(savedBoard.board_config.selectedCategory);
             }
-            console.log("⚙️ Loaded saved board config");
           }
 
           // Set board data for future saves
           setBoardData(savedBoard);
           setHasInitialized(true);
 
-          // Initialize last saved state for change detection
-          const initialState = {
-            elements: elements,
-            layouts: layouts,
-            layoutMode: layoutMode,
-            showHiddenElements: showHiddenElements,
-            selectedCategory: selectedCategory,
-            breakpoints: breakpoints,
-            cols: cols,
-            rowHeight: rowHeight,
-            resizeConfig: resizeConfig,
-          };
-          setLastSavedState(initialState);
-          setHasUnsavedChanges(false);
 
-          console.log("✅ Saved board loaded successfully");
-          console.log("🔗 Board instance ID:", savedBoard.instance_id);
-          console.log("🔗 Current context instance ID:", selectedInstance?.id);
+          // Set final state with the exact loaded state to prevent change detection issues
+          const loadedState = {
+            elements: validatedElements,
+            layouts: savedBoard.layouts && Object.keys(savedBoard.layouts).length > 0
+              ? savedBoard.layouts
+              : {
+                lg: convertToGridLayout(validatedElements),
+                md: convertToGridLayout(validatedElements),
+                sm: convertToGridLayout(validatedElements),
+                xs: convertToGridLayout(validatedElements),
+                xxs: convertToGridLayout(validatedElements),
+              },
+            layoutMode: savedBoard.layout_mode || layoutMode,
+            showHiddenElements: savedBoard.show_hidden_elements ?? showHiddenElements,
+            selectedCategory: savedBoard.selected_category || selectedCategory,
+            breakpoints: savedBoard.breakpoints || breakpoints,
+            cols: savedBoard.cols || cols,
+            rowHeight: savedBoard.row_height || rowHeight,
+            resizeConfig: savedBoard.resize_config || resizeConfig,
+          };
+          setFinalBoardState(loadedState);
           return;
         }
       }
 
-      // No saved board found for this instance, create default layout
-      console.log(
-        "🆕 No saved board found for this instance, creating default layout"
-      );
       createDefaultBoardLayout();
+      setTimeout(() => setFinalBoardState(), 100);
     } catch (error) {
       console.error("❌ Error loading saved board:", error);
       // Fallback to default layout
       createDefaultBoardLayout();
+      setTimeout(() => setFinalBoardState(), 100);
     }
   }, [selectedInstance?.id, createDefaultBoardLayout]);
 
@@ -1913,7 +1915,6 @@ export default function Board({
       !hasInitialized &&
       elements.length === 0
     ) {
-      console.log("🔄 Selected instance changed, checking for saved board...");
       loadUserSavedBoard();
     }
   }, [
@@ -1995,8 +1996,7 @@ export default function Board({
     console.log(`Total elements: ${elements.length}`);
     elements.forEach((el: BoardElement, index: number) => {
       console.log(
-        `${index + 1}. ${el.title}: (${el.gridPosition.x}, ${
-          el.gridPosition.y
+        `${index + 1}. ${el.title}: (${el.gridPosition.x}, ${el.gridPosition.y
         }) size ${el.width}x${el.height}`
       );
     });
@@ -2454,10 +2454,10 @@ export default function Board({
 
         if (
           element.gridPosition.x <
-            otherElement.gridPosition.x + otherElement.width &&
+          otherElement.gridPosition.x + otherElement.width &&
           element.gridPosition.x + width > otherElement.gridPosition.x &&
           element.gridPosition.y <
-            otherElement.gridPosition.y + otherElement.height &&
+          otherElement.gridPosition.y + otherElement.height &&
           element.gridPosition.y + height > otherElement.gridPosition.y
         ) {
           canResize = false;
@@ -2498,9 +2498,8 @@ export default function Board({
       };
 
       // Generate unique ID for duplicated element
-      const uniqueId = `${
-        elementToDuplicate.type
-      }-copy-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const uniqueId = `${elementToDuplicate.type
+        }-copy-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
       const newElement: BoardElement = {
         ...elementToDuplicate,
@@ -2920,7 +2919,6 @@ export default function Board({
 
   // Enhanced layout change handler for smooth live rearrangement
   const handleLayoutChange = (currentLayout: any, allLayouts: any) => {
-    console.log("🔄 Layout change detected:", currentLayout.length, "items");
 
     // For live rearrangement, we want to update positions immediately
     // without aggressive overlap prevention that could interfere with smooth animations
@@ -2939,7 +2937,6 @@ export default function Board({
       return element;
     });
 
-    console.log("🔄 Updating elements from layout change:", newElements.length);
     setElements(newElements);
 
     // Auto-save removed - only save when Save Board is pressed
@@ -3345,9 +3342,8 @@ export default function Board({
         }
       `}</style>
       <div
-        className={`board-container relative min-h-screen bg-muted dark:bg-gray-900 ${
-          localIsPublicView ? "public-view-mode" : ""
-        }`}
+        className={`board-container relative min-h-screen bg-muted dark:bg-gray-900 ${localIsPublicView ? "public-view-mode" : ""
+          }`}
       >
         {/* Header Status and Controls - This will be populated by the unified header */}
         <div className="hidden">
@@ -3368,17 +3364,16 @@ export default function Board({
                 __html: `
                   console.log('Board data status updated:', {
                     loading: ${loadingFinancialData},
-                    error: ${
-                      errorFinancialData ? `'${errorFinancialData}'` : "null"
-                    },
+                    error: ${errorFinancialData ? `'${errorFinancialData}'` : "null"
+                  },
                     periods: ${Object.keys(financialData).length},
                     dataKeys: ${JSON.stringify(Object.keys(financialData))}
                   });
                   // Call global function to update time window
                   if (window.updateBoardTimeWindow) {
                     window.updateBoardTimeWindow(${JSON.stringify(
-                      financialData
-                    )});
+                    financialData
+                  )});
                   }
                 `,
               }}
@@ -3679,7 +3674,22 @@ export default function Board({
 
                         setLayouts(allLayouts);
 
-                        // Update elements with constrained dimensions
+                        setElements((prevElements) => {
+                          const updatedElements = prevElements.map((element) => {
+                            const layoutItem = layout.find((item: any) => item.i === element.id);
+                            if (layoutItem) {
+                              return {
+                                ...element,
+                                x: layoutItem.x,
+                                y: layoutItem.y,
+                                width: layoutItem.w,
+                                height: layoutItem.h,
+                              };
+                            }
+                            return element;
+                          });
+                          return updatedElements;
+                        });
                       }}
                       onResizeStart={handleResizeStart}
                       onResize={handleResizeWithSnap}
@@ -3976,7 +3986,7 @@ export default function Board({
                         {options.map((option) => {
                           const IconComponent =
                             iconComponents[
-                              option.icon as keyof typeof iconComponents
+                            option.icon as keyof typeof iconComponents
                             ] || BarChart3;
                           const isDisabled = option.isAlreadyAdded;
                           return (
@@ -3986,32 +3996,28 @@ export default function Board({
                                 !isDisabled && createNewElement(option.type)
                               }
                               disabled={isDisabled}
-                              className={`flex flex-col items-start p-4 border-2 rounded-lg transition-colors text-left ${
-                                isDisabled
-                                  ? "border-gray-100 bg-gray-50 cursor-not-allowed opacity-50"
-                                  : "border-gray-200 hover:border-blue-300 hover:bg-blue-50"
-                              }`}
+                              className={`flex flex-col items-start p-4 border-2 rounded-lg transition-colors text-left ${isDisabled
+                                ? "border-gray-100 bg-gray-50 cursor-not-allowed opacity-50"
+                                : "border-gray-200 hover:border-blue-300 hover:bg-blue-50"
+                                }`}
                             >
                               <div className="flex items-center gap-3 mb-3">
                                 <div
-                                  className={`p-2 rounded-lg ${
-                                    isDisabled ? "bg-gray-200" : "bg-gray-100"
-                                  }`}
+                                  className={`p-2 rounded-lg ${isDisabled ? "bg-gray-200" : "bg-gray-100"
+                                    }`}
                                 >
                                   <IconComponent
-                                    className={`h-5 w-5 ${
-                                      isDisabled
-                                        ? "text-gray-400"
-                                        : "text-gray-600"
-                                    }`}
+                                    className={`h-5 w-5 ${isDisabled
+                                      ? "text-gray-400"
+                                      : "text-gray-600"
+                                      }`}
                                   />
                                 </div>
                                 <div
-                                  className={`text-sm font-medium ${
-                                    isDisabled
-                                      ? "text-gray-400"
-                                      : "text-gray-900"
-                                  }`}
+                                  className={`text-sm font-medium ${isDisabled
+                                    ? "text-gray-400"
+                                    : "text-gray-900"
+                                    }`}
                                 >
                                   {option.label}
                                   {isDisabled && (
@@ -4022,18 +4028,16 @@ export default function Board({
                                 </div>
                               </div>
                               <p
-                                className={`text-xs leading-relaxed ${
-                                  isDisabled ? "text-gray-400" : "text-gray-600"
-                                }`}
+                                className={`text-xs leading-relaxed ${isDisabled ? "text-gray-400" : "text-gray-600"
+                                  }`}
                               >
                                 {option.description}
                               </p>
                               <div
-                                className={`mt-2 text-xs px-2 py-1 rounded ${
-                                  isDisabled
-                                    ? "text-gray-400 bg-gray-200"
-                                    : "text-blue-600 bg-blue-50"
-                                }`}
+                                className={`mt-2 text-xs px-2 py-1 rounded ${isDisabled
+                                  ? "text-gray-400 bg-gray-200"
+                                  : "text-blue-600 bg-blue-50"
+                                  }`}
                               >
                                 {option.defaultWidth}×{option.defaultHeight}{" "}
                                 grid
@@ -4141,11 +4145,10 @@ export default function Board({
                               onChange={(e) =>
                                 updateUser(index, "email", e.target.value)
                               }
-                              className={`flex-1 ${
-                                validateEmail(user.email)
-                                  ? "border-red-300 focus:border-red-500 focus:ring-red-200"
-                                  : ""
-                              }`}
+                              className={`flex-1 ${validateEmail(user.email)
+                                ? "border-red-300 focus:border-red-500 focus:ring-red-200"
+                                : ""
+                                }`}
                             />
                             <Select
                               value={user.permission}
