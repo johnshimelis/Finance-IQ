@@ -809,6 +809,9 @@ export async function generatePDF({
         margin-bottom: 20px !important;
         display: block !important;
         width: 100% !important;
+        height: auto !important;
+        min-height: auto !important;
+        max-height: none !important;
       }
       .pdf-generation .react-grid-item > .react-resizable-handle {
         display: none !important;
@@ -839,6 +842,9 @@ export async function generatePDF({
           width: 100% !important;
           min-width: 100% !important;
           max-width: 100% !important;
+          height: auto !important;
+          min-height: auto !important;
+          max-height: none !important;
           overflow: visible !important;
           word-wrap: break-word !important;
         }
@@ -981,6 +987,34 @@ export async function generatePDF({
     const loadingElements = root.querySelectorAll('[data-loading="true"], .loading, .spinner, .skeleton');
     if (loadingElements.length > 0) {
       await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+
+    // FORCE AUTO-HEIGHT: Reset all height constraints to let content flow naturally
+    root.style.height = 'auto';
+    root.style.minHeight = 'auto';
+    root.style.maxHeight = 'none';
+
+    // Reset height for all block containers to allow auto-sizing
+    const allBlocks = root.querySelectorAll('[data-block-id]');
+    allBlocks.forEach(block => {
+      const el = block as HTMLElement;
+      el.style.height = 'auto';
+      el.style.minHeight = 'auto';
+      el.style.maxHeight = 'none';
+      // Also reset any grid containers inside blocks
+      const gridContainers = el.querySelectorAll('.grid, .react-grid-layout, [style*="gridTemplateColumns"]');
+      gridContainers.forEach(grid => {
+        const gridEl = grid as HTMLElement;
+        gridEl.style.height = 'auto';
+        gridEl.style.minHeight = 'auto';
+        gridEl.style.maxHeight = 'none';
+      });
+    });
+
+    // Force multiple layout recalculations to let auto-height stabilize
+    for (let i = 0; i < 3; i++) {
+      root.offsetHeight; // Trigger reflow
+      await new Promise(resolve => setTimeout(resolve, 200));
     }
 
     const gridLayout = root.querySelector('.react-grid-layout');
