@@ -66,6 +66,7 @@ import KPILiquidityChartBlockComponent from "./KPILiquidityChartBlockComponent";
 import GridFinancialAnalysisBlockComponent from "./GridFinancialAnalysisBlockComponent";
 import GridMediaBlockComponent from "./GridMediaBlockComponent";
 import { Button } from "@/components/ui/button";
+import { FeedbackButton } from "@/components/ui/feedback-button";
 import ResizableBlockWrapper from "./ResizableBlockWrapper";
 import PageBreakBlockComponent from "./PageBreakBlockComponent";
 import MediaBlockComponent from "./MediaBlockComponent";
@@ -3171,9 +3172,34 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                   {/* Block Controls Header */}
                   <div className="absolute top-2 right-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 react-grid-no-drag">
                     <div className="flex items-center space-x-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-border">
+                      {/* Feedback Control */}
+                      <div className="flex items-center space-x-1 react-grid-no-drag">
+                        <div
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            e.nativeEvent.stopImmediatePropagation();
+                          }}
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                          }}
+                          className="react-grid-no-drag"
+                        >
+                          <FeedbackButton
+                            feedbackType="component"
+                            targetId={`${block.type}-${block.id}`}
+                            targetName={block.type.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase()).replace(' Block', '')}
+                            variant="ghost"
+                            size="sm"
+                            iconOnly={true}
+                            className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                          />
+                        </div>
+                      </div>
                       {/* Edit and Delete Controls */}
                       {loggedIn && canEdit && (
-                        <div className="flex items-center space-x-1">
+                        <div className="flex items-center space-x-1 border-l border-border pl-1">
                           <Button
                             variant="ghost"
                             size="sm"

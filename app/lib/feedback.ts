@@ -12,7 +12,7 @@ export async function createUserFeedback(userId: string, feedback: CreateFeedbac
     const { data, error } = await supabase
       .from('user_feedback')
       .insert({
-       
+        user_id: userId,
         ...feedback,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
