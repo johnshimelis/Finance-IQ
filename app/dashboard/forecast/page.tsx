@@ -4221,7 +4221,10 @@ function ForecastPageContent({
     <div className="flex flex-col h-screen bg-muted">
       <NetSuiteExpirationBar />
 
-
+      <BlurryFeature
+        message="Forecast page under construction"
+        subMessage="Forecast analysis feature is currently being developed"
+      >
 
       <div className="flex flex-1 overflow-hidden">
         <Sidebar
@@ -4387,6 +4390,7 @@ function ForecastPageContent({
           });
         })()}
       />
+      </BlurryFeature>
 
     </div>
   );

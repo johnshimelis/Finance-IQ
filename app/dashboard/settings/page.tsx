@@ -220,7 +220,6 @@ export default function SettingsPage() {
           <BlurryFeature
             message="Add netsuite company to use Finance Reports feature"
             subMessage="Connect your NetSuite account to access the full Finance Reports functionality"
-            className={isDemoMode ? "hidden" : ""}
           >
             <UpdateSourceData />
             // Add this component anywhere in your page
