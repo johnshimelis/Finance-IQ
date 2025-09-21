@@ -37,6 +37,8 @@ import {
   PlayCircle,
   Monitor,
   Building2,
+  RotateCcw,
+  Unlink,
 } from "lucide-react";
 import { useDataFetchOAuth2 } from "@/app/hooks/useDataFetchOAuth2";
 import { useFinancialDataStorage } from "@/app/hooks/useFinancialDataStorage";
@@ -188,6 +190,9 @@ export default function UpdateSourceData() {
   const completedMonthsRef = useRef<Set<string>>(new Set());
   const incrementalSaveEnabled = true;
   const [lastDateRange, setLastDateRange] = useState<string>("");
+  const [connectionLoading, setConnectionLoading] = useState(false);
+  const [disconnectModalOpen, setDisconnectModalOpen] = useState(false);
+  const [disconnectLoading, setDisconnectLoading] = useState(false);
 
   const {
     storeData,
@@ -1014,6 +1019,60 @@ export default function UpdateSourceData() {
     );
   };
 
+  const handleConnect = async () => {
+    setConnectionLoading(true);
+
+    try {
+      const params = new URLSearchParams({
+        returnTo: "/dashboard/settings",
+      });
+      window.location.href = `/api/auth/netsuite/authorize?${params.toString()}`;
+    } catch (err) {
+      toast.error("Failed to initiate NetSuite connection");
+      setConnectionLoading(false);
+    }
+  };
+
+  const handleDisconnect = async () => {
+    setDisconnectModalOpen(true);
+  };
+
+  const confirmDisconnect = async () => {
+    setDisconnectModalOpen(false);
+    setDisconnectLoading(true);
+
+    try {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user || !selectedInstance) return;
+
+      const { error } = await supabase
+        .from("user_netsuite_tokens")
+        .delete()
+        .eq("id", selectedInstance.id);
+
+      if (!error) {
+        window.location.reload();
+        toast.success("NetSuite instance disconnected successfully");
+      } else {
+        toast.error("Failed to disconnect NetSuite instance");
+      }
+    } catch (err) {
+      toast.error("Failed to disconnect NetSuite instance");
+    } finally {
+      setDisconnectLoading(false);
+    }
+  };
+
+  // Update connection status based on selected instance
+  useEffect(() => {
+    const isConnected = selectedInstance && selectedInstance.id !== "demo-instance";
+    setNetsuiteConnected(!!isConnected);
+  }, [selectedInstance]);
+
   useEffect(() => {
     if (hasInitializedData.current) {
       setInitialLoading(false);
@@ -1281,27 +1340,6 @@ export default function UpdateSourceData() {
                   </div>
                 )}
 
-                {/* Selected Instance Info */}
-                {selectedInstance?.id && (
-                  <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                      <div className="flex items-center">
-                        <Building2 className="w-5 h-5 text-blue-600 dark:text-blue-400 mr-3 flex-shrink-0" />
-                        <div className="min-w-0">
-                          <p className="font-medium text-blue-900">
-                            Selected Instance
-                          </p>
-                          <p className="text-sm text-blue-800 dark:text-blue-300 truncate">
-                            {selectedInstance.netsuite_company}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="px-3 py-1 bg-blue-100 text-blue-800 dark:text-blue-300 rounded-full text-sm font-medium self-start sm:self-center dark:bg-blue-900/20 dark:text-blue-300">
-                        Active
-                      </div>
-                    </div>
-                  </div>
-                )}
 
                 {/* Reporting Period Section */}
                 <div className="border border-border rounded-lg p-4 sm:p-6">
@@ -1671,12 +1709,89 @@ export default function UpdateSourceData() {
                 </div>
               </div>
             )}
-          </div>
-        </div>
 
-        {/* NetSuite Connection */}
-        <div className="bg-white border border-border rounded-lg shadow-sm">
-          <NetSuiteConnectionStatus onConnectionChange={setNetsuiteConnected} />
+            {/* NetSuite Connection Controls */}
+            <div className="bg-white border border-border rounded-lg shadow-sm">
+              <div className="px-4 py-3 border-b border-border">
+                <div className="flex items-center space-x-2">
+                  <Database className="w-4 h-4 text-muted-foreground" />
+                  <h3 className="font-semibold text-foreground">Connection</h3>
+                </div>
+              </div>
+              <div className="p-4">
+                {selectedInstance ? (
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <Button
+                      onClick={handleConnect}
+                      variant="outline"
+                      disabled={connectionLoading}
+                      className="flex-1 border-border text-foreground hover:bg-muted"
+                    >
+                      {connectionLoading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Reconnecting...
+                        </>
+                      ) : (
+                        <>
+                          <RotateCcw className="w-4 h-4 mr-2" />
+                          Reconnect
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      onClick={handleDisconnect}
+                      variant="outline"
+                      disabled={disconnectLoading}
+                      className="flex-1 border-red-300 text-red-700 hover:bg-red-50 dark:bg-red-900/20"
+                    >
+                      {disconnectLoading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Disconnecting...
+                        </>
+                      ) : (
+                        <>
+                          <Unlink className="w-4 h-4 mr-2" />
+                          Disconnect
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <div className="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center mx-auto mb-4">
+                      <Database className="w-6 h-6 text-muted-foreground" />
+                    </div>
+                    <h3 className="font-semibold text-foreground mb-2">
+                      Connect to NetSuite
+                    </h3>
+                    <p className="text-muted-foreground mb-6 px-4">
+                      Connect your NetSuite account to enable financial data
+                      synchronization and reporting
+                    </p>
+                    <Button
+                      onClick={handleConnect}
+                      disabled={connectionLoading}
+                      className="w-full sm:w-auto bg-[#0074C7] hover:bg-[#081D40] text-white px-6"
+                    >
+                      {connectionLoading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Connecting...
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="w-4 h-4 mr-2" />
+                          Connect NetSuite
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Budget Analysis */}
@@ -2204,6 +2319,43 @@ export default function UpdateSourceData() {
               className="w-full h-10 border-border text-foreground hover:bg-muted"
             >
               Cancel
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Disconnect Modal */}
+      <Dialog open={disconnectModalOpen} onOpenChange={setDisconnectModalOpen}>
+        <DialogContent className="bg-white mx-4">
+          <div className="px-4 sm:px-6 py-4 border-b border-border -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-6">
+            <DialogTitle className="text-lg font-medium text-foreground flex items-center">
+              <AlertCircle className="w-5 h-5 mr-3 text-red-600 dark:text-red-400 flex-shrink-0" />
+              <span className="break-words">Disconnect NetSuite Instance</span>
+            </DialogTitle>
+            <p className="text-sm text-muted-foreground mt-1">
+              This will remove your NetSuite connection and prevent data synchronization
+            </p>
+          </div>
+          <div className="space-y-4">
+            <p className="text-sm text-foreground break-words">
+              Are you sure you want to disconnect from <strong>{selectedInstance?.netsuite_company}</strong>?
+              This will prevent data synchronization for this specific instance.
+            </p>
+          </div>
+          <DialogFooter className="flex flex-col sm:flex-row gap-3 pt-6 border-t border-border">
+            <Button
+              variant="outline"
+              onClick={() => setDisconnectModalOpen(false)}
+              className="w-full sm:w-auto"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDisconnect}
+              className="w-full sm:w-auto"
+            >
+              Disconnect
             </Button>
           </DialogFooter>
         </DialogContent>

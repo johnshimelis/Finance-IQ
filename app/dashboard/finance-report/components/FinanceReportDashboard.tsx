@@ -1043,7 +1043,7 @@ export default function FinanceReportDashboard({
         {/* Quick Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
           <Card>
-            <CardContent className="p-4 sm:p-6">
+            <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">
@@ -1067,7 +1067,7 @@ export default function FinanceReportDashboard({
           </Card>
 
           <Card>
-            <CardContent className="p-4 sm:p-6">
+            <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">
@@ -1083,7 +1083,7 @@ export default function FinanceReportDashboard({
           </Card>
 
           <Card>
-            <CardContent className="p-4 sm:p-6">
+            <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">
@@ -1105,7 +1105,7 @@ export default function FinanceReportDashboard({
           </Card>
 
           <Card>
-            <CardContent className="p-4 sm:p-6">
+            <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">
@@ -1172,7 +1172,7 @@ export default function FinanceReportDashboard({
                           </div>
                         </CardHeader>
 
-                        <CardContent className="pt-0">
+                        <CardContent className="p-6 pt-0">
                           {/* Display description */}
                           <p className="text-muted-foreground text-sm mb-3 sm:mb-4 line-clamp-2">
                             Start with a blank canvas and build your financial
@@ -1260,7 +1260,7 @@ export default function FinanceReportDashboard({
                           </div>
                         </CardHeader>
 
-                        <CardContent className="pt-0">
+                        <CardContent className="p-6 pt-0">
                           {/* Display template description */}
                           {template.description ? (
                             <p className="text-muted-foreground text-sm mb-3 sm:mb-4 line-clamp-2">

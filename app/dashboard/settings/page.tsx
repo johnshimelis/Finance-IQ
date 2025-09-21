@@ -12,7 +12,6 @@ import { useDataFetchOAuth2 } from "@/app/hooks/useDataFetchOAuth2";
 import { createClient } from "@/utils/supabase/client";
 import NetSuiteExpirationBar from "@/components/netsuite-expiration-bar";
 import TokenRefreshDebugger from "@/app/components/TokenRefreshDebugger";
-import Navbar from "@/components/navbar";
 
 export default function SettingsPage() {
   const [userId, setUserId] = useState("");
@@ -209,7 +208,6 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col min-h-screen dark:text-foreground">
       <NetSuiteExpirationBar />
-      <Navbar />
       <main className="flex-1 overflow-auto">
         {isLoading ? (
           <div className="flex items-center justify-center min-h-[400px]">
@@ -222,7 +220,7 @@ export default function SettingsPage() {
           <BlurryFeature
             message="Add netsuite company to use Finance Reports feature"
             subMessage="Connect your NetSuite account to access the full Finance Reports functionality"
-            className={isDemoMode ? "hidden" : ""}
+              // className={isDemoMode ? "hidden" : ""}
           >
             <UpdateSourceData />
             // Add this component anywhere in your page

@@ -5,7 +5,7 @@ import { UserForecastSettings, CreateUserForecastSettings, UpdateUserForecastSet
 // GET - Fetch user's forecast settings
 export async function GET(request: NextRequest) {
   try {
-    const supabase = createClient()
+    const supabase = await createClient()
     
     // Get the current user
     const { data: { user }, error: authError } = await supabase.auth.getUser()
@@ -79,7 +79,7 @@ export async function GET(request: NextRequest) {
 // POST - Create new forecast settings
 export async function POST(request: NextRequest) {
   try {
-    const supabase = createClient()
+    const supabase = await createClient()
     
     // Get the current user
     const { data: { user }, error: authError } = await supabase.auth.getUser()
@@ -147,7 +147,7 @@ export async function POST(request: NextRequest) {
 // PUT - Update existing forecast settings
 export async function PUT(request: NextRequest) {
   try {
-    const supabase = createClient()
+    const supabase = await createClient()
     
     // Get the current user
     const { data: { user }, error: authError } = await supabase.auth.getUser()
