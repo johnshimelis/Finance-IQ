@@ -886,8 +886,19 @@ export default function FinanceReportDashboard({
               </p>
             </div>
             <div className="text-right">
-              <div className="text-sm text-muted-foreground mb-1">
-                Current Period
+              <div className="flex items-center justify-end gap-2 mb-1">
+                <FeedbackButton
+                  feedbackType="component"
+                  targetId="current-period-header"
+                  targetName="Current Period header section"
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+                />
+                <div className="text-sm text-muted-foreground">
+                  Current Period
+                </div>
               </div>
               <div className="relative date-picker-container">
                 <div
@@ -1042,7 +1053,16 @@ export default function FinanceReportDashboard({
 
         {/* Quick Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
-          <Card>
+          <Card className="relative">
+            <FeedbackButton
+              feedbackType="component"
+              targetId={activeTab === "templates" ? "templates-available-stat" : "saved-reports-stat"}
+              targetName={activeTab === "templates" ? "Templates Available stat" : "Saved Reports stat"}
+              variant="ghost"
+              size="sm"
+              iconOnly
+              className="absolute top-2 right-2 z-10 h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+            />
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -1066,7 +1086,16 @@ export default function FinanceReportDashboard({
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="relative">
+            <FeedbackButton
+              feedbackType="component"
+              targetId="avg-creation-time-stat"
+              targetName="Average Creation Time stat"
+              variant="ghost"
+              size="sm"
+              iconOnly
+              className="absolute top-2 right-2 z-10 h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+            />
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -1082,7 +1111,16 @@ export default function FinanceReportDashboard({
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="relative">
+            <FeedbackButton
+              feedbackType="component"
+              targetId={activeTab === "templates" ? "report-categories-stat" : "recent-activity-stat"}
+              targetName={activeTab === "templates" ? "Report Categories stat" : "Recent Activity stat"}
+              variant="ghost"
+              size="sm"
+              iconOnly
+              className="absolute top-2 right-2 z-10 h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+            />
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -1104,7 +1142,16 @@ export default function FinanceReportDashboard({
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="relative">
+            <FeedbackButton
+              feedbackType="component"
+              targetId="current-period-stat"
+              targetName="Current Period stat"
+              variant="ghost"
+              size="sm"
+              iconOnly
+              className="absolute top-2 right-2 z-10 h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+            />
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -1140,9 +1187,30 @@ export default function FinanceReportDashboard({
                     {/* Add Create from Scratch card to the Standard Reports section */}
                     {category === "standard" && (
                       <Card
-                        className="cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800"
+                        className="relative cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800"
                         onClick={onCreateFromScratch}
                       >
+                        <div
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            e.nativeEvent.stopImmediatePropagation();
+                          }}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                        >
+                          <FeedbackButton
+                            feedbackType="component"
+                            targetId="blank-financial-report-template"
+                            targetName="Blank Financial Report template"
+                            variant="ghost"
+                            size="sm"
+                            iconOnly
+                            className="absolute top-2 right-2 z-10 h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+                          />
+                        </div>
                         <CardHeader className="pb-3 sm:pb-4">
                           <div className="space-y-2 sm:space-y-3">
                             <div className="flex items-center justify-between">
@@ -1229,6 +1297,27 @@ export default function FinanceReportDashboard({
                         className={`relative group cursor-pointer transition-all hover:shadow-lg hover:scale-[1.02] ${template.color}`}
                         onClick={() => onSelectTemplate(template)}
                       >
+                        <div
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            e.nativeEvent.stopImmediatePropagation();
+                          }}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                        >
+                          <FeedbackButton
+                            feedbackType="component"
+                            targetId={`${template.id}-template`}
+                            targetName={`${template.name} template`}
+                            variant="ghost"
+                            size="sm"
+                            iconOnly
+                            className="absolute top-2 right-2 z-10 h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+                          />
+                        </div>
                         <CardHeader className="pb-3 sm:pb-4">
                           <div className="space-y-2 sm:space-y-3">
                             <div className="flex items-center justify-between">
@@ -1381,6 +1470,27 @@ export default function FinanceReportDashboard({
                       "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800"
                     }`}
                   >
+                    <div
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        e.nativeEvent.stopImmediatePropagation();
+                      }}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                    >
+                      <FeedbackButton
+                        feedbackType="component"
+                        targetId={`saved-report-${report.id}`}
+                        targetName={`${report.report_name} saved report`}
+                        variant="ghost"
+                        size="sm"
+                        iconOnly
+                        className="absolute top-2 right-2 z-10 h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+                      />
+                    </div>
                     <CardHeader className="pb-3 sm:pb-4">
                       <div className="space-y-2 sm:space-y-3">
                         <div className="flex items-center justify-between truncate">
