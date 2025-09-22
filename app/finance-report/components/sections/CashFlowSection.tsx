@@ -1258,7 +1258,7 @@ export default function CashFlowSection({
                             onContentChange(property, val);
                           }
                         }}
-                        className={`text-sm ${row.type === "summary" ? 'uppercase tracking-wide font-medium' : 'text-slate-200 dark:text-slate-400'}`}
+                        className={`text-sm ${row.type === "summary" ? 'uppercase tracking-wide font-medium' : 'text-slate-600 dark:text-slate-400'}`}
                         isTitle={true}
                       />
                     </td>
