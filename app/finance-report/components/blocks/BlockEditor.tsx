@@ -968,6 +968,34 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
           autoHeightEnabled.current.set(block.id, true);
         }
       });
+
+      // Trigger autoheight for all blocks after they're rendered (mimics resize behavior)
+      const triggerAutoHeight = () => {
+
+        let successCount = 0;
+        blocks.forEach((block) => {
+          // Find the actual AutoHeightBlockWrapper div (child of grid item)
+          const gridItem = document.querySelector(`[data-block-id="${block.id}"]`);
+          const wrapperElement = gridItem?.querySelector('div[data-block-id]'); // AutoHeightBlockWrapper
+          const isEnabled = autoHeightEnabled.current.get(block.id);
+
+
+          if (wrapperElement && isEnabled) {
+            const customEvent = new CustomEvent("force-remeasure", {
+              detail: {
+                blockId: block.id,
+                reason: "initial-load",
+                oldWidth: block.w - 1,
+                newWidth: block.w,
+              },
+            });
+            wrapperElement.dispatchEvent(customEvent);
+            successCount++;
+          }
+        });
+
+      };
+      setTimeout(triggerAutoHeight, 2000);
     }, [blocks]);
 
     // Cleanup timeout on unmount
@@ -3252,7 +3280,9 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                     rowHeight={rowHeight}
                     marginY={16}
                     enabled={true} // Force enable auto-height for all blocks
-                    className={`block-content-wrapper w-full relative p-8 transition-all duration-300 ease-out ${
+                    className={`block-content-wrapper w-full relative transition-all duration-300 ease-out ${
+                      block.type === "futureOutlook" ? "p-3" : "p-8"
+                    } ${
                       [
                         "futureOutlook",
                         "text",

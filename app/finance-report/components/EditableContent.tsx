@@ -151,7 +151,7 @@ const EditableContent: React.FC<EditableContentProps> = ({
     return (
       <div ref={ref} className="group/editable inline-flex items-center gap-1">
         <div
-          className={`${className} ${multiline ? 'whitespace-pre-wrap' : ''} ${loggedIn && !isPdfMode ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200' : ''} ${multiline ? 'p-2 rounded min-h-[40px]' : 'p-1 rounded'} ${isTitle ? 'min-h-[2rem]' : ''} ${loggedIn && !isPdfMode ? 'pr-6' : ''} react-grid-no-drag`}
+          className={`${className} ${multiline ? 'whitespace-pre-wrap' : ''} ${loggedIn && !isPdfMode ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200' : ''} ${multiline ? 'p-2 rounded' : 'p-1 rounded'} ${isTitle && !multiline ? 'min-h-[2rem]' : ''} ${loggedIn && !isPdfMode ? 'pr-6' : ''} react-grid-no-drag`}
           onClick={handleContentClick}
           onMouseDown={handleContentMouseDown}
           title={loggedIn && !isPdfMode ? "Click to edit" : ""}
@@ -187,7 +187,7 @@ const EditableContent: React.FC<EditableContentProps> = ({
   return (
     <div ref={ref} className="group/editable relative w-full">
       <div
-        className={`${className} ${multiline ? 'whitespace-pre-wrap' : ''} ${loggedIn && !isPdfMode ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200' : ''} ${multiline ? 'p-2 rounded min-h-[40px]' : 'p-1 rounded'} ${isTitle ? 'min-h-[2rem]' : ''} ${loggedIn && !isPdfMode ? 'pr-6' : ''} react-grid-no-drag`}
+        className={`${className} ${multiline ? 'whitespace-pre-wrap' : ''} ${loggedIn && !isPdfMode ? 'cursor-pointer hover:bg-muted hover:bg-opacity-50 transition-colors duration-200' : ''} ${multiline ? 'p-2 rounded' : 'p-1 rounded'} ${isTitle && !multiline ? 'min-h-[2rem]' : ''} ${loggedIn && !isPdfMode ? 'pr-6' : ''} react-grid-no-drag`}
         onClick={handleContentClick}
         onMouseDown={handleContentMouseDown}
         title={loggedIn && !isPdfMode ? "Click to edit" : ""}

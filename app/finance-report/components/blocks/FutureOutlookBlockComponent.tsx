@@ -53,8 +53,8 @@ export default function FutureOutlookBlockComponent({
       onDragOver={onDragOver}
       onDrop={onDrop}
     >
-      <div className="flex items-start gap-3 h-full">
-        <div className="flex-1 h-full">
+      <div className="flex items-start gap-3">
+        <div className="flex-1">
           {/* Wrap the original FutureOutlookSection with all its functionality */}
           <FutureOutlookSection
             canEdit={canEdit || false}

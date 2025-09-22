@@ -81,6 +81,7 @@ export default function FutureOutlookSection({
         description={reportData.futureOutlookDescription}
         onTitleChange={(value) => onContentChange('futureOutlookTitle', value)}
         onDescriptionChange={(value) => onContentChange('futureOutlookDescription', value)}
+        className="h-auto"
       >
         <div className="future-outlook-content">
           <EditableContent
@@ -89,11 +90,11 @@ export default function FutureOutlookSection({
             onSave={(value) => onContentChange('futureOutlook', value)}
             multiline
             richText
-            className="text-lg leading-relaxed"
+            className="text-lg leading-normal"
             key={`outlook-${financialData?.period.startDate || 'default'}`}
           />
           {financialData && (
-            <div className="mt-4 text-xs text-muted-foreground">
+            <div className="mt-2 text-xs text-muted-foreground">
               Analysis based on financial data from {financialData.period.startDate} to {financialData.period.endDate}
             </div>
           )}

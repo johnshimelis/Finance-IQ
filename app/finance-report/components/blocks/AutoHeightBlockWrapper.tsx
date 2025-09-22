@@ -103,28 +103,31 @@ export const AutoHeightBlockWrapper: React.FC<AutoHeightBlockWrapperProps> = ({
     ];
 
     if (chartTypes.includes(block.type)) {
-      return { minHeight: 6, maxHeight: 18 };
+      return { minHeight: 2, maxHeight: 18 };
     }
     if (tableTypes.includes(block.type)) {
-      return { minHeight: 8, maxHeight: 20 };
+      return { minHeight: 2, maxHeight: 20 };
     }
     if (block.type === "columnWrapper") {
-      return { minHeight: 4, maxHeight: 12 };
+      return { minHeight: 2, maxHeight: 12 };
     }
     if (block.type === "text") {
-      return { minHeight: 1, maxHeight: 10 };
+      return { minHeight: 2, maxHeight: 10 };
     }
     if (
       block.type === "metrics" ||
       block.type === "individualMetric" ||
       block.type === "groupedMetrics"
     ) {
-      return { minHeight: 1, maxHeight: 8 }; // Allow very small heights for single metric cards
+      return { minHeight: 2, maxHeight: 8 };
     }
     if (block.type === "executiveSummary") {
-      return { minHeight: 8, maxHeight: 25 }; // Executive Summary needs more space
+      return { minHeight: 2, maxHeight: 25 };
     }
-    return { minHeight: 1, maxHeight: 20 };
+    if (block.type === "futureOutlook") {
+      return { minHeight: 1, maxHeight: 15 };
+    }
+    return { minHeight: 2, maxHeight: 20 };
   }, [block.type]);
 
   const { ref, triggerRecalculation } = useAutoHeight(
@@ -156,10 +159,7 @@ export const AutoHeightBlockWrapper: React.FC<AutoHeightBlockWrapperProps> = ({
 
     const handleManualRecalc = (event: CustomEvent) => {
       // Trigger for any manual recalculation event
-      console.log(
-        `[AutoHeightBlockWrapper] Manual recalculation triggered for block ${block.id}:`,
-        event.detail
-      );
+      
       triggerRecalculation();
     };
 

@@ -250,18 +250,8 @@ export default function BalanceSheetSection({
 
     if (!currentPeriodData || currentPeriodData.length === 0) {
       const pending = isPeriodPending?.(currentPeriodKey);
-      console.log(
-        "No data available for period:",
-        currentPeriodKey,
-        "pending?",
-        pending
-      );
       return null;
     }
-
-    console.log(
-      `Using data for period: ${currentPeriodKey} (${currentPeriodData.length} items)`
-    );
 
     return currentPeriodData;
   }, [contextFinancialData, selectedPeriod]);
@@ -438,7 +428,7 @@ export default function BalanceSheetSection({
   };
 
   return (
-    <div className="report-section">
+    <div className="report-section h-full">
       <EditableCard
         canEdit={canEdit}
         loggedIn={loggedIn}
@@ -462,13 +452,13 @@ export default function BalanceSheetSection({
             <table className="w-full text-xs sm:text-sm min-w-full">
               <thead>
                 <tr className="border-t-2 border-b-2 border-black dark:border-white">
-                  <th className="px-2 sm:px-4 py-3 text-left font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
+                  <th className="px-2 sm:px-4 py-2 text-left font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
                     Account
                   </th>
-                  <th className="px-2 sm:px-4 py-3 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
+                  <th className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
                     Type
                   </th>
-                  <th className="px-2 sm:px-4 py-3 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
+                  <th className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
                     Amount
                   </th>
                 </tr>
@@ -494,7 +484,7 @@ export default function BalanceSheetSection({
                       `}
                     >
                       <td
-                        className={`${getIndentationClass(r.level)} py-2 pr-4`}
+                        className={`${getIndentationClass(r.level)} py-1 pr-4`}
                       >
                         <div className="flex items-center">
                           {r.isSubheader && (
@@ -620,7 +610,7 @@ export default function BalanceSheetSection({
                           </span>
                         </div>
                       </td>
-                      <td className="px-2 sm:px-4 py-2 text-right text-xs sm:text-sm text-black dark:text-white min-w-0">
+                      <td className="px-2 sm:px-4 py-1 text-right text-xs sm:text-sm text-black dark:text-white min-w-0">
                         {/* Hide account type for section headers when expanded, just like amounts */}
                         {r.isSubheader ? (
                           !expandedSections[
@@ -658,7 +648,7 @@ export default function BalanceSheetSection({
                           ""
                         )}
                       </td>
-                      <td className="px-2 sm:px-4 py-2 text-right font-mono text-xs sm:text-sm min-w-0">
+                      <td className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0">
                         <span
                           className={
                             r.isTotal || r.isNetTotal ? "font-semibold" : ""
