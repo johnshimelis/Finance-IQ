@@ -667,16 +667,10 @@ export default function DashboardBoardPage() {
                 {/* Main Title and Description */}
                 <div className="flex items-center justify-between mb-4 lg:space-y-0 ">
                   <div className="flex items-center gap-10 flex-1">
-                    <h1 className="text-md sm:text-3xl font-bold text-foreground">
-                      Visual Board
-                    </h1>
-                  </div>
-
-                  {/* Desktop and Tablet Layout */}
-                  <div className="flex items-center justify-end lg:space-x-3 lg:space-y-0 flex-[2]">
-                    {/* Dashboard Controls */}
-                    <div className="flex items-center space-x-3 ml-4">
-                      {/* Visual Board Feedback */}
+                    <div className="flex items-center gap-2">
+                      <h1 className="text-md sm:text-3xl font-bold text-foreground">
+                        Visual Board
+                      </h1>
                       <FeedbackButton
                         feedbackType="page"
                         targetId="visual-board-page"
@@ -685,6 +679,13 @@ export default function DashboardBoardPage() {
                         size="sm"
                         iconOnly
                       />
+                    </div>
+                  </div>
+
+                  {/* Desktop and Tablet Layout */}
+                  <div className="flex items-center justify-end lg:space-x-3 lg:space-y-0 flex-[2]">
+                    {/* Dashboard Controls */}
+                    <div className="flex items-center space-x-3 ml-4">
                       {/* Data Range */}
                       <div className="flex items-center text-xs sm:text-sm text-muted-foreground">
                         <Calendar className="h-4 w-4 mr-2" />
