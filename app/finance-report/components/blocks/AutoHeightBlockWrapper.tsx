@@ -106,6 +106,10 @@ export const AutoHeightBlockWrapper: React.FC<AutoHeightBlockWrapperProps> = ({
       return { minHeight: 2, maxHeight: 18 };
     }
     if (tableTypes.includes(block.type)) {
+      // Cash flow needs more height due to expandable sections
+      if (block.type === "cashFlow") {
+        return { minHeight: 2, maxHeight: 35 };
+      }
       return { minHeight: 2, maxHeight: 20 };
     }
     if (block.type === "columnWrapper") {

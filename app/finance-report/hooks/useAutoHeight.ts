@@ -71,7 +71,8 @@ export const useAutoHeight = (
           adjustedHeight = contentHeight + 40;
           break;
         case "table":
-          adjustedHeight = contentHeight + 40;
+          // Minimal padding since we're measuring container scrollHeight which includes margins
+          adjustedHeight = contentHeight + 5;
           break;
         case "text":
           adjustedHeight = contentHeight + 10;
@@ -85,9 +86,10 @@ export const useAutoHeight = (
           break;
       }
 
-      const gridUnits = Math.ceil(
-        (adjustedHeight + marginY) / (rowHeight + marginY)
-      );
+      // Use Math.round for tables to get better fit, Math.ceil for others
+      const gridUnits = contentType === "table"
+        ? Math.round((adjustedHeight + marginY) / (rowHeight + marginY))
+        : Math.ceil((adjustedHeight + marginY) / (rowHeight + marginY));
 
       // Ensure height is at least minimum, but allow growth when content needs it
       const constrainedGridUnits = Math.max(
@@ -153,18 +155,13 @@ export const useAutoHeight = (
             : element.scrollHeight;
         }
         case "table": {
-          // For tables, measure the actual table element
-          const tableElement = element.querySelector("table, .table-container");
-          if (tableElement) {
-            // Use scrollHeight to get full content height, not just visible height
-            const scrollHeight = tableElement.scrollHeight;
-            const rectHeight = tableElement.getBoundingClientRect().height;
-            console.log(
-              `[useAutoHeight] Table measurement: scrollHeight=${scrollHeight}px, rectHeight=${rectHeight}px`
-            );
-            return Math.max(scrollHeight, rectHeight);
-          }
-          return element.scrollHeight;
+          // For tables, always use the container's full scrollHeight
+          // This ensures we capture all content including what's below the table
+          const containerScrollHeight = element.scrollHeight;
+          const containerClientHeight = element.clientHeight;
+          const containerBoundingHeight = element.getBoundingClientRect().height;
+          
+          return Math.max(containerScrollHeight, containerClientHeight, containerBoundingHeight);
         }
         case "text": {
           // For text, use scrollHeight which accounts for line wrapping
@@ -212,10 +209,26 @@ export const useAutoHeight = (
   const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleResize = useCallback((entries: ResizeObserverEntry[]) => {
-    // COMPLETELY DISABLE ResizeObserver auto-height triggers
-    // Auto-height will ONLY be triggered by manual events from BlockEditor
-    return;
-  }, []);
+    if (!enabled) return;
+
+    // Only trigger for table content types to handle expand/collapse
+    if (contentType !== "table") return;
+
+    // Debounce to prevent excessive calculations
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current);
+    }
+
+    debounceTimeoutRef.current = setTimeout(() => {
+      const element = containerRef.current;
+      if (!element) return;
+
+      const contentHeight = measureContentHeight(element);
+      if (contentHeight > 0) {
+        calculateHeight(contentHeight);
+      }
+    }, 150);
+  }, [enabled, contentType, measureContentHeight, calculateHeight]);
 
   const handleWindowResize = useCallback(() => {
     if (!enabled || !containerRef.current) return;
@@ -269,10 +282,16 @@ export const useAutoHeight = (
 
     window.addEventListener("resize", handleWindowResize, { passive: true });
 
-    const contentHeight = measureContentHeight(element);
-    if (contentHeight > 0) {
-      calculateHeight(contentHeight);
-    }
+    // For initial measurement, wait a bit for the DOM to settle
+    // especially for complex tables like Cash Flow
+    setTimeout(() => {
+      if (containerRef.current) {
+        const contentHeight = measureContentHeight(containerRef.current);
+        if (contentHeight > 0) {
+          calculateHeight(contentHeight);
+        }
+      }
+    }, 2000);
 
     return () => {
       if (observerRef.current) {
