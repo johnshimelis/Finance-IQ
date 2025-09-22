@@ -50,6 +50,7 @@ const getContentTypeFromBlockType = (
     "glAccountComparison",
     "glExpensesAnalysis",
     "executiveSummary",
+    "kpiResults",
   ];
 
   if (chartTypes.includes(blockType)) return "chart";
@@ -124,6 +125,9 @@ export const AutoHeightBlockWrapper: React.FC<AutoHeightBlockWrapperProps> = ({
       block.type === "groupedMetrics"
     ) {
       return { minHeight: 2, maxHeight: 8 };
+    }
+    if (block.type === "kpiResults") {
+      return { minHeight: 2, maxHeight: 18 };
     }
     if (block.type === "executiveSummary") {
       return { minHeight: 2, maxHeight: 25 };

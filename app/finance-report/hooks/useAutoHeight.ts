@@ -47,10 +47,11 @@ export const useAutoHeight = (
         `[useAutoHeight] Calculating height for ${contentType}: ${contentHeight}px`
       );
 
-      // Throttling to prevent double triggers
+      // Throttling to prevent double triggers - increased for charts
       const now = Date.now();
-      if (now - lastCalculationRef.current < 100) {
-        console.log("[useAutoHeight] Throttled, skipping calculation");
+      const throttleTime = contentType === "chart" ? 1000 : 100;
+      if (now - lastCalculationRef.current < throttleTime) {
+        console.log(`[useAutoHeight] Throttled (${contentType}), skipping calculation`);
         return;
       }
       lastCalculationRef.current = now;
@@ -59,8 +60,12 @@ export const useAutoHeight = (
       const heightDifference = Math.abs(
         contentHeight - currentHeightRef.current
       );
-      if (currentHeightRef.current > 0 && heightDifference < 5) {
-        return; // Skip if height change is less than 5px
+
+      // For charts, require larger height changes to prevent async loading loops
+      const minHeightChange = contentType === "chart" ? 50 : 5;
+      if (currentHeightRef.current > 0 && heightDifference < minHeightChange) {
+        console.log(`[useAutoHeight] Height change too small (${heightDifference}px < ${minHeightChange}px), skipping`);
+        return;
       }
 
       // Content-specific height calculation strategies
@@ -146,13 +151,25 @@ export const useAutoHeight = (
 
       switch (contentType) {
         case "chart": {
-          // For charts, look for canvas or svg elements
+          // For charts, use container's full height to capture loading states and dynamic content
+          const containerScrollHeight = element.scrollHeight;
+          const containerClientHeight = element.clientHeight;
+          const containerBoundingHeight = element.getBoundingClientRect().height;
+
+          // Also check for chart elements specifically
           const chartElement = element.querySelector(
             "canvas, svg, .recharts-wrapper"
           );
-          return chartElement
+          const chartHeight = chartElement
             ? chartElement.getBoundingClientRect().height
-            : element.scrollHeight;
+            : 0;
+
+          console.log(
+            `[useAutoHeight] Chart measurement: containerScroll=${containerScrollHeight}px, containerClient=${containerClientHeight}px, containerBounding=${containerBoundingHeight}px, chartElement=${chartHeight}px`
+          );
+
+          // Use the largest measurement to ensure we capture all content
+          return Math.max(containerScrollHeight, containerClientHeight, containerBoundingHeight, chartHeight);
         }
         case "table": {
           // For tables, always use the container's full scrollHeight
@@ -180,24 +197,37 @@ export const useAutoHeight = (
         }
         case "mixed":
         default: {
-          // For mixed content (like metrics, executive summary), measure the full content
-          // Look for the main content area that includes all elements
-          const contentContainer = element.querySelector(
-            ".space-y-4, .grid, .flex, [data-content], .space-y-6, ul, .report-section"
+          // Force container to show all content by temporarily removing height constraints
+          const originalStyle = element.style.cssText;
+          element.style.height = 'auto';
+          element.style.maxHeight = 'none';
+          element.style.overflow = 'visible';
+
+          // Wait a moment for layout to settle
+          setTimeout(() => {
+            if (element) {
+              element.style.cssText = originalStyle;
+            }
+          }, 10);
+
+          const containerScrollHeight = element.scrollHeight;
+          const containerClientHeight = element.clientHeight;
+          const containerBoundingHeight = element.getBoundingClientRect().height;
+
+          // For KPI Results, look for specific content patterns
+          const kpiCards = element.querySelectorAll('[class*="grid"], [class*="space-y"], .grid');
+          let kpiContentHeight = 0;
+          kpiCards.forEach(card => {
+            const rect = card.getBoundingClientRect();
+            kpiContentHeight = Math.max(kpiContentHeight, rect.height);
+          });
+
+          console.log(
+            `[useAutoHeight] Mixed content measurement: scrollHeight=${containerScrollHeight}px, clientHeight=${containerClientHeight}px, boundingHeight=${containerBoundingHeight}px, kpiContent=${kpiContentHeight}px`
           );
-          if (contentContainer) {
-            const rect = contentContainer.getBoundingClientRect();
-            // Add some buffer for footer text and spacing
-            return rect.height + 30;
-          }
-          // For Executive Summary, also try to measure the ul element specifically
-          const ulElement = element.querySelector("ul");
-          if (ulElement) {
-            const rect = ulElement.getBoundingClientRect();
-            return rect.height + 50; // Add more buffer for Executive Summary
-          }
-          // Fallback: use scrollHeight which includes all content including footer
-          return element.scrollHeight;
+
+          // Use the largest measurement to ensure we capture all content
+          return Math.max(containerScrollHeight, containerClientHeight, containerBoundingHeight, kpiContentHeight);
         }
       }
     },
@@ -211,7 +241,8 @@ export const useAutoHeight = (
   const handleResize = useCallback((entries: ResizeObserverEntry[]) => {
     if (!enabled) return;
 
-    // Only trigger for table content types to handle expand/collapse
+    // Only trigger for tables to handle expand/collapse
+    // Charts should only use initial measurement to avoid feedback loops
     if (contentType !== "table") return;
 
     // Debounce to prevent excessive calculations
@@ -283,15 +314,23 @@ export const useAutoHeight = (
     window.addEventListener("resize", handleWindowResize, { passive: true });
 
     // For initial measurement, wait a bit for the DOM to settle
-    // especially for complex tables like Cash Flow
-    setTimeout(() => {
-      if (containerRef.current) {
-        const contentHeight = measureContentHeight(containerRef.current);
-        if (contentHeight > 0) {
-          calculateHeight(contentHeight);
+    // Only for tables, charts will use manual triggers only
+    if (contentType === "table") {
+      setTimeout(() => {
+        if (containerRef.current) {
+          const contentHeight = measureContentHeight(containerRef.current);
+          if (contentHeight > 0) {
+            calculateHeight(contentHeight);
+          }
         }
+      }, 500);
+    } else {
+      // For charts and other content, measure immediately without timeout
+      const contentHeight = measureContentHeight(element);
+      if (contentHeight > 0) {
+        calculateHeight(contentHeight);
       }
-    }, 2000);
+    }
 
     return () => {
       if (observerRef.current) {
