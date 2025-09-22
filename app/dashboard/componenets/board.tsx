@@ -77,6 +77,7 @@ import { createClient } from "@/utils/supabase/client";
 import BoardBlockRenderer from "./BoardBlockRenderer";
 import { Underdog } from "next/font/google";
 import ReactGridLayout from "react-grid-layout";
+import { FeedbackButton } from "@/components/ui/feedback-button";
 // const BoardBlockRenderer = React.lazy(() => import("./BoardBlockRenderer"));
 
 // Types for board elements with improved positioning
@@ -3750,33 +3751,56 @@ export default function Board({
                                   </Button>
                                 )} */}
                                 {!localIsPublicView && (
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      e.nativeEvent.stopImmediatePropagation();
-                                      console.log(
-                                        "🗑️ Delete button clicked for element:",
-                                        element.id
-                                      );
+                                  <>
+                                    <div
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        e.nativeEvent.stopImmediatePropagation();
+                                      }}
+                                      onMouseDown={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                      }}
+                                    >
+                                      <FeedbackButton
+                                        feedbackType="component"
+                                        targetId={element.id}
+                                        targetName={element.title}
+                                        variant="ghost"
+                                        size="sm"
+                                        iconOnly
+                                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors mr-1"
+                                      />
+                                    </div>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        e.nativeEvent.stopImmediatePropagation();
+                                        console.log(
+                                          "🗑️ Delete button clicked for element:",
+                                          element.id
+                                        );
 
-                                      // Show delete confirmation instead of immediate deletion
-                                      showDeleteConfirmation(
-                                        element.id,
-                                        element.title
-                                      );
-                                    }}
-                                    onMouseDown={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                    }}
-                                    className="h-6 w-6 p-0 text-xs hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 hover:text-red-600 dark:text-red-400 dark:hover:text-red-400 transition-colors"
-                                    title="Delete"
-                                  >
-                                    <Trash2 className="h-3 w-3" />
-                                  </Button>
+                                        // Show delete confirmation instead of immediate deletion
+                                        showDeleteConfirmation(
+                                          element.id,
+                                          element.title
+                                        );
+                                      }}
+                                      onMouseDown={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                      }}
+                                      className="h-6 w-6 p-0 text-xs hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 hover:text-red-600 dark:text-red-400 dark:hover:text-red-400 transition-colors"
+                                      title="Delete"
+                                    >
+                                      <Trash2 className="h-3 w-3" />
+                                    </Button>
+                                  </>
                                 )}
                               </div>
 
