@@ -11,6 +11,7 @@ import { Calendar } from "lucide-react";
 import { BoardFinanceProvider } from "../componenets/BoardFinanceContext";
 import { useUnsavedChangesGuard } from "../componenets/hooks/useUnsavedChangesGuard";
 import { UnsavedChangesDialog } from "../componenets/components/UnsavedChangesDialog";
+import { FeedbackButton } from "@/components/ui/feedback-button";
 
 export default function DashboardBoardPage() {
   const [isLoading, setIsLoading] = useState(true);
@@ -675,6 +676,15 @@ export default function DashboardBoardPage() {
                   <div className="flex items-center justify-end lg:space-x-3 lg:space-y-0 flex-[2]">
                     {/* Dashboard Controls */}
                     <div className="flex items-center space-x-3 ml-4">
+                      {/* Visual Board Feedback */}
+                      <FeedbackButton
+                        feedbackType="page"
+                        targetId="visual-board-page"
+                        targetName="Visual Board page"
+                        variant="outline"
+                        size="sm"
+                        iconOnly
+                      />
                       {/* Data Range */}
                       <div className="flex items-center text-xs sm:text-sm text-muted-foreground">
                         <Calendar className="h-4 w-4 mr-2" />
