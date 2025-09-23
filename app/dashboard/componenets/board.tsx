@@ -75,8 +75,6 @@ import { useBoardFinanceContext } from "./BoardFinanceContext";
 import CommandPalette from "./CommandPalette";
 import { createClient } from "@/utils/supabase/client";
 import BoardBlockRenderer from "./BoardBlockRenderer";
-import { Underdog } from "next/font/google";
-import ReactGridLayout from "react-grid-layout";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 // const BoardBlockRenderer = React.lazy(() => import("./BoardBlockRenderer"));
 
@@ -107,7 +105,6 @@ interface BoardProps {
   elements?: BoardElement[];
   periodConfig?: any;
   layoutConfig?: any;
-  onUnsavedChangesChange?: (hasChanges: boolean) => void;
 }
 
 // Extended block option interface to include disabled state and size constraints
@@ -210,9 +207,9 @@ const blockOptions = [
     category: "financial",
     defaultWidth: 3,
     defaultHeight: 2,
-    minWidth: 2,
+    minWidth: 1,
     maxWidth: 5,
-    minHeight: 2,
+    minHeight: 1,
     maxHeight: 4,
   },
   {
@@ -222,11 +219,11 @@ const blockOptions = [
     icon: "BarChart3",
     category: "financial",
     defaultWidth: 6,
-    defaultHeight: 7,
+    defaultHeight: 5,
     minWidth: 6,
     maxWidth: 8,
-    minHeight: 7,
-    maxHeight: 9,
+    minHeight: 5,
+    maxHeight: 6,
   },
   // {
   //   type: "yearlyPerformance",
@@ -251,7 +248,7 @@ const blockOptions = [
     defaultHeight: 4,
     minWidth: 4,
     maxWidth: 6,
-    minHeight: 7,
+    minHeight: 8,
     maxHeight: 8,
   },
   {
@@ -264,7 +261,7 @@ const blockOptions = [
     defaultHeight: 8,
     minWidth: 4,
     maxWidth: 6,
-    minHeight: 7,
+    minHeight: 8,
     maxHeight: 8,
   },
   {
@@ -277,7 +274,7 @@ const blockOptions = [
     defaultHeight: 8,
     minWidth: 4,
     maxWidth: 6,
-    minHeight: 7,
+    minHeight: 8,
     maxHeight: 8,
   },
 
@@ -292,7 +289,7 @@ const blockOptions = [
     defaultHeight: 4,
     minWidth: 4,
     maxWidth: 8,
-    minHeight: 3,
+    minHeight: 4,
     maxHeight: 5,
   },
   {
@@ -305,8 +302,8 @@ const blockOptions = [
     defaultHeight: 4,
     minWidth: 4,
     maxWidth: 8,
-    minHeight: 3,
-    maxHeight: 4,
+    minHeight: 4,
+    maxHeight: 5,
   },
   {
     type: "expensesChart",
@@ -318,8 +315,8 @@ const blockOptions = [
     defaultHeight: 4,
     minWidth: 4,
     maxWidth: 8,
-    minHeight: 3,
-    maxHeight: 4,
+    minHeight: 4,
+    maxHeight: 5,
   },
   {
     type: "profitabilityGraph",
@@ -327,12 +324,12 @@ const blockOptions = [
     description: "Revenue vs costs breakeven analysis",
     icon: "TrendingUp",
     category: "analytics",
-    defaultWidth: 6,
-    defaultHeight: 3,
+    defaultWidth: 8,
+    defaultHeight: 5,
     minWidth: 4,
     maxWidth: 8,
     minHeight: 4,
-    maxHeight: 4,
+    maxHeight: 5,
   },
   // {
   //   type: "futureOutlook",
@@ -356,11 +353,11 @@ const blockOptions = [
     icon: "Folder",
     category: "gl-accounts",
     defaultWidth: 6,
-    defaultHeight: 3,
+    defaultHeight: 4,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
-    maxHeight: 4,
+    maxHeight: 8,
   },
   // {
   //   type: "glAccountComparison",
@@ -386,7 +383,7 @@ const blockOptions = [
     defaultHeight: 4,
     minWidth: 4,
     maxWidth: 8,
-    minHeight: 3,
+    minHeight: 4,
     maxHeight: 5,
   },
   {
@@ -412,7 +409,7 @@ const blockOptions = [
     defaultHeight: 4,
     minWidth: 4,
     maxWidth: 8,
-    minHeight: 3,
+    minHeight: 4,
     maxHeight: 5,
   },
   {
@@ -425,7 +422,7 @@ const blockOptions = [
     defaultHeight: 4,
     minWidth: 4,
     maxWidth: 8,
-    minHeight: 3,
+    minHeight: 4,
     maxHeight: 5,
   },
 
@@ -440,7 +437,7 @@ const blockOptions = [
     defaultHeight: 2,
     minWidth: 2,
     maxWidth: 5,
-    minHeight: 1,
+    minHeight: 2,
     maxHeight: 5,
   },
   {
@@ -453,7 +450,7 @@ const blockOptions = [
     defaultHeight: 2,
     minWidth: 2,
     maxWidth: 5,
-    minHeight: 1,
+    minHeight: 2,
     maxHeight: 5,
   },
   {
@@ -466,7 +463,7 @@ const blockOptions = [
     defaultHeight: 2,
     minWidth: 2,
     maxWidth: 5,
-    minHeight: 1,
+    minHeight: 2,
     maxHeight: 5,
   },
   {
@@ -479,7 +476,7 @@ const blockOptions = [
     defaultHeight: 2,
     minWidth: 2,
     maxWidth: 5,
-    minHeight: 1,
+    minHeight: 2,
     maxHeight: 5,
   },
   {
@@ -488,12 +485,12 @@ const blockOptions = [
     description: "Accounts receivable days metric with sparkline and trends",
     icon: "CreditCard",
     category: "kpi-cards",
-    defaultWidth: 2,
-    defaultHeight: 2,
-    minWidth: 2,
-    maxWidth: 4,
+    defaultWidth: 4,
+    defaultHeight: 3,
+    minWidth: 3,
+    maxWidth: 8,
     minHeight: 2,
-    maxHeight: 4,
+    maxHeight: 6,
   },
   {
     type: "inventoryDays",
@@ -501,12 +498,12 @@ const blockOptions = [
     description: "Inventory days metric with sparkline and trends",
     icon: "Package",
     category: "kpi-cards",
-    defaultWidth: 2,
-    defaultHeight: 2,
-    minWidth: 2,
-    maxWidth: 4,
+    defaultWidth: 4,
+    defaultHeight: 3,
+    minWidth: 3,
+    maxWidth: 8,
     minHeight: 2,
-    maxHeight: 4,
+    maxHeight: 6,
   },
   {
     type: "accountsPayableDays",
@@ -514,12 +511,12 @@ const blockOptions = [
     description: "Accounts payable days metric with sparkline and trends",
     icon: "CreditCard",
     category: "kpi-cards",
-    defaultWidth: 2,
-    defaultHeight: 2,
-    minWidth: 2,
-    maxWidth: 4,
+    defaultWidth: 4,
+    defaultHeight: 3,
+    minWidth: 3,
+    maxWidth: 8,
     minHeight: 2,
-    maxHeight: 4,
+    maxHeight: 6,
   },
   {
     type: "assetTurnover",
@@ -527,12 +524,12 @@ const blockOptions = [
     description: "Asset turnover metric with sparkline and trends",
     icon: "Activity",
     category: "kpi-cards",
-    defaultWidth: 2,
-    defaultHeight: 2,
-    minWidth: 2,
-    maxWidth: 4,
+    defaultWidth: 4,
+    defaultHeight: 3,
+    minWidth: 3,
+    maxWidth: 8,
     minHeight: 2,
-    maxHeight: 4,
+    maxHeight: 6,
   },
 
   // Footer
@@ -597,10 +594,10 @@ const iconComponents = {
 // Default layout configuration constants
 const defaultBreakpoints = { lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 };
 const defaultCols = { lg: 12, md: 10, sm: 6, xs: 4, xxs: 2 };
-const defaultRowHeight = 150; // Increased from 100 to make elements appear larger
+const defaultRowHeight = 100;
 
 const defaultResizeConfig = {
-  minW: 3, // Increased from 2 to prevent elements from becoming too small for readable text
+  minW: 2,
   minH: 2,
   maxW: 12,
   maxH: 8,
@@ -1401,8 +1398,8 @@ export default function Board({
         type: "glAccountChart",
         title: "GL Account Chart",
         description: "Compare GL account groups from financial statements",
-        width: 6,
-        height: 3,
+        width: 12,
+        height: 4,
         gridPosition: { x: 0, y: 29 },
         category: "gl-accounts",
         isVisible: true,
@@ -1424,7 +1421,7 @@ export default function Board({
         title: "Total Revenue",
         description: "Total revenue metric with sparkline and trends",
         width: 3,
-        height: 1,
+        height: 2,
         gridPosition: { x: 0, y: 0 },
         category: "kpi-cards",
         isVisible: true,
@@ -1438,7 +1435,7 @@ export default function Board({
         title: "Cash on Hand",
         description: "Cash on hand metric with sparkline and trends",
         width: 3,
-        height: 1,
+        height: 2,
         gridPosition: { x: 3, y: 0 },
         category: "kpi-cards",
         isVisible: true,
@@ -1452,7 +1449,7 @@ export default function Board({
         title: "Gross Profit Margin",
         description: "Gross profit margin metric with sparkline and trends",
         width: 3,
-        height: 1,
+        height: 2,
         gridPosition: { x: 6, y: 0 },
         category: "kpi-cards",
         isVisible: true,
@@ -1467,7 +1464,7 @@ export default function Board({
         description:
           "Net profit after tax margin metric with sparkline and trends",
         width: 3,
-        height: 1,
+        height: 2,
         gridPosition: { x: 9, y: 0 },
         category: "kpi-cards",
         isVisible: true,
@@ -1483,7 +1480,7 @@ export default function Board({
         title: "Revenue Chart",
         description: "Revenue growth trends over time",
         width: 6,
-        height: 3,
+        height: 5,
         gridPosition: { x: 0, y: 2 },
         category: "analytics",
         isVisible: true,
@@ -1497,7 +1494,7 @@ export default function Board({
         title: "Expenses Chart",
         description: "Operating expenses trends and analysis",
         width: 6,
-        height: 3,
+        height: 5,
         gridPosition: { x: 6, y: 2 },
         category: "analytics",
         isVisible: true,
@@ -1513,7 +1510,7 @@ export default function Board({
         title: "COGS Chart",
         description: "Cost of goods sold trends and analysis",
         width: 8,
-        height: 3,
+        height: 5,
         gridPosition: { x: 0, y: 6 },
         category: "analytics",
         isVisible: true,
@@ -1527,7 +1524,7 @@ export default function Board({
         title: "Financial Analysis",
         description: "Comprehensive analysis of financial performance",
         width: 4,
-        height: 3,
+        height: 4,
         gridPosition: { x: 8, y: 6 },
         category: "content",
         isVisible: true,
@@ -1543,7 +1540,7 @@ export default function Board({
         title: "Income Statement",
         description: "Revenue and expense breakdown",
         width: 4,
-        height: 7,
+        height: 8,
         gridPosition: { x: 0, y: 10 },
         category: "financial",
         isVisible: true,
@@ -1558,7 +1555,7 @@ export default function Board({
         description:
           "This balance sheet presents the company's financial position at the end of the reporting period.",
         width: 4,
-        height: 7,
+        height: 8,
         gridPosition: { x: 4, y: 10 },
         category: "financial",
         isVisible: true,
@@ -1572,7 +1569,7 @@ export default function Board({
         title: "Cash Flow Statement Analysis",
         description: "Cash flow analysis by activity type",
         width: 4,
-        height: 7,
+        height: 8,
         gridPosition: { x: 8, y: 10 },
         category: "financial",
         isVisible: true,
@@ -1588,7 +1585,7 @@ export default function Board({
         title: "KPI Profitability Chart",
         description: "Profitability metrics visualization with trend analysis",
         width: 6,
-        height: 3,
+        height: 5,
         gridPosition: { x: 0, y: 18 },
         category: "kpi",
         isVisible: true,
@@ -1602,7 +1599,7 @@ export default function Board({
         title: "KPI Liquidity Chart",
         description: "Liquidity metrics and trends",
         width: 6,
-        height: 3,
+        height: 5,
         gridPosition: { x: 6, y: 18 },
         category: "kpi",
         isVisible: true,
@@ -1618,7 +1615,7 @@ export default function Board({
         title: "KPI Efficiency Chart",
         description: "Efficiency metrics chart",
         width: 6,
-        height: 3,
+        height: 5,
         gridPosition: { x: 0, y: 22 },
         category: "kpi",
         isVisible: true,
