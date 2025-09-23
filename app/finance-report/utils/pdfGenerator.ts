@@ -1037,6 +1037,40 @@ export async function generatePDF({
             background: white !important;
             border: 1px solid #e5e7eb !important;
           }
+
+
+          /* Specific targeting for shadcn Card components */
+          .pdf-generation .card,
+          .pdf-generation [data-card],
+          .pdf-generation [class*="border"],
+          .pdf-generation [class*="shadow"],
+          .pdf-generation [class*="bg-card"],
+          .pdf-generation [class*="rounded"] {
+            border: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            border-radius: 0 !important;
+          }
+
+          /* Target Revenue Chart specific structure */
+          .pdf-generation .report-section .card,
+          .pdf-generation .report-section [class*="card"],
+          .pdf-generation [class*="border-none"] {
+            border: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            border-radius: 0 !important;
+          }
+
+          /* Ultra aggressive - remove ALL borders and shadows */
+          .pdf-generation *,
+          .pdf-generation *::before,
+          .pdf-generation *::after {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+          }
+
     `;
     document.head.appendChild(pdfCaptureStyles);
 
