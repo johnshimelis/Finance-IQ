@@ -205,12 +205,12 @@ const blockOptions = [
     description: "Single financial metric in a clean card",
     icon: "Calculator",
     category: "financial",
-    defaultWidth: 4,
-    defaultHeight: 3,
-    minWidth: 3,
-    maxWidth: 6,
-    minHeight: 2,
-    maxHeight: 5,
+    defaultWidth: 3,
+    defaultHeight: 1,
+    minWidth: 2,
+    maxWidth: 5,
+    minHeight: 1,
+    maxHeight: 4,
   },
   {
     type: "metricsGroup",
@@ -218,12 +218,12 @@ const blockOptions = [
     description: "Multiple metrics in a simple grid",
     icon: "BarChart3",
     category: "financial",
-    defaultWidth: 6,
-    defaultHeight: 9,
+    defaultWidth: 8,
+    defaultHeight: 6,
     minWidth: 6,
-    maxWidth: 8,
-    minHeight: 5,
-    maxHeight: 9,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 8,
   },
   // {
   //   type: "yearlyPerformance",
@@ -245,10 +245,10 @@ const blockOptions = [
     icon: "FileBarChart",
     category: "financial",
     defaultWidth: 6,
-    defaultHeight: 4,
+    defaultHeight: 6,
     minWidth: 4,
-    maxWidth: 6,
-    minHeight: 8,
+    maxWidth: 8,
+    minHeight: 4,
     maxHeight: 8,
   },
   {
@@ -257,11 +257,11 @@ const blockOptions = [
     description: "Assets, liabilities and equity breakdown",
     icon: "FileBarChart",
     category: "financial",
-    defaultWidth: 4,
-    defaultHeight: 8,
+    defaultWidth: 6,
+    defaultHeight: 6,
     minWidth: 4,
-    maxWidth: 6,
-    minHeight: 8,
+    maxWidth: 8,
+    minHeight: 4,
     maxHeight: 8,
   },
   {
@@ -270,11 +270,11 @@ const blockOptions = [
     description: "Operating, investing, and financing activities",
     icon: "CreditCard",
     category: "financial",
-    defaultWidth: 4,
-    defaultHeight: 8,
+    defaultWidth: 6,
+    defaultHeight: 6,
     minWidth: 4,
-    maxWidth: 6,
-    minHeight: 8,
+    maxWidth: 8,
+    minHeight: 4,
     maxHeight: 8,
   },
 
@@ -285,12 +285,12 @@ const blockOptions = [
     description: "Visual revenue growth trends",
     icon: "LineChart",
     category: "analytics",
-    defaultWidth: 8,
-    defaultHeight: 4,
+    defaultWidth: 6,
+    defaultHeight: 3,
     minWidth: 4,
-    maxWidth: 8,
-    minHeight: 4,
-    maxHeight: 5,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 6,
   },
   {
     type: "cogsChart",
@@ -301,9 +301,9 @@ const blockOptions = [
     defaultWidth: 6,
     defaultHeight: 4,
     minWidth: 4,
-    maxWidth: 8,
-    minHeight: 4,
-    maxHeight: 5,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 6,
   },
   {
     type: "expensesChart",
@@ -312,11 +312,11 @@ const blockOptions = [
     icon: "Receipt",
     category: "analytics",
     defaultWidth: 6,
-    defaultHeight: 4,
+    defaultHeight: 3,
     minWidth: 4,
-    maxWidth: 8,
-    minHeight: 4,
-    maxHeight: 5,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 6,
   },
   {
     type: "profitabilityGraph",
@@ -326,10 +326,10 @@ const blockOptions = [
     category: "analytics",
     defaultWidth: 8,
     defaultHeight: 5,
-    minWidth: 4,
-    maxWidth: 8,
+    minWidth: 6,
+    maxWidth: 12,
     minHeight: 4,
-    maxHeight: 5,
+    maxHeight: 6,
   },
   // {
   //   type: "futureOutlook",
@@ -355,9 +355,9 @@ const blockOptions = [
     defaultWidth: 6,
     defaultHeight: 4,
     minWidth: 4,
-    maxWidth: 12,
+    maxWidth: 10,
     minHeight: 3,
-    maxHeight: 8,
+    maxHeight: 6,
   },
   // {
   //   type: "glAccountComparison",
@@ -382,9 +382,9 @@ const blockOptions = [
     defaultWidth: 6,
     defaultHeight: 4,
     minWidth: 4,
-    maxWidth: 8,
-    minHeight: 4,
-    maxHeight: 5,
+    maxWidth: 10,
+    minHeight: 3,
+    maxHeight: 6,
   },
   {
     type: "kpiProfitabilityTable",
@@ -393,11 +393,11 @@ const blockOptions = [
     icon: "Table",
     category: "kpi",
     defaultWidth: 6,
-    defaultHeight: 4,
+    defaultHeight: 5,
     minWidth: 4,
-    maxWidth: 8,
+    maxWidth: 10,
     minHeight: 4,
-    maxHeight: 5,
+    maxHeight: 8,
   },
   {
     type: "kpiLiquidityChart",
@@ -408,9 +408,9 @@ const blockOptions = [
     defaultWidth: 6,
     defaultHeight: 4,
     minWidth: 4,
-    maxWidth: 8,
-    minHeight: 4,
-    maxHeight: 5,
+    maxWidth: 10,
+    minHeight: 3,
+    maxHeight: 6,
   },
   {
     type: "kpiEfficiencyChart",
@@ -421,9 +421,9 @@ const blockOptions = [
     defaultWidth: 6,
     defaultHeight: 4,
     minWidth: 4,
-    maxWidth: 8,
-    minHeight: 4,
-    maxHeight: 5,
+    maxWidth: 10,
+    minHeight: 3,
+    maxHeight: 6,
   },
 
   // Individual KPI Cards
@@ -433,12 +433,12 @@ const blockOptions = [
     description: "Total revenue metric with sparkline and trends",
     icon: "DollarSign",
     category: "kpi-cards",
-    defaultWidth: 2,
-    defaultHeight: 2,
+    defaultWidth: 3,
+    defaultHeight: 1,
     minWidth: 2,
-    maxWidth: 5,
-    minHeight: 2,
-    maxHeight: 5,
+    maxWidth: 4,
+    minHeight: 1,
+    maxHeight: 3,
   },
   {
     type: "grossProfitMarginCard",
@@ -446,12 +446,12 @@ const blockOptions = [
     description: "Gross profit margin metric with sparkline and trends",
     icon: "TrendingUp",
     category: "kpi-cards",
-    defaultWidth: 2,
-    defaultHeight: 2,
+    defaultWidth: 3,
+    defaultHeight: 1,
     minWidth: 2,
-    maxWidth: 5,
-    minHeight: 2,
-    maxHeight: 5,
+    maxWidth: 4,
+    minHeight: 1,
+    maxHeight: 3,
   },
   {
     type: "netProfitMarginCard",
@@ -459,12 +459,12 @@ const blockOptions = [
     description: "Net profit after tax margin metric with sparkline and trends",
     icon: "TrendingUp",
     category: "kpi-cards",
-    defaultWidth: 2,
-    defaultHeight: 2,
+    defaultWidth: 3,
+    defaultHeight: 1,
     minWidth: 2,
-    maxWidth: 5,
-    minHeight: 2,
-    maxHeight: 5,
+    maxWidth: 4,
+    minHeight: 1,
+    maxHeight: 3,
   },
   {
     type: "cashOnHandCard",
@@ -472,12 +472,12 @@ const blockOptions = [
     description: "Cash on hand metric with sparkline and trends",
     icon: "Banknote",
     category: "kpi-cards",
-    defaultWidth: 2,
-    defaultHeight: 2,
+    defaultWidth: 3,
+    defaultHeight: 1,
     minWidth: 2,
-    maxWidth: 5,
-    minHeight: 2,
-    maxHeight: 5,
+    maxWidth: 4,
+    minHeight: 1,
+    maxHeight: 3,
   },
   {
     type: "accountsReceivableDays",
@@ -485,12 +485,12 @@ const blockOptions = [
     description: "Accounts receivable days metric with sparkline and trends",
     icon: "CreditCard",
     category: "kpi-cards",
-    defaultWidth: 4,
-    defaultHeight: 3,
+    defaultWidth: 3,
+    defaultHeight: 2,
     minWidth: 3,
-    maxWidth: 8,
+    maxWidth: 5,
     minHeight: 2,
-    maxHeight: 6,
+    maxHeight: 4,
   },
   {
     type: "inventoryDays",
@@ -498,12 +498,12 @@ const blockOptions = [
     description: "Inventory days metric with sparkline and trends",
     icon: "Package",
     category: "kpi-cards",
-    defaultWidth: 4,
-    defaultHeight: 3,
+    defaultWidth: 3,
+    defaultHeight: 2,
     minWidth: 3,
-    maxWidth: 8,
+    maxWidth: 5,
     minHeight: 2,
-    maxHeight: 6,
+    maxHeight: 4,
   },
   {
     type: "accountsPayableDays",
@@ -511,12 +511,12 @@ const blockOptions = [
     description: "Accounts payable days metric with sparkline and trends",
     icon: "CreditCard",
     category: "kpi-cards",
-    defaultWidth: 4,
-    defaultHeight: 3,
+    defaultWidth: 3,
+    defaultHeight: 2,
     minWidth: 3,
-    maxWidth: 8,
+    maxWidth: 5,
     minHeight: 2,
-    maxHeight: 6,
+    maxHeight: 4,
   },
   {
     type: "assetTurnover",
@@ -524,12 +524,12 @@ const blockOptions = [
     description: "Asset turnover metric with sparkline and trends",
     icon: "Activity",
     category: "kpi-cards",
-    defaultWidth: 4,
-    defaultHeight: 3,
+    defaultWidth: 3,
+    defaultHeight: 2,
     minWidth: 3,
-    maxWidth: 8,
+    maxWidth: 5,
     minHeight: 2,
-    maxHeight: 6,
+    maxHeight: 4,
   },
 
   // Footer
@@ -1421,7 +1421,7 @@ export default function Board({
         title: "Total Revenue",
         description: "Total revenue metric with sparkline and trends",
         width: 3,
-        height: 2,
+        height: 1,
         gridPosition: { x: 0, y: 0 },
         category: "kpi-cards",
         isVisible: true,
@@ -1435,7 +1435,7 @@ export default function Board({
         title: "Cash on Hand",
         description: "Cash on hand metric with sparkline and trends",
         width: 3,
-        height: 2,
+        height: 1,
         gridPosition: { x: 3, y: 0 },
         category: "kpi-cards",
         isVisible: true,
@@ -1449,7 +1449,7 @@ export default function Board({
         title: "Gross Profit Margin",
         description: "Gross profit margin metric with sparkline and trends",
         width: 3,
-        height: 2,
+        height: 1,
         gridPosition: { x: 6, y: 0 },
         category: "kpi-cards",
         isVisible: true,
@@ -1464,7 +1464,7 @@ export default function Board({
         description:
           "Net profit after tax margin metric with sparkline and trends",
         width: 3,
-        height: 2,
+        height: 1,
         gridPosition: { x: 9, y: 0 },
         category: "kpi-cards",
         isVisible: true,
@@ -1480,7 +1480,7 @@ export default function Board({
         title: "Revenue Chart",
         description: "Revenue growth trends over time",
         width: 6,
-        height: 5,
+        height: 4,
         gridPosition: { x: 0, y: 2 },
         category: "analytics",
         isVisible: true,
@@ -1494,7 +1494,7 @@ export default function Board({
         title: "Expenses Chart",
         description: "Operating expenses trends and analysis",
         width: 6,
-        height: 5,
+        height: 4,
         gridPosition: { x: 6, y: 2 },
         category: "analytics",
         isVisible: true,
@@ -1510,7 +1510,7 @@ export default function Board({
         title: "COGS Chart",
         description: "Cost of goods sold trends and analysis",
         width: 8,
-        height: 5,
+        height: 4,
         gridPosition: { x: 0, y: 6 },
         category: "analytics",
         isVisible: true,
@@ -1540,7 +1540,7 @@ export default function Board({
         title: "Income Statement",
         description: "Revenue and expense breakdown",
         width: 4,
-        height: 8,
+        height: 7,
         gridPosition: { x: 0, y: 10 },
         category: "financial",
         isVisible: true,
@@ -1555,7 +1555,7 @@ export default function Board({
         description:
           "This balance sheet presents the company's financial position at the end of the reporting period.",
         width: 4,
-        height: 8,
+        height: 7,
         gridPosition: { x: 4, y: 10 },
         category: "financial",
         isVisible: true,
@@ -1569,7 +1569,7 @@ export default function Board({
         title: "Cash Flow Statement Analysis",
         description: "Cash flow analysis by activity type",
         width: 4,
-        height: 8,
+        height: 7,
         gridPosition: { x: 8, y: 10 },
         category: "financial",
         isVisible: true,
@@ -1585,7 +1585,7 @@ export default function Board({
         title: "KPI Profitability Chart",
         description: "Profitability metrics visualization with trend analysis",
         width: 6,
-        height: 5,
+        height: 3,
         gridPosition: { x: 0, y: 18 },
         category: "kpi",
         isVisible: true,
@@ -1599,7 +1599,7 @@ export default function Board({
         title: "KPI Liquidity Chart",
         description: "Liquidity metrics and trends",
         width: 6,
-        height: 5,
+        height: 3,
         gridPosition: { x: 6, y: 18 },
         category: "kpi",
         isVisible: true,
@@ -1615,7 +1615,7 @@ export default function Board({
         title: "KPI Efficiency Chart",
         description: "Efficiency metrics chart",
         width: 6,
-        height: 5,
+        height: 3,
         gridPosition: { x: 0, y: 22 },
         category: "kpi",
         isVisible: true,
@@ -3622,72 +3622,7 @@ export default function Board({
                       cols={cols}
                       rowHeight={rowHeight}
                       onLayoutChange={(layout, allLayouts) => {
-                        // Apply constraints to each layout item
-                        // const constrainedLayout = layout.map((item: any) => {
-                        //   const element = elements.find(
-                        //     (el) => el.id === item.i
-                        //   );
-                        //   const blockOption = blockOptions.find(
-                        //     (opt) => opt.type === element?.type
-                        //   );
-
-                        //   // Get constraints
-                        //   const minW =
-                        //     element?.minWidth ||
-                        //     blockOption?.minWidth ||
-                        //     resizeConfig.minW;
-                        //   const maxW =
-                        //     element?.maxWidth ||
-                        //     blockOption?.maxWidth ||
-                        //     resizeConfig.maxW;
-                        //   const minH =
-                        //     element?.minHeight ||
-                        //     blockOption?.minHeight ||
-                        //     resizeConfig.minH;
-                        //   const maxH =
-                        //     element?.maxHeight ||
-                        //     blockOption?.maxHeight ||
-                        //     resizeConfig.maxH;
-
-                        //   // Apply constraints
-                        //   const constrainedW = Math.max(
-                        //     minW,
-                        //     Math.min(maxW, item.w)
-                        //   );
-                        //   const constrainedH = Math.max(
-                        //     minH,
-                        //     Math.min(maxH, item.h)
-                        //   );
-
-                        //   return {
-                        //     ...item,
-                        //     w: constrainedW,
-                        //     h: constrainedH,
-                        //     minW,
-                        //     maxW,
-                        //     minH,
-                        //     maxH,
-                        //   };
-                        // });
-
                         setLayouts(allLayouts);
-
-                        setElements((prevElements) => {
-                          const updatedElements = prevElements.map((element) => {
-                            const layoutItem = layout.find((item: any) => item.i === element.id);
-                            if (layoutItem) {
-                              return {
-                                ...element,
-                                x: layoutItem.x,
-                                y: layoutItem.y,
-                                width: layoutItem.w,
-                                height: layoutItem.h,
-                              };
-                            }
-                            return element;
-                          });
-                          return updatedElements;
-                        });
                       }}
                       onResizeStart={handleResizeStart}
                       onResize={handleResizeWithSnap}
