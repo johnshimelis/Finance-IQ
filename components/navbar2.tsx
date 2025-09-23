@@ -202,7 +202,7 @@ export default function Navbar() {
         {/* Mobile Menu Button - Only visible below 1080px (using lg breakpoint which is 1024px) */}
         <button
           onClick={toggleMobileMenu}
-          className="ml-4 md:hidden p-2 rounded-md hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20 transition-colors"
+          className="ml-4 lg:hidden p-2 rounded-md hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20 transition-colors"
           aria-label="Toggle mobile menu"
         >
           {mobileMenuOpen ? (
@@ -263,7 +263,7 @@ export default function Navbar() {
 
       {/* Mobile Navigation Menu - Only visible below 1080px (using lg breakpoint which is 1024px) when hamburger is open */}
       {mobileMenuOpen && (
-        <div className="absolute top-14 left-0 right-0 bg-[#081D40] dark:bg-gray-800 border-t border-[#0074C7]/20 dark:border-gray-600 md:hidden z-[999999999]">
+        <div className="absolute top-14 left-0 right-0 bg-[#081D40] dark:bg-gray-800 border-t border-[#0074C7]/20 dark:border-gray-600 lg:hidden z-[999999999]">
           <nav className="px-4 py-2">
             <ul className="space-y-2">
               {navItems.map((tab) => (
