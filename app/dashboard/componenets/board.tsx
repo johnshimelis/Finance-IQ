@@ -4018,26 +4018,26 @@ export default function Board({
                               }
                               disabled={isDisabled}
                               className={`flex flex-col items-start p-4 border-2 rounded-lg transition-colors text-left ${isDisabled
-                                ? "border-gray-100 bg-gray-50 cursor-not-allowed opacity-50"
-                                : "border-gray-200 hover:border-blue-300 hover:bg-blue-50"
+                                ? "border-gray-100 bg-muted cursor-not-allowed opacity-50"
+                                : "border-border hover:border-blue-300 hover:bg-blue-50 dark:bg-blue-900/20"
                                 }`}
                             >
                               <div className="flex items-center gap-3 mb-3">
                                 <div
-                                  className={`p-2 rounded-lg ${isDisabled ? "bg-gray-200" : "bg-gray-100"
+                                  className={`p-2 rounded-lg ${isDisabled ? "bg-secondary" : "bg-secondary"
                                     }`}
                                 >
                                   <IconComponent
                                     className={`h-5 w-5 ${isDisabled
-                                      ? "text-gray-400"
-                                      : "text-gray-600"
+                                      ? "text-muted-foreground"
+                                      : "text-muted-foreground"
                                       }`}
                                   />
                                 </div>
                                 <div
                                   className={`text-sm font-medium ${isDisabled
-                                    ? "text-gray-400"
-                                    : "text-gray-900"
+                                    ? "text-muted-foreground"
+                                    : "text-foreground"
                                     }`}
                                 >
                                   {option.label}
