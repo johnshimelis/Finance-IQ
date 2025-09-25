@@ -178,21 +178,23 @@ function FinancialDashboardPreview() {
       </div>
 
       {/* Large Oracle NetSuite Logo - Prominent Display */}
-      <div className="absolute top-0 right-0 bg-white dark:bg-gray-800 rounded-2xl p-6 md:p-8 shadow-2xl border border-border dark:border-gray-700 z-10">
+      <div className="absolute top-[20px] right-20 bg-white dark:bg-white rounded-2xl p-8 md:p-12 shadow-2xl border border-border dark:border-gray-700 z-20">
         <div className="flex flex-col items-center space-y-2">
+
           <Image
-            src="/Design 2_logo@4x.png"
+            src="/Improved Logo@4x.png"
             alt="Oracle NetSuite"
             width={280}
             height={80}
             className="h-12 md:h-16 w-auto"
+
           />
-          {/* <div className="text-center">
-            <div className="text-[#3788d8] font-bold text-base md:text-lg">
-              Powered by Oracle
+          {/* <div className="flex flex-col items-start">
+            <div className="text-[#081D40] font-medium text-2xl md:text-3xl tracking-tight">
+              ORACLE
             </div>
-            <div className="text-muted-foreground text-xs md:text-sm">
-              Enterprise ERP Integration
+            <div className="text-[#081D40] font-bold text-3xl md:text-4xl leading-tight -mt-1">
+              NetSuite
             </div>
           </div> */}
         </div>

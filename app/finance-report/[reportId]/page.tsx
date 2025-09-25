@@ -155,7 +155,7 @@ export default function EditReportPage() {
 
   // Handle back to dashboard
   const handleBackToDashboard = () => {
-    router.push('/finance-report')
+    router.push('/dashboard/finance-report')
   }
 
   // Fetch saved reports

@@ -101,7 +101,7 @@ export default function PortfolioSection() {
               </div> */}
 
               <Image
-                src="/Design 2@4x.png"
+                src="/Improved Bigger BG@4x.png"
                 alt="NetSuite Integration Dashboard"
                 width={600}
                 height={400}

@@ -522,7 +522,7 @@ const handleSendInvites = async () => {
             </Button>
           )}
 
-          {canShare && (
+          {/* {canShare && (
             <Button
               onClick={handleShare}
               variant="outline"
@@ -533,7 +533,7 @@ const handleSendInvites = async () => {
               <Share2 className="w-4 h-4" />
               Share Report
             </Button>
-          )}
+          )} */}
 
 
           {canDownload && (

@@ -79,9 +79,7 @@ export default function FinanceReportPage() {
 
   // Handle back to dashboard
   const handleBackToDashboard = () => {
-    setCurrentView("dashboard");
-    setSelectedTemplate(null);
-    setTemplateBlocks([]);
+    router.push("/dashboard/finance-report");
   };
 
   // Handle create from scratch

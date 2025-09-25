@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
     const { data: { user }, error: authError } = await supabase.auth.getUser()
 
     if (authError || !user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: '' }, { status: 401 })
     }
 
     // Get all chat sessions for the user, ordered by last message
@@ -29,6 +29,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
+
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient()
@@ -37,6 +38,7 @@ export async function POST(request: NextRequest) {
     if (authError || !user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
 
     const body = await request.json()
     const { session_name, messages } = body
@@ -83,6 +85,7 @@ export async function PUT(request: NextRequest) {
     if (!session_id) {
       return NextResponse.json({ error: 'Session ID is required' }, { status: 400 })
     }
+
 
     // Update existing chat session
     const updateData: any = {}
@@ -146,4 +149,4 @@ export async function DELETE(request: NextRequest) {
     console.error('Unexpected error:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
-} 
+}
