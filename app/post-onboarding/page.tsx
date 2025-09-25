@@ -411,7 +411,7 @@ export default function PostOnboardingPage() {
                                     onClick={() =>
                                       handleSelectInstance(
                                         instance,
-                                        `/finance-report`
+                                        `/dashboard/finance-report`
                                       )
                                     }
                                   >

@@ -4219,11 +4219,12 @@ function ForecastPageContent({
 
   return (
     <div className="flex flex-col h-screen bg-muted">
-      <NetSuiteExpirationBar />
+      {/* <NetSuiteExpirationBar /> */}
 
       <BlurryFeature
         message="Forecast page under construction"
         subMessage="Forecast analysis feature is currently being developed"
+        className={"hidden"}
       >
 
       <div className="flex flex-1 overflow-hidden">

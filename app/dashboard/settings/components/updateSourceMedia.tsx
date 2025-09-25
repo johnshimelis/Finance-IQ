@@ -1655,61 +1655,6 @@ export default function UpdateSourceData() {
               </div>
             </div>
 
-            {/* Sync History */}
-            <div className="bg-white border border-border rounded-lg shadow-sm">
-              <div className="px-4 py-3 border-b border-border">
-                <div className="flex items-center space-x-2">
-                  <Clock className="w-4 h-4 text-muted-foreground" />
-                  <h3 className="font-semibold text-foreground">Last Sync</h3>
-                </div>
-              </div>
-              <div className="p-4">
-                {selectedInstance?.id ? (
-                  <>
-                    <p className="text-sm text-foreground mb-3 break-words">
-                      {lastUpdatedFull}
-                    </p>
-                    {savedToSupabase && (
-                      <div className="bg-[#0074C7]/10 border border-[#0074C7]/20 rounded-lg p-3">
-                        <div className="flex items-center">
-                          <CheckCircle className="w-4 h-4 text-[#0074C7] mr-2 flex-shrink-0" />
-                          <span className="text-sm font-medium text-[#0074C7]">
-                            Data synchronized successfully
-                          </span>
-                        </div>
-                      </div>
-                    )}
-                    <p className="text-xs text-muted-foreground mt-2 truncate">
-                      Instance: {selectedInstance.netsuite_company}
-                    </p>
-                  </>
-                ) : (
-                  <div className="text-center py-4">
-                    <p className="text-sm text-muted-foreground">
-                      Select an instance to view sync history
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Error Display */}
-            {(error || storageError) && (
-              <div className="bg-white border border-red-200 dark:border-red-800 rounded-lg shadow-sm">
-                <div className="px-4 py-3 border-b border-red-200 dark:border-red-800">
-                  <div className="flex items-center space-x-2">
-                    <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
-                    <h3 className="font-semibold text-red-900">System Alert</h3>
-                  </div>
-                </div>
-                <div className="p-4">
-                  <p className="text-sm text-red-800 break-words">
-                    {error || storageError}
-                  </p>
-                </div>
-              </div>
-            )}
-
             {/* NetSuite Connection Controls */}
             <div className="bg-white border border-border rounded-lg shadow-sm">
               <div className="px-4 py-3 border-b border-border">
@@ -1791,6 +1736,63 @@ export default function UpdateSourceData() {
                 )}
               </div>
             </div>
+
+            {/* Sync History */}
+            <div className="bg-white border border-border rounded-lg shadow-sm">
+              <div className="px-4 py-3 border-b border-border">
+                <div className="flex items-center space-x-2">
+                  <Clock className="w-4 h-4 text-muted-foreground" />
+                  <h3 className="font-semibold text-foreground">Last Sync</h3>
+                </div>
+              </div>
+              <div className="p-4">
+                {selectedInstance?.id ? (
+                  <>
+                    <p className="text-sm text-foreground mb-3 break-words">
+                      {lastUpdatedFull}
+                    </p>
+                    {savedToSupabase && (
+                      <div className="bg-[#0074C7]/10 border border-[#0074C7]/20 rounded-lg p-3">
+                        <div className="flex items-center">
+                          <CheckCircle className="w-4 h-4 text-[#0074C7] mr-2 flex-shrink-0" />
+                          <span className="text-sm font-medium text-[#0074C7]">
+                            Data synchronized successfully
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    <p className="text-xs text-muted-foreground mt-2 truncate">
+                      Instance: {selectedInstance.netsuite_company}
+                    </p>
+                  </>
+                ) : (
+                  <div className="text-center py-4">
+                    <p className="text-sm text-muted-foreground">
+                      Select an instance to view sync history
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Error Display */}
+            {(error || storageError) && (
+              <div className="bg-white border border-red-200 dark:border-red-800 rounded-lg shadow-sm">
+                <div className="px-4 py-3 border-b border-red-200 dark:border-red-800">
+                  <div className="flex items-center space-x-2">
+                    <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
+                    <h3 className="font-semibold text-red-900">System Alert</h3>
+                  </div>
+                </div>
+                <div className="p-4">
+                  <p className="text-sm text-red-800 break-words">
+                    {error || storageError}
+                  </p>
+                </div>
+              </div>
+            )}
+
+          
           </div>
         </div>
 

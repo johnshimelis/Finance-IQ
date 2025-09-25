@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { createClient } from "@/utils/supabase/client";
 import {
   Send,
@@ -12,6 +12,7 @@ import {
   FileText,
   RotateCcw,
   Edit2,
+  Menu,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FeedbackButton } from "@/components/ui/feedback-button";
@@ -20,12 +21,22 @@ import ChatSidebar from "./ChatSidebar";
 import { copyToClipboard, getClipboardErrorMessage } from "@/utils/clipboard";
 import BlurryFeature from "@/app/components/blurryFeature";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
+import { useMobileViewport } from "@/hooks/use-mobile-viewport";
+import {
+  ChartFactory,
+  extractChartRequests,
+  extractDashboardRequests,
+  detectChartsFromContent,
+  ChartRequest,
+  DashboardRequest,
+} from "./ChartFactory";
 
 interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: Date | string;
+  functionCalls?: any[]; // Chart and dashboard function calls
 }
 
 interface FinancialContext {
@@ -50,9 +61,19 @@ interface ChatSession {
 function FormattedMessage({
   content,
   messageId,
+  functionCalls,
+  isDemoMode,
+  renderCharts = true, // <-- NEW
+  userQuery,
+  availableMonths,
 }: {
   content: string;
   messageId?: string;
+  functionCalls?: any[];
+  isDemoMode?: boolean;
+  renderCharts?: boolean; // <-- NEW
+  userQuery?: string;
+  availableMonths?: string[];
 }) {
   const parseMarkdown = (text: string): string => {
     let html = text;
@@ -89,16 +110,15 @@ function FormattedMessage({
 
         if (headerCells.length === 0 || dataRows.length === 0) return match;
 
-        // Generate clean HTML table
+        // Generate clean HTML table with proper overflow handling
         let tableHtml = `<div class="my-6 mb-8 relative group">
-        <div class="overflow-x-auto rounded-lg shadow-md border border-border bg-white">
-          <table class="min-w-full divide-y divide-gray-300">`;
+        <div class="overflow-x-auto rounded-lg shadow-md border border-border bg-white max-w-full">
+          <table class="min-w-full divide-y divide-gray-300 table-fixed">`;
 
         // Header
-        tableHtml +=
-          '<thead class="bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50"><tr>';
+        tableHtml += '<thead class="bg-gray-100 dark:bg-gray-800"><tr>';
         headerCells.forEach((header) => {
-          tableHtml += `<th class="px-6 py-4 text-left text-xs font-bold text-foreground uppercase tracking-wider border-b-2 border-blue-200 dark:border-blue-800">${header}</th>`;
+          tableHtml += `<th class="px-3 py-3 text-left text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider border-b-2 border-gray-300 dark:border-gray-600 whitespace-nowrap">${header}</th>`;
         });
         tableHtml += "</tr></thead>";
 
@@ -145,9 +165,9 @@ function FormattedMessage({
                 "bg-secondary text-foreground";
               formattedCell = `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${colorClass}">${cell}</span>`;
             } else {
-              formattedCell = `<span class="text-foreground font-medium">${cell}</span>`;
+              formattedCell = `<span class="text-gray-700 font-medium">${cell}</span>`;
             }
-            tableHtml += `<td class="px-6 py-4 text-sm whitespace-nowrap">${formattedCell}</td>`;
+            tableHtml += `<td class="px-3 py-3 text-sm whitespace-nowrap">${formattedCell}</td>`;
           });
           tableHtml += "</tr>";
         });
@@ -176,6 +196,23 @@ function FormattedMessage({
       /\*\*([^*]+)\*\*/g,
       '<strong class="font-semibold text-[#0074C7] bg-[#0074C7]/10 px-1 py-0.5 rounded">$1</strong>'
     );
+
+    // Convert horizontal rules
+    html = html.replace(
+      /^---$/gm,
+      '<hr class="my-6 border-t border-gray-300 dark:border-gray-600"/>'
+    );
+    html = html.replace(
+      /^___$/gm,
+      '<hr class="my-6 border-t border-gray-300 dark:border-gray-600"/>'
+    );
+    html = html.replace(
+      /^\*\*\*$/gm,
+      '<hr class="my-6 border-t border-gray-300 dark:border-gray-600"/>'
+    );
+
+    // Handle chart placeholders - remove them since charts are rendered at the end
+    html = html.replace(/CHART_PLACEHOLDER/g, "");
 
     // Handle bullet points
     const lines = html.split("\n");
@@ -236,9 +273,549 @@ function FormattedMessage({
     return html;
   };
 
+  // ⛔ During streaming, we don't render any charts/dashboards at all.
+  if (!renderCharts) {
+    return (
+      <div className="formatted-content">
+        <div dangerouslySetInnerHTML={{ __html: parseMarkdown(content) }} />
+      </div>
+    );
+  }
+
+  // ===== LLM-Based Component Selection =====
+  // 🔍 TEMPORARY DEBUG: Check if functionCalls reach the component
+  console.log("🔍 FormattedMessage received functionCalls:", functionCalls);
+  console.log("🔍 FormattedMessage functionCalls type:", typeof functionCalls);
+  console.log(
+    "🔍 FormattedMessage functionCalls length:",
+    functionCalls?.length
+  );
+
+  // Extract component selection from LLM function calls
+  const componentSelection = functionCalls?.find(
+    (call) => call.functionName === "select_chart_components"
+  )?.response;
+
+  // Extract chart and dashboard requests from function calls AND smart content detection
+  const functionChartRequests = functionCalls
+    ? extractChartRequests(functionCalls)
+    : [];
+  const functionDashboardRequests = functionCalls
+    ? extractDashboardRequests(functionCalls)
+    : [];
+
+  // Extract period information from function calls
+  const extractedPeriod = functionCalls?.find(
+    (call) => call.functionName === "extract_period_info"
+  )?.args;
+
+  // 🔍 DEBUG LOGGING - Component Selection Analysis
+  console.group("🔍 CFO Chat Component Selection Debug");
+  console.log("📊 Raw function calls:", functionCalls);
+  console.log("🎯 Component selection from LLM:", componentSelection);
+  console.log("📈 Function chart requests:", functionChartRequests);
+  console.log("📊 Function dashboard requests:", functionDashboardRequests);
+  console.log("⏰ Extracted period:", extractedPeriod);
+  console.groupEnd();
+
+  // Smart detection: analyze content to determine if charts should be shown
+  const detectedCharts = detectChartsFromContent(content);
+
+  // 🔍 DEBUG LOGGING - Smart Detection Analysis
+  console.group("🧠 Smart Detection Analysis");
+  console.log("📝 Content for detection:", content.substring(0, 200) + "...");
+  console.log("🔍 Detected charts from content:", detectedCharts);
+  console.groupEnd();
+
+  // Memoize chart requests to prevent them from being cleared during streaming
+  const [stableChartRequests, setStableChartRequests] = React.useState<any[]>(
+    []
+  );
+  const [stableDashboardRequests, setStableDashboardRequests] = React.useState<
+    any[]
+  >([]);
+
+  // Update stable requests when new ones are available
+  React.useEffect(() => {
+    console.group("🔄 Stable Requests Update");
+    console.log("📊 Previous stable chart requests:", stableChartRequests);
+    console.log(
+      "📈 Previous stable dashboard requests:",
+      stableDashboardRequests
+    );
+    console.log("🆕 New function chart requests:", functionChartRequests);
+    console.log(
+      "🆕 New function dashboard requests:",
+      functionDashboardRequests
+    );
+
+    if (functionChartRequests.length > 0) {
+      console.log("✅ Updating stable chart requests");
+      setStableChartRequests(functionChartRequests);
+    }
+    if (functionDashboardRequests.length > 0) {
+      console.log("✅ Updating stable dashboard requests");
+      setStableDashboardRequests(functionDashboardRequests);
+    }
+    console.groupEnd();
+  }, [functionChartRequests.length, functionDashboardRequests.length]);
+
+  // Additional check: Don't show charts for very short responses or greetings
+  const isShortResponse = content.length < 150;
+  const isGreetingResponse =
+    /^(hello|hi|hey|good morning|good afternoon|good evening)/i.test(
+      content.trim()
+    );
+
+  // LLM-Based Component Selection Logic
+  const processLLMComponentSelection = () => {
+    console.group("🎯 LLM Component Selection Processing");
+    console.log("🔍 Component selection available:", !!componentSelection);
+    console.log("📊 Component selection charts:", componentSelection?.charts);
+    console.log(
+      "📈 Component selection dashboards:",
+      componentSelection?.dashboards
+    );
+
+    // If LLM provided component selection, use it exclusively
+    if (componentSelection?.charts || componentSelection?.dashboards) {
+      console.log("✅ Using LLM component selection path");
+      console.log("🎯 Raw LLM component selection:", componentSelection);
+
+      // Convert LLM component selection to chart requests
+      const llmChartRequests = (componentSelection.charts || []).map(
+        (selection: any) => {
+          const chartRequest = {
+            chartType: selection.componentId,
+            metrics: [], // Will be populated by ChartFactory
+            chartConfig: {
+              customTitle: `${selection.componentId
+                .replace(/_/g, " ")
+                .replace(/\b\w/g, (l: string) => l.toUpperCase())} Analysis`,
+              chartStyle: "line" as const,
+              showTrends: true,
+            },
+            context: selection.reasoning,
+            priority: selection.priority,
+          };
+          console.log(
+            `📊 Converting LLM chart selection:`,
+            selection,
+            "→",
+            chartRequest
+          );
+          return chartRequest;
+        }
+      );
+
+      // Convert LLM dashboard selection to dashboard requests
+      const llmDashboardRequests = (componentSelection.dashboards || []).map(
+        (selection: any) => {
+          const dashboardRequest = {
+            kpiGroups: [selection.componentId.replace("_dashboard", "")], // Extract KPI group from dashboard ID
+            layout: "grid" as const,
+            focus: selection.reasoning,
+            priority: selection.priority,
+          };
+          console.log(
+            `📈 Converting LLM dashboard selection:`,
+            selection,
+            "→",
+            dashboardRequest
+          );
+          return dashboardRequest;
+        }
+      );
+
+      console.log("✅ Final LLM chart requests:", llmChartRequests);
+      console.log("✅ Final LLM dashboard requests:", llmDashboardRequests);
+      console.groupEnd();
+
+      return {
+        charts: llmChartRequests,
+        dashboards: llmDashboardRequests,
+      };
+    }
+
+    // Fallback: Use existing function calls and smart detection if no LLM selection
+    console.log(
+      "⚠️ Using fallback component selection (function calls + smart detection)"
+    );
+    console.log("📊 Function chart requests:", functionChartRequests);
+    console.log("📈 Function dashboard requests:", functionDashboardRequests);
+    console.log("🔍 Detected charts:", detectedCharts);
+
+    let allChartRequests = [...functionChartRequests];
+    let allDashboardRequests = [...functionDashboardRequests];
+
+    // Only add detected charts if it's not a short greeting
+    if (!isShortResponse && !isGreetingResponse) {
+      console.log("📝 Adding detected charts (not short/greeting)");
+      detectedCharts.forEach((detectedChart) => {
+        const exists = allChartRequests.some(
+          (existing) => existing.chartType === detectedChart.chartType
+        );
+        if (!exists) {
+          console.log("✅ Adding detected chart:", detectedChart);
+          allChartRequests.push(detectedChart);
+        } else {
+          console.log("⏭️ Skipping duplicate detected chart:", detectedChart);
+        }
+      });
+    } else {
+      console.log("⏭️ Skipping detected charts (short response or greeting)");
+    }
+
+    console.log("✅ Final fallback chart requests:", allChartRequests);
+    console.log("✅ Final fallback dashboard requests:", allDashboardRequests);
+    console.groupEnd();
+
+    return {
+      charts: allChartRequests,
+      dashboards: allDashboardRequests,
+    };
+  };
+
+  const { charts: allChartRequests, dashboards: allDashboardRequests } =
+    processLLMComponentSelection();
+
+  // 🔍 DEBUG LOGGING - Final Selection Logic
+  console.group("🎯 Final Component Selection Logic");
+  console.log("📊 Stable chart requests:", stableChartRequests);
+  console.log("📈 Stable dashboard requests:", stableDashboardRequests);
+  console.log("🆕 All chart requests (from LLM/fallback):", allChartRequests);
+  console.log(
+    "🆕 All dashboard requests (from LLM/fallback):",
+    allDashboardRequests
+  );
+  console.log("🔍 Stable vs Dynamic decision logic:");
+  console.log("  - stableChartRequests.length:", stableChartRequests.length);
+  console.log("  - allChartRequests.length:", allChartRequests.length);
+  console.log(
+    "  - stableDashboardRequests.length:",
+    stableDashboardRequests.length
+  );
+  console.log("  - allDashboardRequests.length:", allDashboardRequests.length);
+
+  const chartRequests =
+    stableChartRequests.length > 0 ? stableChartRequests : allChartRequests;
+  const dashboardRequests =
+    stableDashboardRequests.length > 0
+      ? stableDashboardRequests
+      : allDashboardRequests;
+
+  console.log("✅ FINAL chart requests to render:", chartRequests);
+  console.log("✅ FINAL dashboard requests to render:", dashboardRequests);
+  console.log(
+    "🎯 Selection method used:",
+    stableChartRequests.length > 0
+      ? "STABLE (old data)"
+      : stableDashboardRequests.length > 0
+      ? "STABLE (old data)"
+      : "DYNAMIC (new data)"
+  );
+  console.groupEnd();
+
+  const demoMode = isDemoMode || false;
+
+  // Legacy debug logging (keeping for compatibility)
+  console.log(
+    "CFO Chat Message - chartRequests:",
+    chartRequests.length,
+    chartRequests
+  );
+  console.log(
+    "CFO Chat Message - dashboardRequests:",
+    dashboardRequests.length,
+    dashboardRequests
+  );
+  console.log("CFO Chat Message - functionCalls:", functionCalls);
+  console.log("CFO Chat Message - content length:", content.length);
+
+  // Function to render charts inline with content
+  const renderContentWithCharts = () => {
+    console.group("🎨 Chart Rendering Logic");
+    console.log("📊 Chart requests to render:", chartRequests);
+    console.log("📈 Dashboard requests to render:", dashboardRequests);
+    console.log(
+      "📝 Total charts + dashboards:",
+      chartRequests.length + dashboardRequests.length
+    );
+
+    if (chartRequests.length === 0 && dashboardRequests.length === 0) {
+      console.log("⏭️ No charts/dashboards to render - showing text only");
+      console.groupEnd();
+      return (
+        <div dangerouslySetInnerHTML={{ __html: parseMarkdown(content) }} />
+      );
+    }
+
+    console.log("✅ Proceeding with chart/dashboard rendering");
+    console.groupEnd();
+
+    // 🚀 PLACEMENT INDICATOR APPROACH: Parse LLM placement markers for natural component flow
+    const createContentSections = () => {
+      console.group("🎯 Placement Indicator Content Sections");
+      console.log("📝 Text content length:", content.length);
+      console.log("📊 LLM-selected charts:", chartRequests.length);
+      console.log("📈 LLM-selected dashboards:", dashboardRequests.length);
+
+      const sections: Array<
+        | { type: "text"; content: string }
+        | { type: "chart"; chartRequest: ChartRequest }
+        | { type: "dashboard"; dashboardRequest: DashboardRequest }
+      > = [];
+
+      // Check if content contains placement markers
+      const componentMarkerRegex = /\[component:\s*'([^']+)'\]/g;
+      const hasMarkers = componentMarkerRegex.test(content);
+
+      if (hasMarkers) {
+        console.log("✅ Found component placement markers in content");
+
+        // Split content by component markers
+        const parts = content.split(componentMarkerRegex);
+        console.log("📝 Content parts:", parts.length);
+
+        for (let i = 0; i < parts.length; i++) {
+          if (i % 2 === 0) {
+            // Even indices are text content
+            const textContent = parts[i].trim();
+            if (textContent) {
+              sections.push({ type: "text", content: textContent });
+            }
+          } else {
+            // Odd indices are component IDs
+            const componentId = parts[i].trim();
+            console.log(`🔍 Looking for component: ${componentId}`);
+
+            // Find matching chart
+            const matchingChart = chartRequests.find(
+              (chart: any) => chart.chartType === componentId
+            );
+            if (matchingChart) {
+              console.log(
+                `✅ Found matching chart: ${matchingChart.chartType}`
+              );
+              sections.push({ type: "chart", chartRequest: matchingChart });
+              continue;
+            }
+
+            // Find matching dashboard (convert component ID to kpiGroups format)
+            const dashboardKpiGroup = componentId.replace("_dashboard", "");
+            const matchingDashboard = dashboardRequests.find((dashboard: any) =>
+              dashboard.kpiGroups.includes(dashboardKpiGroup)
+            );
+            if (matchingDashboard) {
+              console.log(
+                `✅ Found matching dashboard: ${matchingDashboard.kpiGroups}`
+              );
+              sections.push({
+                type: "dashboard",
+                dashboardRequest: matchingDashboard,
+              });
+              continue;
+            }
+
+            console.warn(`⚠️ No matching component found for: ${componentId}`);
+          }
+        }
+      } else {
+        console.log("⚠️ No placement markers found, using fallback approach");
+
+        // Fallback: Use the hybrid approach without markers
+        const paragraphs = content.split(/\n\n+/);
+        let chartIndex = 0;
+        let dashboardIndex = 0;
+
+        paragraphs.forEach((paragraph, index) => {
+          sections.push({ type: "text", content: paragraph });
+
+          if (chartIndex < chartRequests.length) {
+            const chart = chartRequests[chartIndex];
+            console.log(
+              `✅ Adding chart ${chartIndex + 1}: ${chart.chartType}`
+            );
+            sections.push({ type: "chart", chartRequest: chart });
+            chartIndex++;
+          }
+
+          if (dashboardIndex < dashboardRequests.length) {
+            const dashboard = dashboardRequests[dashboardIndex];
+            console.log(
+              `✅ Adding dashboard ${dashboardIndex + 1}: ${
+                dashboard.kpiGroups
+              }`
+            );
+            sections.push({ type: "dashboard", dashboardRequest: dashboard });
+            dashboardIndex++;
+          }
+        });
+
+        // Add any remaining components at the end
+        while (chartIndex < chartRequests.length) {
+          const chart = chartRequests[chartIndex];
+          console.log(
+            `✅ Adding remaining chart ${chartIndex + 1}: ${chart.chartType}`
+          );
+          sections.push({ type: "chart", chartRequest: chart });
+          chartIndex++;
+        }
+
+        while (dashboardIndex < dashboardRequests.length) {
+          const dashboard = dashboardRequests[dashboardIndex];
+          console.log(
+            `✅ Adding remaining dashboard ${dashboardIndex + 1}: ${
+              dashboard.kpiGroups
+            }`
+          );
+          sections.push({ type: "dashboard", dashboardRequest: dashboard });
+          dashboardIndex++;
+        }
+      }
+
+      console.log("🎯 Total sections created:", sections.length);
+      console.groupEnd();
+
+      return sections;
+    };
+
+    const sections = createContentSections();
+
+    // Filter out sections that would render as null (unsupported chart/dashboard types)
+    const validSections = sections.filter((section) => {
+      if (section.type === "text") return true;
+      if (section.type === "chart") {
+        // Test if chart can be created without errors
+        try {
+          const chart = ChartFactory.createChart(
+            section.chartRequest,
+            demoMode
+          );
+          return chart !== null;
+        } catch (error) {
+          console.warn(
+            `Skipping unsupported chart type: ${section.chartRequest.chartType}`
+          );
+          return false;
+        }
+      }
+      if (section.type === "dashboard") {
+        // Test if dashboard can be created without errors
+        try {
+          const dashboard = ChartFactory.createDashboard(
+            section.dashboardRequest,
+            demoMode
+          );
+          return dashboard !== null;
+        } catch (error) {
+          console.warn(
+            `Skipping unsupported dashboard type: ${section.dashboardRequest.kpiGroups}`
+          );
+          return false;
+        }
+      }
+      return true;
+    });
+
+    return (
+      <div className="space-y-4 w-full max-w-full overflow-hidden">
+        {validSections.map((section, index) => (
+          <div key={index} className="w-full">
+            {section.type === "text" ? (
+              <div className="w-full overflow-x-auto">
+                <div
+                  className="min-w-full"
+                  dangerouslySetInnerHTML={{
+                    __html: parseMarkdown(section.content),
+                  }}
+                />
+              </div>
+            ) : section.type === "chart" ? (
+              <div className="my-4 w-full">
+                {(() => {
+                  console.group(
+                    `🎨 Rendering Chart: ${section.chartRequest.chartType}`
+                  );
+                  console.log("📊 Chart request:", section.chartRequest);
+                  console.log("🎯 Demo mode:", demoMode);
+                  console.log("👤 User query:", userQuery);
+                  console.log("📅 Available months:", availableMonths);
+                  console.log("⏰ Extracted period:", extractedPeriod);
+
+                  try {
+                    const chart = ChartFactory.createChart(
+                      section.chartRequest,
+                      demoMode,
+                      userQuery,
+                      availableMonths,
+                      extractedPeriod
+                    );
+                    console.log("✅ Chart created successfully:", !!chart);
+                    console.groupEnd();
+                    return chart;
+                  } catch (error) {
+                    console.error("❌ Chart creation failed:", error);
+                    console.groupEnd();
+                    return (
+                      <div className="text-red-500">
+                        Chart creation failed:{" "}
+                        {error instanceof Error ? error.message : String(error)}
+                      </div>
+                    );
+                  }
+                })()}
+              </div>
+            ) : section.type === "dashboard" ? (
+              <div className="my-4 w-full">
+                {(() => {
+                  console.group(
+                    `🎨 Rendering Dashboard: ${section.dashboardRequest.kpiGroups.join(
+                      ", "
+                    )}`
+                  );
+                  console.log(
+                    "📈 Dashboard request:",
+                    section.dashboardRequest
+                  );
+                  console.log("🎯 Demo mode:", demoMode);
+                  console.log("👤 User query:", userQuery);
+                  console.log("📅 Available months:", availableMonths);
+                  console.log("⏰ Extracted period:", extractedPeriod);
+
+                  try {
+                    const dashboard = ChartFactory.createDashboard(
+                      section.dashboardRequest,
+                      demoMode
+                    );
+                    console.log(
+                      "✅ Dashboard created successfully:",
+                      !!dashboard
+                    );
+                    console.groupEnd();
+                    return dashboard;
+                  } catch (error) {
+                    console.error("❌ Dashboard creation failed:", error);
+                    console.groupEnd();
+                    return (
+                      <div className="text-red-500">
+                        Dashboard creation failed:{" "}
+                        {error instanceof Error ? error.message : String(error)}
+                      </div>
+                    );
+                  }
+                })()}
+              </div>
+            ) : null}
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   return (
-    <div className="formatted-content">
-      <div dangerouslySetInnerHTML={{ __html: parseMarkdown(content) }} />
+    <div className="formatted-content w-full max-w-full overflow-hidden">
+      {renderContentWithCharts()}
     </div>
   );
 }
@@ -269,6 +846,12 @@ export default function CFOChatbot() {
     onConfirm: () => void;
     onCancel?: () => void;
   } | null>(null);
+
+  // Mobile viewport handling
+  const { isMobile, isKeyboardOpen, safeAreaInsets } = useMobileViewport();
+
+  // Mobile sidebar state
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -321,6 +904,64 @@ export default function CFOChatbot() {
       // You can add any additional logic here if needed when instance changes
     }
   }, [selectedInstance]);
+
+  // Handle mobile keyboard open/close
+  useEffect(() => {
+    if (isMobile && isKeyboardOpen) {
+      // Scroll to bottom when keyboard opens on mobile
+      setTimeout(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      }, 300); // Small delay to allow keyboard animation
+    }
+  }, [isMobile, isKeyboardOpen]);
+
+  // Handle mobile sidebar close on session select
+  const handleSelectSession = (session: ChatSession) => {
+    // Convert timestamp strings back to Date objects
+    const messagesWithDates = session.messages.map((message) => ({
+      ...message,
+      timestamp: new Date(message.timestamp),
+    }));
+    setMessages(messagesWithDates);
+    setCurrentSessionId(session.id);
+    setIsNewSession(false); // This is an existing session
+    if (isMobile) {
+      setIsMobileSidebarOpen(false);
+    }
+  };
+
+  // Handle mobile sidebar close on new session
+  const handleNewSession = () => {
+    setMessages([]);
+    setCurrentSessionId(null);
+    setIsNewSession(true); // Mark as new unsaved session
+
+    // Add welcome message for new session - but don't save yet
+    if (financialContext) {
+      const welcomeMessage: Message = {
+        id: `welcome-${Date.now()}`,
+        role: "assistant",
+        content: `Hi! I'm your AI CFO advisor for ${financialContext.companyName}. 
+
+I have access to your synced financial data. Ask me anything about your finances!`,
+        timestamp: new Date(),
+      };
+      setMessages([welcomeMessage]);
+    } else {
+      const welcomeMessage: Message = {
+        id: `welcome-${Date.now()}`,
+        role: "assistant",
+        content:
+          "Hello! I'm your AI CFO Advisor. I can help you analyze your financial data, create reports, and answer questions about your business finances. What would you like to know?",
+        timestamp: new Date(),
+      };
+      setMessages([welcomeMessage]);
+    }
+
+    if (isMobile) {
+      setIsMobileSidebarOpen(false);
+    }
+  };
 
   // Copy message content to clipboard
   const handleCopyToClipboard = async (content: string, messageId: string) => {
@@ -389,7 +1030,7 @@ export default function CFOChatbot() {
           );
         }
 
-        await simulateStreaming(data.response);
+        await simulateStreaming(data.response, data.functionCalls);
       } else {
         if (response.status === 429) {
           const retryAfter = data.retryAfter || 60;
@@ -470,7 +1111,7 @@ export default function CFOChatbot() {
             );
           }
 
-          await simulateStreaming(data.response);
+          await simulateStreaming(data.response, data.functionCalls);
         } else {
           if (response.status === 429) {
             const retryAfter = data.retryAfter || 60;
@@ -553,36 +1194,6 @@ export default function CFOChatbot() {
     return () => clearTimeout(timer);
   }, [messages, isNewSession]);
 
-  const handleSelectSession = (session: ChatSession) => {
-    // Convert timestamp strings back to Date objects
-    const messagesWithDates = session.messages.map((message) => ({
-      ...message,
-      timestamp: new Date(message.timestamp),
-    }));
-    setMessages(messagesWithDates);
-    setCurrentSessionId(session.id);
-    setIsNewSession(false); // This is an existing session
-  };
-
-  const handleNewSession = () => {
-    setMessages([]);
-    setCurrentSessionId(null);
-    setIsNewSession(true); // Mark as new unsaved session
-
-    // Add welcome message for new session - but don't save yet
-    if (financialContext) {
-      const welcomeMessage: Message = {
-        id: Date.now().toString(),
-        role: "assistant",
-        content: `Hi! I'm your AI CFO advisor for ${financialContext.companyName}. 
-
-I have access to your synced financial data. Ask me anything about your finances!`,
-        timestamp: new Date(),
-      };
-      setMessages([welcomeMessage]);
-    }
-  };
-
   // Export entire chat conversation to PDF with formatting
   const exportChatToPDF = () => {
     try {
@@ -658,12 +1269,17 @@ I have access to your synced financial data. Ask me anything about your finances
     }
   };
 
+  // Helper function to clean text for display (removes placement markers)
+  const cleanTextForDisplay = (text: string) => {
+    return text.replace(/\[component:\s*'[^']+'\]/g, "").trim();
+  };
+
   // Enhanced streaming effect function
-  const simulateStreaming = async (text: string) => {
+  const simulateStreaming = async (text: string, functionCalls?: any[]) => {
     setIsStreaming(true);
     setStreamingMessage("");
 
-    const cleanedText = text
+    const cleanedText = cleanTextForDisplay(text)
       .replace(/### /g, "\n### ")
       .replace(/## /g, "\n## ")
       .replace(/# /g, "\n# ")
@@ -710,8 +1326,9 @@ I have access to your synced financial data. Ask me anything about your finances
     const assistantMessage: Message = {
       id: (Date.now() + 1).toString(),
       role: "assistant",
-      content: cleanedText,
+      content: text, // Use original text with placement markers for parsing
       timestamp: new Date(),
+      functionCalls: functionCalls || undefined,
     };
     setMessages((prev) => [...prev, assistantMessage]);
     setStreamingMessage("");
@@ -754,9 +1371,9 @@ I have access to your synced financial data. Ask me anything about your finances
           const welcomeMessage: Message = {
             id: Date.now().toString(),
             role: "assistant",
-            content: `Hi! I'm your AI CFO advisor for ${context.companyName}. 
+            content: `Hi! I'm your AI CFO advisor for ${context.companyName}.
 
-I have access to your synced financial data. Ask me anything about your finances!`,
+               I have access to your synced financial data. Ask me anything about your finances!`,
             timestamp: new Date(),
           };
           setMessages([welcomeMessage]);
@@ -808,7 +1425,7 @@ I have access to your synced financial data. Ask me anything about your finances
           );
         }
 
-        await simulateStreaming(data.response);
+        await simulateStreaming(data.response, data.functionCalls);
       } else {
         if (response.status === 429) {
           const retryAfter = data.retryAfter || 60;
@@ -850,9 +1467,7 @@ I have access to your synced financial data. Ask me anything about your finances
       <div className="h-full flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-[#0074C7]" />
-          <div className="text-sm text-muted-foreground">
-            Loading...
-          </div>
+          <div className="text-sm text-muted-foreground">Loading...</div>
         </div>
       </div>
     );
@@ -861,9 +1476,29 @@ I have access to your synced financial data. Ask me anything about your finances
   return (
     <div className="h-full flex">
       <BlurryFeature
-        message="Add netsuite company to use AI CFO Advisor"
-        subMessage="Connect your NetSuite account to access the full AI CFO Advisor functionality"
-        className={isDemoMode ? "hidden" : ""}
+        message="AI CFO Advisor Coming Soon"
+        subMessage={<>
+          This feature is currently under construction. When ready, it will include:
+          <ul className="list-disc pl-4 space-y-1">
+            <li className="flex items-start">
+              <span className="mr-2">📊</span>
+              <span>Real-time financial insights and analysis</span>
+            </li>
+            <li className="flex items-start">
+              <span className="mr-2">💬</span>
+              <span>Natural language queries about your business metrics</span>
+            </li>
+            <li className="flex items-start">
+              <span className="mr-2">📈</span>
+              <span>Custom report generation and visualization</span>
+            </li>
+            <li className="flex items-start">
+              <span className="mr-2">🔔</span>
+              <span>Proactive alerts and recommendations</span>
+            </li>
+          </ul>
+        </>}
+        className={"hidden"}
       >
         <div className="h-full flex">
           {/* Chat Sidebar */}
@@ -874,13 +1509,27 @@ I have access to your synced financial data. Ask me anything about your finances
             isCollapsed={sidebarCollapsed}
             onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
             onConfirm={showConfirmation}
+            isMobile={isMobile}
+            isOpen={isMobileSidebarOpen}
+            onClose={() => setIsMobileSidebarOpen(false)}
           />
 
           {/* Main Chat Area */}
-          <div className="flex-1 flex flex-col">
+          <div className="flex-1 chat-container">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 pt-4 pb-4 border-b border-gray-50">
+            <div className="flex-shrink-0 flex items-center justify-between px-6 pt-4 pb-4 border-b border-gray-50 mobile-chat-header">
               <div className="flex items-center gap-3">
+                {/* Mobile Menu Button */}
+                {isMobile && (
+                  <Button
+                    onClick={() => setIsMobileSidebarOpen(true)}
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground hover:bg-muted md:hidden"
+                  >
+                    <Menu className="h-4 w-4" />
+                  </Button>
+                )}
                 <div className="p-2 bg-[#0074C7]/10 rounded-lg">
                   <Bot className="h-5 w-5 text-[#0074C7]" />
                 </div>
@@ -930,177 +1579,215 @@ I have access to your synced financial data. Ask me anything about your finances
             </div>
 
             {/* Messages */}
-            <div
-              className="flex-1 overflow-y-auto px-6 space-y-6 pb-32"
-              style={{ maxHeight: "calc(100vh - 200px)" }}
-            >
-              {messages.map((message) => (
-                <div
-                  key={message.id}
-                  className={`group flex ${
-                    message.role === "user" ? "justify-end" : "justify-start"
-                  }`}
-                  onMouseEnter={() => setHoveredMessageId(message.id)}
-                  onMouseLeave={() => setHoveredMessageId(null)}
-                >
+            <div className="chat-messages-area px-4 sm:px-6 space-y-4 sm:space-y-6">
+              {messages.map((message, index) => {
+                // Find the corresponding user query for assistant messages
+                const getUserQuery = (messageIndex: number) => {
+                  if (messages[messageIndex].role === "assistant") {
+                    // Look backwards to find the most recent user message
+                    for (let i = messageIndex - 1; i >= 0; i--) {
+                      if (messages[i].role === "user") {
+                        return messages[i].content;
+                      }
+                    }
+                  }
+                  return undefined;
+                };
+
+                const userQuery = getUserQuery(index);
+
+                return (
                   <div
-                    className={`flex items-start gap-3 max-w-[85%] ${
-                      message.role === "user" ? "flex-row-reverse" : "flex-row"
+                    key={message.id}
+                    className={`group flex ${
+                      message.role === "user" ? "justify-end" : "justify-start"
                     }`}
+                    onMouseEnter={() => setHoveredMessageId(message.id)}
+                    onMouseLeave={() => setHoveredMessageId(null)}
                   >
                     <div
-                      className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
+                      className={`flex items-start gap-2 sm:gap-3 max-w-[95%] sm:max-w-[90%] md:max-w-[85%] w-full ${
                         message.role === "user"
-                          ? "bg-[#0074C7] text-white"
-                          : "bg-secondary dark:bg-gray-600 text-muted-foreground"
+                          ? "flex-row-reverse"
+                          : "flex-row"
                       }`}
                     >
-                      {message.role === "user" ? (
-                        <User className="h-4 w-4" />
-                      ) : (
-                        <Bot className="h-4 w-4" />
-                      )}
-                    </div>
-
-                    <div className="flex flex-col gap-2 flex-1">
                       <div
-                        className={`rounded-2xl px-4 py-3 relative transition-all duration-200 ${
+                        className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
                           message.role === "user"
                             ? "bg-[#0074C7] text-white"
-                            : "bg-muted text-foreground border border-gray-100 dark:border-gray-600 hover:border-border dark:hover:border-gray-500 hover:bg-secondary/70 dark:hover:bg-gray-600/70"
+                            : "bg-secondary dark:bg-gray-600 text-muted-foreground"
                         }`}
                       >
-                        <div className="text-sm">
-                          {message.role === "assistant" ? (
-                            <FormattedMessage
-                              content={message.content}
-                              messageId={message.id}
-                            />
-                          ) : editingMessageId === message.id ? (
-                            <div className="bg-white border border-border rounded-lg p-3 shadow-sm">
-                              <textarea
-                                value={editingContent}
-                                onChange={(e) =>
-                                  setEditingContent(e.target.value)
-                                }
-                                className="w-full p-3 border border-border rounded-lg resize-none focus:ring-2 focus:ring-[#0074C7] focus:border-transparent text-foreground bg-white text-sm"
-                                rows={4}
-                                autoFocus
-                                placeholder="Edit your message..."
-                                onKeyDown={(e) => {
-                                  if (
-                                    e.key === "Enter" &&
-                                    (e.ctrlKey || e.metaKey)
-                                  ) {
-                                    e.preventDefault();
-                                    saveEditedMessage();
-                                  }
-                                  if (e.key === "Escape") {
-                                    cancelEdit();
-                                  }
-                                }}
-                              />
-                              <div className="flex justify-end gap-2 mt-3 pt-2 border-t border-gray-100">
-                                <Button
-                                  onClick={cancelEdit}
-                                  variant="outline"
-                                  size="sm"
-                                  className="h-8 px-3 text-xs text-muted-foreground hover:text-foreground"
-                                >
-                                  Cancel
-                                </Button>
-                                <Button
-                                  onClick={saveEditedMessage}
-                                  disabled={!editingContent.trim() || isLoading}
-                                  size="sm"
-                                  className="h-8 px-3 bg-[#0074C7] hover:bg-[#081D40] text-white text-xs"
-                                >
-                                  Save & Send
-                                </Button>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="whitespace-pre-wrap">
-                              {message.content}
-                            </div>
-                          )}
-                        </div>
-                        <div
-                          className={`text-xs mt-2 ${
-                            message.role === "user"
-                              ? "text-white/70"
-                              : "text-muted-foreground"
-                          }`}
-                        >
-                          {message.timestamp instanceof Date
-                            ? message.timestamp.toLocaleTimeString()
-                            : new Date(message.timestamp).toLocaleTimeString()}
-                        </div>
+                        {message.role === "user" ? (
+                          <User className="h-4 w-4" />
+                        ) : (
+                          <Bot className="h-4 w-4" />
+                        )}
                       </div>
 
-                      {/* Action buttons */}
-                      {editingMessageId !== message.id && (
-                        <div className="flex items-center gap-1 ml-2">
-                          {message.role === "assistant" ? (
-                            <>
+                      <div className="flex flex-col gap-2 flex-1">
+                        <div
+                          className={`rounded-2xl px-4 py-3 relative transition-all duration-200 w-full overflow-hidden ${
+                            message.role === "user"
+                              ? "bg-[#0074C7] text-white"
+                              : "bg-muted text-foreground border border-gray-100 dark:border-gray-600 hover:border-border dark:hover:border-gray-500 hover:bg-secondary/70 dark:hover:bg-gray-600/70"
+                          }`}
+                        >
+                          <div className="text-sm">
+                            {message.role === "assistant" ? (
+                              <>
+                                {/* 🔍 TEMPORARY DEBUG: Check message object */}
+                                {console.log("🔍 Message object:", message)}
+                                {console.log(
+                                  "🔍 Message functionCalls:",
+                                  message.functionCalls
+                                )}
+                                <FormattedMessage
+                                  content={message.content}
+                                  messageId={message.id}
+                                  functionCalls={message.functionCalls}
+                                  isDemoMode={isDemoMode}
+                                  userQuery={userQuery}
+                                  availableMonths={
+                                    financialContext?.financialData
+                                      ? Object.keys(
+                                          financialContext.financialData
+                                        )
+                                      : []
+                                  }
+                                />
+                              </>
+                            ) : editingMessageId === message.id ? (
+                              <div className="bg-white border border-border rounded-lg p-3 shadow-sm">
+                                <textarea
+                                  value={editingContent}
+                                  onChange={(e) =>
+                                    setEditingContent(e.target.value)
+                                  }
+                                  className="w-full p-3 border border-border rounded-lg resize-none focus:ring-2 focus:ring-[#0074C7] focus:border-transparent text-foreground bg-white text-sm"
+                                  rows={4}
+                                  autoFocus
+                                  placeholder="Edit your message..."
+                                  onKeyDown={(e) => {
+                                    if (
+                                      e.key === "Enter" &&
+                                      (e.ctrlKey || e.metaKey)
+                                    ) {
+                                      e.preventDefault();
+                                      saveEditedMessage();
+                                    }
+                                    if (e.key === "Escape") {
+                                      cancelEdit();
+                                    }
+                                  }}
+                                />
+                                <div className="flex justify-end gap-2 mt-3 pt-2 border-t border-gray-100">
+                                  <Button
+                                    onClick={cancelEdit}
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-8 px-3 text-xs text-muted-foreground hover:text-foreground"
+                                  >
+                                    Cancel
+                                  </Button>
+                                  <Button
+                                    onClick={saveEditedMessage}
+                                    disabled={
+                                      !editingContent.trim() || isLoading
+                                    }
+                                    size="sm"
+                                    className="h-8 px-3 bg-[#0074C7] hover:bg-[#081D40] text-white text-xs"
+                                  >
+                                    Save & Send
+                                  </Button>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="whitespace-pre-wrap">
+                                {message.content}
+                              </div>
+                            )}
+                          </div>
+                          <div
+                            className={`text-xs mt-2 ${
+                              message.role === "user"
+                                ? "text-white/70"
+                                : "text-muted-foreground"
+                            }`}
+                          >
+                            {message.timestamp instanceof Date
+                              ? message.timestamp.toLocaleTimeString()
+                              : new Date(
+                                  message.timestamp
+                                ).toLocaleTimeString()}
+                          </div>
+                        </div>
+
+                        {/* Action buttons */}
+                        {editingMessageId !== message.id && (
+                          <div className="flex items-center gap-1 ml-2">
+                            {message.role === "assistant" ? (
+                              <>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() =>
+                                    handleCopyToClipboard(
+                                      message.content,
+                                      message.id
+                                    )
+                                  }
+                                  className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200"
+                                >
+                                  {copiedMessageId === message.id ? (
+                                    <>
+                                      <Check className="h-3 w-3 mr-1" />
+                                      <span className="text-xs">Copied!</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy className="h-3 w-3 mr-1" />
+                                      <span className="text-xs">Copy</span>
+                                    </>
+                                  )}
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => retryMessage(message.id)}
+                                  disabled={isLoading || isStreaming}
+                                  className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200 disabled:opacity-50"
+                                >
+                                  <RotateCcw className="h-3 w-3 mr-1" />
+                                  <span className="text-xs">Retry</span>
+                                </Button>
+                              </>
+                            ) : (
                               <Button
                                 variant="ghost"
                                 size="sm"
                                 onClick={() =>
-                                  handleCopyToClipboard(
-                                    message.content,
-                                    message.id
-                                  )
+                                  editUserMessage(message.id, message.content)
                                 }
-                                className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200"
-                              >
-                                {copiedMessageId === message.id ? (
-                                  <>
-                                    <Check className="h-3 w-3 mr-1" />
-                                    <span className="text-xs">Copied!</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Copy className="h-3 w-3 mr-1" />
-                                    <span className="text-xs">Copy</span>
-                                  </>
-                                )}
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => retryMessage(message.id)}
-                                disabled={isLoading || isStreaming}
+                                disabled={
+                                  isLoading ||
+                                  isStreaming ||
+                                  editingMessageId !== null
+                                }
                                 className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200 disabled:opacity-50"
                               >
-                                <RotateCcw className="h-3 w-3 mr-1" />
-                                <span className="text-xs">Retry</span>
+                                <Edit2 className="h-3 w-3 mr-1" />
+                                <span className="text-xs">Edit</span>
                               </Button>
-                            </>
-                          ) : (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() =>
-                                editUserMessage(message.id, message.content)
-                              }
-                              disabled={
-                                isLoading ||
-                                isStreaming ||
-                                editingMessageId !== null
-                              }
-                              className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200 disabled:opacity-50"
-                            >
-                              <Edit2 className="h-3 w-3 mr-1" />
-                              <span className="text-xs">Edit</span>
-                            </Button>
-                          )}
-                        </div>
-                      )}
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
               {/* Typing indicator */}
               {isLoading && !isStreaming && (
@@ -1144,7 +1831,12 @@ I have access to your synced financial data. Ask me anything about your finances
                     <div className="flex flex-col gap-2 flex-1">
                       <div className="bg-muted border border-border text-foreground rounded-2xl px-4 py-3 relative transition-all duration-200 hover:border-border hover:bg-secondary/50">
                         <div className="text-sm whitespace-pre-wrap">
-                          <FormattedMessage content={streamingMessage} />
+                          {/* 🔑 show only text during streaming */}
+                          <FormattedMessage
+                            content={streamingMessage}
+                            isDemoMode={isDemoMode}
+                            renderCharts={false} // <-- NEW
+                          />
                           <div className="inline-block w-2 h-4 bg-gray-600 animate-pulse ml-1"></div>
                         </div>
                       </div>
@@ -1157,21 +1849,28 @@ I have access to your synced financial data. Ask me anything about your finances
             </div>
 
             {/* Input */}
-            <div className="p-4 border-t border-gray-100">
-              <div className="max-w-4xl mx-auto">
-                <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-1 flex items-end gap-2 relative">
+            <div
+              className="chat-input-area p-4 safe-area-inset-bottom bg-transparent"
+              style={{
+                paddingBottom: isMobile
+                  ? `${16 + safeAreaInsets.bottom}px`
+                  : "16px",
+              }}
+            >
+              <div className="mx-auto max-w-2xl">
+                <div className="bg-white dark:bg-white border border-gray-100 dark:border-gray-300 rounded-2xl shadow-sm p-1 flex items-end gap-2 w-full max-w-2xl mx-auto">
                   <textarea
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyPress={handleKeyPress}
                     placeholder="Message AI CFO Advisor..."
-                    className="flex-1 px-4 py-3 border-0 rounded-xl resize-none focus:ring-0 focus:outline-none text-sm placeholder-gray-400 bg-transparent max-h-32 min-h-[44px]"
+                    className="flex-1 px-3 sm:px-4 py-2 sm:py-3 border-0 rounded-xl resize-none focus:ring-0 focus:outline-none text-sm placeholder-gray-400 bg-transparent max-h-32 min-h-[40px] sm:min-h-[44px] dark:bg-white mobile-chat-input"
                     rows={1}
                     disabled={isLoading || isStreaming}
                     style={{
                       resize: "none",
                       height: "auto",
-                      minHeight: "44px",
+                      minHeight: isMobile ? "40px" : "44px",
                     }}
                     onInput={(e) => {
                       const target = e.target as HTMLTextAreaElement;
@@ -1183,7 +1882,7 @@ I have access to your synced financial data. Ask me anything about your finances
                   <Button
                     onClick={sendMessage}
                     disabled={!input.trim() || isLoading || isStreaming}
-                    className="w-10 h-10 p-0 bg-[#0074C7] text-white rounded-xl hover:bg-[#081D40] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-all duration-200 mb-1"
+                    className="w-8 h-8 sm:w-10 sm:h-10 p-0 bg-[#0074C7] text-white rounded-xl hover:bg-[#081D40] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-all duration-200 mb-1 mobile-touch-target"
                   >
                     {isLoading || isStreaming ? (
                       <div className="flex space-x-0.5">
