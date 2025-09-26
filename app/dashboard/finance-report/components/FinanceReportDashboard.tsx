@@ -1465,10 +1465,7 @@ export default function FinanceReportDashboard({
                 {savedReports.map((report) => (
                   <Card
                     key={report.id}
-                    className={`relative group cursor-pointer transition-all dark:bg-blue-900/20 hover:shadow-lg hover:scale-[1.02] ${
-                      report.color ||
-                      "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800"
-                    }`}
+                    className={`relative group cursor-pointer transition-all hover:shadow-lg hover:scale-[1.02] bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800`}
                   >
                     <div
                       onClick={(e) => {
@@ -1496,9 +1493,7 @@ export default function FinanceReportDashboard({
                         <div className="flex items-center justify-between truncate">
                           <div className="flex items-center gap-2 sm:gap-3">
                             <div
-                              className={`p-2 rounded-lg dark:bg-blue-900/20 ${
-                                report.color || "bg-blue-50 dark:bg-blue-900/20"
-                              }`}
+                              className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30"
                             >
                               {categoryIcons[
                                 report.category as keyof typeof categoryIcons
@@ -1549,9 +1544,7 @@ export default function FinanceReportDashboard({
                           </Badge>
                           <Badge
                             variant="secondary"
-                            className={`text-xs flex-1 justify-center dark:text-black ${
-                              report.color || "bg-blue-50 dark:bg-blue-900/20"
-                            }`}
+                            className="text-xs flex-1 justify-center bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-100 dark:border dark:border-blue-800"
                           >
                             {categoryLabels[
                               report.category as keyof typeof categoryLabels
@@ -1586,10 +1579,7 @@ export default function FinanceReportDashboard({
                               <Badge
                                 key={tag}
                                 variant="secondary"
-                                className={`text-xs ${
-                                  report.color ||
-                                  "bg-blue-50 dark:bg-blue-900/20"
-                                }`}
+                                className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-100 dark:border dark:border-blue-800"
                               >
                                 {tag}
                               </Badge>
@@ -1611,7 +1601,7 @@ export default function FinanceReportDashboard({
 
                         {/* Open Button */}
                         <Button
-                          className="w-full bg-gray-500 hover:bg-muted border border-border text-sm "
+                          className="w-full bg-white hover:bg-gray-50 border border-gray-300 text-black dark:text-white text-sm"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleLoadSavedReport(report);
