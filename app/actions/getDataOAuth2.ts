@@ -40,53 +40,58 @@ export async function getDataOAuth2<T>({
     // Handle demo instance
     if (instanceId === "demo-instance") {
       // Return sample financial data that resembles NetSuite API response
-      const sampleData = [
-        {
-          id: "1",
-          accountsearchdisplaynamecopy: "Checking - Sub 2",
-          acctnumber: "1011",
-          accttype: "Bank",
-          balance: "778081.59",
-          statement: "Balance Sheet",
-          links: [],
-        },
-        {
-          id: "2",
-          accountsearchdisplaynamecopy: "Accrued Expenses",
-          acctnumber: "2210",
-          accttype: "OthCurrLiab",
-          balance: "-1322309.32425",
-          statement: "Balance Sheet",
-          links: [],
-        },
-        {
-          id: "3",
-          accountsearchdisplaynamecopy: "Other Receivables",
-          acctnumber: "1130",
-          accttype: "AcctRec",
-          balance: "1708466.1697",
-          statement: "Balance Sheet",
-          links: [],
-        },
-        {
-          id: "4",
-          accountsearchdisplaynamecopy: "Revenue - Services",
-          acctnumber: "4210",
-          accttype: "Income",
-          balance: "-1175483.57545",
-          statement: "Income Statement",
-          links: [],
-        },
-        {
-          id: "5",
-          accountsearchdisplaynamecopy: "Marketing Events",
-          acctnumber: "6757",
-          accttype: "Expense",
-          balance: "3306.18045",
-          statement: "Income Statement",
-          links: [],
-        },
-      ] as T;
+      const sampleData = {
+        items: [
+          {
+            id: "1",
+            accountsearchdisplaynamecopy: "Checking - Sub 2",
+            acctnumber: "1011",
+            accttype: "Bank",
+            balance: "778081.59",
+            statement: "Balance Sheet",
+            links: [],
+          },
+          {
+            id: "2",
+            accountsearchdisplaynamecopy: "Accrued Expenses",
+            acctnumber: "2210",
+            accttype: "OthCurrLiab",
+            balance: "-1322309.32425",
+            statement: "Balance Sheet",
+            links: [],
+          },
+          {
+            id: "3",
+            accountsearchdisplaynamecopy: "Other Receivables",
+            acctnumber: "1130",
+            accttype: "AcctRec",
+            balance: "1708466.1697",
+            statement: "Balance Sheet",
+            links: [],
+          },
+          {
+            id: "4",
+            accountsearchdisplaynamecopy: "Revenue - Services",
+            acctnumber: "4210",
+            accttype: "Income",
+            balance: "-1175483.57545",
+            statement: "Income Statement",
+            links: [],
+          },
+          {
+            id: "5",
+            accountsearchdisplaynamecopy: "Marketing Events",
+            acctnumber: "6757",
+            accttype: "Expense",
+            balance: "3306.18045",
+            statement: "Income Statement",
+            links: [],
+          },
+        ],
+        count: 5,
+        hasMore: false,
+        links: []
+      } as T;
 
       return {
         data: sampleData,
