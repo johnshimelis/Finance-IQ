@@ -71,10 +71,12 @@ export default function Navbar() {
       setActiveTab("TABLES");
     } else if (path.includes("/board")) {
       setActiveTab("DASHBOARD");
+    } else if (path.includes("/profile")) {
+      setActiveTab("");
     } else if (path === "/dashboard" || path === "/") {
       setActiveTab("ANALYSIS");
     } else {
-      setActiveTab("ANALYSIS");
+      setActiveTab("");
     }
   }, [optimisticPathname]);
 
@@ -226,7 +228,11 @@ export default function Navbar() {
         <div className="relative" ref={userMenuRef}>
           <button
             onClick={toggleUserMenu}
-            className="flex items-center justify-center rounded-full h-8 w-8 bg-[#0074C7] dark:bg-blue-600 hover:bg-[#59C1E8] dark:hover:bg-blue-700 transition-colors"
+            className={`flex items-center justify-center rounded-full h-8 w-8 bg-[#0074C7] dark:bg-blue-600 hover:bg-[#59C1E8] dark:hover:bg-blue-700 transition-colors ${
+              optimisticPathname.includes('/profile')
+                ? 'ring-2 ring-[#fff] ring-offset-1 ring-offset-[#081D40] dark:ring-offset-gray-900'
+                : ''
+            }`}
             aria-label="User menu"
           >
             <User className="h-5 w-5" />
