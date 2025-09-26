@@ -3042,16 +3042,6 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
           />
         )}
 
-        {/* Floating Add Block Button (Alternative) */}
-        <div className="fixed bottom-6 right-6 z-50">
-          <Button
-            onClick={handleAddBlock}
-            className="h-14 w-14 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
-            title="Add Block"
-          >
-            <Plus className="h-6 w-6" />
-          </Button>
-        </div>
 
         {/* Grid Layout Container */}
         <div className="grid-container">
