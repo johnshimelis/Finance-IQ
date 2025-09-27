@@ -138,11 +138,27 @@ export default function CustomTableBlockComponent({
                 <div className="flex justify-between items-center mb-2">
                   <label className="block text-sm font-medium text-foreground">Table Data</label>
                   <div className="flex gap-2">
-                    <Button size="sm" onClick={addColumn} variant="outline">
+                    <Button
+                      size="sm"
+                      onClick={addColumn}
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                      }}
+                      variant="outline"
+                    >
                       <Plus className="w-4 h-4 mr-1" />
                       Add Column
                     </Button>
-                    <Button size="sm" onClick={addRow} variant="outline">
+                    <Button
+                      size="sm"
+                      onClick={addRow}
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                      }}
+                      variant="outline"
+                    >
                       <Plus className="w-4 h-4 mr-1" />
                       Add Row
                     </Button>
@@ -165,6 +181,10 @@ export default function CustomTableBlockComponent({
                               {columnHeaders.length > 1 && (
                                 <button
                                   onClick={() => removeColumn(columnIndex)}
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                    e.preventDefault();
+                                  }}
                                   className="absolute top-1 right-1 opacity-0 group-hover/header:opacity-100 transition-opacity bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"
                                   title="Remove column"
                                 >
@@ -192,6 +212,10 @@ export default function CustomTableBlockComponent({
                               <td className="border border-border p-2 w-8">
                                 <button
                                   onClick={() => removeRow(rowIndex)}
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                    e.preventDefault();
+                                  }}
                                   className="opacity-0 group-hover/row:opacity-100 transition-opacity bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"
                                   title="Remove row"
                                 >
@@ -208,10 +232,25 @@ export default function CustomTableBlockComponent({
               </div>
               
               <div className="flex gap-2">
-                <Button size="sm" onClick={handleSave}>
+                <Button
+                  size="sm"
+                  onClick={handleSave}
+                  onMouseDown={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                  }}
+                >
                   Save
                 </Button>
-                <Button size="sm" variant="outline" onClick={handleCancel}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleCancel}
+                  onMouseDown={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                  }}
+                >
                   Cancel
                 </Button>
               </div>

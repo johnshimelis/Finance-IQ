@@ -600,6 +600,10 @@ export default function IndividualMetricBlockComponent({
               e.stopPropagation();
               setShowSettings(!showSettings);
             }}
+            onMouseDown={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+            }}
           >
             <Settings className="h-4 w-4" />
           </Button>

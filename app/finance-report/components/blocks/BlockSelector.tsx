@@ -672,6 +672,10 @@ export default function BlockSelector({
                         e.stopPropagation();
                         onSelectBlock(option.type);
                       }}
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                      }}
                       onMouseEnter={() => setSelectedIndex(optionIndex)}
                     >
                       <div

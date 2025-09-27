@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { RevenueChartBlock } from '../../types/blocks'
 import { Button } from '@/components/ui/button'
-import { Trash2, GripVertical, Edit, X, Calendar, TrendingUp, BarChart3, AreaChart } from 'lucide-react'
+import { Trash2, GripVertical, X, Calendar, TrendingUp, BarChart3, AreaChart } from 'lucide-react'
 import RevenueChartSection from '../sections/RevenueChartSection'
 import { type SelectedPeriod } from '../../utils/financialDataService'
 import { Input } from "@/components/ui/input"
@@ -219,15 +219,6 @@ export default function RevenueChartBlockComponent({
     })
   }, [block, contextFinancialData])
 
-  const handleEdit = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    // Close any other open sidebars first
-    if (onEditSidebarChange) {
-      onEditSidebarChange(true)
-    } else {
-      setLocalEditSidebarOpen(true)
-    }
-  }
 
   const handleSaveEdit = () => {
     const enabledMetrics = previewData.metrics.filter(m => m.enabled).map(m => m.id)
@@ -351,6 +342,10 @@ export default function RevenueChartBlockComponent({
               variant="ghost"
               size="sm"
               onClick={handleCancelEdit}
+              onMouseDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+              }}
               className="h-8 w-8 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-muted"
             >
               <X className="h-4 w-4" />
@@ -395,6 +390,10 @@ export default function RevenueChartBlockComponent({
                                 className="w-6 h-6 rounded border border-border hover:border-muted-foreground transition-colors"
                                 style={{ backgroundColor: metric.enabled ? metric.color : '#e5e7eb' }}
                                 disabled={!metric.enabled}
+                                onMouseDown={(e) => {
+                                  e.stopPropagation();
+                                  e.preventDefault();
+                                }}
                               />
                             </PopoverTrigger>
                             <PopoverContent className="w-40 p-3 bg-popover border border-border shadow-lg" side="right" align="start" sideOffset={10}>
@@ -403,6 +402,10 @@ export default function RevenueChartBlockComponent({
                                   <button
                                     key={color.value}
                                     onClick={() => updateMetric(metric.id, { color: color.value })}
+                                    onMouseDown={(e) => {
+                                      e.stopPropagation();
+                                      e.preventDefault();
+                                    }}
                                     className={`w-7 h-7 rounded border transition-all hover:scale-105 ${metric.color === color.value
                                         ? 'border-gray-900 ring-2 ring-blue-500'
                                         : 'border-border'
@@ -425,6 +428,10 @@ export default function RevenueChartBlockComponent({
                         {/* Custom iOS-style Toggle */}
                         <button
                           onClick={() => updateMetric(metric.id, { enabled: !metric.enabled })}
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                          }}
                           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${metric.enabled
                               ? 'bg-green-50 dark:bg-green-900/200'
                               : 'bg-gray-400'
@@ -584,6 +591,10 @@ export default function RevenueChartBlockComponent({
                           startMonth: getAvailableMonths()[0]!.value,
                           endMonth: getAvailableMonths()[getAvailableMonths().length - 1]!.value
                         })}
+                        onMouseDown={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                        }}
                         className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded hover:bg-blue-100 transition-colors"
                       >
                         Full Range
@@ -612,6 +623,10 @@ export default function RevenueChartBlockComponent({
                             })
                           }
                         }}
+                        onMouseDown={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                        }}
                         className="text-xs px-2 py-1 bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 rounded hover:bg-green-100 transition-colors"
                       >
                         Last 6 Months
@@ -632,6 +647,10 @@ export default function RevenueChartBlockComponent({
                     <span className="text-sm text-muted-foreground">Legend</span>
                     <button
                       onClick={() => updatePreviewData('showLegend', !previewData.showLegend)}
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                      }}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${previewData.showLegend
                           ? 'bg-green-50 dark:bg-green-900/200'
                           : 'bg-gray-400'
@@ -648,6 +667,10 @@ export default function RevenueChartBlockComponent({
                     <span className="text-sm text-muted-foreground">Grid lines</span>
                     <button
                       onClick={() => updatePreviewData('showGrid', !previewData.showGrid)}
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                      }}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${previewData.showGrid
                           ? 'bg-green-50 dark:bg-green-900/200'
                           : 'bg-gray-400'
@@ -664,6 +687,10 @@ export default function RevenueChartBlockComponent({
                     <span className="text-sm text-muted-foreground">Summary cards</span>
                     <button
                       onClick={() => updatePreviewData('showSummary', !previewData.showSummary)}
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                      }}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${previewData.showSummary
                           ? 'bg-green-50 dark:bg-green-900/200'
                           : 'bg-gray-400'
@@ -685,6 +712,10 @@ export default function RevenueChartBlockComponent({
             <div className="flex space-x-3">
               <Button
                 onClick={handleSaveEdit}
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                }}
                 className="flex-1 h-9 bg-green-600 hover:bg-green-700 text-white text-sm font-medium"
               >
                 Apply
@@ -692,6 +723,10 @@ export default function RevenueChartBlockComponent({
               <Button
                 variant="outline"
                 onClick={handleCancelEdit}
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                }}
                 className="flex-1 h-9 text-sm font-medium border-border text-foreground hover:bg-muted"
               >
                 Cancel
@@ -763,19 +798,6 @@ export default function RevenueChartBlockComponent({
             />
           </div>
 
-          <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-            {loggedIn && canEdit &&
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={handleEdit}
-                className="h-8 w-8 p-0 text-primary hover:text-primary/80 hover:bg-primary/10"
-                title="Edit chart settings"
-              >
-                <Edit className="w-4 h-4" />
-              </Button>
-            }
-          </div>
         </div>
       </div>
 

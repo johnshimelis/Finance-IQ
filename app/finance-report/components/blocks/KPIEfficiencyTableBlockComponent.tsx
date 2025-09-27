@@ -361,10 +361,6 @@ export default function KPIEfficiencyTableBlockComponent({
     availableMonths,
   ]);
 
-  const handleEdit = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setEditSidebarOpen(true);
-  };
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -634,30 +630,6 @@ export default function KPIEfficiencyTableBlockComponent({
             </div>
           </div>
 
-          <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            {loggedIn && canEdit && (
-              <div>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={handleEdit}
-                  className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
-                  title="Edit table settings"
-                >
-                  <Edit className="w-4 h-4" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={handleDelete}
-                  className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
-                  title="Delete table"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              </div>
-            )}
-          </div>
         </div>
 
         {/* Content */}

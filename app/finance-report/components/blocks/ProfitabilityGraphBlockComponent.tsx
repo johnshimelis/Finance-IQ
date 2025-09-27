@@ -4,7 +4,7 @@ import React, { useState, useCallback, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Block } from "../../types/blocks";
 import { Button } from "@/components/ui/button";
-import { Trash2, GripVertical, Edit, X, BarChart3 } from "lucide-react";
+import { Trash2, GripVertical, X, BarChart3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import EditableContent from "../EditableContent";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
@@ -66,6 +66,8 @@ interface ProfitabilityGraphBlockComponentProps {
   selectedPeriod?: any;
   isInColumn?: boolean;
   loggedIn?: boolean;
+  isEditSidebarOpen?: boolean;
+  onEditSidebarChange?: (isOpen: boolean) => void;
 }
 
 export default function ProfitabilityGraphBlockComponent({
@@ -82,6 +84,8 @@ export default function ProfitabilityGraphBlockComponent({
   selectedPeriod,
   loggedIn = true,
   isInColumn = false,
+  isEditSidebarOpen = false,
+  onEditSidebarChange,
 }: ProfitabilityGraphBlockComponentProps) {
   const { financialData: contextFinancialData } = useFinanceData();
   const [isAnimating, setIsAnimating] = useState(true);
@@ -93,7 +97,7 @@ export default function ProfitabilityGraphBlockComponent({
   } | null>(null);
   const [isBreakevenHovered, setIsBreakevenHovered] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const [editSidebarOpen, setEditSidebarOpen] = useState(false);
+  const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false);
   const [previewData, setPreviewData] = useState({
     title: block.title || "Profitability Graph",
     description:
@@ -106,6 +110,14 @@ export default function ProfitabilityGraphBlockComponent({
   });
 
   const canEdit = permissions?.canEdit;
+
+  // Use external sidebar state if provided, otherwise use local state
+  const editSidebarOpen = onEditSidebarChange
+    ? isEditSidebarOpen
+    : localEditSidebarOpen;
+  const setEditSidebarOpen = onEditSidebarChange
+    ? onEditSidebarChange
+    : setLocalEditSidebarOpen;
 
   // Helper to get the current period key in the format stored in the data
   const getCurrentPeriodKey = (period: any): string => {
@@ -555,10 +567,6 @@ export default function ProfitabilityGraphBlockComponent({
     return formatCurrency(revenue);
   };
 
-  const handleEdit = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setEditSidebarOpen(true);
-  };
 
   const handleSaveEdit = () => {
     onUpdate({
@@ -806,20 +814,6 @@ export default function ProfitabilityGraphBlockComponent({
           </div>
 
           <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            {
-            loggedIn && canEdit &&
-            <div>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleEdit}
-              className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
-              title="Edit chart settings"
-            >
-              <Edit className="w-4 h-4" />
-            </Button>
-            </div>
-            }
           </div>
         </div>
 

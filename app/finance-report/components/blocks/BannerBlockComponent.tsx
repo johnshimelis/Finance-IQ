@@ -119,6 +119,10 @@ export default function BannerBlockComponent({
                     <button
                       key={option.name}
                       onClick={() => handleColorChange(option.color)}
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                      }}
                       className={`w-8 h-8 rounded-full border-2 transition-all hover:scale-110 ${backgroundColor === option.color
                           ? 'border-foreground ring-2 ring-muted-foreground'
                           : 'border-border'
@@ -131,10 +135,25 @@ export default function BannerBlockComponent({
               </div>
 
               <div className="flex gap-2">
-                <Button size="sm" onClick={handleSave}>
+                <Button
+                  size="sm"
+                  onClick={handleSave}
+                  onMouseDown={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                  }}
+                >
                   Save
                 </Button>
-                <Button size="sm" variant="outline" onClick={handleCancel}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleCancel}
+                  onMouseDown={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                  }}
+                >
                   Cancel
                 </Button>
               </div>

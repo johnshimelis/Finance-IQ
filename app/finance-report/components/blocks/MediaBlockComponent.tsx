@@ -141,9 +141,13 @@ export default function MediaBlockComponent({
                   className="hidden"
                   id={`file-upload-${block.id}`}
                 />
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   onClick={() => document.getElementById(`file-upload-${block.id}`)?.click()}
+                  onMouseDown={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                  }}
                   className="w-full"
                   disabled={hasImage}
                 >
@@ -172,6 +176,10 @@ export default function MediaBlockComponent({
                       size="sm"
                       variant="outline"
                       onClick={() => setUrl('')}
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                      }}
                     >
                       <X className="w-4 h-4" />
                     </Button>
@@ -201,10 +209,25 @@ export default function MediaBlockComponent({
               </div>
               
               <div className="flex gap-2">
-                <Button size="sm" onClick={handleSave}>
+                <Button
+                  size="sm"
+                  onClick={handleSave}
+                  onMouseDown={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                  }}
+                >
                   Save
                 </Button>
-                <Button size="sm" variant="outline" onClick={handleCancel}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleCancel}
+                  onMouseDown={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                  }}
+                >
                   Cancel
                 </Button>
               </div>

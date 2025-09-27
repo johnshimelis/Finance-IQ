@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { KPIProfitabilityBlock } from '../../types/blocks'
 import { Button } from '@/components/ui/button'
-import { Trash2, GripVertical, Edit, X, Calendar, TrendingUp, BarChart3, AreaChart } from 'lucide-react'
+import { Trash2, GripVertical, X, Calendar, TrendingUp, BarChart3, AreaChart } from 'lucide-react'
 import KPIProfitabilitySection from '@/app/finance-report/components/sections/KPIProfitabilitySection'
 import { type SelectedPeriod } from '../../utils/financialDataService'
 import { Input } from "@/components/ui/input"
@@ -227,10 +227,6 @@ export default function KPIProfitabilityBlockComponent({
     })
   }, [block, contextFinancialData])
 
-  const handleEdit = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    setEditSidebarOpen(true)
-  }
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -708,11 +704,6 @@ export default function KPIProfitabilityBlockComponent({
             </div>
           </div>
           
-          <div className="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            <Button variant="ghost" size="sm" onClick={handleEdit}>
-              <Edit className="h-4 w-4" />
-            </Button>
-          </div>
         </div>
 
         {/* Content */}

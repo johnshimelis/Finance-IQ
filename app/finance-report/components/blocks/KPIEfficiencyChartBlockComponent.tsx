@@ -19,7 +19,7 @@ import {
   ComposedChart,
   ReferenceLine
 } from 'recharts'
-import { Settings, X, Edit2, Calendar, ChevronDown, Edit, Trash2, BarChart3, TrendingUp } from 'lucide-react'
+import { Settings, X, Edit2, Calendar, ChevronDown, Trash2, BarChart3, TrendingUp } from 'lucide-react'
 import { KPIEfficiencyChartBlock } from '../../types/blocks'
 import { cn } from '@/lib/utils'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -395,10 +395,6 @@ export default function KPIEfficiencyChartBlockComponent({
   const editSidebarOpen = onEditSidebarChange ? isEditSidebarOpen : localEditSidebarOpen
   const setEditSidebarOpen = onEditSidebarChange ? onEditSidebarChange : setLocalEditSidebarOpen
 
-  const handleEdit = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    setEditSidebarOpen(true)
-  }
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -773,19 +769,6 @@ export default function KPIEfficiencyChartBlockComponent({
           
           <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
 
-            {loggedIn && permissions?.canEdit &&
-            <div>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleEdit}
-              className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
-              title="Edit chart settings"
-            >
-              <Edit className="w-4 h-4" />
-            </Button>
-            </div>
-            }
 
 
           </div>
