@@ -3357,9 +3357,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                     rowHeight={rowHeight}
                     marginY={16}
                     enabled={true} // Force enable auto-height for all blocks
-                    className={`block-content-wrapper w-full relative transition-all duration-300 ease-out ${
-                      block.type === "futureOutlook" ? "p-3" : "p-8"
-                    } ${
+                    className={`block-content-wrapper w-full relative transition-all duration-300 ease-out p-8 ${
                       [
                         "futureOutlook",
                         "text",
