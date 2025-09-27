@@ -398,6 +398,10 @@ export default function FinancialAnalysisBlockComponent({
                   e.stopPropagation();
                   updateLayout('grid');
                 }}
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                }}
                 className="h-8 w-8 p-0"
                 title="Grid layout"
               >
@@ -411,6 +415,10 @@ export default function FinancialAnalysisBlockComponent({
                   e.stopPropagation();
                   updateLayout('row');
                 }}
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                }}
                 className="h-8 w-8 p-0"
                 title="Row layout"
               >
@@ -423,6 +431,10 @@ export default function FinancialAnalysisBlockComponent({
                 onClick={(e) => {
                   e.stopPropagation();
                   updateLayout('column');
+                }}
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
                 }}
                 className="h-8 w-8 p-0"
                 title="Column layout"

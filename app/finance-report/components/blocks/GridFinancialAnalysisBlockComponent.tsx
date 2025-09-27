@@ -212,28 +212,40 @@ function GridFinancialAnalysisBlockComponent({
         <div className="flex items-center gap-2">
           {addItemMode ? (
             <>
-              <Button 
-                size="sm" 
-                variant="outline" 
+              <Button
+                size="sm"
+                variant="outline"
                 onClick={() => handleAddItem(0)}
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                }}
                 className="flex items-center gap-1"
               >
                 <Plus className="w-4 h-4" />
                 <span>Left</span>
               </Button>
-              <Button 
-                size="sm" 
-                variant="outline" 
+              <Button
+                size="sm"
+                variant="outline"
                 onClick={() => handleAddItem(1)}
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                }}
                 className="flex items-center gap-1"
               >
                 <Plus className="w-4 h-4" />
                 <span>Right</span>
               </Button>
-              <Button 
-                size="sm" 
-                variant="ghost" 
+              <Button
+                size="sm"
+                variant="ghost"
                 onClick={() => setAddItemMode(null)}
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                }}
                 className="h-8 w-8 p-0 text-muted-foreground"
               >
                 ✕
@@ -242,10 +254,14 @@ function GridFinancialAnalysisBlockComponent({
           ) : (
             <>
               {block.items.length < 2 && (
-                <Button 
-                  size="sm" 
-                  variant="outline" 
+                <Button
+                  size="sm"
+                  variant="outline"
                   onClick={() => handleAddNewRow()}
+                  onMouseDown={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                  }}
                   className="flex items-center gap-1"
                 >
                   <Plus className="w-4 h-4" />
@@ -256,30 +272,42 @@ function GridFinancialAnalysisBlockComponent({
               {/* Layout controls */}
               {showLayoutOptions && (
                 <div className="flex gap-1">
-                  <Button 
-                    size="sm" 
+                  <Button
+                    size="sm"
                     variant={currentLayout === 'sideBySide' ? "secondary" : "outline"}
                     onClick={() => changeLayout('sideBySide')}
+                    onMouseDown={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                    }}
                     className="flex items-center gap-1"
                     title="Side by side layout (01)"
                   >
                     <MoveHorizontal className="w-4 h-4" />
                   </Button>
                   
-                  <Button 
-                    size="sm" 
+                  <Button
+                    size="sm"
                     variant={currentLayout === 'stacked' || isStackedMode ? "secondary" : "outline"}
                     onClick={() => changeLayout('stacked')}
+                    onMouseDown={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                    }}
                     className="flex items-center gap-1"
                     title="Stacked layout (0/1)"
                   >
                     <MoveVertical className="w-4 h-4" />
                   </Button>
                   
-                  <Button 
-                    size="sm" 
+                  <Button
+                    size="sm"
                     variant={currentLayout === 'reversed' ? "secondary" : "outline"}
                     onClick={() => changeLayout('reversed')}
+                    onMouseDown={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                    }}
                     className="flex items-center gap-1"
                     title="Reversed layout (10)"
                   >

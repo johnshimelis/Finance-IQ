@@ -96,6 +96,10 @@ export default function TextBlockComponent({
               size="sm"
               variant={style === "paragraph" ? "default" : "outline"}
               onClick={() => setStyle("paragraph")}
+              onMouseDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+              }}
             >
               <Type className="w-4 h-4" />
             </Button>
@@ -103,6 +107,10 @@ export default function TextBlockComponent({
               size="sm"
               variant={style === "heading1" ? "default" : "outline"}
               onClick={() => setStyle("heading1")}
+              onMouseDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+              }}
             >
               <Heading1 className="w-4 h-4" />
             </Button>
@@ -110,6 +118,10 @@ export default function TextBlockComponent({
               size="sm"
               variant={style === "heading2" ? "default" : "outline"}
               onClick={() => setStyle("heading2")}
+              onMouseDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+              }}
             >
               <Heading2 className="w-4 h-4" />
             </Button>
@@ -117,6 +129,10 @@ export default function TextBlockComponent({
               size="sm"
               variant={style === "heading3" ? "default" : "outline"}
               onClick={() => setStyle("heading3")}
+              onMouseDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+              }}
             >
               <Heading3 className="w-4 h-4" />
             </Button>
@@ -142,10 +158,25 @@ export default function TextBlockComponent({
           )}
 
           <div className="flex gap-2">
-            <Button size="sm" onClick={handleSave}>
+            <Button
+              size="sm"
+              onClick={handleSave}
+              onMouseDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+              }}
+            >
               Save
             </Button>
-            <Button size="sm" variant="outline" onClick={handleCancel}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleCancel}
+              onMouseDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+              }}
+            >
               Cancel
             </Button>
           </div>

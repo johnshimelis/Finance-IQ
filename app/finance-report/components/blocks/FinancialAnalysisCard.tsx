@@ -65,6 +65,10 @@ export default function FinancialAnalysisCard({
             e.stopPropagation();
             onDelete(item.id);
           }}
+          onMouseDown={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+          }}
           className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
           title="Delete card"
         >

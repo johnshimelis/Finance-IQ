@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { KPIProfitabilityTableBlock } from '../../types/blocks'
 import { Button } from '@/components/ui/button'
-import { Trash2, GripVertical, Edit, X, Calendar, Table } from 'lucide-react'   
+import { Trash2, GripVertical, X, Calendar, Table } from 'lucide-react'   
 import KPIProfitabilityTableSection from '../sections/KPIProfitabilityTableSection'     
 import { type SelectedPeriod } from '../../utils/financialDataService'
 import { Input } from "@/components/ui/input"
@@ -151,10 +151,6 @@ export default function KPIProfitabilityTableBlockComponent({
     })
   }, [block, contextFinancialData])
 
-  const handleEdit = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    setEditSidebarOpen(true)
-  }
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -593,19 +589,6 @@ export default function KPIProfitabilityTableBlockComponent({
 
           <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
 
-            {loggedIn && canEdit &&
-            <div>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleEdit}
-              className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
-              title="Edit table settings"
-            >
-              <Edit className="w-4 h-4" />
-            </Button>
-            </div>
-            }
           </div>
         </div>
 

@@ -103,6 +103,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 1,
     maxHeight: 10,
+    hasEditCapability: false, // Text blocks use inline editing
   },
   {
     type: "executiveSummary",
@@ -116,6 +117,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 18,
+    hasEditCapability: false, // Simple content block
   },
   {
     type: "individualMetric",
@@ -129,6 +131,7 @@ const blockOptions = [
     maxWidth: 6,
     minHeight: 2,
     maxHeight: 6,
+    hasEditCapability: false, // Simple metric display
   },
   {
     type: "groupedMetrics",
@@ -142,6 +145,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 12,
+    hasEditCapability: false, // Simple metrics display
   },
   {
     type: "metrics",
@@ -155,6 +159,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 24,
+    hasEditCapability: false, // Simple metrics display
   },
   {
     type: "financialAnalysis",
@@ -168,6 +173,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 15,
+    hasEditCapability: false, // Simple analysis display
   },
   {
     type: "quarterlyTable",
@@ -181,6 +187,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 15,
+    hasEditCapability: false, // Simple table display
   },
   {
     type: "incomeStatement",
@@ -194,6 +201,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 18,
+    hasEditCapability: false, // Financial statement display
   },
   {
     type: "balanceSheet",
@@ -207,6 +215,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 18,
+    hasEditCapability: false, // Financial statement display
   },
   {
     type: "cashFlow",
@@ -220,6 +229,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 23,
+    hasEditCapability: false, // Financial statement display
   },
   {
     type: "revenueChart",
@@ -233,6 +243,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 12,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "cogsChart",
@@ -246,6 +257,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 12,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "expensesChart",
@@ -259,6 +271,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 12,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "glAccountChart",
@@ -273,6 +286,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 12,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "glAccountComparison",
@@ -287,6 +301,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 18,
+    hasEditCapability: true, // Has editing sidebar
   },
   {
     type: "profitabilityGraph",
@@ -300,6 +315,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 12,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "classificationChart",
@@ -313,6 +329,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 12,
+    hasEditCapability: false, // Simple chart display
   },
   {
     type: "pieChart",
@@ -326,6 +343,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 12,
+    hasEditCapability: false, // Simple chart display
   },
   {
     type: "graph",
@@ -339,6 +357,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 12,
+    hasEditCapability: false, // Simple graph display
   },
   {
     type: "futureOutlook",
@@ -352,6 +371,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 15,
+    hasEditCapability: false, // Simple content block
   },
   {
     type: "kpiResults",
@@ -365,6 +385,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 2,
     maxHeight: 15,
+    hasEditCapability: false, // Simple KPI display
   },
   {
     type: "kpiProfitabilityChart",
@@ -378,6 +399,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 12,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "kpiProfitabilityTable",
@@ -391,6 +413,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 14,
+    hasEditCapability: true, // Has table settings sidebar
   },
   {
     type: "kpiLiquidityChart",
@@ -404,6 +427,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 12,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "kpiLiquidityTable",
@@ -417,6 +441,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 12,
+    hasEditCapability: true, // Has table settings sidebar
   },
   {
     type: "kpiEfficiencyChart",
@@ -430,6 +455,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 12,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "kpiEfficiencyTable",
@@ -443,6 +469,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 12,
+    hasEditCapability: true, // Has table settings sidebar
   },
   {
     type: "footer",
@@ -456,6 +483,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 1,
     maxHeight: 3,
+    hasEditCapability: false, // Simple footer content
   },
   {
     type: "columnWrapper",
@@ -469,6 +497,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 12,
+    hasEditCapability: false, // Layout container
   },
   {
     type: "pageBreak",
@@ -482,6 +511,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 1,
     maxHeight: 1,
+    hasEditCapability: false, // Simple page break
   },
   {
     type: "banner",
@@ -495,6 +525,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 1,
     maxHeight: 6,
+    hasEditCapability: false, // Simple banner content
   },
   {
     type: "media",
@@ -508,6 +539,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 2,
     maxHeight: 8,
+    hasEditCapability: false, // Simple media display
   },
   {
     type: "gridMedia",
@@ -521,6 +553,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 10,
+    hasEditCapability: false, // Simple media grid
   },
   {
     type: "glRevenueVsExpensesChart",
@@ -534,6 +567,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 10,
+    hasEditCapability: false, // Simple chart display
   },
   {
     type: "glExpensesAnalysis",
@@ -547,6 +581,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 12,
+    hasEditCapability: false, // Simple analysis display
   },
 ];
 
@@ -582,6 +617,12 @@ const getBlockDefaultHeight = (blockType: string): number => {
 const getBlockDefaultWidth = (blockType: string): number => {
   const blockOption = blockOptions.find((opt) => opt.type === blockType);
   return blockOption?.defaultWidth || 6; // Default to 6 grid units if not found
+};
+
+// Check if a block type has edit capability
+const hasBlockEditCapability = (blockType: string): boolean => {
+  const blockOption = blockOptions.find((opt) => opt.type === blockType);
+  return blockOption?.hasEditCapability || false;
 };
 
 // Default layout configuration constants
@@ -2742,6 +2783,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onContentChange={onContentChange}
               financialData={financialData}
               selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
               {...commonProps}
             />
           );
@@ -2757,6 +2802,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onContentChange={onContentChange}
               financialData={financialData}
               selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
               {...commonProps}
             />
           );
@@ -2773,6 +2822,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onContentChange={onContentChange}
               financialData={financialData}
               selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
               {...commonProps}
             />
           );
@@ -2810,6 +2863,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onContentChange={onContentChange}
               financialData={financialData}
               selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
               {...commonProps}
             />
           );
@@ -2825,6 +2882,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                 handleBlockUpdate(updatedBlock as Block)
               }
               selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
               {...commonProps}
             />
           );
@@ -2841,6 +2902,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onContentChange={onContentChange}
               financialData={financialData}
               selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
               {...commonProps}
             />
           );
@@ -2857,6 +2922,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onContentChange={onContentChange}
               financialData={financialData}
               selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
               {...commonProps}
             />
           );
@@ -2873,6 +2942,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onContentChange={onContentChange}
               financialData={financialData}
               selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
               {...commonProps}
             />
           );
@@ -2889,6 +2962,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onContentChange={onContentChange}
               financialData={financialData}
               selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
               {...commonProps}
             />
           );
@@ -2905,6 +2982,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onContentChange={onContentChange}
               financialData={financialData}
               selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
               {...commonProps}
             />
           );
@@ -2921,6 +3002,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onContentChange={onContentChange}
               financialData={financialData}
               selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
               {...commonProps}
             />
           );
@@ -3218,6 +3303,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                       {/* Edit and Delete Controls */}
                       {loggedIn && canEdit && (
                         <div className="flex items-center space-x-1 border-l border-border pl-1">
+                          {hasBlockEditCapability(block.type) && (
                           <Button
                             variant="ghost"
                             size="sm"
@@ -3239,6 +3325,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                           >
                             <Edit3 className="h-3 w-3" />
                           </Button>
+                          )}
                           <Button
                             variant="ghost"
                             size="sm"

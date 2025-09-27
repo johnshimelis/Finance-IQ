@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { KPILiquidityTableBlock } from '../../types/blocks'
 import { Button } from '@/components/ui/button'
-import { Trash2, GripVertical, Edit, X, Calendar, TrendingUp, Table } from 'lucide-react'
+import { Trash2, GripVertical, X, Calendar, TrendingUp, Table } from 'lucide-react'
 import KPILiquidityTableSection from '../sections/KPILiquidityTableSection'
 import { type SelectedPeriod } from '../../utils/financialDataService'
 import { Input } from "@/components/ui/input"
@@ -207,10 +207,6 @@ export default function KPILiquidityTableBlockComponent({
     })
   }, [block])
 
-  const handleEdit = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    setEditSidebarOpen(true)
-  }
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -663,13 +659,6 @@ export default function KPILiquidityTableBlockComponent({
           
           <div className="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
 
-            {loggedIn && canEdit &&
-            <div>
-            <Button variant="ghost" size="sm" onClick={handleEdit}>
-              <Edit className="h-4 w-4" />
-            </Button>
-            </div>
-             }
           </div>
         </div>
 

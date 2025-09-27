@@ -337,8 +337,3 @@ export default function PieChartBlockComponent({
     </div>
   )
 }
-        </div>
-      </div>
-    </div>
-  )
-}
