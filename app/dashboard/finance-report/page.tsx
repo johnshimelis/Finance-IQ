@@ -390,11 +390,11 @@ export default function FinanceReportPage() {
     <div className="min-h-screen bg-muted">
       <main className="pt-0">
         <FinanceDataProvider initialFinancialData={financialData}>
-          <BlurryFeature 
+          {/*<BlurryFeature 
             message="Finance Report page under construction"
             subMessage="Finance Report feature is currently being developed"
             className={ isDemoMode ? "hidden" : ""}
-          >
+          >*/}
           {currentView === "dashboard" ? (
             <FinanceReportDashboard
               onSelectTemplate={handleSelectTemplate}
@@ -452,7 +452,7 @@ export default function FinanceReportPage() {
               </div>
             </div>
           )}
-          </BlurryFeature>
+          {/*</BlurryFeature>*/}
         </FinanceDataProvider>
       </main>
     </div>
