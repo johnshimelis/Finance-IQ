@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import {
   Trash2,
   GripVertical,
-  Edit,
   X,
   Calendar,
   TrendingDown,
@@ -293,15 +292,6 @@ export default function COGSChartBlockComponent({
     });
   }, [block, contextFinancialData]);
 
-  const handleEdit = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    // Close any other open sidebars first
-    if (onEditSidebarChange) {
-      onEditSidebarChange(true);
-    } else {
-      setLocalEditSidebarOpen(true);
-    }
-  };
 
   const handleSaveEdit = () => {
     const enabledMetrics = previewData.metrics

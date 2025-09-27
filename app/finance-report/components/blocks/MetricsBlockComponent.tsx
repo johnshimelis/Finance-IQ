@@ -960,6 +960,10 @@ export default function MetricsBlockComponent({
                 e.stopPropagation()
                 setShowSettings(!showSettings)
               }}
+              onMouseDown={(e) => {
+                e.stopPropagation()
+                e.preventDefault()
+              }}
               className="opacity-0 group-hover:opacity-100 transition-opacity react-grid-no-drag"
             >
               <Settings className="w-4 h-4" />

@@ -145,6 +145,10 @@ export default function ColumnWrapperComponent({
                 e.stopPropagation()
                 addColumn()
               }}
+              onMouseDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+              }}
               className="h-8 w-8 p-0 rounded-full"
             >
               <Plus className="w-4 h-4" />
@@ -157,6 +161,10 @@ export default function ColumnWrapperComponent({
               onClick={(e) => {
                 e.stopPropagation()
                 removeColumn()
+              }}
+              onMouseDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
               }}
               className="h-8 w-8 p-0 rounded-full"
             >
@@ -197,6 +205,10 @@ export default function ColumnWrapperComponent({
                         if (onRemoveFromColumn) {
                           onRemoveFromColumn(childBlock.id)
                         }
+                      }}
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
                       }}
                       title="Remove from column"
                     >

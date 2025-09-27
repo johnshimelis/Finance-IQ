@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { Edit, Trash2, X, TrendingUp, BarChart3, ChevronDown, ChevronRight, Plus, Search, ArrowLeft, GripVertical, ThumbsUp, ThumbsDown, Loader2 } from 'lucide-react'
+import { Trash2, X, TrendingUp, BarChart3, ChevronDown, ChevronRight, Plus, Search, ArrowLeft, GripVertical, ThumbsUp, ThumbsDown, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -451,11 +451,6 @@ export default function GLAccountComparisonBlockComponent({
     })
   }
 
-  const handleEdit = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    setIsEditing(true)
-    onEditSidebarChange?.(true)
-  }
 
   const handleSaveEdit = () => {
     onUpdate(previewData)
@@ -1028,18 +1023,6 @@ export default function GLAccountComparisonBlockComponent({
 
       {/* Edit and Delete buttons - appear on hover */}
       <div className="absolute top-2 right-2 z-10 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-        {loggedIn && canEdit &&
-        <div>
-          <Button
-          variant="ghost"
-          size="sm"
-          onClick={handleEdit}
-          className="h-8 w-8 p-0 hover:bg-secondary bg-white/80 backdrop-blur-sm"
-        >
-          <Edit className="h-4 w-4 text-muted-foreground" />
-        </Button>
-        </div>
-        }
 
 
       </div>

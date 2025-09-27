@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { ExpensesChartBlock } from '../../types/blocks'
 import { Button } from '@/components/ui/button'
-import { Trash2, GripVertical, Edit, X, Calendar, TrendingUp, BarChart3, AreaChart, Receipt, DollarSign } from 'lucide-react'
+import { Trash2, GripVertical, X, Calendar, TrendingUp, BarChart3, AreaChart, Receipt, DollarSign } from 'lucide-react'
 import ExpensesChartSection from '../sections/ExpensesChartSection'
 import { type SelectedPeriod } from '../../utils/financialDataService'
 import { Input } from "@/components/ui/input"
@@ -214,15 +214,6 @@ export default function ExpensesChartBlockComponent({
     })
   }, [block, contextFinancialData])
 
-  const handleEdit = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    // Close any other open sidebars first
-    if (onEditSidebarChange) {
-      onEditSidebarChange(true)
-    } else {
-      setLocalEditSidebarOpen(true)
-    }
-  }
 
   const handleSaveEdit = () => {
     const enabledMetrics = previewData.metrics.filter(m => m.enabled).map(m => m.id)
@@ -840,16 +831,6 @@ export default function ExpensesChartBlockComponent({
           </div>
 
           <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 mt-8">
-            {loggedIn && canEdit && <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleEdit}
-              className="h-8 w-8 p-0 text-amber-500 hover:text-amber-700 hover:bg-amber-50"
-              title="Edit chart settings"
-            >
-              <Edit className="w-4 h-4" />
-            </Button>
-            }
           </div>
         </div>
 
