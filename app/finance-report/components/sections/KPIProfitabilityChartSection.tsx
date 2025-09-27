@@ -6,6 +6,7 @@ import { calculateProfitabilityMetrics, formatCurrency, formatPercentage } from 
 import { TrendingUp, BarChart3 } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { LineChart, Line, BarChart, Bar, AreaChart, Area, ComposedChart, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
+import { useNetSuiteInstance } from '@/app/context/NetSuiteInstanceContext'
 
 interface KPIProfitabilityChartSectionProps {
   canEdit: boolean
@@ -56,18 +57,21 @@ export default function KPIProfitabilityChartSection({
   savedChartData
 }: KPIProfitabilityChartSectionProps) {
   const { financialData: contextFinancialData } = useFinanceData()
+  const { selectedInstance } = useNetSuiteInstance()
+
+  const isDemoMode = selectedInstance?.id === "demo-instance"
 
   // Helper to parse month-year key format
   const parseMonthYearKey = (key: string) => {
     const [monthName, year] = key.split('-')
-    const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
-                       'july', 'august', 'september', 'october', 'november', 'december']
+    const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
+      'july', 'august', 'september', 'october', 'november', 'december']
     const monthIndex = monthNames.indexOf(monthName.toLowerCase())
-    
+
     if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
       return null
     }
-    
+
     return {
       monthName: monthName.charAt(0).toUpperCase() + monthName.slice(1),
       year: parseInt(year),
@@ -78,12 +82,20 @@ export default function KPIProfitabilityChartSection({
   // Get data for the selected date range
   const getFilteredData = () => {
     if (!contextFinancialData) return []
-    
-    const startMonth = chartConfig.dateRange?.startMonth
-    const endMonth = chartConfig.dateRange?.endMonth
-    
-    if (!startMonth || !endMonth) return []
-    
+
+    const allMonthKeys = Object.keys(contextFinancialData)
+      .filter(key => {
+        const parts = key.split('-')
+        return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]))
+      })
+      .sort()
+
+    // If no date range specified, use all available months
+    const startMonth = chartConfig.dateRange?.startMonth || allMonthKeys[0]
+    const endMonth = chartConfig.dateRange?.endMonth || allMonthKeys[allMonthKeys.length - 1]
+
+    if (!startMonth || !endMonth || allMonthKeys.length === 0) return []
+
     // Get all month keys and sort them chronologically
     const allMonths = Object.keys(contextFinancialData)
       .filter(key => {
@@ -96,13 +108,13 @@ export default function KPIProfitabilityChartSection({
       })
       .filter(item => item !== null)
       .sort((a, b) => a!.date.getTime() - b!.date.getTime())
-    
+
     // Find start and end indices
     const startIndex = allMonths.findIndex(item => item!.key === startMonth)
     const endIndex = allMonths.findIndex(item => item!.key === endMonth)
-    
+
     if (startIndex === -1 || endIndex === -1) return []
-    
+
     // Return the filtered range
     return allMonths.slice(startIndex, endIndex + 1).map(item => item!)
   }
@@ -110,7 +122,7 @@ export default function KPIProfitabilityChartSection({
   // Calculate profitability metrics for each month in the range
   const chartDataPoints = useMemo(() => {
     const filteredData = getFilteredData()
-    
+
     return filteredData.map(monthInfo => {
       const monthData = contextFinancialData?.[monthInfo.key] || []
       // Convert to IncomeEntry format
@@ -123,9 +135,9 @@ export default function KPIProfitabilityChartSection({
           statement: item.statement,
           abbr: item.abbr
         }))
-      
+
       const metrics = calculateProfitabilityMetrics(formattedData)
-      
+
       return {
         month: monthInfo.monthName,
         year: monthInfo.year,
@@ -143,9 +155,7 @@ export default function KPIProfitabilityChartSection({
   // Data persistence logic - capture chart data for persistence
   React.useEffect(() => {
     if (chartDataPoints && chartDataPoints.length > 0 && onDataUpdate) {
-      console.log('KPI Profitability Chart Section: Capturing data for persistence:', chartDataPoints.length, 'data points')
       onDataUpdate(chartDataPoints)
-      console.log('chartDataPoints', chartDataPoints)
     }
   }, [chartDataPoints, onDataUpdate])
 
@@ -153,7 +163,9 @@ export default function KPIProfitabilityChartSection({
   const dataToUse = savedChartData && savedChartData.length > 0 ? savedChartData : chartDataPoints;
 
   // Get enabled metrics from config - default to margin percentages only for better chart proportions
-  const enabledMetrics = chartConfig.metricsToShow || ['grossProfitMargin', 'operatingProfitMargin', 'netIncomeMargin']
+  const enabledMetrics = (chartConfig.metricsToShow && chartConfig.metricsToShow.length > 0)
+    ? chartConfig.metricsToShow
+    : ['grossProfitMargin', 'operatingProfitMargin', 'netIncomeMargin']
   const metricsConfig = chartConfig.metricsConfig || {}
 
   // Metric label mapping
@@ -174,13 +186,13 @@ export default function KPIProfitabilityChartSection({
           <p className="font-medium text-foreground mb-2">{label}</p>
           {payload.map((entry: any, index: number) => (
             <div key={index} className="flex items-center space-x-2 text-sm">
-              <div 
-                className="w-3 h-3 rounded-full" 
+              <div
+                className="w-3 h-3 rounded-full"
                 style={{ backgroundColor: entry.color }}
               />
               <span className="text-muted-foreground">{entry.name}:</span>
               <span className="font-medium text-foreground">
-                {entry.dataKey.includes('Margin') || entry.dataKey.includes('margin') 
+                {entry.dataKey.includes('Margin') || entry.dataKey.includes('margin')
                   ? formatPercentage(entry.value)
                   : formatCurrency(entry.value)
                 }
@@ -193,19 +205,15 @@ export default function KPIProfitabilityChartSection({
     return null
   }
 
+  // Use saved chart data or calculated data
+  const finalDataToUse = dataToUse;
+
+
   // Render the appropriate chart based on metric configuration
   const renderChart = () => {
-    if (dataToUse.length === 0) {
-      return (
-        <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
-          <BarChart3 className="h-12 w-12 mb-2 text-muted-foreground" />
-          <p>No profitability data available for the selected period</p>
-        </div>
-      )
-    }
 
     // Determine if we have mixed chart types (different chart types for different metrics)
-    const chartTypes = enabledMetrics.map(metricId => 
+    const chartTypes = enabledMetrics.map(metricId =>
       metricsConfig[metricId]?.chartType || 'line'
     )
     const hasMixedTypes = new Set(chartTypes).size > 1
@@ -215,17 +223,17 @@ export default function KPIProfitabilityChartSection({
       // Render a combination chart with different elements using ComposedChart
       return (
         <ResponsiveContainer width="100%" height={400}>
-          <ComposedChart data={dataToUse}>
+          <ComposedChart data={finalDataToUse}>
             {chartConfig.showGrid !== false && <CartesianGrid strokeDasharray="3 3" />}
             <XAxis dataKey="period" />
             <YAxis />
             <Tooltip content={<CustomTooltip />} />
             {chartConfig.showLegend !== false && <Legend />}
-            
+
             {enabledMetrics.map(metricId => {
               const config = metricsConfig[metricId] || { chartType: 'line', color: '#22c55e' }
               const metricName = metricLabels[metricId as keyof typeof metricLabels] || metricId
-              
+
               if (config.chartType === 'bar') {
                 return (
                   <Bar
@@ -269,17 +277,17 @@ export default function KPIProfitabilityChartSection({
     if (defaultChartType === 'bar') {
       return (
         <ResponsiveContainer width="100%" height={400}>
-          <BarChart data={dataToUse}>
+          <BarChart data={finalDataToUse}>
             {chartConfig.showGrid !== false && <CartesianGrid strokeDasharray="3 3" />}
             <XAxis dataKey="period" />
             <YAxis />
             <Tooltip content={<CustomTooltip />} />
             {chartConfig.showLegend !== false && <Legend />}
-            
+
             {enabledMetrics.map(metricId => {
               const config = metricsConfig[metricId] || { chartType: 'bar', color: '#22c55e' }
               const metricName = metricLabels[metricId as keyof typeof metricLabels] || metricId
-              
+
               return (
                 <Bar
                   key={metricId}
@@ -295,17 +303,17 @@ export default function KPIProfitabilityChartSection({
     } else if (defaultChartType === 'area') {
       return (
         <ResponsiveContainer width="100%" height={400}>
-          <AreaChart data={dataToUse}>
+          <AreaChart data={finalDataToUse}>
             {chartConfig.showGrid !== false && <CartesianGrid strokeDasharray="3 3" />}
             <XAxis dataKey="period" />
             <YAxis />
             <Tooltip content={<CustomTooltip />} />
             {chartConfig.showLegend !== false && <Legend />}
-            
+
             {enabledMetrics.map(metricId => {
               const config = metricsConfig[metricId] || { chartType: 'area', color: '#22c55e' }
               const metricName = metricLabels[metricId as keyof typeof metricLabels] || metricId
-              
+
               return (
                 <Area
                   key={metricId}
@@ -326,17 +334,17 @@ export default function KPIProfitabilityChartSection({
     // Default to line chart
     return (
       <ResponsiveContainer width="100%" height={400}>
-        <LineChart data={dataToUse}>
+        <LineChart data={finalDataToUse}>
           {chartConfig.showGrid !== false && <CartesianGrid strokeDasharray="3 3" />}
           <XAxis dataKey="period" />
           <YAxis />
           <Tooltip content={<CustomTooltip />} />
           {chartConfig.showLegend !== false && <Legend />}
-          
+
           {enabledMetrics.map(metricId => {
             const config = metricsConfig[metricId] || { chartType: 'line', color: '#22c55e' }
             const metricName = metricLabels[metricId as keyof typeof metricLabels] || metricId
-            
+
             return (
               <Line
                 key={metricId}
@@ -357,7 +365,7 @@ export default function KPIProfitabilityChartSection({
     <div className="space-y-6">
       {/* Header Section */}
       {/* <div className="text-center space-y-4"> */}
-        {/* <div className="flex items-center justify-center space-x-2">
+      {/* <div className="flex items-center justify-center space-x-2">
           <TrendingUp className="h-5 w-5 text-green-600 dark:text-green-400" />
           <EditableContent
             loggedIn={loggedIn}
@@ -370,7 +378,7 @@ export default function KPIProfitabilityChartSection({
           />
         </div> */}
 
-        {/* <EditableContent
+      {/* <EditableContent
           canEdit={canEdit}
           loggedIn={loggedIn}
           initialValue={description}
