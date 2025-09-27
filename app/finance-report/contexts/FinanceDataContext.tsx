@@ -10,6 +10,7 @@ import React, {
 import { useDataFetch } from "@/app/hooks/useDataFetch";
 import { useNotificationSystem } from "@/app/hooks/useNotificationSystem";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
+import { getDemoFinancialData } from "@/app/lib/demoData";
 // Define the types for our context
 interface Account {
   id: string;
@@ -77,7 +78,14 @@ export function FinanceDataProvider({
   // State for financial data (can be set by parent components)
   const [financialData, setFinancialData] = useState<{
     [key: string]: FinancialDataItem[];
-  } | null>(initialFinancialData);
+  } | null>(() => {
+    // If no initial data and we're in demo mode, use demo data
+    if (!initialFinancialData && selectedInstance?.id === "demo-instance") {
+      const demoData = getDemoFinancialData();
+      return demoData.financial_data;
+    }
+    return initialFinancialData;
+  });
   const [loadingFinancialData, setLoadingFinancialData] =
     useState<boolean>(false);
   const [errorFinancialData, setErrorFinancialData] = useState<string | null>(
@@ -144,6 +152,17 @@ export function FinanceDataProvider({
       } parent groups, ${Object.keys(byIdMap).length} accounts by ID`
     );
   };
+
+  // Handle demo instance changes - only provide demo data for demo instances
+  useEffect(() => {
+    if (selectedInstance?.id === "demo-instance" && !initialFinancialData) {
+      const demoData = getDemoFinancialData();
+      setFinancialData(demoData.financial_data);
+    } else if (selectedInstance?.id !== "demo-instance" && !initialFinancialData) {
+      // Clear demo data when switching away from demo instance
+      setFinancialData(null);
+    }
+  }, [selectedInstance, initialFinancialData]);
 
   // Process initial financial data to link with accounts if provided
   useEffect(() => {
