@@ -50,7 +50,7 @@ const EditableCard: React.FC<EditableCardProps> = ({
           />
         </div>
       </CardHeader>
-      <CardContent className="pt-0">
+      <CardContent className="pt-0 p-0">
         {children}
       </CardContent>
     </Card>
