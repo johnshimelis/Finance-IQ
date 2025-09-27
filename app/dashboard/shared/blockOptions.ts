@@ -22,11 +22,11 @@ export const blockOptions: BlockOption[] = [
     icon: "Calculator",
     category: "financial",
     defaultWidth: 3,
-    defaultHeight: 3,
+    defaultHeight: 4,
     minWidth: 2,
     maxWidth: 5,
     minHeight: 1,
-    maxHeight: 4,
+    maxHeight: 6,
   },
   {
     type: "metricsGroup",
@@ -106,7 +106,7 @@ export const blockOptions: BlockOption[] = [
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
-    maxHeight: 6,
+    maxHeight: 10,
   },
   {
     type: "cogsChart",
@@ -128,7 +128,7 @@ export const blockOptions: BlockOption[] = [
     icon: "Receipt",
     category: "analytics",
     defaultWidth: 6,
-    defaultHeight: 5,
+    defaultHeight: 8,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
@@ -163,6 +163,7 @@ export const blockOptions: BlockOption[] = [
     maxHeight: 6,
   },
 
+  // KPI Blocks
   {
     type: "kpiProfitabilityChart",
     label: "KPI Profitability Chart",

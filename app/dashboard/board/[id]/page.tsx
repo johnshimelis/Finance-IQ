@@ -7,13 +7,14 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useDateContext } from "@/app/context/DateContext";
 import { cn } from "@/lib/utils";
 import Board from "../../componenets/board";
-import { Calendar } from "lucide-react";
+import { Calendar, Share2, Save, Plus } from "lucide-react";
 import { BoardFinanceProvider } from "../../componenets/BoardFinanceContext";
 import { useUnsavedChangesGuard } from "../../componenets/hooks/useUnsavedChangesGuard";
 import { UnsavedChangesDialog } from "../../componenets/components/UnsavedChangesDialog";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 import { createClient } from "@/utils/supabase/client";
 import { SavedBoard } from "@/app/api/saved-boards/route";
+import { blockOptions } from "../../shared/blockOptions";
 
 export default function IndividualDashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
@@ -63,6 +64,25 @@ export default function IndividualDashboardPage() {
     isInitialized,
   } = useDateContext();
 
+
+  useEffect(() => {
+    const handleClickOutside = (event: any) => {
+      const menu = document.getElementById("mobile-menu");
+      const button = event.target.closest("button");
+
+      if (
+        menu &&
+        !menu.contains(event.target as Node) &&
+        !button?.contains(event.target as Node)
+      ) {
+        menu.classList.add("hidden");
+      }
+    };
+
+    document.addEventListener("click", handleClickOutside);
+    return () => document.removeEventListener("click", handleClickOutside);
+  }, []);
+
   // Function to calculate time window display from filtered data
   const calculateTimeWindow = useCallback((data: { [key: string]: any[] }) => {
     const periods = Object.keys(data);
@@ -105,6 +125,35 @@ export default function IndividualDashboardPage() {
     }
   }, []);
 
+  // Process dashboard elements to apply current blockOptions dimensions
+  const processDashboardElements = useCallback((dashboard: SavedBoard): SavedBoard => {
+    if (!dashboard.elements || !Array.isArray(dashboard.elements)) {
+      return dashboard;
+    }
+
+    const processedElements = dashboard.elements.map((element: any) => {
+      const blockOption = blockOptions.find((opt) => opt.type === element.type);
+      if (blockOption) {
+        // Apply current blockOptions dimensions but keep saved position
+        return {
+          ...element,
+          width: blockOption.defaultWidth,
+          height: blockOption.defaultHeight,
+          minWidth: blockOption.minWidth,
+          maxWidth: blockOption.maxWidth,
+          minHeight: blockOption.minHeight,
+          maxHeight: blockOption.maxHeight,
+        };
+      }
+      return element;
+    });
+
+    return {
+      ...dashboard,
+      elements: processedElements,
+    };
+  }, []);
+
   // Load dashboard data
   const loadDashboard = useCallback(async () => {
     if (!dashboardId) {
@@ -122,14 +171,16 @@ export default function IndividualDashboardPage() {
         throw new Error(data.error || "Failed to load dashboard");
       }
 
-      setDashboard(data.data);
+      // Process dashboard elements to apply current blockOptions dimensions
+      const processedDashboard = processDashboardElements(data.data);
+      setDashboard(processedDashboard);
       setIsLoading(false);
     } catch (err: any) {
       console.error("Error loading dashboard:", err);
       setError(err.message || "Failed to load dashboard");
       setIsLoading(false);
     }
-  }, [dashboardId]);
+  }, [dashboardId, processDashboardElements]);
 
   // Listen for public view toggle events
   useEffect(() => {
@@ -189,6 +240,31 @@ export default function IndividualDashboardPage() {
       );
     };
   }, [navigateWithGuard, hasUnsavedChanges]);
+
+   // Add a more robust time window update mechanism
+  // Note: This now works with filtered data from BoardFinanceContext
+  const updateTimeWindowFromBoardData = useCallback(() => {
+    const boardDataStatus = document.getElementById("board-data-status");
+    if (boardDataStatus && boardDataStatus.dataset.financialData) {
+      try {
+        const financialData = JSON.parse(boardDataStatus.dataset.financialData);
+        if (Object.keys(financialData).length > 0) {
+          const timeWindow = calculateTimeWindow(financialData);
+          console.log(
+            "Robust update - Calculated time window from filtered data:",
+            timeWindow
+          );
+          setTimeWindowDisplay(timeWindow);
+          setDataStatus("loaded");
+          return true; // Successfully updated
+        }
+      } catch (error) {
+        console.error("Error in robust time window update:", error);
+        setDataStatus("error");
+      }
+    }
+    return false; // Failed to update
+  }, [calculateTimeWindow]);
 
   // Setup global time window update function
   useEffect(() => {
@@ -258,6 +334,98 @@ export default function IndividualDashboardPage() {
     checkProfileStatusAndLoadDashboard();
   }, [router, loadDashboard]);
 
+  // Listen for save status updates from the board
+  useEffect(() => {
+    const updateSaveStatus = () => {
+      const saveStatusElement = document.getElementById("save-status-display");
+      const saveButton = document.getElementById("save-board-button");
+      const saveIcon = document.getElementById("save-icon");
+      const saveText = document.getElementById("save-text");
+
+      if (saveStatusElement && saveButton && saveIcon && saveText) {
+        // Check if board save status is available
+        const boardSaveStatus = document.getElementById("board-save-status");
+        if (boardSaveStatus) {
+          const isSaving = boardSaveStatus.dataset.saving === "true";
+          const saveStatus = boardSaveStatus.dataset.status;
+          const hasError = boardSaveStatus.dataset.error;
+
+          if (isSaving) {
+            saveStatusElement.innerHTML = `
+              <div class="flex items-center space-x-2 text-sm text-blue-600 dark:text-blue-400">
+                <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Saving board...</span>
+              </div>
+            `;
+            (saveButton as HTMLButtonElement).disabled = true;
+            saveButton.className =
+              "inline-flex items-center px-3 py-2 border shadow-sm text-sm leading-4 font-medium rounded-md cursor-not-allowed";
+            saveText.textContent = "Saving...";
+          } else if (hasError) {
+            saveStatusElement.innerHTML = `
+              <div class="flex items-center space-x-2 text-sm text-red-600 dark:text-red-400">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>Save failed</span>
+              </div>
+            `;
+            (saveButton as HTMLButtonElement).disabled = false;
+            saveButton.className =
+              "inline-flex items-center px-3 py-2 border border-border shadow-sm text-sm leading-4 font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
+            saveText.textContent = "Save Board";
+          } else if (saveStatus === "saved") {
+            saveStatusElement.innerHTML = `
+              <div class="flex items-center space-x-2 text-sm text-green-600 dark:text-green-400">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Board saved!</span>
+              </div>
+            `;
+            (saveButton as HTMLButtonElement).disabled = false;
+            saveButton.className =
+              "inline-flex items-center px-3 py-2 border border-border shadow-sm text-sm leading-4 font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
+            saveText.textContent = "Save Board";
+          } else {
+            // Show unsaved changes indicator
+            if (hasUnsavedChanges) {
+              saveStatusElement.innerHTML = `
+                <div class="flex items-center space-x-2 text-sm text-amber-600 dark:text-amber-400">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                  </svg>
+                  <span>Unsaved changes</span>
+                </div>
+              `;
+              saveButton.className =
+                "inline-flex items-center px-3 py-2 border border-amber-300 shadow-sm text-sm leading-4 font-medium rounded-md text-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500";
+              saveText.textContent = "Save Board *";
+            } else {
+              saveStatusElement.innerHTML = `
+                <div class="text-sm text-muted-foreground">
+                </div>
+              `;
+              saveButton.className =
+                "inline-flex items-center px-3 py-2 border border-border shadow-sm text-sm leading-4 font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
+              saveText.textContent = "Save Board";
+            }
+            (saveButton as HTMLButtonElement).disabled = false;
+          }
+        }
+      }
+    };
+
+    // Update save status immediately and then set up an interval
+    updateSaveStatus();
+    const interval = setInterval(updateSaveStatus, 500);
+
+    return () => clearInterval(interval);
+  }, [hasUnsavedChanges]);
+
   if (isLoading) {
     return <LoadingScreen />;
   }
@@ -301,48 +469,28 @@ export default function IndividualDashboardPage() {
         <main className="flex-1 overflow-auto bg-muted dark:bg-gray-900">
           <div className="max-w-full relative">
             {/* Unified Sticky Header */}
-            <div className="sticky top-0 z-40 bg-white dark:bg-gray-800 border-b border-border dark:border-gray-700 shadow-sm">
-              <div className="px-4 sm:px-6 py-3">
-                <div className="flex items-center justify-between">
-                  {/* Left side - Title and Context */}
-                  <div className="flex items-center gap-4">
+            
+            <div className="sticky top-0 z-40 bg-white dark:bg-gray-800 border-b border-border dark:border-gray-700 shadow-sm ">
+              <div className="px-4 sm:px-6 py-4 ">
+                <div className="flex items-center justify-between mb-4 lg:space-y-0 ">
+                  <div className="flex items-center gap-10 flex-1">
                     <div className="flex items-center gap-2">
                       <h1 className="text-md sm:text-3xl font-bold text-foreground">
-                        {dashboard.board_name}
+                        Visual Board
                       </h1>
                       <FeedbackButton
                         feedbackType="page"
-                        targetId="individual-dashboard-page"
-                        targetName="Individual Dashboard page"
+                        targetId="visual-board-page"
+                        targetName="Visual Board page"
                         variant="outline"
                         size="sm"
                         iconOnly
                       />
                     </div>
-                    {dashboard.description && (
-                      <p className="text-sm text-muted-foreground">
-                        {dashboard.description}
-                      </p>
-                    )}
                   </div>
 
                   {/* Desktop and Tablet Layout */}
                   <div className="flex items-center justify-end lg:space-x-3 lg:space-y-0 flex-[2]">
-                    {/* Dashboard Context Info */}
-                    <div className="flex items-center space-x-3 mr-4">
-                      <div className="text-xs text-muted-foreground">
-                        <span className="font-medium">
-                          {dashboardContext.type?.charAt(0).toUpperCase() + dashboardContext.type?.slice(1)} Dashboard
-                        </span>
-                        {dashboardContext.selectedValueName && (
-                          <>
-                            <br />
-                            <span>for {dashboardContext.selectedValueName}</span>
-                          </>
-                        )}
-                      </div>
-                    </div>
-
                     {/* Dashboard Controls */}
                     <div className="flex items-center space-x-3 ml-4">
                       {/* Data Range */}
@@ -385,8 +533,213 @@ export default function IndividualDashboardPage() {
                           )}
                         </span>
                       </div>
+                      {/* Mobile: Primary button + overflow menu */}
+                      <div className="flex items-center gap-2 md:hidden">
+                        <div className="relative">
+                          <button
+                            className="inline-flex items-center px-2 py-2 border border-border shadow-sm text-sm font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                            onClick={() => {
+                              const menu =
+                                document.getElementById("mobile-menu");
+                              menu?.classList.toggle("hidden");
+                            }}
+                          >
+                            <svg
+                              className="h-4 w-4"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke="currentColor"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M12 6h.01M12 12h.01M12 18h.01"
+                              ></path>
+                            </svg>
+                          </button>
 
-                      {/* Action Buttons */}
+                          <div
+                            id="mobile-menu"
+                            className="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 border border-border rounded-md shadow-lg z-50"
+                          >
+                            <div className="py-1">
+                              {/* Save Status Display - hide on mobile */}
+                              <div
+                                id="save-status-display"
+                                className="text-sm text-muted-foreground hidden sm:block"
+                              ></div>
+
+                              <button
+                                className="flex items-center w-full px-4 py-2 text-sm text-left text-[#0074C7] dark:text-blue-400 hover:bg-muted dark:hover:bg-gray-700 "
+                                onClick={() => {
+                                  const event = new CustomEvent("add-element");
+                                  window.dispatchEvent(event);
+                                  document
+                                    .getElementById("mobile-menu")
+                                    ?.classList.add("hidden");
+                                }}
+                              >
+                                <svg
+                                  className="h-4 w-4 mr-3"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    stroke="currentColor"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M12 4v16m8-8H4"
+                                  ></path>
+                                </svg>
+                                Add Element
+                              </button>
+                              <button
+                                className={cn(
+                                  "flex items-center w-full px-4 py-2 text-sm text-left hover:bg-muted dark:hover:bg-gray-700",
+                                  isPublicView
+                                    ? "text-red-700"
+                                    : "text-green-700"
+                                )}
+                                onClick={() => {
+                                  const event = new CustomEvent(
+                                    "toggle-public-view"
+                                  );
+                                  window.dispatchEvent(event);
+                                  document
+                                    .getElementById("mobile-menu")
+                                    ?.classList.add("hidden");
+                                }}
+                              >
+                                {isPublicView ? (
+                                  <svg
+                                    className="h-4 w-4 mr-3"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      stroke="currentColor"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
+                                    ></path>
+                                  </svg>
+                                ) : (
+                                  <svg
+                                    className="h-4 w-4 mr-3"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      stroke="currentColor"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                    ></path>
+                                    <path
+                                      stroke="currentColor"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                    ></path>
+                                  </svg>
+                                )}
+                                {isPublicView
+                                  ? "Exit Public View"
+                                  : "Public View"}
+                              </button>
+
+                              <button
+                                className={`flex items-center w-full px-4 py-2 text-sm text-left hover:bg-muted dark:hover:bg-gray-700 ${
+                                  hasUnsavedChanges
+                                    ? "text-amber-700 dark:text-amber-400"
+                                    : "text-foreground"
+                                }`}
+                                onClick={() => {
+                                  const event = new CustomEvent("save-board");
+                                  window.dispatchEvent(event);
+                                  document
+                                    .getElementById("mobile-menu")
+                                    ?.classList.add("hidden");
+                                }}
+                              >
+                                <svg
+                                  className="h-4 w-4 mr-3"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    stroke="currentColor"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+                                  ></path>
+                                </svg>
+                                Save Board{hasUnsavedChanges ? " *" : ""}
+                              </button>
+
+                              <button
+                                className="flex items-center w-full px-4 py-2 text-sm text-left text-foreground hover:bg-muted dark:hover:bg-gray-700"
+                                onClick={() => {
+                                  const event = new CustomEvent("reset-board");
+                                  window.dispatchEvent(event);
+                                  document
+                                    .getElementById("mobile-menu")
+                                    ?.classList.add("hidden");
+                                }}
+                              >
+                                <svg
+                                  className="h-4 w-4 mr-3"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    stroke="currentColor"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                                  ></path>
+                                </svg>
+                                Reset Layout
+                              </button>
+
+                              <button
+                                className="flex items-center w-full px-4 py-2 text-sm text-left text-gray-700 hover:bg-gray-50"
+                                onClick={() => {
+                                  const event = new CustomEvent("share-board");
+                                  window.dispatchEvent(event);
+                                  document
+                                    .getElementById("mobile-menu")
+                                    ?.classList.add("hidden");
+                                }}
+                              >
+                                <svg
+                                  className="h-4 w-4 mr-3"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    stroke="currentColor"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"
+                                  ></path>
+                                </svg>
+                                Share Board
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Desktop: All buttons visible */}
                       <div className="hidden md:flex items-center space-x-3">
                         <button
                           id="public-view-toggle"
@@ -400,13 +753,56 @@ export default function IndividualDashboardPage() {
                             console.log("🔘 Public view button clicked");
                             const event = new CustomEvent("toggle-public-view");
                             window.dispatchEvent(event);
+                            console.log(
+                              "📤 Dispatched toggle-public-view event"
+                            );
                           }}
                         >
+                          {/* Your existing public view button content */}
+                          {isPublicView ? (
+                            <svg
+                              className="h-4 w-4 mr-2"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke="currentColor"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
+                              ></path>
+                            </svg>
+                          ) : (
+                            <svg
+                              className="h-4 w-4 mr-2"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke="currentColor"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                              ></path>
+                              <path
+                                stroke="currentColor"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                              ></path>
+                            </svg>
+                          )}
                           <span id="public-view-text">
                             {isPublicView ? (
                               <>
                                 Exit
-                                <span className="max-lg:hidden"> Public View</span>
+                                <span className="max-lg:hidden">
+                                  {" "}
+                                  Public View
+                                </span>
                               </>
                             ) : (
                               <>
@@ -417,6 +813,7 @@ export default function IndividualDashboardPage() {
                           </span>
                         </button>
 
+                        {/* Keep your existing Add Element, Save, and Share buttons exactly as they are */}
                         <button
                           className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-[#0074C7] hover:bg-[#0056a3] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                           onClick={() => {
@@ -424,6 +821,19 @@ export default function IndividualDashboardPage() {
                             window.dispatchEvent(event);
                           }}
                         >
+                          <svg
+                            className="h-4 w-4 mr-2"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M12 4v16m8-8H4"
+                            ></path>
+                          </svg>
                           <span>
                             Add <span className="max-lg:hidden">Element</span>
                           </span>
@@ -437,10 +847,49 @@ export default function IndividualDashboardPage() {
                             window.dispatchEvent(event);
                           }}
                         >
+                          <svg
+                            id="save-icon"
+                            className="h-4 w-4 mr-2"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+                            ></path>
+                          </svg>
                           <span id="save-text">
                             Save
                             <span className="max-lg:hidden"> Board</span>
                           </span>
+                        </button>
+
+                        <button
+                          className="inline-flex items-center px-3 py-2 border border-border shadow-sm text-sm leading-4 font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                          onClick={() => {
+                            const event = new CustomEvent("reset-board");
+                            window.dispatchEvent(event);
+                          }}
+                          title="Reset all elements to their default positions"
+                        >
+                          <svg
+                            className="h-4 w-4 mr-2"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                            ></path>
+                          </svg>
+                          Reset
+                          <span className="max-lg:hidden"> Layout</span>
                         </button>
 
                         <button
@@ -450,6 +899,19 @@ export default function IndividualDashboardPage() {
                             window.dispatchEvent(event);
                           }}
                         >
+                          <svg
+                            className="h-4 w-4 mr-2"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"
+                            ></path>
+                          </svg>
                           Share
                           <span className="max-lg:hidden"> Board</span>
                         </button>
@@ -468,8 +930,8 @@ export default function IndividualDashboardPage() {
                   onUnsavedChangesChange={setHasUnsavedChanges}
                   dashboardId={dashboardId}
                   dashboardContext={dashboardContext}
-                  initialElements={dashboard.elements}
                   layoutConfig={dashboard.layout_config}
+                  initialBoardData={dashboard}
                 />
               </BoardFinanceProvider>
             </div>

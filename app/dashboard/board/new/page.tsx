@@ -159,22 +159,61 @@ export default function NewDashboardPage() {
           boardName: dashboardData.dashboardName,
           description: dashboardData.description || "",
           category: dashboardData.type,
-          elements: (dashboardData.selectedComponents || []).map(
-            (componentType, index) => {
+          elements: (() => {
+            const createdElements: any[] = [];
+
+            // Helper function to find optimal position without overlap
+            const findOptimalPosition = (newWidth: number, newHeight: number) => {
+              if (createdElements.length === 0) {
+                return { x: 0, y: 0 };
+              }
+
+              // Try positions row by row
+              for (let y = 0; y < 20; y++) { // Max 20 rows
+                for (let x = 0; x <= 12 - newWidth; x++) { // Ensure element fits within 12 columns
+                  let canPlace = true;
+
+                  // Check if this position overlaps with any existing element
+                  for (const element of createdElements) {
+                    if (
+                      x < element.gridPosition.x + element.width &&
+                      x + newWidth > element.gridPosition.x &&
+                      y < element.gridPosition.y + element.height &&
+                      y + newHeight > element.gridPosition.y
+                    ) {
+                      canPlace = false;
+                      break;
+                    }
+                  }
+
+                  if (canPlace) {
+                    return { x, y };
+                  }
+                }
+              }
+
+              // Fallback: place at bottom
+              return { x: 0, y: 20 };
+            };
+
+            return (dashboardData.selectedComponents || []).map((componentType) => {
               const block = blockOptions.find((b) => b.type === componentType);
+              const width = block?.defaultWidth || 4;
+              const height = block?.defaultHeight || 3;
+
               // Generate unique ID to avoid duplicates
               const uniqueId = `${componentType}-${Date.now()}-${Math.random()
                 .toString(36)
                 .substr(2, 9)}`;
 
-              return {
+              const element = {
                 id: uniqueId,
                 type: componentType,
                 title: block?.label || "",
                 description: block?.description || "",
-                width: block?.defaultWidth || 4,
-                height: block?.defaultHeight || 4,
-                gridPosition: { x: (index % 3) * 4, y: Math.floor(index / 3) * 4 },
+                width: width,
+                height: height,
+                gridPosition: findOptimalPosition(width, height),
                 category: block?.category || "General",
                 isVisible: true,
                 layout: "comfortable",
@@ -184,16 +223,38 @@ export default function NewDashboardPage() {
                 minHeight: block?.minHeight,
                 maxHeight: block?.maxHeight,
               };
-            }
-          ),
+
+              createdElements.push(element);
+              return element;
+            });
+          })(),
           boardConfig: {
             selectedValue: dashboardData.selectedValue.id,
             selectedValueName: dashboardData.selectedValue.name,
             type: dashboardData.type,
           },
           layoutConfig: {
-            columns: 12,
-            rowHeight: 50,
+            breakpoints: { lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 },
+            cols: { lg: 12, md: 10, sm: 6, xs: 4, xxs: 2 },
+            rowHeight: 100,
+            resizeConfig: {
+              minW: 2,
+              minH: 2,
+              maxW: 12,
+              maxH: 8,
+              resizeHandles: ["se", "sw", "ne", "nw", "s", "n", "e", "w"],
+              resizeHandleClass: "custom-resize-handle",
+              resizeHandleStyle: {
+                se: { bottom: 0, right: 0, cursor: "se-resize" },
+                sw: { bottom: 0, left: 0, cursor: "sw-resize" },
+                ne: { top: 0, right: 0, cursor: "ne-resize" },
+                nw: { top: 0, left: 0, cursor: "nw-resize" },
+                s: { bottom: 0, left: "50%", transform: "translateX(-50%)", cursor: "s-resize" },
+                n: { top: 0, left: "50%", transform: "translateY(-50%)", cursor: "n-resize" },
+                e: { top: "50%", right: 0, transform: "translateY(-50%)", cursor: "e-resize" },
+                w: { top: "50%", left: 0, transform: "translateY(-50%)", cursor: "e-resize" },
+              },
+            },
           },
           periodConfig: {},
           instanceId: selectedInstance?.id,
