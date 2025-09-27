@@ -39,13 +39,13 @@ export default function TablesPage() {
 
   return (
     <div className="flex-1 overflow-auto bg-muted p-6">
-      <BlurryFeature
+      {/*<BlurryFeature
         message="Add netsuite company to use finacial tables feature"
         subMessage="Connect your NetSuite account to access the full financial tables functionality"
         className={isDemoMode ? "hidden" : ""}
-      >
+      >*/}
         <UnifiedDashboardSection />
-      </BlurryFeature>
+      {/*</BlurryFeature>*/}
     </div>
   );
 }

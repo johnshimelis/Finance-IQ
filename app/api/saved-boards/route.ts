@@ -254,6 +254,7 @@ export async function POST(request: NextRequest) {
     const {
       boardName,
       description,
+      category,
       elements,
       periodConfig,
       boardConfig,
@@ -307,7 +308,7 @@ export async function POST(request: NextRequest) {
       board_config: boardConfig || {},
       layout_config: layoutConfig || {},
       instance_id: instanceId || null,
-      category: "dashboard",
+      category: category || "dashboard",
       is_public,
       is_template,
       thumbnail_url,
