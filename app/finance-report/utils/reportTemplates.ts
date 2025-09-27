@@ -10,13 +10,115 @@ export interface ReportTemplate {
   blocks: string[]
 }
 
+// Block size configuration matching BlockEditor exactly
+const blockSizes: Record<string, { defaultWidth: number; defaultHeight: number }> = {
+  text: { defaultWidth: 3, defaultHeight: 2 },
+  executiveSummary: { defaultWidth: 12, defaultHeight: 12 },
+  individualMetric: { defaultWidth: 3, defaultHeight: 2 },
+  groupedMetrics: { defaultWidth: 12, defaultHeight: 4 },
+  metrics: { defaultWidth: 12, defaultHeight: 4 },
+  incomeStatement: { defaultWidth: 12, defaultHeight: 8 },
+  balanceSheet: { defaultWidth: 12, defaultHeight: 8 },
+  cashFlow: { defaultWidth: 12, defaultHeight: 8 },
+  revenueChart: { defaultWidth: 6, defaultHeight: 6 },
+  kpiResults: { defaultWidth: 12, defaultHeight: 8 },
+  kpiProfitabilityChart: { defaultWidth: 6, defaultHeight: 6 },
+  kpiProfitabilityTable: { defaultWidth: 6, defaultHeight: 6 },
+  kpiLiquidityChart: { defaultWidth: 6, defaultHeight: 6 },
+  kpiLiquidityTable: { defaultWidth: 6, defaultHeight: 6 },
+  kpiEfficiencyChart: { defaultWidth: 6, defaultHeight: 6 },
+  kpiEfficiencyTable: { defaultWidth: 6, defaultHeight: 6 },
+  quarterlyTable: { defaultWidth: 12, defaultHeight: 6 },
+  financialAnalysis: { defaultWidth: 12, defaultHeight: 8 },
+  futureOutlook: { defaultWidth: 12, defaultHeight: 6 },
+  banner: { defaultWidth: 12, defaultHeight: 2 },
+  expensesChart: { defaultWidth: 6, defaultHeight: 6 },
+  cogsChart: { defaultWidth: 6, defaultHeight: 6 }
+}
+
+// Function to calculate grid positions for blocks with custom sizes per template
+function calculateBlockPositions(
+  blocks: Block[],
+  customSizes?: Record<string, { defaultWidth: number; defaultHeight: number }>
+): Block[] {
+  const gridWidth = 12 // 12-column grid system
+  const sizes = customSizes || blockSizes
+  const positionedBlocks = [...blocks]
+
+  // Sort blocks by position to maintain order
+  positionedBlocks.sort((a, b) => a.position - b.position)
+
+  let currentRow = 0
+  let currentX = 0
+
+  return positionedBlocks.map((block) => {
+    const blockWidth = sizes[block.type]?.defaultWidth || 6
+    const blockHeight = sizes[block.type]?.defaultHeight || 4
+
+    // If block doesn't fit in current row, move to next row
+    if (currentX + blockWidth > gridWidth) {
+      currentRow += 1
+      currentX = 0
+    }
+
+    const positionedBlock = {
+      ...block,
+      x: currentX,
+      y: currentRow,
+      w: blockWidth,
+      h: blockHeight
+    }
+
+    // Update position for next block
+    currentX += blockWidth
+
+    // If we've filled the row, move to next row
+    if (currentX >= gridWidth) {
+      currentRow += 1
+      currentX = 0
+    }
+
+    return positionedBlock
+  })
+}
+
+// Template-specific block size configurations
+const templateBlockSizes: Record<string, Record<string, { defaultWidth: number; defaultHeight: number }>> = {
+  'monthly-kpi': {
+    ...blockSizes,
+    // Override sizes for this specific template
+    metrics: { defaultWidth: 12, defaultHeight: 3 },
+    revenueChart: { defaultWidth: 6, defaultHeight: 5 },
+    kpiProfitabilityChart: { defaultWidth: 6, defaultHeight: 5 },
+    kpiProfitabilityTable: { defaultWidth: 12, defaultHeight: 4 }
+  },
+  'performance-dashboard': {
+    ...blockSizes,
+    metrics: { defaultWidth: 12, defaultHeight: 3 },
+    revenueChart: { defaultWidth: 6, defaultHeight: 5 },
+    kpiProfitabilityChart: { defaultWidth: 6, defaultHeight: 6 },
+    quarterlyTable: { defaultWidth: 12, defaultHeight: 5 }
+  },
+  'board-presentation': {
+    ...blockSizes,
+    // futureOutlook width 6 to appear side by side with revenueChart (width 6)
+    futureOutlook: { defaultWidth: 6, defaultHeight: 6 }
+  },
+  'budget-variance': {
+    ...blockSizes,
+    // futureOutlook width 6 to appear side by side with revenueChart (width 6)
+    futureOutlook: { defaultWidth: 6, defaultHeight: 6 }
+  }
+  // Add more template-specific configurations as needed
+}
+
 // Function to generate blocks based on template
 export function generateBlocksFromTemplate(templateId: string): Block[] {
-  const generateId = () => `block-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-  
+  const generateId = () => `block-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`
+
   switch (templateId) {
     case 'monthly-standard':
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'executiveSummary',
@@ -72,10 +174,10 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
           description: 'Strategic outlook and growth expectations',
           content: 'Looking ahead, we anticipate continued growth driven by market expansion, product innovation, and operational excellence initiatives.'
         }
-      ] as Block[]
+      ] as Block[])
 
     case 'quarterly-executive':
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'banner',
@@ -111,22 +213,11 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
             roi: '32%'
           }
         },
-        {
-          id: generateId(),
-          type: 'revenueChart',
-          position: 3,
-          title: 'Revenue Growth Trajectory',
-          description: 'Consistent growth demonstrating market opportunity',
-          chartType: 'area',
-          chartColor: '#10b981',
-          showLegend: true,
-          showGrid: true,
-          metricsToShow: ['revenue', 'grossProfit']
-        },
+
         {
           id: generateId(),
           type: 'quarterlyTable',
-          position: 4,
+          position: 3,
           title: 'Quarterly Performance Summary',
           description: 'Key financial metrics by quarter',
           headers: {
@@ -139,16 +230,28 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
         },
         {
           id: generateId(),
+          type: 'revenueChart',
+          position: 4,
+          title: 'Revenue Growth Trajectory',
+          description: 'Consistent growth demonstrating market opportunity',
+          chartType: 'area',
+          chartColor: '#10b981',
+          showLegend: true,
+          showGrid: true,
+          metricsToShow: ['revenue', 'grossProfit']
+        },
+        {
+          id: generateId(),
           type: 'futureOutlook',
-          position: 5,
+          position: 4,
           title: 'Strategic Outlook',
           description: 'Next quarter priorities and projections',
           content: 'Strategic priorities for the upcoming quarter include market expansion, product development, and operational scaling to support continued growth trajectory.'
         }
-      ] as Block[]
+      ] as Block[])
 
     case 'revenue-analysis':
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'executiveSummary',
@@ -199,10 +302,10 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
           showGrid: true,
           metricsToShow: ['revenue']
         }
-      ] as Block[]
+      ] as Block[])
 
     case 'expense-analysis':
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'executiveSummary',
@@ -286,10 +389,10 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
             }
           }
         }
-      ] as Block[]
+      ] as Block[])
 
     case 'kpi-dashboard':
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'banner',
@@ -423,10 +526,10 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
             metricsToShow: ['assetTurnover', 'returnOnEquity']
           }
         }
-      ] as Block[]
+      ] as Block[])
 
     case 'investor-presentation':
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'banner',
@@ -462,17 +565,11 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
             roi: '38%'
           }
         },
-        {
-          id: generateId(),
-          type: 'revenueChart',
-          position: 4,
-          title: 'Revenue Growth Trajectory',
-          description: 'Consistent growth demonstrating market opportunity'
-        },
+
         {
           id: generateId(),
           type: 'quarterlyTable',
-          position: 5,
+          position: 4,
           title: 'Financial Performance Summary',
           description: 'Key metrics showing strong fundamentals',
           headers: {
@@ -485,16 +582,23 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
         },
         {
           id: generateId(),
+          type: 'revenueChart',
+          position: 5,
+          title: 'Revenue Growth Trajectory',
+          description: 'Consistent growth demonstrating market opportunity'
+        },
+        {
+          id: generateId(),
           type: 'futureOutlook',
-          position: 6,
+          position: 5,
           title: 'Growth Strategy & Projections',
           description: 'Investment thesis and growth opportunities',
           content: 'Our strategic roadmap targets significant market expansion with projected 40% revenue growth over the next 24 months through product innovation, market penetration, and strategic partnerships.'
         }
-      ] as Block[]
+      ] as Block[])
 
     case 'cash-flow-focus':
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'executiveSummary',
@@ -550,16 +654,17 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
           description: 'Future cash flow expectations and liquidity planning',
           content: 'Projected cash flows remain strong with positive operating cash flow trends. Planned investments will support growth while maintaining healthy liquidity ratios.'
         }
-      ] as Block[]
+      ] as Block[])
 
     case 'performance-dashboard':
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'executiveSummary',
           position: 0,
           title: 'Performance Dashboard Overview',
-          description: 'Comprehensive performance metrics and analysis'
+          description: 'Comprehensive performance metrics and analysis',
+          content: 'This dashboard provides a comprehensive overview of performance metrics and key indicators across all business areas.'
         },
         {
           id: generateId(),
@@ -572,6 +677,10 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
           id: generateId(),
           type: 'metrics',
           position: 2,
+          layout: 'grid',
+          cardsPerRow: 4,
+          cardSize: 'medium',
+          availableCards: [],
           metrics: {
             q4Revenue: '$1.9M',
             profitMargin: '29%',
@@ -586,11 +695,13 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
           position: 3,
           title: 'Performance Trends',
           description: 'Visual performance indicators',
-          chartType: 'bar',
-          chartColor: '#8b5cf6',
-          showLegend: false,
-          showGrid: true,
-          metricsToShow: ['revenue', 'netProfit']
+          chartConfig: {
+            chartType: 'bar',
+            chartColor: '#8b5cf6',
+            showLegend: false,
+            showGrid: true,
+            metricsToShow: ['revenue', 'netProfit']
+          }
         },
         {
           id: generateId(),
@@ -634,10 +745,10 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
           },
           data: []
         }
-      ] as Block[]
+      ], templateBlockSizes['performance-dashboard'])
 
     case 'board-presentation':
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'banner',
@@ -659,6 +770,10 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
           id: generateId(),
           type: 'metrics',
           position: 2,
+          layout: 'grid',
+          cardsPerRow: 4,
+          cardSize: 'medium',
+          availableCards: [],
           metrics: {
             q4Revenue: '$3.2M',
             profitMargin: '35%',
@@ -690,15 +805,15 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
         {
           id: generateId(),
           type: 'futureOutlook',
-          position: 5,
+          position: 4,
           title: 'Strategic Outlook',
           description: 'Board initiatives and market outlook',
           content: 'Strategic focus remains on sustainable growth, risk management, and stakeholder value creation through disciplined execution of our growth strategy.'
         }
-      ] as Block[]
+      ], templateBlockSizes['board-presentation'])
 
     case 'budget-variance':
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'executiveSummary',
@@ -709,8 +824,23 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
         },
         {
           id: generateId(),
-          type: 'quarterlyTable',
+          type: 'metrics',
           position: 1,
+          layout: 'grid',
+          cardsPerRow: 4,
+          cardSize: 'medium',
+          availableCards: [],
+          metrics: {
+            q4Revenue: '$675K',
+            profitMargin: '30%',
+            yoyGrowth: '14%',
+            roi: '35%'
+          }
+        },
+        {
+          id: generateId(),
+          type: 'quarterlyTable',
+          position: 2,
           title: 'Budget Variance Analysis',
           description: 'Comparison of budgeted vs actual performance',
           headers: {
@@ -723,31 +853,38 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
         },
         {
           id: generateId(),
-          type: 'revenueChart',
-          position: 2,
-          title: 'Variance Trends',
-          description: 'Budget variance patterns over time',
-          chartType: 'bar',
-          chartColor: '#3b82f6',
-          showLegend: true,
-          showGrid: true,
-          metricsToShow: ['revenue', 'grossProfit', 'netProfit']
-        },
-        {
-          id: generateId(),
           type: 'metrics',
-          position: 4,
+          position: 3,
+          layout: 'grid',
+          cardsPerRow: 4,
+          cardSize: 'medium',
+          availableCards: [],
           metrics: {
             q4Revenue: '$675K',
             profitMargin: '30%',
             yoyGrowth: '14%',
             roi: '35%'
           }
+        },
+        {
+          id: generateId(),
+          type: 'revenueChart',
+          position: 4,
+          title: 'Variance Trends',
+          description: 'Budget variance patterns over time',
+          chartConfig: {
+            chartType: 'bar',
+            chartColor: '#3b82f6',
+            showLegend: true,
+            showGrid: true,
+            metricsToShow: ['revenue', 'grossProfit', 'netProfit']
+          }
         }
-      ] as Block[]
+
+      ], templateBlockSizes['budget-variance'])
 
     case 'tax-preparation':
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'incomeStatement',
@@ -787,10 +924,10 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
             roi: '29%'
           }
         }
-      ] as Block[]
+      ] as Block[])
 
     case 'loan-application':
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'executiveSummary',
@@ -839,14 +976,18 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
           description: 'Future performance and repayment capacity',
           content: 'Projected cash flows support loan repayment with healthy debt service coverage ratios. Business growth plan provides multiple revenue streams for risk mitigation.'
         }
-      ] as Block[]
+      ] as Block[])
 
     case 'monthly-kpi':
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'metrics',
           position: 0,
+          layout: 'grid',
+          cardsPerRow: 4,
+          cardSize: 'medium',
+          availableCards: [],
           metrics: {
             q4Revenue: '$650K',
             profitMargin: '31%',
@@ -865,7 +1006,7 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
         {
           id: generateId(),
           type: 'kpiProfitabilityChart',
-          position: 3,
+          position: 2,
           title: 'Goal Achievement',
           description: 'Monthly goal achievement tracking',
           chartConfig: {
@@ -893,7 +1034,7 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
         {
           id: generateId(),
           type: 'kpiProfitabilityTable',
-          position: 4,
+          position: 3,
           title: 'KPI Scorecard',
           description: 'Monthly performance metrics with targets',
           tableConfig: {
@@ -902,10 +1043,10 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
             metricsToShow: ['revenue', 'grossProfit', 'operatingProfit', 'grossProfitMargin', 'operatingProfitMargin']
           }
         }
-      ] as Block[]
+      ], templateBlockSizes['monthly-kpi'])
 
     case 'efficiency-dashboard':
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'executiveSummary',
@@ -969,11 +1110,11 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
           content: 'Efficiency metrics demonstrate how effectively the company is using its assets, equity, and inventory to generate revenue and profit. Higher values generally indicate better operational efficiency and resource utilization.',
           style: 'paragraph'
         }
-      ] as Block[]
+      ] as Block[])
 
     default:
       // Default template with basic blocks
-      return [
+      return calculateBlockPositions([
         {
           id: generateId(),
           type: 'executiveSummary',
@@ -993,7 +1134,7 @@ export function generateBlocksFromTemplate(templateId: string): Block[] {
             roi: '22%'
           }
         }
-      ] as Block[]
+      ] as Block[])
   }
 }
 
@@ -1118,7 +1259,7 @@ export function getTemplateById(templateId: string): ReportTemplate | null {
     //   blocks: ['executiveSummary', 'kpiEfficiencyChart', 'kpiEfficiencyTable', 'customTable']
     // }
   ]
-  
+
   return templates.find(t => t.id === templateId) || null
 }
 
