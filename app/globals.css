@@ -74,6 +74,22 @@ body {
 }
 
 @layer components {
+  .thin-scrollbar::-webkit-scrollbar {
+    width: 2px;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 1px;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--accent-foreground));
+  }
 
   /* Force light theme for homepage */
   .homepage-light-theme,
