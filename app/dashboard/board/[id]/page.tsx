@@ -7,7 +7,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useDateContext } from "@/app/context/DateContext";
 import { cn } from "@/lib/utils";
 import Board from "../../componenets/board";
-import { Calendar, Share2, Save, Plus } from "lucide-react";
+import { Calendar, Share2, Save, Plus, ArrowLeft } from "lucide-react";
 import { BoardFinanceProvider } from "../../componenets/BoardFinanceContext";
 import { useUnsavedChangesGuard } from "../../componenets/hooks/useUnsavedChangesGuard";
 import { UnsavedChangesDialog } from "../../componenets/components/UnsavedChangesDialog";
@@ -474,18 +474,28 @@ export default function IndividualDashboardPage() {
               <div className="px-4 sm:px-6 py-4 ">
                 <div className="flex items-center justify-between mb-4 lg:space-y-0 ">
                   <div className="flex items-center gap-10 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h1 className="text-md sm:text-3xl font-bold text-foreground">
-                        Visual Board
-                      </h1>
-                      <FeedbackButton
-                        feedbackType="page"
-                        targetId="visual-board-page"
-                        targetName="Visual Board page"
-                        variant="outline"
-                        size="sm"
-                        iconOnly
-                      />
+                    <div className="flex items-center gap-4">
+                      <button
+                        onClick={() => navigateWithGuard('/dashboard/board')}
+                        className="inline-flex items-center px-3 py-2 border border-border shadow-sm text-sm leading-4 font-medium rounded-md text-foreground bg-white dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                        title="Back to Dashboard"
+                      >
+                        <ArrowLeft className="h-4 w-4 mr-2" />
+                        <span className="max-sm:hidden">Back</span>
+                      </button>
+                      <div className="flex items-center gap-2">
+                        <h1 className="text-md sm:text-3xl font-bold text-foreground">
+                          Visual Board
+                        </h1>
+                        <FeedbackButton
+                          feedbackType="page"
+                          targetId="visual-board-page"
+                          targetName="Visual Board page"
+                          variant="outline"
+                          size="sm"
+                          iconOnly
+                        />
+                      </div>
                     </div>
                   </div>
 
