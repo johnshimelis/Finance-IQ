@@ -41,6 +41,7 @@ import { createClient } from "@/utils/supabase/client";
 import TypeItemSelector from "./TypeItemSelector";
 import CascadingFilter from "./CascadingFilter";
 import CurrentPeriod from "./CurrentPeriod";
+import CreateDashboardModal from "./CreateDashboardModal";
 
 // Import SavedBoard type from existing API
 import { SavedBoard } from "@/app/api/saved-boards/route";
@@ -164,6 +165,11 @@ export default function DashboardManagementView() {
   const [filterType, setFilterType] = useState<string>("");
   const [filterValue, setFilterValue] = useState<string>("");
 
+  // Modal state
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [modalDuplicateId, setModalDuplicateId] = useState<string>();
+  const [modalTypeFromUrl, setModalTypeFromUrl] = useState<string>();
+
   // State for saved dashboards
   const [savedDashboards, setSavedDashboards] = useState<SavedBoard[]>([]);
   const [savedDashboardsLoading, setSavedDashboardsLoading] = useState(false);
@@ -199,7 +205,9 @@ export default function DashboardManagementView() {
 
   // Handle creating new dashboard
   const handleCreateDashboard = (type: string) => {
-    router.push(`/dashboard/board/new?type=${type}`);
+    setModalTypeFromUrl(type);
+    setModalDuplicateId(undefined);
+    setIsCreateModalOpen(true);
   };
 
   // Handle loading saved dashboard
@@ -255,8 +263,9 @@ export default function DashboardManagementView() {
 
   // Handle duplicating saved dashboard
   const handleDuplicateSavedDashboard = (dashboard: SavedBoard) => {
-    // Navigate to new dashboard creation with template data
-    router.push(`/dashboard/board/new?duplicate=${dashboard.id}`);
+    setModalDuplicateId(dashboard.id!);
+    setModalTypeFromUrl(undefined);
+    setIsCreateModalOpen(true);
   };
 
   // Fetch saved dashboards
@@ -335,7 +344,7 @@ export default function DashboardManagementView() {
             </div>
             <div className="flex items-end gap-4">
               <Button
-                onClick={() => router.push('/dashboard/board/new')}
+                onClick={() => setIsCreateModalOpen(true)}
                 className="bg-[#0074C7] hover:bg-[#0074C7]/90 text-white font-medium py-2 px-4 rounded-md transition-colors flex items-center gap-2"
               >
                 <Plus className="w-4 h-4" />
@@ -609,6 +618,18 @@ export default function DashboardManagementView() {
         cancelText="Cancel"
         variant="destructive"
         isLoading={confirmDialog.isLoading}
+      />
+
+      {/* Create Dashboard Modal */}
+      <CreateDashboardModal
+        isOpen={isCreateModalOpen}
+        onClose={() => {
+          setIsCreateModalOpen(false);
+          setModalDuplicateId(undefined);
+          setModalTypeFromUrl(undefined);
+        }}
+        duplicateId={modalDuplicateId}
+        typeFromUrl={modalTypeFromUrl}
       />
     </div>
   );
