@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,12 +13,13 @@ import {
   Check,
   AlertCircle,
   Loader2,
+  X,
 } from "lucide-react";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { useDataFetch } from "@/app/hooks/useDataFetch";
 
 interface TableValueSelectorProps {
-  type: 'accounts' | 'classes' | 'departments' | 'locations' | 'subsidiaries';
+  type?: 'accounts' | 'classes' | 'departments' | 'locations' | 'subsidiaries';
   selectedValue?: {
     id: string;
     name: string;
@@ -97,7 +98,7 @@ export default function TableValueSelector({
   const [showDropdown, setShowDropdown] = useState(false);
 
   const { selectedInstance } = useNetSuiteInstance();
-  const config = tableConfigs[type];
+  const config = type ? tableConfigs[type] : null;
 
   // Use the same data fetching pattern as UnifiedDashboard
   const { data, loading, error, fetchData } = useDataFetch<{ items: TableItem[] }>({
@@ -107,9 +108,9 @@ export default function TableValueSelector({
         const itemList = data.items
           .filter((item: TableItem) => !item.isinactive) // Filter out inactive items
           .map((item: TableItem) => ({
+            ...item,
             id: item.id,
             name: item[config.displayField as keyof TableItem] || item.name || 'Unnamed',
-            ...item,
           }));
 
         setItems(itemList);
@@ -123,7 +124,7 @@ export default function TableValueSelector({
 
   // Fetch items using the same pattern as UnifiedDashboard
   const fetchItems = async () => {
-    if (!selectedInstance?.netsuite_company) {
+    if (!selectedInstance?.netsuite_company || !config) {
       return;
     }
 
@@ -181,6 +182,35 @@ export default function TableValueSelector({
     }
   };
 
+  if (!type || !config) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <div className="flex items-center gap-3 mb-2">
+            <div className="p-2 rounded-lg bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800">
+              <Search className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-lg font-medium text-foreground">
+                Select Type First
+              </h3>
+              <p className="text-muted-foreground">
+                Choose a dashboard type to select specific values
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white pb-10">
+          <div className="p-0">
+            <div className="p-4 text-center text-muted-foreground">
+              Please select a dashboard type first
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -200,8 +230,8 @@ export default function TableValueSelector({
       </div>
 
       {/* Selection Area */}
-      <Card className={selectedValue ? config.color : ''}>
-        <CardContent className="p-6">
+      <div className="bg-white pb-10">
+        <div className="p-0">
           {loading ? (
             <div className="flex items-center justify-center py-8">
               <div className="flex items-center gap-2">
@@ -237,30 +267,29 @@ export default function TableValueSelector({
                     type="text"
                     value={selectedValue ? selectedValue.name : searchTerm}
                     onChange={(e) => {
-                      if (!selectedValue) {
-                        handleSearchChange(e.target.value);
-                      }
+                      handleSearchChange(e.target.value);
                     }}
                     onClick={() => {
-                      if (!selectedValue) {
-                        setShowDropdown(true);
-                      }
+                      setShowDropdown(true);
                     }}
-                    placeholder={`Search ${type}...`}
-                    className="w-full pl-10 pr-10 py-3 border border-border rounded-lg bg-background text-foreground focus:ring-2 focus:ring-[#0074C7] focus:border-transparent"
-                    readOnly={!!selectedValue}
+                    placeholder={`Select ${type.slice(0, -1)}`}
+                    className={`w-full pl-10 pr-10 py-3 border border-border rounded-lg text-foreground focus:ring-2 focus:ring-[#0074C7] focus:border-transparent ${
+                      selectedValue ? 'bg-[#fff] border-[#0074C7]/30' : 'bg-white'
+                    }`}
                   />
                   {selectedValue ? (
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation();
                         onValueSelect({ id: '', name: '' });
                         setSearchTerm('');
+                        setShowDropdown(false);
                       }}
-                      className="absolute right-2 top-1/2 transform -translate-y-1/2"
+                      className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0 hover:bg-red-100 hover:text-red-600"
                     >
-                      <span className="text-xs">Change</span>
+                      <X className="h-3 w-3" />
                     </Button>
                   ) : (
                     <ChevronDown
@@ -272,8 +301,8 @@ export default function TableValueSelector({
                 </div>
 
                 {/* Dropdown */}
-                {showDropdown && !selectedValue && (
-                  <div className="absolute top-full left-0 right-0 mt-1 bg-background border border-border rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
+                {showDropdown && (
+                  <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-border rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
                     {filteredItems.length === 0 ? (
                       <div className="p-4 text-center text-muted-foreground">
                         {searchTerm ? `No ${type} found matching "${searchTerm}"` : `No ${type} available`}
@@ -310,20 +339,6 @@ export default function TableValueSelector({
                 )}
               </div>
 
-              {/* Selected Value Display */}
-              {selectedValue && (
-                <div className="mt-4 p-4 bg-[#0074C7]/5 border border-[#0074C7]/20 rounded-lg">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Check className="w-5 h-5 text-[#0074C7]" />
-                    <h4 className="text-sm font-medium text-[#0074C7]">
-                      Selected {type.slice(0, -1).charAt(0).toUpperCase() + type.slice(1, -1)}
-                    </h4>
-                  </div>
-                  <p className="text-sm text-[#0074C7]/80">
-                    {selectedValue.name}
-                  </p>
-                </div>
-              )}
 
               {/* Statistics */}
               <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -342,8 +357,8 @@ export default function TableValueSelector({
               </div>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Click outside to close dropdown */}
       {showDropdown && (
