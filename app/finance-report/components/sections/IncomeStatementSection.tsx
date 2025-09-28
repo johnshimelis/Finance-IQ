@@ -409,6 +409,10 @@ export default function IncomeStatementSection({
                     {r.isSubheader && r.section && (
                       <button
                         onClick={() => r.section && toggleSection(r.section)}
+                        onMouseDown={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                        }}
                         className="mr-3 inline-flex items-center text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground focus:outline-none transition-colors"
                       >
                         {expandedSections[r.section || ""] ? (

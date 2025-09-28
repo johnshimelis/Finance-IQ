@@ -472,6 +472,34 @@ const blockOptions = [
     hasEditCapability: true, // Has table settings sidebar
   },
   {
+    type: "goalAchievement",
+    label: "Goal Achievement",
+    description: "Profitability metrics goal tracking chart",
+    icon: "Target",
+    category: "kpi",
+    defaultWidth: 6,
+    defaultHeight: 6,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 12,
+    hasEditCapability: true, // Has chart settings sidebar
+  },
+  {
+    type: "kpiScorecard",
+    label: "KPI Scorecard",
+    description: "Performance metrics scorecard table",
+    icon: "ClipboardList",
+    category: "kpi",
+    defaultWidth: 12,
+    defaultHeight: 9,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 4,
+    maxHeight: 14,
+    hasEditCapability: true, // Has table settings sidebar
+  },
+  {
     type: "footer",
     label: "Report Footer",
     description: "Company information and copyright",
@@ -1765,6 +1793,47 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             },
           } as KPIEfficiencyTableBlock;
 
+        case "goalAchievement":
+          return {
+            ...baseBlock,
+            title: "Goal Achievement",
+            description: "Profitability metrics goal tracking chart",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#10b981",
+              showLegend: true,
+              showGrid: true,
+              metricsToShow: [
+                "grossProfitMargin",
+                "operatingProfitMargin",
+                "netIncomeMargin",
+              ],
+              metricsConfig: {
+                grossProfitMargin: { chartType: "line", color: "#10b981" },
+                operatingProfitMargin: { chartType: "line", color: "#3b82f6" },
+                netIncomeMargin: { chartType: "line", color: "#8b5cf6" },
+              },
+            },
+          } as KPIProfitabilityChartBlock;
+
+        case "kpiScorecard":
+          return {
+            ...baseBlock,
+            title: "KPI Scorecard",
+            description: "Performance metrics scorecard table",
+            tableConfig: {
+              showSummary: true,
+              showTable: true,
+              metricsToShow: [
+                "revenue",
+                "grossProfit",
+                "operatingProfit",
+                "grossProfitMargin",
+                "operatingProfitMargin",
+              ],
+            },
+          } as KPIProfitabilityTableBlock;
+
         case "footer":
           return {
             ...baseBlock,
@@ -2296,6 +2365,47 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               ],
             },
           } as KPIEfficiencyTableBlock;
+
+        case "goalAchievement":
+          return {
+            ...baseBlock,
+            title: "Goal Achievement",
+            description: "Profitability metrics goal tracking chart",
+            chartConfig: {
+              chartType: "line",
+              chartColor: "#10b981",
+              showLegend: true,
+              showGrid: true,
+              metricsToShow: [
+                "grossProfitMargin",
+                "operatingProfitMargin",
+                "netIncomeMargin",
+              ],
+              metricsConfig: {
+                grossProfitMargin: { chartType: "line", color: "#10b981" },
+                operatingProfitMargin: { chartType: "line", color: "#3b82f6" },
+                netIncomeMargin: { chartType: "line", color: "#8b5cf6" },
+              },
+            },
+          } as KPIProfitabilityChartBlock;
+
+        case "kpiScorecard":
+          return {
+            ...baseBlock,
+            title: "KPI Scorecard",
+            description: "Performance metrics scorecard table",
+            tableConfig: {
+              showSummary: true,
+              showTable: true,
+              metricsToShow: [
+                "revenue",
+                "grossProfit",
+                "operatingProfit",
+                "grossProfitMargin",
+                "operatingProfitMargin",
+              ],
+            },
+          } as KPIProfitabilityTableBlock;
 
         case "footer":
           return {
@@ -2997,6 +3107,46 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               loggedIn={loggedIn}
               key={block.id}
               block={block as KPIEfficiencyTableBlock}
+              onUpdate={handleBlockUpdate}
+              reportData={reportData}
+              onContentChange={onContentChange}
+              financialData={financialData}
+              selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
+              {...commonProps}
+            />
+          );
+
+        case "goalAchievement":
+          return (
+            <KPIProfitabilityChartBlockComponent
+              permissions={permissions}
+              loggedIn={loggedIn}
+              key={block.id}
+              block={block as KPIProfitabilityChartBlock}
+              onUpdate={handleBlockUpdate}
+              reportData={reportData}
+              onContentChange={onContentChange}
+              financialData={financialData}
+              selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
+              {...commonProps}
+            />
+          );
+
+        case "kpiScorecard":
+          return (
+            <KPIProfitabilityTableBlockComponent
+              permissions={permissions}
+              loggedIn={loggedIn}
+              key={block.id}
+              block={block as KPIProfitabilityTableBlock}
               onUpdate={handleBlockUpdate}
               reportData={reportData}
               onContentChange={onContentChange}

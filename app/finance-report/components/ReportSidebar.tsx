@@ -31,6 +31,7 @@ import {
   Receipt,
   BarChart,
   Folder,
+  ClipboardList,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -309,6 +310,18 @@ const blockCategories = {
         label: "KPI Efficiency Table",
         icon: Table,
         description: "Efficiency metrics data table",
+      },
+      {
+        type: "goalAchievement",
+        label: "Goal Achievement",
+        icon: Target,
+        description: "Profitability metrics goal tracking chart",
+      },
+      {
+        type: "kpiScorecard",
+        label: "KPI Scorecard",
+        icon: ClipboardList,
+        description: "Performance metrics scorecard table",
       },
     ],
   },
