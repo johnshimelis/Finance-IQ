@@ -93,7 +93,7 @@ export default function KPIProfitabilityTableBlockComponent({
     return {
       title: block.title || 'KPI Profitability Table',
       description: block.description || 'Profitability metrics data table',
-      showTable: block.tableConfig?.showTable !== false,
+      showTable: block.tableConfig?.showTable ?? true,
       dateRange: {
         startMonth: block.tableConfig?.dateRange?.startMonth || (availableMonths.length > 0 ? availableMonths[0] : ''),
         endMonth: block.tableConfig?.dateRange?.endMonth || (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
@@ -120,7 +120,7 @@ export default function KPIProfitabilityTableBlockComponent({
         })
         .map(key => {
           const [monthName, year] = key.split('-')
-          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
+          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
                              'july', 'august', 'september', 'october', 'november', 'december']
           const monthIndex = monthNames.indexOf(monthName.toLowerCase())
 
@@ -138,18 +138,18 @@ export default function KPIProfitabilityTableBlockComponent({
 
     const availableMonths = getChronologicalMonths()
 
-    setPreviewData({
+    setPreviewData(prevData => ({
       title: block.title || 'KPI Profitability Table',
       description: block.description || 'Profitability metrics data table',
-      showTable: block.tableConfig?.showTable !== false,
+      showTable: block.tableConfig?.showTable ?? true,
       dateRange: {
-        startMonth: block.tableConfig?.dateRange?.startMonth || (availableMonths.length > 0 ? availableMonths[0] : ''),
-        endMonth: block.tableConfig?.dateRange?.endMonth || (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
+        startMonth: block.tableConfig?.dateRange?.startMonth || prevData.dateRange?.startMonth || (availableMonths.length > 0 ? availableMonths[0] : ''),
+        endMonth: block.tableConfig?.dateRange?.endMonth || prevData.dateRange?.endMonth || (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
       },
       frequency: 'month',
       metricsToShow: block.tableConfig?.metricsToShow || ['revenue', 'grossProfit', 'operatingProfit', 'grossProfitMargin', 'operatingProfitMargin']
-    })
-  }, [block, contextFinancialData])
+    }))
+  }, [block.id, block.title, block.description, block.tableConfig, contextFinancialData])
 
 
   const handleDelete = (e: React.MouseEvent) => {
@@ -209,7 +209,7 @@ export default function KPIProfitabilityTableBlockComponent({
     setPreviewData({
       title: block.title || 'KPI Profitability Table',
       description: block.description || 'Profitability metrics data table',
-      showTable: block.tableConfig?.showTable !== false,
+      showTable: block.tableConfig?.showTable ?? true,
       dateRange: {
         startMonth: block.tableConfig?.dateRange?.startMonth || (availableMonths.length > 0 ? availableMonths[0] : ''),
         endMonth: block.tableConfig?.dateRange?.endMonth || (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
@@ -282,7 +282,7 @@ export default function KPIProfitabilityTableBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100" onMouseDown={(e) => e.stopPropagation()}>
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <h2 className="text-base font-semibold text-foreground">Table Settings</h2>
