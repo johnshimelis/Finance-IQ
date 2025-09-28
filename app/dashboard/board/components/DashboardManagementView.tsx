@@ -333,7 +333,16 @@ export default function DashboardManagementView() {
                 Create and manage dashboards for different business contexts
               </p>
             </div>
-            <CurrentPeriod />
+            <div className="flex items-end gap-4">
+              <Button
+                onClick={() => router.push('/dashboard/board/new')}
+                className="bg-[#0074C7] hover:bg-[#0074C7]/90 text-white font-medium py-2 px-4 rounded-md transition-colors flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                Create Dashboard
+              </Button>
+              <CurrentPeriod />
+            </div>
           </div>
         </div>
       </div>
