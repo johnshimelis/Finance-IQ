@@ -105,7 +105,10 @@ export default function GLAccountComparisonBlockComponent({
   loggedIn = true
 }: GLAccountComparisonBlockComponentProps) {
   const { financialData: contextFinancialData, accountsData, loadingFinancialData, loadingAccountsData } = useFinanceData()
-  const [isEditing, setIsEditing] = useState(false)
+  // Use external sidebar state if provided, otherwise use local state
+  const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false)
+  const editSidebarOpen = onEditSidebarChange ? isEditSidebarOpen : localEditSidebarOpen
+  const setEditSidebarOpen = onEditSidebarChange ? onEditSidebarChange : setLocalEditSidebarOpen
   const [previewData, setPreviewData] = useState<GLAccountComparisonBlock>(() => ({
     ...block,
     showGrid: block.showGrid !== false, // Default to true
@@ -454,8 +457,7 @@ export default function GLAccountComparisonBlockComponent({
 
   const handleSaveEdit = () => {
     onUpdate(previewData)
-    setIsEditing(false)
-    onEditSidebarChange?.(false)
+    setEditSidebarOpen(false)
   }
 
   const handleCancelEdit = () => {
@@ -464,8 +466,7 @@ export default function GLAccountComparisonBlockComponent({
       ...block,
       showGrid: block.showGrid !== false
     }))
-    setIsEditing(false)
-    onEditSidebarChange?.(false)
+    setEditSidebarOpen(false)
   }
 
   const updatePreviewData = (field: string, value: any) => {
@@ -653,7 +654,7 @@ export default function GLAccountComparisonBlockComponent({
 
   // Render the edit sidebar
   const renderSidebar = () => {
-    if (!isEditing) return null
+    if (!editSidebarOpen) return null
 
     const availablePeriods = getAvailablePeriods()
     const filteredAccounts = getFilteredAccounts()
@@ -669,7 +670,10 @@ export default function GLAccountComparisonBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div
+          className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100"
+          onMouseDown={(e) => e.stopPropagation()}
+        >
           {showAccountsView ? (
             // Accounts Selection View
             <div className="flex flex-col h-full">

@@ -132,21 +132,21 @@ export default function KPILiquidityChartBlockComponent({
     {
       id: 'currentRatio',
       label: 'Current Ratio',
-      enabled: block.chartConfig?.metricsToShow?.includes('currentRatio') !== false,
+      enabled: block.chartConfig?.metricsToShow?.includes('currentRatio') ?? true,
       chartType: (block.chartConfig?.metricsConfig?.currentRatio?.chartType || 'line') as 'line' | 'bar' | 'area',
       color: block.chartConfig?.metricsConfig?.currentRatio?.color || '#3b82f6'
     },
     {
       id: 'quickRatio',
       label: 'Quick Ratio',
-      enabled: block.chartConfig?.metricsToShow?.includes('quickRatio') !== false,
+      enabled: block.chartConfig?.metricsToShow?.includes('quickRatio') ?? true,
       chartType: (block.chartConfig?.metricsConfig?.quickRatio?.chartType || 'line') as 'line' | 'bar' | 'area',
       color: block.chartConfig?.metricsConfig?.quickRatio?.color || '#2563eb'
     },
     {
       id: 'cashRatio',
       label: 'Cash Ratio',
-      enabled: block.chartConfig?.metricsToShow?.includes('cashRatio') !== false,
+      enabled: block.chartConfig?.metricsToShow?.includes('cashRatio') ?? true,
       chartType: (block.chartConfig?.metricsConfig?.cashRatio?.chartType || 'line') as 'line' | 'bar' | 'area',
       color: block.chartConfig?.metricsConfig?.cashRatio?.color || '#0ea5e9'
     }
@@ -184,8 +184,8 @@ export default function KPILiquidityChartBlockComponent({
     return {
       title: block.title || 'KPI Liquidity Analysis',
       description: block.description || 'Liquidity metrics and trends over time',
-      showLegend: block.chartConfig?.showLegend !== false,
-      showGrid: block.chartConfig?.showGrid !== false,
+      showLegend: block.chartConfig?.showLegend ?? true,
+      showGrid: block.chartConfig?.showGrid ?? true,
       dateRange: {
         startMonth: block.chartConfig?.dateRange?.startMonth || (availableMonths.length > 0 ? availableMonths[0] : ''),
         endMonth: block.chartConfig?.dateRange?.endMonth || (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
@@ -204,7 +204,7 @@ export default function KPILiquidityChartBlockComponent({
     // Get chronologically sorted months for proper date range
     const getChronologicalMonths = () => {
       if (!contextFinancialData) return []
-      
+
       return Object.keys(contextFinancialData)
         .filter(key => {
           const parts = key.split('-')
@@ -212,10 +212,10 @@ export default function KPILiquidityChartBlockComponent({
         })
         .map(key => {
           const [monthName, year] = key.split('-')
-          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
+          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
                              'july', 'august', 'september', 'october', 'november', 'december']
           const monthIndex = monthNames.indexOf(monthName.toLowerCase())
-          
+
           if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
             return null
           }
@@ -227,22 +227,22 @@ export default function KPILiquidityChartBlockComponent({
         .sort((a, b) => a!.date.getTime() - b!.date.getTime())
         .map(item => item!.key)
     }
-    
+
     const availableMonths = getChronologicalMonths()
-    
-    setPreviewData({
+
+    setPreviewData(prevData => ({
       title: block.title || 'KPI Liquidity Analysis',
       description: block.description || 'Liquidity metrics and trends over time',
-      showLegend: block.chartConfig?.showLegend !== false,
-      showGrid: block.chartConfig?.showGrid !== false,
+      showLegend: block.chartConfig?.showLegend ?? true,
+      showGrid: block.chartConfig?.showGrid ?? true,
       dateRange: {
-        startMonth: block.chartConfig?.dateRange?.startMonth || (availableMonths.length > 0 ? availableMonths[0] : ''),
-        endMonth: block.chartConfig?.dateRange?.endMonth || (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
+        startMonth: block.chartConfig?.dateRange?.startMonth || prevData.dateRange?.startMonth || (availableMonths.length > 0 ? availableMonths[0] : ''),
+        endMonth: block.chartConfig?.dateRange?.endMonth || prevData.dateRange?.endMonth || (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
       },
       frequency: 'month',
       metrics: getDefaultMetrics()
-    })
-  }, [block, contextFinancialData])
+    }))
+  }, [block.id, block.title, block.description, block.chartConfig, contextFinancialData])
 
 
   const handleDelete = (e: React.MouseEvent) => {
@@ -313,8 +313,8 @@ export default function KPILiquidityChartBlockComponent({
     setPreviewData({
       title: block.title || 'KPI Liquidity Analysis',
       description: block.description || 'Liquidity metrics and trends over time',
-      showLegend: block.chartConfig?.showLegend !== false,
-      showGrid: block.chartConfig?.showGrid !== false,
+      showLegend: block.chartConfig?.showLegend ?? true,
+      showGrid: block.chartConfig?.showGrid ?? true,
       dateRange: {
         startMonth: block.chartConfig?.dateRange?.startMonth || (availableMonths.length > 0 ? availableMonths[0] : ''),
         endMonth: block.chartConfig?.dateRange?.endMonth || (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
@@ -403,7 +403,7 @@ export default function KPILiquidityChartBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100" onMouseDown={(e) => e.stopPropagation()}>
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <h2 className="text-base font-semibold text-foreground">Chart Settings</h2>
@@ -426,6 +426,8 @@ export default function KPILiquidityChartBlockComponent({
                 <Input
                   value={previewData.title}
                   onChange={(e) => updatePreviewData('title', e.target.value)}
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onDragStart={(e) => e.preventDefault()}
                   placeholder="Chart title"
                   className="h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
@@ -820,7 +822,7 @@ export default function KPILiquidityChartBlockComponent({
               <LineChart className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h3 className="font-medium text-foreground">KPI Liquidity Chart</h3>
+              <h3 className="font-medium text-foreground">{previewData.title}</h3>
               <p className="text-sm text-muted-foreground">Liquidity metrics and trends</p>
             </div>
           </div>

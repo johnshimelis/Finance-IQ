@@ -429,7 +429,7 @@ export default function KPIEfficiencyTableBlockComponent({
         />
 
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-border">
+        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-border" onMouseDown={(e) => e.stopPropagation()}>
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-border">
             <h2 className="text-base font-semibold text-foreground">Table Settings</h2>
@@ -454,6 +454,8 @@ export default function KPIEfficiencyTableBlockComponent({
                 <Input
                   value={previewData.title}
                   onChange={(e) => updatePreviewData("title", e.target.value)}
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onDragStart={(e) => e.preventDefault()}
                   placeholder="Table title"
                   className="h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
