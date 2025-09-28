@@ -356,16 +356,6 @@ export default function CreateDashboardModal({
 
           {currentStep === 1 ? (
             <div className="space-y-6">
-              <div className="text-center mb-8">
-                <div className="inline-flex items-center justify-center w-12 h-12 bg-green-100 rounded-full mb-4">
-                  <div className="w-6 h-6 bg-green-500 rounded-full"></div>
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                  Let's get started
-                </h3>
-                <p className="text-gray-500">Tell us about your dashboard and your project</p>
-              </div>
-
               <div className="rounded-lg mb-6">
                 <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Dashboard Information</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -430,7 +420,7 @@ export default function CreateDashboardModal({
                 />
               </div>
               <TableValueSelector
-                type={dashboardData.type}
+                type={dashboardData?.type ?? undefined}
                 selectedValue={dashboardData.selectedValue}
                 onValueSelect={(value) =>
                   setDashboardData({ ...dashboardData, selectedValue: value })
