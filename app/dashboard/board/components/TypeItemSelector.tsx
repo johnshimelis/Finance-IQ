@@ -2,8 +2,16 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Loader2, AlertCircle, FileText, FolderOpen, Layers, Clock, Calendar, Edit, Trash2 } from "lucide-react";
+import { Plus, Loader2, AlertCircle, FileText, FolderOpen, Layers, Clock, Calendar, Edit, Trash2, AlertTriangle } from "lucide-react";
 import { FeedbackButton } from "@/components/ui/feedback-button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { useDataFetch } from "@/app/hooks/useDataFetch";
 import { useRouter } from "next/navigation";
@@ -17,6 +25,9 @@ interface TypeItemSelectorProps {
   templateIcon: React.ReactNode;
   templateName: string;
   selectedValue?: string;
+  preloadedDashboards?: SavedBoard[];
+  isDashboardsLoading?: boolean;
+  onDashboardDeleted?: (dashboardId: string) => void;
 }
 
 interface TableItem {
@@ -59,11 +70,31 @@ const tableConfigs = {
   },
 };
 
-export default function TypeItemSelector({ type, templateIcon, templateName, selectedValue }: TypeItemSelectorProps) {
+export default function TypeItemSelector({
+  type,
+  templateIcon,
+  templateName,
+  selectedValue,
+  preloadedDashboards = [],
+  isDashboardsLoading = false,
+  onDashboardDeleted
+}: TypeItemSelectorProps) {
   const [items, setItems] = useState<TableItem[]>([]);
-  const [savedDashboards, setSavedDashboards] = useState<SavedBoard[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [confirmDialog, setConfirmDialog] = useState<{
+    isOpen: boolean;
+    title: string;
+    description: string;
+    onConfirm: () => void;
+    isLoading: boolean;
+  }>({
+    isOpen: false,
+    title: "",
+    description: "",
+    onConfirm: () => {},
+    isLoading: false,
+  });
   const router = useRouter();
 
   const { selectedInstance } = useNetSuiteInstance();
@@ -107,36 +138,17 @@ export default function TypeItemSelector({ type, templateIcon, templateName, sel
     }
   };
 
-  // Fetch user and dashboards
+  // Fetch user and NetSuite items only
   useEffect(() => {
-    const fetchUserAndDashboards = async () => {
+    const fetchUser = async () => {
       const supabase = createClient();
       const { data: sessionData } = await supabase.auth.getSession();
       if (sessionData.session) {
-        const currentUserId = sessionData.session.user.id;
-        setUserId(currentUserId);
-
-        // Fetch saved dashboards for this type
-        try {
-          const response = await fetch(`/api/saved-boards?userId=${currentUserId}`);
-          const data = await response.json();
-          console.log(`Fetched dashboards for ${type}:`, data);
-          if (data.success) {
-            // Filter dashboards by category on client side
-            const typeDashboards = (data.data || []).filter((dashboard: SavedBoard) => {
-              console.log(`Dashboard ${dashboard.board_name}: category="${dashboard.category}", type="${type}"`);
-              return dashboard.category === type;
-            });
-            console.log(`Filtered dashboards for ${type}:`, typeDashboards);
-            setSavedDashboards(typeDashboards);
-          }
-        } catch (error) {
-          console.error("Error fetching saved dashboards:", error);
-        }
+        setUserId(sessionData.session.user.id);
       }
     };
 
-    fetchUserAndDashboards();
+    fetchUser();
     fetchItems();
   }, [type, selectedInstance]);
 
@@ -148,15 +160,58 @@ export default function TypeItemSelector({ type, templateIcon, templateName, sel
     router.push(`/dashboard/board/${dashboard.id}`);
   };
 
+  const handleDeleteDashboard = async (dashboardId: string, dashboardName: string) => {
+    setConfirmDialog({
+      isOpen: true,
+      title: "Delete Dashboard",
+      description: `Are you sure you want to delete "${dashboardName}"? This action cannot be undone.`,
+      onConfirm: async () => {
+        setConfirmDialog((prev) => ({ ...prev, isLoading: true }));
+
+        try {
+          const response = await fetch(`/api/saved-boards?boardId=${dashboardId}`, {
+            method: "DELETE",
+          });
+
+          if (response.ok) {
+            // Notify parent component to update the data
+            onDashboardDeleted?.(dashboardId);
+            setConfirmDialog((prev) => ({
+              ...prev,
+              isOpen: false,
+              isLoading: false,
+            }));
+          } else {
+            throw new Error("Failed to delete dashboard");
+          }
+        } catch (error) {
+          setConfirmDialog({
+            isOpen: true,
+            title: "Delete Failed",
+            description: "Failed to delete the dashboard. Please try again.",
+            onConfirm: () => setConfirmDialog((prev) => ({ ...prev, isOpen: false })),
+            isLoading: false,
+          });
+        }
+      },
+      isLoading: false,
+    });
+  };
+
   // Filter dashboards based on selected value
   const filteredDashboards = selectedValue
-    ? savedDashboards.filter(dashboard =>
+    ? preloadedDashboards.filter(dashboard =>
         dashboard.board_config?.selectedValue === selectedValue ||
         dashboard.board_config?.selectedValueName === selectedValue
       )
-    : savedDashboards;
+    : preloadedDashboards;
 
-  if (loading) {
+  // Show skeleton while loading OR while data is not ready yet
+  const isNetSuiteDataReady = !loading;
+  const isDashboardDataReady = !isDashboardsLoading;
+  const isAllDataReady = isNetSuiteDataReady && isDashboardDataReady;
+
+  if (!isAllDataReady) {
     return (
       <div className="space-y-6">
         {/* Header Skeleton */}
@@ -206,7 +261,9 @@ export default function TypeItemSelector({ type, templateIcon, templateName, sel
         </div>
         <Button
           onClick={() => setIsCreateModalOpen(true)}
-          className="bg-[#0074C7] hover:bg-[#0074C7]/90 text-white font-medium py-2 px-4 rounded-md transition-colors flex items-center gap-2"
+          variant="outline"
+          size="sm"
+          className="font-medium transition-colors flex items-center gap-2"
         >
           <Plus className="w-4 h-4" />
           Add {type.slice(0, -1)} type
@@ -220,7 +277,7 @@ export default function TypeItemSelector({ type, templateIcon, templateName, sel
         {filteredDashboards.map((dashboard) => (
           <Card
             key={dashboard.id}
-            className="relative cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"
+            className="relative group cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"
             onClick={() => handleLoadDashboard(dashboard)}
           >
             <FeedbackButton
@@ -243,6 +300,18 @@ export default function TypeItemSelector({ type, templateIcon, templateName, sel
                       {dashboard.board_name}
                     </CardTitle>
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="opacity-0 group-hover:opacity-100 transition-opacity text-red-600 hover:text-red-700 bg-transparent hover:bg-transparent h-8 w-8 sm:h-9 sm:w-9"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteDashboard(dashboard.id!, dashboard.board_name);
+                    }}
+                    title="Delete Dashboard"
+                  >
+                    <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                  </Button>
                 </div>
                 <div className="flex gap-2">
                   <Badge
@@ -299,6 +368,46 @@ export default function TypeItemSelector({ type, templateIcon, templateName, sel
         onClose={() => setIsCreateModalOpen(false)}
         typeFromUrl={type}
       />
+
+      {/* Confirmation Dialog */}
+      <Dialog open={confirmDialog.isOpen} onOpenChange={() => setConfirmDialog(prev => ({ ...prev, isOpen: false }))}>
+        <DialogContent className="sm:max-w-[425px] bg-background">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-red-600" />
+              {confirmDialog.title}
+            </DialogTitle>
+            <DialogDescription className="text-muted-foreground">
+              {confirmDialog.description}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setConfirmDialog(prev => ({ ...prev, isOpen: false }))}
+              disabled={confirmDialog.isLoading}
+              className="bg-card"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDialog.onConfirm}
+              disabled={confirmDialog.isLoading}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {confirmDialog.isLoading ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-background border-t-transparent rounded-full animate-spin mr-2"></div>
+                  Loading...
+                </>
+              ) : (
+                "Delete"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -1,38 +1,17 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
   FileText,
-  TrendingUp,
-  BarChart3,
-  PieChart,
-  Target,
-  Calendar,
   Building,
-  DollarSign,
-  Clock,
-  Users,
   BookOpen,
-  Trash2,
-  Edit,
-  Copy,
-  FolderOpen,
-  AlertCircle,
-  AlertTriangle,
   Plus,
   Layers,
   MapPin,
   Briefcase,
   CreditCard,
+  Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FeedbackButton } from "@/components/ui/feedback-button";
@@ -43,118 +22,28 @@ import CascadingFilter from "./CascadingFilter";
 import CurrentPeriod from "./CurrentPeriod";
 import CreateDashboardModal from "./CreateDashboardModal";
 import DashboardCardSkeleton from "./DashboardCardSkeleton";
+import { dashboardTemplates } from "../../shared/dashboardTemplates";
 
 // Import SavedBoard type from existing API
 import { SavedBoard } from "@/app/api/saved-boards/route";
 
-const dashboardTemplates = [
-  {
-    id: "accounts",
-    name: "Accounts",
-    description: "Create a dashboard focused on a specific account.",
-    icon: <CreditCard className="w-6 h-6" />,
-    color: "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800",
-  },
-  {
-    id: "classes",
-    name: "Classes",
-    description: "Create a dashboard focused on a specific class.",
-    icon: <Layers className="w-6 h-6" />,
-    color: "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800",
-  },
-  {
-    id: "departments",
-    name: "Departments",
-    description: "Create a dashboard focused on a specific department.",
-    icon: <Briefcase className="w-6 h-6" />,
-    color: "bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800",
-  },
-  {
-    id: "locations",
-    name: "Locations",
-    description: "Create a dashboard focused on a specific location.",
-    icon: <MapPin className="w-6 h-6" />,
-    color: "bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800",
-  },
-  {
-    id: "subsidiaries",
-    name: "Subsidiaries",
-    description: "Create a dashboard focused on a specific subsidiary.",
-    icon: <Building className="w-6 h-6" />,
-    color: "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800",
-  },
-];
 
-// Custom Confirmation Dialog Component
-interface ConfirmationDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onConfirm: () => void;
-  title: string;
-  description: string;
-  confirmText?: string;
-  cancelText?: string;
-  variant?: "default" | "destructive";
-  isLoading?: boolean;
-}
 
-const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
-  isOpen,
-  onClose,
-  onConfirm,
-  title,
-  description,
-  confirmText = "Confirm",
-  cancelText = "Cancel",
-  variant = "default",
-  isLoading = false,
-}) => {
-  return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] bg-background">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            {variant === "destructive" ? (
-              <AlertTriangle className="w-5 h-5 text-red-600" />
-            ) : (
-              <AlertCircle className="w-5 h-5 text-[#0074C7]" />
-            )}
-            {title}
-          </DialogTitle>
-          <DialogDescription className="text-muted-foreground">
-            {description}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter className="gap-2">
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={isLoading}
-            className="bg-card"
-          >
-            {cancelText}
-          </Button>
-          <Button
-            variant={variant === "destructive" ? "destructive" : "default"}
-            onClick={onConfirm}
-            disabled={isLoading}
-            className={
-              variant === "destructive" ? "bg-red-600 hover:bg-red-700" : ""
-            }
-          >
-            {isLoading ? (
-              <>
-                <div className="w-4 h-4 border-2 border-background border-t-transparent rounded-full animate-spin mr-2"></div>
-                Loading...
-              </>
-            ) : (
-              confirmText
-            )}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
+// Helper function to convert plural to singular
+const getSingularForm = (plural: string): string => {
+  if (plural.endsWith('ies')) {
+    return plural.slice(0, -3) + 'y'; // Companies → Company
+  }
+  if (plural.endsWith('es') && !plural.endsWith('ses') && !plural.endsWith('ches')) {
+    return plural.slice(0, -2); // Boxes → Box, Classes → Class
+  }
+  if (plural.endsWith('ses') || plural.endsWith('ches') || plural.endsWith('shes') || plural.endsWith('xes')) {
+    return plural.slice(0, -2); // Addresses → Address, Branches → Branch
+  }
+  if (plural.endsWith('s')) {
+    return plural.slice(0, -1); // Accounts → Account
+  }
+  return plural; // No change if no common plural pattern
 };
 
 export default function DashboardManagementView() {
@@ -171,37 +60,36 @@ export default function DashboardManagementView() {
   const [modalDuplicateId, setModalDuplicateId] = useState<string>();
   const [modalTypeFromUrl, setModalTypeFromUrl] = useState<string>();
 
-  // State for saved dashboards
-  const [savedDashboards, setSavedDashboards] = useState<SavedBoard[]>([]);
-  const [savedDashboardsLoading, setSavedDashboardsLoading] = useState(false);
-  const [savedDashboardsError, setSavedDashboardsError] = useState<string | null>(
-    null
-  );
+  // Centralized dashboard data
+  const [allDashboards, setAllDashboards] = useState<SavedBoard[]>([]);
+  const [isDashboardsLoading, setIsDashboardsLoading] = useState(true);
 
-  // State for confirmation dialog
-  const [confirmDialog, setConfirmDialog] = useState<{
-    isOpen: boolean;
-    title: string;
-    description: string;
-    onConfirm: () => void;
-    isLoading: boolean;
-  }>({
-    isOpen: false,
-    title: "",
-    description: "",
-    onConfirm: () => {},
-    isLoading: false,
-  });
 
   useEffect(() => {
-    const fetchUser = async () => {
+    const fetchUserAndDashboards = async () => {
       const supabase = createClient();
       const { data } = await supabase.auth.getSession();
       if (data.session) {
-        setUserId(data.session.user.id);
+        const currentUserId = data.session.user.id;
+        setUserId(currentUserId);
+
+        // Fetch all dashboards once
+        try {
+          setIsDashboardsLoading(true);
+          const response = await fetch(`/api/saved-boards?userId=${currentUserId}`);
+          const dashboardData = await response.json();
+
+          if (dashboardData.success) {
+            setAllDashboards(dashboardData.data || []);
+          }
+        } catch (error) {
+          console.error("Error fetching dashboards:", error);
+        } finally {
+          setIsDashboardsLoading(false);
+        }
       }
     };
-    fetchUser();
+    fetchUserAndDashboards();
   }, []);
 
   // Handle creating new dashboard
@@ -211,113 +99,19 @@ export default function DashboardManagementView() {
     setIsCreateModalOpen(true);
   };
 
-  // Handle loading saved dashboard
-  const handleLoadSavedDashboard = (dashboard: SavedBoard) => {
-    router.push(`/dashboard/board/${dashboard.id}`);
+  // Handle creating dashboard from template
+  const handleCreateFromTemplate = async (type: string, template: any) => {
+    // Navigate directly to template URL using the new pattern
+    router.push(`/dashboard/board/template-${template.id}`);
   };
 
-  // Handle deleting saved dashboard
-  const handleDeleteSavedDashboard = async (
-    dashboardId: string,
-    dashboardName: string
-  ) => {
-    setConfirmDialog({
-      isOpen: true,
-      title: "Delete Dashboard",
-      description: `Are you sure you want to delete "${dashboardName}"? This action cannot be undone.`,
-      onConfirm: async () => {
-        setConfirmDialog((prev) => ({ ...prev, isLoading: true }));
-
-        try {
-          const response = await fetch(
-            `/api/saved-boards?boardId=${dashboardId}`,
-            {
-              method: "DELETE",
-            }
-          );
-
-          if (response.ok) {
-            // Remove dashboard from list
-            setSavedDashboards((prev) => prev.filter((d) => d.id !== dashboardId));
-            setConfirmDialog((prev) => ({
-              ...prev,
-              isOpen: false,
-              isLoading: false,
-            }));
-          } else {
-            throw new Error("Failed to delete dashboard");
-          }
-        } catch (error) {
-          setConfirmDialog({
-            isOpen: true,
-            title: "Delete Failed",
-            description: "Failed to delete the dashboard. Please try again.",
-            onConfirm: () =>
-              setConfirmDialog((prev) => ({ ...prev, isOpen: false })),
-            isLoading: false,
-          });
-        }
-      },
-      isLoading: false,
-    });
+  // Handle dashboard deletion
+  const handleDashboardDeleted = (dashboardId: string) => {
+    setAllDashboards(prev => prev.filter(d => d.id !== dashboardId));
   };
 
-  // Handle duplicating saved dashboard
-  const handleDuplicateSavedDashboard = (dashboard: SavedBoard) => {
-    setModalDuplicateId(dashboard.id!);
-    setModalTypeFromUrl(undefined);
-    setIsCreateModalOpen(true);
-  };
 
-  // Fetch saved dashboards
-  const fetchSavedDashboards = useCallback(async () => {
-    if (!userId) return;
 
-    setSavedDashboardsLoading(true);
-    setSavedDashboardsError(null);
-
-    try {
-      const response = await fetch(`/api/saved-boards?userId=${userId}`);
-      const data = await response.json();
-
-      if (data.success) {
-        setSavedDashboards(data.data);
-      } else {
-        setSavedDashboardsError(data.error || "Failed to fetch dashboards");
-      }
-    } catch (error) {
-      setSavedDashboardsError("Failed to fetch dashboards");
-    } finally {
-      setSavedDashboardsLoading(false);
-    }
-  }, [userId]);
-
-  // Fetch saved dashboards on mount
-  useEffect(() => {
-    if (activeTab === "saved") {
-      fetchSavedDashboards();
-    }
-  }, [activeTab, fetchSavedDashboards]);
-
-  // Filter saved dashboards based on active filters
-  const filteredSavedDashboards = savedDashboards.filter(dashboard => {
-    if (filterType && dashboard.category !== filterType) {
-      return false;
-    }
-    if (filterValue && dashboard.board_config?.selectedValue !== filterValue) {
-      return false;
-    }
-    return true;
-  });
-
-  const dashboardsByCategory = filteredSavedDashboards.reduce((acc, dashboard) => {
-    const category = dashboard.category || "general";
-    if (!acc[category]) {
-      acc[category] = [];
-    }
-    acc[category].push(dashboard);
-    return acc;
-  }, {} as Record<string, SavedBoard[]>);
 
   return (
     <div className="min-h-screen bg-muted">
@@ -388,11 +182,6 @@ export default function DashboardManagementView() {
               <div className="flex items-center justify-center sm:justify-start gap-2">
                 <BookOpen className="w-4 h-4" />
                 <span className="truncate">My Dashboards</span>
-                {savedDashboards.length > 0 && (
-                  <Badge variant="secondary" className="ml-1">
-                    {savedDashboards.length}
-                  </Badge>
-                )}
               </div>
             </button>
           </div>
@@ -417,71 +206,41 @@ export default function DashboardManagementView() {
           <div className="space-y-8">
             {dashboardTemplates
               .filter(template => !filterType || template.id === filterType)
-              .map((template) => (
-                <div key={template.id}>
-                  <TypeItemSelector
-                    type={template.id as any}
-                    templateIcon={template.icon}
-                    templateName={template.name}
-                    selectedValue={filterValue}
-                  />
-                </div>
-              ))}
-          </div>
-        )}
-
-        {activeTab === "saved" && (
-          <div className="space-y-8">
-            {savedDashboardsLoading ? (
-              <DashboardCardSkeleton count={6} />
-            ) : savedDashboardsError ? (
-              <div className="flex items-center justify-center py-12 sm:py-16">
-                <div className="flex flex-col items-center gap-4 text-center">
-                  <AlertCircle className="w-10 h-10 sm:w-12 sm:h-12 text-red-500" />
-                  <div>
-                    <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">
-                      Error Loading Dashboards
-                    </h3>
-                    <p className="text-muted-foreground text-sm sm:text-base">
-                      {savedDashboardsError}
-                    </p>
+              .map((templateType) => (
+                <div key={templateType.id}>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-3">
+                      {templateType.icon === "CreditCard" && <CreditCard className="w-6 h-6" />}
+                      {templateType.icon === "Layers" && <Layers className="w-6 h-6" />}
+                      {templateType.icon === "Briefcase" && <Briefcase className="w-6 h-6" />}
+                      {templateType.icon === "MapPin" && <MapPin className="w-6 h-6" />}
+                      {templateType.icon === "Building" && <Building className="w-6 h-6" />}
+                      <h2 className="text-2xl font-bold text-foreground">
+                        {templateType.name} Templates
+                      </h2>
+                    </div>
+                    <Button
+                      onClick={() => handleCreateDashboard(templateType.id)}
+                      variant="outline"
+                      size="sm"
+                      className="font-medium transition-colors flex items-center gap-2"
+                    >
+                      <Plus className="w-4 h-4" />
+                      Add {getSingularForm(templateType.name)} Dashboard
+                    </Button>
                   </div>
-                </div>
-              </div>
-            ) : Object.keys(dashboardsByCategory).length === 0 ? (
-              <div className="text-center py-8 sm:py-12">
-                <div className="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-muted mb-4">
-                  <Layers className="w-5 h-5 sm:w-6 sm:h-6 text-muted-foreground" />
-                </div>
-                <h3 className="text-base sm:text-lg font-medium text-foreground mb-2">
-                  No saved dashboards yet
-                </h3>
-                <p className="text-muted-foreground mb-4 text-sm sm:text-base">
-                  Create and save your first dashboard to see it here
-                </p>
-                <Button
-                  onClick={() => setActiveTab("create")}
-                  className="text-sm"
-                >
-                  Create New Dashboard
-                </Button>
-              </div>
-            ) : (
-              Object.entries(dashboardsByCategory).map(([category, dashboards]) => (
-                <div key={category}>
-                  <h2 className="text-2xl font-bold text-foreground mb-4">
-                    {category.charAt(0).toUpperCase() + category.slice(1)}
-                  </h2>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
-                    {dashboards.map((dashboard) => (
+                    {templateType.templates.map((template) => (
                       <Card
-                        key={dashboard.id}
-                        className={`relative group cursor-pointer transition-all hover:shadow-lg hover:scale-[1.02] ${dashboardTemplates.find(dt => dt.id === dashboard.category)?.color || 'bg-card border-border'}`}
+                        key={template.id}
+                        className={`relative group cursor-pointer transition-all hover:shadow-lg hover:scale-[1.02] ${templateType.color}`}
+                        onClick={() => handleCreateFromTemplate(templateType.id, template)}
                       >
                         <FeedbackButton
                           feedbackType="component"
-                          targetId={`saved-dashboard-${dashboard.id}`}
-                          targetName={`${dashboard.board_name} Saved Dashboard`}
+                          targetId={`template-${template.id}`}
+                          targetName={`${template.name} Template`}
                           variant="ghost"
                           size="sm"
                           iconOnly
@@ -491,29 +250,16 @@ export default function DashboardManagementView() {
                           <div className="space-y-3">
                             <div className="flex items-start justify-between">
                               <div className="flex items-start gap-3 flex-1 min-w-0">
-                                <div className={`p-2 rounded-lg ${dashboardTemplates.find(dt => dt.id === dashboard.category)?.color || 'bg-muted/50'} flex-shrink-0 mt-0.5`}>
-                                  {dashboardTemplates.find(dt => dt.id === dashboard.category)?.icon || <Layers className="w-6 h-6 text-primary" />}
+                                <div className={`p-2 rounded-lg ${templateType.color} flex-shrink-0 mt-0.5`}>
+                                  {templateType.icon === "CreditCard" && <CreditCard className="w-6 h-6" />}
+                                  {templateType.icon === "Layers" && <Layers className="w-6 h-6" />}
+                                  {templateType.icon === "Briefcase" && <Briefcase className="w-6 h-6" />}
+                                  {templateType.icon === "MapPin" && <MapPin className="w-6 h-6" />}
+                                  {templateType.icon === "Building" && <Building className="w-6 h-6" />}
                                 </div>
                                 <CardTitle className="text-base sm:text-lg font-semibold text-foreground truncate">
-                                  {dashboard.board_name}
+                                  {template.name}
                                 </CardTitle>
-                              </div>
-                              <div className="flex items-center gap-1 sm:gap-2">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="opacity-0 group-hover:opacity-100 transition-opacity text-red-600 hover:text-red-700 bg-transparent hover:bg-transparent h-8 w-8 sm:h-9 sm:w-9"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleDeleteSavedDashboard(
-                                      dashboard.id!,
-                                      dashboard.board_name
-                                    );
-                                  }}
-                                  title="Delete Dashboard"
-                                >
-                                  <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
-                                </Button>
                               </div>
                             </div>
                             <div className="flex gap-2">
@@ -521,61 +267,28 @@ export default function DashboardManagementView() {
                                 variant="outline"
                                 className="text-xs flex-1 justify-center"
                               >
-                                {dashboard.category}
+                                {templateType.name}
                               </Badge>
                               <Badge
                                 variant="secondary"
-                                className={`text-xs flex-1 justify-center ${dashboardTemplates.find(dt => dt.id === dashboard.category)?.color || 'bg-muted/50'}`}
+                                className={`text-xs flex-1 justify-center ${templateType.color}`}
                               >
-                                {dashboard.elements?.length || 0} components
+                                {template.components.length} components
                               </Badge>
                             </div>
                           </div>
                         </CardHeader>
 
-                        <CardContent
-                          className="pt-0"
-                          onClick={() => handleLoadSavedDashboard(dashboard)}
-                        >
-                          {dashboard.description ? (
-                            <p className="text-muted-foreground text-sm mb-3 sm:mb-4 line-clamp-2">
-                              {dashboard.description}
-                            </p>
-                          ) : (
-                            <div className="mb-2"></div>
-                          )}
+                        <CardContent className="pt-0">
+                          <p className="text-muted-foreground text-sm mb-3 sm:mb-4 line-clamp-2">
+                            {template.description}
+                          </p>
 
                           <div className="space-y-3 sm:space-y-4">
-                            {dashboard.tags && dashboard.tags.length > 0 && (
-                              <div className="flex flex-wrap gap-1 sm:gap-2">
-                                {dashboard.tags.map((tag) => (
-                                  <Badge
-                                    key={tag}
-                                    variant="secondary"
-                                    className="text-xs"
-                                  >
-                                    {tag}
-                                  </Badge>
-                                ))}
-                              </div>
-                            )}
-
                             <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
                               <div className="flex items-center gap-1">
                                 <Layers className="w-3 h-3 sm:w-4 sm:h-4" />
-                                <span>
-                                  {dashboard.elements?.length || 0} components
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-1">
-                                <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
-                                <span>
-                                  {new Date(
-                                    dashboard.updated_at ||
-                                      dashboard.created_at ||
-                                      ""
-                                  ).toLocaleDateString()}
-                                </span>
+                                <span>{template.components.length} components</span>
                               </div>
                             </div>
 
@@ -583,11 +296,11 @@ export default function DashboardManagementView() {
                               className="w-full bg-white hover:bg-gray-50 border border-gray-300 text-black dark:text-white text-sm"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleLoadSavedDashboard(dashboard);
+                                handleCreateFromTemplate(templateType.id, template);
                               }}
                             >
-                              <FolderOpen className="w-4 h-4 mr-2" />
-                              Open Dashboard
+                              <Plus className="w-4 h-4 mr-2" />
+                              Use Template
                             </Button>
                           </div>
                         </CardContent>
@@ -595,24 +308,38 @@ export default function DashboardManagementView() {
                     ))}
                   </div>
                 </div>
-              ))
-            )}
+              ))}
+          </div>
+        )}
+
+        {activeTab === "saved" && (
+          <div className="space-y-8">
+            {dashboardTemplates
+              .filter(template => !filterType || template.id === filterType)
+              .map((template) => (
+                <div key={template.id}>
+                  <TypeItemSelector
+                    type={template.id as any}
+                    templateIcon={
+                      template.icon === "CreditCard" ? <CreditCard className="w-6 h-6" /> :
+                      template.icon === "Layers" ? <Layers className="w-6 h-6" /> :
+                      template.icon === "Briefcase" ? <Briefcase className="w-6 h-6" /> :
+                      template.icon === "MapPin" ? <MapPin className="w-6 h-6" /> :
+                      template.icon === "Building" ? <Building className="w-6 h-6" /> :
+                      null
+                    }
+                    templateName={template.name}
+                    selectedValue={filterValue}
+                    preloadedDashboards={allDashboards.filter(d => d.category === template.id)}
+                    isDashboardsLoading={isDashboardsLoading}
+                    onDashboardDeleted={handleDashboardDeleted}
+                  />
+                </div>
+              ))}
           </div>
         )}
       </div>
 
-      {/* Confirmation Dialog */}
-      <ConfirmationDialog
-        isOpen={confirmDialog.isOpen}
-        onClose={() => setConfirmDialog((prev) => ({ ...prev, isOpen: false }))}
-        onConfirm={confirmDialog.onConfirm}
-        title={confirmDialog.title}
-        description={confirmDialog.description}
-        confirmText="Delete"
-        cancelText="Cancel"
-        variant="destructive"
-        isLoading={confirmDialog.isLoading}
-      />
 
       {/* Create Dashboard Modal */}
       <CreateDashboardModal
