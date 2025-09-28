@@ -9,6 +9,7 @@ import { useDataFetch } from "@/app/hooks/useDataFetch";
 import { useRouter } from "next/navigation";
 import { SavedBoard } from "@/app/api/saved-boards/route";
 import { createClient } from "@/utils/supabase/client";
+import CreateDashboardModal from "./CreateDashboardModal";
 
 interface TypeItemSelectorProps {
   type: "accounts" | "classes" | "departments" | "locations" | "subsidiaries";
@@ -61,6 +62,7 @@ export default function TypeItemSelector({ type, templateIcon, templateName, sel
   const [items, setItems] = useState<TableItem[]>([]);
   const [savedDashboards, setSavedDashboards] = useState<SavedBoard[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const router = useRouter();
 
   const { selectedInstance } = useNetSuiteInstance();
@@ -138,13 +140,7 @@ export default function TypeItemSelector({ type, templateIcon, templateName, sel
   }, [type, selectedInstance]);
 
   const handleCreateDashboard = (item?: TableItem) => {
-    if (item) {
-      router.push(
-        `/dashboard/board/new?type=${type}&selectedValueId=${item.id}&selectedValueName=${item.name}`
-      );
-    } else {
-      router.push(`/dashboard/board/new?type=${type}`);
-    }
+    setIsCreateModalOpen(true);
   };
 
   const handleLoadDashboard = (dashboard: SavedBoard) => {
@@ -192,85 +188,24 @@ export default function TypeItemSelector({ type, templateIcon, templateName, sel
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        {templateIcon}
-        <h2 className="text-2xl font-bold text-foreground">
-          {templateName}
-        </h2>
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-3">
+          {templateIcon}
+          <h2 className="text-2xl font-bold text-foreground">
+            {templateName}
+          </h2>
+        </div>
+        <Button
+          onClick={() => setIsCreateModalOpen(true)}
+          className="bg-[#0074C7] hover:bg-[#0074C7]/90 text-white font-medium py-2 px-4 rounded-md transition-colors flex items-center gap-2"
+        >
+          <Plus className="w-4 h-4" />
+          Add {type.slice(0, -1)} type
+        </Button>
       </div>
 
       {/* Dashboard Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
-        {/* Generic Create Dashboard Card */}
-        <Card
-          className="relative cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800"
-          onClick={() => handleCreateDashboard()}
-        >
-          <FeedbackButton
-            feedbackType="component"
-            targetId={`create-${type}-dashboard`}
-            targetName={`Create ${templateName} Dashboard`}
-            variant="ghost"
-            size="sm"
-            iconOnly
-            className="absolute top-2 right-2 z-10 h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
-          />
-          <CardHeader className="pb-3 sm:pb-4">
-            <div className="space-y-2 sm:space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 sm:gap-3">
-                  <div className="p-2 bg-card rounded-lg shadow-sm">
-                    <FileText className="w-5 h-5 sm:w-6 sm:h-6" />
-                  </div>
-                  <CardTitle className="text-base sm:text-lg font-semibold text-foreground truncate">
-                    Create Dashboard
-                  </CardTitle>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Badge
-                  variant="outline"
-                  className="text-xs flex-1 justify-center"
-                >
-                  Custom Setup
-                </Badge>
-                <Badge
-                  variant="secondary"
-                  className="text-xs flex-1 justify-center bg-blue-50 dark:bg-blue-900/20"
-                >
-                  {type.charAt(0).toUpperCase() + type.slice(1)}
-                </Badge>
-              </div>
-            </div>
-          </CardHeader>
-
-          <CardContent className="p-6 pt-0">
-            <p className="text-muted-foreground text-sm mb-3 sm:mb-4 line-clamp-2">
-              Create a dashboard focused on a specific {type.slice(0, -1)}.
-            </p>
-
-            <div className="space-y-3 sm:space-y-4">
-              <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
-                <div className="flex items-center gap-1">
-                  <Layers className="w-3 h-3 sm:w-4 sm:h-4" />
-                  <span>5 types available</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
-                  <span>~3 min setup</span>
-                </div>
-              </div>
-
-              <Button
-                className="w-full bg-card hover:bg-accent border-border text-card-foreground hover:text-accent-foreground text-sm transition-colors"
-                variant="outline"
-              >
-                <FolderOpen className="w-4 h-4 mr-2" />
-                Create Dashboard
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
 
         {/* Existing Dashboard Cards */}
         {filteredDashboards.map((dashboard) => (
@@ -348,6 +283,13 @@ export default function TypeItemSelector({ type, templateIcon, templateName, sel
           </Card>
         ))}
       </div>
+
+      {/* Create Dashboard Modal */}
+      <CreateDashboardModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        typeFromUrl={type}
+      />
     </div>
   );
 }
