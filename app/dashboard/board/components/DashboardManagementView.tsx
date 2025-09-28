@@ -371,7 +371,7 @@ export default function DashboardManagementView() {
               )}
             >
               <div className="flex items-center justify-center sm:justify-start gap-2">
-                <Layers className="w-4 h-4" />
+                <FileText className="w-4 h-4" />
                 <span className="truncate">Templates</span>
               </div>
             </button>
