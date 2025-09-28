@@ -748,7 +748,10 @@ export default function GLAccountChartBlockComponent({
           />
 
           {/* Right Sidebar */}
-          <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-card shadow-2xl z-50 flex flex-col border-l border-border">
+          <div
+            className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-card shadow-2xl z-50 flex flex-col border-l border-border"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
             {showMetricsView ? (
               // Metrics Selection View
               <div className="flex flex-col h-full">

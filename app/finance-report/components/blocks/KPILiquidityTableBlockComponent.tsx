@@ -104,17 +104,17 @@ export default function KPILiquidityTableBlockComponent({
     {
       id: 'currentRatio',
       label: 'Current Ratio',
-      enabled: block.tableConfig?.metricsToShow?.includes('currentRatio') !== false
+      enabled: block.tableConfig?.metricsToShow?.includes('currentRatio') ?? true
     },
     {
       id: 'quickRatio',
       label: 'Quick Ratio',
-      enabled: block.tableConfig?.metricsToShow?.includes('quickRatio') !== false
+      enabled: block.tableConfig?.metricsToShow?.includes('quickRatio') ?? true
     },
     {
       id: 'cashRatio',
       label: 'Cash Ratio',
-      enabled: block.tableConfig?.metricsToShow?.includes('cashRatio') !== false
+      enabled: block.tableConfig?.metricsToShow?.includes('cashRatio') ?? true
     }
   ]
 
@@ -195,17 +195,17 @@ export default function KPILiquidityTableBlockComponent({
     
     const availableMonths = getChronologicalMonths()
     
-    setPreviewData({
+    setPreviewData(prevData => ({
       title: block.title || 'KPI Liquidity Table',
       description: block.description || 'Liquidity metrics and data table',
       dateRange: {
-        startMonth: block.tableConfig?.dateRange?.startMonth || (availableMonths.length > 0 ? availableMonths[0] : ''),
-        endMonth: block.tableConfig?.dateRange?.endMonth || (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
+        startMonth: block.tableConfig?.dateRange?.startMonth || prevData.dateRange?.startMonth || (availableMonths.length > 0 ? availableMonths[0] : ''),
+        endMonth: block.tableConfig?.dateRange?.endMonth || prevData.dateRange?.endMonth || (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
       },
       frequency: 'month',
       metrics: getDefaultMetrics()
-    })
-  }, [block])
+    }))
+  }, [block.id, block.title, block.description, block.tableConfig, contextFinancialData])
 
 
   const handleDelete = (e: React.MouseEvent) => {
@@ -345,7 +345,7 @@ export default function KPILiquidityTableBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-border">
+        <div className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-border" onMouseDown={(e) => e.stopPropagation()}>
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-border">
             <h2 className="text-base font-semibold text-foreground">Table Settings</h2>
@@ -368,6 +368,8 @@ export default function KPILiquidityTableBlockComponent({
                 <Input
                   value={previewData.title}
                   onChange={(e) => updatePreviewData('title', e.target.value)}
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onDragStart={(e) => e.preventDefault()}
                   placeholder="Table title"
                   className="h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
@@ -652,7 +654,7 @@ export default function KPILiquidityTableBlockComponent({
               <Table className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h3 className="font-medium text-foreground">KPI Liquidity Table</h3>
+              <h3 className="font-medium text-foreground">{previewData.title}</h3>
               <p className="text-sm text-muted-foreground">Liquidity metrics and data</p>
             </div>
           </div>

@@ -150,8 +150,8 @@ export default function KPIEfficiencyChartBlockComponent({
   const [previewData, setPreviewData] = useState(() => ({
     title: block.title || 'KPI Efficiency Analysis',
     description: block.description || 'Efficiency metrics and trends over time',
-    showLegend: block.chartConfig?.showLegend !== false,
-    showGrid: block.chartConfig?.showGrid !== false,
+    showLegend: block.chartConfig?.showLegend ?? true,
+    showGrid: block.chartConfig?.showGrid ?? true,
     dateRange: {
       startMonth: block.chartConfig?.dateRange?.startMonth || (availableMonths.length > 0 ? availableMonths[0].key : ''),
       endMonth: block.chartConfig?.dateRange?.endMonth || (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1].key : '')
@@ -476,7 +476,7 @@ export default function KPIEfficiencyChartBlockComponent({
         />
         
         {/* Right Sidebar */}
-        <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-background dark:bg-background shadow-2xl z-50 flex flex-col border-l border-border dark:border-border">
+        <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-background dark:bg-background shadow-2xl z-50 flex flex-col border-l border-border dark:border-border" onMouseDown={(e) => e.stopPropagation()}>
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <h2 className="text-base font-semibold text-foreground">Chart Settings</h2>
@@ -499,6 +499,8 @@ export default function KPIEfficiencyChartBlockComponent({
                 <Input
                   value={previewData.title}
                   onChange={(e) => updatePreviewData('title', e.target.value)}
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onDragStart={(e) => e.preventDefault()}
                   placeholder="Chart title"
                   className="h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />

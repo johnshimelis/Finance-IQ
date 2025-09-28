@@ -50,6 +50,10 @@ interface ProfitabilityGraphBlock {
   title: string;
   description: string;
   h: number;
+  showLegend?: boolean;
+  showGrid?: boolean;
+  lineThickness?: number;
+  colorScheme?: string;
 }
 
 interface ProfitabilityGraphBlockComponentProps {
@@ -103,13 +107,48 @@ export default function ProfitabilityGraphBlockComponent({
     description:
       block.description ||
       "Break-even analysis and profitability visualization",
-    showLegend: true,
-    showGrid: true,
-    lineThickness: 2,
-    colorScheme: "default",
+    showLegend: block.showLegend ?? true,
+    showGrid: block.showGrid ?? true,
+    lineThickness: block.lineThickness ?? 2,
+    colorScheme: block.colorScheme ?? "default",
   });
 
   const canEdit = permissions?.canEdit;
+
+  // Color scheme helper function
+  const getColorScheme = (scheme: string) => {
+    switch (scheme) {
+      case "blue":
+        return {
+          revenue: "#3b82f6",
+          variableCosts: "#f59e0b",
+          fixedCosts: "#6b7280",
+          breakeven: "#8b5cf6",
+          profitShading: "rgba(59, 130, 246, 0.5)",
+          lossShading: "rgba(245, 158, 11, 0.5)",
+        };
+      case "monochrome":
+        return {
+          revenue: "#374151",
+          variableCosts: "#6b7280",
+          fixedCosts: "#9ca3af",
+          breakeven: "#1f2937",
+          profitShading: "rgba(55, 65, 81, 0.3)",
+          lossShading: "rgba(107, 114, 128, 0.3)",
+        };
+      default: // "default"
+        return {
+          revenue: "#84cc16",
+          variableCosts: "#ef4444",
+          fixedCosts: "#1f2937",
+          breakeven: "#6366f1",
+          profitShading: "rgba(132, 204, 22, 0.5)",
+          lossShading: "rgba(248, 113, 113, 0.5)",
+        };
+    }
+  };
+
+  const currentColors = getColorScheme(previewData.colorScheme);
 
   // Use external sidebar state if provided, otherwise use local state
   const editSidebarOpen = onEditSidebarChange
@@ -399,16 +438,16 @@ export default function ProfitabilityGraphBlockComponent({
 
   const chartData = useMemo(() => generateChartData(), [generateChartData]);
 
-  // Set initial shading color based on chart data
+  // Set initial shading color based on chart data and color scheme
   useEffect(() => {
     if (chartData && chartData.revenueHighlight && chartData.breakEvenPoint) {
       if (chartData.revenueHighlight.x < chartData.breakEvenPoint.x) {
-        setShadingColor("rgba(248, 113, 113, 0.5)"); // Red for loss
+        setShadingColor(currentColors.lossShading); // Loss color
       } else {
-        setShadingColor("rgba(132, 204, 22, 0.5)"); // Green for profit
+        setShadingColor(currentColors.profitShading); // Profit color
       }
     }
-  }, [chartData]);
+  }, [chartData, currentColors]);
 
   // Chart dimensions and padding
   const chartWidth = 800;
@@ -510,29 +549,29 @@ export default function ProfitabilityGraphBlockComponent({
     onSelect?.();
     // Set shading color based on before/after breakeven
     if (index < chartData.breakEvenPoint.x) {
-      setShadingColor("rgba(248, 113, 113, 0.5)"); // Red for loss
+      setShadingColor(currentColors.lossShading); // Loss color
     } else {
-      setShadingColor("rgba(132, 204, 22, 0.5)"); // Green for profit
+      setShadingColor(currentColors.profitShading); // Profit color
     }
   };
 
   const handleBreakevenHover = () => {
     setIsBreakevenHovered(true);
-    setShadingColor("rgba(132, 204, 22, 0.5)"); // Green for breakeven
+    setShadingColor(currentColors.profitShading); // Profit color for breakeven
   };
 
   const handleBreakevenLeave = () => {
     setIsBreakevenHovered(false);
-    setShadingColor("rgba(132, 204, 22, 0.5)"); // Reset to green
+    setShadingColor(currentColors.profitShading); // Reset to profit color
   };
 
   const handlePointLeave = (): void => {
     setHoveredPoint(null);
     // Reset shading color based on default highlight point
     if (chartData.revenueHighlight.x < chartData.breakEvenPoint.x) {
-      setShadingColor("rgba(248, 113, 113, 0.5)"); // Red for loss
+      setShadingColor(currentColors.lossShading); // Loss color
     } else {
-      setShadingColor("rgba(132, 204, 22, 0.5)"); // Green for profit
+      setShadingColor(currentColors.profitShading); // Profit color
     }
   };
 
@@ -573,6 +612,10 @@ export default function ProfitabilityGraphBlockComponent({
       ...block,
       title: previewData.title,
       description: previewData.description,
+      showLegend: previewData.showLegend,
+      showGrid: previewData.showGrid,
+      lineThickness: previewData.lineThickness,
+      colorScheme: previewData.colorScheme,
     });
     setEditSidebarOpen(false);
   };
@@ -583,10 +626,10 @@ export default function ProfitabilityGraphBlockComponent({
       description:
         block.description ||
         "Break-even analysis and profitability visualization",
-      showLegend: true,
-      showGrid: true,
-      lineThickness: 2,
-      colorScheme: "default",
+      showLegend: block.showLegend ?? true,
+      showGrid: block.showGrid ?? true,
+      lineThickness: block.lineThickness ?? 2,
+      colorScheme: block.colorScheme ?? "default",
     });
     setEditSidebarOpen(false);
   };
@@ -617,7 +660,7 @@ export default function ProfitabilityGraphBlockComponent({
         />
 
         {/* Right Sidebar - Full height of the page */}
-        <div className="fixed top-0 right-0 h-full w-[400px] bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100">
+        <div className="fixed top-0 right-0 h-full w-[400px] bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100" onMouseDown={(e) => e.stopPropagation()}>
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <h2 className="text-base font-semibold text-foreground">
@@ -808,7 +851,7 @@ export default function ProfitabilityGraphBlockComponent({
                 {previewData.title}
               </h3>
               <p className="text-xs text-muted-foreground">
-                Break-even analysis and profitability
+                {previewData.description}
               </p>
             </div>
           </div>
@@ -825,7 +868,7 @@ export default function ProfitabilityGraphBlockComponent({
               {/* Revenue */}
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
-                  <div className="mr-2 h-3 w-3 rounded-full bg-green-50 dark:bg-green-900/200"></div>
+                  <div className="mr-2 h-3 w-3 rounded-full" style={{ backgroundColor: currentColors.revenue }}></div>
                   <span className="text-xs font-medium uppercase text-muted-foreground">
                     Revenue
                   </span>
@@ -842,7 +885,7 @@ export default function ProfitabilityGraphBlockComponent({
               {/* Total Costs */}
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
-                  <div className="mr-2 h-3 w-3 rounded-full bg-red-50 dark:bg-red-900/200"></div>
+                  <div className="mr-2 h-3 w-3 rounded-full" style={{ backgroundColor: currentColors.variableCosts }}></div>
                   <span className="text-xs font-medium uppercase text-muted-foreground">
                     Total Costs
                   </span>
@@ -974,36 +1017,40 @@ export default function ProfitabilityGraphBlockComponent({
               style={{ width: "100%", height: "100%", display: "block" }}
             >
               {/* Grid lines */}
-              {Array.from({ length: 6 }).map((_, i) => (
-                <line
-                  key={`horizontal-${i}`}
-                  x1={padding.left}
-                  y1={yScale(
-                    i *
-                      (Math.max(...chartData.revenue, ...chartData.totalCosts) /
-                        5)
-                  )}
-                  x2={chartWidth - padding.right}
-                  y2={yScale(
-                    i *
-                      (Math.max(...chartData.revenue, ...chartData.totalCosts) /
-                        5)
-                  )}
-                  stroke="#e5e7eb"
-                  strokeWidth="1"
-                />
-              ))}
-              {Array.from({ length: 7 }).map((_, i) => (
-                <line
-                  key={`vertical-${i}`}
-                  x1={xScale(i * 4)}
-                  y1={padding.top}
-                  x2={xScale(i * 4)}
-                  y2={chartHeight - padding.bottom}
-                  stroke="#e5e7eb"
-                  strokeWidth="1"
-                />
-              ))}
+              {previewData.showGrid && (
+                <>
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <line
+                      key={`horizontal-${i}`}
+                      x1={padding.left}
+                      y1={yScale(
+                        i *
+                          (Math.max(...chartData.revenue, ...chartData.totalCosts) /
+                            5)
+                      )}
+                      x2={chartWidth - padding.right}
+                      y2={yScale(
+                        i *
+                          (Math.max(...chartData.revenue, ...chartData.totalCosts) /
+                            5)
+                      )}
+                      stroke="#e5e7eb"
+                      strokeWidth="1"
+                    />
+                  ))}
+                  {Array.from({ length: 7 }).map((_, i) => (
+                    <line
+                      key={`vertical-${i}`}
+                      x1={xScale(i * 4)}
+                      y1={padding.top}
+                      x2={xScale(i * 4)}
+                      y2={chartHeight - padding.bottom}
+                      stroke="#e5e7eb"
+                      strokeWidth="1"
+                    />
+                  ))}
+                </>
+              )}
 
               {/* Y-axis labels */}
               {Array.from({ length: 6 }).map((_, i) => (
@@ -1093,101 +1140,103 @@ export default function ProfitabilityGraphBlockComponent({
               </text>
 
               {/* Legend (moved inside SVG for pixel-perfect match) */}
-              <g>
-                <rect
-                  x={padding.left + 20}
-                  y={padding.top + 20}
-                  width={Math.max(100, chartWidth * 0.18)}
-                  height={Math.max(70, chartHeight * 0.18)}
-                  rx="8"
-                  fill="white"
-                  stroke="#e5e7eb"
-                  strokeWidth="1"
-                  fillOpacity="0.95"
-                />
-                <text
-                  x={padding.left + 30}
-                  y={padding.top + 40}
-                  fontSize={Math.max(10, Math.min(14, chartWidth / 45))}
-                  fontWeight="bold"
-                  fill="#374151"
-                  alignmentBaseline="middle"
-                >
-                  Legend
-                </text>
-                {/* Revenue legend item */}
-                <line
-                  x1={padding.left + 30}
-                  y1={padding.top + 55}
-                  x2={padding.left + 50}
-                  y2={padding.top + 55}
-                  stroke="#84cc16"
-                  strokeWidth="3"
-                />
-                <circle
-                  cx={padding.left + 40}
-                  cy={padding.top + 55}
-                  r="3"
-                  fill="#84cc16"
-                />
-                <text
-                  x={padding.left + 60}
-                  y={padding.top + 55}
-                  fontSize={Math.max(9, Math.min(13, chartWidth / 55))}
-                  fill="#374151"
-                  alignmentBaseline="middle"
-                >
-                  Revenue
-                </text>
-                {/* Variable costs legend item */}
-                <line
-                  x1={padding.left + 30}
-                  y1={padding.top + 75}
-                  x2={padding.left + 50}
-                  y2={padding.top + 75}
-                  stroke="#ef4444"
-                  strokeWidth="3"
-                />
-                <circle
-                  cx={padding.left + 40}
-                  cy={padding.top + 75}
-                  r="3"
-                  fill="#ef4444"
-                />
-                <text
-                  x={padding.left + 60}
-                  y={padding.top + 75}
-                  fontSize={Math.max(9, Math.min(13, chartWidth / 55))}
-                  fill="#374151"
-                  alignmentBaseline="middle"
-                >
-                  Variable Costs
-                </text>
-                {/* Fixed costs legend item */}
-                <line
-                  x1={padding.left + 30}
-                  y1={padding.top + 95}
-                  x2={padding.left + 50}
-                  y2={padding.top + 95}
-                  stroke="#1f2937"
-                  strokeWidth="3"
-                />
-                <circle
-                  cx={padding.left + 40}
-                  cy={padding.top + 95}
-                  r="3"
-                  fill="#1f2937"
-                />
-                <text
-                  x={padding.left + 60}
-                  y={padding.top + 95}
-                  fontSize={Math.max(9, Math.min(13, chartWidth / 55))}
-                  fill="#374151"
-                  alignmentBaseline="middle"
-                >
-                  Fixed Costs
-                </text>
-              </g>
+              {previewData.showLegend && (
+                <g>
+                  <rect
+                    x={padding.left + 20}
+                    y={padding.top + 20}
+                    width={Math.max(100, chartWidth * 0.18)}
+                    height={Math.max(70, chartHeight * 0.18)}
+                    rx="8"
+                    fill="white"
+                    stroke="#e5e7eb"
+                    strokeWidth="1"
+                    fillOpacity="0.95"
+                  />
+                  <text
+                    x={padding.left + 30}
+                    y={padding.top + 40}
+                    fontSize={Math.max(10, Math.min(14, chartWidth / 45))}
+                    fontWeight="bold"
+                    fill="#374151"
+                    alignmentBaseline="middle"
+                  >
+                    Legend
+                  </text>
+                  {/* Revenue legend item */}
+                  <line
+                    x1={padding.left + 30}
+                    y1={padding.top + 55}
+                    x2={padding.left + 50}
+                    y2={padding.top + 55}
+                    stroke={currentColors.revenue}
+                    strokeWidth="3"
+                  />
+                  <circle
+                    cx={padding.left + 40}
+                    cy={padding.top + 55}
+                    r="3"
+                    fill={currentColors.revenue}
+                  />
+                  <text
+                    x={padding.left + 60}
+                    y={padding.top + 55}
+                    fontSize={Math.max(9, Math.min(13, chartWidth / 55))}
+                    fill="#374151"
+                    alignmentBaseline="middle"
+                  >
+                    Revenue
+                  </text>
+                  {/* Variable costs legend item */}
+                  <line
+                    x1={padding.left + 30}
+                    y1={padding.top + 75}
+                    x2={padding.left + 50}
+                    y2={padding.top + 75}
+                    stroke={currentColors.variableCosts}
+                    strokeWidth="3"
+                  />
+                  <circle
+                    cx={padding.left + 40}
+                    cy={padding.top + 75}
+                    r="3"
+                    fill={currentColors.variableCosts}
+                  />
+                  <text
+                    x={padding.left + 60}
+                    y={padding.top + 75}
+                    fontSize={Math.max(9, Math.min(13, chartWidth / 55))}
+                    fill="#374151"
+                    alignmentBaseline="middle"
+                  >
+                    Variable Costs
+                  </text>
+                  {/* Fixed costs legend item */}
+                  <line
+                    x1={padding.left + 30}
+                    y1={padding.top + 95}
+                    x2={padding.left + 50}
+                    y2={padding.top + 95}
+                    stroke={currentColors.fixedCosts}
+                    strokeWidth="3"
+                  />
+                  <circle
+                    cx={padding.left + 40}
+                    cy={padding.top + 95}
+                    r="3"
+                    fill={currentColors.fixedCosts}
+                  />
+                  <text
+                    x={padding.left + 60}
+                    y={padding.top + 95}
+                    fontSize={Math.max(9, Math.min(13, chartWidth / 55))}
+                    fill="#374151"
+                    alignmentBaseline="middle"
+                  >
+                    Fixed Costs
+                  </text>
+                </g>
+              )}
 
               {/* Vertical line following mouse position */}
               {mousePosition && (
@@ -1215,8 +1264,8 @@ export default function ProfitabilityGraphBlockComponent({
                 <motion.path
                   d={generateLinePath(chartData.fixedCosts)}
                   fill="none"
-                  stroke="#1f2937"
-                  strokeWidth="2"
+                  stroke={currentColors.fixedCosts}
+                  strokeWidth={previewData.lineThickness}
                   initial={{ pathLength: 0 }}
                   animate={{ pathLength: isAnimating ? 1 : 0 }}
                   transition={{ duration: 1.5, ease: "easeInOut" }}
@@ -1229,7 +1278,7 @@ export default function ProfitabilityGraphBlockComponent({
                     cx={xScale(i)}
                     cy={yScale(value)}
                     r="3"
-                    fill="#1f2937"
+                    fill={currentColors.fixedCosts}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: isAnimating ? 1 : 0 }}
                     transition={{ duration: 0.2, delay: 1.5 + i * 0.05 }}
@@ -1240,8 +1289,8 @@ export default function ProfitabilityGraphBlockComponent({
                 <motion.path
                   d={generateLinePath(chartData.totalCosts)}
                   fill="none"
-                  stroke="#ef4444"
-                  strokeWidth="2"
+                  stroke={currentColors.variableCosts}
+                  strokeWidth={previewData.lineThickness}
                   initial={{ pathLength: 0 }}
                   animate={{ pathLength: isAnimating ? 1 : 0 }}
                   transition={{ duration: 1.5, ease: "easeInOut", delay: 0.3 }}
@@ -1265,7 +1314,7 @@ export default function ProfitabilityGraphBlockComponent({
                       cx={xScale(i)}
                       cy={yScale(value)}
                       r="3"
-                      fill="#ef4444"
+                      fill={currentColors.variableCosts}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: isAnimating ? 1 : 0 }}
                       transition={{ duration: 0.2, delay: 1.8 + i * 0.05 }}
@@ -1280,8 +1329,8 @@ export default function ProfitabilityGraphBlockComponent({
                 <motion.path
                   d={generateLinePath(chartData.revenue)}
                   fill="none"
-                  stroke="#84cc16"
-                  strokeWidth="2"
+                  stroke={currentColors.revenue}
+                  strokeWidth={previewData.lineThickness}
                   initial={{ pathLength: 0 }}
                   animate={{ pathLength: isAnimating ? 1 : 0 }}
                   transition={{ duration: 1.5, ease: "easeInOut", delay: 0.6 }}
@@ -1305,7 +1354,7 @@ export default function ProfitabilityGraphBlockComponent({
                       cx={xScale(i)}
                       cy={yScale(value)}
                       r="3"
-                      fill="#84cc16"
+                      fill={currentColors.revenue}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: isAnimating ? 1 : 0 }}
                       transition={{ duration: 0.2, delay: 2.1 + i * 0.05 }}
@@ -1325,7 +1374,7 @@ export default function ProfitabilityGraphBlockComponent({
                     cx={xScale(hoveredPoint.x)}
                     cy={yScale(hoveredPoint.revenueY)}
                     r="6"
-                    fill="#84cc16"
+                    fill={currentColors.revenue}
                     stroke="white"
                     strokeWidth="2"
                   />
@@ -1335,7 +1384,7 @@ export default function ProfitabilityGraphBlockComponent({
                     cx={xScale(hoveredPoint.x)}
                     cy={yScale(hoveredPoint.costsY)}
                     r="6"
-                    fill="#ef4444"
+                    fill={currentColors.variableCosts}
                     stroke="white"
                     strokeWidth="2"
                   />
@@ -1346,7 +1395,7 @@ export default function ProfitabilityGraphBlockComponent({
                       cx={xScale(hoveredPoint.x)}
                       cy={yScale(chartData.fixedCosts[hoveredPoint.x])}
                       r="6"
-                      fill="#1f2937"
+                      fill={currentColors.fixedCosts}
                       stroke="white"
                       strokeWidth="2"
                     />
@@ -1361,7 +1410,7 @@ export default function ProfitabilityGraphBlockComponent({
                   cx={xScale(chartData.breakEvenPoint.x)}
                   cy={yScale(chartData.breakEvenPoint.y)}
                   r={isBreakevenHovered ? 10 : 8}
-                  fill="#6366f1"
+                  fill={currentColors.breakeven}
                   stroke="white"
                   strokeWidth="2"
                   style={{ cursor: "pointer", transition: "r 0.2s ease" }}
@@ -1402,7 +1451,7 @@ export default function ProfitabilityGraphBlockComponent({
                       x={xScale(chartData.breakEvenPoint.x) + 25}
                       y={yScale(chartData.breakEvenPoint.y) - 45}
                       fontSize="14"
-                      fill="#84cc16"
+                      fill={currentColors.revenue}
                       fontWeight="bold"
                     >
                       Revenue: {formatCurrency(chartData.breakEvenPoint.y)}
@@ -1411,7 +1460,7 @@ export default function ProfitabilityGraphBlockComponent({
                       x={xScale(chartData.breakEvenPoint.x) + 25}
                       y={yScale(chartData.breakEvenPoint.y) - 20}
                       fontSize="14"
-                      fill="#ef4444"
+                      fill={currentColors.variableCosts}
                       fontWeight="bold"
                     >
                       Costs: {formatCurrency(chartData.breakEvenPoint.y)}
@@ -1420,7 +1469,7 @@ export default function ProfitabilityGraphBlockComponent({
                       x={xScale(chartData.breakEvenPoint.x) + 25}
                       y={yScale(chartData.breakEvenPoint.y) + 5}
                       fontSize="14"
-                      fill="#6366f1"
+                      fill={currentColors.breakeven}
                       fontWeight="bold"
                     >
                       Gross Profit: $0
@@ -1440,30 +1489,32 @@ export default function ProfitabilityGraphBlockComponent({
           </div>
 
           {/* Legend positioned below the chart */}
-          <div className="mt-4 flex justify-center items-center space-x-6 ">
-            <div className="flex items-center">
-              <div className="w-4 h-0.5 bg-green-50 dark:bg-green-900/200 mr-2"></div>
-              <span className="text-sm font-medium text-foreground">Revenue</span>
+          {previewData.showLegend && (
+            <div className="mt-4 flex justify-center items-center space-x-6 ">
+              <div className="flex items-center">
+                <div className="w-4 h-0.5 mr-2" style={{ backgroundColor: currentColors.revenue }}></div>
+                <span className="text-sm font-medium text-foreground">Revenue</span>
+              </div>
+              <div className="flex items-center">
+                <div className="w-4 h-0.5 mr-2" style={{ backgroundColor: currentColors.variableCosts }}></div>
+                <span className="text-sm font-medium text-foreground">
+                  Variable Costs
+                </span>
+              </div>
+              <div className="flex items-center">
+                <div className="w-4 h-0.5 mr-2" style={{ backgroundColor: currentColors.fixedCosts }}></div>
+                <span className="text-sm font-medium text-foreground">
+                  Fixed Costs
+                </span>
+              </div>
+              <div className="flex items-center">
+                <div className="h-3 w-3 rounded-full mr-2" style={{ backgroundColor: currentColors.breakeven }}></div>
+                <span className="text-sm font-medium text-foreground">
+                  Breakeven
+                </span>
+              </div>
             </div>
-            <div className="flex items-center">
-              <div className="w-4 h-0.5 bg-red-50 dark:bg-red-900/200 mr-2"></div>
-              <span className="text-sm font-medium text-foreground">
-                Variable Costs
-              </span>
-            </div>
-            <div className="flex items-center">
-              <div className="w-4 h-0.5 bg-gray-800 mr-2"></div>
-              <span className="text-sm font-medium text-foreground">
-                Fixed Costs
-              </span>
-            </div>
-            <div className="flex items-center">
-              <div className="h-3 w-3 rounded-full bg-indigo-500 mr-2"></div>
-              <span className="text-sm font-medium text-foreground">
-                Breakeven
-              </span>
-            </div>
-          </div>
+          )}
         </div>
       </div>
 

@@ -567,7 +567,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 10,
-    hasEditCapability: false, // Simple chart display
+    hasEditCapability: true, // Simple chart display
   },
   {
     type: "glExpensesAnalysis",
@@ -581,7 +581,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 12,
-    hasEditCapability: false, // Simple analysis display
+    hasEditCapability: true, // Simple analysis display
   },
 ];
 
@@ -2539,7 +2539,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
       const commonProps = {
         onDelete: handleBlockDelete,
         isSelected: false,
-        onSelect: () => {},
+        onSelect: () => { },
         isInColumn: false,
         isDropTarget: false,
       };
@@ -2640,7 +2640,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onUpdate={handleBlockUpdate}
               onDelete={handleBlockDelete}
               isSelected={false}
-              onSelect={() => {}}
+              onSelect={() => { }}
               renderChildBlock={(childBlock, columnIndex) =>
                 renderBlockContent(childBlock)
               }
@@ -2692,7 +2692,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onUpdate={handleBlockUpdate}
               onDelete={handleBlockDelete}
               isSelected={false}
-              onSelect={() => {}}
+              onSelect={() => { }}
             />
           );
 
@@ -3071,6 +3071,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onContentChange={onContentChange}
               financialData={financialData}
               selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
               {...commonProps}
             />
           );
@@ -3304,27 +3308,27 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                       {loggedIn && canEdit && (
                         <div className="flex items-center space-x-1 border-l border-border pl-1">
                           {hasBlockEditCapability(block.type) && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              e.preventDefault();
-                              e.nativeEvent.stopImmediatePropagation();
-                              handleEditSidebarChange(
-                                block.id,
-                                !openEditSidebar || openEditSidebar !== block.id
-                              );
-                            }}
-                            onMouseDown={(e) => {
-                              e.stopPropagation();
-                              e.preventDefault();
-                            }}
-                            className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                            title="Edit"
-                          >
-                            <Edit3 className="h-3 w-3" />
-                          </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                                e.nativeEvent.stopImmediatePropagation();
+                                handleEditSidebarChange(
+                                  block.id,
+                                  !openEditSidebar || openEditSidebar !== block.id
+                                );
+                              }}
+                              onMouseDown={(e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                              }}
+                              className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                              title="Edit"
+                            >
+                              <Edit3 className="h-3 w-3" />
+                            </Button>
                           )}
                           <Button
                             variant="ghost"
@@ -3357,8 +3361,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                     rowHeight={rowHeight}
                     marginY={16}
                     enabled={true} // Force enable auto-height for all blocks
-                    className={`block-content-wrapper w-full relative transition-all duration-300 ease-out p-8 ${
-                      [
+                    className={`block-content-wrapper w-full relative transition-all duration-300 ease-out p-8 ${[
                         "futureOutlook",
                         "text",
                         "executiveSummary",
@@ -3389,7 +3392,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                       ].includes(block.type)
                         ? "overflow-visible"
                         : "h-full overflow-hidden"
-                    }`}
+                      }`}
                   >
                     {renderBlockContent(block)}
                   </AutoHeightBlockWrapper>
