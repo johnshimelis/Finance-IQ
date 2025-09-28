@@ -353,8 +353,8 @@ export default function DashboardManagementView() {
               )}
             >
               <div className="flex items-center justify-center sm:justify-start gap-2">
-                <Plus className="w-4 h-4" />
-                <span className="truncate">Dashboards</span>
+                <Layers className="w-4 h-4" />
+                <span className="truncate">Templates</span>
               </div>
             </button>
             <button
@@ -368,7 +368,7 @@ export default function DashboardManagementView() {
             >
               <div className="flex items-center justify-center sm:justify-start gap-2">
                 <BookOpen className="w-4 h-4" />
-                <span className="truncate">Saved Dashboards</span>
+                <span className="truncate">My Dashboards</span>
                 {savedDashboards.length > 0 && (
                   <Badge variant="secondary" className="ml-1">
                     {savedDashboards.length}
