@@ -407,8 +407,18 @@ export default function IncomeStatementSection({
                   <div className="flex items-center">
                     {r.isSubheader && r.section && (
                       <button
-                        onClick={() => r.section && toggleSection(r.section)}
-                        className="mr-3 inline-flex items-center text-slate-400 dark:text-white hover:text-slate-200 dark:text-slate-400 dark:text-white focus:outline-none transition-colors"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                          if (r.section) {
+                            toggleSection(r.section);
+                          }
+                        }}
+                        onMouseDown={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                        }}
+                        className="mr-3 inline-flex items-center text-slate-400 dark:text-white hover:text-slate-200 dark:text-slate-400 dark:text-white focus:outline-none transition-colors z-10 relative"
                       >
                         {expandedSections[r.section || ""] ? (
                           <ChevronDownIcon className="h-3 w-3" />
