@@ -42,6 +42,7 @@ import TypeItemSelector from "./TypeItemSelector";
 import CascadingFilter from "./CascadingFilter";
 import CurrentPeriod from "./CurrentPeriod";
 import CreateDashboardModal from "./CreateDashboardModal";
+import DashboardCardSkeleton from "./DashboardCardSkeleton";
 
 // Import SavedBoard type from existing API
 import { SavedBoard } from "@/app/api/saved-boards/route";
@@ -432,14 +433,7 @@ export default function DashboardManagementView() {
         {activeTab === "saved" && (
           <div className="space-y-8">
             {savedDashboardsLoading ? (
-              <div className="flex items-center justify-center py-12 sm:py-16">
-                <div className="flex flex-col items-center gap-4">
-                  <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-                  <p className="text-muted-foreground text-sm sm:text-base">
-                    Loading your saved dashboards...
-                  </p>
-                </div>
-              </div>
+              <DashboardCardSkeleton count={6} />
             ) : savedDashboardsError ? (
               <div className="flex items-center justify-center py-12 sm:py-16">
                 <div className="flex flex-col items-center gap-4 text-center">

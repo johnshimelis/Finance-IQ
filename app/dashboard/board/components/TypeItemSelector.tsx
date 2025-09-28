@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { SavedBoard } from "@/app/api/saved-boards/route";
 import { createClient } from "@/utils/supabase/client";
 import CreateDashboardModal from "./CreateDashboardModal";
+import DashboardCardSkeleton from "./DashboardCardSkeleton";
 
 interface TypeItemSelectorProps {
   type: "accounts" | "classes" | "departments" | "locations" | "subsidiaries";
@@ -157,11 +158,19 @@ export default function TypeItemSelector({ type, templateIcon, templateName, sel
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <div className="flex items-center gap-2">
-          <Loader2 className="w-5 h-5 animate-spin text-[#0074C7]" />
-          <span className="text-muted-foreground">Loading {type}...</span>
+      <div className="space-y-6">
+        {/* Header Skeleton */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            {templateIcon}
+            <h2 className="text-2xl font-bold text-foreground">
+              {templateName}
+            </h2>
+          </div>
         </div>
+
+        {/* Dashboard Cards Skeleton */}
+        <DashboardCardSkeleton count={3} />
       </div>
     );
   }
