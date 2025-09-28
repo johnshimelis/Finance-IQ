@@ -15,6 +15,7 @@ import { FeedbackButton } from "@/components/ui/feedback-button";
 import { createClient } from "@/utils/supabase/client";
 import { SavedBoard } from "@/app/api/saved-boards/route";
 import { blockOptions } from "../../shared/blockOptions";
+import { dashboardTemplates } from "../../shared/dashboardTemplates";
 
 export default function IndividualDashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
@@ -27,6 +28,8 @@ export default function IndividualDashboardPage() {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [showUnsavedDialog, setShowUnsavedDialog] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
+  const [isTemplate, setIsTemplate] = useState(false);
+  const [templateData, setTemplateData] = useState<any>(null);
 
   const router = useRouter();
   const params = useParams();
@@ -154,7 +157,7 @@ export default function IndividualDashboardPage() {
     };
   }, []);
 
-  // Load dashboard data
+  // Load dashboard data with smart ID detection
   const loadDashboard = useCallback(async () => {
     if (!dashboardId) {
       setError("Dashboard ID is required");
@@ -163,7 +166,64 @@ export default function IndividualDashboardPage() {
     }
 
     try {
-      // Fetch dashboard data
+      // First, check if this is a template ID
+      let foundTemplate = null;
+      let foundTemplateData = null;
+
+      // Check if ID starts with 'template-' prefix
+      if (dashboardId.startsWith('template-')) {
+        const templateId = dashboardId.replace('template-', '');
+
+        for (const templateType of dashboardTemplates) {
+          const template = templateType.templates.find(t => t.id === templateId);
+          if (template) {
+            foundTemplate = templateType;
+            foundTemplateData = template;
+            break;
+          }
+        }
+      }
+
+      if (foundTemplate && foundTemplateData) {
+        // This is a template ID - create template dashboard
+        const templateDashboard: SavedBoard = {
+          user_id: user?.id || "", // Add required user_id field
+          board_name: foundTemplateData.name,
+          description: foundTemplateData.description,
+          category: foundTemplate.id,
+          elements: foundTemplateData.components.map((component: any, index: number) => ({
+            id: `${component.type}_${index}`,
+            type: component.type,
+            title: `${component.type.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}`,
+            description: `${component.type} component`,
+            width: component.w,
+            height: component.h,
+            gridPosition: { x: component.x, y: component.y },
+            data: {},
+            category: foundTemplate.id,
+            isVisible: true,
+            layout: "comfortable" as const
+          })),
+          board_config: {
+            selectedType: foundTemplate.id,
+            selectedValue: "",
+            selectedValueName: "Template Dashboard"
+          },
+          period_config: {},
+          layout_config: {},
+          tags: [foundTemplateData.name, foundTemplate.id, "template"],
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
+
+        setIsTemplate(true);
+        setTemplateData({ template: foundTemplateData, templateType: foundTemplate });
+        setDashboard(templateDashboard);
+        setIsLoading(false);
+        return;
+      }
+
+      // Not a template ID, try to fetch from database
       const response = await fetch(`/api/saved-boards?boardId=${dashboardId}`);
       const data = await response.json();
 
@@ -173,6 +233,8 @@ export default function IndividualDashboardPage() {
 
       // Process dashboard elements to apply current blockOptions dimensions
       const processedDashboard = processDashboardElements(data.data);
+      setIsTemplate(false);
+      setTemplateData(null);
       setDashboard(processedDashboard);
       setIsLoading(false);
     } catch (err: any) {
@@ -936,12 +998,14 @@ export default function IndividualDashboardPage() {
             <div>
               <BoardFinanceProvider>
                 <Board
+                  elements={dashboard.elements}
+                  periodConfig={dashboard.period_config}
+                  layoutConfig={dashboard.layout_config}
                   isPublicView={isPublicView}
                   onUnsavedChangesChange={setHasUnsavedChanges}
-                  dashboardId={dashboardId}
-                  dashboardContext={dashboardContext}
-                  layoutConfig={dashboard.layout_config}
-                  initialBoardData={dashboard}
+                  isTemplate={isTemplate}
+                  templateData={templateData}
+                  dashboardData={dashboard}
                 />
               </BoardFinanceProvider>
             </div>

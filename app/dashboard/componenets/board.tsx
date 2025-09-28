@@ -76,6 +76,7 @@ import CommandPalette from "./CommandPalette";
 import { createClient } from "@/utils/supabase/client";
 import BoardBlockRenderer from "./BoardBlockRenderer";
 import { FeedbackButton } from "@/components/ui/feedback-button";
+import TableValueSelector from "../board/components/TableValueSelector";
 // const BoardBlockRenderer = React.lazy(() => import("./BoardBlockRenderer"));
 
 // Types for board elements with improved positioning
@@ -105,6 +106,10 @@ interface BoardProps {
   elements?: BoardElement[];
   periodConfig?: any;
   layoutConfig?: any;
+  onUnsavedChangesChange?: (hasChanges: boolean) => void;
+  isTemplate?: boolean;
+  templateData?: any;
+  dashboardData?: any;
 }
 
 // Extended block option interface to include disabled state and size constraints
@@ -206,7 +211,7 @@ const blockOptions = [
     icon: "Calculator",
     category: "financial",
     defaultWidth: 3,
-    defaultHeight: 4,
+    defaultHeight: 3,
     minWidth: 2,
     maxWidth: 5,
     minHeight: 1,
@@ -655,6 +660,9 @@ export default function Board({
   isPublicView = false,
   publicBoardData = null,
   onUnsavedChangesChange,
+  isTemplate = false,
+  templateData = null,
+  dashboardData = null,
 }: BoardProps = {}) {
   const {
     financialData,
@@ -720,6 +728,15 @@ export default function Board({
   const [localIsPublicView, setLocalIsPublicView] = useState(isPublicView);
   const [localPublicBoardData, setLocalPublicBoardData] =
     useState(publicBoardData);
+
+  // Save modal state for templates
+  const [showSaveModal, setShowSaveModal] = useState(false);
+  const [saveFormData, setSaveFormData] = useState({
+    boardName: '',
+    description: '',
+    type: '',
+    selectedValue: { id: '', name: '' },
+  });
 
   // Layout configuration state - converted from constants for saved board loading
   const [breakpoints, setBreakpoints] = useState(defaultBreakpoints);
@@ -789,17 +806,6 @@ export default function Board({
       const maxH =
         element.maxHeight || blockOption?.maxHeight || resizeConfig.maxH;
 
-      // Debug logging to verify constraint application
-      console.log(`Element ${element.id} constraints:`, {
-        element: { minWidth: element.minWidth, minHeight: element.minHeight },
-        blockOption: {
-          minWidth: blockOption?.minWidth,
-          minHeight: blockOption?.minHeight,
-        },
-        final: { minW, minH, maxW, maxH },
-        dimensions: { w: element.width, h: element.height },
-      });
-
       return {
         i: element.id,
         x: element.gridPosition.x,
@@ -841,11 +847,24 @@ export default function Board({
   const saveBoard = async () => {
     if (localIsPublicView) return; // Don't save in public view
 
+    // If this is a template, show save modal first
+    if (isTemplate && templateData) {
+      setSaveFormData({
+        boardName: templateData.template.name,
+        description: templateData.template.description,
+        type: templateData.templateType.id,
+        selectedValue: { id: '', name: '' },
+      });
+      setShowSaveModal(true);
+      return;
+    }
+
     setIsSaving(true);
     setSaveStatus("saving");
 
     try {
-      const boardPayload = {
+      // Handle regular dashboard save
+      let boardPayload = {
         boardName: boardData?.board_name || "Dashboard Board",
         description: boardData?.description || "Financial dashboard board",
         elements: elements,
@@ -862,13 +881,12 @@ export default function Board({
           rowHeight,
           resizeConfig,
         },
-        instanceId: selectedInstance?.id || null, // Use actual instance ID from context
+        instanceId: selectedInstance?.id || null,
       };
 
-
       let response;
-      if (boardData?.id) {
-        // Update existing board
+      if (boardData?.id && !isTemplate) {
+        // Update existing board (only if not a template)
         response = await fetch(`/api/saved-boards`, {
           method: "PUT",
           headers: {
@@ -880,7 +898,7 @@ export default function Board({
           }),
         });
       } else {
-        // Create new board
+        // Create new board (from template or manual creation)
         response = await fetch("/api/saved-boards", {
           method: "POST",
           headers: {
@@ -923,6 +941,12 @@ export default function Board({
         setLastSavedState(currentState);
         setHasUnsavedChanges(false);
 
+        // If this was a template save, redirect to the new dashboard
+        if (isTemplate && result.data?.id) {
+          // Redirect to new dashboard URL
+          window.location.href = `/dashboard/board/${result.data.id}`;
+          return result.data;
+        }
 
         // Show success message
         setTimeout(() => {
@@ -948,13 +972,92 @@ export default function Board({
     }
   };
 
-  // Convert elements to grid layout format
+  // Handle template save from modal
+  const handleTemplateSave = async () => {
+    if (!saveFormData.selectedValue.id || !saveFormData.type || !saveFormData.boardName) {
+      return;
+    }
 
+    setIsSaving(true);
+    setSaveStatus("saving");
+    setShowSaveModal(false);
+
+    try {
+      // Template save with user-selected value
+      const boardPayload = {
+        boardName: saveFormData.boardName,
+        description: saveFormData.description,
+        category: saveFormData.type,
+        elements: elements,
+        periodConfig: selectedPeriod,
+        layouts: layouts,
+        boardConfig: {
+          selectedType: saveFormData.type,
+          selectedValue: saveFormData.selectedValue.id,
+          selectedValueName: saveFormData.selectedValue.name,
+          layoutMode,
+          showHiddenElements,
+          selectedCategory,
+        },
+        layoutConfig: {
+          breakpoints,
+          cols,
+          rowHeight,
+          resizeConfig,
+        },
+        tags: [saveFormData.boardName, templateData.templateType.id, "template"],
+        instanceId: selectedInstance?.id || null,
+      };
+
+      const response = await fetch(`/api/saved-boards`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(boardPayload),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setSaveStatus("saved");
+
+        // Update state to reflect saved status
+        const currentState = {
+          elements: elements,
+          layouts: layouts,
+          layoutMode: layoutMode,
+          showHiddenElements: showHiddenElements,
+          selectedCategory: selectedCategory,
+          breakpoints: breakpoints,
+          cols: cols,
+          rowHeight: rowHeight,
+          resizeConfig: resizeConfig,
+        };
+        setLastSavedState(currentState);
+        setHasUnsavedChanges(false);
+
+        window.location.href = `/dashboard/board/${result.data.id}`;
+        return result.data;
+      } else {
+        throw new Error(result.error || "Failed to save board");
+      }
+    } catch (error) {
+      console.error("❌ Error saving template:", error);
+      setSaveStatus("error");
+      setShowSaveModal(true); // Reopen modal on error
+
+      setTimeout(() => {
+        setSaveStatus("idle");
+      }, 3000);
+
+      throw error;
+    } finally {
+      setIsSaving(false);
+    }
+  };
   // Handle drop functionality
   const handleDrop = useCallback((layout: any, item: any, e: any) => {
-    // Handle drop logic here
-    console.log("Drop handled:", { layout, item, e });
-
     // Auto-save removed - only save when Save Board is pressed
   }, []);
 
@@ -1025,7 +1128,6 @@ export default function Board({
 
   // Handle public view toggle
   const handleTogglePublicView = useCallback(() => {
-    console.log("🔄 Toggling public view, current state:", localIsPublicView);
     setLocalIsPublicView((prev) => !prev);
     // If toggling to public view, store current board state
     if (!localIsPublicView) {
@@ -1052,8 +1154,6 @@ export default function Board({
 
   // Handle board reset to default positions
   const handleResetBoard = useCallback(() => {
-    console.log("🔄 Resetting board to default layout...");
-
     // Create default elements based on current board type
     const defaultElements = createDefaultKPIAnalyticsElements();
     const validatedElements = validateInitialLayout(defaultElements);
@@ -1107,12 +1207,6 @@ export default function Board({
 
     const handleAutoSaveBoard = async (event: any) => {
       const shareDetail = event.detail;
-      console.log(
-        "[AutoSave] Received autoSaveBoard event:",
-        shareDetail,
-        "boardData:",
-        boardData
-      );
 
       if (shareDetail && boardData?.id) {
         try {
@@ -1120,11 +1214,6 @@ export default function Board({
             shareDetail.shareMode === "restricted" &&
             Array.isArray(shareDetail.invitedUsers)
           ) {
-            console.log(
-              "[AutoSave] Processing board permissions for users:",
-              shareDetail.invitedUsers
-            );
-
             // Upsert each invitee to board permissions
             const results = await Promise.all(
               shareDetail.invitedUsers.map(async (u: any) => {
@@ -1150,10 +1239,6 @@ export default function Board({
                 const result = await response.json();
                 return result;
               })
-            );
-            console.log(
-              "[AutoSave] Board permissions updated for invited users:",
-              results
             );
           }
         } catch (permErr) {
@@ -1721,7 +1806,6 @@ export default function Board({
       const { data: sessionData } = await supabase.auth.getSession();
 
       if (!sessionData.session?.user?.id) {
-        console.log("❌ No user session found, creating default layout");
         createDefaultBoardLayout();
         setTimeout(() => setFinalBoardState(), 100);
         return;
@@ -1730,15 +1814,7 @@ export default function Board({
       const currentUserId = sessionData.session.user.id;
       const currentInstanceId = selectedInstance?.id;
 
-      console.log(
-        "🔍 Checking for saved board - User ID:",
-        currentUserId,
-        "Instance ID:",
-        currentInstanceId
-      );
-
       if (!currentInstanceId) {
-        console.log("❌ No instance selected, creating default layout");
         createDefaultBoardLayout();
         setTimeout(() => setFinalBoardState(), 100);
         return;
@@ -1770,12 +1846,6 @@ export default function Board({
               validateElementDimensions
             );
             setElements(validatedElements);
-            console.log(
-              "📊 Loaded",
-              validatedElements.length,
-              "validated saved elements"
-            );
-
             // If the saved board has a layouts object, use it.
             // Otherwise, generate a default one from the elements.
             if (
@@ -1873,15 +1943,34 @@ export default function Board({
   // Enhanced board initialization with overlap prevention and saved board loading
   useEffect(() => {
     if (!hasInitialized && elements.length === 0) {
-      if (localIsPublicView && (localPublicBoardData || initialElements)) {
-        // Use public board data from props or context
-        console.log("🎯 Initializing public board with shared elements");
+      if ((localIsPublicView && (localPublicBoardData || initialElements)) || (isTemplate && initialElements)) {
         const boardElements =
           initialElements || localPublicBoardData?.elements || [];
 
         // Validate and constrain element dimensions
         const validatedElements = boardElements.map(validateElementDimensions);
         setElements(validatedElements);
+
+        // Generate layout for React Grid Layout from elements
+        const generatedLayout = validatedElements.map((el) => ({
+          i: el.id,
+          x: el.gridPosition.x,
+          y: el.gridPosition.y,
+          w: el.width,
+          h: el.height,
+          minW: el.minWidth || 2,
+          minH: el.minHeight || 2,
+          maxW: el.maxWidth || 12,
+          maxH: el.maxHeight || 20,
+        }));
+
+        setLayouts({
+          lg: generatedLayout,
+          md: generatedLayout,
+          sm: generatedLayout,
+          xs: generatedLayout,
+          xxs: generatedLayout,
+        });
 
         // Use period config from props or context
         if (initialPeriodConfig) {
@@ -1891,11 +1980,6 @@ export default function Board({
         }
 
         setHasInitialized(true);
-        console.log(
-          "🎯 Public board initialized with",
-          validatedElements.length,
-          "validated elements"
-        );
       } else {
         // Check if user has a saved board first
         loadUserSavedBoard();
@@ -1908,6 +1992,7 @@ export default function Board({
     localPublicBoardData,
     initialElements,
     initialPeriodConfig,
+    isTemplate,
     loadUserSavedBoard,
   ]);
 
@@ -1918,11 +2003,6 @@ export default function Board({
       Object.keys(financialData).length > 0 &&
       !loadingFinancialData
     ) {
-      console.log(
-        "🔄 Board: Financial data updated (filtered by Settings time range)"
-      );
-      console.log("Available periods:", Object.keys(financialData));
-      console.log("Selected period from Settings:", selectedPeriod);
 
       // Call global function to update time window in the board page
       if (
@@ -1934,10 +2014,11 @@ export default function Board({
     }
   }, [financialData, loadingFinancialData, selectedPeriod]);
 
-  // Load saved board when selectedInstance changes (for non-public views)
+  // Load saved board when selectedInstance changes (for non-public, non-template views)
   useEffect(() => {
     if (
       !localIsPublicView &&
+      !isTemplate &&
       selectedInstance?.id &&
       !hasInitialized &&
       elements.length === 0
@@ -1947,6 +2028,7 @@ export default function Board({
   }, [
     selectedInstance?.id,
     localIsPublicView,
+    isTemplate,
     hasInitialized,
     elements.length,
     loadUserSavedBoard,
@@ -2017,19 +2099,6 @@ export default function Board({
     setIsCommandPaletteOpen(false);
   };
 
-  // Debug function to log current grid state
-  const logGridState = () => {
-    console.log("=== Current Grid State ===");
-    console.log(`Total elements: ${elements.length}`);
-    elements.forEach((el: BoardElement, index: number) => {
-      console.log(
-        `${index + 1}. ${el.title}: (${el.gridPosition.x}, ${el.gridPosition.y
-        }) size ${el.width}x${el.height}`
-      );
-    });
-    console.log("=== End Grid State ===");
-  };
-
   // Function to validate and constrain element dimensions
   // Always uses the latest blockOptions constraints for immediate updates
   const validateElementDimensions = (element: BoardElement): BoardElement => {
@@ -2070,9 +2139,6 @@ export default function Board({
   // without needing to recreate elements or restart the application.
   const refreshAllElementConstraints = () => {
     setElements((prev) => prev.map(validateElementDimensions));
-    console.log(
-      "🔄 Refreshed all element constraints from latest blockOptions"
-    );
   };
 
   // Function to reset all elements to their new default dimensions from blockOptions
@@ -2104,9 +2170,6 @@ export default function Board({
           maxHeight: blockOption.maxHeight,
         };
       })
-    );
-    console.log(
-      "🔄 Reset all elements to new default dimensions from blockOptions"
     );
   };
 
@@ -2307,12 +2370,8 @@ export default function Board({
 
   // Delete element
   const handleDeleteElement = (elementId: string) => {
-    console.log("🗑️ Deleting element:", elementId);
-    console.log("📊 Elements before deletion:", elements.length);
-
     // Immediately remove the element from the DOM by updating state
     const updatedElements = elements.filter((el) => el.id !== elementId);
-    console.log("📊 Elements after filtering:", updatedElements.length);
 
     // Update state with the filtered elements
     setElements(updatedElements);
@@ -2329,15 +2388,8 @@ export default function Board({
       elementTitle: null,
     });
 
-    console.log("✅ Element deletion completed");
-    console.log(
-      "📋 Remaining elements:",
-      updatedElements.map((el) => ({ id: el.id, title: el.title }))
-    );
-
     // Force a complete re-render of the grid
     setTimeout(() => {
-      console.log("🔄 Forcing complete grid re-render");
       setGridKey((prev) => prev + 1); // Force grid re-render
     }, 50);
 
@@ -2749,7 +2801,7 @@ export default function Board({
   // Log grid state whenever elements change
   useEffect(() => {
     if (elements.length > 0) {
-      logGridState();
+      console.log("Grid elements updated:", elements.length);
     }
   }, [elements.length]);
 
@@ -3013,9 +3065,6 @@ export default function Board({
     if (gridContainer) {
       gridContainer.classList.add("resizing");
     }
-
-    // Show resize dimensions
-    console.log(`Resizing element: ${newItem.i} to ${newItem.w}x${newItem.h}`);
   };
 
   // Enhanced drag start handler for smooth live rearrangement
@@ -3032,9 +3081,6 @@ export default function Board({
     if (gridContainer) {
       gridContainer.classList.add("dragging");
     }
-
-    // Ensure smooth live rearrangement
-    console.log(`Dragging element: ${newItem.i} - live rearrangement enabled`);
   };
 
   // Enhanced drag stop handler for final layout validation
@@ -3070,7 +3116,6 @@ export default function Board({
     });
 
     setElements(newElements);
-    console.log(`Drag complete: ${newItem.i} - final layout validated`);
 
     // Auto-save removed - only save when Save Board is pressed
   };
@@ -3114,13 +3159,6 @@ export default function Board({
           : el
       )
     );
-
-    // Log final dimensions
-    console.log(
-      `Resize complete: ${newItem.i} is now ${finalWidth}x${finalHeight} (constrained from ${newItem.w}x${newItem.h})`
-    );
-
-    // Auto-save removed - only save when Save Board is pressed
   };
 
   // Enhanced resize with snap-to-grid and element-specific constraints
@@ -3741,10 +3779,6 @@ export default function Board({
                                         e.preventDefault();
                                         e.stopPropagation();
                                         e.nativeEvent.stopImmediatePropagation();
-                                        console.log(
-                                          "🗑️ Delete button clicked for element:",
-                                          element.id
-                                        );
 
                                         // Show delete confirmation instead of immediate deletion
                                         showDeleteConfirmation(
@@ -4327,6 +4361,124 @@ export default function Board({
                   className="bg-red-600 hover:bg-red-700 text-white"
                 >
                   Delete
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Template Save Modal */}
+        {showSaveModal && isTemplate && templateData && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div className="bg-card rounded-lg p-6 max-w-md w-full mx-4">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-foreground">
+                  Save Dashboard
+                </h3>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowSaveModal(false)}
+                  className="h-8 w-8 p-0"
+                >
+                  ×
+                </Button>
+              </div>
+
+              <div className="space-y-4">
+                {/* Dashboard Name */}
+                <div>
+                  <Label htmlFor="boardName" className="text-sm font-medium text-foreground">
+                    Dashboard Name
+                  </Label>
+                  <Input
+                    id="boardName"
+                    value={saveFormData.boardName}
+                    onChange={(e) => setSaveFormData(prev => ({ ...prev, boardName: e.target.value }))}
+                    className="mt-1"
+                    placeholder="Enter dashboard name"
+                  />
+                </div>
+
+                {/* Description */}
+                <div>
+                  <Label htmlFor="description" className="text-sm font-medium text-foreground">
+                    Description
+                  </Label>
+                  <Input
+                    id="description"
+                    value={saveFormData.description}
+                    onChange={(e) => setSaveFormData(prev => ({ ...prev, description: e.target.value }))}
+                    className="mt-1"
+                    placeholder="Enter description"
+                  />
+                </div>
+
+                {/* Type (editable) */}
+                <div>
+                  <Label className="text-sm font-medium text-foreground">
+                    Type
+                  </Label>
+                  <Select
+                    value={saveFormData.type}
+                    onValueChange={(value) => setSaveFormData(prev => ({
+                      ...prev,
+                      type: value,
+                      selectedValue: { id: '', name: '' } // Reset value when type changes
+                    }))}
+                  >
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder="Select dashboard type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="accounts">Accounts</SelectItem>
+                      <SelectItem value="classes">Classes</SelectItem>
+                      <SelectItem value="departments">Departments</SelectItem>
+                      <SelectItem value="locations">Locations</SelectItem>
+                      <SelectItem value="subsidiaries">Subsidiaries</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Value Selection */}
+                <div>
+                  <TableValueSelector
+                    type={saveFormData.type as any}
+                    selectedValue={saveFormData.selectedValue.id ? saveFormData.selectedValue : undefined}
+                    onValueSelect={(value) => setSaveFormData(prev => ({ ...prev, selectedValue: value }))}
+                  />
+                </div>
+
+                {/* Component Count */}
+                <div className="bg-muted p-3 rounded-md">
+                  <p className="text-sm text-muted-foreground">
+                    <span className="font-medium">{elements.length} components</span> selected
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex justify-end space-x-3 mt-6">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowSaveModal(false)}
+                  disabled={isSaving}
+                  className="border-border text-foreground hover:bg-muted"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleTemplateSave}
+                  disabled={isSaving || !saveFormData.selectedValue.id || !saveFormData.boardName || !saveFormData.type}
+                  className="bg-[#0074C7] hover:bg-[#0074C7]/90 text-white"
+                >
+                  {isSaving ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                      Saving...
+                    </>
+                  ) : (
+                    "Save Dashboard"
+                  )}
                 </Button>
               </div>
             </div>
