@@ -8,6 +8,7 @@ import { StickyFeedbackButton } from "@/components/ui/sticky-feedback-button";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { GlobalErrorHandler } from "@/components/GlobalErrorHandler";
 import { OptimisticNavigationContextProvider } from "@/app/context/OptimisticNavigationContext";
+import { PageProvider } from "@/app/context/PageContext";
 import PostLoginRedirect from "@/app/components/PostLoginRedirect";
 import { FullPageLoading } from "@/components/ui/full-page-loading";
 import { ClientThemeProvider } from "@/components/client-theme-provider";
@@ -35,15 +36,17 @@ export default function RootLayout({
       <body className={inter.className}>
         <ClientThemeProvider>
           <OptimisticNavigationContextProvider>
-            <Providers>
-              <ErrorBoundary>
-                <GlobalErrorHandler />
-                <GlobalNavigationHandler />
-                <PostLoginRedirect>{children}</PostLoginRedirect>
-              </ErrorBoundary>
-              <StickyFeedbackButton />
-              <FullPageLoading />
-            </Providers>
+            <PageProvider>
+              <Providers>
+                <ErrorBoundary>
+                  <GlobalErrorHandler />
+                  <GlobalNavigationHandler />
+                  <PostLoginRedirect>{children}</PostLoginRedirect>
+                </ErrorBoundary>
+                <StickyFeedbackButton />
+                <FullPageLoading />
+              </Providers>
+            </PageProvider>
           </OptimisticNavigationContextProvider>
         </ClientThemeProvider>
       </body>

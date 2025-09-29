@@ -5,6 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import { LoadingScreen } from "@/components/ui/loading";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useDateContext } from "@/app/context/DateContext";
+import { usePageName } from "@/app/context/PageContext";
 import { cn } from "@/lib/utils";
 import Board from "../../componenets/board";
 import { Calendar, Share2, Save, Plus, ArrowLeft } from "lucide-react";
@@ -34,6 +35,24 @@ export default function IndividualDashboardPage() {
   const router = useRouter();
   const params = useParams();
   const dashboardId = params.id as string;
+  const { setPageName, clearPageName } = usePageName();
+
+  // Set page name immediately for templates and saved boards
+  useEffect(() => {
+    if (dashboardId?.startsWith('template-')) {
+      const templateId = dashboardId.replace('template-', '');
+      for (const templateType of dashboardTemplates) {
+        const template = templateType.templates.find(t => t.id === templateId);
+        if (template) {
+          setPageName(`Dashboard Management - ${template.name}`);
+          break;
+        }
+      }
+    } else if (dashboardId) {
+      // For saved boards, set generic name immediately, will be updated when data loads
+      setPageName('Dashboard Management');
+    }
+  }, [dashboardId, setPageName]);
 
   // Navigation guard for unsaved changes
   const {
@@ -185,9 +204,12 @@ export default function IndividualDashboardPage() {
       }
 
       if (foundTemplate && foundTemplateData) {
-        // This is a template ID - create template dashboard
+        setIsTemplate(true);
+        setTemplateData({ template: foundTemplateData, templateType: foundTemplate });
+        setPageName(`Dashboard Management - Visual Board - ${foundTemplateData.name}`);
+
         const templateDashboard: SavedBoard = {
-          user_id: user?.id || "", // Add required user_id field
+          user_id: user?.id || "",
           board_name: foundTemplateData.name,
           description: foundTemplateData.description,
           category: foundTemplate.id,
@@ -216,8 +238,6 @@ export default function IndividualDashboardPage() {
           updated_at: new Date().toISOString()
         };
 
-        setIsTemplate(true);
-        setTemplateData({ template: foundTemplateData, templateType: foundTemplate });
         setDashboard(templateDashboard);
         setIsLoading(false);
         return;
@@ -236,6 +256,7 @@ export default function IndividualDashboardPage() {
       setIsTemplate(false);
       setTemplateData(null);
       setDashboard(processedDashboard);
+      setPageName(`Dashboard Management - Visual Board - ${processedDashboard.board_name || 'Untitled Board'}`);
       setIsLoading(false);
     } catch (err: any) {
       console.error("Error loading dashboard:", err);
@@ -348,6 +369,20 @@ export default function IndividualDashboardPage() {
       delete (window as any).updateBoardTimeWindow;
     };
   }, [calculateTimeWindow]);
+
+  // Update page name when dashboard data changes
+  useEffect(() => {
+    if (dashboard?.board_name) {
+      setPageName(`Dashboard Management - Visual Board - ${dashboard.board_name}`);
+    }
+  }, [dashboard?.board_name, setPageName]);
+
+  // Clear page name on unmount or error
+  useEffect(() => {
+    return () => {
+      clearPageName();
+    };
+  }, [clearPageName]);
 
   useEffect(() => {
     const checkProfileStatusAndLoadDashboard = async () => {
@@ -547,7 +582,7 @@ export default function IndividualDashboardPage() {
                       </button>
                       <div className="flex items-center gap-2">
                         <h1 className="text-md sm:text-3xl font-bold text-foreground">
-                          Visual Board
+                          {dashboard?.board_name ? `Visual Board - ${dashboard.board_name}` : 'Visual Board'}
                         </h1>
                         <FeedbackButton
                           feedbackType="page"
