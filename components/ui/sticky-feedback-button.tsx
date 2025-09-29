@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label"
 
 import { MessageSquare, Lightbulb, CheckCircle, AlertCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { usePageName } from "@/app/context/PageContext"
 import type { FeedbackType } from "@/types/feedback"
 
 interface StickyFeedbackButtonProps {
@@ -28,30 +29,60 @@ export function StickyFeedbackButton({ className }: StickyFeedbackButtonProps) {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false)
   const [showErrorDialog, setShowErrorDialog] = useState(false)
   const { toast } = useToast()
+  const { pageName } = usePageName()
 
   // Get the current page name for dynamic labeling
   const getPageName = () => {
+    // First, check if page name is set via context (for dynamic pages)
+    if (pageName && pageName.trim()) return pageName
+
     if (typeof window === 'undefined') return 'this page'
-    
+
     const pathname = window.location.pathname
+
+    // Handle dynamic routes first
+    if (pathname.startsWith('/dashboard/board/private/')) return 'Private Dashboard Management'
+    if (pathname.startsWith('/dashboard/board/public/')) return 'Public Dashboard Management'
+    if (pathname.startsWith('/dashboard/board/')) return 'Dashboard Management'
+    if (pathname.startsWith('/dashboard/finance-report/private/')) return 'Private Finance Report Dashboard'
+    if (pathname.startsWith('/dashboard/finance-report/public/')) return 'Public Finance Report Dashboard'
+    if (pathname.startsWith('/dashboard/finance-report/') && pathname !== '/dashboard/finance-report') return 'Finance Report Dashboard'
+    if (pathname.startsWith('/dashboard/netsuite/')) return 'NetSuite Integration'
+    if (pathname.startsWith('/dashboard/forecast/')) return 'Forecast Dashboard'
+    if (pathname.startsWith('/finance-report/private/')) return 'Private Finance Report'
+    if (pathname.startsWith('/finance-report/public/')) return 'Public Finance Report'
+    if (pathname.startsWith('/finance-report/') && pathname !== '/finance-report') return 'Finance Report'
+    if (pathname.startsWith('/finances/')) return 'Financial Reports'
+
     const pageMap: { [key: string]: string } = {
-      '/': 'homepage',
-      '/dashboard': 'dashboard',
-      '/dashboard/settings': 'settings',
-      '/dashboard/tables': 'data tables',
-      '/dashboard/forecast': 'forecast',
-      '/finance-report': 'finance reports',
-      '/chat': 'chat bot',
-      '/cfo-chat': 'CFO chat',
-      '/profile': 'profile',
-      '/onboarding': 'onboarding',
-      '/log-in': 'login page',
-      '/sign-up': 'signup page',
-      '/forgot-password': 'password reset',
-      '/test-feedback': 'test page'
+      '/': 'Homepage',
+      '/dashboard': 'Dashboard',
+      '/dashboard/board': 'Dashboard Management',
+      '/dashboard/settings': 'Settings',
+      '/dashboard/tables': 'Data Tables',
+      '/dashboard/forecast': 'Forecast',
+      '/dashboard/forecast/microforecast': 'Micro Forecast',
+      '/dashboard/finance-report': 'Finance Report Dashboard',
+      '/dashboard/budget': 'Budget Management',
+      '/dashboard/debug': 'Debug Console',
+      '/dashboard/netsuite': 'NetSuite Integration',
+      '/dashboard/netsuite/query': 'NetSuite Query',
+      '/dashboard/netsuite/debug': 'NetSuite Debug',
+      '/finance-report': 'Finance Reports',
+      '/finances/balance-sheet': 'Balance Sheet',
+      '/profile': 'Profile',
+      '/onboarding': 'Onboarding',
+      '/post-onboarding': 'Post Onboarding',
+      '/reports': 'Reports',
+      '/log-in': 'Login',
+      '/sign-up': 'Sign Up',
+      '/forgot-password': 'Forgot Password',
+      '/reset-password': 'Reset Password',
+      '/test-feedback': 'test page',
+      '/test': 'test page'
     }
-    
-    return pageMap[pathname] || 'this page'
+
+    return pageMap[pathname] || pathname.split('/').filter(Boolean).pop() || 'current page'
   }
 
   const handleSubmit = async () => {

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { usePageName } from "@/app/context/PageContext";
 import { LoadingScreen } from "@/components/ui/loading";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ export default function PublicBoardPage() {
   const params = useParams();
   const publicKey = params.publicKey as string;
   const router = useRouter();
+  const { setPageName, clearPageName } = usePageName();
 
   const [boardData, setBoardData] = useState<BoardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -129,6 +131,20 @@ export default function PublicBoardPage() {
 
     loadPublicBoard();
   }, [publicKey]);
+
+  // Set page name when board data is loaded
+  useEffect(() => {
+    if (boardData?.board_name) {
+      setPageName(`Private Dashboard Management - ${boardData.board_name}`);
+    }
+  }, [boardData, setPageName]);
+
+  // Clear page name on unmount
+  useEffect(() => {
+    return () => {
+      clearPageName();
+    };
+  }, [clearPageName]);
 
   if (isLoading) {
     return <LoadingScreen />;

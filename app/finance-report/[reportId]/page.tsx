@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
+import { usePageName } from '@/app/context/PageContext'
 import Navbar from '@/components/navbar2'
 import FinanceReportView from '../FinanceReportView'
 import { getLatestFeasiblePeriod, type SelectedPeriod } from '../utils/financialDataService'
@@ -59,6 +60,7 @@ export default function EditReportPage() {
   const params = useParams()
   const searchParams = useSearchParams()
   const reportId = params.reportId as string
+  const { setPageName, clearPageName } = usePageName()
   
   // Helper function to set initial period from financial data
   const setInitialPeriodFromFinancialData = (financialData: any) => {
@@ -606,6 +608,19 @@ export default function EditReportPage() {
   useEffect(() => {
     console.log("🔄 [STATE CHANGE] initialPeriod changed to:", initialPeriod)
   }, [initialPeriod])
+
+  // Set page name based on current report
+  useEffect(() => {
+    const reportName = getCurrentReportName()
+    setPageName(`Finance Report - ${reportName}`)
+  }, [savedReport, selectedTemplate, reportId, searchParams])
+
+  // Clear page name on unmount
+  useEffect(() => {
+    return () => {
+      clearPageName()
+    }
+  }, [clearPageName])
 
   if (isLoading) {
     return (

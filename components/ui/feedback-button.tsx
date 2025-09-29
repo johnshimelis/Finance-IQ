@@ -177,36 +177,17 @@ export function FeedbackButton({
 
       {/* Feedback Dialog */}
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-          <DialogPrimitive.Content
-            className="fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg md:w-full sm:max-w-[500px]"
-            onPointerDownOutside={(e) => e.stopPropagation()}
-            onEscapeKeyDown={(e) => e.stopPropagation()}
-            onInteractOutside={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Button
-              onClick={(e) => {
-                e.stopPropagation();
-                setOpen(false);
-              }}
-              variant="ghost"
-              size="icon"
-              className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none h-6 w-6"
-            >
-              <X className="h-4 w-4" />
-              <span className="sr-only">Close</span>
-            </Button>
-          <DialogHeader onClick={(e) => e.stopPropagation()}>
+        <DialogContent className="sm:max-w-[500px] bg-background">
+          <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <MessageSquare className="h-5 w-5 text-blue-500" />
-              Help us improve FinanceIQsdafs
+              Help us improve FinanceIQ
             </DialogTitle>
           </DialogHeader>
+
           <div className="py-4 space-y-4">
             {/* Feedback Description */}
-            <div className="space-y-2"  onClick={(e) => e.stopPropagation()}>
+            <div className="space-y-2">
               <Label htmlFor="feedback-description">Your feedback on {getComponentName()}</Label>
               <Textarea
                 id="feedback-description"
@@ -217,8 +198,9 @@ export function FeedbackButton({
                 className="resize-none"
               />
             </div>
+
             {/* Feedback Tips */}
-            <div onClick={(e) => e.stopPropagation()} className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
               <div className="flex items-center gap-2 mb-2">
                 <Lightbulb className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                 <span className="text-sm font-medium text-blue-800 dark:text-blue-300">Tips for great feedback:</span>
@@ -240,7 +222,7 @@ export function FeedbackButton({
             </div>
           </div>
 
-          <DialogFooter onClick={(e) => e.stopPropagation()}>
+          <DialogFooter>
             <Button
               variant="outline"
               onClick={(e) => {
@@ -250,8 +232,11 @@ export function FeedbackButton({
             >
               Cancel
             </Button>
-            <Button 
-              onClick={handleSubmit} 
+            <Button
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSubmit();
+              }}
               disabled={isSubmitting}
               className="bg-blue-600 hover:bg-blue-700 text-white"
             >
@@ -265,13 +250,12 @@ export function FeedbackButton({
               )}
             </Button>
           </DialogFooter>
-          </DialogPrimitive.Content>
-        </DialogPrimitive.Portal>
+        </DialogContent>
       </Dialog>
 
       {/* Success Dialog */}
       <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
-        <DialogContent className="sm:max-w-md bg-background"  onClick={(e) => e.stopPropagation()}>
+        <DialogContent className="sm:max-w-md bg-background">
           <div className="text-center py-6">
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
@@ -283,7 +267,7 @@ export function FeedbackButton({
               Your feedback has been submitted successfully. We appreciate your input and will review it shortly.
             </DialogDescription>
           </div>
-          <DialogFooter onClick={(e) => e.stopPropagation()}>
+          <DialogFooter>
             <Button
               onClick={(e) => {
                 e.stopPropagation();
@@ -299,19 +283,19 @@ export function FeedbackButton({
 
       {/* Error Dialog */}
       <Dialog open={showErrorDialog} onOpenChange={setShowErrorDialog}>
-        <DialogContent className="sm:max-w-md bg-background" onClick={(e) => e.stopPropagation()}>
+        <DialogContent className="sm:max-w-md bg-background">
           <div className="text-center py-6">
             <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <AlertCircle className="w-8 h-8 text-red-600 dark:text-red-400" />
             </div>
-            <DialogTitle  onClick={(e) => e.stopPropagation()} className="text-lg font-medium text-foreground mb-2">
+            <DialogTitle className="text-lg font-medium text-foreground mb-2">
               Submission Failed
             </DialogTitle>
-            <DialogDescription onClick={(e) => e.stopPropagation()} className="text-muted-foreground">
+            <DialogDescription className="text-muted-foreground">
               We couldn't submit your feedback. Please try again or contact support if the issue persists.
             </DialogDescription>
           </div>
-          <DialogFooter className="flex gap-3"  onClick={(e) => e.stopPropagation()}>
+          <DialogFooter className="flex gap-3">
             <Button
               variant="outline"
               onClick={(e) => {
