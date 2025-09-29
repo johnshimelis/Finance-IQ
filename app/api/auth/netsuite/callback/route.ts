@@ -150,11 +150,41 @@ export async function GET(request: NextRequest) {
       .eq("id", oauthSession.id);
 
     // Store NetSuite tokens in the user_netsuite_tokens table
-    // Simple upsert with user_id conflict resolution
-    const { error: dbError } = await supabaseClient
+    // First, try to find existing record for this user and instance
+    const { data: existingToken, error: queryError } = await supabaseClient
       .from("user_netsuite_tokens")
-      .upsert(
-        {
+      .select("id")
+      .eq("user_id", currentUser.id)
+      .eq("netsuite_entity", entity)
+      .eq("netsuite_company", company)
+      .eq("netsuite_role", role)
+      .single();
+
+    // If query error is not "not found", log it but continue
+    if (queryError && queryError.code !== "PGRST116") {
+      console.warn("Error querying existing tokens:", queryError);
+    }
+
+    let dbError;
+    if (existingToken) {
+      // Update existing record
+      const { error } = await supabaseClient
+        .from("user_netsuite_tokens")
+        .update({
+          access_token: tokenResponse.data.access_token,
+          refresh_token: tokenResponse.data.refresh_token,
+          token_type: tokenResponse.data.token_type || "Bearer",
+          expires_in: tokenResponse.data.expires_in,
+          scope: tokenResponse.data.scope,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", existingToken.id);
+      dbError = error;
+    } else {
+      // Insert new record
+      const { error } = await supabaseClient
+        .from("user_netsuite_tokens")
+        .insert({
           user_id: currentUser.id,
           access_token: tokenResponse.data.access_token,
           refresh_token: tokenResponse.data.refresh_token,
@@ -166,11 +196,9 @@ export async function GET(request: NextRequest) {
           netsuite_entity: entity, // Store the entity from callback URL
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
-        },
-        {
-          onConflict: "netsuite_entity,netsuite_company,netsuite_role",
-        }
-      );
+        });
+      dbError = error;
+    }
 
     if (dbError) {
       console.error("Failed to store tokens:", dbError);
@@ -194,7 +222,7 @@ export async function GET(request: NextRequest) {
       }
 
       return NextResponse.redirect(
-        new URL("/dashboa\rd/settings?error=token_storage_failed", request.url)
+        new URL("/dashboard/settings?error=token_storage_failed", request.url)
       );
     }
 

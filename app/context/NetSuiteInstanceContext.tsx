@@ -1,132 +1,151 @@
-'use client'
+"use client";
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
-import { createClient } from '@/utils/supabase/client'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  ReactNode,
+} from "react";
+import { createClient } from "@/utils/supabase/client";
 
 interface NetSuiteInstance {
-  id: string
-  netsuite_company: string
-  netsuite_role: string
-  netsuite_entity: string
-  created_at: string
-  updated_at: string
+  id: string;
+  netsuite_company: string;
+  netsuite_role: string;
+  netsuite_entity: string;
+  created_at: string;
+  updated_at: string;
 }
 
 interface NetSuiteInstanceContextType {
-  instances: NetSuiteInstance[]
-  selectedInstance: NetSuiteInstance | null
-  loading: boolean
-  error: string | null
-  hasCheckedInstances: boolean
-  selectInstance: (instance: NetSuiteInstance) => void
-  refreshInstances: () => Promise<void>,
-  fetchInstances: () => Promise<void>
+  instances: NetSuiteInstance[];
+  selectedInstance: NetSuiteInstance | null;
+  loading: boolean;
+  error: string | null;
+  hasCheckedInstances: boolean;
+  selectInstance: (instance: NetSuiteInstance) => void;
+  refreshInstances: () => Promise<void>;
+  fetchInstances: () => Promise<void>;
 }
 
-const NetSuiteInstanceContext = createContext<NetSuiteInstanceContextType | undefined>(undefined)
+const NetSuiteInstanceContext = createContext<
+  NetSuiteInstanceContextType | undefined
+>(undefined);
 
 interface NetSuiteInstanceProviderProps {
-  children: ReactNode
+  children: ReactNode;
 }
 
-export function NetSuiteInstanceProvider({ children }: NetSuiteInstanceProviderProps) {
-  const [instances, setInstances] = useState<NetSuiteInstance[]>([])
-  const [selectedInstance, setSelectedInstance] = useState<NetSuiteInstance | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [hasCheckedInstances, setHasCheckedInstances] = useState(false)
+export function NetSuiteInstanceProvider({
+  children,
+}: NetSuiteInstanceProviderProps) {
+  const [instances, setInstances] = useState<NetSuiteInstance[]>([]);
+  const [selectedInstance, setSelectedInstance] =
+    useState<NetSuiteInstance | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [hasCheckedInstances, setHasCheckedInstances] = useState(false);
 
-  const supabase = createClient()
+  const supabase = createClient();
 
   const fetchInstances = async () => {
     try {
-      setLoading(true)
-      setError(null)
+      setLoading(true);
+      setError(null);
 
-      const { data: { user } } = await supabase.auth.getUser()
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) {
-        setInstances([])
-        setSelectedInstance(null)
-        return
+        setInstances([]);
+        setSelectedInstance(null);
+        return;
       }
 
       const { data, error: fetchError } = await supabase
-        .from('user_netsuite_tokens')
-        .select('id, netsuite_company, netsuite_role, netsuite_entity, created_at, updated_at')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
+        .from("user_netsuite_tokens")
+        .select(
+          "id, netsuite_company, netsuite_role, netsuite_entity, created_at, updated_at"
+        )
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
 
       if (fetchError) {
-        console.error('Error fetching NetSuite instances:', fetchError)
-        setError('Failed to fetch NetSuite instances')
-        return
+        console.error("Error fetching NetSuite instances:", fetchError);
+        setError("Failed to fetch NetSuite instances");
+        return;
       }
 
-      const instanceList = data || []
-      
+      const instanceList = data || [];
+
       // Add demo instance to the list
       const demoInstance: NetSuiteInstance = {
-        id: 'demo-instance',
-        netsuite_company: 'Demo View',
-        netsuite_role: '-',
-        netsuite_entity: 'demo',
+        id: "demo-instance",
+        netsuite_company: "Demo View",
+        netsuite_role: "-",
+        netsuite_entity: "demo",
         created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      }
-      
-      const allInstances = [demoInstance, ...instanceList]
-      setInstances(allInstances)
+        updated_at: new Date().toISOString(),
+      };
+
+      const allInstances = [demoInstance, ...instanceList];
+      setInstances(allInstances);
 
       // Auto-select the first instance if none is selected and instances exist
       if (allInstances.length > 0 && !selectedInstance) {
         // Try to restore previously selected instance from localStorage
-        const storedInstanceId = localStorage.getItem('selectedNetSuiteInstanceId')
-        const storedInstance = allInstances.find(instance => instance.id === storedInstanceId)
-        
-        setSelectedInstance(storedInstance || allInstances[0])
+        const storedInstanceId = localStorage.getItem(
+          "selectedNetSuiteInstanceId"
+        );
+        const storedInstance = allInstances.find(
+          (instance) => instance.id === storedInstanceId
+        );
+
+        setSelectedInstance(storedInstance || allInstances[0]);
       }
 
       // Mark that we've checked instances
-      setHasCheckedInstances(true)
+      setHasCheckedInstances(true);
     } catch (err) {
-      console.error('Error in fetchInstances:', err)
-      setError('An error occurred while fetching instances')
+      console.error("Error in fetchInstances:", err);
+      setError("An error occurred while fetching instances");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const selectInstance = (instance: NetSuiteInstance) => {
-    setSelectedInstance(instance)
+    setSelectedInstance(instance);
     // Persist selection to localStorage
-    localStorage.setItem('selectedNetSuiteInstanceId', instance.id)
-  }
+    localStorage.setItem("selectedNetSuiteInstanceId", instance.id);
+  };
 
   const refreshInstances = async () => {
-    await fetchInstances()
-  }
+    await fetchInstances();
+  };
 
   useEffect(() => {
-    fetchInstances()
-  }, [])
+    fetchInstances();
+  }, []);
 
   // Listen to auth state changes
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
-          fetchInstances()
-        } else if (event === 'SIGNED_OUT') {
-          setInstances([])
-          setSelectedInstance(null)
-          setHasCheckedInstances(false)
-          localStorage.removeItem('selectedNetSuiteInstanceId')
-        }
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+        fetchInstances();
+      } else if (event === "SIGNED_OUT") {
+        setInstances([]);
+        setSelectedInstance(null);
+        setHasCheckedInstances(false);
+        localStorage.removeItem("selectedNetSuiteInstanceId");
       }
-    )
+    });
 
-    return () => subscription.unsubscribe()
-  }, [])
+    return () => subscription.unsubscribe();
+  }, []);
 
   const value: NetSuiteInstanceContextType = {
     instances,
@@ -136,21 +155,22 @@ export function NetSuiteInstanceProvider({ children }: NetSuiteInstanceProviderP
     hasCheckedInstances,
     selectInstance,
     refreshInstances,
-    fetchInstances
-
-  }
+    fetchInstances,
+  };
 
   return (
     <NetSuiteInstanceContext.Provider value={value}>
       {children}
     </NetSuiteInstanceContext.Provider>
-  )
+  );
 }
 
 export function useNetSuiteInstance() {
-  const context = useContext(NetSuiteInstanceContext)
+  const context = useContext(NetSuiteInstanceContext);
   if (context === undefined) {
-    throw new Error('useNetSuiteInstance must be used within a NetSuiteInstanceProvider')
+    throw new Error(
+      "useNetSuiteInstance must be used within a NetSuiteInstanceProvider"
+    );
   }
-  return context
-} 
+  return context;
+}
