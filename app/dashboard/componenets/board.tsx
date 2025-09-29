@@ -746,6 +746,20 @@ export default function Board({
   const [layouts, setLayouts] = useState({});
   const [layout, setLayout] = useState({});
 
+  // Auto-open save modal for templates on load
+  useEffect(() => {
+    if (isTemplate && templateData && !showSaveModal) {
+      // Set the form data with template information
+      setSaveFormData({
+        boardName: templateData.template.name,
+        description: templateData.template.description,
+        type: templateData.templateType.id,
+        selectedValue: { id: '', name: '' },
+      });
+      setShowSaveModal(true);
+    }
+  }, [isTemplate, templateData, showSaveModal]);
+
   // Change detection function
   const detectChanges = useCallback(() => {
     if (!lastSavedState || isLoadingRef.current) {
@@ -816,8 +830,8 @@ export default function Board({
         minH,
         maxW,
         maxH,
-        isDraggable: !localIsPublicView,
-        isResizable: !localIsPublicView,
+        isDraggable: !localIsPublicView && !(isTemplate && showSaveModal),
+        isResizable: !localIsPublicView && !(isTemplate && showSaveModal),
         // Enhanced resize configuration
       };
     });
