@@ -8,6 +8,7 @@ import React, {
   useEffect,
   useRef,
 } from "react";
+import { useRouter } from "next/navigation";
 import { Responsive, WidthProvider } from "react-grid-layout";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -664,6 +665,7 @@ export default function Board({
   templateData = null,
   dashboardData = null,
 }: BoardProps = {}) {
+  const router = useRouter();
   const {
     financialData,
     selectedPeriod,
@@ -4392,7 +4394,12 @@ export default function Board({
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => setShowSaveModal(false)}
+                  onClick={() => {
+                    setShowSaveModal(false);
+                    if (isTemplate) {
+                      router.push('/dashboard/board');
+                    }
+                  }}
                   className="h-8 w-8 p-0"
                 >
                   ×
@@ -4474,7 +4481,12 @@ export default function Board({
               <div className="flex justify-end space-x-3 mt-6">
                 <Button
                   variant="outline"
-                  onClick={() => setShowSaveModal(false)}
+                  onClick={() => {
+                    setShowSaveModal(false);
+                    if (isTemplate) {
+                      router.push('/dashboard/board');
+                    }
+                  }}
                   disabled={isSaving}
                   className="border-border text-foreground hover:bg-muted"
                 >
