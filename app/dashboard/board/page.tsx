@@ -6,6 +6,7 @@ import { LoadingScreen } from "@/components/ui/loading";
 import DashboardManagementView from "./components/DashboardManagementView";
 import { createClient } from "@/utils/supabase/client";
 import { BoardManagementProvider, useBoardManagement } from "./contexts/BoardManagementContext";
+import { BoardFinanceProvider } from "../componenets/BoardFinanceContext";
 
 export default function DashboardBoardPage() {
   const [isLoading, setIsLoading] = useState(true);
@@ -99,11 +100,13 @@ export default function DashboardBoardPage() {
 
   return (
     <BoardManagementProvider>
-      <div className="min-h-screen bg-muted">
-        <main className="pt-0">
-          <DashboardManagementView />
-        </main>
-      </div>
+      <BoardFinanceProvider>
+        <div className="min-h-screen bg-muted">
+          <main className="pt-0">
+            <DashboardManagementView />
+          </main>
+        </div>
+      </BoardFinanceProvider>
     </BoardManagementProvider>
   );
 }
