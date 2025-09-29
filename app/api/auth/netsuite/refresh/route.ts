@@ -55,12 +55,12 @@ export async function POST(request: NextRequest) {
 
     // Check if token needs refresh (if expires_in is available) or if force refresh is requested
     const tokenAge = Date.now() - new Date(tokenData.updated_at).getTime();
-    const timeUntilExpiry = tokenData.expires_in * 1000 - tokenAge;
+    const timeUntilExpiry = (tokenData.expires_in || 0) * 1000 - tokenAge;
     const shouldRefreshToken =
       force ||
       (tokenData.expires_in &&
         tokenData.updated_at &&
-        tokenAge > tokenData.expires_in * 1000 - 300000); // Refresh 5 minutes before expiry
+        tokenAge > (tokenData.expires_in || 0) * 1000 - 300000); // Refresh 5 minutes before expiry
 
     console.log("Token refresh check:", {
       force,
@@ -136,8 +136,18 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     console.error("Token refresh endpoint error:", error);
+    console.error("Error details:", {
+      message: error.message,
+      stack: error.stack,
+      name: error.name,
+    });
     return NextResponse.json(
-      { success: false, error: "Internal server error" },
+      {
+        success: false,
+        error: "Internal server error",
+        details:
+          process.env.NODE_ENV === "development" ? error.message : undefined,
+      },
       { status: 500 }
     );
   }
@@ -185,10 +195,13 @@ async function refreshAccessToken(refreshToken: string, accountId: string) {
       data: response.data,
     };
   } catch (error: any) {
-    console.error(
-      "Token refresh error:",
-      error.response?.data || error.message
-    );
+    console.error("Token refresh error:", {
+      message: error.message,
+      response: error.response?.data,
+      status: error.response?.status,
+      statusText: error.response?.statusText,
+      url: error.config?.url,
+    });
     return {
       success: false,
       error: error.response?.data || error.message,
