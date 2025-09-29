@@ -43,12 +43,12 @@ function getRelativeTime(dateString: string) {
   const diffMonths = Math.floor(diffDays / 30);
   if (diffDays < 1) {
     return diffHours <= 1
-      ? "just now"
-      : `${diffHours} hour${diffHours === 1 ? "" : "s"} ago`;
+      ? "just now."
+      : `${diffHours} hour${diffHours === 1 ? "" : "s"} ago.`;
   } else if (diffDays < 30) {
-    return `${diffDays} day${diffDays === 1 ? "" : "s"} ago`;
+    return `${diffDays} day${diffDays === 1 ? "" : "s"} ago.`;
   } else {
-    return `${diffMonths} month${diffMonths === 1 ? "" : "s"} ago`;
+    return `${diffMonths} month${diffMonths === 1 ? "" : "s"} ago.`;
   }
 }
 
