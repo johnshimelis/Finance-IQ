@@ -19,6 +19,7 @@ import { SavedBoard } from "@/app/api/saved-boards/route";
 import { createClient } from "@/utils/supabase/client";
 import CreateDashboardModal from "./CreateDashboardModal";
 import DashboardCardSkeleton from "./DashboardCardSkeleton";
+import NoDataState from "./NoDataState";
 
 interface TypeItemSelectorProps {
   type: "accounts" | "classes" | "departments" | "locations" | "subsidiaries";
@@ -249,6 +250,9 @@ export default function TypeItemSelector({
     );
   }
 
+  // Check if we have any dashboards to show
+  const hasData = filteredDashboards.length > 0;
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -259,22 +263,26 @@ export default function TypeItemSelector({
             {templateName}
           </h2>
         </div>
-        <Button
-          onClick={() => setIsCreateModalOpen(true)}
-          variant="outline"
-          size="sm"
-          className="font-medium transition-colors flex items-center gap-2"
-        >
-          <Plus className="w-4 h-4" />
-          Add {type.slice(0, -1)} type
-        </Button>
+        {/* Show Add Account Type button on upper side only when there is data */}
+        {hasData && (
+          <Button
+            onClick={() => setIsCreateModalOpen(true)}
+            variant="outline"
+            size="sm"
+            className="font-medium transition-colors flex items-center gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            Add {type.slice(0, -1)} type
+          </Button>
+        )}
       </div>
 
-      {/* Dashboard Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
-
-        {/* Existing Dashboard Cards */}
-        {filteredDashboards.map((dashboard) => (
+      {/* Conditional Content */}
+      {hasData ? (
+        /* Dashboard Cards */
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+          {/* Existing Dashboard Cards */}
+          {filteredDashboards.map((dashboard) => (
           <Card
             key={dashboard.id}
             className="relative group cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"
@@ -360,7 +368,14 @@ export default function TypeItemSelector({
             </CardContent>
           </Card>
         ))}
-      </div>
+        </div>
+      ) : (
+        /* No Data State */
+        <NoDataState
+          accountType={templateName.replace(/s$/, '')} // Remove trailing 's' to make singular
+          onAddAccountType={() => setIsCreateModalOpen(true)}
+        />
+      )}
 
       {/* Create Dashboard Modal */}
       <CreateDashboardModal
