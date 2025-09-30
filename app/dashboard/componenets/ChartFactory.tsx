@@ -1,5 +1,7 @@
 "use client";
 
+
+
 import React from "react";
 import {
   DashboardKPIProfitabilityChart,
@@ -31,12 +33,56 @@ import {
   DashboardIncomeStatement,
 } from "../components/dashboard-blocks";
 
-import { BoardFinanceProvider } from "./BoardFinanceContext";
+import { BoardFinanceProvider, BoardFinanceContext } from "./BoardFinanceContext";
 // Import financial statement components from finance-report
 import BalanceSheetSection from "../../finance-report/components/sections/BalanceSheetSection";
 import IncomeStatementSection from "../../finance-report/components/sections/IncomeStatementSection";
 import CashFlowSection from "../../finance-report/components/sections/CashFlowSection";
 import { defaultReportData } from "../../finance-report/constants/reportTemplate";
+import { FinanceDataProvider } from "../../finance-report/contexts/FinanceDataContext";
+
+// Simple Finance Provider for chatbot charts that bypasses data loading
+function SimpleFinanceProvider({
+  children,
+  financialData,
+  selectedPeriod
+}: {
+  children: React.ReactNode;
+  financialData: any;
+  selectedPeriod: any;
+}) {
+  // 🔍 DEBUG: Log what data we're receiving
+  console.log('🎯 SimpleFinanceProvider - Received financial data:', financialData ? Object.keys(financialData).length : 0, 'periods');
+  console.log('🎯 SimpleFinanceProvider - Data structure:', financialData ? Object.keys(financialData) : 'No data');
+  console.log('🎯 SimpleFinanceProvider - Selected period:', selectedPeriod);
+  console.log('🎯 SimpleFinanceProvider - Financial data type:', typeof financialData);
+  console.log('🎯 SimpleFinanceProvider - Financial data sample:', financialData ? Object.keys(financialData).slice(0, 2).map(key => ({ key, sample: financialData[key]?.slice(0, 2) })) : 'No data');
+
+  const contextValue = {
+    financialData, // Direct data from API response
+    selectedPeriod: selectedPeriod || {
+      startMonth: "january-2024",
+      endMonth: "december-2024", 
+      viewMode: "monthly",
+    },
+    reportData: {},
+    onContentChange: () => {},
+    accountsData: null,
+    loadingFinancialData: false,
+    errorFinancialData: null,
+    refreshFinancialData: () => {},
+    setSelectedPeriod: () => {},
+    isPublicView: false,
+    publicBoardData: null,
+    selectedInstance: null,
+  };
+
+  return (
+    <BoardFinanceContext.Provider value={contextValue}>
+      {children}
+    </BoardFinanceContext.Provider>
+  );
+}
 
 // Types for chart requests
 export interface ChartRequest {
@@ -103,7 +149,7 @@ const getDefaultPeriod = (availableMonths: string[] = []): {
       startMonth: "01"
     };
   }
-  
+
   // Fallback to current period
   const now = new Date();
   const currentMonth = now.getMonth() + 1;
@@ -166,10 +212,80 @@ const generateDemoFinancialData = () => {
 // Chart Factory Class
 export class ChartFactory {
   static createChart(chartRequest: ChartRequest, isDemoMode: boolean = false, userQuery?: string, availableMonths?: string[], extractedPeriod?: any): React.ReactElement | null {
-    const { chartType, metrics, chartConfig, timeRange, context, selectedPeriod } = chartRequest;
+    const { chartType, metrics, chartConfig, timeRange, context, selectedPeriod, data } = chartRequest;
     
     // Use LLM-extracted period if available, otherwise fall back to default
     const period = selectedPeriod || extractedPeriod || getDefaultPeriod(availableMonths || []);
+    
+    // Use demo data if in demo mode, otherwise use passed data
+    const chartData = isDemoMode ? generateDemoFinancialData() : (data || null);
+
+    console.log('📊 ChartFactory.createChart - Chart request received:', {
+      chartType,
+      isDemoMode,
+      hasData: !!chartData,
+      dataKeys: chartData ? Object.keys(chartData) : [],
+      period,
+      selectedPeriod,
+      extractedPeriod
+    });
+
+    // Helper function to get the most recent period from chartData for financial statements
+    const getMostRecentPeriod = () => {
+      if (!chartData || Object.keys(chartData).length === 0) {
+        return {
+          viewMode: "monthly" as const,
+          month: "06",
+          year: "2024",
+          endMonth: "06",
+          activeQuarter: 2 as 1 | 2 | 3 | 4,
+          startMonth: "01"
+        };
+      }
+
+      // Get the most recent month from the data
+      const monthKeys = Object.keys(chartData);
+      if (monthKeys.length === 0) {
+        return {
+          viewMode: "monthly" as const,
+          month: "06",
+          year: "2024",
+          endMonth: "06",
+          activeQuarter: 2 as 1 | 2 | 3 | 4,
+          startMonth: "01"
+        };
+      }
+
+      // Sort months to get the most recent
+      monthKeys.sort((a, b) => {
+        const [aMonth, aYear] = a.split("-");
+        const [bMonth, bYear] = b.split("-");
+        const dateA = new Date(`${aMonth} 1, ${aYear}`);
+        const dateB = new Date(`${bMonth} 1, ${bYear}`);
+        return dateB.getTime() - dateA.getTime();
+      });
+
+      const latestMonthKey = monthKeys[0];
+      const [monthName, year] = latestMonthKey.split("-");
+      
+      // Convert month name to number (0-based)
+      const monthNames = ["january", "february", "march", "april", "may", "june", 
+                         "july", "august", "september", "october", "november", "december"];
+      const monthIndex = monthNames.indexOf(monthName.toLowerCase());
+      const monthNumber = monthIndex >= 0 ? (monthIndex + 1).toString().padStart(2, '0') : "06";
+
+      const quarter = Math.ceil((monthIndex + 1) / 3);
+      const activeQuarter = (quarter >= 1 && quarter <= 4) ? quarter as 1 | 2 | 3 | 4 : 1;
+      
+      return {
+        viewMode: "monthly" as const,
+        month: monthNumber,
+        year: year,
+        endMonth: monthNumber,
+        activeQuarter,
+        startMonth: "01"
+      };
+    };
 
     // Default chart configuration
     const defaultConfig = {
@@ -180,11 +296,13 @@ export class ChartFactory {
       ...chartConfig
     };
 
+    console.log('📊 ChartFactory - Creating:', chartType, 'with', chartData ? Object.keys(chartData).length : 0, 'data periods');
+
     try {
       switch (chartType.toLowerCase()) {
         case 'profitability':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardKPIProfitabilityChart
                 title={defaultConfig.customTitle}
                 description={context || `Profitability metrics: ${metrics.join(', ')}`}
@@ -205,12 +323,12 @@ export class ChartFactory {
                   }
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'liquidity':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardKPILiquidityChart
                 title={defaultConfig.customTitle}
                 description={context || `Liquidity metrics: ${metrics.join(', ')}`}
@@ -231,12 +349,12 @@ export class ChartFactory {
                   }
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'efficiency':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardKPIEfficiencyChart
                 title={defaultConfig.customTitle}
                 description={context || `Efficiency metrics: ${metrics.join(', ')}`}
@@ -259,15 +377,15 @@ export class ChartFactory {
                   }
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
 
 
-          
+
         case 'revenue':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardRevenueChart
                 title={defaultConfig.customTitle}
                 description={context || `Revenue trends and analysis`}
@@ -277,12 +395,12 @@ export class ChartFactory {
                   showGrid: true
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'cogs':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardCOGSChart
                 title={defaultConfig.customTitle}
                 description={context || `Cost of goods sold analysis`}
@@ -292,12 +410,12 @@ export class ChartFactory {
                   showGrid: true,
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'expenses':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardExpensesChart
                 title={defaultConfig.customTitle}
                 description={context || `Operating expenses analysis`}
@@ -307,139 +425,139 @@ export class ChartFactory {
                   showGrid: true,
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'cashflow':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardCashFlow
                 title={defaultConfig.customTitle}
                 description={context || `Cash flow statement analysis`}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'balance':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardBalanceSheet
                 title={defaultConfig.customTitle}
                 description={context || `Balance sheet analysis`}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'income_statement':
           return (
-            <BoardFinanceProvider>
+            <FinanceDataProvider initialFinancialData={chartData}>
               <IncomeStatementSection
                 canEdit={false}
                 loggedIn={true}
                 reportData={defaultReportData}
                 onContentChange={() => {}}
-                selectedPeriod={period}
+                selectedPeriod={getMostRecentPeriod()}
               />
-            </BoardFinanceProvider>
+            </FinanceDataProvider>
           );
 
         case 'balance_sheet_statement':
           return (
-            <BoardFinanceProvider>
+            <FinanceDataProvider initialFinancialData={chartData}>
               <BalanceSheetSection
                 canEdit={false}
                 reportData={defaultReportData}
                 onContentChange={() => {}}
-                selectedPeriod={period}
+                selectedPeriod={getMostRecentPeriod()}
               />
-            </BoardFinanceProvider>
+            </FinanceDataProvider>
           );
 
         case 'cash_flow_statement':
           return (
-            <BoardFinanceProvider>
+            <FinanceDataProvider initialFinancialData={chartData}>
               <CashFlowSection
                 canEdit={false}
                 loggedIn={true}
                 reportData={defaultReportData}
                 onContentChange={() => {}}
-                selectedPeriod={period}
+                selectedPeriod={getMostRecentPeriod()}
               />
-            </BoardFinanceProvider>
+            </FinanceDataProvider>
           );
 
         // Individual KPI Cards
         case 'total_revenue_card':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardTotalRevenueCard />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'gross_profit_margin_card':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardGrossProfitMarginCard />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'net_profit_margin_card':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardNetProfitMarginCard />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'cash_on_hand_card':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardCashOnHandCard />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'accounts_receivable_days_card':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardAccountsReceivableDaysKPI />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'inventory_days_card':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardInventoryDaysKPI />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'accounts_payable_days_card':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardAccountsPayableDaysKPI />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'asset_turnover_card':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardAssetTurnoverKPI />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         // Yearly Performance Analysis
         case 'yearly_performance':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardYearlyPerformance
                 title={defaultConfig.customTitle}
                 description={context || `Year-over-year performance analysis`}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         // Quarterly Analysis
         case 'quarterly_table':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardQuarterlyTable
                 title={defaultConfig.customTitle}
                 description={context || `Quarterly financial summary`}
@@ -449,13 +567,13 @@ export class ChartFactory {
                   showTrends: true,
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         // GL Account Analysis
         case 'gl_account_chart':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardGLAccountChart
                 title={defaultConfig.customTitle}
                 description={context || `General Ledger account analysis`}
@@ -466,12 +584,12 @@ export class ChartFactory {
                   showSummary: true,
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'gl_account_comparison':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardGLAccountComparison
                 title={defaultConfig.customTitle}
                 description={context || `GL account comparison analysis`}
@@ -483,13 +601,13 @@ export class ChartFactory {
                   comparisonType: "balance",
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         // KPI Tables
         case 'kpi_profitability_table':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardKPIProfitabilityTable
                 title={defaultConfig.customTitle}
                 description={context || `Profitability KPIs table`}
@@ -504,12 +622,12 @@ export class ChartFactory {
                   ],
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'kpi_liquidity_table':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardKPILiquidityTable
                 title={defaultConfig.customTitle}
                 description={context || `Liquidity KPIs table`}
@@ -524,12 +642,12 @@ export class ChartFactory {
                   ],
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'kpi_efficiency_table':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardKPIEfficiencyTable
                 title={defaultConfig.customTitle}
                 description={context || `Efficiency KPIs table`}
@@ -546,13 +664,13 @@ export class ChartFactory {
                   ],
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         // Advanced Charts
         case 'profitability_graph':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardProfitabilityGraph
                 title={defaultConfig.customTitle}
                 description={context || `Profitability trends analysis`}
@@ -569,34 +687,34 @@ export class ChartFactory {
                   }
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         // Dashboard Components
         case 'metrics_group':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardMetricsGroup
                 title={defaultConfig.customTitle}
                 description={context || `Key financial metrics group`}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'future_outlook':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardFutureOutlook
                 title={defaultConfig.customTitle}
                 description={context || `Future outlook and projections`}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         // Advanced Charts - Medium Value Additions
         case 'advanced_revenue_chart':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardRevenueChart
                 title={defaultConfig.customTitle}
                 description={context || `Advanced revenue analysis with detailed insights`}
@@ -607,12 +725,12 @@ export class ChartFactory {
                   showSummary: true,
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'advanced_expenses_chart':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardExpensesChart
                 title={defaultConfig.customTitle}
                 description={context || `Advanced expenses analysis with detailed breakdown`}
@@ -623,12 +741,12 @@ export class ChartFactory {
                   showSummary: true,
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'advanced_cogs_chart':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardCOGSChart
                 title={defaultConfig.customTitle}
                 description={context || `Advanced cost of goods sold analysis`}
@@ -639,12 +757,12 @@ export class ChartFactory {
                   showSummary: true,
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'advanced_gl_account_chart':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardGLAccountChart
                 title={defaultConfig.customTitle}
                 description={context || `Advanced general ledger account analysis`}
@@ -655,12 +773,12 @@ export class ChartFactory {
                   showSummary: true,
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         case 'advanced_gl_account_comparison':
           return (
-            <BoardFinanceProvider>
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardGLAccountComparison
                 title={defaultConfig.customTitle}
                 description={context || `Advanced GL account comparison analysis`}
@@ -672,43 +790,10 @@ export class ChartFactory {
                   comparisonType: "balance",
                 }}
               />
-            </BoardFinanceProvider>
+            </SimpleFinanceProvider>
           );
 
         // Content Blocks - Medium Value Additions
-        case 'financial_summary_block':
-          return (
-            <div className="p-4 border border-gray-200 rounded-lg bg-gradient-to-r from-blue-50 to-indigo-50 shadow-sm">
-              <div className="mb-4">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  📊 {defaultConfig.customTitle}
-                </h3>
-                <p className="text-sm text-gray-600 mb-4">
-                  {context || `Comprehensive financial summary and analysis`}
-                </p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-white p-3 rounded-lg shadow-sm">
-                  <div className="text-xs text-gray-500 uppercase tracking-wide">Key Metrics</div>
-                  <div className="text-sm text-gray-900 mt-1">
-                    Revenue, Profitability, Liquidity, and Efficiency indicators
-                  </div>
-                </div>
-                <div className="bg-white p-3 rounded-lg shadow-sm">
-                  <div className="text-xs text-gray-500 uppercase tracking-wide">Trend Analysis</div>
-                  <div className="text-sm text-gray-900 mt-1">
-                    Month-over-month and year-over-year comparisons
-                  </div>
-                </div>
-                <div className="bg-white p-3 rounded-lg shadow-sm">
-                  <div className="text-xs text-gray-500 uppercase tracking-wide">Insights</div>
-                  <div className="text-sm text-gray-900 mt-1">
-                    Strategic recommendations and risk assessment
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
 
         case 'performance_insights_block':
           return (
@@ -777,7 +862,8 @@ export class ChartFactory {
           );
 
         default:
-          console.warn(`Unknown chart type: ${chartType}`);
+          console.warn(`🚨 Unknown chart type: ${chartType}`);
+          console.warn(`📊 Available chart types: profitability, liquidity, efficiency, revenue, cogs, expenses, cashflow, balance, income_statement, balance_sheet_statement, cash_flow_statement, total_revenue_card, gross_profit_margin_card, net_profit_margin_card, cash_on_hand_card, accounts_receivable_days_card, inventory_days_card, accounts_payable_days_card, asset_turnover_card, yearly_performance, quarterly_table, gl_account_chart, gl_account_comparison, kpi_profitability_table, kpi_liquidity_table, kpi_efficiency_table, profitability_graph, metrics_group, future_outlook, advanced_revenue_chart, advanced_expenses_chart, advanced_cogs_chart, advanced_gl_account_chart, advanced_gl_account_comparison, financial_summary_block, performance_insights_block, data_overview_block`);
           // Return null instead of showing error to user - graceful fallback
           return null;
       }
@@ -789,7 +875,18 @@ export class ChartFactory {
   }
 
   static createDashboard(dashboardRequest: DashboardRequest, isDemoMode: boolean = false): React.ReactElement | null {
-    const { kpiGroups, layout, timeframe, focus } = dashboardRequest;
+    const { kpiGroups, layout, timeframe, focus, data } = dashboardRequest;
+
+    // Use demo data if in demo mode, otherwise use passed data
+    const dashboardData = isDemoMode ? generateDemoFinancialData() : (data || null);
+
+    console.log('📊 ChartFactory.createDashboard - Dashboard request received:', {
+      kpiGroups,
+      isDemoMode,
+      hasData: !!dashboardData,
+      dataKeys: dashboardData ? Object.keys(dashboardData) : [],
+      focus
+    });
 
     // Create a chat-friendly dashboard layout
     return (
@@ -807,8 +904,11 @@ export class ChartFactory {
               metrics: [],
               chartConfig: {
                 customTitle: `${group.charAt(0).toUpperCase() + group.slice(1)} KPIs`
-              }
+              },
+              data: dashboardData // Pass the dashboard data to each chart
             };
+
+            console.log(`📊 ChartFactory.createDashboard - Creating chart for group: ${group} with data:`, !!dashboardData);
 
             return (
               <div key={index} className="border border-gray-200 rounded-lg p-4 bg-gray-50">
@@ -1287,22 +1387,13 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
   }
 
   // Content Blocks detection - Medium Value Additions
-  const contentBlockKeywords = ['summary', 'overview', 'insights', 'performance summary', 'financial summary', 'data overview'];
+  const contentBlockKeywords = ['summary', 'overview', 'insights', 'performance summary', 'data overview'];
   const contentBlockScore = contentBlockKeywords.filter(keyword => 
     lowerContent.includes(keyword)
   ).length;
 
   if (contentBlockScore >= 1) {
-    if (lowerContent.includes('financial summary') || lowerContent.includes('comprehensive summary')) {
-      charts.push({
-        chartType: 'financial_summary_block',
-        metrics: [],
-        chartConfig: {
-          customTitle: 'Financial Summary'
-        },
-        context: 'Comprehensive financial summary and analysis'
-      });
-    } else if (lowerContent.includes('performance insights') || lowerContent.includes('strategic insights')) {
+    if (lowerContent.includes('performance insights') || lowerContent.includes('strategic insights')) {
       charts.push({
         chartType: 'performance_insights_block',
         metrics: [],
@@ -1331,18 +1422,27 @@ export const extractChartRequests = (functionCalls: any[]): ChartRequest[] => {
   // Get the extracted period from the function calls
   const extractedPeriod = functionCalls.find(call => call.functionName === 'extract_period_info')?.args;
   
+  console.log('🔍 extractChartRequests - Function calls:', functionCalls?.length || 0);
+  console.log('🔍 extractChartRequests - Looking for generate_chart calls');
+  
   return functionCalls
     .filter(call => call.functionName === 'generate_chart')
-    .map(call => ({
-      chartType: call.args.chartType,
-      metrics: call.args.metrics || [],
-      timeRange: call.args.timeRange,
-      chartConfig: call.args.chartConfig,
-      context: call.args.context,
-      chartId: call.response?.chartId,
-      data: call.response?.data,
-      selectedPeriod: extractedPeriod // Include the extracted period in chart requests
-    }));
+    .map(call => {
+      console.log('🔍 extractChartRequests - Processing chart call:', call);
+      console.log('🔍 extractChartRequests - Chart data available:', !!call.response?.data);
+      console.log('🔍 extractChartRequests - Chart data keys:', call.response?.data ? Object.keys(call.response.data) : 'No data');
+      
+      return {
+        chartType: call.args.chartType,
+        metrics: call.args.metrics || [],
+        timeRange: call.args.timeRange,
+        chartConfig: call.args.chartConfig,
+        context: call.args.context,
+        chartId: call.response?.chartId,
+        data: call.response?.data,
+        selectedPeriod: extractedPeriod // Include the extracted period in chart requests
+      };
+    });
 };
 
 // Utility function to extract dashboard requests from function calls

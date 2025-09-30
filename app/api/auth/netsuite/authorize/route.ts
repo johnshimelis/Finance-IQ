@@ -50,11 +50,13 @@ export async function GET(request: NextRequest) {
 
     // Extract query parameters for instance-specific reconnection
     const { searchParams } = new URL(request.url);
+    console.log("searchParams line 53", searchParams);
     const returnTo = searchParams.get("returnTo");
     const instanceId = searchParams.get("instanceId");
     const instanceCompany = searchParams.get("instanceCompany");
     const instanceEntity = searchParams.get("instanceEntity");
     const instanceRole = searchParams.get("instanceRole");
+    console.log("instanceRole line 59", instanceRole,instanceId,instanceCompany,instanceEntity);
 
     // Get environment variables
     const clientId = process.env.NETSUITE_CLIENT_ID;

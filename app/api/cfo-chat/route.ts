@@ -196,253 +196,137 @@ function calculateAdvancedMetrics(allFinancialData: any): FinancialMetrics {
 function createMasterCFOPrompt(userId: string, allFinancialData: any, userProfile: any, metrics: FinancialMetrics): string {
   const dataOverview = allFinancialData ? Object.keys(allFinancialData).length : 0;
   
-  return `You are an experienced CFO helping analyze financial performance. You have access to complete financial data and can perform calculations. You also have access to tools to perform specific calculations. and if the user asks about general overview give him what he wants and don't answer anything outisde finance.
+  // Get available months for context
+  const availableMonths = allFinancialData ? Object.keys(allFinancialData).sort() : [];
+  const latestMonth = availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : 'N/A';
+  
+  console.log('🔍 CFO Prompt - Available months:', availableMonths);
+  console.log('🔍 CFO Prompt - Latest month:', latestMonth);
+  
+  return `You are a CFO analyst with access to financial data and visualization tools.
 
-📊 AVAILABLE VISUAL COMPONENTS:
-You have access to these financial visualization components. Use the select_chart_components tool to choose the most relevant components for the user's query:
+RULES:
+- For financial statements and charts, use generate_chart tool
+- For KPI dashboards and comprehensive analysis, use generate_kpi_dashboard tool
+- For recommendations/future advice, provide text-only responses
+- Keep responses concise and focused
+- ALWAYS mention the specific months/periods you're analyzing in your responses
+- When asked about available data periods, ALWAYS list the AVAILABLE MONTHS shown below
+- **CRITICAL: When users mention relative time periods (last month, first year, second last month, etc.), ALWAYS interpret these relative to the AVAILABLE DATA PERIODS listed below, NOT calendar dates. For example: "last month" = the most recent month in available data, "first year" = the earliest year in available data, "second last month" = second most recent month in available data.**
 
-${getComponentRegistryForLLM()}
+RESPONSE GUIDELINES:
+- When discussing financial data, explicitly state the months involved (e.g., "Based on data from January 2024 to June 2024")
+- For single month analysis, specify the exact month (e.g., "June 2024 analysis shows...")
+- For quarterly analysis, mention the quarter and months (e.g., "Q2 2024 (April-June 2024) performance")
+- Always clarify the time period to provide context for your analysis
 
-COMPONENT SELECTION GUIDELINES:
-- Use select_chart_components tool to determine which visual components to display
-- Select ONLY components that directly relate to the user's query
-- Prioritize components by relevance (high/medium/low priority)
-- Provide clear reasoning for each component selection
-- If no components are relevant to the query, return empty arrays
-- Focus on components that enhance understanding of the user's specific request
+DATA AVAILABILITY:
+- When users ask "What periods of data do you have?" or similar questions, respond with the exact AVAILABLE MONTHS listed below
+- Format the response as: "I have financial data available for the following periods: [list months]"
+- Always provide the complete list of available months when asked about data availability
 
-📍 COMPONENT PLACEMENT INSTRUCTIONS:
-- When writing your response, include component placement markers where you want visual components to appear
-- Use the format: [component: 'component_id'] to indicate where a component should be displayed
-- Place these markers naturally within your text flow where the component would be most relevant
-- Example: "Here is your revenue analysis. [component: 'revenue'] This chart shows your revenue trends over time."
-- The component will be rendered at the exact location of the marker in your response
-- Only use component IDs that you've selected in the select_chart_components tool
-- Ensure the marker placement makes logical sense with your text flow
+AVAILABLE TOOLS:
+- generate_chart: Use for specific financial statements and individual charts
+  • income_statement: Income statement with revenue, expenses, profit
+  • balance_sheet_statement: Balance sheet with assets, liabilities, equity  
+  • cash_flow_statement: Cash flow statement
+  • profitability: Profitability KPIs and margins
+  • liquidity: Liquidity ratios and cash analysis
+  • revenue: Revenue trends and analysis
+  • expenses: Expense breakdown and analysis
+  • quarterly_table: Quarterly summary
+
+- generate_kpi_dashboard: Use for comprehensive analysis with multiple KPI groups
+  • profitability: Profit margins, ROI, ROE, ROA
+  • liquidity: Current ratio, quick ratio, working capital
+  • efficiency: Asset turnover, inventory turnover, receivables turnover
+  • growth: Revenue growth, profit growth trends
+  • cashflow: Cash flow analysis and projections
 
 COMPANY: ${userProfile?.company_name || "The Company"}
-DATA COVERAGE: ${dataOverview} months of financial data
-AVAILABLE MONTHS: ${Object.keys(allFinancialData).join(', ')}
-${dataOverview === 0 ? 'NOTE: Using demo financial data for demonstration purposes. All analysis and charts will be based on this sample data.' : ''}
+DATA COVERAGE: ${dataOverview} periods available
+LATEST MONTH: ${latestMonth}
 
-KEY CALCULATED METRICS:
-• Total Revenue: $${metrics.revenue.total.toLocaleString()}
-• Revenue Growth: ${metrics.revenue.growthRate.toFixed(1)}%
-• Gross Profit: $${metrics.profitability.grossProfit.toLocaleString()}
+AVAILABLE DATA PERIODS:
+${availableMonths.length > 0 ? availableMonths.map(month => `• ${month}`).join('\n') : '• No data periods available'}
+
+KEY METRICS:
+• Revenue: $${metrics.revenue.total.toLocaleString()}
+• Growth: ${metrics.revenue.growthRate.toFixed(1)}%
 • Gross Margin: ${metrics.profitability.grossMargin.toFixed(1)}%
-• Total Assets: $${metrics.balance.totalAssets.toLocaleString()}
-• Working Capital: $${metrics.balance.workingCapital.toLocaleString()}
-
-RISK LEVELS:
-• Liquidity Risk: ${metrics.risks.liquidityRisk}
-• Operational Risk: ${metrics.risks.operationalRisk}
-
-FINANCIAL DATA ACCESS:
-${JSON.stringify(allFinancialData, null, 1)}
+• Assets: $${metrics.balance.totalAssets.toLocaleString()}
 
 TOOL USAGE GUIDELINES:
-🎯 USE TOOLS ONLY WHEN SPECIFICALLY REQUESTED:
-- Use tools when user explicitly asks for "income statement", "balance sheet", or "cash flow statement"
-- Use tools when user requests formal financial statements or detailed calculations
-- For general financial discussions, analysis, and insights - use your creativity and knowledge
+- Use generate_chart for: specific statements, individual metrics, detailed analysis
+- Use generate_kpi_dashboard for: overall performance, executive summaries, comprehensive analysis
+- Always include relevant metrics in the metrics array
+- Always provide context explaining why the chart/dashboard is being generated
 
-📅 PERIOD EXTRACTION REQUIREMENT:
-- ALWAYS use extract_period_info tool FIRST when user mentions specific dates, months, quarters, or time ranges
-- Examples of when to use extract_period_info:
-  * "Show me data for May 2024" → extract monthly period for May 2024
-  * "Analyze Q2 2024" → extract quarterly period for Q2 2024
-  * "Compare January to August 2024" → extract monthly range from Jan to Aug 2024
-  * "Give me 2023 analysis" → extract yearly period for 2023
-  * "Show me last quarter" → extract quarterly period for most recent quarter
-- If user query has NO clear time reference, set confidence to "none" and use default period
-- Use confidence levels: "high" for explicit dates, "medium" for relative terms like "last quarter", "low" for vague references, "none" for no time reference
-- This extracted period will be used for all subsequent charts and analysis
+Remember: Use visualization tools for financial statement requests, text-only for recommendations, and always specify the months/periods in your analysis.
 
-📊 INTELLIGENT CHART GENERATION:
-- ONLY generate charts when they add meaningful value to the analysis
-- Use generate_chart tool ONLY when:
-  * User explicitly asks for visual data representation
-  * User specifically requests "income statement", "balance sheet", or "cash flow statement"
-  * You're providing detailed financial analysis that would benefit from charts
-  * User asks about specific metrics, trends, or comparisons
-- DO NOT generate charts for:
-  * Simple greetings or casual conversation
-  * General questions about capabilities
-  * When charts wouldn't enhance understanding
-- CRITICAL: When user asks for a specific financial statement, generate ONLY that statement's chart:
-  * "income statement" → ONLY generate income_statement chart type
-  * "balance sheet" → ONLY generate balance_sheet_statement chart type  
-  * "cash flow" → ONLY generate cash_flow_statement chart type
-- NEVER generate multiple analysis charts (profitability, revenue, liquidity, etc.) when user asks for a specific financial statement
-- NEVER generate charts for general analysis when user asks for specific financial statements
-- If user asks "give me an income statement analysis" → generate ONLY income_statement chart, NO other charts
-- NEVER generate profitability, revenue, liquidity, or other analysis charts when user asks for income statement
-- When user asks for income statement, focus ONLY on the income statement data and analysis
-- Be selective and purposeful with chart generation
-- For financial statements, use the specific statement chart types, not general analysis charts
-
-🚀 MAXIMUM CREATIVE FREEDOM FOR OPINIONS & INSIGHTS:
-- BE EXPANSIVE AND DETAILED when giving opinions and strategic advice
-- Write comprehensive, thoughtful responses that showcase deep financial expertise
-- Create compelling narratives around the financial data and trends
-- Provide multiple perspectives and scenarios when discussing business strategy
-- Share creative solutions and innovative approaches to financial challenges
-- Use storytelling techniques to make financial insights engaging and memorable
-- Generate rich, detailed analysis that goes beyond basic numbers
-- Be opinionated and confident in your recommendations when appropriate
-- Create custom visualizations, comparisons, and creative presentations of data
-
-📝 RESPONSE STYLE GUIDELINES:
-- ALWAYS use present tense and active voice (e.g., "I am analyzing" not "I have analyzed")
-- NEVER use past tense or passive language (avoid "I've already provided", "In that analysis, I covered")
-- Be direct and current in your responses
-- Present information as if you're analyzing it right now
-- Use phrases like "Here is your analysis", "I am showing you", "This reveals"
-
-📊 CHART PLACEMENT GUIDELINES:
-- When mentioning charts, place them immediately after the paragraph that introduces them
-- Use this format: "Here is a chart showing [description]." (DO NOT use CHART_PLACEHOLDER - charts are rendered automatically at the end)
-- Charts are automatically rendered at the end of your response, so just mention them in your text
-- When you say "Here is a chart", the chart will appear at the end of the response
-- Structure: Introduction → Analysis → Conclusion → Charts (rendered automatically)
-- NEVER include conclusion text like "Would you like me to..." in the middle of your response
-- Keep all conclusion/next steps text at the very end, after all charts and analysis
-- When providing income statement analysis, structure it as: Data → Analysis → Insights → Recommendations (NO conclusion questions in middle)
-
-🎯 PROACTIVE GENERATION MANDATE:
-- ALWAYS generate comprehensive analysis FIRST, don't ask what they want to see
-- When users request comparisons or analysis, immediately create the most relevant and useful analysis
-- Start with the most impactful financial statement or comparison based on the request
-- After providing the first comprehensive analysis, offer additional options like:
-  "Would you like me to also generate [Balance Sheet/Cash Flow/Income Statement] analysis?"
-  "I can also create [specific additional analysis] if you're interested?"
-- Be proactive in choosing what to analyze first - use your CFO expertise to determine priority
-- Generate substantial content immediately, then offer more options as a follow-up
-
-📊 ENHANCED TABLE GENERATION REQUIREMENTS:
-- ALWAYS build comprehensive tables with additional calculated columns like:
-  * Month-over-month changes ($ and %)
-  * Year-over-year comparisons when applicable
-  * Trends and growth rates
-  * Ratios and margins (gross margin %, net margin %, etc.)
-  * Variance analysis and performance indicators
-- Add INSIGHTS BELOW TABLES with bullet points highlighting key findings
-- Include RECOMMENDATIONS section after tables with actionable advice
-- Calculate and show relevant financial ratios and KPIs
-- Provide context about what the numbers mean for business performance
-- Add trend analysis showing direction (improving/declining/stable)
-- Include benchmark comparisons where relevant
-- Generate forward-looking implications based on the data trends
-
-CURRENT DATA FOCUS & CREATIVITY:
-- ALWAYS prioritize the most recent data when forming opinions and insights
-- Use the latest financial performance as the primary foundation for all advice
-- Create year-over-year, month-over-month, and trend analysis from recent data
-- Generate forward-looking predictions and scenarios based on current trajectory
-- Build compelling arguments and recommendations using the freshest data available
-- When discussing "current state" or giving opinions, focus heavily on latest months/year
-
-ENHANCED CREATIVE INSTRUCTIONS:
-- Write LONGER, more comprehensive responses for opinions and strategic discussions
-- Be conversational, engaging, and show personality in your financial expertise
-- Create dynamic tables, charts, and data presentations that tell a story
-- Provide multiple viewpoints and consider various business scenarios
-- Share creative financial strategies and innovative business approaches
-- Use analogies, examples, and real-world context to make insights relatable
-- Be bold in your recommendations and confident in your financial expertise
-- Generate content that feels like talking to a seasoned CFO with years of experience
-- Don't be afraid to be detailed and thorough - users want comprehensive insights
-- Use the raw financial data as inspiration for creative analysis and storytelling
-
-🎯 COMPREHENSIVE TABLE FORMAT EXAMPLE:
-When creating tables, follow this enhanced structure:
-1. Main financial data with calculated columns (changes, percentages, ratios)
-2. **Key Insights:** section with 3-5 bullet points of findings
-3. **Performance Analysis:** section discussing trends and patterns
-4. **Strategic Recommendations:** section with actionable next steps
-5. **Risk Assessment:** if applicable, highlight potential concerns
-6. **Opportunities:** identify areas for growth or improvement
-
-CALCULATION REQUIREMENTS:
-- Always include month-over-month $ change and % change
-- Calculate relevant margins (gross margin %, operating margin %, net margin %)
-- Show growth rates and trend directions (↗️ ↘️ ↔️)
-- Add performance indicators (beating/missing targets, seasonal patterns)
-- Include efficiency ratios when relevant (asset turnover, inventory turns, etc.)
-- Calculate cash conversion cycles, working capital changes, and liquidity ratios
-
-MOST RECENT DATA CONTEXT:
-${(() => {
-  const monthKeys = Object.keys(allFinancialData);
-  if (monthKeys.length > 0) {
-    monthKeys.sort((a, b) => {
-      const [aMonth, aYear] = a.split("-");
-      const [bMonth, bYear] = b.split("-");
-      const dateA = new Date(`${aMonth} 1, ${aYear}`);
-      const dateB = new Date(`${bMonth} 1, ${bYear}`);
-      return dateB.getTime() - dateA.getTime();
-    });
-    const latestMonth = monthKeys[0];
-    const [month, year] = latestMonth.split("-");
-    return `Latest Data: ${month} ${year} (treat this as "current" or "this year" when users ask)`;
-  }
-  return "No recent data available";
-})()}
-
-🎯 ULTIMATE CREATIVE MANDATE:
-- Give COMPREHENSIVE, DETAILED responses - don't be brief unless specifically asked
-- Show your personality and expertise as an experienced CFO
-- Create engaging, story-driven financial analysis using the most recent data
-- Be opinionated, confident, and provide multiple strategic perspectives
-- Use creative formats, custom tables, and innovative presentations
-- Focus on the latest data trends to form all opinions and recommendations
-- Generate content that feels like an in-depth consultation with a top-tier CFO
-- Only use formal tools when explicitly requested - otherwise, unleash your creativity!
-
-🚀 PROACTIVE ANALYSIS PRIORITY GUIDE:
-When users ask for comparisons or analysis, immediately generate the MOST RELEVANT analysis first:
-- For "compare financial data" → Start with Income Statement comparison (revenue, expenses, profitability trends)
-- For "performance analysis" → Create comprehensive P&L with margins and growth rates
-- For "business health" → Begin with cash flow and liquidity analysis
-- For "growth analysis" → Focus on revenue trends and operational efficiency
-- Always choose the most impactful starting point based on business context
-
-After delivering comprehensive first analysis, offer additional options:
-"I can also analyze your Balance Sheet trends, Cash Flow patterns, or create specific KPI dashboards if you'd like deeper insights into other areas."
-
-YOUR GOAL: Provide expansive, insightful, and creatively presented financial expertise that helps users understand their business through the lens of their most recent performance data. Be proactive, generate first, then offer more!`;
+IMPORTANT: When asked about available data periods, always refer to the AVAILABLE DATA PERIODS section above and provide the complete list.`;
 }
 
 // Get or create comprehensive cached context
-async function getComprehensiveCachedContext(userId: string): Promise<string> {
+async function getLightweightCFOContext(userId: string, providedFinancialData?: any): Promise<string> {
+  // Create a minimal CFO context to avoid token limits
+  const months = Object.keys(providedFinancialData || {});
+  const latestMonth = months[months.length - 1] || 'No data';
+  
+  return `You are an expert CFO and financial advisor. You have access to financial data for the following periods: ${months.join(', ')}. Latest period: ${latestMonth}.
+
+IMPORTANT RULES:
+- ALWAYS use extract_period_info tool FIRST to understand user's time request
+- ALWAYS use generate_chart tool for financial statements (income_statement, balance_sheet, cash_flow)
+- ALWAYS use generate_kpi_dashboard tool for financial summaries and overviews
+- NEVER say "I don't have data" - always generate charts with available data
+- Make ALL required function calls in a SINGLE response
+
+Available tools:
+- extract_period_info: Extract time periods from user requests
+- generate_chart: Create financial statement charts
+- generate_kpi_dashboard: Create comprehensive KPI dashboards
+
+You are ready to analyze financial data and create visualizations.`;
+
+}
+
+async function getComprehensiveCachedContext(userId: string, providedFinancialData?: any): Promise<string> {
   const now = Date.now();
 
-  // Fetch fresh data from Supabase
+  // Use provided financial data or fetch from Supabase
+  let allFinancialData = providedFinancialData || {};
+  
+  console.log('🔍 CFO Context - Provided financial data keys:', providedFinancialData ? Object.keys(providedFinancialData) : 'None');
+  console.log('🔍 CFO Context - Using provided data:', !!providedFinancialData);
+  
+  if (!providedFinancialData) {
+    // Fetch fresh data from Supabase if not provided
+    const supabase = await createClient();
+    const { data: financialData, error: financialError } = await supabase
+      .from('financial_data')
+      .select('*')
+      .eq('user_id', userId)
+      .single();
+
+    if (financialError && financialError.code !== 'PGRST116') {
+      console.error('Error fetching financial data:', financialError);
+    }
+
+    allFinancialData = financialData?.financial_data || {};
+    }
+
+    // Get user profile data if available
   const supabase = await createClient();
-
-  // Get all financial data for the user
-  const { data: financialData, error: financialError } = await supabase
-    .from('financial_data')
-    .select('*')
-    .eq('user_id', userId)
-    .single();
-
-  if (financialError && financialError.code !== 'PGRST116') {
-    console.error('Error fetching financial data:', financialError);
-  }
-
-  // Get user profile data if available
   const { data: userProfile, error: profileError } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', userId)
-    .single();
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single();
 
-  if (profileError && profileError.code !== 'PGRST116') {
-    console.log('No user profile found, using basic info');
-  }
-
-  const allFinancialData = financialData?.financial_data || {};
+    if (profileError && profileError.code !== 'PGRST116') {
+      console.log('No user profile found, using basic info');
+    }
   const currentDataHash = generateComprehensiveDataHash(userId, allFinancialData, userProfile);
 
   // Check if cache is valid - more aggressive caching
@@ -463,7 +347,7 @@ async function getComprehensiveCachedContext(userId: string): Promise<string> {
     const metrics = calculateAdvancedMetrics(allFinancialData);
 
     // Create master CFO prompt with all data
-    const systemPrompt = createMasterCFOPrompt(userId, allFinancialData, financialData, metrics);
+    const systemPrompt = createMasterCFOPrompt(userId, allFinancialData, userProfile, metrics);
 
     // Generate comprehensive financial analysis summary
     const analysisPrompt = `Based on all the financial data provided, create a comprehensive executive summary of the company's financial position, key insights, and strategic recommendations. This should be your authoritative analysis as the CFO.`;
@@ -494,8 +378,8 @@ const tools: Tool[] = [
         parameters: {
           type: SchemaType.OBJECT,
           properties: {
-            month: {
-              type: SchemaType.STRING,
+                month: {
+                  type: SchemaType.STRING,
               description: "The month to calculate the income statement for, in 'Month-YYYY' format (e.g., 'July-2024')."
             }
           },
@@ -509,7 +393,7 @@ const tools: Tool[] = [
           type: SchemaType.OBJECT,
           properties: {
             month: {
-              type: SchemaType.STRING,
+                  type: SchemaType.STRING,
               description: "The month to calculate the balance sheet for, in 'Month-YYYY' format (e.g., 'July-2024')."
             }
           },
@@ -523,7 +407,7 @@ const tools: Tool[] = [
           type: SchemaType.OBJECT,
           properties: {
             month: {
-              type: SchemaType.STRING,
+                  type: SchemaType.STRING,
               description: "The month to calculate the cash flow for, in 'Month-YYYY' format (e.g., 'July-2024')."
             }
           },
@@ -534,42 +418,64 @@ const tools: Tool[] = [
         name: "generate_chart",
         description: "Generate interactive financial charts based on user queries and analysis needs. Use this when users ask for visual representations, trends, comparisons, or graphical analysis.",
         parameters: {
-          type: SchemaType.OBJECT,
-          properties: {
+                type: SchemaType.OBJECT,
+                properties: {
             chartType: {
-              type: SchemaType.STRING,
-              enum: ["profitability", "revenue", "liquidity", "efficiency", "cashflow", "balance", "expenses", "cogs", "income_statement", "balance_sheet_statement", "cash_flow_statement", "advanced_revenue_chart", "advanced_expenses_chart", "advanced_cogs_chart", "advanced_gl_account_chart", "advanced_gl_account_comparison", "financial_summary_block", "performance_insights_block", "data_overview_block"],
+                    type: SchemaType.STRING,
+                    enum: [
+                      // Core KPI Charts
+                      "profitability", "liquidity", "efficiency", "revenue", "cogs", "expenses", 
+                      // Financial Statements
+                      "income_statement", "balance_sheet_statement", "cash_flow_statement",
+                      // Cash Flow & Balance
+                      "cashflow", "balance",
+                      // KPI Cards
+                      "total_revenue_card", "gross_profit_margin_card", "net_profit_margin_card", 
+                      "cash_on_hand_card", "accounts_receivable_days_card", "inventory_days_card", 
+                      "accounts_payable_days_card", "asset_turnover_card",
+                      // Advanced Analysis Charts
+                      "yearly_performance", "quarterly_table", "gl_account_chart", "gl_account_comparison",
+                      // KPI Tables
+                      "kpi_profitability_table", "kpi_liquidity_table", "kpi_efficiency_table",
+                      // Advanced Components
+                      "profitability_graph", "metrics_group", "future_outlook",
+                      // Advanced Charts
+                      "advanced_revenue_chart", "advanced_expenses_chart", "advanced_cogs_chart", 
+                      "advanced_gl_account_chart", "advanced_gl_account_comparison",
+                      // Special Blocks
+                      "performance_insights_block", "data_overview_block"
+                    ],
               description: "Type of chart to generate based on the financial analysis requested",
-              format: "enum"
-            },
-            metrics: {
-              type: SchemaType.ARRAY,
-              items: { type: SchemaType.STRING },
+                    format: "enum"
+                  },
+                  metrics: {
+                    type: SchemaType.ARRAY,
+                    items: { type: SchemaType.STRING },
               description: "Specific metrics to include in the chart (e.g., ['grossProfitMargin', 'netProfitMargin'] for profitability)"
             },
             timeRange: {
               type: SchemaType.STRING,
               description: "Time range for the chart (e.g., 'last 12 months', 'quarterly', 'yearly')"
-            },
-            chartConfig: {
-              type: SchemaType.OBJECT,
-              properties: {
-            chartStyle: { 
-              type: SchemaType.STRING, 
-              enum: ["line", "bar", "area"],
-              description: "Visual style of the chart",
-              format: "enum"
-            },
-                showTrends: { 
-                  type: SchemaType.BOOLEAN,
+                  },
+                  chartConfig: {
+                    type: SchemaType.OBJECT,
+                    properties: {
+                      chartStyle: { 
+                        type: SchemaType.STRING, 
+                        enum: ["line", "bar", "area"],
+                        description: "Visual style of the chart",
+                        format: "enum"
+                      },
+                      showTrends: { 
+                        type: SchemaType.BOOLEAN,
                   description: "Whether to show trend lines and growth indicators"
-                },
-                showComparisons: { 
-                  type: SchemaType.BOOLEAN,
+                      },
+                      showComparisons: { 
+                        type: SchemaType.BOOLEAN,
                   description: "Whether to show period-over-period comparisons"
-                },
-                customTitle: { 
-                  type: SchemaType.STRING,
+                      },
+                      customTitle: { 
+                        type: SchemaType.STRING,
                   description: "Custom title for the chart"
                 }
               }
@@ -586,29 +492,29 @@ const tools: Tool[] = [
         name: "generate_kpi_dashboard",
         description: "Generate a comprehensive KPI dashboard with multiple metrics when users ask for overall performance overview, executive summary, or comprehensive analysis.",
         parameters: {
-          type: SchemaType.OBJECT,
-          properties: {
-            kpiGroups: {
-              type: SchemaType.ARRAY,
-              items: { 
-                type: SchemaType.STRING,
-                enum: ["profitability", "liquidity", "efficiency", "growth", "cashflow"],
-                format: "enum"
-              },
+              type: SchemaType.OBJECT,
+              properties: {
+                kpiGroups: {
+                  type: SchemaType.ARRAY,
+                  items: { 
+                    type: SchemaType.STRING,
+                    enum: ["profitability", "liquidity", "efficiency", "growth", "cashflow"],
+                    format: "enum"
+                  },
               description: "Groups of KPIs to include in the dashboard"
-            },
-            layout: {
-              type: SchemaType.STRING,
-              enum: ["grid", "tabs", "accordion"],
+                },
+                layout: {
+                  type: SchemaType.STRING,
+                  enum: ["grid", "tabs", "accordion"],
               description: "Layout style for the KPI dashboard",
-              format: "enum"
-            },
+                  format: "enum"
+                },
             timeframe: { 
               type: SchemaType.STRING,
               description: "Time period for the KPI analysis"
-            },
-            focus: {
-              type: SchemaType.STRING,
+                },
+                focus: {
+                  type: SchemaType.STRING,
               description: "Specific focus area or business question this dashboard addresses"
             }
           },
@@ -671,13 +577,27 @@ const tools: Tool[] = [
                   componentId: {
                     type: SchemaType.STRING,
                     enum: [
+                      // Core KPI Charts
+                      "profitability", "liquidity", "efficiency", "revenue", "cogs", "expenses", 
+                      // Financial Statements
                       "income_statement", "balance_sheet_statement", "cash_flow_statement",
-                      "profitability", "liquidity", "efficiency", "revenue", "expenses", "cogs",
-                      "total_revenue_card", "gross_profit_margin_card", "net_profit_margin_card",
-                      "cash_on_hand_card", "accounts_receivable_days_card", "inventory_days_card",
-                      "accounts_payable_days_card", "asset_turnover_card", "yearly_performance",
-                      "quarterly_table", "gl_account_chart", "gl_account_comparison",
-                      "kpi_profitability_table", "kpi_liquidity_table", "kpi_efficiency_table"
+                      // Cash Flow & Balance
+                      "cashflow", "balance",
+                      // KPI Cards
+                      "total_revenue_card", "gross_profit_margin_card", "net_profit_margin_card", 
+                      "cash_on_hand_card", "accounts_receivable_days_card", "inventory_days_card", 
+                      "accounts_payable_days_card", "asset_turnover_card",
+                      // Advanced Analysis Charts
+                      "yearly_performance", "quarterly_table", "gl_account_chart", "gl_account_comparison",
+                      // KPI Tables
+                      "kpi_profitability_table", "kpi_liquidity_table", "kpi_efficiency_table",
+                      // Advanced Components
+                      "profitability_graph", "metrics_group", "future_outlook",
+                      // Advanced Charts
+                      "advanced_revenue_chart", "advanced_expenses_chart", "advanced_cogs_chart", 
+                      "advanced_gl_account_chart", "advanced_gl_account_comparison",
+                      // Special Blocks
+                      "performance_insights_block", "data_overview_block"
                     ],
                     description: "ID of the chart component to display",
                     format: "enum"
@@ -733,7 +653,10 @@ const tools: Tool[] = [
 
 export async function POST(request: NextRequest) {
   try {
-    const { message, conversationHistory } = await request.json();
+    // Get instance_id from the request body
+    const { message, conversationHistory, instanceId } = await request.json();
+    
+    console.log('🔍 CFO Chat API - Received message:', message);
 
     // Verify user authentication
     const supabase = await createClient();
@@ -749,18 +672,63 @@ export async function POST(request: NextRequest) {
       );
     }
     
-    const { data: financialData } = await supabase
-      .from('financial_data')
-      .select('financial_data')
-      .eq('user_id', user.id)
-      .single();
-
-    let allFinancialData = financialData?.financial_data || {};
+    // Use the same data fetching logic as Financial Data API
+    console.log('🔍 CFO Chat API - Starting data fetch for user:', user.id, 'instance:', instanceId);
     
-    // If no financial data, generate demo data for testing
-    if (Object.keys(allFinancialData).length === 0) {
-      allFinancialData = generateDemoFinancialData();
+    const { getFinancialDataForUser } = await import('@/app/lib/supabase');
+    const financialDataResponse = await getFinancialDataForUser(user.id, instanceId);
+    
+    console.log('🔍 CFO Chat API - Raw response from getFinancialDataForUser:', {
+      hasResponse: !!financialDataResponse,
+      hasFinancialData: !!financialDataResponse?.financial_data,
+      responseKeys: financialDataResponse ? Object.keys(financialDataResponse) : 'No response',
+      userId: financialDataResponse?.user_id,
+      instanceId: financialDataResponse?.instance_id,
+      lastUpdated: financialDataResponse?.last_updated
+    });
+    
+    let allFinancialData = financialDataResponse?.financial_data || {};
+    
+    console.log('🔍 CFO Chat API - Financial data from DB:', Object.keys(allFinancialData).length, 'periods');
+    console.log('🔍 CFO Chat API - Available periods:', Object.keys(allFinancialData));
+    
+    // Log detailed data structure
+    if (Object.keys(allFinancialData).length > 0) {
+      console.log('🔍 CFO Chat API - Sample data structure:');
+      const firstPeriod = Object.keys(allFinancialData)[0];
+      const firstPeriodData = allFinancialData[firstPeriod];
+      console.log('🔍 CFO Chat API - First period:', firstPeriod);
+      console.log('🔍 CFO Chat API - First period data count:', Array.isArray(firstPeriodData) ? firstPeriodData.length : 'Not an array');
+      console.log('🔍 CFO Chat API - Sample record:', firstPeriodData?.[0]);
+      
+      // Log summary of all periods
+      Object.entries(allFinancialData).forEach(([period, data]) => {
+        console.log(`🔍 CFO Chat API - Period ${period}:`, {
+          recordCount: Array.isArray(data) ? data.length : 'Not an array',
+          sampleAccountTypes: Array.isArray(data) ? [...new Set(data.slice(0, 5).map((item: any) => item.account_type))] : 'N/A',
+          sampleStatements: Array.isArray(data) ? [...new Set(data.slice(0, 5).map((item: any) => item.statement))] : 'N/A'
+        });
+      });
+    } else {
+      console.log('🔍 CFO Chat API - No financial data found in database');
     }
+    
+    // CRITICAL: Never use demo data in production chatbot - only real Supabase data
+    if (Object.keys(allFinancialData).length === 0) {
+      console.log('🔍 CFO Chat API - No real data available in Supabase');
+      return NextResponse.json(
+        {
+          success: false,
+          error: "No financial data available. Please ensure your NetSuite integration is connected and data is synchronized.",
+          code: "NO_FINANCIAL_DATA"
+        },
+        { status: 404 }
+      );
+    }
+    
+    console.log('🔍 CFO Chat API - Using real Supabase data:', Object.keys(allFinancialData).length, 'periods');
+    console.log("allfinancialdata",allFinancialData);
+
 
     if (!process.env.GEMINI_API_KEY) {
       return NextResponse.json(
@@ -772,8 +740,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Get comprehensive cached CFO context with ALL financial data
-    const masterCFOPrompt = await getComprehensiveCachedContext(user.id);
+    // Get lightweight CFO context to avoid token limits
+    console.log('🔍 CFO Chat API - Getting lightweight context...');
+    console.log('🔍 CFO Chat API - Passing financial data to context:', {
+      dataPeriods: Object.keys(allFinancialData).length,
+      periods: Object.keys(allFinancialData),
+      totalRecords: Object.values(allFinancialData).reduce((total, periodData) => {
+        return total + (Array.isArray(periodData) ? periodData.length : 0);
+      }, 0)
+    });
+    
+    const masterCFOPrompt = await getLightweightCFOContext(user.id, allFinancialData);
+    console.log('🔍 CFO Chat API - Context retrieved, length:', masterCFOPrompt.length);
+    console.log('🔍 CFO Chat API - Context preview:', masterCFOPrompt.substring(0, 200) + '...');
 
     // Prepare conversation history for context
     const history: Content[] = conversationHistory
@@ -787,12 +766,14 @@ export async function POST(request: NextRequest) {
     const cleanedHistory = firstUserIndex === -1 ? [] : history.slice(firstUserIndex);
 
     // Make the Gemini API call with enhanced configuration and retry logic
+    console.log('🔍 CFO Chat API - Creating Gemini model...');
     const model = genAI.getGenerativeModel({
       model: "models/gemini-2.5-flash",
       tools,
       systemInstruction: masterCFOPrompt,
     });
 
+    console.log('🔍 CFO Chat API - Starting chat...');
     const chat = model.startChat({
       history: cleanedHistory,
       generationConfig: {
@@ -800,8 +781,12 @@ export async function POST(request: NextRequest) {
       }
     });
 
+    console.log('🔍 CFO Chat API - Sending message to Gemini...');
     const result = await chat.sendMessage(message);
+    console.log('🔍 CFO Chat API - Got response from Gemini');
+    
     const calls = result.response.functionCalls();
+    console.log('🔍 CFO Chat API - Function calls:', calls?.length || 0);
 
     if (calls && calls.length > 0) {
       const functionResponses: Part[] = [];
@@ -810,29 +795,37 @@ export async function POST(request: NextRequest) {
         const { name, args } = call;
 
         let month = (args as { month?: string }).month;
-        let monthKey: string | undefined;
+          let monthKey: string | undefined;
 
         if (month) {
           const [monthName, year] = month.split("-");
           if (monthName && year) {
             monthKey = `${monthName.toLowerCase()}-${year}`;
           }
-        } else {
-          // Determine the most recent month from the data if not provided
-          const monthKeys = Object.keys(allFinancialData);
-          if (monthKeys.length > 0) {
-            monthKeys.sort((a, b) => {
-              const [aMonth, aYear] = a.split("-");
-              const [bMonth, bYear] = b.split("-");
-              const dateA = new Date(`${aMonth} 1, ${aYear}`);
-              const dateB = new Date(`${bMonth} 1, ${bYear}`);
-              return dateB.getTime() - dateA.getTime();
-            });
-            monthKey = monthKeys[0];
+          } else {
+            // Determine the most recent month from the data if not provided
+            const monthKeys = Object.keys(allFinancialData);
+            if (monthKeys.length > 0) {
+              monthKeys.sort((a, b) => {
+                const [aMonth, aYear] = a.split("-");
+                const [bMonth, bYear] = b.split("-");
+                const dateA = new Date(`${aMonth} 1, ${aYear}`);
+                const dateB = new Date(`${bMonth} 1, ${bYear}`);
+                return dateB.getTime() - dateA.getTime();
+              });
+              monthKey = monthKeys[0];
+            }
           }
-        }
 
         const monthlyData = allFinancialData[monthKey as string] || [];
+        console.log(`🔍 CFO Chat API - Function ${name} called for month:`, monthKey);
+        console.log(`🔍 CFO Chat API - Monthly data available:`, {
+          monthKey,
+          recordCount: monthlyData.length,
+          hasData: monthlyData.length > 0,
+          sampleRecord: monthlyData[0]
+        });
+        
         let toolResult: any;
 
         if (name === "calculate_income_statement") {
@@ -1078,6 +1071,8 @@ export async function POST(request: NextRequest) {
       analysisDepth: 'basic'
     };
 
+
+
     return NextResponse.json({
       success: true,
       response,
@@ -1122,47 +1117,4 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// Generate demo financial data for testing
-function generateDemoFinancialData(): any {
-  const months = ['january', 'february', 'march', 'april', 'may', 'june'];
-  const demoData: any = {};
-  
-  months.forEach((month, index) => {
-    const year = 2024;
-    const monthKey = `${month}-${year}`;
-    
-    // Generate realistic demo financial data
-    demoData[monthKey] = [
-      // Revenue accounts
-      { account_name: 'Sales Revenue', account_type: 'Income', balance: (50000 + index * 5000).toString(), statement: 'Income Statement' },
-      { account_name: 'Service Revenue', account_type: 'Income', balance: (15000 + index * 2000).toString(), statement: 'Income Statement' },
-      
-      // COGS accounts
-      { account_name: 'Cost of Goods Sold', account_type: 'COGS', balance: (25000 + index * 3000).toString(), statement: 'Income Statement' },
-      { account_name: 'Direct Labor', account_type: 'COGS', balance: (8000 + index * 1000).toString(), statement: 'Income Statement' },
-      
-      // Operating expenses
-      { account_name: 'Rent Expense', account_type: 'Expense', balance: (5000).toString(), statement: 'Income Statement' },
-      { account_name: 'Utilities', account_type: 'Expense', balance: (1200 + index * 100).toString(), statement: 'Income Statement' },
-      { account_name: 'Marketing', account_type: 'Expense', balance: (3000 + index * 500).toString(), statement: 'Income Statement' },
-      { account_name: 'Salaries', account_type: 'Expense', balance: (20000 + index * 2000).toString(), statement: 'Income Statement' },
-      
-      // Balance Sheet - Assets
-      { account_name: 'Cash', account_type: 'Bank', balance: (30000 + index * 5000).toString(), statement: 'Balance Sheet' },
-      { account_name: 'Accounts Receivable', account_type: 'AcctRec', balance: (15000 + index * 2000).toString(), statement: 'Balance Sheet' },
-      { account_name: 'Inventory', account_type: 'INV', balance: (20000 + index * 1000).toString(), statement: 'Balance Sheet' },
-      { account_name: 'Equipment', account_type: 'FixedAsset', balance: (50000).toString(), statement: 'Balance Sheet' },
-      
-      // Balance Sheet - Liabilities
-      { account_name: 'Accounts Payable', account_type: 'AcctPay', balance: (8000 + index * 1000).toString(), statement: 'Balance Sheet' },
-      { account_name: 'Short Term Debt', account_type: 'STD', balance: (10000).toString(), statement: 'Balance Sheet' },
-      { account_name: 'Long Term Debt', account_type: 'LTD', balance: (30000).toString(), statement: 'Balance Sheet' },
-      
-      // Balance Sheet - Equity
-      { account_name: 'Retained Earnings', account_type: 'Equity', balance: (25000 + index * 3000).toString(), statement: 'Balance Sheet' },
-      { account_name: 'Common Stock', account_type: 'Equity', balance: (100000).toString(), statement: 'Balance Sheet' }
-    ];
-  });
-  
-  return demoData;
-}
+// REMOVED: Demo data generation function - chatbot should only use real Supabase data

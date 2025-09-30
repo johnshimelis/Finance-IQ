@@ -40,6 +40,7 @@ interface ChatSidebarProps {
   isMobile?: boolean;
   isOpen?: boolean;
   onClose?: () => void;
+  refreshTrigger?: number;
 }
 
 export default function ChatSidebar({
@@ -52,6 +53,7 @@ export default function ChatSidebar({
   isMobile = false,
   isOpen = true,
   onClose,
+  refreshTrigger,
 }: ChatSidebarProps) {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [isLoadingSessions, setIsLoadingSessions] = useState(false);
@@ -72,7 +74,7 @@ export default function ChatSidebar({
         .from("chat_sessions")
         .select("*")
         .eq("user_id", user.id)
-        .order("updated_at", { ascending: false });
+        .order("last_message_at", { ascending: false });
 
       if (error) {
         console.error("Error loading sessions:", error);
@@ -181,14 +183,109 @@ export default function ChatSidebar({
     }
   };
 
+  // Create new session method
+  const createNewSession = async (messages: Message[]): Promise<string | null> => {
+    try {
+      const supabase = createClient();
+      const { data: { user }, } = await supabase.auth.getUser();
+      if (!user) { console.error("No authenticated user"); return null; }
+
+      const firstUserMessage = messages.find(m => m.role === "user");
+      const sessionName = firstUserMessage ? 
+        firstUserMessage.content.slice(0, 50) + (firstUserMessage.content.length > 50 ? "..." : "") : 
+        "New Chat";
+
+      const { data, error } = await supabase
+        .from("chat_sessions")
+        .insert({
+          user_id: user.id,
+          session_name: sessionName,
+          messages: messages,
+          last_message_at: new Date().toISOString()
+        })
+        .select()
+        .single();
+
+      if (error) {
+        console.error("Error creating new session:", error);
+        return null;
+      }
+
+      const newSession: ChatSession = {
+        id: data.id,
+        user_id: data.user_id,
+        session_name: data.session_name,
+        messages: data.messages,
+        created_at: data.created_at,
+        updated_at: data.updated_at,
+        last_message_at: data.last_message_at
+      };
+
+      setSessions(prev => [newSession, ...prev]);
+      return data.id;
+    } catch (error) {
+      console.error("Error creating new session:", error);
+      return null;
+    }
+  };
+
+  // Update existing session method
+  const updateSession = async (sessionId: string, messages: Message[]): Promise<boolean> => {
+    try {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("chat_sessions")
+        .update({
+          messages: messages,
+          last_message_at: new Date().toISOString()
+        })
+        .eq("id", sessionId);
+
+      if (error) {
+        console.error("Error updating session:", error);
+        return false;
+      }
+
+      setSessions(prev => prev.map(session => 
+        session.id === sessionId 
+          ? { ...session, messages, last_message_at: new Date().toISOString() }
+          : session
+      ));
+      return true;
+    } catch (error) {
+      console.error("Error updating session:", error);
+      return false;
+    }
+  };
+
   useEffect(() => {
     loadSessions();
+  }, []);
+
+  // Reload sessions when refreshTrigger changes
+  useEffect(() => {
+    if (refreshTrigger) {
+      loadSessions();
+    }
+  }, [refreshTrigger]);
+
+  // Expose methods to window object for access by CFO chatbot
+  useEffect(() => {
+    (window as any).chatSidebarMethods = {
+      createNewSession,
+      updateSession,
+      loadSessions
+    };
+
+    return () => {
+      delete (window as any).chatSidebarMethods;
+    };
   }, []);
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-50">
+      <div className="flex items-center justify-between p-4 ">
         {!isCollapsed && (
           <h2 className="text-sm font-medium text-foreground flex items-center gap-2">
             <MessageCircle className="h-4 w-4 text-muted-foreground" />
@@ -223,10 +320,10 @@ export default function ChatSidebar({
 
       {/* New Chat Button */}
       {!isCollapsed && (
-        <div className="p-3 border-b border-gray-50">
+        <div className="p-3 border-gray-50">
           <Button
             onClick={onNewSession}
-            className="w-full bg-muted hover:bg-secondary text-foreground border border-border rounded-lg py-2.5 px-3 text-left flex items-center gap-2 transition-colors text-sm font-medium"
+            className="w-full bg-muted hover:bg-secondary text-foreground  rounded-lg py-2.5 px-3 text-left flex items-center gap-2 transition-colors text-sm font-medium"
           >
             <Plus className="h-4 w-4" />
             <span>New Chat</span>
@@ -376,7 +473,7 @@ export default function ChatSidebar({
 
         {/* Mobile Sidebar */}
         <div
-          className={`fixed left-0 top-0 h-full bg-white border-r border-gray-100 z-50 transform transition-transform duration-300 ease-in-out md:hidden ${
+          className={`fixed left-0 top-0 h-full bg-white  border-gray-100 z-50 transform transition-transform duration-300 ease-in-out md:hidden ${
             isOpen ? "translate-x-0" : "-translate-x-full"
           } ${isCollapsed ? "w-12" : "w-80 sm:w-96"}`}
         >
@@ -389,7 +486,7 @@ export default function ChatSidebar({
   // Desktop version
   return (
     <div
-      className={`bg-white border-r border-gray-100 transition-all duration-300 ease-in-out hidden md:block ${
+      className={`bg-white  border-gray-100 transition-all duration-300 ease-in-out hidden md:block ${
         isCollapsed ? "w-12" : "w-80 lg:w-72"
       }`}
     >

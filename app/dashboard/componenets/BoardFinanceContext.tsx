@@ -120,7 +120,7 @@ interface BoardFinanceContextType {
 }
 
 // Create the context with default values
-const BoardFinanceContext = createContext<BoardFinanceContextType>({
+export const BoardFinanceContext = createContext<BoardFinanceContextType>({
   financialData: null,
   selectedPeriod: {
     startMonth: "january-2024",
@@ -309,7 +309,7 @@ export function BoardFinanceProvider({
                 1000 * (retryCount + 1)
               );
               return;
-            }
+            }  
 
             // Fallback to demo data if fetch fails after retries
             console.log("Falling back to demo data due to fetch error");
@@ -342,6 +342,7 @@ export function BoardFinanceProvider({
             "Available periods:",
             Object.keys(financeData.data.financial_data)
           );
+
           const firstPeriodData = Object.values(
             financeData.data.financial_data
           )[0];

@@ -27,6 +27,8 @@ interface AccountsTableProps {
   error: string | null;
 }
 
+
+
 export default function AccountsTable({
   data,
   loading,

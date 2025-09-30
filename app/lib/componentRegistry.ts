@@ -207,6 +207,28 @@ export const COMPONENT_REGISTRY: ComponentInfo[] = [
     priority: 'low'
   },
 
+  // Cash Flow & Balance Components
+  {
+    id: 'cashflow',
+    name: 'Cash Flow Analysis',
+    description: 'Cash flow statement analysis showing cash inflows and outflows',
+    dataRequirements: ['Operating Cash Flow', 'Investing Cash Flow', 'Financing Cash Flow'],
+    useCases: ['Cash flow analysis', 'Cash position review', 'Cash movements analysis', 'Liquidity assessment'],
+    exampleQueries: ['Show cash flow', 'Cash flow analysis', 'Cash position', 'Cash movements'],
+    category: 'chart',
+    priority: 'high'
+  },
+  {
+    id: 'balance',
+    name: 'Balance Sheet Analysis',
+    description: 'Balance sheet analysis showing assets, liabilities, and equity',
+    dataRequirements: ['Assets', 'Liabilities', 'Equity'],
+    useCases: ['Financial position analysis', 'Asset and liability review', 'Balance sheet analysis', 'Financial position overview'],
+    exampleQueries: ['Show balance sheet', 'Financial position', 'Assets and liabilities', 'Balance analysis'],
+    category: 'chart',
+    priority: 'high'
+  },
+
   // Advanced Analysis Charts
   {
     id: 'yearly_performance',
@@ -277,6 +299,122 @@ export const COMPONENT_REGISTRY: ComponentInfo[] = [
     dataRequirements: ['Efficiency Metrics'],
     useCases: ['Efficiency KPI summary', 'Efficiency table', 'Turnover table'],
     exampleQueries: ['Efficiency table', 'Efficiency KPIs', 'Turnover table'],
+    category: 'chart',
+    priority: 'low'
+  },
+
+  // Advanced Components
+  {
+    id: 'profitability_graph',
+    name: 'Profitability Graph',
+    description: 'Advanced profitability analysis with revenue vs costs breakeven analysis',
+    dataRequirements: ['Revenue', 'Costs', 'Profit Margins'],
+    useCases: ['Profitability trends', 'Breakeven analysis', 'Advanced margin analysis', 'Profitability visualization'],
+    exampleQueries: ['Show profitability graph', 'Breakeven analysis', 'Advanced profitability', 'Profitability trends'],
+    category: 'chart',
+    priority: 'medium'
+  },
+  {
+    id: 'metrics_group',
+    name: 'Metrics Group',
+    description: 'Comprehensive financial metrics aggregation and analysis',
+    dataRequirements: ['Multiple Financial Metrics'],
+    useCases: ['Comprehensive metrics overview', 'Financial health summary', 'Metrics aggregation', 'Overall performance'],
+    exampleQueries: ['Show metrics group', 'Financial overview', 'Comprehensive metrics', 'Overall performance'],
+    category: 'chart',
+    priority: 'high'
+  },
+  {
+    id: 'future_outlook',
+    name: 'Future Outlook',
+    description: 'Future projections and strategic outlook analysis',
+    dataRequirements: ['Historical Data', 'Projections'],
+    useCases: ['Future planning', 'Strategic outlook', 'Projections analysis', 'Forward-looking insights'],
+    exampleQueries: ['Show future outlook', 'Strategic outlook', 'Future projections', 'Forward planning'],
+    category: 'chart',
+    priority: 'medium'
+  },
+
+  // Advanced Charts
+  {
+    id: 'advanced_revenue_chart',
+    name: 'Advanced Revenue Chart',
+    description: 'Advanced revenue analysis with detailed insights and breakdowns',
+    dataRequirements: ['Revenue', 'Sales Data'],
+    useCases: ['Advanced revenue analysis', 'Detailed sales insights', 'Revenue breakdown', 'Sophisticated revenue analysis'],
+    exampleQueries: ['Advanced revenue analysis', 'Detailed revenue chart', 'Revenue insights', 'Sophisticated revenue analysis'],
+    category: 'chart',
+    priority: 'medium'
+  },
+  {
+    id: 'advanced_expenses_chart',
+    name: 'Advanced Expenses Chart',
+    description: 'Advanced expenses analysis with detailed breakdown and insights',
+    dataRequirements: ['Operating Expenses', 'Cost Data'],
+    useCases: ['Advanced expense analysis', 'Detailed cost insights', 'Expense breakdown', 'Sophisticated expense analysis'],
+    exampleQueries: ['Advanced expense analysis', 'Detailed expense chart', 'Expense insights', 'Sophisticated expense analysis'],
+    category: 'chart',
+    priority: 'medium'
+  },
+  {
+    id: 'advanced_cogs_chart',
+    name: 'Advanced COGS Chart',
+    description: 'Advanced cost of goods sold analysis with detailed insights',
+    dataRequirements: ['COGS', 'Product Cost Data'],
+    useCases: ['Advanced COGS analysis', 'Detailed cost insights', 'COGS breakdown', 'Sophisticated cost analysis'],
+    exampleQueries: ['Advanced COGS analysis', 'Detailed COGS chart', 'COGS insights', 'Sophisticated cost analysis'],
+    category: 'chart',
+    priority: 'medium'
+  },
+  {
+    id: 'advanced_gl_account_chart',
+    name: 'Advanced GL Account Chart',
+    description: 'Advanced general ledger account analysis with sophisticated insights',
+    dataRequirements: ['GL Account Data', 'Account Details'],
+    useCases: ['Advanced GL analysis', 'Detailed account insights', 'GL breakdown', 'Sophisticated account analysis'],
+    exampleQueries: ['Advanced GL analysis', 'Detailed GL chart', 'GL insights', 'Sophisticated account analysis'],
+    category: 'chart',
+    priority: 'low'
+  },
+  {
+    id: 'advanced_gl_account_comparison',
+    name: 'Advanced GL Account Comparison',
+    description: 'Advanced general ledger account comparison with sophisticated analysis',
+    dataRequirements: ['GL Account Data', 'Comparison Data'],
+    useCases: ['Advanced GL comparison', 'Detailed comparison insights', 'GL benchmarking', 'Sophisticated comparison analysis'],
+    exampleQueries: ['Advanced GL comparison', 'Detailed comparison chart', 'GL benchmarking', 'Sophisticated comparison analysis'],
+    category: 'chart',
+    priority: 'low'
+  },
+
+  // Special Blocks
+  {
+    id: 'financial_summary_block',
+    name: 'Financial Summary Block',
+    description: 'Comprehensive financial summary with key metrics and insights',
+    dataRequirements: ['Financial Data', 'Key Metrics'],
+    useCases: ['Financial summary', 'Executive summary', 'Key insights', 'Financial overview'],
+    exampleQueries: ['Show financial summary', 'Executive summary', 'Key financial insights', 'Financial overview'],
+    category: 'chart',
+    priority: 'high'
+  },
+  {
+    id: 'performance_insights_block',
+    name: 'Performance Insights Block',
+    description: 'Advanced performance insights with detailed analysis and recommendations',
+    dataRequirements: ['Performance Data', 'Analytics'],
+    useCases: ['Performance insights', 'Analytics summary', 'Performance recommendations', 'Advanced insights'],
+    exampleQueries: ['Show performance insights', 'Analytics summary', 'Performance recommendations', 'Advanced insights'],
+    category: 'chart',
+    priority: 'medium'
+  },
+  {
+    id: 'data_overview_block',
+    name: 'Data Overview Block',
+    description: 'Comprehensive data overview with key statistics and data quality insights',
+    dataRequirements: ['Data Statistics', 'Data Quality'],
+    useCases: ['Data overview', 'Data quality assessment', 'Data statistics', 'Data insights'],
+    exampleQueries: ['Show data overview', 'Data quality assessment', 'Data statistics', 'Data insights'],
     category: 'chart',
     priority: 'low'
   },

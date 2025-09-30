@@ -174,6 +174,10 @@ export function FinanceDataProvider({
       // Update the financial data with the processed data
       setFinancialData(processedData);
       console.log("Updated financial data with account information");
+    } else if (initialFinancialData && Object.keys(accountsById).length === 0) {
+      // Fallback: Set financial data directly if no accounts data available (for chatbot context)
+      console.log("Setting initial financial data directly (no accounts data available)");
+      setFinancialData(initialFinancialData);
     }
   }, [initialFinancialData, accountsById]);
 

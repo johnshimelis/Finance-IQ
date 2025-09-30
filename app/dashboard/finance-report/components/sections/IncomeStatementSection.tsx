@@ -226,11 +226,18 @@ export default function IncomeStatementSection({
 
   // Get current period data from context based on selectedPeriod
   const getCurrentPeriodData = React.useMemo(() => {
+    console.log('📊 Income Statement Section - Context data available:', !!contextFinancialData);
+    console.log('📊 Income Statement Section - Selected period:', selectedPeriod);
+    console.log('📊 Income Statement Section - Available data keys:', contextFinancialData ? Object.keys(contextFinancialData) : 'No data');
+    
     if (!contextFinancialData) return null;
 
     // Get the data for the currently selected period
     const currentPeriodKey = getCurrentPeriodKey(selectedPeriod);
+    console.log('📊 Income Statement Section - Current period key:', currentPeriodKey);
+    
     const currentPeriodData = contextFinancialData[currentPeriodKey];
+    console.log('📊 Income Statement Section - Current period data:', currentPeriodData ? currentPeriodData.length : 0, 'items');
 
     if (!currentPeriodData || currentPeriodData.length === 0) {
       const pending = isPeriodPending?.(currentPeriodKey);

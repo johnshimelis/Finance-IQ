@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     const company = searchParams.get("company"); // This is the account ID from NetSuite
 
     // Handle authorization errors
-    if (error) {
+    if(error){
       console.error("NetSuite authorization error:", error, error_description);
       return NextResponse.redirect(
         new URL(

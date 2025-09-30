@@ -83,9 +83,12 @@ export default function NetSuiteConnectionStatus({
     setError(null);
 
     try {
-      const params = new URLSearchParams({
-        returnTo: "/dashboard/settings",
-      });
+      const params = new URLSearchParams();
+      params.set('returnTo', '/dashboard/settings');
+      if (selectedInstance?.id) params.set('instanceId', selectedInstance.id);
+      if (selectedInstance?.netsuite_company) params.set('instanceCompany', selectedInstance.netsuite_company);
+      if (selectedInstance?.netsuite_entity) params.set('instanceEntity', selectedInstance.netsuite_entity); 
+      if (selectedInstance?.netsuite_role) params.set('instanceRole', selectedInstance.netsuite_role);
       window.location.href = `/api/auth/netsuite/authorize?${params.toString()}`;
     } catch (err) {
       setError("Failed to initiate NetSuite connection");

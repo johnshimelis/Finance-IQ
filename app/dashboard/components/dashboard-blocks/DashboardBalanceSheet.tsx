@@ -36,6 +36,20 @@ export default function DashboardBalanceSheet({
 }: DashboardBalanceSheetProps) {
   const { financialData, selectedPeriod } = useBoardFinanceContext();
 
+  // 🔍 DEBUG: Check what data we're receiving
+  console.log('📊 DashboardBalanceSheet - Financial data received:', !!financialData);
+  console.log('📊 DashboardBalanceSheet - Data periods:', financialData ? Object.keys(financialData) : 'No data');
+  console.log('📊 DashboardBalanceSheet - Selected period:', selectedPeriod);
+  if (financialData) {
+    Object.keys(financialData).forEach(period => {
+      console.log(`📊 Period ${period}: ${financialData[period]?.length || 0} items`);
+      if (financialData[period] && financialData[period].length > 0) {
+        console.log(`📊 Sample account types in ${period}:`, [...new Set(financialData[period].map((item: any) => item.account_type))]);
+        console.log(`📊 Sample accounts in ${period}:`, financialData[period].slice(0, 3));
+      }
+    });
+  }
+
   // Calculate balance sheet data across all periods
   const balanceSheetData = useMemo(() => {
     if (!financialData) return null;
@@ -90,6 +104,8 @@ export default function DashboardBalanceSheet({
       if (!period) return;
 
       const periodData = financialData[period.key];
+      console.log(`🔍 DashboardBalanceSheet - Processing period: ${period.key}`);
+      console.log(`🔍 DashboardBalanceSheet - Period data items: ${periodData?.length || 0}`);
 
       // Current Assets (Cash, Accounts Receivable, Inventory, etc.)
       const currentAssets = periodData
@@ -114,6 +130,7 @@ export default function DashboardBalanceSheet({
             sum + Math.abs(parseFloat(item.balance || 0)),
           0
         );
+      console.log(`🔍 DashboardBalanceSheet - Current assets for ${period.key}: ${currentAssets}`);
       aggregatedData.assets.current += currentAssets;
 
       // Non-Current Assets (Fixed Assets, Long-term investments, etc.)
@@ -136,6 +153,7 @@ export default function DashboardBalanceSheet({
             sum + Math.abs(parseFloat(item.balance || 0)),
           0
         );
+      console.log(`🔍 DashboardBalanceSheet - Non-current assets for ${period.key}: ${nonCurrentAssets}`);
       aggregatedData.assets.nonCurrent += nonCurrentAssets;
 
       // Current Liabilities (Accounts Payable, Short-term debt, etc.)
@@ -158,6 +176,7 @@ export default function DashboardBalanceSheet({
             sum + Math.abs(parseFloat(item.balance || 0)),
           0
         );
+      console.log(`🔍 DashboardBalanceSheet - Current liabilities for ${period.key}: ${currentLiabilities}`);
       aggregatedData.liabilities.current += currentLiabilities;
 
       // Non-Current Liabilities (Long-term debt, etc.)
@@ -177,6 +196,7 @@ export default function DashboardBalanceSheet({
             sum + Math.abs(parseFloat(item.balance || 0)),
           0
         );
+      console.log(`🔍 DashboardBalanceSheet - Non-current liabilities for ${period.key}: ${nonCurrentLiabilities}`);
       aggregatedData.liabilities.nonCurrent += nonCurrentLiabilities;
     });
 
@@ -190,6 +210,16 @@ export default function DashboardBalanceSheet({
     // Equity = Assets - Liabilities
     aggregatedData.equity.total =
       aggregatedData.assets.total - aggregatedData.liabilities.total;
+
+    console.log('🔍 DashboardBalanceSheet - Final calculated totals:', {
+      currentAssets: aggregatedData.assets.current,
+      nonCurrentAssets: aggregatedData.assets.nonCurrent,
+      totalAssets: aggregatedData.assets.total,
+      currentLiabilities: aggregatedData.liabilities.current,
+      nonCurrentLiabilities: aggregatedData.liabilities.nonCurrent,
+      totalLiabilities: aggregatedData.liabilities.total,
+      totalEquity: aggregatedData.equity.total
+    });
 
     return aggregatedData;
   }, [financialData]);
