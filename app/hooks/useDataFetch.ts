@@ -23,6 +23,9 @@ interface FetchParams {
   instanceId?: string;
 }
 
+
+
+
 export function useDataFetch<T>(options: UseDataFetchOptions<T> = {}) {
   const [data, setData] = useState<T | null>(options.initialData || null);
   const [loading, setLoading] = useState(false);
@@ -46,7 +49,7 @@ export function useDataFetch<T>(options: UseDataFetchOptions<T> = {}) {
 
     if (!backgroundOperation) {
       setLoading(true);
-      setError(null);          
+      setError(null);
     }
 
     try {
@@ -79,7 +82,7 @@ export function useDataFetch<T>(options: UseDataFetchOptions<T> = {}) {
         } else {
           // Handle other errors normally
           setError(result.error);
-          
+
           if (!backgroundOperation && !options.disableAutoNotifications) {
             if (result.error.includes('Failed to fetch') || result.error.includes('network')) {
               showDataFetchError(result.error, 'fetch data', options.source || 'data-fetch');
@@ -91,13 +94,13 @@ export function useDataFetch<T>(options: UseDataFetchOptions<T> = {}) {
               showDataFetchError(result.error, 'fetch data', options.source || 'data-fetch');
             }
           }
-          
+
           options.onError?.(result.error);
           return { success: false, error: result.error };
         }
       } else if (result.data) {
         setData(result.data);
-        
+
         // Show success notification for important operations
         if (!backgroundOperation && !options.disableAutoNotifications && options.source) {
           // Only show success for significant operations
@@ -105,33 +108,33 @@ export function useDataFetch<T>(options: UseDataFetchOptions<T> = {}) {
             // Success notifications are handled by the calling component
           }
         }
-        
+
         options.onSuccess?.(result.data);
-        
-        return { 
-          success: true, 
+
+        return {
+          success: true,
           data: result.data,
           isBackgroundOperation: backgroundOperation,
           operationId
         };
       }
-      
+
       if (backgroundOperation && operationId) {
         activeBackgroundOperations.current.delete(operationId);
       }
-      
+
       return { success: false, error: 'No data returned' };
     } catch (err) {
       if (!backgroundOperation) {
         setLoading(false);
       }
-      
+
       if (backgroundOperation && operationId) {
         activeBackgroundOperations.current.delete(operationId);
       }
-      
+
       const errMsg = err instanceof Error ? err.message : 'An unknown error occurred';
-      
+
       // Handle NetSuite errors gracefully - don't set them as errors, just show notifications
       if (errMsg.includes('NetSuite') || errMsg.includes('netsuite')) {
         // Show NetSuite notification but don't treat as an error
@@ -143,7 +146,7 @@ export function useDataFetch<T>(options: UseDataFetchOptions<T> = {}) {
       } else {
         // Handle other errors normally
         setError(errMsg);
-        
+
         if (!backgroundOperation && !options.disableAutoNotifications) {
           if (errMsg.includes('Failed to fetch') || errMsg.includes('network')) {
             showDataFetchError(errMsg, 'fetch data', options.source || 'data-fetch');
@@ -155,7 +158,7 @@ export function useDataFetch<T>(options: UseDataFetchOptions<T> = {}) {
             showDataFetchError(errMsg, 'fetch data', options.source || 'data-fetch');
           }
         }
-        
+
         options.onError?.(errMsg);
         return { success: false, error: errMsg };
       }
@@ -186,4 +189,4 @@ export function useDataFetch<T>(options: UseDataFetchOptions<T> = {}) {
     cancelBackgroundOperation,
     activeBackgroundOperations: [...activeBackgroundOperations.current]
   };
-} 
+}

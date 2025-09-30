@@ -633,11 +633,7 @@ export default function UpdateSourceData() {
                 setLastUpdated("In progress");
                 setLastUpdatedFull(inProgressLastUpdated);
               } catch (saveErr) {
-                console.error(
-                  "Incremental save failed for",
-                  monthYear,
-                  saveErr
-                );
+                console.error(`🔍 SUPABASE STORAGE - Incremental save failed for ${monthYear}:`, saveErr);
               }
             }
           } catch (err) {

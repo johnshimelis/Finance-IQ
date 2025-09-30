@@ -164,7 +164,6 @@ async function refreshAccessToken(refreshToken: string, accountId: string) {
     if (!clientId) {
       throw new Error("Missing NetSuite Client ID");
     }
-
     if (!clientSecret) {
       throw new Error("Missing NetSuite Client Secret");
     }
@@ -197,10 +196,11 @@ async function refreshAccessToken(refreshToken: string, accountId: string) {
   } catch (error: any) {
     console.error("Token refresh error:", {
       message: error.message,
-      response: error.response?.data,
       status: error.response?.status,
       statusText: error.response?.statusText,
       url: error.config?.url,
+      response: error.response?.data,
+      accountId, // keep context for debugging
     });
     return {
       success: false,

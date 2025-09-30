@@ -5,6 +5,8 @@ import { useDataFetch } from "../hooks/useDataFetch";
 import AccountsTable from "./AccountsTable";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 
+
+
 export default function ClientAccountsExample() {
   const [searchQuery, setSearchQuery] = useState("");
   const { selectedInstance } = useNetSuiteInstance();
@@ -47,6 +49,10 @@ export default function ClientAccountsExample() {
       instanceId: selectedInstance?.id,
     });
   };
+
+  useEffect(() => {
+    console.log("data", data , "selectedInstance", selectedInstance);
+  }, [data]);
 
   return (
     <div className="space-y-6">

@@ -66,6 +66,7 @@ function FormattedMessage({
   renderCharts = true, // <-- NEW
   userQuery,
   availableMonths,
+  financialData, // <-- NEW: Add financial data parameter
 }: {
   content: string;
   messageId?: string;
@@ -74,6 +75,7 @@ function FormattedMessage({
   renderCharts?: boolean; // <-- NEW
   userQuery?: string;
   availableMonths?: string[];
+  financialData?: any; // <-- NEW: Add financial data parameter
 }) {
   const parseMarkdown = (text: string): string => {
     let html = text;
@@ -298,10 +300,16 @@ function FormattedMessage({
 
   // Extract chart and dashboard requests from function calls AND smart content detection
   const functionChartRequests = functionCalls
-    ? extractChartRequests(functionCalls)
+    ? extractChartRequests(functionCalls).map(chart => ({
+        ...chart,
+        data: financialData, // <-- NEW: Add financial data to function chart requests
+      }))
     : [];
   const functionDashboardRequests = functionCalls
-    ? extractDashboardRequests(functionCalls)
+    ? extractDashboardRequests(functionCalls).map(dashboard => ({
+        ...dashboard,
+        data: financialData, // <-- NEW: Add financial data to function dashboard requests
+      }))
     : [];
 
   // Extract period information from function calls
@@ -319,7 +327,10 @@ function FormattedMessage({
   console.groupEnd();
 
   // Smart detection: analyze content to determine if charts should be shown
-  const detectedCharts = detectChartsFromContent(content);
+  const detectedCharts = detectChartsFromContent(content).map(chart => ({
+    ...chart,
+    data: financialData, // <-- NEW: Add financial data to detected charts
+  }));
 
   // 🔍 DEBUG LOGGING - Smart Detection Analysis
   console.group("🧠 Smart Detection Analysis");
@@ -397,6 +408,7 @@ function FormattedMessage({
             },
             context: selection.reasoning,
             priority: selection.priority,
+            data: financialData, // <-- NEW: Add financial data to chart request
           };
           console.log(
             `📊 Converting LLM chart selection:`,
@@ -416,6 +428,7 @@ function FormattedMessage({
             layout: "grid" as const,
             focus: selection.reasoning,
             priority: selection.priority,
+            data: financialData, // <-- NEW: Add financial data to dashboard request
           };
           console.log(
             `📈 Converting LLM dashboard selection:`,
@@ -853,6 +866,9 @@ export default function CFOChatbot() {
   // Mobile sidebar state
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
+  // Chat history refresh trigger
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Get NetSuite instance context
@@ -941,7 +957,7 @@ export default function CFOChatbot() {
       const welcomeMessage: Message = {
         id: `welcome-${Date.now()}`,
         role: "assistant",
-        content: `Hi! I'm your AI CFO advisor for ${financialContext.companyName}. 
+        content: `Hi! I'm your AI CFO advisor for  FinanceIQ
 
 I have access to your synced financial data. Ask me anything about your finances!`,
         timestamp: new Date(),
@@ -1164,6 +1180,8 @@ I have access to your synced financial data. Ask me anything about your finances
             currentSessionId,
             messages
           );
+          // Trigger sidebar refresh
+          setRefreshTrigger(prev => prev + 1);
         }
       } else {
         // Create new session only when user has sent a message
@@ -1177,6 +1195,8 @@ I have access to your synced financial data. Ask me anything about your finances
           if (newSessionId) {
             setCurrentSessionId(newSessionId);
             setIsNewSession(false); // No longer a new unsaved session
+            // Trigger sidebar refresh
+            setRefreshTrigger(prev => prev + 1);
           }
         }
       }
@@ -1512,12 +1532,13 @@ I have access to your synced financial data. Ask me anything about your finances
             isMobile={isMobile}
             isOpen={isMobileSidebarOpen}
             onClose={() => setIsMobileSidebarOpen(false)}
+            refreshTrigger={refreshTrigger}
           />
 
           {/* Main Chat Area */}
           <div className="flex-1 chat-container">
             {/* Header */}
-            <div className="flex-shrink-0 flex items-center justify-between px-6 pt-4 pb-4 border-b border-gray-50 mobile-chat-header">
+            <div className="flex-shrink-0 flex items-center justify-between px-6 pt-4 pb-4  border-gray-50 mobile-chat-header">
               <div className="flex items-center gap-3">
                 {/* Mobile Menu Button */}
                 {isMobile && (
@@ -1615,14 +1636,14 @@ I have access to your synced financial data. Ask me anything about your finances
                       <div
                         className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
                           message.role === "user"
-                            ? "bg-[#0074C7] text-white"
+                            ? "bg-[#222324] text-white"
                             : "bg-secondary dark:bg-gray-600 text-muted-foreground"
                         }`}
                       >
                         {message.role === "user" ? (
-                          <User className="h-4 w-4" />
+                          <User className="h-6 w-6" />
                         ) : (
-                          <Bot className="h-4 w-4" />
+                          <Bot className="h-6 w-6" />
                         )}
                       </div>
 
@@ -1630,7 +1651,7 @@ I have access to your synced financial data. Ask me anything about your finances
                         <div
                           className={`rounded-2xl px-4 py-3 relative transition-all duration-200 w-full overflow-hidden ${
                             message.role === "user"
-                              ? "bg-[#0074C7] text-white"
+                              ? "bg-[#222222] text-white"
                               : "bg-muted text-foreground border border-gray-100 dark:border-gray-600 hover:border-border dark:hover:border-gray-500 hover:bg-secondary/70 dark:hover:bg-gray-600/70"
                           }`}
                         >
@@ -1656,6 +1677,7 @@ I have access to your synced financial data. Ask me anything about your finances
                                         )
                                       : []
                                   }
+                                  financialData={financialContext?.financialData} // <-- NEW: Pass financial data
                                 />
                               </>
                             ) : editingMessageId === message.id ? (
@@ -1716,6 +1738,8 @@ I have access to your synced financial data. Ask me anything about your finances
                                 : "text-muted-foreground"
                             }`}
                           >
+
+
                             {message.timestamp instanceof Date
                               ? message.timestamp.toLocaleTimeString()
                               : new Date(
@@ -1794,7 +1818,7 @@ I have access to your synced financial data. Ask me anything about your finances
                 <div className="flex justify-start">
                   <div className="flex items-start gap-3">
                     <div className="flex-shrink-0 w-8 h-8 rounded-full bg-secondary text-muted-foreground flex items-center justify-center">
-                      <Bot className="h-4 w-4" />
+                      <Bot className="h-6 w-6" />
                     </div>
                     <div className="bg-muted border border-border rounded-lg px-4 py-3">
                       <div className="flex items-center gap-2">
@@ -1836,6 +1860,7 @@ I have access to your synced financial data. Ask me anything about your finances
                             content={streamingMessage}
                             isDemoMode={isDemoMode}
                             renderCharts={false} // <-- NEW
+                            financialData={financialContext?.financialData} // <-- NEW: Pass financial data
                           />
                           <div className="inline-block w-2 h-4 bg-gray-600 animate-pulse ml-1"></div>
                         </div>

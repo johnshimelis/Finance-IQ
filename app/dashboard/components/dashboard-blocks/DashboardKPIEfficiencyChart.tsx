@@ -75,6 +75,11 @@ export default function DashboardKPIEfficiencyChart({
 }: DashboardKPIEfficiencyChartProps) {
   const { financialData, selectedPeriod } = useBoardFinanceContext();
 
+  // 🔍 DEBUG: Log what data we're receiving
+  console.log('📊 DashboardKPIEfficiencyChart - Financial data available:', !!financialData);
+  console.log('📊 DashboardKPIEfficiencyChart - Data keys:', financialData ? Object.keys(financialData) : 'No data');
+  console.log('📊 DashboardKPIEfficiencyChart - Selected period:', selectedPeriod);
+
   // Use chartConfig.kpisToShow if available, otherwise show all KPIs by default
   const [selectedKPIs, setSelectedKPIs] = useState<string[]>(
     chartConfig?.kpisToShow || [

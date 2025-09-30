@@ -71,6 +71,11 @@ export default function DashboardKPILiquidityChart({
 }: DashboardKPILiquidityChartProps) {
   const { financialData, selectedPeriod } = useBoardFinanceContext();
 
+  // 🔍 DEBUG: Log what data we're receiving
+  console.log('📊 DashboardKPILiquidityChart - Financial data available:', !!financialData);
+  console.log('📊 DashboardKPILiquidityChart - Data keys:', financialData ? Object.keys(financialData) : 'No data');
+  console.log('📊 DashboardKPILiquidityChart - Selected period:', selectedPeriod);
+
   // Use chartConfig.kpisToShow if available, otherwise show all KPIs by default
   const [selectedKPIs, setSelectedKPIs] = useState<string[]>(
     chartConfig?.kpisToShow || ["currentRatio", "quickRatio", "workingCapital"]

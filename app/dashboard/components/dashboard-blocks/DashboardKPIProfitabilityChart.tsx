@@ -71,6 +71,11 @@ export default function DashboardKPIProfitabilityChart({
 }: DashboardKPIProfitabilityChartProps) {
   const { financialData, selectedPeriod } = useBoardFinanceContext();
 
+  // 🔍 DEBUG: Log what data we're receiving
+  console.log('📊 DashboardKPIProfitabilityChart - Financial data available:', !!financialData);
+  console.log('📊 DashboardKPIProfitabilityChart - Data keys:', financialData ? Object.keys(financialData) : 'No data');
+  console.log('📊 DashboardKPIProfitabilityChart - Selected period:', selectedPeriod);
+
   // Use chartConfig.kpisToShow if available, otherwise show all KPIs by default
   const [selectedKPIs, setSelectedKPIs] = useState<string[]>(
     chartConfig?.kpisToShow || [
@@ -89,7 +94,12 @@ export default function DashboardKPIProfitabilityChart({
 
   // Calculate profitability KPIs from financial data
   const calculateKPI = (data: any[], kpiId: string): number => {
-    if (!data || !Array.isArray(data)) return 0;
+    console.log(`📊 DashboardKPIProfitabilityChart - calculateKPI called for ${kpiId} with data:`, data ? data.length : 0, 'items');
+    
+    if (!data || !Array.isArray(data)) {
+      console.log('📊 DashboardKPIProfitabilityChart - No valid data array, returning 0');
+      return 0;
+    }
 
     const revenue = data
       .filter((item) => item.account_type === "Income")
@@ -102,6 +112,8 @@ export default function DashboardKPIProfitabilityChart({
     const expenses = data
       .filter((item) => item.account_type === "Expense")
       .reduce((sum, item) => sum + Math.abs(parseFloat(item.balance || 0)), 0);
+
+    console.log(`📊 DashboardKPIProfitabilityChart - Revenue: ${revenue}, COGS: ${cogs}, Expenses: ${expenses}`);
 
     const totalAssets = data
       .filter((item) => item.account_type === "Asset")
@@ -148,7 +160,10 @@ export default function DashboardKPIProfitabilityChart({
 
   // Generate data points for the selected KPI across the entire time period
   const generateKPIData = (kpiId: string): MetricData => {
+    console.log(`📊 DashboardKPIProfitabilityChart - generateKPIData called for ${kpiId}, financialData:`, !!financialData);
+    
     if (!financialData) {
+      console.log('📊 DashboardKPIProfitabilityChart - No financial data available, returning empty data');
       return {
         id: kpiId,
         label:
@@ -182,10 +197,15 @@ export default function DashboardKPIProfitabilityChart({
     }
 
     // Get all available periods and sort them chronologically
-    const availablePeriods = Object.keys(financialData)
+    const allKeys = Object.keys(financialData);
+    console.log('📊 DashboardKPIProfitabilityChart - All data keys:', allKeys);
+    
+    const availablePeriods = allKeys
       .filter((key) => {
         const parts = key.split("-");
-        return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]));
+        const isValid = parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]));
+        console.log(`📊 DashboardKPIProfitabilityChart - Key "${key}" valid:`, isValid);
+        return isValid;
       })
       .map((key) => {
         const [monthName, year] = key.split("-");
@@ -221,7 +241,9 @@ export default function DashboardKPIProfitabilityChart({
         if (!period) return null;
 
         const periodData = financialData[period.key];
+        console.log(`📊 DashboardKPIProfitabilityChart - Processing period ${period.key}:`, periodData ? periodData.length : 0, 'items');
         const value = calculateKPI(periodData, kpiId);
+        console.log(`📊 DashboardKPIProfitabilityChart - Calculated ${kpiId} value:`, value);
 
         return {
           date: period.date.toISOString(),

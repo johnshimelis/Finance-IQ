@@ -318,7 +318,7 @@ export default function UnifiedDashboard() {
                 className="px-6 py-4 bg-muted flex justify-between items-center cursor-pointer hover:bg-secondary"
               >
                 <h2 className="text-xl font-medium text-foreground">
-                  {section.title}
+                  {section.title} 
                 </h2>
                 <div className="flex items-center">
                   {isExpanded ? (
@@ -354,6 +354,8 @@ export default function UnifiedDashboard() {
                   )}
                 </div>
               </div>
+
+
 
               {isExpanded && (
                 <div className="px-6 py-4">

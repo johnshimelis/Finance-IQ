@@ -12,7 +12,7 @@ import Placeholder from "@/app/dashboard/componenets/placeholder";
 import KPIDashboard from "@/app/dashboard/componenets/kpi-dashboard";
 import Financials from "@/app/dashboard/componenets/financials";
 import Profitability from "@/app/components/profitability";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, DatabaseBackup } from "lucide-react";
 import AccountReclassification from "@/components/AccountReclassification";
 import FinancialDashboard from "@/components/financial-dashboard";
 import CashFlowOverall from "../componenets/cash-flow-overall";
@@ -27,7 +27,6 @@ export default function TablesPage() {
 
   // Check if we're in demo mode
   const isDemoMode = selectedInstance?.id === "demo-instance";
-
   // Monitor selectedInstance changes to update demo mode
   useEffect(() => {
     if (selectedInstance) {

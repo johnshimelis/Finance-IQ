@@ -127,6 +127,9 @@ export async function getFinancialDataForUser(
       .select("*")
       .eq("user_id", userId);
 
+      console.log("finance Data", query);
+
+
     if (instanceId && instanceId !== "undefined" && instanceId !== "null") {
       // Query for specific instance
       query = query.eq("instance_id", instanceId);
@@ -140,6 +143,7 @@ export async function getFinancialDataForUser(
     console.log("=== SUPABASE QUERY RESULT ===");
     console.log("Query error:", error);
     console.log("Data found:", !!data);
+    console.log("finance Data", data.financial_data);
     if (data) {
       console.log("Data keys:", Object.keys(data));
       console.log("Has financial_data property:", !!data.financial_data);
@@ -189,6 +193,7 @@ export async function deleteFinancialDataForUser(
     } else {
       query = query.is("instance_id", null);
     }
+
 
     const { data: existingData, error: fetchError } = await query.single();
 

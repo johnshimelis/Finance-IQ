@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { syncLast3MonthsData } from "@/app/utils/autoSyncUtils";
 import { useDataFetchOAuth2 } from "@/app/hooks/useDataFetchOAuth2";
 import { createClient } from "@/utils/supabase/client";
+import { Result } from "postcss";
 import NetSuiteExpirationBar from "@/components/netsuite-expiration-bar";
 import TokenRefreshDebugger from "@/app/components/TokenRefreshDebugger";
 
@@ -85,7 +86,6 @@ export default function SettingsPage() {
           }
         }
       );
-
       if (result.success) {
         console.log("Auto-sync completed successfully");
       } else {
@@ -187,7 +187,6 @@ export default function SettingsPage() {
                 </p>
               )}
             </div>
-
             <div className="w-full space-y-2">
               <div className="w-full bg-secondary rounded-full h-2">
                 <div
