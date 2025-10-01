@@ -127,8 +127,7 @@ export async function getFinancialDataForUser(
       .select("*")
       .eq("user_id", userId);
 
-      console.log("finance Data", query);
-
+    console.log("finance Data", query);
 
     if (instanceId && instanceId !== "undefined" && instanceId !== "null") {
       // Query for specific instance
@@ -194,7 +193,6 @@ export async function deleteFinancialDataForUser(
       query = query.is("instance_id", null);
     }
 
-
     const { data: existingData, error: fetchError } = await query.single();
 
     if (fetchError && fetchError.code !== "PGRST116") {
@@ -202,11 +200,10 @@ export async function deleteFinancialDataForUser(
       throw fetchError;
     }
 
-    // If no data exists for this user, throw error
+    // If no data exists for this user, consider it a successful "clear" operation
     if (!existingData) {
-      const error = new Error("No financial data found for this user");
-      (error as any).code = "PGRST116"; // Use the same code for consistency
-      throw error;
+      console.log("No financial data found for this user - nothing to clear");
+      return { success: true };
     }
 
     // Delete the user's financial data

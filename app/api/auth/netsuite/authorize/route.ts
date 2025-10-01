@@ -56,7 +56,13 @@ export async function GET(request: NextRequest) {
     const instanceCompany = searchParams.get("instanceCompany");
     const instanceEntity = searchParams.get("instanceEntity");
     const instanceRole = searchParams.get("instanceRole");
-    console.log("instanceRole line 59", instanceRole,instanceId,instanceCompany,instanceEntity);
+    console.log(
+      "instanceRole line 59",
+      instanceRole,
+      instanceId,
+      instanceCompany,
+      instanceEntity
+    );
 
     // Get environment variables
     const clientId = process.env.NETSUITE_CLIENT_ID;
@@ -110,18 +116,21 @@ export async function GET(request: NextRequest) {
     let authUrl: URL;
     if (instanceCompany && instanceEntity && instanceRole) {
       // Use instance-specific URL for targeted reconnection
+      console.log("instanceCompany line 113", instanceCompany);
       authUrl = new URL(
         `https://${instanceCompany}.app.netsuite.com/app/login/oauth2/authorize.nl`
       );
+
       console.log(
         "Using instance-specific URL for reconnection:",
         instanceCompany
       );
     } else {
-      // Use system URL for general authorization
       authUrl = new URL(
         "https://system.netsuite.com/app/login/oauth2/authorize.nl"
       );
+      // Use system URL for general authorization
+      console.log("TRYING TO GO TO SYSTEM URL");
       console.log("Using system URL for general authorization");
     }
 

@@ -119,6 +119,23 @@ export function NetSuiteInstanceProvider({
     setSelectedInstance(instance);
     // Persist selection to localStorage
     localStorage.setItem("selectedNetSuiteInstanceId", instance.id);
+
+    // Trigger Tables data sync when instance changes (if not demo)
+    if (instance.id !== "demo-instance") {
+      // Use a small delay to ensure the instance is properly set
+      setTimeout(() => {
+        // Broadcast instance change event for Tables sync
+        if (typeof window !== "undefined" && window.BroadcastChannel) {
+          const channel = new BroadcastChannel("netsuite-instance-change");
+          channel.postMessage({
+            type: "INSTANCE_CHANGED",
+            instanceId: instance.id,
+            instance: instance,
+          });
+          channel.close();
+        }
+      }, 100);
+    }
   };
 
   const refreshInstances = async () => {

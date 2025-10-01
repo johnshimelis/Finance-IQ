@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     const company = searchParams.get("company"); // This is the account ID from NetSuite
 
     // Handle authorization errors
-    if(error){
+    if (error) {
       console.error("NetSuite authorization error:", error, error_description);
       return NextResponse.redirect(
         new URL(
@@ -176,6 +176,7 @@ export async function GET(request: NextRequest) {
           token_type: tokenResponse.data.token_type || "Bearer",
           expires_in: tokenResponse.data.expires_in,
           scope: tokenResponse.data.scope,
+          refresh_token_issued_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         })
         .eq("id", existingToken.id);
@@ -194,6 +195,7 @@ export async function GET(request: NextRequest) {
           netsuite_company: company, // Store the account ID from callback URL
           netsuite_role: role, // Store the role from callback URL
           netsuite_entity: entity, // Store the entity from callback URL
+          refresh_token_issued_at: new Date().toISOString(),
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         });
