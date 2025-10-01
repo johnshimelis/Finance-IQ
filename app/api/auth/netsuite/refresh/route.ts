@@ -106,6 +106,7 @@ export async function POST(request: NextRequest) {
         refresh_token:
           refreshResult.data.refresh_token || tokenData.refresh_token,
         expires_in: refreshResult.data.expires_in,
+        refresh_token_issued_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       })
       .eq("id", tokenData.id);
