@@ -189,7 +189,6 @@ export default function UpdateSourceData() {
   const pendingMonthsRef = useRef<Set<string>>(new Set());
   const completedMonthsRef = useRef<Set<string>>(new Set());
   const incrementalSaveEnabled = true;
-  const [lastDateRange, setLastDateRange] = useState<string>("");
   const [connectionLoading, setConnectionLoading] = useState(false);
   const [disconnectModalOpen, setDisconnectModalOpen] = useState(false);
   const [disconnectLoading, setDisconnectLoading] = useState(false);
@@ -322,9 +321,11 @@ export default function UpdateSourceData() {
       parseInt(startYear),
       monthMap[startMonth.toLowerCase()]
     );
+    // Fix: Set endDate1 to the last day of the end month to ensure inclusivity
     const endDate1 = new Date(
       parseInt(endYear),
-      monthMap[endMonth.toLowerCase()]
+      monthMap[endMonth.toLowerCase()] + 1,
+      0
     );
 
     const months = [];
@@ -361,19 +362,15 @@ export default function UpdateSourceData() {
       return;
     }
 
-    // Check if date range has changed - if so, clear existing data
-    const currentDateRange = `${startDate}-${endDate}`;
-    if (lastDateRange !== currentDateRange) {
-      console.log("Date range changed, clearing existing data...");
-      try {
-        await deleteFinancialDataForUser(userId, selectedInstance?.id);
-        toast.info("Cleared existing data for new date range");
-      } catch (error) {
-        console.error("Failed to clear existing data:", error);
-        toast.error("Failed to clear existing data");
-        return;
-      }
-      setLastDateRange(currentDateRange);
+    // Always clear existing data before sync to ensure clean slate
+    console.log("Clearing existing data before sync...");
+    try {
+      await deleteFinancialDataForUser(userId, selectedInstance?.id);
+      console.log("Data cleared successfully before sync");
+    } catch (error) {
+      console.error("Failed to clear existing data:", error);
+      toast.error("Failed to clear existing data");
+      return;
     }
 
     if (!netsuiteConnected) {
@@ -529,19 +526,15 @@ export default function UpdateSourceData() {
       return;
     }
 
-    // Check if date range has changed - if so, clear existing data
-    const currentDateRange = `${startDate}-${endDate}`;
-    if (lastDateRange !== currentDateRange) {
-      console.log("Date range changed, clearing existing data...");
-      try {
-        await deleteFinancialDataForUser(userId, selectedInstance?.id);
-        toast.info("Cleared existing data for new date range");
-      } catch (error) {
-        console.error("Failed to clear existing data:", error);
-        toast.error("Failed to clear existing data");
-        return;
-      }
-      setLastDateRange(currentDateRange);
+    // Always clear existing data before sync to ensure clean slate
+    console.log("Clearing existing data before sync...");
+    try {
+      await deleteFinancialDataForUser(userId, selectedInstance?.id);
+      console.log("Data cleared successfully before sync");
+    } catch (error) {
+      console.error("Failed to clear existing data:", error);
+      toast.error("Failed to clear existing data");
+      return;
     }
 
     if (!netsuiteConnected) {
@@ -633,7 +626,10 @@ export default function UpdateSourceData() {
                 setLastUpdated("In progress");
                 setLastUpdatedFull(inProgressLastUpdated);
               } catch (saveErr) {
-                console.error(`🔍 SUPABASE STORAGE - Incremental save failed for ${monthYear}:`, saveErr);
+                console.error(
+                  `🔍 SUPABASE STORAGE - Incremental save failed for ${monthYear}:`,
+                  saveErr
+                );
               }
             }
           } catch (err) {
@@ -869,19 +865,15 @@ export default function UpdateSourceData() {
       return;
     }
 
-    // Check if date range has changed - if so, clear existing data
-    const currentDateRange = `${startDate}-${endDate}`;
-    if (lastDateRange !== currentDateRange) {
-      console.log("Date range changed during retry, clearing existing data...");
-      try {
-        await deleteFinancialDataForUser(userId, selectedInstance?.id);
-        toast.info("Cleared existing data for new date range");
-      } catch (error) {
-        console.error("Failed to clear existing data:", error);
-        toast.error("Failed to clear existing data");
-        return;
-      }
-      setLastDateRange(currentDateRange);
+    // Always clear existing data before retry to ensure clean slate
+    console.log("Clearing existing data before retry...");
+    try {
+      await deleteFinancialDataForUser(userId, selectedInstance?.id);
+      console.log("Data cleared successfully before retry");
+    } catch (error) {
+      console.error("Failed to clear existing data:", error);
+      toast.error("Failed to clear existing data");
+      return;
     }
 
     const remaining = getRemainingMonths();
@@ -968,7 +960,6 @@ export default function UpdateSourceData() {
     getRemainingMonths,
     startDate,
     endDate,
-    lastDateRange,
     userId,
   ]);
 
@@ -1065,7 +1056,8 @@ export default function UpdateSourceData() {
 
   // Update connection status based on selected instance
   useEffect(() => {
-    const isConnected = selectedInstance && selectedInstance.id !== "demo-instance";
+    const isConnected =
+      selectedInstance && selectedInstance.id !== "demo-instance";
     setNetsuiteConnected(!!isConnected);
   }, [selectedInstance]);
 
@@ -1258,14 +1250,6 @@ export default function UpdateSourceData() {
     }
   }, [shouldFetch, fetchFinancialData]);
 
-  // Initialize and update lastDateRange when date range changes
-  useEffect(() => {
-    const currentDateRange = `${startDate}-${endDate}`;
-    if (lastDateRange !== currentDateRange) {
-      setLastDateRange(currentDateRange);
-    }
-  }, [startDate, endDate, lastDateRange]);
-
   // if (initialLoading) {
   //   return <LoadingOverlay message="Initializing your workspace..." />;
   // }
@@ -1335,7 +1319,6 @@ export default function UpdateSourceData() {
                     </div>
                   </div>
                 )}
-
 
                 {/* Reporting Period Section */}
                 <div className="border border-border rounded-lg p-4 sm:p-6">
@@ -1787,8 +1770,6 @@ export default function UpdateSourceData() {
                 </div>
               </div>
             )}
-
-          
           </div>
         </div>
 
@@ -2331,13 +2312,15 @@ export default function UpdateSourceData() {
               <span className="break-words">Disconnect NetSuite Instance</span>
             </DialogTitle>
             <p className="text-sm text-muted-foreground mt-1">
-              This will remove your NetSuite connection and prevent data synchronization
+              This will remove your NetSuite connection and prevent data
+              synchronization
             </p>
           </div>
           <div className="space-y-4">
             <p className="text-sm text-foreground break-words">
-              Are you sure you want to disconnect from <strong>{selectedInstance?.netsuite_company}</strong>?
-              This will prevent data synchronization for this specific instance.
+              Are you sure you want to disconnect from{" "}
+              <strong>{selectedInstance?.netsuite_company}</strong>? This will
+              prevent data synchronization for this specific instance.
             </p>
           </div>
           <DialogFooter className="flex flex-col sm:flex-row gap-3 pt-6 border-t border-border">
