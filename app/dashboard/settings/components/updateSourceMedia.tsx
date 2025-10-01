@@ -41,6 +41,7 @@ import {
   Unlink,
 } from "lucide-react";
 import { useDataFetchOAuth2 } from "@/app/hooks/useDataFetchOAuth2";
+import { syncAllTablesData } from "@/app/utils/tablesSyncUtils";
 import { useFinancialDataStorage } from "@/app/hooks/useFinancialDataStorage";
 import { toast } from "sonner";
 import { useLoading } from "@/app/context/LoadingContext";
@@ -660,6 +661,26 @@ export default function UpdateSourceData() {
             )} ${now.getFullYear()} ${formatTime(now)})`
           );
         }
+
+        // Also sync Tables data
+        console.log("Syncing Tables data...");
+        try {
+          const tablesResult = await syncAllTablesData(
+            selectedInstance,
+            fetchData
+          );
+          if (tablesResult.success) {
+            console.log("Tables data synced successfully");
+          } else {
+            console.warn(
+              "Tables sync completed with errors:",
+              tablesResult.errors
+            );
+          }
+        } catch (error) {
+          console.error("Error syncing Tables data:", error);
+        }
+
         setLoading(false);
         setLoadingMessage("");
         stopGlobalSync();

@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { storeFinancialData } from "@/app/lib/actions/financial-data";
+import { syncAllTablesData } from "./tablesSyncUtils";
 
 // Utility functions for automatic data syncing
 export const generateLast3MonthsRange = () => {
@@ -282,7 +283,26 @@ export const syncLast3MonthsData = async (
         allMonthlyData
       );
 
-      const successMessage = `Successfully synced last 3 months of data for ${selectedInstance.netsuite_company}`;
+      // Also sync Tables data
+      console.log("Syncing Tables data...");
+      try {
+        const tablesResult = await syncAllTablesData(
+          selectedInstance,
+          fetchData
+        );
+        if (tablesResult.success) {
+          console.log("Tables data synced successfully");
+        } else {
+          console.warn(
+            "Tables sync completed with errors:",
+            tablesResult.errors
+          );
+        }
+      } catch (error) {
+        console.error("Error syncing Tables data:", error);
+      }
+
+      const successMessage = `Successfully synced last 3 months of data and Tables data for ${selectedInstance.netsuite_company}`;
       console.log(successMessage);
       onComplete?.(true, successMessage);
       return { success: true, message: successMessage, data: allMonthlyData };

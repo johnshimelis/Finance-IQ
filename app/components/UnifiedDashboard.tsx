@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useDataFetch } from "../hooks/useDataFetch";
+import { useTablesData } from "../hooks/useTablesData";
 
 // Tables
 import AccountsTable from "./AccountsTable";
@@ -48,27 +48,19 @@ export default function UnifiedDashboard() {
   const [viewMode, setViewMode] = useState<"table" | "json">("table");
   const [initialLoading, setInitialLoading] = useState(true);
   const { selectedInstance } = useNetSuiteInstance();
-  // Common data fetch hook for all sections
+
+  // Use the new persistent tables data hook
   const {
     data: unifiedData,
     loading,
     error,
+    syncState,
     fetchData,
-  } = useDataFetch<Record<SectionType, any>>({
-    initialData: {
-      accounts: null,
-      classes: null,
-      departments: null,
-      locations: null,
-      subsidiaries: null,
-    },
-    onSuccess: (data) => {
-      console.log("Unified data fetched successfully:", data);
-    },
-    onError: (error) => {
-      console.error("Error fetching unified data:", error);
-    },
-  });
+    syncData,
+    syncTableData,
+    hasData,
+    refreshData,
+  } = useTablesData();
 
   // Define section configurations with same APIs used in individual components
   const sections: Record<SectionType, SectionData> = {
@@ -120,7 +112,6 @@ export default function UnifiedDashboard() {
     // Show loading state for a short time
     const loadingTimer = setTimeout(() => {
       setInitialLoading(false);
-      // No need to fetch all data initially
     }, 800);
 
     return () => clearTimeout(loadingTimer);
@@ -135,38 +126,13 @@ export default function UnifiedDashboard() {
   };
 
   // Fetch data for a specific section
-  const fetchSectionData = (section: SectionType) => {
-    const sectionConfig = sections[section];
-
-    return fetchData({
-      url: sectionConfig.fetchUrl,
-      method: "POST",
-      body: {
-        q: sectionConfig.query,
-      },
-      instanceId: selectedInstance?.id,
-    }).then((result) => {
-      if (result.success && result.data && unifiedData) {
-        // Update just the specific section's data in a type-safe way
-        const updatedData = {
-          ...unifiedData,
-          [section]: result.data,
-        };
-        return updatedData;
-      }
-      return unifiedData;
-    });
+  const fetchSectionData = async (section: SectionType) => {
+    await syncTableData(section);
   };
 
   // Fetch all data at once
-  const fetchAllData = () => {
-    const fetchPromises = Object.keys(sections).map((section) => {
-      return fetchSectionData(section as SectionType);
-    });
-
-    Promise.all(fetchPromises).then(() => {
-      console.log("All section data has been fetched");
-    });
+  const fetchAllData = async () => {
+    await syncData();
   };
 
   // Filter data based on search query
@@ -176,17 +142,32 @@ export default function UnifiedDashboard() {
     const data = unifiedData[section];
     if (!data || !searchQuery) return data;
 
-    // Generic filter function that works across different data structures
-    return {
-      ...data,
-      items: data.items.filter((item: any) => {
+    // Filter array of items directly
+    if (Array.isArray(data)) {
+      return data.filter((item: any) => {
         return Object.values(item).some(
           (value) =>
             typeof value === "string" &&
             value.toLowerCase().includes(searchQuery.toLowerCase())
         );
-      }),
-    };
+      });
+    }
+
+    // Handle NetSuite API response format
+    if (data.items && Array.isArray(data.items)) {
+      return {
+        ...data,
+        items: data.items.filter((item: any) => {
+          return Object.values(item).some(
+            (value) =>
+              typeof value === "string" &&
+              value.toLowerCase().includes(searchQuery.toLowerCase())
+          );
+        }),
+      };
+    }
+
+    return data;
   };
 
   // Render JSON view for a section
@@ -250,55 +231,63 @@ export default function UnifiedDashboard() {
           />
         </div>
 
-        <button
-          onClick={fetchAllData}
-          disabled={loading}
-          className="px-4 py-2 bg-blue-600 dark:bg-blue-600/20 text-white rounded hover:bg-blue-600 disabled:opacity-50 flex items-center"
-        >
-          {loading ? (
-            <>
-              <svg
-                className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                ></circle>
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                ></path>
-              </svg>
-              Refreshing...
-            </>
-          ) : (
-            <>
-              <svg
-                className="w-4 h-4 mr-2"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                />
-              </svg>
-              Refresh All Sections
-            </>
+        <div className="flex items-center gap-2">
+          {syncState.lastSyncedAt && (
+            <span className="text-xs text-muted-foreground">
+              Last synced:{" "}
+              {new Date(syncState.lastSyncedAt).toLocaleTimeString()}
+            </span>
           )}
-        </button>
+          <button
+            onClick={fetchAllData}
+            disabled={loading || syncState.isSyncing}
+            className="px-4 py-2 bg-blue-600 dark:bg-blue-600/20 text-white rounded hover:bg-blue-600 disabled:opacity-50 flex items-center"
+          >
+            {loading || syncState.isSyncing ? (
+              <>
+                <svg
+                  className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+                {syncState.isSyncing ? "Syncing..." : "Refreshing..."}
+              </>
+            ) : (
+              <>
+                <svg
+                  className="w-4 h-4 mr-2"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
+                </svg>
+                Sync All Tables
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Unified accordion-style sections */}
@@ -318,7 +307,7 @@ export default function UnifiedDashboard() {
                 className="px-6 py-4 bg-muted flex justify-between items-center cursor-pointer hover:bg-secondary"
               >
                 <h2 className="text-xl font-medium text-foreground">
-                  {section.title} 
+                  {section.title}
                 </h2>
                 <div className="flex items-center">
                   {isExpanded ? (
@@ -355,11 +344,35 @@ export default function UnifiedDashboard() {
                 </div>
               </div>
 
-
-
               {isExpanded && (
                 <div className="px-6 py-4">
-                  <SectionComponent />
+                  {hasData(sectionKey) ? (
+                    <SectionComponent
+                      data={{
+                        items: getFilteredData(sectionKey) || [],
+                        count: (getFilteredData(sectionKey) || []).length,
+                        hasMore: false,
+                        links: [],
+                      }}
+                      loading={loading}
+                      error={error}
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
+                      <p className="mb-4">
+                        No {section.title.toLowerCase()} data available
+                      </p>
+                      <button
+                        onClick={() => fetchSectionData(sectionKey)}
+                        disabled={loading || syncState.isSyncing}
+                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
+                      >
+                        {loading || syncState.isSyncing
+                          ? "Loading..."
+                          : `Load ${section.title}`}
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

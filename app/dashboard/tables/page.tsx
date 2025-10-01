@@ -18,12 +18,16 @@ import FinancialDashboard from "@/components/financial-dashboard";
 import CashFlowOverall from "../componenets/cash-flow-overall";
 import BlurryFeature from "@/app/components/blurryFeature";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
+import { useTablesTokenSync } from "@/app/hooks/useTablesTokenSync";
 
 export default function TablesPage() {
   const [activeView, setActiveView] = useState<DashboardView>("kpi");
 
   // Get NetSuite instance context
   const { selectedInstance } = useNetSuiteInstance();
+
+  // Enable automatic Tables sync on token refresh
+  useTablesTokenSync();
 
   // Check if we're in demo mode
   const isDemoMode = selectedInstance?.id === "demo-instance";
@@ -43,7 +47,7 @@ export default function TablesPage() {
         subMessage="Connect your NetSuite account to access the full financial tables functionality"
         className={isDemoMode ? "hidden" : ""}
       >*/}
-        <UnifiedDashboardSection />
+      <UnifiedDashboardSection />
       {/*</BlurryFeature>*/}
     </div>
   );
