@@ -189,28 +189,10 @@ export function BoardFinanceProvider({
     };
   }, [year, month, viewMode, activeQuarter, startDate, endDate, isInitialized]);
 
-  // Filter financial data based on time range from Settings
+
   const financialData = useMemo(() => {
-    const filtered = filterFinancialDataByTimeRange(
-      rawFinancialData,
-      startDate,
-      endDate
-    );
-
-    // Debug logging for time range filtering
-    if (rawFinancialData && (startDate || endDate)) {
-      console.log("🔍 BoardFinanceContext: Time range filtering applied");
-      console.log("Raw data periods:", Object.keys(rawFinancialData).length);
-      console.log(
-        "Filtered data periods:",
-        filtered ? Object.keys(filtered).length : 0
-      );
-      console.log("Time range from Settings:", { startDate, endDate });
-      console.log("Selected period:", selectedPeriod);
-    }
-
-    return filtered;
-  }, [rawFinancialData, startDate, endDate, selectedPeriod]);
+    return rawFinancialData;
+  }, [rawFinancialData]);
 
   // Fetch financial data with retry mechanism
   const fetchFinancialData = async (retryCount = 0) => {

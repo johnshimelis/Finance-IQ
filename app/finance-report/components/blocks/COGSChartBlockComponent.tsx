@@ -221,6 +221,7 @@ export default function COGSChartBlockComponent({
 
   // Update preview data when block changes or when contextFinancialData changes
   useEffect(() => {
+    if (editSidebarOpen) return;
     // Get chronologically sorted months for proper date range
     const getChronologicalMonths = () => {
       if (!contextFinancialData) return [];
@@ -290,7 +291,7 @@ export default function COGSChartBlockComponent({
       frequency: "month",
       metrics: getDefaultMetrics(),
     });
-  }, [block, contextFinancialData]);
+  }, [block, contextFinancialData, editSidebarOpen]);
 
 
   const handleSaveEdit = () => {

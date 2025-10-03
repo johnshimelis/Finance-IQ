@@ -201,6 +201,7 @@ export default function KPILiquidityChartBlockComponent({
 
   // Update preview data when block changes
   useEffect(() => {
+    if (editSidebarOpen) return;
     // Get chronologically sorted months for proper date range
     const getChronologicalMonths = () => {
       if (!contextFinancialData) return []
@@ -242,7 +243,7 @@ export default function KPILiquidityChartBlockComponent({
       frequency: 'month',
       metrics: getDefaultMetrics()
     }))
-  }, [block.id, block.title, block.description, block.chartConfig, contextFinancialData])
+  }, [block.id, block.title, block.description, block.chartConfig, contextFinancialData, editSidebarOpen])
 
 
   const handleDelete = (e: React.MouseEvent) => {

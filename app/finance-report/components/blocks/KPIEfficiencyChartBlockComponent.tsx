@@ -120,6 +120,8 @@ export default function KPIEfficiencyChartBlockComponent({
   loggedIn = true
 }: KPIEfficiencyChartBlockComponentProps) {
   const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false)
+  const editSidebarOpen = onEditSidebarChange ? isEditSidebarOpen : localEditSidebarOpen
+  const setEditSidebarOpen = onEditSidebarChange ? onEditSidebarChange : setLocalEditSidebarOpen
   // Get financial data context at the top level
   const { financialData: contextFinancialData } = useFinanceData()
   
@@ -162,6 +164,7 @@ export default function KPIEfficiencyChartBlockComponent({
 
   // Update preview data when block changes
   useEffect(() => {
+    if (editSidebarOpen) return;
     if (!block.id) return
     
     setPreviewData(prev => ({
@@ -176,7 +179,7 @@ export default function KPIEfficiencyChartBlockComponent({
       },
       metrics: getDefaultMetrics()
     }))
-  }, [block.id, block.title, block.description, block.chartConfig, availableMonths])
+  }, [block.id, block.title, block.description, block.chartConfig, availableMonths, editSidebarOpen])
 
   // Helper to parse month-year key format
   const parseMonthYearKey = (key: string) => {
@@ -390,10 +393,6 @@ export default function KPIEfficiencyChartBlockComponent({
     }
     return null
   }
-
-  // Use external sidebar state if provided, otherwise use local state
-  const editSidebarOpen = onEditSidebarChange ? isEditSidebarOpen : localEditSidebarOpen
-  const setEditSidebarOpen = onEditSidebarChange ? onEditSidebarChange : setLocalEditSidebarOpen
 
 
   const handleDelete = (e: React.MouseEvent) => {

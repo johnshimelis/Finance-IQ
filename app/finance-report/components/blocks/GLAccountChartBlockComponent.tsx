@@ -443,6 +443,7 @@ export default function GLAccountChartBlockComponent({
 
     // Update preview data when block changes
     useEffect(() => {
+      if (editSidebarOpen) return;
       const getChronologicalMonths = () => {
         if (!contextFinancialData || typeof contextFinancialData !== "object")
           return [];
@@ -512,7 +513,7 @@ export default function GLAccountChartBlockComponent({
         frequency: "month",
         groups: getDefaultGroups(),
       });
-    }, [block, contextFinancialData]);
+    }, [block, contextFinancialData, editSidebarOpen]);
 
 
     const handleSaveEdit = () => {

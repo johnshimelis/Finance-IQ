@@ -176,6 +176,7 @@ export default function KPIProfitabilityChartBlockComponent({
 
   // Update preview data when block changes or when contextFinancialData changes
   useEffect(() => {
+    if (editSidebarOpen) return;
     // Get chronologically sorted months for proper date range
     const getChronologicalMonths = () => {
       if (!contextFinancialData) return []
@@ -187,7 +188,7 @@ export default function KPIProfitabilityChartBlockComponent({
         })
         .map(key => {
           const [monthName, year] = key.split('-')
-          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
+          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
                              'july', 'august', 'september', 'october', 'november', 'december']
           const monthIndex = monthNames.indexOf(monthName.toLowerCase())
 
@@ -217,7 +218,7 @@ export default function KPIProfitabilityChartBlockComponent({
       frequency: 'month',
       metrics: getDefaultMetrics()
     })
-  }, [block, contextFinancialData])
+  }, [block, contextFinancialData, editSidebarOpen])
 
 
   const handleDelete = (e: React.MouseEvent) => {
