@@ -21,26 +21,34 @@ import TypeItemSelector from "./TypeItemSelector";
 import CascadingFilter from "./CascadingFilter";
 import CurrentPeriod from "./CurrentPeriod";
 import CreateDashboardModal from "./CreateDashboardModal";
+import EnhancedCreateDashboardModal from "./EnhancedCreateDashboardModal";
 import DashboardCardSkeleton from "./DashboardCardSkeleton";
 import { dashboardTemplates } from "../../shared/dashboardTemplates";
 
 // Import SavedBoard type from existing API
 import { SavedBoard } from "@/app/api/saved-boards/route";
 
-
-
 // Helper function to convert plural to singular
 const getSingularForm = (plural: string): string => {
-  if (plural.endsWith('ies')) {
-    return plural.slice(0, -3) + 'y'; // Companies → Company
+  if (plural.endsWith("ies")) {
+    return plural.slice(0, -3) + "y"; // Companies → Company
   }
-  if (plural.endsWith('es') && !plural.endsWith('ses') && !plural.endsWith('ches')) {
+  if (
+    plural.endsWith("es") &&
+    !plural.endsWith("ses") &&
+    !plural.endsWith("ches")
+  ) {
     return plural.slice(0, -2); // Boxes → Box, Classes → Class
   }
-  if (plural.endsWith('ses') || plural.endsWith('ches') || plural.endsWith('shes') || plural.endsWith('xes')) {
+  if (
+    plural.endsWith("ses") ||
+    plural.endsWith("ches") ||
+    plural.endsWith("shes") ||
+    plural.endsWith("xes")
+  ) {
     return plural.slice(0, -2); // Addresses → Address, Branches → Branch
   }
-  if (plural.endsWith('s')) {
+  if (plural.endsWith("s")) {
     return plural.slice(0, -1); // Accounts → Account
   }
   return plural; // No change if no common plural pattern
@@ -57,13 +65,13 @@ export default function DashboardManagementView() {
 
   // Modal state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEnhancedModalOpen, setIsEnhancedModalOpen] = useState(false);
   const [modalDuplicateId, setModalDuplicateId] = useState<string>();
   const [modalTypeFromUrl, setModalTypeFromUrl] = useState<string>();
 
   // Centralized dashboard data
   const [allDashboards, setAllDashboards] = useState<SavedBoard[]>([]);
   const [isDashboardsLoading, setIsDashboardsLoading] = useState(true);
-
 
   useEffect(() => {
     const fetchUserAndDashboards = async () => {
@@ -76,7 +84,9 @@ export default function DashboardManagementView() {
         // Fetch all dashboards once
         try {
           setIsDashboardsLoading(true);
-          const response = await fetch(`/api/saved-boards?userId=${currentUserId}`);
+          const response = await fetch(
+            `/api/saved-boards?userId=${currentUserId}`
+          );
           const dashboardData = await response.json();
 
           if (dashboardData.success) {
@@ -96,7 +106,7 @@ export default function DashboardManagementView() {
   const handleCreateDashboard = (type: string) => {
     setModalTypeFromUrl(type);
     setModalDuplicateId(undefined);
-    setIsCreateModalOpen(true);
+    setIsEnhancedModalOpen(true);
   };
 
   // Handle creating dashboard from template
@@ -107,11 +117,8 @@ export default function DashboardManagementView() {
 
   // Handle dashboard deletion
   const handleDashboardDeleted = (dashboardId: string) => {
-    setAllDashboards(prev => prev.filter(d => d.id !== dashboardId));
+    setAllDashboards((prev) => prev.filter((d) => d.id !== dashboardId));
   };
-
-
-
 
   return (
     <div className="min-h-screen bg-muted">
@@ -139,7 +146,7 @@ export default function DashboardManagementView() {
             </div>
             <div className="flex items-end gap-4">
               <Button
-                onClick={() => setIsCreateModalOpen(true)}
+                onClick={() => setIsEnhancedModalOpen(true)}
                 className="bg-[#0074C7] hover:bg-[#0074C7]/90 text-white font-medium py-2 px-4 rounded-md transition-colors flex items-center gap-2"
               >
                 <Plus className="w-4 h-4" />
@@ -205,16 +212,26 @@ export default function DashboardManagementView() {
         {activeTab === "create" && (
           <div className="space-y-8">
             {dashboardTemplates
-              .filter(template => !filterType || template.id === filterType)
+              .filter((template) => !filterType || template.id === filterType)
               .map((templateType) => (
                 <div key={templateType.id}>
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
-                      {templateType.icon === "CreditCard" && <CreditCard className="w-6 h-6" />}
-                      {templateType.icon === "Layers" && <Layers className="w-6 h-6" />}
-                      {templateType.icon === "Briefcase" && <Briefcase className="w-6 h-6" />}
-                      {templateType.icon === "MapPin" && <MapPin className="w-6 h-6" />}
-                      {templateType.icon === "Building" && <Building className="w-6 h-6" />}
+                      {templateType.icon === "CreditCard" && (
+                        <CreditCard className="w-6 h-6" />
+                      )}
+                      {templateType.icon === "Layers" && (
+                        <Layers className="w-6 h-6" />
+                      )}
+                      {templateType.icon === "Briefcase" && (
+                        <Briefcase className="w-6 h-6" />
+                      )}
+                      {templateType.icon === "MapPin" && (
+                        <MapPin className="w-6 h-6" />
+                      )}
+                      {templateType.icon === "Building" && (
+                        <Building className="w-6 h-6" />
+                      )}
                       <h2 className="text-2xl font-bold text-foreground">
                         {templateType.name} Templates
                       </h2>
@@ -235,7 +252,9 @@ export default function DashboardManagementView() {
                       <Card
                         key={template.id}
                         className={`relative group cursor-pointer transition-all hover:shadow-lg hover:scale-[1.02] ${templateType.color}`}
-                        onClick={() => handleCreateFromTemplate(templateType.id, template)}
+                        onClick={() =>
+                          handleCreateFromTemplate(templateType.id, template)
+                        }
                       >
                         <FeedbackButton
                           feedbackType="component"
@@ -250,12 +269,24 @@ export default function DashboardManagementView() {
                           <div className="space-y-3">
                             <div className="flex items-start justify-between">
                               <div className="flex items-start gap-3 flex-1 min-w-0">
-                                <div className={`p-2 rounded-lg ${templateType.color} flex-shrink-0 mt-0.5`}>
-                                  {templateType.icon === "CreditCard" && <CreditCard className="w-6 h-6" />}
-                                  {templateType.icon === "Layers" && <Layers className="w-6 h-6" />}
-                                  {templateType.icon === "Briefcase" && <Briefcase className="w-6 h-6" />}
-                                  {templateType.icon === "MapPin" && <MapPin className="w-6 h-6" />}
-                                  {templateType.icon === "Building" && <Building className="w-6 h-6" />}
+                                <div
+                                  className={`p-2 rounded-lg ${templateType.color} flex-shrink-0 mt-0.5`}
+                                >
+                                  {templateType.icon === "CreditCard" && (
+                                    <CreditCard className="w-6 h-6" />
+                                  )}
+                                  {templateType.icon === "Layers" && (
+                                    <Layers className="w-6 h-6" />
+                                  )}
+                                  {templateType.icon === "Briefcase" && (
+                                    <Briefcase className="w-6 h-6" />
+                                  )}
+                                  {templateType.icon === "MapPin" && (
+                                    <MapPin className="w-6 h-6" />
+                                  )}
+                                  {templateType.icon === "Building" && (
+                                    <Building className="w-6 h-6" />
+                                  )}
                                 </div>
                                 <CardTitle className="text-base sm:text-lg font-semibold text-foreground truncate">
                                   {template.name}
@@ -288,7 +319,9 @@ export default function DashboardManagementView() {
                             <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
                               <div className="flex items-center gap-1">
                                 <Layers className="w-3 h-3 sm:w-4 sm:h-4" />
-                                <span>{template.components.length} components</span>
+                                <span>
+                                  {template.components.length} components
+                                </span>
                               </div>
                             </div>
 
@@ -296,7 +329,10 @@ export default function DashboardManagementView() {
                               className="w-full bg-white hover:bg-gray-50 border border-gray-300 text-black dark:text-white text-sm"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleCreateFromTemplate(templateType.id, template);
+                                handleCreateFromTemplate(
+                                  templateType.id,
+                                  template
+                                );
                               }}
                             >
                               <Plus className="w-4 h-4 mr-2" />
@@ -315,22 +351,29 @@ export default function DashboardManagementView() {
         {activeTab === "saved" && (
           <div className="space-y-8">
             {dashboardTemplates
-              .filter(template => !filterType || template.id === filterType)
+              .filter((template) => !filterType || template.id === filterType)
               .map((template) => (
                 <div key={template.id}>
                   <TypeItemSelector
                     type={template.id as any}
                     templateIcon={
-                      template.icon === "CreditCard" ? <CreditCard className="w-6 h-6" /> :
-                      template.icon === "Layers" ? <Layers className="w-6 h-6" /> :
-                      template.icon === "Briefcase" ? <Briefcase className="w-6 h-6" /> :
-                      template.icon === "MapPin" ? <MapPin className="w-6 h-6" /> :
-                      template.icon === "Building" ? <Building className="w-6 h-6" /> :
-                      null
+                      template.icon === "CreditCard" ? (
+                        <CreditCard className="w-6 h-6" />
+                      ) : template.icon === "Layers" ? (
+                        <Layers className="w-6 h-6" />
+                      ) : template.icon === "Briefcase" ? (
+                        <Briefcase className="w-6 h-6" />
+                      ) : template.icon === "MapPin" ? (
+                        <MapPin className="w-6 h-6" />
+                      ) : template.icon === "Building" ? (
+                        <Building className="w-6 h-6" />
+                      ) : null
                     }
                     templateName={template.name}
                     selectedValue={filterValue}
-                    preloadedDashboards={allDashboards.filter(d => d.category === template.id)}
+                    preloadedDashboards={allDashboards.filter(
+                      (d) => d.category === template.id
+                    )}
                     isDashboardsLoading={isDashboardsLoading}
                     onDashboardDeleted={handleDashboardDeleted}
                   />
@@ -340,12 +383,23 @@ export default function DashboardManagementView() {
         )}
       </div>
 
-
       {/* Create Dashboard Modal */}
       <CreateDashboardModal
         isOpen={isCreateModalOpen}
         onClose={() => {
           setIsCreateModalOpen(false);
+          setModalDuplicateId(undefined);
+          setModalTypeFromUrl(undefined);
+        }}
+        duplicateId={modalDuplicateId}
+        typeFromUrl={modalTypeFromUrl}
+      />
+
+      {/* Enhanced Create Dashboard Modal */}
+      <EnhancedCreateDashboardModal
+        isOpen={isEnhancedModalOpen}
+        onClose={() => {
+          setIsEnhancedModalOpen(false);
           setModalDuplicateId(undefined);
           setModalTypeFromUrl(undefined);
         }}

@@ -1,99 +1,103 @@
-'use server'
+"use server";
 
-import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from "@/utils/supabase/server";
 
 export async function login(formData: FormData) {
-  const supabase = await createClient()
+  const supabase = await createClient();
 
   // type-casting here for convenience
   // in practice, you should validate your inputs
   const data = {
-    email: formData.get('email') as string,
-    password: formData.get('password') as string,
-  }
+    email: formData.get("email") as string,
+    password: formData.get("password") as string,
+  };
 
-  const { error } = await supabase.auth.signInWithPassword(data)
+  const { error } = await supabase.auth.signInWithPassword(data);
 
   if (error) {
     return {
-      error: error.message        
-    }
+      error: error.message,
+    };
   }
 
-  revalidatePath('/', 'layout')
-  
+  revalidatePath("/", "layout");
+
   // If login is successful, user already has an account and completed onboarding
   // So redirect directly to post-onboarding (NetSuite account selection/creation)
-  redirect('/post-onboarding')
+  redirect("/post-onboarding");
 }
 
 export async function signup(formData: FormData) {
-  const supabase = await createClient()
+  const supabase = await createClient();
 
   // type-casting here for convenience
   // in practice, you should validate your inputs
   const data = {
-    email: formData.get('email') as string,
-    password: formData.get('password') as string,
-  }
+    email: formData.get("email") as string,
+    password: formData.get("password") as string,
+  };
 
   const { error } = await supabase.auth.signUp({
     email: data.email,
     password: data.password,
     options: {
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/auth/callback?next=/dashboard`
-    }
-  })
+      emailRedirectTo: `${
+        process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+      }/auth/callback?next=/dashboard`,
+    },
+  });
 
   if (error) {
     return {
-      error: error.message
-    }
+      error: error.message,
+    };
   }
 
-  revalidatePath('/', 'layout')
-  
+  revalidatePath("/", "layout");
+
   // For signup, we'll redirect to a confirmation page or onboarding
   // The actual redirect after email confirmation will be handled by the callback
-  return { success: true, email: data.email }
+  return { success: true, email: data.email };
 }
 
 export async function requestPasswordReset(formData: FormData) {
-  const supabase = await createClient()
-  
-  const email = formData.get('email') as string
-  
+  const supabase = await createClient();
+
+  const email = formData.get("email") as string;
+
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/auth/callback?next=/reset-password`,
-  })
-  
+    redirectTo: `${
+      process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+    }/auth/callback?next=/reset-password`,
+  });
+
   if (error) {
     return {
-      error: error.message
-    }
+      error: error.message,
+    };
   }
-  
-  return { success: true, email }    
+
+  return { success: true, email };
 }
 
 export async function resetPassword(formData: FormData) {
-  const supabase = await createClient()
-  
-  const password = formData.get('password') as string
-  
+  const supabase = await createClient();
+
+  const password = formData.get("password") as string;
+
   const { error } = await supabase.auth.updateUser({
-    password
-  })
-  
+    password,
+  });
+
   if (error) {
     return {
-      error: error.message
-    }
+      error: error.message,
+    };
   }
-  
-  revalidatePath('/', 'layout')
-  return { success: true }
+
+  revalidatePath("/", "layout");
+  return { success: true };
 }

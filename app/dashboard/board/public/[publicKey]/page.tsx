@@ -33,6 +33,7 @@ export default function PublicBoardPage() {
   const [boardData, setBoardData] = useState<BoardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [redirectTo, setRedirectTo] = window.location.pathname;
 
   // Handle navigation to ensure proper provider context
   const handleLoginClick = (e: React.MouseEvent) => {
@@ -44,7 +45,7 @@ export default function PublicBoardPage() {
       "/dashboard/board/public/",
       "/dashboard/board/"
     );
-    localStorage.setItem("redirectAfterLogin", transformedPath);
+    localStorage.setItem("redirectAfterLogin", redirectTo);
     console.log("Stored redirect path for login:", transformedPath);
 
     // Force a full page navigation to ensure providers are properly initialized

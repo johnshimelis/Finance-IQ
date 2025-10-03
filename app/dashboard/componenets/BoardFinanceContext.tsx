@@ -10,6 +10,7 @@ import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { useDateContext } from "@/app/context/DateContext";
 import { createClient } from "@/utils/supabase/client";
 import { getDemoFinancialData } from "@/app/lib/demoData";
+import { useDashboardFilter } from "../board/contexts/DashboardFilterContext";
 
 // Types for financial data
 interface FinancialDataItem {
@@ -88,6 +89,85 @@ const filterFinancialDataByTimeRange = (
   return filteredData;
 };
 
+// Apply dashboard filters to financial data
+const applyDashboardFilters = (
+  data: { [key: string]: FinancialDataItem[] } | null,
+  currentFilter: any
+): { [key: string]: FinancialDataItem[] } | null => {
+  if (
+    !data ||
+    !currentFilter ||
+    !currentFilter.selectedValues ||
+    currentFilter.selectedValues.length === 0
+  ) {
+    return data;
+  }
+
+  const selectedIds = new Set(
+    currentFilter.selectedValues.map((v: any) => v.id)
+  );
+  const filterField = currentFilter.type; // e.g., "accounts", "classes", etc.
+
+  console.log("🔍 BoardFinanceContext: Applying dashboard filters", {
+    filterType: filterField,
+    selectedIds: Array.from(selectedIds),
+    dataPeriods: Object.keys(data).length,
+  });
+
+  const filteredData: { [key: string]: FinancialDataItem[] } = {};
+
+  Object.keys(data).forEach((period) => {
+    const periodData = data[period];
+    const filteredPeriodData = periodData.filter((item) => {
+      // Map filter types to actual data fields
+      let itemValue;
+      switch (filterField) {
+        case "accounts":
+          itemValue = item.account_id || item.account;
+          break;
+        case "classes":
+          itemValue = item.class_id || item.class;
+          break;
+        case "departments":
+          itemValue = item.department_id || item.department;
+          break;
+        case "locations":
+          itemValue = item.location_id || item.location;
+          break;
+        case "subsidiaries":
+          itemValue = item.subsidiary_id || item.subsidiary;
+          break;
+        default:
+          return true; // No filtering if unknown type
+      }
+
+      if (Array.isArray(itemValue)) {
+        return itemValue.some((val) => selectedIds.has(val));
+      }
+      return selectedIds.has(itemValue);
+    });
+
+    if (filteredPeriodData.length > 0) {
+      filteredData[period] = filteredPeriodData;
+    }
+  });
+
+  console.log("🔍 BoardFinanceContext: Dashboard filtering applied", {
+    originalPeriods: Object.keys(data).length,
+    filteredPeriods: Object.keys(filteredData).length,
+    totalOriginalItems: Object.values(data).reduce(
+      (sum, arr) => sum + arr.length,
+      0
+    ),
+    totalFilteredItems: Object.values(filteredData).reduce(
+      (sum, arr) => sum + arr.length,
+      0
+    ),
+  });
+
+  return filteredData;
+};
+
 interface Account {
   id: string;
   accountsearchdisplaynamecopy: string;
@@ -157,6 +237,21 @@ export function BoardFinanceProvider({
     isInitialized,
   } = useDateContext();
 
+  // Get dashboard filter context (optional - might not be available in all contexts)
+  let currentFilter = null;
+  let isFilterActive = false;
+
+  try {
+    const filterContext = useDashboardFilter();
+    currentFilter = filterContext.currentFilter;
+    isFilterActive = filterContext.isFilterActive;
+  } catch (error) {
+    // Dashboard filter context not available - this is fine for non-dashboard contexts
+    console.log(
+      "Dashboard filter context not available - using unfiltered data"
+    );
+  }
+
   const [rawFinancialData, setRawFinancialData] = useState<{
     [key: string]: FinancialDataItem[];
   } | null>(null);
@@ -189,28 +284,48 @@ export function BoardFinanceProvider({
     };
   }, [year, month, viewMode, activeQuarter, startDate, endDate, isInitialized]);
 
-  // Filter financial data based on time range from Settings
+  // Filter financial data based on time range from Settings AND dashboard filters
   const financialData = useMemo(() => {
-    const filtered = filterFinancialDataByTimeRange(
+    // First apply time range filtering
+    const timeFiltered = filterFinancialDataByTimeRange(
       rawFinancialData,
       startDate,
       endDate
     );
 
-    // Debug logging for time range filtering
-    if (rawFinancialData && (startDate || endDate)) {
-      console.log("🔍 BoardFinanceContext: Time range filtering applied");
+    // Then apply dashboard filters if active
+    const dashboardFiltered = applyDashboardFilters(
+      timeFiltered,
+      currentFilter
+    );
+
+    // Debug logging for filtering
+    if (rawFinancialData) {
+      console.log("🔍 BoardFinanceContext: Data filtering applied");
       console.log("Raw data periods:", Object.keys(rawFinancialData).length);
       console.log(
-        "Filtered data periods:",
-        filtered ? Object.keys(filtered).length : 0
+        "Time filtered periods:",
+        timeFiltered ? Object.keys(timeFiltered).length : 0
+      );
+      console.log(
+        "Dashboard filtered periods:",
+        dashboardFiltered ? Object.keys(dashboardFiltered).length : 0
       );
       console.log("Time range from Settings:", { startDate, endDate });
+      console.log("Dashboard filter active:", isFilterActive);
+      console.log("Dashboard filter type:", currentFilter?.type);
       console.log("Selected period:", selectedPeriod);
     }
 
-    return filtered;
-  }, [rawFinancialData, startDate, endDate, selectedPeriod]);
+    return dashboardFiltered;
+  }, [
+    rawFinancialData,
+    startDate,
+    endDate,
+    selectedPeriod,
+    currentFilter,
+    isFilterActive,
+  ]);
 
   // Fetch financial data with retry mechanism
   const fetchFinancialData = async (retryCount = 0) => {
@@ -309,7 +424,7 @@ export function BoardFinanceProvider({
                 1000 * (retryCount + 1)
               );
               return;
-            }  
+            }
 
             // Fallback to demo data if fetch fails after retries
             console.log("Falling back to demo data due to fetch error");
