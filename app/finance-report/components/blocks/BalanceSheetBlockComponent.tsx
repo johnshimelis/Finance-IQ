@@ -2,7 +2,7 @@ import React, {useEffect } from 'react'
 import { BalanceSheetBlock } from '../../types/blocks'
 import { Button } from '@/components/ui/button'
 import { Trash2, GripVertical } from 'lucide-react'
-import BalanceSheetSection from '../sections/BalanceSheetSection'
+import BalanceSheetSection from '@/app/components/blocks/sections/BalanceSheetSection'
 import { type SelectedPeriod } from '../../utils/financialDataService'
 import { Permissions } from '../../types/permissions'
 
@@ -52,23 +52,8 @@ export default function BalanceSheetBlockComponent({
       if (JSON.stringify(prev) === JSON.stringify(tableData)) return
     } catch {}
     // Always update the block when table data changes to ensure it is saved
-    console.log('Balance Sheet Block: Updating block with table data:', tableData.length, 'rows')
     onUpdate({ ...block, tableData })
   }, [block, onUpdate])
-
-  useEffect(() => {
-    console.log("Balance Sheet Block Debug:", {
-      blockId: block.id,
-      hasTableData: !!block.tableData,
-      tableDataLength: block.tableData?.length || 0,
-      tableDataSample: block.tableData?.slice(0, 2) // Show first 2 items
-    });
-    console.log("financialData in balancesheert line 48", financialData);
-    console.log("block incomestatement line 49", block);
-    console.log("reportData in balancesheert line 50", reportData);
-    console.log("selectedPeriod in balancesheert line 51", selectedPeriod);
-
-  }, [block, financialData, reportData, selectedPeriod]);
 
   return (
     <div

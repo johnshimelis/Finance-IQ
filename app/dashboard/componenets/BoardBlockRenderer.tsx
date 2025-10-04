@@ -65,6 +65,9 @@ import KPIProfitabilityChartSection from "@/app/finance-report/components/sectio
 import KPIEfficiencyChartBlockComponent from "@/app/finance-report/components/blocks/KPIEfficiencyChartBlockComponent";
 
 import ProfitabilityGraphBlockComponent from "@/app/finance-report/components/blocks/ProfitabilityGraphBlockComponent";
+import RevenueChartBlockComponent from "@/app/components/blocks/RevenueChartBlockComponent";
+import COGSChartBlockComponent from "@/app/components/blocks/COGSChartBlockComponent";
+import ExpensesChartBlockComponent from "@/app/components/blocks/ExpensesChartBlockComponent";
 import FutureOutlookBlockComponent from "@/app/finance-report/components/blocks/FutureOutlookBlockComponent";
 import FooterBlockComponent from "@/app/finance-report/components/blocks/FooterBlockComponent";
 import BannerBlockComponent from "@/app/finance-report/components/blocks/BannerBlockComponent";
@@ -357,17 +360,6 @@ export default function BoardBlockRenderer({
           selectedPeriod: contextPeriod,
         } = useBoardFinanceContext();
 
-        // Debug logging
-        console.log("=== IndividualMetric Debug ===");
-        console.log("Element:", element);
-        console.log("Element data:", element.data);
-        console.log("Context financial data:", contextFinancialData);
-        console.log("Context period:", contextPeriod);
-        console.log(
-          "Available periods:",
-          contextFinancialData ? Object.keys(contextFinancialData) : "None"
-        );
-
         // Calculate the metric value from the actual financial data
         const calculateMetricValue = () => {
           try {
@@ -375,9 +367,6 @@ export default function BoardBlockRenderer({
               !contextFinancialData ||
               Object.keys(contextFinancialData).length === 0
             ) {
-              console.log(
-                "No financial data available, using demo data as fallback"
-              );
 
               // Use demo data as fallback
               const metricType = element.data?.metricType || "revenue";
@@ -422,7 +411,6 @@ export default function BoardBlockRenderer({
 
             // Get the metric type from the element data or default to revenue
             const metricType = element.data?.metricType || "revenue";
-            console.log("Calculating metric for type:", metricType);
 
             // Aggregate data across the selected time period
             let totalValue = 0;
@@ -462,13 +450,11 @@ export default function BoardBlockRenderer({
               }
             });
 
-            console.log("Sorted periods:", periods);
 
             // Calculate total value and build sparkline
             periods.forEach((period, index) => {
               try {
                 const periodData = contextFinancialData[period];
-                console.log(`Processing period ${period}:`, periodData);
 
                 if (Array.isArray(periodData)) {
                   let periodValue = 0;
@@ -791,11 +777,6 @@ export default function BoardBlockRenderer({
                         break;
                     }
                   }
-
-                  console.log(
-                    `Period ${period} value for ${metricType}:`,
-                    periodValue
-                  );
                   totalValue += periodValue;
                   sparklineData.push(periodValue);
 
@@ -870,10 +851,6 @@ export default function BoardBlockRenderer({
               sparkline: sparklineData,
               delta,
             };
-
-            console.log("Calculated metric result:", result);
-            console.log("=== End IndividualMetric Debug ===");
-
             return result;
           } catch (error) {
             console.error("Error calculating metric value:", error);
@@ -1207,9 +1184,6 @@ export default function BoardBlockRenderer({
             !groupedContextFinancialData ||
             Object.keys(groupedContextFinancialData).length === 0
           ) {
-            console.log(
-              "No financial data available for grouped metrics, using demo data"
-            );
             return [
               {
                 id: "revenue",
@@ -1900,44 +1874,53 @@ export default function BoardBlockRenderer({
         );
 
       case "revenueChart":
-        // For board view, render the dashboard revenue chart component
+        // For board view, render the revenue chart in standalone mode
         const revenueChartBlock = block as RevenueChartBlock;
         return (
-          <DashboardRevenueChart
+          <RevenueChartBlockComponent
+            mode="standalone"
+            financialData={financialData}
             title={revenueChartBlock.title || "Revenue Chart"}
             description={
               revenueChartBlock.description ||
               "Revenue growth trends across the selected time period"
             }
             chartConfig={revenueChartBlock.chartConfig}
+            loggedIn={true}
           />
         );
 
       case "cogsChart":
-        // For board view, render the dashboard COGS chart component
+        // For board view, render the COGS chart in standalone mode
         const cogsChartBlock = block as COGSChartBlock;
         return (
-          <DashboardCOGSChart
+          <COGSChartBlockComponent
+            mode="standalone"
+            financialData={financialData}
             title={cogsChartBlock.title || "COGS Chart"}
             description={
               cogsChartBlock.description ||
               "Cost of goods sold trends and analysis across the selected time period"
             }
             chartConfig={cogsChartBlock.chartConfig}
+            loggedIn={true}
           />
         );
 
       case "expensesChart":
-        // For board view, render the dashboard expenses chart component
+        // For board view, render the expenses chart in standalone mode
         const expensesChartBlock = block as ExpensesChartBlock;
         return (
-          <DashboardExpensesChart
+          <ExpensesChartBlockComponent
+            mode="standalone"
+            financialData={financialData}
             title={expensesChartBlock.title || "Expenses Chart"}
             description={
               expensesChartBlock.description ||
               "Operating expenses trends and analysis across the selected time period"
             }
             chartConfig={expensesChartBlock.chartConfig}
+            loggedIn={true}
           />
         );
 
@@ -2319,9 +2302,6 @@ export default function BoardBlockRenderer({
             !yearlyContextFinancialData ||
             Object.keys(yearlyContextFinancialData).length === 0
           ) {
-            console.log(
-              "No financial data available for yearly performance, using demo data"
-            );
             return {
               currentYear: "2024",
               previousYear: "2023",
@@ -2476,7 +2456,6 @@ export default function BoardBlockRenderer({
             (a, b) => parseInt(a) - parseInt(b)
           );
           if (years.length < 2) {
-            console.log("Insufficient years for comparison, using demo data");
             return {
               currentYear: "2024",
               previousYear: "2023",
@@ -3337,9 +3316,6 @@ export default function BoardBlockRenderer({
             !arContextFinancialData ||
             Object.keys(arContextFinancialData).length === 0
           ) {
-            console.log(
-              "No financial data available for AR days, using demo data"
-            );
             return {
               value: 45,
               format: "days",
@@ -3390,7 +3366,6 @@ export default function BoardBlockRenderer({
             .sort((a, b) => a!.date.getTime() - b!.date.getTime());
 
           if (periods.length === 0) {
-            console.log("No valid periods found for AR days, using demo data");
             return {
               value: 45,
               format: "days",
@@ -3608,9 +3583,6 @@ export default function BoardBlockRenderer({
             !inventoryContextFinancialData ||
             Object.keys(inventoryContextFinancialData).length === 0
           ) {
-            console.log(
-              "No financial data available for inventory days, using demo data"
-            );
             return {
               value: 32,
               format: "days",
@@ -3661,9 +3633,6 @@ export default function BoardBlockRenderer({
             .sort((a, b) => a!.date.getTime() - b!.date.getTime());
 
           if (periods.length === 0) {
-            console.log(
-              "No valid periods found for inventory days, using demo data"
-            );
             return {
               value: 32,
               format: "days",
@@ -3880,9 +3849,6 @@ export default function BoardBlockRenderer({
             !apContextFinancialData ||
             Object.keys(apContextFinancialData).length === 0
           ) {
-            console.log(
-              "No financial data available for AP days, using demo data"
-            );
             return {
               value: 28,
               format: "days",
@@ -3933,7 +3899,6 @@ export default function BoardBlockRenderer({
             .sort((a, b) => a!.date.getTime() - b!.date.getTime());
 
           if (periods.length === 0) {
-            console.log("No valid periods found for AP days, using demo data");
             return {
               value: 28,
               format: "days",
@@ -4149,9 +4114,6 @@ export default function BoardBlockRenderer({
             !assetTurnoverContextFinancialData ||
             Object.keys(assetTurnoverContextFinancialData).length === 0
           ) {
-            console.log(
-              "No financial data available for asset turnover, using demo data"
-            );
             return {
               value: 2.4,
               format: "ratio",
@@ -4202,9 +4164,6 @@ export default function BoardBlockRenderer({
             .sort((a, b) => a!.date.getTime() - b!.date.getTime());
 
           if (periods.length === 0) {
-            console.log(
-              "No valid periods found for asset turnover, using demo data"
-            );
             return {
               value: 2.4,
               format: "ratio",

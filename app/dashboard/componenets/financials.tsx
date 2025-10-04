@@ -16,11 +16,6 @@ import DateSyncIndicator from '@/app/components/DateSyncIndicator';
 const Financials = () => {
   const [activeTab, setActiveTab] = useState<'income' | 'balance' | 'cashflow'>('income');
   const { selectedInstance } = useNetSuiteInstance()
-  
-  // Stabilize the callbacks to prevent infinite loops
-  const onSuccess = useCallback((data: any) => {
-    console.log('Accounts data fetched successfully:', data);
-  }, []);
 
   const onError = useCallback((error: string) => {
     console.error('Error fetching accounts data:', error);
@@ -542,11 +537,11 @@ const Financials = () => {
 
   const handleRefresh = async () => {
     setIsLoadingData(true);
-    
+
     try {
       // Re-fetch data from API
       if (userId) {
-        const response = await fetch(`/api/financial-data?userId=${userId}`);
+        const response = await fetch(`/api/financial-data?userId=${userId}&instanceId=${selectedInstance?.id}`);
         const userData = await response.json();
         
         if (userData.success && userData.data && userData.data.financial_data) {

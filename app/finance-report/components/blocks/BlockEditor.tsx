@@ -42,7 +42,7 @@ import {
   KPIEfficiencyChartBlock,
   KPIEfficiencyTableBlock,
   KpiResultsBlock,
-} from "../../types/blocks";
+} from "@/app/components/blocks/types/blocks";
 import { type SelectedPeriod } from "../../utils/financialDataService";
 import BlockSelector from "./BlockSelector";
 import {
@@ -58,7 +58,7 @@ import ExecutiveSummaryBlockComponent from "./ExecutiveSummaryBlockComponent";
 import MetricsBlockComponent from "./MetricsBlockComponent";
 import TextBlockComponent from "./TextBlockComponent";
 import { Permissions } from "../../types/permissions";
-import ProfitabilityGraphBlockComponent from "./ProfitabilityGraphBlockComponent";
+import ProfitabilityGraphBlockComponent from "@/app/components/blocks/ProfitabilityGraphBlockComponent";
 import KPIEfficiencyTableBlockComponent from "./KPIEfficiencyTableBlockComponent";
 import KPIEfficiencyChartBlockComponent from "./KPIEfficiencyChartBlockComponent";
 import KPILiquidityTableBlockComponent from "./KPILiquidityTableBlockComponent";
@@ -78,9 +78,9 @@ import KPIProfitabilityTableBlockComponent from "./KPIProfitabilityTableBlockCom
 import KPIProfitabilityChartBlockComponent from "./KPIProfitabilityChartBlockComponent";
 import GLAccountComparisonBlockComponent from "./GLAccountComparisonBlockComponent";
 import GLAccountChartBlockComponent from "./GLAccountChartBlockComponent";
-import ExpensesChartBlockComponent from "./ExpensesChartBlockComponent";
-import COGSChartBlockComponent from "./COGSChartBlockComponent";
-import RevenueChartBlockComponent from "./RevenueChartBlockComponent";
+import ExpensesChartBlockComponent from "@/app/components/blocks/ExpensesChartBlockComponent";
+import COGSChartBlockComponent from "@/app/components/blocks/COGSChartBlockComponent";
+import RevenueChartBlockComponent from "@/app/components/blocks/RevenueChartBlockComponent";
 import CashFlowBlockComponent from "./CashFlowBlockComponent";
 import BalanceSheetBlockComponent from "./BalanceSheetBlockComponent";
 import IncomeStatementBlockComponent from "./IncomeStatementBlockComponent";
