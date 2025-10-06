@@ -124,3 +124,6 @@ GRANT EXECUTE ON FUNCTION upsert_tables_data(UUID, VARCHAR(50), JSONB) TO authen
 GRANT EXECUTE ON FUNCTION get_tables_data_for_instance(UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION get_table_data(UUID, VARCHAR(50)) TO authenticated;
 GRANT EXECUTE ON FUNCTION clear_tables_data_for_instance(UUID) TO authenticated;
+
+
+

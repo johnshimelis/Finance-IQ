@@ -12,12 +12,14 @@ import {
   Briefcase,
   CreditCard,
   Trash2,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import TypeItemSelector from "./TypeItemSelector";
+import SharedDashboardsView from "./SharedDashboardsView";
 import CascadingFilter from "./CascadingFilter";
 import CurrentPeriod from "./CurrentPeriod";
 import CreateDashboardModal from "./CreateDashboardModal";
@@ -57,7 +59,9 @@ const getSingularForm = (plural: string): string => {
 export default function DashboardManagementView() {
   const router = useRouter();
   const [userId, setUserId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"create" | "saved">("create");
+  const [activeTab, setActiveTab] = useState<"create" | "saved" | "shared">(
+    "create"
+  );
 
   // Filter state
   const [filterType, setFilterType] = useState<string>("");
@@ -72,6 +76,14 @@ export default function DashboardManagementView() {
   // Centralized dashboard data
   const [allDashboards, setAllDashboards] = useState<SavedBoard[]>([]);
   const [isDashboardsLoading, setIsDashboardsLoading] = useState(true);
+
+  // Separate shared dashboards from owned dashboards
+  const ownedDashboards = allDashboards.filter(
+    (dashboard) => !dashboard.is_shared
+  );
+  const sharedDashboards = allDashboards.filter(
+    (dashboard) => dashboard.is_shared
+  );
 
   useEffect(() => {
     const fetchUserAndDashboards = async () => {
@@ -189,6 +201,25 @@ export default function DashboardManagementView() {
               <div className="flex items-center justify-center sm:justify-start gap-2">
                 <BookOpen className="w-4 h-4" />
                 <span className="truncate">My Dashboards</span>
+              </div>
+            </button>
+            <button
+              onClick={() => setActiveTab("shared")}
+              className={cn(
+                "flex-1 sm:flex-none px-3 sm:px-6 py-2 rounded-md text-sm font-medium transition-colors",
+                activeTab === "shared"
+                  ? "bg-background text-primary shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <div className="flex items-center justify-center sm:justify-start gap-2">
+                <Users className="w-4 h-4" />
+                <span className="truncate">Shared With Me</span>
+                {sharedDashboards.length > 0 && (
+                  <Badge variant="secondary" className="ml-1 text-xs">
+                    {sharedDashboards.length}
+                  </Badge>
+                )}
               </div>
             </button>
           </div>
@@ -371,7 +402,7 @@ export default function DashboardManagementView() {
                     }
                     templateName={template.name}
                     selectedValue={filterValue}
-                    preloadedDashboards={allDashboards.filter(
+                    preloadedDashboards={ownedDashboards.filter(
                       (d) => d.category === template.id
                     )}
                     isDashboardsLoading={isDashboardsLoading}
@@ -380,6 +411,13 @@ export default function DashboardManagementView() {
                 </div>
               ))}
           </div>
+        )}
+
+        {activeTab === "shared" && (
+          <SharedDashboardsView
+            sharedDashboards={sharedDashboards}
+            isDashboardsLoading={isDashboardsLoading}
+          />
         )}
       </div>
 
