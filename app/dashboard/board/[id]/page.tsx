@@ -1182,6 +1182,7 @@ export default function IndividualDashboardPage() {
                       {/* Dashboard Metadata Sidebar */}
                       <DashboardMetadataSidebar
                         dashboard={dashboard}
+                        currentUser={user}
                         isCollapsed={isSidebarCollapsed}
                         onToggleCollapse={() =>
                           setIsSidebarCollapsed(!isSidebarCollapsed)

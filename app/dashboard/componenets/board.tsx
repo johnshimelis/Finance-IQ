@@ -2771,6 +2771,52 @@ export default function Board({
         throw new Error(data?.message || "Failed to send invites");
       }
 
+      // Update board_shares table for each invited user
+      const permissionPromises = validUsers.map(async (user) => {
+        try {
+          const permissionRes = await fetch("/api/board-permissions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              board_id: boardId,
+              grantee_email: user.email,
+              role: user.role,
+            }),
+          });
+
+          const permissionData = await permissionRes.json();
+          if (!permissionRes.ok || !permissionData.success) {
+            console.error(
+              `Failed to update permissions for ${user.email}:`,
+              permissionData.error
+            );
+            return {
+              email: user.email,
+              success: false,
+              error: permissionData.error,
+            };
+          }
+          return { email: user.email, success: true };
+        } catch (error) {
+          console.error(`Error updating permissions for ${user.email}:`, error);
+          return {
+            email: user.email,
+            success: false,
+            error: error instanceof Error ? error.message : "Unknown error",
+          };
+        }
+      });
+
+      // Wait for all permission updates to complete
+      const permissionResults = await Promise.all(permissionPromises);
+      const failedPermissions = permissionResults.filter(
+        (result) => !result.success
+      );
+
+      if (failedPermissions.length > 0) {
+        console.warn("Some permission updates failed:", failedPermissions);
+      }
+
       // Persist sharing metadata via auto-save mechanism
       try {
         const evt = new CustomEvent("autoSaveBoard", {

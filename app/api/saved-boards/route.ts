@@ -156,11 +156,13 @@ export async function GET(request: NextRequest) {
     }
 
     // Fetch boards where user has permissions (invited to)
-    // Step 1: Filter board_shares by shared_with_user_id
+    // Step 1: Filter board_shares by shared_with_user_id OR shared_with_email
     const { data: shares, error: sharesError } = await supabase
       .from("board_shares")
       .select("*")
-      .eq("shared_with_user_id", user.id);
+      .or(
+        `shared_with_user_id.eq.${user.id},shared_with_email.eq.${user.email}`
+      );
 
     // Step 2: If we have shares, fetch the actual boards from saved_boards
     let processedSharedBoards: any[] = [];
@@ -333,7 +335,7 @@ export async function POST(request: NextRequest) {
         message: error.message,
         details: error.details,
         hint: error.hint,
-        code: error.code
+        code: error.code,
       });
       return NextResponse.json(
         {
@@ -341,7 +343,7 @@ export async function POST(request: NextRequest) {
           error: error.message,
           details: error.details,
           hint: error.hint,
-          code: error.code
+          code: error.code,
         },
         { status: 500 }
       );

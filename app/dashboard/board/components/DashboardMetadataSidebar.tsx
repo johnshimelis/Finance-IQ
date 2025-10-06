@@ -25,6 +25,11 @@ import { FeedbackButton } from "@/components/ui/feedback-button";
 
 interface DashboardMetadataSidebarProps {
   dashboard: SavedBoard;
+  currentUser?: {
+    id: string;
+    email?: string;
+    name?: string;
+  } | null;
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
   className?: string;
@@ -32,6 +37,7 @@ interface DashboardMetadataSidebarProps {
 
 export default function DashboardMetadataSidebar({
   dashboard,
+  currentUser,
   isCollapsed = false,
   onToggleCollapse,
   className = "",
@@ -70,10 +76,15 @@ export default function DashboardMetadataSidebar({
     };
   }, []);
 
+  // Check if current user is the owner
+  const isCurrentUserOwner =
+    currentUser && dashboard.user_id === currentUser.id;
+
   // Fetch owner information if user is not the owner
   useEffect(() => {
     const fetchOwnerInfo = async () => {
-      if (dashboard.is_shared && dashboard.user_id) {
+      // Only fetch owner info if current user is not the owner and we have a user_id
+      if (!isCurrentUserOwner && dashboard.user_id) {
         setIsLoadingOwner(true);
         try {
           const response = await fetch(`/api/user/${dashboard.user_id}`);
@@ -100,11 +111,15 @@ export default function DashboardMetadataSidebar({
         } finally {
           setIsLoadingOwner(false);
         }
+      } else if (isCurrentUserOwner) {
+        // If current user is the owner, clear owner info
+        setOwnerInfo(null);
+        setIsLoadingOwner(false);
       }
     };
 
     fetchOwnerInfo();
-  }, [dashboard.is_shared, dashboard.user_id]);
+  }, [isCurrentUserOwner, dashboard.user_id]);
 
   // Format dashboard type for display
   const getDashboardTypeDisplay = (category: string) => {
@@ -133,18 +148,25 @@ export default function DashboardMetadataSidebar({
 
   // Get ownership status
   const getOwnershipStatus = () => {
-    if (dashboard.is_shared) {
+    if (isCurrentUserOwner) {
+      return {
+        label: "Owned by you",
+        icon: User,
+        variant: "default" as const,
+      };
+    } else if (dashboard.is_shared) {
       return {
         label: "Shared with you",
         icon: Users,
         variant: "secondary" as const,
       };
+    } else {
+      return {
+        label: "Not owned by you",
+        icon: User,
+        variant: "outline" as const,
+      };
     }
-    return {
-      label: "Owned by you",
-      icon: User,
-      variant: "default" as const,
-    };
   };
 
   const ownership = getOwnershipStatus();
@@ -251,7 +273,7 @@ export default function DashboardMetadataSidebar({
             <div className="flex flex-col items-center space-y-2">
               <ownership.icon className="h-5 w-5 text-muted-foreground" />
               <div className="w-2 h-2 rounded-full bg-green-500"></div>
-              {dashboard.is_shared && ownerInfo && (
+              {!isCurrentUserOwner && ownerInfo && (
                 <div className="text-center">
                   <div className="text-xs text-muted-foreground">by</div>
                   <div className="text-xs font-medium text-foreground truncate max-w-[60px]">
@@ -449,8 +471,8 @@ export default function DashboardMetadataSidebar({
                 </div>
               )}
 
-              {/* Owner Information */}
-              {dashboard.is_shared && (
+              {/* Owner Information - Show when current user is not the owner */}
+              {!isCurrentUserOwner && (
                 <div className="space-y-1 pt-2 border-t border-border">
                   <div className="flex items-center gap-2">
                     <Crown className="h-3 w-3 text-amber-500" />
