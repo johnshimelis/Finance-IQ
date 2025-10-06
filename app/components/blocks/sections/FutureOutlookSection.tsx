@@ -1,23 +1,27 @@
 import React from 'react'
 import EditableCard from '../EditableCard'
-import { defaultReportData } from '../../constants/reportTemplate'
-import { type FinancialData } from '../../utils/financialDataService'
+import { defaultReportData } from '@/app/components/blocks/constants/reportTemplate'
+import { type FinancialData } from '@/app/finance-report/utils/financialDataService'
 import EditableContent from '../EditableContent'
 
 interface FutureOutlookSectionProps {
   canEdit: boolean
-  reportData: typeof defaultReportData
-  onContentChange: (field: keyof typeof defaultReportData, value: string) => void
+  reportData?: typeof defaultReportData
+  onContentChange?: (field: keyof typeof defaultReportData, value: string) => void
   financialData?: FinancialData | null
   loggedIn?: boolean
+  title?: string
+  description?: string
 }
 
-export default function FutureOutlookSection({ 
+export default function FutureOutlookSection({
   canEdit,
   loggedIn = true,
-  reportData, 
-  onContentChange,
-  financialData
+  reportData = defaultReportData,
+  onContentChange = () => {},
+  financialData,
+  title,
+  description
 }: FutureOutlookSectionProps) {
   // Generate dynamic outlook based on financial data
   const dynamicOutlook = React.useMemo(() => {
@@ -77,8 +81,8 @@ export default function FutureOutlookSection({
     <div className="report-section">
       <EditableCard
         loggedIn={loggedIn}
-        title={reportData.futureOutlookTitle}
-        description={reportData.futureOutlookDescription}
+        title={title || reportData.futureOutlookTitle}
+        description={description || reportData.futureOutlookDescription}
         onTitleChange={(value) => onContentChange('futureOutlookTitle', value)}
         onDescriptionChange={(value) => onContentChange('futureOutlookDescription', value)}
         className="h-auto"

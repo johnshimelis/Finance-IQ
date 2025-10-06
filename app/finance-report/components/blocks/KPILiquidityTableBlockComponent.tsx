@@ -115,6 +115,21 @@ export default function KPILiquidityTableBlockComponent({
       id: 'cashRatio',
       label: 'Cash Ratio',
       enabled: block.tableConfig?.metricsToShow?.includes('cashRatio') ?? true
+    },
+    {
+      id: 'workingCapital',
+      label: 'Working Capital',
+      enabled: block.tableConfig?.metricsToShow?.includes('workingCapital') ?? false
+    },
+    {
+      id: 'cashConversionCycle',
+      label: 'Cash Conversion Cycle',
+      enabled: block.tableConfig?.metricsToShow?.includes('cashConversionCycle') ?? false
+    },
+    {
+      id: 'daysSalesOutstanding',
+      label: 'Days Sales Outstanding',
+      enabled: block.tableConfig?.metricsToShow?.includes('daysSalesOutstanding') ?? false
     }
   ]
 

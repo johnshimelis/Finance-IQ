@@ -21,6 +21,7 @@ import {
   DashboardProfitabilityGraph,
   DashboardMetricsGroup,
   DashboardYearlyPerformance,
+  DashboardMonthlyPerformance,
   DashboardFutureOutlook,
   DashboardTotalRevenueCard,
   DashboardCashOnHandCard,
@@ -31,6 +32,7 @@ import {
   DashboardAccountsPayableDaysKPI,
   DashboardAssetTurnoverKPI,
   DashboardIncomeStatement,
+  DashboardKPIResults,
 } from "../components/dashboard-blocks";
 
 import { BoardFinanceProvider, BoardFinanceContext } from "./BoardFinanceContext";
@@ -55,16 +57,16 @@ function SimpleFinanceProvider({
     financialData, // Direct data from API response
     selectedPeriod: selectedPeriod || {
       startMonth: "january-2024",
-      endMonth: "december-2024", 
+      endMonth: "december-2024",
       viewMode: "monthly",
     },
     reportData: {},
-    onContentChange: () => {},
+    onContentChange: () => { },
     accountsData: null,
     loadingFinancialData: false,
     errorFinancialData: null,
-    refreshFinancialData: () => {},
-    setSelectedPeriod: () => {},
+    refreshFinancialData: () => { },
+    setSelectedPeriod: () => { },
     isPublicView: false,
     publicBoardData: null,
     selectedInstance: null,
@@ -125,14 +127,14 @@ const getDefaultPeriod = (availableMonths: string[] = []): {
       const [aMonth, aYear] = a.split('-');
       const [bMonth, bYear] = b.split('-');
       if (aYear !== bYear) return parseInt(aYear) - parseInt(bYear);
-      const monthOrder = ['january', 'february', 'march', 'april', 'may', 'june', 
-                         'july', 'august', 'september', 'october', 'november', 'december'];
+      const monthOrder = ['january', 'february', 'march', 'april', 'may', 'june',
+        'july', 'august', 'september', 'october', 'november', 'december'];
       return monthOrder.indexOf(aMonth) - monthOrder.indexOf(bMonth);
     });
     const latestMonth = sortedMonths[sortedMonths.length - 1];
     const [month, year] = latestMonth.split('-');
-    const monthIndex = ['january', 'february', 'march', 'april', 'may', 'june', 
-                       'july', 'august', 'september', 'october', 'november', 'december'].indexOf(month);
+    const monthIndex = ['january', 'february', 'march', 'april', 'may', 'june',
+      'july', 'august', 'september', 'october', 'november', 'december'].indexOf(month);
     return {
       viewMode: "monthly" as const,
       month: (monthIndex + 1).toString().padStart(2, '0'),
@@ -206,10 +208,10 @@ const generateDemoFinancialData = () => {
 export class ChartFactory {
   static createChart(chartRequest: ChartRequest, isDemoMode: boolean = false, userQuery?: string, availableMonths?: string[], extractedPeriod?: any): React.ReactElement | null {
     const { chartType, metrics, chartConfig, timeRange, context, selectedPeriod, data } = chartRequest;
-    
+
     // Use LLM-extracted period if available, otherwise fall back to default
     const period = selectedPeriod || extractedPeriod || getDefaultPeriod(availableMonths || []);
-    
+
     // Use demo data if in demo mode, otherwise use passed data
     const chartData = isDemoMode ? generateDemoFinancialData() : (data || null);
 
@@ -250,16 +252,16 @@ export class ChartFactory {
 
       const latestMonthKey = monthKeys[0];
       const [monthName, year] = latestMonthKey.split("-");
-      
+
       // Convert month name to number (0-based)
-      const monthNames = ["january", "february", "march", "april", "may", "june", 
-                         "july", "august", "september", "october", "november", "december"];
+      const monthNames = ["january", "february", "march", "april", "may", "june",
+        "july", "august", "september", "october", "november", "december"];
       const monthIndex = monthNames.indexOf(monthName.toLowerCase());
       const monthNumber = monthIndex >= 0 ? (monthIndex + 1).toString().padStart(2, '0') : "06";
 
       const quarter = Math.ceil((monthIndex + 1) / 3);
       const activeQuarter = (quarter >= 1 && quarter <= 4) ? quarter as 1 | 2 | 3 | 4 : 1;
-      
+
       return {
         viewMode: "monthly" as const,
         month: monthNumber,
@@ -430,41 +432,66 @@ export class ChartFactory {
           );
 
         case 'income_statement':
+          // Extract accounts from chartData - convert financial items to account format
+          const financialItems = chartData && Object.keys(chartData).length > 0
+            ? Object.values(chartData)[0] as any[]
+            : null;
+
+          const accountsData = financialItems
+            ? financialItems.map((item: any) => ({
+              id: item.id || item.account_name,
+              accountsearchdisplaynamecopy: item.account_name,
+              account_name: item.account_name,
+              account_type: item.account_type,
+              ...item
+            }))
+            : null;
+
           return (
-            <FinanceDataProvider initialFinancialData={chartData}>
-              <IncomeStatementSection
-                canEdit={false}
-                loggedIn={true}
-                reportData={defaultReportData}
-                onContentChange={() => {}}
-                selectedPeriod={getMostRecentPeriod()}
-              />
-            </FinanceDataProvider>
+            <div className="bg-white dark:bg-gray-900 rounded-lg shadow p-5">
+              <FinanceDataProvider
+                initialFinancialData={chartData}
+                initialAccountsData={accountsData}
+                skipAccountsFetch={true}
+              >
+                <IncomeStatementSection
+                  canEdit={false}
+                  loggedIn={true}
+                  reportData={defaultReportData}
+                  onContentChange={() => { }}
+                  selectedPeriod={getMostRecentPeriod()}
+                />
+              </FinanceDataProvider>
+            </div>
           );
 
         case 'balance_sheet_statement':
           return (
-            <FinanceDataProvider initialFinancialData={chartData}>
-              <BalanceSheetSection
-                canEdit={false}
-                reportData={defaultReportData}
-                onContentChange={() => {}}
-                selectedPeriod={getMostRecentPeriod()}
-              />
-            </FinanceDataProvider>
+            <div className="bg-white dark:bg-gray-900 rounded-lg shadow p-5">
+              <FinanceDataProvider initialFinancialData={chartData}>
+                <BalanceSheetSection
+                  canEdit={false}
+                  reportData={defaultReportData}
+                  onContentChange={() => { }}
+                  selectedPeriod={getMostRecentPeriod()}
+                />
+              </FinanceDataProvider>
+            </div>
           );
 
         case 'cash_flow_statement':
           return (
-            <FinanceDataProvider initialFinancialData={chartData}>
-              <CashFlowSection
-                canEdit={false}
-                loggedIn={true}
-                reportData={defaultReportData}
-                onContentChange={() => {}}
-                selectedPeriod={getMostRecentPeriod()}
-              />
-            </FinanceDataProvider>
+            <div className="bg-white dark:bg-gray-900 rounded-lg shadow p-5">
+              <FinanceDataProvider initialFinancialData={chartData}>
+                <CashFlowSection
+                  canEdit={false}
+                  loggedIn={true}
+                  reportData={defaultReportData}
+                  onContentChange={() => { }}
+                  selectedPeriod={getMostRecentPeriod()}
+                />
+              </FinanceDataProvider>
+            </div>
           );
 
         // Individual KPI Cards
@@ -531,6 +558,17 @@ export class ChartFactory {
               <DashboardYearlyPerformance
                 title={defaultConfig.customTitle}
                 description={context || `Year-over-year performance analysis`}
+              />
+            </SimpleFinanceProvider>
+          );
+
+        // Monthly Performance
+        case 'monthly_performance':
+          return (
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
+              <DashboardMonthlyPerformance
+                title={defaultConfig.customTitle}
+                description={context || `Monthly breakdown of revenue, net income, and profitability metrics`}
               />
             </SimpleFinanceProvider>
           );
@@ -644,6 +682,16 @@ export class ChartFactory {
                     "grossMargin"
                   ],
                 }}
+              />
+            </SimpleFinanceProvider>
+          );
+
+        case 'kpi_results':
+          return (
+            <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
+              <DashboardKPIResults
+                title={defaultConfig.customTitle}
+                description={context || `Comprehensive KPI metrics with sparklines and trends`}
               />
             </SimpleFinanceProvider>
           );
@@ -884,13 +932,13 @@ export class ChartFactory {
 export const detectChartsFromContent = (content: string): ChartRequest[] => {
   const charts: ChartRequest[] = [];
   const lowerContent = content.toLowerCase();
-  
+
   // Skip chart detection for simple greetings or non-analytical content
   const simpleGreetings = ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening'];
-  const isSimpleGreeting = simpleGreetings.some(greeting => 
+  const isSimpleGreeting = simpleGreetings.some(greeting =>
     lowerContent.includes(greeting) && content.length < 200
   );
-  
+
   if (isSimpleGreeting) {
     return charts; // Return empty array for simple greetings
   }
@@ -902,7 +950,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
     'improvement', 'deterioration', 'evaluation', 'assessment'
   ];
 
-  const hasAnalyticalContent = analyticalKeywords.some(keyword => 
+  const hasAnalyticalContent = analyticalKeywords.some(keyword =>
     lowerContent.includes(keyword)
   );
 
@@ -913,7 +961,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Profitability analysis detection with confidence scoring
   const profitabilityKeywords = ['profitability', 'profit margin', 'gross profit', 'net profit', 'operating margin'];
-  const profitabilityScore = profitabilityKeywords.filter(keyword => 
+  const profitabilityScore = profitabilityKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -931,7 +979,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Revenue analysis detection with confidence scoring
   const revenueKeywords = ['revenue', 'sales', 'income', 'revenue growth', 'sales trend', 'revenue trend'];
-  const revenueScore = revenueKeywords.filter(keyword => 
+  const revenueScore = revenueKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -949,7 +997,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Liquidity analysis detection with confidence scoring
   const liquidityKeywords = ['liquidity', 'cash flow', 'working capital', 'current ratio', 'quick ratio', 'cash position'];
-  const liquidityScore = liquidityKeywords.filter(keyword => 
+  const liquidityScore = liquidityKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -967,7 +1015,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Efficiency analysis detection with confidence scoring
   const efficiencyKeywords = ['efficiency', 'asset turnover', 'inventory turnover', 'receivables turnover', 'operational efficiency', 'asset utilization'];
-  const efficiencyScore = efficiencyKeywords.filter(keyword => 
+  const efficiencyScore = efficiencyKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -985,7 +1033,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Expenses analysis detection with confidence scoring
   const expensesKeywords = ['expenses', 'costs', 'operating expenses', 'expense ratio', 'cost analysis', 'expense breakdown'];
-  const expensesScore = expensesKeywords.filter(keyword => 
+  const expensesScore = expensesKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -1003,7 +1051,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Income Statement detection with confidence scoring
   const incomeStatementKeywords = ['income statement', 'profit and loss', 'p&l', 'earnings statement', 'revenue statement', 'income analysis', 'income statement analysis'];
-  const incomeStatementScore = incomeStatementKeywords.filter(keyword => 
+  const incomeStatementScore = incomeStatementKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -1024,7 +1072,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Balance Sheet Statement detection with confidence scoring
   const balanceSheetKeywords = ['balance sheet statement', 'statement of financial position', 'assets and liabilities', 'financial position', 'balance sheet analysis'];
-  const balanceSheetScore = balanceSheetKeywords.filter(keyword => 
+  const balanceSheetScore = balanceSheetKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -1044,7 +1092,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Cash Flow Statement detection with confidence scoring
   const cashFlowStatementKeywords = ['cash flow statement', 'statement of cash flows', 'cash flow analysis', 'cash movements', 'operating cash flow'];
-  const cashFlowStatementScore = cashFlowStatementKeywords.filter(keyword => 
+  const cashFlowStatementScore = cashFlowStatementKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -1064,7 +1112,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Individual KPI Cards detection
   const kpiCardKeywords = ['total revenue', 'revenue card', 'gross profit margin', 'net profit margin', 'cash on hand', 'accounts receivable days', 'inventory days', 'accounts payable days', 'asset turnover'];
-  const kpiCardScore = kpiCardKeywords.filter(keyword => 
+  const kpiCardScore = kpiCardKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -1154,7 +1202,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Yearly Performance detection
   const yearlyKeywords = ['yearly performance', 'year over year', 'yoy', 'annual comparison', 'yearly analysis', 'annual performance'];
-  const yearlyScore = yearlyKeywords.filter(keyword => 
+  const yearlyScore = yearlyKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -1171,7 +1219,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Quarterly Analysis detection
   const quarterlyKeywords = ['quarterly', 'quarterly analysis', 'quarterly summary', 'quarterly table', 'quarter performance'];
-  const quarterlyScore = quarterlyKeywords.filter(keyword => 
+  const quarterlyScore = quarterlyKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -1188,7 +1236,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // GL Account Analysis detection
   const glAccountKeywords = ['gl account', 'general ledger', 'account analysis', 'account comparison', 'account balances'];
-  const glAccountScore = glAccountKeywords.filter(keyword => 
+  const glAccountScore = glAccountKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -1216,7 +1264,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // KPI Tables detection
   const kpiTableKeywords = ['kpi table', 'profitability table', 'liquidity table', 'efficiency table', 'kpi summary'];
-  const kpiTableScore = kpiTableKeywords.filter(keyword => 
+  const kpiTableScore = kpiTableKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -1253,7 +1301,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Advanced Charts detection
   const profitabilityGraphKeywords = ['profitability graph', 'profitability trends'];
-  const profitabilityGraphScore = profitabilityGraphKeywords.filter(keyword => 
+  const profitabilityGraphScore = profitabilityGraphKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -1270,7 +1318,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Dashboard Components detection
   const dashboardKeywords = ['metrics group', 'future outlook', 'outlook', 'projections', 'forecast'];
-  const dashboardScore = dashboardKeywords.filter(keyword => 
+  const dashboardScore = dashboardKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -1298,7 +1346,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Advanced Charts detection - Medium Value Additions
   const advancedChartKeywords = ['advanced chart', 'detailed chart', 'comprehensive chart', 'sophisticated analysis', 'in-depth analysis'];
-  const advancedChartScore = advancedChartKeywords.filter(keyword => 
+  const advancedChartScore = advancedChartKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -1344,7 +1392,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 
   // Content Blocks detection - Medium Value Additions
   const contentBlockKeywords = ['summary', 'overview', 'insights', 'performance summary', 'data overview'];
-  const contentBlockScore = contentBlockKeywords.filter(keyword => 
+  const contentBlockScore = contentBlockKeywords.filter(keyword =>
     lowerContent.includes(keyword)
   ).length;
 
@@ -1377,7 +1425,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
 export const extractChartRequests = (functionCalls: any[]): ChartRequest[] => {
   // Get the extracted period from the function calls
   const extractedPeriod = functionCalls.find(call => call.functionName === 'extract_period_info')?.args;
-  
+
   return functionCalls
     .filter(call => call.functionName === 'generate_chart')
     .map(call => {

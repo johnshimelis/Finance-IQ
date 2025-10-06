@@ -15,6 +15,7 @@ export { default as DashboardKPILiquidityTable } from "./DashboardKPILiquidityTa
 export { default as DashboardKPIEfficiencyTable } from "./DashboardKPIEfficiencyTable";
 export { default as DashboardGLAccountComparison } from "./DashboardGLAccountComparison";
 export { default as DashboardKPIProfitabilityTable } from "./DashboardKPIProfitabilityTable";
+export { default as DashboardKPIResults } from "./DashboardKPIResults";
 
 // Dashboard KPI Card Components
 export { default as DashboardTotalRevenueCard } from "./DashboardTotalRevenueCard";
@@ -25,6 +26,7 @@ export { default as DashboardNetProfitMarginCard } from "./DashboardNetProfitMar
 // New Dashboard Components for Full Time Period Data
 export { default as DashboardMetricsGroup } from "./DashboardMetricsGroup";
 export { default as DashboardYearlyPerformance } from "./DashboardYearlyPerformance";
+export { default as DashboardMonthlyPerformance } from "./DashboardMonthlyPerformance";
 export { default as DashboardFutureOutlook } from "./DashboardFutureOutlook";
 export { default as DashboardAccountsReceivableDaysKPI } from "./DashboardAccountsReceivableDaysKPI";
 export { default as DashboardInventoryDaysKPI } from "./DashboardInventoryDaysKPI";

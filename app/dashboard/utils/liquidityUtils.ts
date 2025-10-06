@@ -95,31 +95,68 @@ export function calculateLiquidityMetrics(data: any[]): any {
   const accountsReceivable = calculateTotalAccountsReceivableBalance(data);
   const currentAssets = calculateTotalCurrentAssets(data);
   const currentLiabilities = calculateTotalCurrentLiabilities(data);
-  
+
+  // Calculate inventory
+  const inventory = data
+    .filter(item =>
+      item.account_type === 'INV' ||
+      item.account_type === 'WIP' ||
+      (item.account_type === 'OthCurrAsset' && item.account_name?.toLowerCase().includes('inventory'))
+    )
+    .reduce((sum, item) => sum + parseFloat(item.balance || '0'), 0);
+
+  // Calculate accounts payable
+  const accountsPayable = Math.abs(data
+    .filter(item => item.account_type === 'AcctPay')
+    .reduce((sum, item) => sum + parseFloat(item.balance || '0'), 0));
+
+  // Calculate revenue
+  const revenue = Math.abs(data
+    .filter(item => item.account_type === 'Income')
+    .reduce((sum, item) => sum + parseFloat(item.balance || '0'), 0));
+
   // Ensure liabilities are positive values for ratio calculations
   const absoluteLiabilities = Math.abs(currentLiabilities);
-  
+
   // Guard against division by zero
   const safeCurrentLiabilities = absoluteLiabilities !== 0 ? absoluteLiabilities : 1;
-  
+  const safeRevenue = revenue !== 0 ? revenue : 1;
+
   // Calculate ratios
   const cashRatio = cashBalance / safeCurrentLiabilities;
   const quickRatio = (cashBalance + accountsReceivable) / safeCurrentLiabilities;
   const currentRatio = currentAssets / safeCurrentLiabilities;
-  
+
+  // Calculate additional metrics
+  const workingCapital = currentAssets - absoluteLiabilities;
+  const daysInventory = (inventory / safeRevenue) * 365;
+  const daysReceivable = (accountsReceivable / safeRevenue) * 365;
+  const daysPayable = (accountsPayable / safeRevenue) * 365;
+  const cashConversionCycle = daysInventory + daysReceivable - daysPayable;
+  const daysSalesOutstanding = daysReceivable;
+
   return {
     cashBalance,
     accountsReceivable,
     currentAssets,
-    currentLiabilities: absoluteLiabilities, // Return the absolute value
+    currentLiabilities: absoluteLiabilities,
+    inventory,
+    accountsPayable,
+    revenue,
     cashRatio,
     quickRatio,
     currentRatio,
+    workingCapital,
+    cashConversionCycle,
+    daysSalesOutstanding,
     // Format for display
     cashOnHand: formatCurrency(cashBalance),
     cashRatioFormatted: `${cashRatio.toFixed(2)}:1`,
     quickRatioFormatted: `${quickRatio.toFixed(2)}:1`,
     currentRatioFormatted: `${currentRatio.toFixed(2)}:1`,
+    workingCapitalFormatted: formatCurrency(workingCapital),
+    cashConversionCycleFormatted: `${cashConversionCycle.toFixed(1)} days`,
+    daysSalesOutstandingFormatted: `${daysSalesOutstanding.toFixed(1)} days`,
   };
 }
 

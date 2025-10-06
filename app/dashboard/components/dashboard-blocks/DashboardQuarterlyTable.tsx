@@ -2,16 +2,17 @@ import React, { useState, useEffect, useMemo } from "react";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { useBoardFinanceContext } from "../../componenets/BoardFinanceContext";
 import { formatCurrency } from "@/lib/utils";
+import EditableContent from "@/app/components/blocks/EditableContent";
 
 interface DashboardQuarterlyTableProps {
+  block?: any;
   title?: string;
   description?: string;
+  onUpdate?: (block: any) => void;
   tableConfig?: {
     showSummary?: boolean;
     showGrowth?: boolean;
@@ -33,8 +34,10 @@ interface QuarterlyData {
 }
 
 export default function DashboardQuarterlyTable({
+  block,
   title = "Quarterly Financial Summary",
   description = "Quarterly performance metrics across the selected time period",
+  onUpdate,
   tableConfig,
 }: DashboardQuarterlyTableProps) {
   const { financialData, selectedPeriod } = useBoardFinanceContext();
@@ -213,8 +216,34 @@ export default function DashboardQuarterlyTable({
     return (
       <Card className="h-full">
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
+          <div className="space-y-2">
+            <EditableContent
+              canEdit={true}
+              loggedIn={true}
+              initialValue={block?.title || title}
+              onSave={(value: string) => {
+                if (onUpdate && block) {
+                  onUpdate({ ...block, title: value });
+                }
+              }}
+              className="text-2xl font-bold text-foreground"
+              isTitle={true}
+              richText={false}
+            />
+            <EditableContent
+              canEdit={true}
+              loggedIn={true}
+              initialValue={block?.description || description}
+              onSave={(value: string) => {
+                if (onUpdate && block) {
+                  onUpdate({ ...block, description: value });
+                }
+              }}
+              className="text-sm text-muted-foreground"
+              isTitle={false}
+              richText={false}
+            />
+          </div>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
@@ -230,8 +259,34 @@ export default function DashboardQuarterlyTable({
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <div className="space-y-2">
+          <EditableContent
+            canEdit={true}
+            loggedIn={true}
+            initialValue={block?.title || title}
+            onSave={(value: string) => {
+              if (onUpdate && block) {
+                onUpdate({ ...block, title: value });
+              }
+            }}
+            className="text-2xl font-bold text-foreground"
+            isTitle={true}
+            richText={false}
+          />
+          <EditableContent
+            canEdit={true}
+            loggedIn={true}
+            initialValue={block?.description || description}
+            onSave={(value: string) => {
+              if (onUpdate && block) {
+                onUpdate({ ...block, description: value });
+              }
+            }}
+            className="text-sm text-muted-foreground"
+            isTitle={false}
+            richText={false}
+          />
+        </div>
       </CardHeader>
       <CardContent>
         {summaryStats && tableConfig?.showSummary !== false && (

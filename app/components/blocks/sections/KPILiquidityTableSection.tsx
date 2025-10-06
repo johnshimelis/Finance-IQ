@@ -11,6 +11,9 @@ interface MonthlyMetric {
   currentRatio: string;
   quickRatio: string;
   cashRatio: string;
+  workingCapital: string;
+  cashConversionCycle: string;
+  daysSalesOutstanding: string;
 }
 
 interface TableConfig {
@@ -21,6 +24,7 @@ interface TableConfig {
     endMonth?: string
   }
   metricsToShow?: string[]
+  showSummary?: boolean
 }
 
 interface KPILiquidityTableSectionProps {
@@ -58,7 +62,10 @@ export default function KPILiquidityTableSection({
   const availableMetrics = [
     { id: 'currentRatio', label: 'Current Ratio', key: 'currentRatio' },
     { id: 'quickRatio', label: 'Quick Ratio', key: 'quickRatio' },
-    { id: 'cashRatio', label: 'Cash Ratio', key: 'cashRatio' }
+    { id: 'cashRatio', label: 'Cash Ratio', key: 'cashRatio' },
+    { id: 'workingCapital', label: 'Working Capital', key: 'workingCapital' },
+    { id: 'cashConversionCycle', label: 'Cash Conv. Cycle', key: 'cashConversionCycle' },
+    { id: 'daysSalesOutstanding', label: 'Days Sales Out.', key: 'daysSalesOutstanding' }
   ]
   
   // Get enabled metrics based on tableConfig
@@ -157,20 +164,26 @@ export default function KPILiquidityTableSection({
           displayDate: 'Unknown',
           currentRatio: 'N/A',
           quickRatio: 'N/A',
-          cashRatio: 'N/A'
+          cashRatio: 'N/A',
+          workingCapital: 'N/A',
+          cashConversionCycle: 'N/A',
+          daysSalesOutstanding: 'N/A'
         }
       }
       
       const monthData = contextFinancialData?.[monthKey] || []
       const metrics = calculateLiquidityMetrics(monthData)
-      
+
       return {
         month: parsedMonth.monthName,
         year: parsedMonth.year,
         displayDate: parsedMonth.displayDate,
         currentRatio: metrics.currentRatioFormatted || 'N/A',
         quickRatio: metrics.quickRatioFormatted || 'N/A',
-        cashRatio: metrics.cashRatioFormatted || 'N/A'
+        cashRatio: metrics.cashRatioFormatted || 'N/A',
+        workingCapital: metrics.workingCapitalFormatted || 'N/A',
+        cashConversionCycle: metrics.cashConversionCycleFormatted || 'N/A',
+        daysSalesOutstanding: metrics.daysSalesOutstandingFormatted || 'N/A'
       }
     })
   }

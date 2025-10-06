@@ -42,11 +42,13 @@ import {
   // New components for full time period data
   DashboardMetricsGroup,
   DashboardYearlyPerformance,
+  DashboardMonthlyPerformance,
   DashboardFutureOutlook,
   DashboardAccountsReceivableDaysKPI,
   DashboardInventoryDaysKPI,
   DashboardAccountsPayableDaysKPI,
   DashboardAssetTurnoverKPI,
+  DashboardKPIResults,
 } from "../components/dashboard-blocks";
 
 // Import remaining report components for other block types
@@ -243,11 +245,26 @@ export default function BoardBlockRenderer({
             element.description || "Annual financial performance comparison",
         } as any;
 
+      case "monthlyPerformance":
+        return {
+          ...baseBlock,
+          title: element.title || "Monthly Performance",
+          description:
+            element.description || "Monthly breakdown of revenue, net income, and profitability metrics",
+        } as any;
+
       case "quarterlyTable":
         return {
           ...baseBlock,
           title: element.title || "Quarterly Table",
           description: element.description || "Quarterly financial data table",
+        } as any;
+
+      case "kpiResults":
+        return {
+          ...baseBlock,
+          title: element.title || "KPI Results",
+          description: element.description || "Comprehensive KPI metrics with sparklines and trends",
         } as any;
 
       case "textBlock":
@@ -1819,6 +1836,16 @@ export default function BoardBlockRenderer({
           </div>
         );
 
+      case "monthlyPerformance":
+        return (
+          <DashboardMonthlyPerformance
+            title={"Monthly Performance"}
+            description={
+              "Monthly breakdown of revenue, net income, and profitability metrics"
+            }
+          />
+        );
+
       case "quarterlyTable":
         return (
           <DashboardQuarterlyTable
@@ -2057,24 +2084,35 @@ export default function BoardBlockRenderer({
           />
         );
 
+      case "kpiResults":
+        const kpiResultsBlock = block as any;
+        return (
+          <DashboardKPIResults
+            block={kpiResultsBlock}
+            title={kpiResultsBlock.title || "KPI Results"}
+            description={
+              kpiResultsBlock.description ||
+              "Comprehensive KPI metrics with sparklines and trends"
+            }
+            onUpdate={onUpdate}
+          />
+        );
+
       case "profitabilityGraph":
         return <DashboardProfitabilityGraph />;
 
       case "futureOutlook":
-        // For board view, render only the outlook without wrapper
-        const futureOutlookBlock = block as FutureOutlookBlock;
+        const futureOutlookBlock = block as any;
         return (
-          <div className="w-full h-full p-4">
-            <div className="space-y-2">
-              <div className="text-lg font-semibold text-foreground">
-                Future Outlook
-              </div>
-              <div className="text-sm text-muted-foreground">
-                {futureOutlookBlock.content ||
-                  "Looking ahead, we anticipate continued growth in our core markets with projected revenue increases of 15-20% in the next fiscal year. Our investment in R&D and market expansion positions us well for capturing new opportunities."}
-              </div>
-            </div>
-          </div>
+          <DashboardFutureOutlook
+            block={futureOutlookBlock}
+            title={futureOutlookBlock.title || "Future Outlook"}
+            description={
+              futureOutlookBlock.description ||
+              "Strategic projections and business outlook"
+            }
+            onUpdate={onUpdate}
+          />
         );
 
       case "executiveSummary":
@@ -3222,12 +3260,21 @@ export default function BoardBlockRenderer({
         );
 
       case "futureOutlook":
+        const futureOutlookEl = element as any;
         return (
           <DashboardFutureOutlook
-            title={"Future Outlook"}
+            block={futureOutlookEl}
+            title={futureOutlookEl.title || "Future Outlook"}
             description={
-              "Strategic projections based on financial trends across the selected time period"
+              futureOutlookEl.description ||
+              "Strategic projections and business outlook"
             }
+            onUpdate={(updated) => {
+              const updatedElements = elements.map((el) =>
+                el.id === element.id ? { ...el, ...updated } : el
+              );
+              onElementsChange?.(updatedElements);
+            }}
           />
         );
 
