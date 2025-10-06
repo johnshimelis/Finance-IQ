@@ -633,7 +633,7 @@ export default function IndividualDashboardPage() {
           <main className="flex-1 overflow-auto bg-muted dark:bg-gray-900">
             <div className="flex h-full">
               {/* Main Content Area */}
-              <div className="flex-1 flex flex-col overflow-hidden">
+              <div className="flex-1 flex flex-col min-h-0">
                 <div className="max-w-full relative">
                   {/* Unified Sticky Header */}
 
@@ -1161,31 +1161,36 @@ export default function IndividualDashboardPage() {
                   </div>
 
                   {/* Visual Board Dashboard */}
-                  <div className="flex-1 overflow-auto">
-                    <BoardFinanceProvider>
-                      <Board
-                        elements={dashboard.elements}
-                        periodConfig={dashboard.period_config}
-                        layoutConfig={dashboard.layout_config}
-                        isPublicView={isPublicView}
-                        onUnsavedChangesChange={setHasUnsavedChanges}
-                        isTemplate={isTemplate}
-                        templateData={templateData}
-                        dashboardData={dashboard}
+                  <div className="flex-1 overflow-auto min-h-0">
+                    <div className="flex h-full">
+                      {/* Board Content */}
+                      <div className="flex-1">
+                        <BoardFinanceProvider>
+                          <Board
+                            elements={dashboard.elements}
+                            periodConfig={dashboard.period_config}
+                            layoutConfig={dashboard.layout_config}
+                            isPublicView={isPublicView}
+                            onUnsavedChangesChange={setHasUnsavedChanges}
+                            isTemplate={isTemplate}
+                            templateData={templateData}
+                            dashboardData={dashboard}
+                          />
+                        </BoardFinanceProvider>
+                      </div>
+
+                      {/* Dashboard Metadata Sidebar */}
+                      <DashboardMetadataSidebar
+                        dashboard={dashboard}
+                        isCollapsed={isSidebarCollapsed}
+                        onToggleCollapse={() =>
+                          setIsSidebarCollapsed(!isSidebarCollapsed)
+                        }
                       />
-                    </BoardFinanceProvider>
+                    </div>
                   </div>
                 </div>
               </div>
-
-              {/* Dashboard Metadata Sidebar */}
-              <DashboardMetadataSidebar
-                dashboard={dashboard}
-                isCollapsed={isSidebarCollapsed}
-                onToggleCollapse={() =>
-                  setIsSidebarCollapsed(!isSidebarCollapsed)
-                }
-              />
             </div>
           </main>
         </div>

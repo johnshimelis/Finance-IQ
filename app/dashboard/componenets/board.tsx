@@ -699,6 +699,14 @@ export default function Board({
     x: 0,
     y: 0,
   });
+
+  // Initialize sharing state based on dashboard data
+  useEffect(() => {
+    if (dashboardData?.is_public) {
+      setBoardMadePublic(true);
+      setShareMode("public");
+    }
+  }, [dashboardData?.is_public]);
   const [hasInitialized, setHasInitialized] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [gridKey, setGridKey] = useState(0); // Force grid re-render when needed
@@ -734,10 +742,10 @@ export default function Board({
   // Save modal state for templates
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [saveFormData, setSaveFormData] = useState({
-    boardName: '',
-    description: '',
-    type: '',
-    selectedValue: { id: '', name: '' },
+    boardName: "",
+    description: "",
+    type: "",
+    selectedValue: { id: "", name: "" },
   });
 
   // Layout configuration state - converted from constants for saved board loading
@@ -756,7 +764,7 @@ export default function Board({
         boardName: templateData.template.name,
         description: templateData.template.description,
         type: templateData.templateType.id,
-        selectedValue: { id: '', name: '' },
+        selectedValue: { id: "", name: "" },
       });
       setShowSaveModal(true);
     }
@@ -869,7 +877,7 @@ export default function Board({
         boardName: templateData.template.name,
         description: templateData.template.description,
         type: templateData.templateType.id,
-        selectedValue: { id: '', name: '' },
+        selectedValue: { id: "", name: "" },
       });
       setShowSaveModal(true);
       return;
@@ -990,7 +998,11 @@ export default function Board({
 
   // Handle template save from modal
   const handleTemplateSave = async () => {
-    if (!saveFormData.selectedValue.id || !saveFormData.type || !saveFormData.boardName) {
+    if (
+      !saveFormData.selectedValue.id ||
+      !saveFormData.type ||
+      !saveFormData.boardName
+    ) {
       return;
     }
 
@@ -1021,7 +1033,11 @@ export default function Board({
           rowHeight,
           resizeConfig,
         },
-        tags: [saveFormData.boardName, templateData.templateType.id, "template"],
+        tags: [
+          saveFormData.boardName,
+          templateData.templateType.id,
+          "template",
+        ],
         instanceId: selectedInstance?.id || null,
       };
 
@@ -1240,8 +1256,8 @@ export default function Board({
                     u.role === "owner"
                       ? "owner"
                       : u.role === "editor"
-                        ? "editor"
-                        : "viewer",
+                      ? "editor"
+                      : "viewer",
                   can_edit: u.role === "owner" || u.role === "editor",
                   can_duplicate: u.role === "owner" || u.role === "editor",
                 };
@@ -1534,8 +1550,10 @@ export default function Board({
         type: "individualMetric",
         title: "Revenue Metric",
         description: "Total revenue metric with sparkline and trends",
-        width: blockOptions.find(opt => opt.type === "individualMetric")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "individualMetric")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "individualMetric")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "individualMetric")
+          ?.defaultHeight!,
         gridPosition: { x: 0, y: 0 },
         category: "financial",
         isVisible: true,
@@ -1548,8 +1566,10 @@ export default function Board({
         type: "individualMetric",
         title: "Cash Metric",
         description: "Cash on hand metric with sparkline and trends",
-        width: blockOptions.find(opt => opt.type === "individualMetric")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "individualMetric")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "individualMetric")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "individualMetric")
+          ?.defaultHeight!,
         gridPosition: { x: 3, y: 0 },
         category: "financial",
         isVisible: true,
@@ -1562,8 +1582,10 @@ export default function Board({
         type: "individualMetric",
         title: "Profit Metric",
         description: "Gross profit margin metric with sparkline and trends",
-        width: blockOptions.find(opt => opt.type === "individualMetric")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "individualMetric")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "individualMetric")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "individualMetric")
+          ?.defaultHeight!,
         gridPosition: { x: 6, y: 0 },
         category: "financial",
         isVisible: true,
@@ -1577,8 +1599,10 @@ export default function Board({
         title: "Net Profit Metric",
         description:
           "Net profit after tax margin metric with sparkline and trends",
-        width: blockOptions.find(opt => opt.type === "individualMetric")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "individualMetric")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "individualMetric")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "individualMetric")
+          ?.defaultHeight!,
         gridPosition: { x: 9, y: 0 },
         category: "financial",
         isVisible: true,
@@ -1593,8 +1617,10 @@ export default function Board({
         type: "metricsGroup",
         title: "Key Financial Metrics",
         description: "Multiple metrics in a comprehensive grid",
-        width: blockOptions.find(opt => opt.type === "metricsGroup")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "metricsGroup")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "metricsGroup")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "metricsGroup")
+          ?.defaultHeight!,
         gridPosition: { x: 0, y: 3 },
         category: "financial",
         isVisible: true,
@@ -1609,8 +1635,10 @@ export default function Board({
         type: "revenueChart",
         title: "Revenue Chart",
         description: "Revenue growth trends over time",
-        width: blockOptions.find(opt => opt.type === "revenueChart")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "revenueChart")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "revenueChart")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "revenueChart")
+          ?.defaultHeight!,
         gridPosition: { x: 8, y: 3 },
         category: "analytics",
         isVisible: true,
@@ -1623,8 +1651,10 @@ export default function Board({
         type: "expensesChart",
         title: "Expenses Chart",
         description: "Operating expenses trends and analysis",
-        width: blockOptions.find(opt => opt.type === "expensesChart")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "expensesChart")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "expensesChart")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "expensesChart")
+          ?.defaultHeight!,
         gridPosition: { x: 0, y: 4 },
         category: "analytics",
         isVisible: true,
@@ -1639,8 +1669,10 @@ export default function Board({
         type: "cogsChart",
         title: "COGS Chart",
         description: "Cost of goods sold trends and analysis",
-        width: blockOptions.find(opt => opt.type === "cogsChart")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "cogsChart")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "cogsChart")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "cogsChart")
+          ?.defaultHeight!,
         gridPosition: { x: 6, y: 12 },
         category: "analytics",
         isVisible: true,
@@ -1653,8 +1685,10 @@ export default function Board({
         type: "financialAnalysis",
         title: "Financial Analysis",
         description: "Comprehensive analysis of financial performance",
-        width: blockOptions.find(opt => opt.type === "financialAnalysis")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "financialAnalysis")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "financialAnalysis")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "financialAnalysis")
+          ?.defaultHeight!,
         gridPosition: { x: 8, y: 7 },
         category: "content",
         isVisible: true,
@@ -1669,8 +1703,10 @@ export default function Board({
         type: "incomeStatement",
         title: "Income Statement",
         description: "Revenue and expense breakdown",
-        width: blockOptions.find(opt => opt.type === "incomeStatement")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "incomeStatement")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "incomeStatement")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "incomeStatement")
+          ?.defaultHeight!,
         gridPosition: { x: 0, y: 16 },
         category: "financial",
         isVisible: true,
@@ -1684,8 +1720,10 @@ export default function Board({
         title: "Balance Sheet",
         description:
           "This balance sheet presents the company's financial position at the end of the reporting period.",
-        width: blockOptions.find(opt => opt.type === "balanceSheet")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "balanceSheet")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "balanceSheet")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "balanceSheet")
+          ?.defaultHeight!,
         gridPosition: { x: 4, y: 16 },
         category: "financial",
         isVisible: true,
@@ -1698,8 +1736,10 @@ export default function Board({
         type: "cashFlow",
         title: "Cash Flow Statement Analysis",
         description: "Cash flow analysis by activity type",
-        width: blockOptions.find(opt => opt.type === "cashFlow")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "cashFlow")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "cashFlow")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "cashFlow")
+          ?.defaultHeight!,
         gridPosition: { x: 8, y: 10 },
         category: "financial",
         isVisible: true,
@@ -1714,8 +1754,10 @@ export default function Board({
         type: "kpiProfitabilityChart",
         title: "KPI Profitability Chart",
         description: "Profitability metrics visualization with trend analysis",
-        width: blockOptions.find(opt => opt.type === "kpiProfitabilityChart")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "kpiProfitabilityChart")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "kpiProfitabilityChart")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "kpiProfitabilityChart")
+          ?.defaultHeight!,
         gridPosition: { x: 0, y: 18 },
         category: "kpi",
         isVisible: true,
@@ -1728,8 +1770,10 @@ export default function Board({
         type: "kpiLiquidityChart",
         title: "KPI Liquidity Chart",
         description: "Liquidity metrics and trends",
-        width: blockOptions.find(opt => opt.type === "kpiLiquidityChart")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "kpiLiquidityChart")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "kpiLiquidityChart")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "kpiLiquidityChart")
+          ?.defaultHeight!,
         gridPosition: { x: 6, y: 18 },
         category: "kpi",
         isVisible: true,
@@ -1744,8 +1788,10 @@ export default function Board({
         type: "kpiEfficiencyChart",
         title: "KPI Efficiency Chart",
         description: "Efficiency metrics chart",
-        width: blockOptions.find(opt => opt.type === "kpiEfficiencyChart")?.defaultWidth!,
-        height: blockOptions.find(opt => opt.type === "kpiEfficiencyChart")?.defaultHeight!,
+        width: blockOptions.find((opt) => opt.type === "kpiEfficiencyChart")
+          ?.defaultWidth!,
+        height: blockOptions.find((opt) => opt.type === "kpiEfficiencyChart")
+          ?.defaultHeight!,
         gridPosition: { x: 0, y: 22 },
         category: "kpi",
         isVisible: true,
@@ -1779,44 +1825,45 @@ export default function Board({
     });
 
     setHasInitialized(true);
-
   }, []);
 
-  const setFinalBoardState = useCallback((overrideState?: any) => {
-    const currentState = overrideState || {
-      elements: elements,
-      layouts: layouts,
-      layoutMode: layoutMode,
-      showHiddenElements: showHiddenElements,
-      selectedCategory: selectedCategory,
-      breakpoints: breakpoints,
-      cols: cols,
-      rowHeight: rowHeight,
-      resizeConfig: resizeConfig,
-    };
-    setLastSavedState(currentState);
-    setHasUnsavedChanges(false);
-    setIsLoadingBoard(false);
+  const setFinalBoardState = useCallback(
+    (overrideState?: any) => {
+      const currentState = overrideState || {
+        elements: elements,
+        layouts: layouts,
+        layoutMode: layoutMode,
+        showHiddenElements: showHiddenElements,
+        selectedCategory: selectedCategory,
+        breakpoints: breakpoints,
+        cols: cols,
+        rowHeight: rowHeight,
+        resizeConfig: resizeConfig,
+      };
+      setLastSavedState(currentState);
+      setHasUnsavedChanges(false);
+      setIsLoadingBoard(false);
 
-    setTimeout(() => {
-      isLoadingRef.current = false;
-    }, 5000);
-  }, [
-    elements,
-    layouts,
-    layoutMode,
-    showHiddenElements,
-    selectedCategory,
-    breakpoints,
-    cols,
-    rowHeight,
-    resizeConfig,
-  ]);
+      setTimeout(() => {
+        isLoadingRef.current = false;
+      }, 5000);
+    },
+    [
+      elements,
+      layouts,
+      layoutMode,
+      showHiddenElements,
+      selectedCategory,
+      breakpoints,
+      cols,
+      rowHeight,
+      resizeConfig,
+    ]
+  );
 
   // Load user's saved board if it exists
   const loadUserSavedBoard = useCallback(async () => {
     try {
-
       // Get current user ID from session
       const supabase = createClient();
       const { data: sessionData } = await supabase.auth.getSession();
@@ -1920,21 +1967,22 @@ export default function Board({
           setBoardData(savedBoard);
           setHasInitialized(true);
 
-
           // Set final state with the exact loaded state to prevent change detection issues
           const loadedState = {
             elements: validatedElements,
-            layouts: savedBoard.layouts && Object.keys(savedBoard.layouts).length > 0
-              ? savedBoard.layouts
-              : {
-                lg: convertToGridLayout(validatedElements),
-                md: convertToGridLayout(validatedElements),
-                sm: convertToGridLayout(validatedElements),
-                xs: convertToGridLayout(validatedElements),
-                xxs: convertToGridLayout(validatedElements),
-              },
+            layouts:
+              savedBoard.layouts && Object.keys(savedBoard.layouts).length > 0
+                ? savedBoard.layouts
+                : {
+                    lg: convertToGridLayout(validatedElements),
+                    md: convertToGridLayout(validatedElements),
+                    sm: convertToGridLayout(validatedElements),
+                    xs: convertToGridLayout(validatedElements),
+                    xxs: convertToGridLayout(validatedElements),
+                  },
             layoutMode: savedBoard.layout_mode || layoutMode,
-            showHiddenElements: savedBoard.show_hidden_elements ?? showHiddenElements,
+            showHiddenElements:
+              savedBoard.show_hidden_elements ?? showHiddenElements,
             selectedCategory: savedBoard.selected_category || selectedCategory,
             breakpoints: savedBoard.breakpoints || breakpoints,
             cols: savedBoard.cols || cols,
@@ -1959,7 +2007,10 @@ export default function Board({
   // Enhanced board initialization with overlap prevention and saved board loading
   useEffect(() => {
     if (!hasInitialized && elements.length === 0) {
-      if ((localIsPublicView && (localPublicBoardData || initialElements)) || (isTemplate && initialElements)) {
+      if (
+        (localIsPublicView && (localPublicBoardData || initialElements)) ||
+        (isTemplate && initialElements)
+      ) {
         const boardElements =
           initialElements || localPublicBoardData?.elements || [];
 
@@ -1968,7 +2019,7 @@ export default function Board({
         setElements(validatedElements);
 
         // Generate layout for React Grid Layout from elements
-        const generatedLayout = validatedElements.map((el) => ({
+        const generatedLayout = validatedElements.map((el: BoardElement) => ({
           i: el.id,
           x: el.gridPosition.x,
           y: el.gridPosition.y,
@@ -2019,7 +2070,6 @@ export default function Board({
       Object.keys(financialData).length > 0 &&
       !loadingFinancialData
     ) {
-
       // Call global function to update time window in the board page
       if (
         typeof window !== "undefined" &&
@@ -2549,10 +2599,10 @@ export default function Board({
 
         if (
           element.gridPosition.x <
-          otherElement.gridPosition.x + otherElement.width &&
+            otherElement.gridPosition.x + otherElement.width &&
           element.gridPosition.x + width > otherElement.gridPosition.x &&
           element.gridPosition.y <
-          otherElement.gridPosition.y + otherElement.height &&
+            otherElement.gridPosition.y + otherElement.height &&
           element.gridPosition.y + height > otherElement.gridPosition.y
         ) {
           canResize = false;
@@ -2593,8 +2643,9 @@ export default function Board({
       };
 
       // Generate unique ID for duplicated element
-      const uniqueId = `${elementToDuplicate.type
-        }-copy-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const uniqueId = `${
+        elementToDuplicate.type
+      }-copy-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
       const newElement: BoardElement = {
         ...elementToDuplicate,
@@ -2774,14 +2825,23 @@ export default function Board({
       const result = await response.json();
       if (result.success) {
         setBoardMadePublic(true);
-        // Update board data with the new public key
+        // Update board data with the new public key and public status
         const updatedBoardData = {
           ...result.data.board,
           public_key: result.data.publicKey,
+          is_public: true,
         };
         setBoardData(updatedBoardData);
         setPublicLink(result.data.publicKey);
-        setIsSharing(false);
+
+        // Also update the dashboardData if it exists
+        if (dashboardData) {
+          dashboardData.is_public = true;
+          dashboardData.public_key = result.data.publicKey;
+        }
+
+        // Don't close the popup - let user see the success message and copy link
+        // setIsSharing(false);
       } else {
         throw new Error(result.error || "Failed to make board public");
       }
@@ -2798,9 +2858,12 @@ export default function Board({
   // Close share popup
   const closeSharePopup = () => {
     setIsSharing(false);
-    setShareMode("restricted");
-    setInvitedUsers([{ email: "", permission: "viewer", status: "pending" }]);
-    setBoardMadePublic(false);
+    // Only reset sharing state if board is not already public
+    if (!dashboardData?.is_public) {
+      setShareMode("restricted");
+      setInvitedUsers([{ email: "", permission: "viewer", status: "pending" }]);
+      setBoardMadePublic(false);
+    }
   };
 
   // Get unique categories
@@ -3014,7 +3077,6 @@ export default function Board({
 
   // Enhanced layout change handler for smooth live rearrangement
   const handleLayoutChange = (currentLayout: any, allLayouts: any) => {
-
     // For live rearrangement, we want to update positions immediately
     // without aggressive overlap prevention that could interfere with smooth animations
     const newElements = elements.map((element) => {
@@ -3423,8 +3485,9 @@ export default function Board({
         }
       `}</style>
       <div
-        className={`board-container relative min-h-screen bg-muted dark:bg-gray-900 ${localIsPublicView ? "public-view-mode" : ""
-          }`}
+        className={`board-container relative min-h-screen bg-muted dark:bg-gray-900 ${
+          localIsPublicView ? "public-view-mode" : ""
+        }`}
       >
         {/* Header Status and Controls - This will be populated by the unified header */}
         <div className="hidden">
@@ -3445,16 +3508,17 @@ export default function Board({
                 __html: `
                   console.log('Board data status updated:', {
                     loading: ${loadingFinancialData},
-                    error: ${errorFinancialData ? `'${errorFinancialData}'` : "null"
-                  },
+                    error: ${
+                      errorFinancialData ? `'${errorFinancialData}'` : "null"
+                    },
                     periods: ${Object.keys(financialData).length},
                     dataKeys: ${JSON.stringify(Object.keys(financialData))}
                   });
                   // Call global function to update time window
                   if (window.updateBoardTimeWindow) {
                     window.updateBoardTimeWindow(${JSON.stringify(
-                    financialData
-                  )});
+                      financialData
+                    )});
                   }
                 `,
               }}
@@ -4021,7 +4085,7 @@ export default function Board({
                         {options.map((option) => {
                           const IconComponent =
                             iconComponents[
-                            option.icon as keyof typeof iconComponents
+                              option.icon as keyof typeof iconComponents
                             ] || BarChart3;
                           const isDisabled = option.isAlreadyAdded;
                           return (
@@ -4031,28 +4095,32 @@ export default function Board({
                                 !isDisabled && createNewElement(option.type)
                               }
                               disabled={isDisabled}
-                              className={`flex flex-col items-start p-4 border-2 rounded-lg transition-colors text-left ${isDisabled
-                                ? "border-gray-100 bg-muted cursor-not-allowed opacity-50"
-                                : "border-border hover:border-blue-300 hover:bg-blue-50 dark:bg-blue-900/20"
-                                }`}
+                              className={`flex flex-col items-start p-4 border-2 rounded-lg transition-colors text-left ${
+                                isDisabled
+                                  ? "border-gray-100 bg-muted cursor-not-allowed opacity-50"
+                                  : "border-border hover:border-blue-300 hover:bg-blue-50 dark:bg-blue-900/20"
+                              }`}
                             >
                               <div className="flex items-center gap-3 mb-3">
                                 <div
-                                  className={`p-2 rounded-lg ${isDisabled ? "bg-secondary" : "bg-secondary"
-                                    }`}
+                                  className={`p-2 rounded-lg ${
+                                    isDisabled ? "bg-secondary" : "bg-secondary"
+                                  }`}
                                 >
                                   <IconComponent
-                                    className={`h-5 w-5 ${isDisabled
-                                      ? "text-muted-foreground"
-                                      : "text-muted-foreground"
-                                      }`}
+                                    className={`h-5 w-5 ${
+                                      isDisabled
+                                        ? "text-muted-foreground"
+                                        : "text-muted-foreground"
+                                    }`}
                                   />
                                 </div>
                                 <div
-                                  className={`text-sm font-medium ${isDisabled
-                                    ? "text-muted-foreground"
-                                    : "text-foreground"
-                                    }`}
+                                  className={`text-sm font-medium ${
+                                    isDisabled
+                                      ? "text-muted-foreground"
+                                      : "text-foreground"
+                                  }`}
                                 >
                                   {option.label}
                                   {isDisabled && (
@@ -4063,16 +4131,18 @@ export default function Board({
                                 </div>
                               </div>
                               <p
-                                className={`text-xs leading-relaxed ${isDisabled ? "text-gray-400" : "text-gray-600"
-                                  }`}
+                                className={`text-xs leading-relaxed ${
+                                  isDisabled ? "text-gray-400" : "text-gray-600"
+                                }`}
                               >
                                 {option.description}
                               </p>
                               <div
-                                className={`mt-2 text-xs px-2 py-1 rounded ${isDisabled
-                                  ? "text-gray-400 bg-gray-200"
-                                  : "text-blue-600 bg-blue-50"
-                                  }`}
+                                className={`mt-2 text-xs px-2 py-1 rounded ${
+                                  isDisabled
+                                    ? "text-gray-400 bg-gray-200"
+                                    : "text-blue-600 bg-blue-50"
+                                }`}
                               >
                                 {option.defaultWidth}×{option.defaultHeight}{" "}
                                 grid
@@ -4180,10 +4250,11 @@ export default function Board({
                               onChange={(e) =>
                                 updateUser(index, "email", e.target.value)
                               }
-                              className={`flex-1 ${validateEmail(user.email)
-                                ? "border-red-300 focus:border-red-500 focus:ring-red-200"
-                                : ""
-                                }`}
+                              className={`flex-1 ${
+                                validateEmail(user.email)
+                                  ? "border-red-300 focus:border-red-500 focus:ring-red-200"
+                                  : ""
+                              }`}
                             />
                             <Select
                               value={user.permission}
@@ -4269,9 +4340,14 @@ export default function Board({
                 {/* Action Buttons */}
                 <div className="flex justify-end gap-3">
                   {shareMode === "public" && boardMadePublic ? (
-                    <Button onClick={closeSharePopup} variant="default">
-                      Done
-                    </Button>
+                    <>
+                      <Button onClick={closeSharePopup} variant="outline">
+                        Close
+                      </Button>
+                      <Button onClick={closeSharePopup} variant="default">
+                        Done
+                      </Button>
+                    </>
                   ) : (
                     <>
                       <Button onClick={closeSharePopup} variant="outline">
@@ -4397,7 +4473,7 @@ export default function Board({
                   onClick={() => {
                     setShowSaveModal(false);
                     if (isTemplate) {
-                      router.push('/dashboard/board');
+                      router.push("/dashboard/board");
                     }
                   }}
                   className="h-8 w-8 p-0"
@@ -4409,13 +4485,21 @@ export default function Board({
               <div className="space-y-4">
                 {/* Dashboard Name */}
                 <div>
-                  <Label htmlFor="boardName" className="text-sm font-medium text-foreground">
+                  <Label
+                    htmlFor="boardName"
+                    className="text-sm font-medium text-foreground"
+                  >
                     Dashboard Name
                   </Label>
                   <Input
                     id="boardName"
                     value={saveFormData.boardName}
-                    onChange={(e) => setSaveFormData(prev => ({ ...prev, boardName: e.target.value }))}
+                    onChange={(e) =>
+                      setSaveFormData((prev) => ({
+                        ...prev,
+                        boardName: e.target.value,
+                      }))
+                    }
                     className="mt-1"
                     placeholder="Enter dashboard name"
                   />
@@ -4423,13 +4507,21 @@ export default function Board({
 
                 {/* Description */}
                 <div>
-                  <Label htmlFor="description" className="text-sm font-medium text-foreground">
+                  <Label
+                    htmlFor="description"
+                    className="text-sm font-medium text-foreground"
+                  >
                     Description
                   </Label>
                   <Input
                     id="description"
                     value={saveFormData.description}
-                    onChange={(e) => setSaveFormData(prev => ({ ...prev, description: e.target.value }))}
+                    onChange={(e) =>
+                      setSaveFormData((prev) => ({
+                        ...prev,
+                        description: e.target.value,
+                      }))
+                    }
                     className="mt-1"
                     placeholder="Enter description"
                   />
@@ -4442,11 +4534,13 @@ export default function Board({
                   </Label>
                   <Select
                     value={saveFormData.type}
-                    onValueChange={(value) => setSaveFormData(prev => ({
-                      ...prev,
-                      type: value,
-                      selectedValue: { id: '', name: '' } // Reset value when type changes
-                    }))}
+                    onValueChange={(value) =>
+                      setSaveFormData((prev) => ({
+                        ...prev,
+                        type: value,
+                        selectedValue: { id: "", name: "" }, // Reset value when type changes
+                      }))
+                    }
                   >
                     <SelectTrigger className="mt-1">
                       <SelectValue placeholder="Select dashboard type" />
@@ -4465,15 +4559,27 @@ export default function Board({
                 <div>
                   <TableValueSelector
                     type={saveFormData.type as any}
-                    selectedValue={saveFormData.selectedValue.id ? saveFormData.selectedValue : undefined}
-                    onValueSelect={(value) => setSaveFormData(prev => ({ ...prev, selectedValue: value }))}
+                    selectedValue={
+                      saveFormData.selectedValue.id
+                        ? saveFormData.selectedValue
+                        : undefined
+                    }
+                    onValueSelect={(value) =>
+                      setSaveFormData((prev) => ({
+                        ...prev,
+                        selectedValue: value,
+                      }))
+                    }
                   />
                 </div>
 
                 {/* Component Count */}
                 <div className="bg-muted p-3 rounded-md">
                   <p className="text-sm text-muted-foreground">
-                    <span className="font-medium">{elements.length} components</span> selected
+                    <span className="font-medium">
+                      {elements.length} components
+                    </span>{" "}
+                    selected
                   </p>
                 </div>
               </div>
@@ -4484,7 +4590,7 @@ export default function Board({
                   onClick={() => {
                     setShowSaveModal(false);
                     if (isTemplate) {
-                      router.push('/dashboard/board');
+                      router.push("/dashboard/board");
                     }
                   }}
                   disabled={isSaving}
@@ -4494,7 +4600,12 @@ export default function Board({
                 </Button>
                 <Button
                   onClick={handleTemplateSave}
-                  disabled={isSaving || !saveFormData.selectedValue.id || !saveFormData.boardName || !saveFormData.type}
+                  disabled={
+                    isSaving ||
+                    !saveFormData.selectedValue.id ||
+                    !saveFormData.boardName ||
+                    !saveFormData.type
+                  }
                   className="bg-[#0074C7] hover:bg-[#0074C7]/90 text-white"
                 >
                   {isSaving ? (
