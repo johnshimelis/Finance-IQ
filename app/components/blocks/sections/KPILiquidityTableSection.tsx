@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { useFinanceData } from '../../contexts/FinanceDataContext'
-import { SelectedPeriod } from '../../utils/financialDataService'
+import { useFinanceData } from '@/app/finance-report/contexts/FinanceDataContext'
+import { type SelectedPeriod } from '@/app/components/blocks/utils/financialDataService'
 import { calculateLiquidityMetrics } from '@/app/dashboard/utils/liquidityUtils'
 import EditableContent from '../EditableContent'
 
@@ -48,8 +48,11 @@ export default function KPILiquidityTableSection({
   selectedPeriod,
   tableConfig = {}
 }: KPILiquidityTableSectionProps) {
-  const { financialData: contextFinancialData } = useFinanceData()
+  const { financialData: contextFinancialDataFromHook } = useFinanceData()
   const [monthlyData, setMonthlyData] = useState<MonthlyMetric[]>([])
+
+  // Use prop financialData if provided (from dashboard), otherwise use context (from report)
+  const contextFinancialData = financialData || contextFinancialDataFromHook
   
   // Define available metrics with their display names
   const availableMetrics = [
@@ -174,26 +177,41 @@ export default function KPILiquidityTableSection({
 
   return (
     <div className="space-y-6">
-      {/* <div className="space-y-2 text-center">
-        <EditableContent
-          loggedIn={loggedIn}
-          canEdit={canEdit}
-          initialValue={title}
-          onSave={(value: string) => onContentChange('kpiLiquidityTableTitle', value)}
-          className="text-2xl font-semibold text-foreground"
-          isTitle={true}
-          richText={false}
-        />
-        <EditableContent
-          canEdit={canEdit}
-          loggedIn={loggedIn}
-          initialValue={description}
-          onSave={(value: string) => onContentChange('kpiLiquidityTableDescription', value)}
-          className="text-base text-foreground"
-          isTitle={false}
-          richText={false}
-        />
-      </div> */}
+      {/* Header Section */}
+      <div className="space-y-2">
+        <div className="text-2xl font-bold text-foreground">
+          {canEdit ? (
+            <EditableContent
+              loggedIn={loggedIn}
+              canEdit={canEdit}
+              initialValue={title}
+              onSave={(value: string) => onContentChange('kpiLiquidityTableTitle', value)}
+              className="text-2xl font-bold text-foreground"
+              isTitle={true}
+              richText={false}
+            />
+          ) : (
+            title
+          )}
+        </div>
+        {description && (
+          <div className="text-sm text-muted-foreground">
+            {canEdit ? (
+              <EditableContent
+                canEdit={canEdit}
+                loggedIn={loggedIn}
+                initialValue={description}
+                onSave={(value: string) => onContentChange('kpiLiquidityTableDescription', value)}
+                className="text-sm text-muted-foreground"
+                isTitle={false}
+                richText={false}
+              />
+            ) : (
+              description
+            )}
+          </div>
+        )}
+      </div>
       
       {/* Monthly Metrics Table */}
       <div className="overflow-x-auto">

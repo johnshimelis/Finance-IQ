@@ -16,6 +16,7 @@ import {
 } from 'recharts'
 import { formatCurrency } from '@/lib/utils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import EditableContent from '../EditableContent'
 
 interface GLAccountChartSectionProps {
   data: any[]
@@ -29,6 +30,10 @@ interface GLAccountChartSectionProps {
   showGrid?: boolean
   height?: number
   title?: string
+  description?: string
+  canEdit?: boolean
+  loggedIn?: boolean
+  onContentChange?: (field: string, value: string) => void
 }
 
 export default function GLAccountChartSection({
@@ -37,7 +42,11 @@ export default function GLAccountChartSection({
   showLegend = true,
   showGrid = true,
   height = 400,
-  title = 'GL Account Analysis'
+  title = 'GL Account Analysis',
+  description,
+  canEdit,
+  loggedIn,
+  onContentChange
 }: GLAccountChartSectionProps) {
   // Format the period label for display
   const formatPeriod = (period: string) => {
@@ -118,14 +127,39 @@ export default function GLAccountChartSection({
   return (
     <Card className="bg-card border-none shadow-none">
       <CardHeader className="pb-2">
-        <CardTitle className="text-lg font-semibold text-foreground">
-          {title}
+        <CardTitle>
+          {canEdit ? (
+            <EditableContent
+              loggedIn={loggedIn || true}
+              canEdit={canEdit}
+              initialValue={title}
+              onSave={(value: string) => onContentChange?.('glAccountChartTitle', value)}
+              className="text-lg font-semibold text-foreground"
+              isTitle={true}
+              richText={false}
+            />
+          ) : (
+            <div className="text-lg font-semibold text-foreground">{title}</div>
+          )}
         </CardTitle>
-        <CardDescription className="text-sm text-muted-foreground">
-          {groups.length ? 
-            `Showing ${groups.length} account group${groups.length > 1 ? 's' : ''}` :
-            'No account groups selected'
-          }
+        <CardDescription>
+          {canEdit && description ? (
+            <EditableContent
+              canEdit={canEdit}
+              loggedIn={loggedIn || true}
+              initialValue={description || `Showing ${groups.length} account group${groups.length > 1 ? 's' : ''}`}
+              onSave={(value: string) => onContentChange?.('glAccountChartDescription', value)}
+              className="text-sm text-muted-foreground"
+              isTitle={false}
+              richText={false}
+            />
+          ) : (
+            <div className="text-sm text-muted-foreground">
+              {description || (groups.length ?
+                `Showing ${groups.length} account group${groups.length > 1 ? 's' : ''}` :
+                'No account groups selected')}
+            </div>
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>

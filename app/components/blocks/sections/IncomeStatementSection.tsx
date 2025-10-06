@@ -36,6 +36,9 @@ interface IncomeStatementSectionProps {
   loading?: boolean;
   error?: string | null;
   className?: string;
+  showExportButtons?: boolean;
+  title?: string;
+  description?: string;
 }
 
 interface Row {
@@ -181,7 +184,7 @@ export default function IncomeStatementSection({
   mode = 'block',
   canEdit,
   loggedIn = true,
-  reportData,
+  reportData = defaultReportData,
   onContentChange,
   selectedPeriod,
   onDataUpdate,
@@ -190,6 +193,9 @@ export default function IncomeStatementSection({
   loading,
   error,
   className = "",
+  showExportButtons = false,
+  title,
+  description,
 }: IncomeStatementSectionProps) {
   // Get financial data from context for block mode
   const contextData = mode === 'block' ? useFinanceData() : { financialData: null, accountsData: null, isPeriodPending: null };
@@ -455,7 +461,7 @@ export default function IncomeStatementSection({
   return (
     <div className={`w-full ${className}`}>
       {/* Header - different for block vs standalone mode */}
-      {mode === 'standalone' ? (
+      {mode === 'standalone' && showExportButtons ? (
         <div className="flex justify-between items-center px-2 py-6 border-b">
           <h1 className="text-2xl font-bold tracking-tight">INCOME STATEMENT</h1>
           <div className="flex items-center space-x-3">
@@ -475,6 +481,33 @@ export default function IncomeStatementSection({
               Export
             </button>
           </div>
+        </div>
+      ) : mode === 'standalone' ? (
+        <div className="pb-4">
+          {canEdit ? (
+            <EditableContent
+              loggedIn={loggedIn}
+              canEdit={canEdit}
+              initialValue={title || "Income Statement"}
+              onSave={val => onContentChange?.('incomeStatementTitle', val)}
+              className="text-2xl font-bold text-foreground"
+              isTitle={true}
+            />
+          ) : (
+            <div className="text-2xl font-bold text-foreground">{title || "Income Statement"}</div>
+          )}
+          {canEdit ? (
+            <EditableContent
+              loggedIn={loggedIn}
+              canEdit={canEdit}
+              initialValue={description || ""}
+              onSave={val => onContentChange?.('incomeStatementDescription', val)}
+              className="text-sm text-muted-foreground mt-1"
+              isTitle={false}
+            />
+          ) : description ? (
+            <div className="text-sm text-muted-foreground mt-1">{description}</div>
+          ) : null}
         </div>
       ) : (
         <div className="text-2xl font-bold pb-4">Income Statement</div>
@@ -523,16 +556,7 @@ export default function IncomeStatementSection({
                         )}
                       </button>
                     )}
-                    {mode === 'standalone' ? (
-                      <span
-                        className={`text-sm ${r.isTotal || r.isNetTotal
-                          ? "uppercase tracking-wide font-medium"
-                          : ""
-                          }`}
-                      >
-                        {r.label}
-                      </span>
-                    ) : (
+                    {canEdit ? (
                       <EditableContent
                         loggedIn={loggedIn}
                         canEdit={canEdit}
@@ -595,6 +619,15 @@ export default function IncomeStatementSection({
                           }`}
                         isTitle={true}
                       />
+                    ) : (
+                      <span
+                        className={`text-sm ${r.isTotal || r.isNetTotal
+                          ? "uppercase tracking-wide font-medium"
+                          : ""
+                          }`}
+                      >
+                        {r.label}
+                      </span>
                     )}
                   </div>
                 </td>

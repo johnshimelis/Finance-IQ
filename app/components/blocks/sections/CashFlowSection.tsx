@@ -65,6 +65,9 @@ interface CashFlowSectionProps {
   loading?: boolean;
   error?: string | null;
   className?: string;
+  showExportButtons?: boolean;
+  title?: string;
+  description?: string;
 }
 
 interface Row {
@@ -101,6 +104,9 @@ export default function CashFlowSection({
   loading,
   error,
   className = "",
+  showExportButtons = false,
+  title,
+  description,
 }: CashFlowSectionProps) {
   // Get financial data from context for block mode
   const contextData = mode === 'block' ? useFinanceData() : { financialData: null };
@@ -1022,7 +1028,7 @@ export default function CashFlowSection({
   return (
     <div className={mode === 'standalone' ? `w-full ${className}` : "report-section h-full"}>
       {/* Header - different for block vs standalone mode */}
-      {mode === 'standalone' && (
+      {mode === 'standalone' && showExportButtons ? (
         <div className="flex justify-between items-center px-2 py-6 border-b">
           <h1 className="text-2xl font-bold tracking-tight">CASH FLOW STATEMENT</h1>
           <div className="flex items-center space-x-3">
@@ -1043,7 +1049,34 @@ export default function CashFlowSection({
             </button>
           </div>
         </div>
-      )}
+      ) : mode === 'standalone' ? (
+        <div className="pb-4">
+          {canEdit ? (
+            <EditableContent
+              loggedIn={loggedIn}
+              canEdit={canEdit}
+              initialValue={title || "Cash Flow Statement"}
+              onSave={val => onContentChange?.('cashFlowTitle', val)}
+              className="text-2xl font-bold text-foreground"
+              isTitle={true}
+            />
+          ) : (
+            <div className="text-2xl font-bold text-foreground">{title || "Cash Flow Statement"}</div>
+          )}
+          {canEdit ? (
+            <EditableContent
+              loggedIn={loggedIn}
+              canEdit={canEdit}
+              initialValue={description || ""}
+              onSave={val => onContentChange?.('cashFlowDescription', val)}
+              className="text-sm text-muted-foreground mt-1"
+              isTitle={false}
+            />
+          ) : description ? (
+            <div className="text-sm text-muted-foreground mt-1">{description}</div>
+          ) : null}
+        </div>
+      ) : null}
       {/* Check if we have saved data or can calculate from current data */}
       {mode === 'block' && (!savedCashFlowData || Object.keys(savedCashFlowData).length === 0) &&
         previousPeriodData.length === 0 ? (
@@ -1061,17 +1094,17 @@ export default function CashFlowSection({
           {/* Opening Balance */}
           <div className="border-t-2 border-b-2 border-slate-800 dark:border-white py-3 flex justify-between items-center mb-4">
             <div className="text-foreground dark:text-white font-bold text-lg px-4">
-              {mode === 'standalone' ? (
-                <span className="text-foreground font-bold text-lg dark:text-white">{reportData.cashFlowOpeningBalanceTitle}</span>
-              ) : (
+              {canEdit ? (
                 <EditableContent
                   loggedIn={loggedIn}
                   canEdit={canEdit}
                   initialValue={reportData.cashFlowOpeningBalanceTitle}
-                  onSave={val => onContentChange('cashFlowOpeningBalanceTitle', val)}
+                  onSave={val => onContentChange?.('cashFlowOpeningBalanceTitle', val)}
                   className="text-foreground font-bold text-lg dark:text-white"
                   isTitle={true}
                 />
+              ) : (
+                <span className="text-foreground font-bold text-lg dark:text-white">{reportData.cashFlowOpeningBalanceTitle}</span>
               )}
             </div>
             <div className="text-foreground font-bold text-lg px-4 dark:text-white">
@@ -1091,17 +1124,17 @@ export default function CashFlowSection({
                         <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400" /> :
                         <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400" />
                       }
-                      {mode === 'standalone' ? (
-                        <span className="text-sm text-foreground dark:text-foreground">{reportData.cashFlowRevenueTitle}</span>
-                      ) : (
+                      {canEdit ? (
                         <EditableContent
                           loggedIn={loggedIn}
                           canEdit={canEdit}
                           initialValue={reportData.cashFlowRevenueTitle}
-                          onSave={val => onContentChange('cashFlowRevenueTitle', val)}
+                          onSave={val => onContentChange?.('cashFlowRevenueTitle', val)}
                           className="text-sm text-foreground dark:text-foreground"
                           isTitle={true}
                         />
+                      ) : (
+                        <span className="text-sm text-foreground dark:text-foreground">{reportData.cashFlowRevenueTitle}</span>
                       )}
                     </div>
                   </td>
@@ -1134,17 +1167,17 @@ export default function CashFlowSection({
                         <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400" /> :
                         <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400" />
                       }
-                      {mode === 'standalone' ? (
-                        <span className="text-sm text-foreground dark:text-foreground">{reportData.cashFlowCOGSTitle}</span>
-                      ) : (
+                      {canEdit ? (
                         <EditableContent
                           canEdit={canEdit}
                           loggedIn={loggedIn}
                           initialValue={reportData.cashFlowCOGSTitle}
-                          onSave={val => onContentChange('cashFlowCOGSTitle', val)}
+                          onSave={val => onContentChange?.('cashFlowCOGSTitle', val)}
                           className="text-sm text-foreground dark:text-foreground"
                           isTitle={true}
                         />
+                      ) : (
+                        <span className="text-sm text-foreground dark:text-foreground">{reportData.cashFlowCOGSTitle}</span>
                       )}
                     </div>
                   </td>
@@ -1171,19 +1204,19 @@ export default function CashFlowSection({
                 {/* Gross Profit Row */}
                 <tr className="font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border">
                   <td className="px-4 py-2">
-                    {mode === 'standalone' ? (
-                      <span className="text-sm uppercase tracking-wide font-medium">{reportData.cashFlowGrossProfitTitle}</span>
-                    ) : (
+                    {canEdit ? (
                       <EditableContent
                         canEdit={canEdit}
                         loggedIn={loggedIn}
                         initialValue={reportData.cashFlowGrossProfitTitle}
                         onSave={(val) =>
-                          onContentChange("cashFlowGrossProfitTitle", val)
+                          onContentChange?.("cashFlowGrossProfitTitle", val)
                         }
                         className="text-sm uppercase tracking-wide font-medium"
                         isTitle={true}
                       />
+                    ) : (
+                      <span className="text-sm uppercase tracking-wide font-medium">{reportData.cashFlowGrossProfitTitle}</span>
                     )}
                   </td>
                   <td className="px-4 py-2 text-right font-mono text-sm font-semibold">
@@ -1199,17 +1232,17 @@ export default function CashFlowSection({
                         <ChevronDownIcon className="h-3 w-3 mr-3 text-slate-400" /> :
                         <ChevronRightIcon className="h-3 w-3 mr-3 text-slate-400" />
                       }
-                      {mode === 'standalone' ? (
-                        <span className="text-sm text-foreground dark:text-foreground">{reportData.cashFlowOperatingExpensesTitle}</span>
-                      ) : (
+                      {canEdit ? (
                         <EditableContent
                           canEdit={canEdit}
                           loggedIn={loggedIn}
                           initialValue={reportData.cashFlowOperatingExpensesTitle}
-                          onSave={val => onContentChange('cashFlowOperatingExpensesTitle', val)}
+                          onSave={val => onContentChange?.('cashFlowOperatingExpensesTitle', val)}
                           className="text-sm text-foreground dark:text-foreground"
                           isTitle={true}
                         />
+                      ) : (
+                        <span className="text-sm text-foreground dark:text-foreground">{reportData.cashFlowOperatingExpensesTitle}</span>
                       )}
                     </div>
                   </td>
@@ -1237,19 +1270,19 @@ export default function CashFlowSection({
                 {/* EBIT Row */}
                 <tr className="font-semibold text-foreground dark:text-foreground border-t border-b border-border dark:border-border">
                   <td className="px-4 py-2">
-                    {mode === 'standalone' ? (
-                      <span className="text-sm uppercase tracking-wide font-medium">{reportData.cashFlowEBITTitle}</span>
-                    ) : (
+                    {canEdit ? (
                       <EditableContent
                         canEdit={canEdit}
                         loggedIn={loggedIn}
                         initialValue={reportData.cashFlowEBITTitle}
                         onSave={(val) =>
-                          onContentChange("cashFlowEBITTitle", val)
+                          onContentChange?.("cashFlowEBITTitle", val)
                         }
                         className="text-sm uppercase tracking-wide font-medium"
                         isTitle={true}
                       />
+                    ) : (
+                      <span className="text-sm uppercase tracking-wide font-medium">{reportData.cashFlowEBITTitle}</span>
                     )}
                   </td>
                   <td className="px-4 py-2 text-right font-mono text-sm font-semibold">
@@ -1261,34 +1294,7 @@ export default function CashFlowSection({
                 {rowsToRender.slice(5).map((row, idx) => (
                   <tr key={idx} className={getRowStyling(row)}>
                     <td className="px-4 py-2">
-                      {mode === 'standalone' ? (
-                        <span className={`text-sm ${row.type === "summary" ? 'uppercase tracking-wide font-medium' : 'text-slate-600 dark:text-slate-400'}`}>
-                          {row.label === 'Depreciation – COGS' ? reportData.cashFlowDepreciationCOGSTitle :
-                            row.label === 'Depreciation – General' ? reportData.cashFlowDepreciationGeneralTitle :
-                              row.label === 'Amortisation' ? reportData.cashFlowAmortisationTitle :
-                                row.label === 'Accounts Receivable' ? reportData.cashFlowAccountsReceivableTitle :
-                                  row.label === 'Unbilled Receivable' ? reportData.cashFlowUnbilledReceivableTitle :
-                                    row.label === 'Inventory' ? reportData.cashFlowInventoryTitle :
-                                      row.label === 'Work in Progress' ? reportData.cashFlowWorkInProgressTitle :
-                                        row.label === 'Other Current Assets' ? reportData.cashFlowOtherCurrentAssetsTitle :
-                                          row.label === 'Accounts Payable' ? reportData.cashFlowAccountsPayableTitle :
-                                            row.label === 'Credit Card Liabilities' ? reportData.cashFlowCreditCardLiabilitiesTitle :
-                                              row.label === 'Tax Liability' ? reportData.cashFlowTaxLiabilityTitle :
-                                                row.label === 'Deferred Revenue' ? reportData.cashFlowDeferredRevenueTitle :
-                                                  row.label === 'Other Current Liabilities' ? reportData.cashFlowOtherCurrentLiabilitiesTitle :
-                                                    row.label === 'Operating Cash Flow' ? reportData.cashFlowOperatingCashFlowTitle :
-                                                      row.label === 'Fixed Assets' ? reportData.cashFlowFixedAssetsTitle :
-                                                        row.label === 'Intangible Assets' ? reportData.cashFlowIntangibleAssetsTitle :
-                                                          row.label === 'Included in Other Income' ? reportData.cashFlowIncludedInOtherIncomeTitle :
-                                                            row.label === 'Other Non-Current Assets' ? reportData.cashFlowOtherNonCurrentAssetsTitle :
-                                                              row.label === 'Free Cash Flow' ? reportData.cashFlowFreeCashFlowTitle :
-                                                                row.label === 'Short Term Debt' ? reportData.cashFlowShortTermDebtTitle :
-                                                                  row.label === 'Long Term Debt' ? reportData.cashFlowLongTermDebtTitle :
-                                                                    row.label === 'Dividends' ? reportData.cashFlowDividendsTitle :
-                                                                      row.label === 'Net Cash Flow' ? reportData.cashFlowNetCashFlowTitle :
-                                                                        row.label}
-                        </span>
-                      ) : (
+                      {canEdit ? (
                         <EditableContent
                           canEdit={canEdit}
                           loggedIn={loggedIn}
@@ -1346,12 +1352,39 @@ export default function CashFlowSection({
                             };
                             const property = propertyMap[row.label];
                             if (property) {
-                              onContentChange(property, val);
+                              onContentChange?.(property, val);
                             }
                           }}
                           className={`text-sm ${row.type === "summary" ? 'uppercase tracking-wide font-medium' : 'text-slate-600 dark:text-slate-400'}`}
                           isTitle={true}
                         />
+                      ) : (
+                        <span className={`text-sm ${row.type === "summary" ? 'uppercase tracking-wide font-medium' : 'text-slate-600 dark:text-slate-400'}`}>
+                          {row.label === 'Depreciation – COGS' ? reportData.cashFlowDepreciationCOGSTitle :
+                            row.label === 'Depreciation – General' ? reportData.cashFlowDepreciationGeneralTitle :
+                              row.label === 'Amortisation' ? reportData.cashFlowAmortisationTitle :
+                                row.label === 'Accounts Receivable' ? reportData.cashFlowAccountsReceivableTitle :
+                                  row.label === 'Unbilled Receivable' ? reportData.cashFlowUnbilledReceivableTitle :
+                                    row.label === 'Inventory' ? reportData.cashFlowInventoryTitle :
+                                      row.label === 'Work in Progress' ? reportData.cashFlowWorkInProgressTitle :
+                                        row.label === 'Other Current Assets' ? reportData.cashFlowOtherCurrentAssetsTitle :
+                                          row.label === 'Accounts Payable' ? reportData.cashFlowAccountsPayableTitle :
+                                            row.label === 'Credit Card Liabilities' ? reportData.cashFlowCreditCardLiabilitiesTitle :
+                                              row.label === 'Tax Liability' ? reportData.cashFlowTaxLiabilityTitle :
+                                                row.label === 'Deferred Revenue' ? reportData.cashFlowDeferredRevenueTitle :
+                                                  row.label === 'Other Current Liabilities' ? reportData.cashFlowOtherCurrentLiabilitiesTitle :
+                                                    row.label === 'Operating Cash Flow' ? reportData.cashFlowOperatingCashFlowTitle :
+                                                      row.label === 'Fixed Assets' ? reportData.cashFlowFixedAssetsTitle :
+                                                        row.label === 'Intangible Assets' ? reportData.cashFlowIntangibleAssetsTitle :
+                                                          row.label === 'Included in Other Income' ? reportData.cashFlowIncludedInOtherIncomeTitle :
+                                                            row.label === 'Other Non-Current Assets' ? reportData.cashFlowOtherNonCurrentAssetsTitle :
+                                                              row.label === 'Free Cash Flow' ? reportData.cashFlowFreeCashFlowTitle :
+                                                                row.label === 'Short Term Debt' ? reportData.cashFlowShortTermDebtTitle :
+                                                                  row.label === 'Long Term Debt' ? reportData.cashFlowLongTermDebtTitle :
+                                                                    row.label === 'Dividends' ? reportData.cashFlowDividendsTitle :
+                                                                      row.label === 'Net Cash Flow' ? reportData.cashFlowNetCashFlowTitle :
+                                                                        row.label}
+                        </span>
                       )}
                     </td>
                     <td className="px-4 py-2 text-right font-mono text-sm">
@@ -1372,17 +1405,17 @@ export default function CashFlowSection({
           {/* Closing Balance */}
           <div className="border-t-2 border-b-2 border-border py-3 flex justify-between items-center">
             <div className="text-foreground font-bold text-lg px-4">
-              {mode === 'standalone' ? (
-                <span className="text-foreground dark:text-foreground font-bold text-lg">{reportData.cashFlowClosingBalanceTitle}</span>
-              ) : (
+              {canEdit ? (
                 <EditableContent
                   canEdit={canEdit}
                   loggedIn={loggedIn}
                   initialValue={reportData.cashFlowClosingBalanceTitle}
-                  onSave={val => onContentChange('cashFlowClosingBalanceTitle', val)}
+                  onSave={val => onContentChange?.('cashFlowClosingBalanceTitle', val)}
                   className="text-foreground dark:text-foreground font-bold text-lg"
                   isTitle={true}
                 />
+              ) : (
+                <span className="text-foreground dark:text-foreground font-bold text-lg">{reportData.cashFlowClosingBalanceTitle}</span>
               )}
             </div>
             <div className="text-foreground font-bold text-lg px-4">

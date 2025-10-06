@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import EditableContent from '../EditableContent'
-import { useFinanceData } from '../../contexts/FinanceDataContext'
-import { type SelectedPeriod } from '../../utils/financialDataService'
+import { useFinanceData } from '@/app/finance-report/contexts/FinanceDataContext'
+import { type SelectedPeriod } from '@/app/components/blocks/utils/financialDataService'
 import { calculateProfitabilityMetrics, formatCurrency, formatPercentage } from '@/app/dashboard/utils/profitabilityUtils'
 import { ArrowUp, ArrowDown, TrendingUp, DollarSign, BarChart3 } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"

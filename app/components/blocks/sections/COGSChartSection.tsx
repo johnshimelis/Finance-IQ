@@ -4,6 +4,7 @@ import { useFinanceData } from "@/app/finance-report/contexts/FinanceDataContext
 import { formatCurrency } from "@/lib/utils";
 import { type SelectedPeriod } from "@/app/components/blocks/utils/financialDataService";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import EditableContent from '../EditableContent';
 
 // Interface to match ChartComponent's expected structure
 interface MetricData {
@@ -41,11 +42,21 @@ interface ChartConfig {
 }
 
 interface COGSChartSectionProps {
-  reportData: any;
-  onContentChange: (field: string, value: string) => void;
-  selectedPeriod: SelectedPeriod;
+  // Mode prop to switch between block and standalone
+  mode?: 'block' | 'standalone';
+
+  // Standalone mode props
+  data?: Record<string, any[]>; // Financial data passed from parent
+
+  // Block mode props (optional when mode='standalone')
+  canEdit?: boolean;
+  loggedIn?: boolean;
+  reportData?: any;
+  onContentChange?: (field: string, value: string) => void;
+  selectedPeriod?: SelectedPeriod;
   chartConfig?: ChartConfig;
   title?: string;
+  description?: string;
 }
 
 // Get color based on COGS metric
@@ -67,13 +78,21 @@ const getMetricColor = (metricId: string) => {
 };
 
 export default function COGSChartSection({
+  mode = 'block',
+  data: propsData,
+  canEdit,
+  loggedIn,
   reportData,
   onContentChange,
   selectedPeriod,
   chartConfig,
   title,
+  description,
 }: COGSChartSectionProps) {
   const { financialData: contextFinancialData } = useFinanceData();
+
+  // Use prop data in standalone mode, context data in block mode
+  const financialData = mode === 'standalone' ? propsData : contextFinancialData;
   // Use chartConfig.metricsToShow if available, otherwise show COGS metrics by default
   const selectedMetrics = chartConfig?.metricsToShow || [
     "cogs",
@@ -159,7 +178,7 @@ export default function COGSChartSection({
 
   // Generate data points for the selected metric
   const generateMetricData = (metricId: string): MetricData => {
-    if (!contextFinancialData) {
+    if (!financialData) {
       return {
         id: metricId,
         label: getMetricLabel(metricId),
@@ -182,11 +201,8 @@ export default function COGSChartSection({
       };
     }
 
-    // Get current period year for filtering
-    const currentYear = parseInt(selectedPeriod.year);
-
-    // Get all the data points from context - filter by date range if provided
-    let dataPoints = Object.keys(contextFinancialData)
+    // Get all the data points from financial data - filter by date range if provided
+    let dataPoints = Object.keys(financialData)
       .filter((key) => {
         // Ensure the key has the correct format (month-year)
         const parts = key.split("-");
@@ -266,7 +282,7 @@ export default function COGSChartSection({
         }
 
         // Get the financial data for this month/year
-        const monthData = contextFinancialData[key];
+        const monthData = financialData[key];
         if (!monthData || !Array.isArray(monthData)) {
           return null;
         }
@@ -343,43 +359,45 @@ export default function COGSChartSection({
   );
 
   // Calculate summary statistics
-  const currentPeriodKey = getCurrentPeriodKey(selectedPeriod);
-  const currentPeriodData = contextFinancialData?.[currentPeriodKey];
+  // For standalone mode, aggregate across all periods; for block mode, use selected period
+  const summaryStats = React.useMemo(() => {
+    if (!financialData) return { totalCOGS: 0, cogsPercentage: 0 };
 
-  const summaryStats = {
-    totalCOGS: currentPeriodData
-      ? extractMetricValue(currentPeriodData, "cogs")
-      : 0,
-    cogsPercentage: currentPeriodData
-      ? extractMetricValue(currentPeriodData, "cogsPercentage")
-      : 0,
-  };
+    if (mode === 'standalone' && !selectedPeriod) {
+      // Aggregate across all periods for standalone mode
+      let totalCOGS = 0;
+      let totalRevenue = 0;
 
-  return (
-    <div className="w-full space-y-6">
-      <Card className="border-none shadow-none">
-        <CardHeader className="p-0">
-          <CardTitle
-            className="text-xl font-semibold text-foreground outline-none"
-            contentEditable
-            suppressContentEditableWarning
-            onBlur={(e) =>
-              onContentChange(
-                "revenueChartTitle",
-                e.currentTarget.textContent || "COGS Chart Analysis"
-              )
-            }
-          >
-            {title || "COGS Chart Analysis"}
-          </CardTitle>
-          <CardDescription
-            className="text-muted-foreground outline-none"
-          >
-            Revenue growth trends over time
-          </CardDescription>
-        </CardHeader>
-      </Card>
-      {/* Summary Statistics */}
+      Object.keys(financialData).forEach(key => {
+        const periodData = financialData[key];
+        totalCOGS += extractMetricValue(periodData, "cogs");
+        totalRevenue += extractMetricValue(periodData, "revenue");
+      });
+
+      const cogsPercentage = totalRevenue > 0 ? (totalCOGS / totalRevenue) * 100 : 0;
+
+      return {
+        totalCOGS,
+        cogsPercentage,
+      };
+    } else if (selectedPeriod) {
+      // Use selected period for block mode
+      const currentPeriodKey = getCurrentPeriodKey(selectedPeriod);
+      const currentPeriodData = financialData[currentPeriodKey];
+
+      return {
+        totalCOGS: currentPeriodData ? extractMetricValue(currentPeriodData, "cogs") : 0,
+        cogsPercentage: currentPeriodData ? extractMetricValue(currentPeriodData, "cogsPercentage") : 0,
+      };
+    }
+
+    return { totalCOGS: 0, cogsPercentage: 0 };
+  }, [financialData, mode, selectedPeriod]);
+
+  // Shared chart content (used by both modes)
+  const chartContent = (
+    <>
+      {/* Summary Statistics - ABOVE chart */}
       {chartConfig?.showSummary !== false && (
         <div className="grid grid-cols-2 gap-4 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-100">
           <div className="text-center">
@@ -401,7 +419,7 @@ export default function COGSChartSection({
       <div className="min-h-[300px] h-full w-full flex flex-col">
         <ChartComponent
           metrics={chartMetrics}
-          yearRange="all"
+          yearRange={mode === 'standalone' ? (selectedPeriod?.year || new Date().getFullYear().toString()) : "all"}
           isLoading={false}
           showYearlySummary={false}
           showGrid={chartConfig?.showGrid}
@@ -424,6 +442,89 @@ export default function COGSChartSection({
           ))}
         </div>
       )}
+    </>
+  );
+
+  // Standalone mode - no Card wrapper
+  if (mode === 'standalone') {
+    return (
+      <div className="w-full space-y-6">
+        {/* Header */}
+        <div>
+          {canEdit ? (
+            <EditableContent
+              loggedIn={loggedIn || true}
+              canEdit={canEdit}
+              initialValue={title || "COGS Chart Analysis"}
+              onSave={(value: string) => onContentChange?.('cogsChartTitle', value)}
+              className="text-2xl font-bold text-foreground"
+              isTitle={true}
+              richText={false}
+            />
+          ) : (
+            <div className="text-2xl font-bold text-foreground">{title || "COGS Chart Analysis"}</div>
+          )}
+        </div>
+        {description && (
+          <div>
+            {canEdit ? (
+              <EditableContent
+                canEdit={canEdit}
+                loggedIn={loggedIn || true}
+                initialValue={description}
+                onSave={(value: string) => onContentChange?.('cogsChartDescription', value)}
+                className="text-sm text-muted-foreground"
+                isTitle={false}
+                richText={false}
+              />
+            ) : (
+              <div className="text-sm text-muted-foreground">{description}</div>
+            )}
+          </div>
+        )}
+
+        {/* Shared chart content */}
+        {chartContent}
+      </div>
+    );
+  }
+
+  // Block mode - with Card wrapper
+  return (
+    <div className="w-full space-y-6">
+      <Card className="border-none shadow-none">
+        <CardHeader className="p-0">
+          <CardTitle
+            className="text-xl font-semibold text-foreground outline-none"
+            contentEditable
+            suppressContentEditableWarning
+            onBlur={(e) =>
+              onContentChange?.(
+                "cogsChartTitle",
+                e.currentTarget.textContent || "COGS Chart Analysis"
+              )
+            }
+          >
+            {title || "COGS Chart Analysis"}
+          </CardTitle>
+          <CardDescription
+            className="text-muted-foreground outline-none"
+            contentEditable
+            suppressContentEditableWarning
+            onBlur={(e) =>
+              onContentChange?.(
+                "cogsChartDescription",
+                e.currentTarget.textContent || "Cost of Goods Sold trends over time"
+              )
+            }
+          >
+            Cost of Goods Sold trends over time
+          </CardDescription>
+        </CardHeader>
+      </Card>
+
+      {/* Shared chart content */}
+      {chartContent}
     </div>
   );
 }

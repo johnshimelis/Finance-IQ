@@ -1925,18 +1925,13 @@ export default function BoardBlockRenderer({
         );
 
       case "glAccountChart":
+        const glAccountChartBlock = block as any;
         return (
           <DashboardGLAccountChart
-            title={"General Ledger Account Analysis"}
-            description={
-              "Account balances and trends across the selected time period"
-            }
-            chartConfig={{
-              chartType: "bar",
-              showLegend: true,
-              showGrid: true,
-              showSummary: true,
-            }}
+            block={glAccountChartBlock}
+            title={glAccountChartBlock.title || "GL Account Chart"}
+            description={glAccountChartBlock.description}
+            chartConfig={glAccountChartBlock.chartConfig}
           />
         );
 
@@ -1961,28 +1956,13 @@ export default function BoardBlockRenderer({
         );
 
       case "kpiProfitabilityChart":
+        const kpiProfitabilityChartBlock = block as KPIProfitabilityChartBlock;
         return (
           <DashboardKPIProfitabilityChart
-            title={"Profitability KPIs"}
-            description={
-              "Key profitability indicators across the selected time period"
-            }
-            chartConfig={{
-              chartType: "line",
-              showLegend: true,
-              showGrid: true,
-              showSummary: true,
-              kpisToShow: [
-                "grossProfitMargin",
-                "netProfitMargin",
-                "operatingMargin",
-              ],
-              kpiConfig: {
-                grossProfitMargin: { chartType: "line", color: "#22c55e" },
-                netProfitMargin: { chartType: "line", color: "#3b82f6" },
-                operatingMargin: { chartType: "line", color: "#10b981" },
-              },
-            }}
+            block={kpiProfitabilityChartBlock}
+            title={kpiProfitabilityChartBlock.title || "Profitability KPIs"}
+            description={kpiProfitabilityChartBlock.description}
+            chartConfig={kpiProfitabilityChartBlock.chartConfig}
           />
         );
 
@@ -2012,24 +1992,13 @@ export default function BoardBlockRenderer({
         );
 
       case "kpiLiquidityChart":
+        const kpiLiquidityChartBlock = block as KPILiquidityChartBlock;
         return (
           <DashboardKPILiquidityChart
-            title={"Liquidity KPIs"}
-            description={
-              "Key liquidity indicators across the selected time period"
-            }
-            chartConfig={{
-              chartType: "line",
-              showLegend: true,
-              showGrid: true,
-              showSummary: true,
-              kpisToShow: ["currentRatio", "quickRatio", "workingCapital"],
-              kpiConfig: {
-                currentRatio: { chartType: "line", color: "#3b82f6" },
-                quickRatio: { chartType: "line", color: "#06b6d4" },
-                workingCapital: { chartType: "line", color: "#8b5cf6" },
-              },
-            }}
+            block={kpiLiquidityChartBlock}
+            title={kpiLiquidityChartBlock.title || "Liquidity KPIs"}
+            description={kpiLiquidityChartBlock.description}
+            chartConfig={kpiLiquidityChartBlock.chartConfig}
           />
         );
 
@@ -2053,32 +2022,13 @@ export default function BoardBlockRenderer({
         );
 
       case "kpiEfficiencyChart":
+        const kpiEfficiencyChartBlock = block as any;
         return (
           <DashboardKPIEfficiencyChart
-            title={"Efficiency KPIs"}
-            description={
-              "Key efficiency indicators across the selected time period"
-            }
-            chartConfig={{
-              chartType: "line",
-              showLegend: true,
-              showGrid: true,
-              showSummary: true,
-              kpisToShow: [
-                "assetTurnover",
-                "inventoryTurnover",
-                "receivablesTurnover",
-                "returnOnEquity",
-                "grossMargin",
-              ],
-              kpiConfig: {
-                assetTurnover: { chartType: "line", color: "#3b82f6" },
-                inventoryTurnover: { chartType: "line", color: "#06b6d4" },
-                receivablesTurnover: { chartType: "line", color: "#10b981" },
-                returnOnEquity: { chartType: "line", color: "#ec4899" },
-                grossMargin: { chartType: "line", color: "#84cc16" },
-              },
-            }}
+            block={kpiEfficiencyChartBlock}
+            title={kpiEfficiencyChartBlock.title || "Efficiency KPIs"}
+            description={kpiEfficiencyChartBlock.description}
+            chartConfig={kpiEfficiencyChartBlock.chartConfig}
           />
         );
 
@@ -2108,26 +2058,7 @@ export default function BoardBlockRenderer({
         );
 
       case "profitabilityGraph":
-        return (
-          <DashboardProfitabilityGraph
-            title={"Profitability Trends"}
-            description={
-              "Profitability metrics and trends across the selected time period"
-            }
-            chartConfig={{
-              chartType: "line",
-              showLegend: true,
-              showGrid: true,
-              showSummary: true,
-              metricsToShow: ["grossProfit", "operatingProfit", "netProfit"],
-              metricsConfig: {
-                grossProfit: { chartType: "line", color: "#10b981" },
-                operatingProfit: { chartType: "line", color: "#059669" },
-                netProfit: { chartType: "line", color: "#16a34a" },
-              },
-            }}
-          />
-        );
+        return <DashboardProfitabilityGraph />;
 
       case "futureOutlook":
         // For board view, render only the outlook without wrapper

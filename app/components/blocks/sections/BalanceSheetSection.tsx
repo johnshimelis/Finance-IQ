@@ -12,6 +12,9 @@ interface BalanceSheetSectionProps {
   // Mode prop to switch between block and standalone
   mode?: 'block' | 'standalone';
 
+  // Show export buttons (for analysis page only)
+  showExportButtons?: boolean;
+
   // Block mode props (optional when mode='standalone')
   canEdit?: boolean;
   reportData?: typeof defaultReportData;
@@ -33,6 +36,8 @@ interface BalanceSheetSectionProps {
   loading?: boolean;
   error?: string | null;
   className?: string;
+  title?: string;
+  description?: string;
 }
 
 interface Row {
@@ -209,9 +214,10 @@ const getRowStyling = (row: Row) => {
 
 export default function BalanceSheetSection({
   mode = 'block',
+  showExportButtons = false,
   canEdit,
   loggedIn = true,
-  reportData,
+  reportData = defaultReportData,
   onContentChange,
   selectedPeriod,
   onDataUpdate,
@@ -220,6 +226,8 @@ export default function BalanceSheetSection({
   loading,
   error,
   className = "",
+  title,
+  description,
 }: BalanceSheetSectionProps) {
   // Get financial data from context for block mode
   const contextData = mode === 'block' ? useFinanceData() : { financialData: null, isPeriodPending: null };
@@ -335,6 +343,35 @@ export default function BalanceSheetSection({
     }
     return [];
   }, [savedTableData, rows, contextFinancialData]);
+
+  // Extract totals for summary mode
+  const totals = React.useMemo(() => {
+    const findAmount = (id: string) => {
+      const row = rowsToRender.find(r => r.id === id);
+      return row?.amount || '$0.00';
+    };
+
+    const parseAmount = (amount: string) => {
+      return parseFloat(amount.replace(/[$,]/g, '')) || 0;
+    };
+
+    return {
+      currentAssets: findAmount('current-assets-total'),
+      currentAssetsNum: parseAmount(findAmount('current-assets-total')),
+      nonCurrentAssets: findAmount('non-current-assets-total'),
+      nonCurrentAssetsNum: parseAmount(findAmount('non-current-assets-total')),
+      totalAssets: findAmount('assets-total'),
+      totalAssetsNum: parseAmount(findAmount('assets-total')),
+      currentLiabilities: findAmount('current-liabilities-total'),
+      currentLiabilitiesNum: parseAmount(findAmount('current-liabilities-total')),
+      nonCurrentLiabilities: findAmount('non-current-liabilities-total'),
+      nonCurrentLiabilitiesNum: parseAmount(findAmount('non-current-liabilities-total')),
+      totalLiabilities: findAmount('liabilities-total'),
+      totalLiabilitiesNum: parseAmount(findAmount('liabilities-total')),
+      totalEquity: findAmount('equity-total'),
+      totalEquityNum: parseAmount(findAmount('equity-total')),
+    };
+  }, [rowsToRender]);
 
   // Export functions (standalone mode only)
   const exportToCSV = () => {
@@ -489,7 +526,7 @@ export default function BalanceSheetSection({
   return (
     <div className={mode === 'standalone' ? `w-full ${className}` : "report-section h-full"}>
       {/* Header - different for block vs standalone mode */}
-      {mode === 'standalone' ? (
+      {mode === 'standalone' && showExportButtons ? (
         <div className="flex justify-between items-center px-2 py-6 border-b">
           <h1 className="text-2xl font-bold tracking-tight">BALANCE SHEET</h1>
           <div className="flex items-center space-x-3">
@@ -510,18 +547,45 @@ export default function BalanceSheetSection({
             </button>
           </div>
         </div>
+      ) : mode === 'standalone' ? (
+        <div className="pb-4">
+          {canEdit ? (
+            <EditableContent
+              loggedIn={loggedIn}
+              canEdit={canEdit}
+              initialValue={title || "Balance Sheet"}
+              onSave={val => onContentChange?.('balanceSheetTitle', val)}
+              className="text-2xl font-bold text-foreground"
+              isTitle={true}
+            />
+          ) : (
+            <div className="text-2xl font-bold text-foreground">{title || "Balance Sheet"}</div>
+          )}
+          {canEdit ? (
+            <EditableContent
+              loggedIn={loggedIn}
+              canEdit={canEdit}
+              initialValue={description || ""}
+              onSave={val => onContentChange?.('balanceSheetDescription', val)}
+              className="text-sm text-muted-foreground mt-1"
+              isTitle={false}
+            />
+          ) : description ? (
+            <div className="text-sm text-muted-foreground mt-1">{description}</div>
+          ) : null}
+        </div>
       ) : (
         <div className="text-2xl font-bold pb-4 text-foreground">Balance Sheet</div>
       )}
 
-      {/* Table - shared by both modes */}
+      {/* Table - detailed mode */}
       {mode === 'block' && !contextFinancialData && (!savedTableData || savedTableData.length === 0) ? (
         <div className="py-4 text-center text-muted-foreground">
           No financial data available. Please select a different period.
         </div>
       ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-foreground">
+        <div className="overflow-x-auto">
+              <table className="w-full text-sm text-foreground">
               <thead>
                 <tr className="border-t-2 border-b-2 border-border">
                   <th className="px-4 py-3 text-left font-semibold text-foreground text-xs uppercase tracking-wide">
@@ -587,10 +651,8 @@ export default function BalanceSheetSection({
                                 : ""
                               }`}
                           >
-                            {/* Editable section headers (block mode) or static labels (standalone mode) */}
-                            {mode === 'standalone' ? (
-                              <span>{r.label}</span>
-                            ) : (
+                            {/* Editable section headers (canEdit) or static labels */}
+                            {canEdit ? (
                               <>
                                 {r.isSubheader && r.level === 0 ? (
                                   <EditableContent
@@ -688,21 +750,15 @@ export default function BalanceSheetSection({
                                   />
                                 )}
                               </>
+                            ) : (
+                              <span>{r.label}</span>
                             )}
                           </span>
                         </div>
                       </td>
                       <td className="px-4 py-2 text-right text-sm min-w-0">
                         {/* Hide account type for section headers when expanded, just like amounts */}
-                        {mode === 'standalone' ? (
-                          r.isSubheader ? (
-                            !expandedSections[r.level === 0 ? r.section! : r.id] ? (
-                              <span>{r.accountType || ""}</span>
-                            ) : ""
-                          ) : (
-                            <span>{r.accountType || ""}</span>
-                          )
-                        ) : (
+                        {canEdit ? (
                           r.isSubheader ? (
                             !expandedSections[
                               r.level === 0 ? r.section! : r.id
@@ -737,6 +793,14 @@ export default function BalanceSheetSection({
                             />
                           ) : (
                             ""
+                          )
+                        ) : (
+                          r.isSubheader ? (
+                            !expandedSections[r.level === 0 ? r.section! : r.id] ? (
+                              <span>{r.accountType || ""}</span>
+                            ) : ""
+                          ) : (
+                            <span>{r.accountType || ""}</span>
                           )
                         )}
                       </td>

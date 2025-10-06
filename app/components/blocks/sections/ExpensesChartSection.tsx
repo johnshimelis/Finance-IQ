@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/card";
 import { useFinanceData } from "@/app/finance-report/contexts/FinanceDataContext";
 import ChartComponent from "@/components/chart-component";
+import EditableContent from '../EditableContent';
 import { formatCurrency } from "@/lib/utils";
 import { type SelectedPeriod } from "@/app/components/blocks/utils/financialDataService";
 
@@ -48,13 +49,21 @@ interface ChartConfig {
 }
 
 interface ExpensesChartSectionProps {
+  // Mode prop to switch between block and standalone
+  mode?: 'block' | 'standalone';
+
+  // Standalone mode props
+  data?: Record<string, any[]>; // Financial data passed from parent
+
+  // Block mode props (optional when mode='standalone')
   canEdit?: boolean;
-  reportData: any;
-  onContentChange: (field: string, value: string) => void;
-  selectedPeriod: SelectedPeriod;
+  loggedIn?: boolean;
+  reportData?: any;
+  onContentChange?: (field: string, value: string) => void;
+  selectedPeriod?: SelectedPeriod;
   chartConfig?: ChartConfig;
   title?: string;
-  loggedIn: boolean;
+  description?: string;
 }
 
 // Get color based on expenses metric - using yellow/amber theme
@@ -78,6 +87,8 @@ const getMetricColor = (metricId: string) => {
 };
 
 export default function ExpensesChartSection({
+  mode = 'block',
+  data: propsData,
   canEdit,
   loggedIn = true,
   reportData,
@@ -85,8 +96,12 @@ export default function ExpensesChartSection({
   selectedPeriod,
   chartConfig,
   title,
+  description,
 }: ExpensesChartSectionProps) {
   const { financialData: contextFinancialData } = useFinanceData();
+
+  // Use prop data in standalone mode, context data in block mode
+  const financialData = mode === 'standalone' ? propsData : contextFinancialData;
   // Use chartConfig.metricsToShow if available, otherwise show expenses metrics by default
   const [selectedMetrics, setSelectedMetrics] = useState<string[]>(
     chartConfig?.metricsToShow || ["expenses", "expensesPercentage"]
@@ -223,7 +238,7 @@ export default function ExpensesChartSection({
 
   // Generate data points for the selected metric
   const generateMetricData = (metricId: string): MetricData => {
-    if (!contextFinancialData) {
+    if (!financialData) {
       return {
         id: metricId,
         label: getMetricLabel(metricId),
@@ -246,11 +261,11 @@ export default function ExpensesChartSection({
       };
     }
 
-    // Get current period year for filtering
-    const currentYear = parseInt(selectedPeriod.year);
+    // Get current period year for filtering (use current year if selectedPeriod not provided)
+    const currentYear = selectedPeriod ? parseInt(selectedPeriod.year) : new Date().getFullYear();
 
     // Get all the data points from context - filter by date range if provided
-    let dataPoints = Object.keys(contextFinancialData)
+    let dataPoints = Object.keys(financialData)
       .filter((key) => {
         // Ensure the key has the correct format (month-year)
         const parts = key.split("-");
@@ -330,7 +345,7 @@ export default function ExpensesChartSection({
         }
 
         // Get the financial data for this month/year
-        const monthData = contextFinancialData[key];
+        const monthData = financialData[key];
         if (!monthData || !Array.isArray(monthData)) {
           return null;
         }
@@ -415,74 +430,178 @@ export default function ExpensesChartSection({
   );
 
   // Calculate summary statistics
-  const currentPeriodKey = getCurrentPeriodKey(selectedPeriod);
-  const currentPeriodData = contextFinancialData?.[currentPeriodKey];
+  // For standalone mode, aggregate across all periods; for block mode, use selected period
+  const summaryStats = React.useMemo(() => {
+    if (!financialData) return { totalExpenses: 0, expensesPercentage: 0 };
 
-  const summaryStats = {
-    totalExpenses: currentPeriodData
-      ? extractMetricValue(currentPeriodData, "expenses")
-      : 0,
-    expensesPercentage: currentPeriodData
-      ? extractMetricValue(currentPeriodData, "expensesPercentage")
-      : 0,
-  };
+    if (mode === 'standalone' && !selectedPeriod) {
+      // Aggregate across all periods for standalone mode
+      let totalExpenses = 0;
+      let totalRevenue = 0;
 
+      Object.keys(financialData).forEach(key => {
+        const periodData = financialData[key];
+        totalExpenses += extractMetricValue(periodData, "expenses");
+        totalRevenue += extractMetricValue(periodData, "revenue");
+      });
+
+      const expensesPercentage = totalRevenue > 0 ? (totalExpenses / totalRevenue) * 100 : 0;
+
+      return {
+        totalExpenses,
+        expensesPercentage,
+      };
+    } else if (selectedPeriod) {
+      // Use selected period for block mode
+      const currentPeriodKey = getCurrentPeriodKey(selectedPeriod);
+      const currentPeriodData = financialData[currentPeriodKey];
+
+      return {
+        totalExpenses: currentPeriodData ? extractMetricValue(currentPeriodData, "expenses") : 0,
+        expensesPercentage: currentPeriodData ? extractMetricValue(currentPeriodData, "expensesPercentage") : 0,
+      };
+    }
+
+    return { totalExpenses: 0, expensesPercentage: 0 };
+  }, [financialData, mode, selectedPeriod]);
+
+  // Shared chart content (used by both modes)
+  const chartContent = (
+    <>
+      {/* Summary Statistics - ABOVE chart */}
+      {chartConfig?.showSummary !== false && (
+        <div className="grid grid-cols-2 gap-4 p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-100">
+          <div className="text-center">
+            <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+              {formatCurrency(summaryStats.totalExpenses)}
+            </div>
+            <div className="text-sm text-muted-foreground">
+              Total Expenses
+            </div>
+          </div>
+          <div className="text-center">
+            <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
+              {summaryStats.expensesPercentage.toFixed(1)}%
+            </div>
+            <div className="text-sm text-muted-foreground">
+              % of Revenue
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Chart Component */}
+      <div className="min-h-[300px] h-full w-full flex flex-col">
+        <ChartComponent
+          loggedIn={loggedIn}
+          canEdit={canEdit}
+          metrics={chartMetrics}
+          yearRange={mode === 'standalone' ? (selectedPeriod?.year || new Date().getFullYear().toString()) : "all"}
+          isLoading={false}
+          showYearlySummary={false}
+          showGrid={chartConfig?.showGrid}
+          showLegend={chartConfig?.showLegend}
+          disableInteraction={true}
+        />
+      </div>
+
+      {/* Chart Legend - Custom for Expenses */}
+      {chartConfig?.showLegend !== false && chartMetrics.length > 0 && (
+        <div className="flex flex-wrap gap-4 justify-center pt-4 border-t border-gray-100">
+          {chartMetrics.map((metric) => (
+            <div key={metric.id} className="flex items-center gap-2">
+              <div
+                className="w-3 h-3 rounded-full"
+                style={{ backgroundColor: metric.color }}
+              />
+              <span className="text-sm text-foreground">
+                {metric.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+
+  // Standalone mode - no Card wrapper
+  if (mode === 'standalone') {
+    return (
+      <div className="w-full space-y-6">
+        {/* Header */}
+        <div>
+          {canEdit ? (
+            <EditableContent
+              loggedIn={loggedIn || true}
+              canEdit={canEdit}
+              initialValue={title || "Expenses Chart Analysis"}
+              onSave={(value: string) => onContentChange?.('expensesChartTitle', value)}
+              className="text-2xl font-bold text-foreground"
+              isTitle={true}
+              richText={false}
+            />
+          ) : (
+            <div className="text-2xl font-bold text-foreground">{title || "Expenses Chart Analysis"}</div>
+          )}
+        </div>
+        {description && (
+          <div>
+            {canEdit ? (
+              <EditableContent
+                canEdit={canEdit}
+                loggedIn={loggedIn || true}
+                initialValue={description}
+                onSave={(value: string) => onContentChange?.('expensesChartDescription', value)}
+                className="text-sm text-muted-foreground"
+                isTitle={false}
+                richText={false}
+              />
+            ) : (
+              <div className="text-sm text-muted-foreground">{description}</div>
+            )}
+          </div>
+        )}
+
+        {/* Shared chart content */}
+        {chartContent}
+      </div>
+    );
+  }
+
+  // Block mode - with Card wrapper
   return (
     <Card className="w-full bg-card dark:bg-card border-none shadow-none">
+      <CardHeader className="p-0">
+        <CardTitle
+          className="text-xl font-semibold text-foreground outline-none"
+          contentEditable
+          suppressContentEditableWarning
+          onBlur={(e) =>
+            onContentChange?.(
+              "expensesChartTitle",
+              e.currentTarget.textContent || "Expenses Chart Analysis"
+            )
+          }
+        >
+          {title || "Expenses Chart Analysis"}
+        </CardTitle>
+        <CardDescription
+          className="text-muted-foreground outline-none"
+          contentEditable
+          suppressContentEditableWarning
+          onBlur={(e) =>
+            onContentChange?.(
+              "expensesChartDescription",
+              e.currentTarget.textContent || "Operating expenses trends over time"
+            )
+          }
+        >
+          Operating expenses trends over time
+        </CardDescription>
+      </CardHeader>
       <CardContent className="space-y-6 border-none p-0">
-        {/* Summary Statistics */}
-        {chartConfig?.showSummary !== false && (
-          <div className="grid grid-cols-2 gap-4 p-4 bg-amber-50 rounded-lg">
-            <div className="text-center">
-              <div className="text-2xl font-bold text-amber-600">
-                {formatCurrency(summaryStats.totalExpenses)}
-              </div>
-              <div className="text-sm text-muted-foreground">
-                Total Expenses
-              </div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-orange-600">
-                {summaryStats.expensesPercentage.toFixed(1)}%
-              </div>
-              <div className="text-sm text-muted-foreground">
-                % of Revenue
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Chart Component */}
-        <div className="min-h-[300px] h-full w-full flex flex-col">
-          <ChartComponent
-            loggedIn={loggedIn}
-            canEdit={canEdit}
-            metrics={chartMetrics}
-            yearRange="all"
-            isLoading={false}
-            showYearlySummary={false}
-            showGrid={chartConfig?.showGrid}
-            showLegend={chartConfig?.showLegend}
-            disableInteraction={true}
-          />
-        </div>
-
-        {/* Chart Legend - Custom for Expenses */}
-        {chartConfig?.showLegend !== false && chartMetrics.length > 0 && (
-          <div className="flex flex-wrap gap-4 justify-center pt-4 border-t border-gray-100">
-            {chartMetrics.map((metric) => (
-              <div key={metric.id} className="flex items-center gap-2">
-                <div
-                  className="w-3 h-3 rounded-full"
-                  style={{ backgroundColor: metric.color }}
-                />
-                <span className="text-sm text-foreground">
-                  {metric.label}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+        {/* Shared chart content */}
+        {chartContent}
       </CardContent>
     </Card>
   );

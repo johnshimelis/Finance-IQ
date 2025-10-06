@@ -1136,75 +1136,26 @@ export default function COGSChartBlockComponent({
     };
   }, [mode, standaloneChartData]);
 
+  // Render standalone mode - use COGSChartSection for consistent UI
   if (mode === 'standalone') {
     if (!financialData) {
       return (
-        <Card className="h-full">
-          <CardHeader>
-            <CardTitle>{standaloneTitle || 'Cost of Goods Sold Analysis'}</CardTitle>
-            <CardDescription>{standaloneDescription || 'COGS trends and analysis across the selected time period'}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center justify-center h-64">
-              <p className="text-muted-foreground">No financial data available</p>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="h-full flex items-center justify-center p-6">
+          <p className="text-muted-foreground">No financial data available</p>
+        </div>
       );
     }
 
     return (
-      <Card className="h-full">
-        <CardHeader>
-          <CardTitle>{standaloneTitle || 'Cost of Goods Sold Analysis'}</CardTitle>
-          <CardDescription>{standaloneDescription || 'COGS trends and analysis across the selected time period'}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {standaloneSummaryStats && (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-              <div className="text-center">
-                <div className="text-1xl font-bold text-blue-600 dark:text-blue-400">
-                  {standaloneSummaryStats.total}
-                </div>
-                <div className="text-xs text-muted-foreground">Total</div>
-              </div>
-              <div className="text-center">
-                <div className="text-1xl font-bold text-green-600 dark:text-green-400">
-                  {standaloneSummaryStats.average}
-                </div>
-                <div className="text-xs text-muted-foreground">Average</div>
-              </div>
-              <div className="text-center">
-                <div className="text-1xl font-bold text-purple-600">
-                  {standaloneSummaryStats.max}
-                </div>
-                <div className="text-xs text-muted-foreground">Peak</div>
-              </div>
-              <div className="text-center">
-                <div className="text-1xl font-bold text-orange-600">
-                  {standaloneSummaryStats.growthRate}%
-                </div>
-                <div className="text-xs text-muted-foreground">Growth</div>
-              </div>
-            </div>
-          )}
-
-          <div className="h-64">
-            <ChartComponent
-              loggedIn={loggedIn}
-              metrics={standaloneChartData}
-              yearRange="2024"
-              height={250}
-              showLegend={standaloneChartConfig?.showLegend !== false}
-              showGrid={standaloneChartConfig?.showGrid !== false}
-            />
-          </div>
-
-          <div className="mt-4 text-xs text-muted-foreground text-center">
-            Data from {standaloneSummaryStats?.periods || 0} periods across the selected time range
-          </div>
-        </CardContent>
-      </Card>
+      <div className="bg-white dark:bg-gray-900 rounded-lg shadow h-full p-5">
+        <COGSChartSection
+          mode="standalone"
+          data={financialData}
+          title={standaloneTitle || 'Cost of Goods Sold Analysis'}
+          description={standaloneDescription || 'COGS trends and analysis across the selected time period'}
+          chartConfig={standaloneChartConfig}
+        />
+      </div>
     );
   }
 

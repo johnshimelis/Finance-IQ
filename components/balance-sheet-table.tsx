@@ -23,6 +23,7 @@ export default function BalanceSheetTable({
   return (
     <BalanceSheetSection
       mode="standalone"
+      showExportButtons={true}
       data={data}
       loading={loading}
       error={error}

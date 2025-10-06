@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { KPIProfitabilityChartBlock } from '../../types/blocks'
 import { Button } from '@/components/ui/button'
 import { Trash2, GripVertical, X, Calendar, TrendingUp, BarChart3, AreaChart } from 'lucide-react'
-import KPIProfitabilityChartSection from '../sections/KPIProfitabilityChartSection'
+import KPIProfitabilityChartSection from '@/app/components/blocks/sections/KPIProfitabilityChartSection'
 import { type SelectedPeriod } from '../../utils/financialDataService'
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -812,24 +812,8 @@ export default function KPIProfitabilityChartBlockComponent({
         onDrop={onDrop}
         draggable
       >
-        {/* Header with controls - Matching Revenue style */}
-        <div className="flex items-center justify-between border-b border-gray-100  mt-10">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
-              <BarChart3 className="w-4 h-4 text-green-600 dark:text-green-400" />
-            </div>
-            <div>
-              <h3 className="text-sm font-medium text-foreground">{previewData.title}</h3>
-              <p className="text-xs text-muted-foreground">Profitability metrics chart</p>
-            </div>
-          </div>
-
-          <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          </div>
-        </div>
-
         {/* Content */}
-        <div className="pt-4">
+        <div className="p-6">
           <KPIProfitabilityChartSection
             loggedIn={loggedIn}
             canEdit={canEdit || false}

@@ -80,6 +80,7 @@ interface ProfitabilityGraphBlockComponentProps {
   // Standalone-specific props
   calculatedMetrics?: ProfitabilityMetrics | null;
   onHoveredPointChange?: (point: HoveredPoint | null) => void;
+  showAllMetrics?: boolean; // Show all 8 metrics in standalone mode (for dashboard)
 }
 
 export default function ProfitabilityGraphBlockComponent({
@@ -101,6 +102,7 @@ export default function ProfitabilityGraphBlockComponent({
   onEditSidebarChange,
   calculatedMetrics,
   onHoveredPointChange,
+  showAllMetrics = false,
 }: ProfitabilityGraphBlockComponentProps) {
   const { financialData: contextFinancialData } = useFinanceData();
   const [isAnimating, setIsAnimating] = useState(true);
@@ -115,14 +117,15 @@ export default function ProfitabilityGraphBlockComponent({
   const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false);
   const [showHelpTooltip, setShowHelpTooltip] = useState(false);
   const [previewData, setPreviewData] = useState({
-    title: block?.title || "Profitability Graph",
+    title: mode === 'block' && block ? block.title : "Profitability Graph",
     description:
-      block?.description ||
-      "Break-even analysis and profitability visualization",
-    showLegend: block?.showLegend ?? true,
-    showGrid: block?.showGrid ?? true,
-    lineThickness: block?.lineThickness ?? 2,
-    colorScheme: block?.colorScheme ?? "default",
+      mode === 'block' && block
+        ? block.description
+        : "Break-even analysis and profitability visualization",
+    showLegend: mode === 'block' && block ? (block.showLegend ?? true) : true,
+    showGrid: mode === 'block' && block ? (block.showGrid ?? true) : true,
+    lineThickness: mode === 'block' && block ? (block.lineThickness ?? 2) : 2,
+    colorScheme: mode === 'block' && block ? (block.colorScheme ?? "default") : "default",
   });
 
   // Store period data in local state to break dependency cycle
@@ -961,7 +964,7 @@ export default function ProfitabilityGraphBlockComponent({
         <div className={mode === 'standalone' ? 'p-4' : 'p-2'}>
           {/* Metrics summary card (matches original) */}
           <div className="rounded-md bg-white p-4 mb-4 ">
-            <div className={`grid gap-4 ${mode === 'standalone' ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-2 md:grid-cols-4'}`}>
+            <div className={`grid gap-4 ${mode === 'standalone' && !showAllMetrics ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-2 md:grid-cols-4'}`}>
               {/* Revenue */}
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
@@ -997,8 +1000,8 @@ export default function ProfitabilityGraphBlockComponent({
                 </span>
               </div>
 
-              {/* Gross Profit - Only in block mode */}
-              {mode === 'block' && (
+              {/* Gross Profit - Show in block mode or when showAllMetrics is true */}
+              {(mode === 'block' || showAllMetrics) && (
                 <div className="flex flex-col items-start">
                   <div className="flex items-center mb-1">
                     <div className="mr-2 h-3 w-3 rounded-full bg-indigo-500"></div>
@@ -1019,8 +1022,8 @@ export default function ProfitabilityGraphBlockComponent({
                 </div>
               )}
 
-              {/* Operating Profit - Only in block mode */}
-              {mode === 'block' && (
+              {/* Operating Profit - Show in block mode or when showAllMetrics is true */}
+              {(mode === 'block' || showAllMetrics) && (
                 <div className="flex flex-col items-start">
                   <div className="flex items-center mb-1">
                     <div className="mr-2 h-3 w-3 rounded-full bg-yellow-50 dark:bg-yellow-900/200"></div>

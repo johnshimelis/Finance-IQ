@@ -40,6 +40,7 @@ import {
   GripVertical,
 } from "lucide-react"
 import { createPortal } from 'react-dom'
+import EditableContent from '@/app/components/blocks/EditableContent'
 
 interface KPIEfficiencyChartBlockComponentProps {
   permissions: Permissions | null;
@@ -122,11 +123,15 @@ export default function KPIEfficiencyChartBlockComponent({
   const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false)
   const editSidebarOpen = onEditSidebarChange ? isEditSidebarOpen : localEditSidebarOpen
   const setEditSidebarOpen = onEditSidebarChange ? onEditSidebarChange : setLocalEditSidebarOpen
+  const canEdit = permissions?.canEdit;
   // Get financial data context at the top level
-  const { financialData: contextFinancialData } = useFinanceData()
-  
+  const { financialData: contextFinancialDataFromHook } = useFinanceData()
+
+  // Use prop financialData if provided (from dashboard), otherwise use context (from report)
+  const contextFinancialData = financialData || contextFinancialDataFromHook
+
   // Get chronologically sorted months using the utility function
-  const availableMonths = useMemo(() => 
+  const availableMonths = useMemo(() =>
     getChronologicalMonths(contextFinancialData),
     [contextFinancialData]
   )
@@ -262,20 +267,9 @@ export default function KPIEfficiencyChartBlockComponent({
     })
   }, [contextFinancialData, previewData.dateRange])
 
-  // Debug logging for data source decisions
-  console.log('KPI Efficiency Chart: Data source decision:', {
-    isOwner: permissions?.canEdit,
-    hasFinancialData: !!contextFinancialData,
-    hasSelectedPeriod: !!selectedPeriod,
-    hasSavedChartData: !!block.chartData?.length,
-    chartDataPointsLength: chartDataPoints?.length || 0
-  });
-
   // Data persistence logic - capture chart data for persistence
   React.useEffect(() => {
     if (chartDataPoints && chartDataPoints.length > 0) {
-      console.log('KPI Efficiency Chart: Capturing data for persistence:', chartDataPoints.length, 'data points')
-      
       // Always save the current calculated data
       const updatedBlock = {
         ...block,
@@ -293,8 +287,6 @@ export default function KPIEfficiencyChartBlockComponent({
   React.useEffect(() => {
     if (chartDataPoints && chartDataPoints.length > 0 && 
         (!block.chartData || block.chartData.length === 0)) {
-      console.log('KPI Efficiency Chart: Initializing block with calculated data:', chartDataPoints.length, 'data points')
-      
       const updatedBlock = {
         ...block,
         chartData: chartDataPoints
@@ -316,13 +308,10 @@ export default function KPIEfficiencyChartBlockComponent({
     // For owners: use new data if available, otherwise fall back to saved data
     // For invited users: always use saved data since they don't have financial data access
     if (isOwner && hasFinancialData && chartDataPoints.length > 0) {
-      console.log('KPI Efficiency Chart: Using calculated data for new period');
       return chartDataPoints;
     } else if (hasSavedData) {
-      console.log('KPI Efficiency Chart: Using saved data');
       return block.chartData;
     } else {
-      console.log('KPI Efficiency Chart: No data available');
       return [];
     }
   }, [block.chartData, chartDataPoints, permissions, contextFinancialData]) || [];
@@ -756,33 +745,52 @@ export default function KPIEfficiencyChartBlockComponent({
         onDrop={onDrop}
         draggable
       >
-        {/* Header with controls - Matching Profitability style */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-100 mt-10">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
-              <BarChart3 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            </div>
-            <div>
-              <h3 className="text-sm font-medium text-foreground">{previewData.title}</h3>
-              <p className="text-xs text-muted-foreground">Efficiency metrics chart</p>
-            </div>
-          </div>
-          
-          <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-
-
-
-          </div>
-        </div>
-
         {/* Content */}
         <div className="p-6">
           {/* Chart content - directly implemented instead of using KPIEfficiencyChartSection */}
           <div className="space-y-4">
-            {/* <div>
-              <h3 className="text-lg font-semibold text-foreground">{previewData.title}</h3>
-              <p className="text-sm text-muted-foreground">{previewData.description}</p>
-            </div> */}
+            <div className="space-y-2">
+              <div className="text-2xl font-bold text-foreground">
+                {canEdit ? (
+                  <EditableContent
+                    loggedIn={loggedIn}
+                    canEdit={canEdit}
+                    initialValue={previewData.title}
+                    onSave={(value: string) => {
+                      setPreviewData(prev => ({ ...prev, title: value }))
+                      const updatedBlock = { ...block, title: value }
+                      onUpdate(updatedBlock)
+                    }}
+                    className="text-2xl font-bold text-foreground"
+                    isTitle={true}
+                    richText={false}
+                  />
+                ) : (
+                  previewData.title
+                )}
+              </div>
+              {previewData.description && (
+                <div className="text-sm text-muted-foreground">
+                  {canEdit ? (
+                    <EditableContent
+                      canEdit={canEdit}
+                      loggedIn={loggedIn}
+                      initialValue={previewData.description}
+                      onSave={(value: string) => {
+                        setPreviewData(prev => ({ ...prev, description: value }))
+                        const updatedBlock = { ...block, description: value }
+                        onUpdate(updatedBlock)
+                      }}
+                      className="text-sm text-muted-foreground"
+                      isTitle={false}
+                      richText={false}
+                    />
+                  ) : (
+                    previewData.description
+                  )}
+                </div>
+              )}
+            </div>
             
             {/* Chart */}
             <div className="h-96">

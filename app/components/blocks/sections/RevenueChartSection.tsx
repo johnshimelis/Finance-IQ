@@ -7,11 +7,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import ChartComponent from "@/components/chart-component";
-import { type FinancialData } from "../../utils/financialDataService";
+import { type FinancialData } from "@/app/components/blocks/utils/financialDataService";
 import { useFinanceData } from "@/app/finance-report/contexts/FinanceDataContext";
 import { formatCurrency } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { type SelectedPeriod } from "../../utils/financialDataService";
+import { type SelectedPeriod } from "@/app/components/blocks/utils/financialDataService";
+import EditableContent from '@/app/components/blocks/EditableContent'
 
 // Interface to match ChartComponent's expected structure
 interface MetricData {
@@ -49,14 +50,23 @@ interface ChartConfig {
 }
 
 interface RevenueChartSectionProps {
+  // Mode prop to switch between block and standalone
+  mode?: 'block' | 'standalone';
+
+  // Standalone mode props
+  data?: Record<string, any[]>; // Financial data passed from parent
+
+  // Block mode props (optional when mode='standalone')
   canEdit?: boolean;
   loggedIn?: boolean;
-  reportData: any;
-  onContentChange: (field: string, value: string) => void;
-  selectedPeriod: SelectedPeriod;
+  reportData?: any;
+  onContentChange?: (field: string, value: string) => void;
+  selectedPeriod?: SelectedPeriod;
   chartConfig?: ChartConfig;
   title?: string;
+  description?: string;
 }
+
 
 // Get color based on metric
 const getMetricColor = (metricId: string) => {
@@ -77,6 +87,8 @@ const getMetricColor = (metricId: string) => {
 };
 
 export default function RevenueChartSection({
+  mode = 'block',
+  data: propsData,
   canEdit,
   loggedIn,
   reportData,
@@ -84,8 +96,12 @@ export default function RevenueChartSection({
   selectedPeriod,
   chartConfig,
   title,
+  description,
 }: RevenueChartSectionProps) {
   const { financialData: contextFinancialData } = useFinanceData();
+
+  // Use prop data in standalone mode, context data in block mode
+  const financialData = mode === 'standalone' ? propsData : contextFinancialData;
   // Use chartConfig.metricsToShow if available, otherwise show all metrics by default
   const [selectedMetrics, setSelectedMetrics] = useState<string[]>(
     chartConfig?.metricsToShow || ["revenue", "grossProfit", "netProfit"]
@@ -190,7 +206,7 @@ export default function RevenueChartSection({
 
   // Generate data points for the selected metric
   const generateMetricData = (metricId: string): MetricData => {
-    if (!contextFinancialData) {
+    if (!financialData) {
       return {
         id: metricId,
         label:
@@ -215,11 +231,8 @@ export default function RevenueChartSection({
       };
     }
 
-    // Get current period year for filtering
-    const currentYear = parseInt(selectedPeriod.year);
-
-    // Get all the data points from context - filter by date range if provided
-    let dataPoints = Object.keys(contextFinancialData)
+    // Get all the data points from financial data - filter by date range if provided
+    let dataPoints = Object.keys(financialData)
       .filter((key) => {
         // Ensure the key has the correct format (month-year)
         const parts = key.split("-");
@@ -298,7 +311,7 @@ export default function RevenueChartSection({
           }
         }
 
-        const monthData = contextFinancialData[key];
+        const monthData = financialData[key];
         const value = extractMetricValue(monthData, metricId);
 
         const shortMonthNames = [
@@ -367,17 +380,43 @@ export default function RevenueChartSection({
     generateMetricData(metricId)
   );
 
-  // Get the current period financial data
-  const currentPeriodKey = getCurrentPeriodKey(selectedPeriod);
-  const currentPeriodData = contextFinancialData?.[currentPeriodKey] || [];
+  // Calculate summary values for display
+  // For standalone mode, aggregate across all periods; for block mode, use selected period
+  const summaryValues = React.useMemo(() => {
+    if (!financialData) return { revenue: 0, grossProfit: 0, netProfit: 0 };
 
-  // Calculate current period values
-  const currentRevenue = extractMetricValue(currentPeriodData, "revenue");
-  const currentGrossProfit = extractMetricValue(
-    currentPeriodData,
-    "grossProfit"
-  );
-  const currentNetProfit = extractMetricValue(currentPeriodData, "netProfit");
+    if (mode === 'standalone' && !selectedPeriod) {
+      // Aggregate across all periods for standalone mode
+      let totalRevenue = 0;
+      let totalGrossProfit = 0;
+      let totalNetProfit = 0;
+
+      Object.keys(financialData).forEach(key => {
+        const periodData = financialData[key];
+        totalRevenue += extractMetricValue(periodData, "revenue");
+        totalGrossProfit += extractMetricValue(periodData, "grossProfit");
+        totalNetProfit += extractMetricValue(periodData, "netProfit");
+      });
+
+      return {
+        revenue: totalRevenue,
+        grossProfit: totalGrossProfit,
+        netProfit: totalNetProfit,
+      };
+    } else if (selectedPeriod) {
+      // Use selected period for block mode
+      const currentPeriodKey = getCurrentPeriodKey(selectedPeriod);
+      const currentPeriodData = financialData[currentPeriodKey] || [];
+
+      return {
+        revenue: extractMetricValue(currentPeriodData, "revenue"),
+        grossProfit: extractMetricValue(currentPeriodData, "grossProfit"),
+        netProfit: extractMetricValue(currentPeriodData, "netProfit"),
+      };
+    }
+
+    return { revenue: 0, grossProfit: 0, netProfit: 0 };
+  }, [financialData, mode, selectedPeriod]);
 
   // Toggle metric visibility
   const toggleMetric = (metricId: string) => {
@@ -388,6 +427,116 @@ export default function RevenueChartSection({
     );
   };
 
+  // Shared chart content (used by both modes)
+  const chartContent = (
+    <>
+      {!financialData ? (
+        <div className="flex items-center justify-center h-64">
+          <p className="text-muted-foreground">Loading chart data...</p>
+        </div>
+      ) : allMetricsData[0]?.data?.length === 0 ? (
+        <div className="flex items-center justify-center h-64">
+          <p className="text-muted-foreground">
+            No data available for the selected period
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="min-h-[300px] h-full flex flex-col">
+            <ChartComponent
+              canEdit={canEdit}
+              loggedIn={loggedIn || true}
+              metrics={allMetricsData}
+              yearRange={selectedPeriod?.year || new Date().getFullYear().toString()}
+              showLegend={chartConfig?.showLegend ?? true}
+              showGrid={chartConfig?.showGrid ?? true}
+              disableInteraction={true}
+            />
+          </div>
+
+          {/* Summary Cards - Conditional based on showSummary */}
+          {(chartConfig?.showSummary ?? true) && (
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
+                <div className="text-sm text-muted-foreground dark:text-muted-foreground">Revenue</div>
+                <div className="mt-1 text-lg font-semibold" style={{ color: getMetricColor('revenue') }}>
+                  {formatCurrency(summaryValues.revenue, 'USD')}
+                </div>
+              </div>
+              <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
+                <div className="text-sm text-muted-foreground dark:text-muted-foreground">
+                  Gross Profit
+                </div>
+                <div
+                  className="mt-1 text-lg font-semibold"
+                  style={{ color: getMetricColor("grossProfit") }}
+                >
+                  {formatCurrency(summaryValues.grossProfit, "USD")}
+                </div>
+              </div>
+              <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
+                <div className="text-sm text-muted-foreground dark:text-muted-foreground">
+                  Net Profit
+                </div>
+                <div
+                  className="mt-1 text-lg font-semibold"
+                  style={{ color: getMetricColor("netProfit") }}
+                >
+                  {formatCurrency(summaryValues.netProfit, "USD")}
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </>
+  );
+
+  // Standalone mode - no Card wrapper
+  if (mode === 'standalone') {
+    return (
+      <div className="w-full">
+        {/* Header */}
+        <div className="pb-4">
+          {canEdit ? (
+            <EditableContent
+              loggedIn={loggedIn || true}
+              canEdit={canEdit}
+              initialValue={title || "Revenue Analysis"}
+              onSave={(value: string) => onContentChange?.('revenueChartTitle', value)}
+              className="text-2xl font-bold text-foreground"
+              isTitle={true}
+              richText={false}
+            />
+          ) : (
+            <div className="text-2xl font-bold text-foreground">{title || "Revenue Analysis"}</div>
+          )}
+        </div>
+        {description && (
+          <div className="pb-4">
+            {canEdit ? (
+              <EditableContent
+                canEdit={canEdit}
+                loggedIn={loggedIn || true}
+                initialValue={description}
+                onSave={(value: string) => onContentChange?.('revenueChartDescription', value)}
+                className="text-sm text-muted-foreground"
+                isTitle={false}
+                richText={false}
+              />
+            ) : (
+              <div className="text-sm text-muted-foreground">{description}</div>
+            )}
+          </div>
+        )}
+
+        {/* Shared chart content */}
+        {chartContent}
+      </div>
+    );
+  }
+
+  // Block mode - with Card wrapper
   return (
     <div className="report-section">
       <Card className="border-none shadow-none bg-card dark:bg-card">
@@ -397,7 +546,7 @@ export default function RevenueChartSection({
             contentEditable
             suppressContentEditableWarning
             onBlur={(e) =>
-              onContentChange(
+              onContentChange?.(
                 "revenueChartTitle",
                 e.currentTarget.textContent || "Revenue Analysis"
               )
@@ -410,7 +559,7 @@ export default function RevenueChartSection({
             contentEditable
             suppressContentEditableWarning
             onBlur={(e) =>
-              onContentChange(
+              onContentChange?.(
                 "revenueChartDescription",
                 e.currentTarget.textContent || "Revenue growth trends over time"
               )
@@ -420,72 +569,8 @@ export default function RevenueChartSection({
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
-          {!contextFinancialData ? (
-            <div className="flex items-center justify-center h-64 bg-muted rounded-lg mt-4">
-              <div className="text-center">
-                <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-                <p className="text-muted-foreground">
-                  Loading chart data...
-                </p>
-              </div>
-            </div>
-          ) : allMetricsData[0]?.data?.length === 0 ? (
-            <div className="flex items-center justify-center h-64 bg-muted rounded-lg mt-4">
-              <div className="text-center">
-                <p className="text-muted-foreground">
-                  No data available for the selected period
-                </p>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="min-h-[300px] h-full flex flex-col">
-                <ChartComponent
-                  canEdit={canEdit}
-                  loggedIn={loggedIn || true}
-                  metrics={allMetricsData}
-                  yearRange={selectedPeriod.year}
-                  showLegend={chartConfig?.showLegend ?? true}
-                  showGrid={chartConfig?.showGrid ?? true}
-                  disableInteraction={true}
-                />
-              </div>
-
-              {/* Summary Cards - Conditional based on showSummary */}
-              {(chartConfig?.showSummary ?? true) && (
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
-                    <div className="text-sm text-muted-foreground dark:text-muted-foreground">Revenue</div>
-                    <div className="mt-1 text-lg font-semibold" style={{ color: getMetricColor('revenue') }}>
-                      {formatCurrency(currentRevenue, 'USD')}
-                    </div>
-                  </div>
-                  <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
-                    <div className="text-sm text-muted-foreground dark:text-muted-foreground">
-                      Gross Profit
-                    </div>
-                    <div
-                      className="mt-1 text-lg font-semibold"
-                      style={{ color: getMetricColor("grossProfit") }}
-                    >
-                      {formatCurrency(currentGrossProfit, "USD")}
-                    </div>
-                  </div>
-                  <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
-                    <div className="text-sm text-muted-foreground dark:text-muted-foreground">
-                      Net Profit
-                    </div>
-                    <div
-                      className="mt-1 text-lg font-semibold"
-                      style={{ color: getMetricColor("netProfit") }}
-                    >
-                      {formatCurrency(currentNetProfit, "USD")}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </>
-          )}
+          {/* Shared chart content */}
+          {chartContent}
         </CardContent>
       </Card>
     </div>

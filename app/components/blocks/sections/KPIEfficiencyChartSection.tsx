@@ -1,7 +1,7 @@
 import React from 'react'
-import { KPIEfficiencyChartBlock } from '../../types/blocks'
-import KPIEfficiencyChartBlockComponent from '../blocks/KPIEfficiencyChartBlockComponent'
-import { type SelectedPeriod } from '../../utils/financialDataService'
+import { KPIEfficiencyChartBlock } from '@/app/components/blocks/types/blocks'
+import KPIEfficiencyChartBlockComponent from '@/app/finance-report/components/blocks/KPIEfficiencyChartBlockComponent'
+import { type SelectedPeriod } from '@/app/components/blocks/utils/financialDataService'
 
 interface KPIEfficiencyChartSectionProps {
   block: KPIEfficiencyChartBlock
@@ -50,6 +50,7 @@ export default function KPIEfficiencyChartSection({
   return (
     <div className="mb-8">
       <KPIEfficiencyChartBlockComponent
+        permissions={{ canEdit: true }}
         block={effectiveBlock}
         onUpdate={onUpdate}
         onDelete={onDelete}
@@ -68,6 +69,7 @@ export default function KPIEfficiencyChartSection({
         selectedPeriod={selectedPeriod || {}}
         isEditSidebarOpen={false}
         onEditSidebarChange={() => {}}
+        loggedIn={true}
       />
     </div>
   )

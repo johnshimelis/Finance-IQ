@@ -65,8 +65,11 @@ export default function KPIProfitabilityTableSection({
   onDataUpdate,
   savedTableData
 }: KPIProfitabilityTableSectionProps) {
-  const { financialData: contextFinancialData } = useFinanceData()
+  const { financialData: contextFinancialDataFromHook } = useFinanceData()
   const [hoveredMetric, setHoveredMetric] = useState<string | null>(null)
+
+  // Use prop financialData if provided (from dashboard), otherwise use context (from report)
+  const contextFinancialData = financialData || contextFinancialDataFromHook
 
   // Helper to parse month-year key format
   const parseMonthYearKey = (key: string) => {
@@ -332,41 +335,45 @@ export default function KPIProfitabilityTableSection({
   return (
     <div className="space-y-6">
       {/* Header Section */}
-      {/* <div className="text-center space-y-4">
-        <div className="flex items-center justify-center space-x-2">
-          <TrendingUp className="h-5 w-5 text-green-600 dark:text-green-400" />
-          <EditableContent
-          loggedIn={loggedIn}
-            canEdit={canEdit}
-            initialValue={title}
-            onSave={(value: string) => onContentChange('kpiProfitabilityTableTitle', value)}
-            className="text-xl font-semibold text-foreground"
-            isTitle={true}
-            richText={false}
-          />
+      <div className="space-y-2">
+        <div className="text-2xl font-bold text-foreground">
+          {canEdit ? (
+            <EditableContent
+              loggedIn={loggedIn}
+              canEdit={canEdit}
+              initialValue={title}
+              onSave={(value: string) => onContentChange('kpiProfitabilityTableTitle', value)}
+              className="text-2xl font-bold text-foreground"
+              isTitle={true}
+              richText={false}
+            />
+          ) : (
+            title
+          )}
         </div>
-
-        <EditableContent
-          canEdit={canEdit}
-          loggedIn={loggedIn}
-          initialValue={description}
-          onSave={(value: string) => onContentChange('kpiProfitabilityTableDescription', value)}
-          className="text-muted-foreground"
-          isTitle={false}
-          richText={false}
-        />
-      </div> */}
+        {description && (
+          <div className="text-sm text-muted-foreground">
+            {canEdit ? (
+              <EditableContent
+                canEdit={canEdit}
+                loggedIn={loggedIn}
+                initialValue={description}
+                onSave={(value: string) => onContentChange('kpiProfitabilityTableDescription', value)}
+                className="text-sm text-muted-foreground"
+                isTitle={false}
+                richText={false}
+              />
+            ) : (
+              description
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Data Table */}
       {tableConfig.showTable !== false && (
         <Card>
-          {/* <CardHeader>
-            <CardTitle>Profitability Data Table</CardTitle>
-            <CardDescription>
-              Detailed profitability metrics by period
-            </CardDescription>
-          </CardHeader> */}
-          <CardContent>
+          <CardContent className="pt-6">
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-muted">

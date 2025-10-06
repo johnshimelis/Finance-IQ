@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import EditableContent from '../EditableContent'
-import { useFinanceData } from '../../contexts/FinanceDataContext'
-import { type SelectedPeriod } from '../../utils/financialDataService'
+import { useFinanceData } from '@/app/finance-report/contexts/FinanceDataContext'
+import { type SelectedPeriod } from '@/app/components/blocks/utils/financialDataService'
 import { calculateProfitabilityMetrics, formatCurrency, formatPercentage } from '@/app/dashboard/utils/profitabilityUtils'
 import { TrendingUp, BarChart3 } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -56,10 +56,13 @@ export default function KPIProfitabilityChartSection({
   onDataUpdate,
   savedChartData
 }: KPIProfitabilityChartSectionProps) {
-  const { financialData: contextFinancialData } = useFinanceData()
+  const { financialData: contextFinancialDataFromHook } = useFinanceData()
   const { selectedInstance } = useNetSuiteInstance()
 
   const isDemoMode = selectedInstance?.id === "demo-instance"
+
+  // Use prop financialData if provided (from dashboard), otherwise use context (from report)
+  const contextFinancialData = financialData || contextFinancialDataFromHook
 
   // Helper to parse month-year key format
   const parseMonthYearKey = (key: string) => {
@@ -364,40 +367,44 @@ export default function KPIProfitabilityChartSection({
   return (
     <div className="space-y-6">
       {/* Header Section */}
-      {/* <div className="text-center space-y-4"> */}
-      {/* <div className="flex items-center justify-center space-x-2">
-          <TrendingUp className="h-5 w-5 text-green-600 dark:text-green-400" />
-          <EditableContent
-            loggedIn={loggedIn}
-            canEdit={canEdit}
-            initialValue={title}
-            onSave={(value: string) => onContentChange('kpiProfitabilityChartTitle', value)}
-            className="text-xl font-semibold text-foreground"
-            isTitle={true}
-            richText={false}
-          />
-        </div> */}
-
-      {/* <EditableContent
-          canEdit={canEdit}
-          loggedIn={loggedIn}
-          initialValue={description}
-          onSave={(value: string) => onContentChange('kpiProfitabilityChartDescription', value)}
-          className="text-muted-foreground"
-          isTitle={false}
-          richText={false}
-        />
-      </div> */}
+      <div className="space-y-2">
+        <div className="text-2xl font-bold text-foreground">
+          {canEdit ? (
+            <EditableContent
+              loggedIn={loggedIn}
+              canEdit={canEdit}
+              initialValue={title}
+              onSave={(value: string) => onContentChange('kpiProfitabilityChartTitle', value)}
+              className="text-2xl font-bold text-foreground"
+              isTitle={true}
+              richText={false}
+            />
+          ) : (
+            title
+          )}
+        </div>
+        {description && (
+          <div className="text-sm text-muted-foreground">
+            {canEdit ? (
+              <EditableContent
+                canEdit={canEdit}
+                loggedIn={loggedIn}
+                initialValue={description}
+                onSave={(value: string) => onContentChange('kpiProfitabilityChartDescription', value)}
+                className="text-sm text-muted-foreground"
+                isTitle={false}
+                richText={false}
+              />
+            ) : (
+              description
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Chart Section */}
       <Card>
-        {/* <CardHeader>
-          <CardTitle>Profitability Trends</CardTitle>
-          <CardDescription>
-            Track profitability metrics over time
-          </CardDescription>
-        </CardHeader> */}
-        <CardContent>
+        <CardContent className="pt-6">
           {renderChart()}
         </CardContent>
       </Card>

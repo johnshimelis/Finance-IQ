@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { KPIEfficiencyTableBlock } from "../../types/blocks";
 import { Button } from "@/components/ui/button";
+import EditableContent from '../EditableContent';
 import {
   Trash2,
   GripVertical,
@@ -606,7 +607,7 @@ export default function KPIEfficiencyTableBlockComponent({
   return (
     <>
       <div
-        className={`group relative rounded-lg bg-white transition-all duration-200 ${isSelected ? 'ring-2 ring-blue-500' : ''
+        className={`group relative rounded-lg bg-white transition-all duration-200 p-6 ${isSelected ? 'ring-2 ring-blue-500' : ''
           } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}
         onDragStart={onDragStart}
@@ -616,32 +617,51 @@ export default function KPIEfficiencyTableBlockComponent({
         onDrop={onDrop}
         draggable
       >
-        {/* Header with controls - Matching Profitability style */}
-        <div className="flex items-center justify-between p-4 border-b border-border">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
-              <Table className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        {/* Table content - directly implemented instead of using KPIEfficiencyTableSection */}
+        <div className="space-y-6">
+          {/* Header Section */}
+          <div className="space-y-2">
+            <div className="text-2xl font-bold text-foreground">
+              {canEdit ? (
+                <EditableContent
+                  loggedIn={loggedIn}
+                  canEdit={canEdit}
+                  initialValue={previewData.title}
+                  onSave={(value: string) => {
+                    setPreviewData(prev => ({ ...prev, title: value }))
+                    const updatedBlock = { ...block, title: value }
+                    onUpdate(updatedBlock)
+                  }}
+                  className="text-2xl font-bold text-foreground"
+                  isTitle={true}
+                  richText={false}
+                />
+              ) : (
+                previewData.title
+              )}
             </div>
-            <div>
-              <h3 className="text-sm font-medium text-foreground">
-                {previewData.title}
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                Efficiency metrics table
-              </p>
-            </div>
+            {previewData.description && (
+              <div className="text-sm text-muted-foreground">
+                {canEdit ? (
+                  <EditableContent
+                    canEdit={canEdit}
+                    loggedIn={loggedIn}
+                    initialValue={previewData.description}
+                    onSave={(value: string) => {
+                      setPreviewData(prev => ({ ...prev, description: value }))
+                      const updatedBlock = { ...block, description: value }
+                      onUpdate(updatedBlock)
+                    }}
+                    className="text-sm text-muted-foreground"
+                    isTitle={false}
+                    richText={false}
+                  />
+                ) : (
+                  previewData.description
+                )}
+              </div>
+            )}
           </div>
-
-        </div>
-
-        {/* Content */}
-        <div className="p-6">
-          {/* Table content - directly implemented instead of using KPIEfficiencyTableSection */}
-          <div className="space-y-4">
-            {/* <div>
-              <h3 className="text-lg font-semibold text-foreground">{previewData.title}</h3>
-              <p className="text-sm text-muted-foreground">{previewData.description}</p>
-            </div> */}
 
             {/* Table */}
             <div className="overflow-x-auto">
@@ -722,7 +742,6 @@ export default function KPIEfficiencyTableBlockComponent({
                 </table>
               )}
             </div>
-          </div>
         </div>
       </div>
 

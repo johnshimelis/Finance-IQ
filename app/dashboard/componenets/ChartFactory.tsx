@@ -51,13 +51,6 @@ function SimpleFinanceProvider({
   financialData: any;
   selectedPeriod: any;
 }) {
-  // 🔍 DEBUG: Log what data we're receiving
-  console.log('🎯 SimpleFinanceProvider - Received financial data:', financialData ? Object.keys(financialData).length : 0, 'periods');
-  console.log('🎯 SimpleFinanceProvider - Data structure:', financialData ? Object.keys(financialData) : 'No data');
-  console.log('🎯 SimpleFinanceProvider - Selected period:', selectedPeriod);
-  console.log('🎯 SimpleFinanceProvider - Financial data type:', typeof financialData);
-  console.log('🎯 SimpleFinanceProvider - Financial data sample:', financialData ? Object.keys(financialData).slice(0, 2).map(key => ({ key, sample: financialData[key]?.slice(0, 2) })) : 'No data');
-
   const contextValue = {
     financialData, // Direct data from API response
     selectedPeriod: selectedPeriod || {
@@ -220,16 +213,6 @@ export class ChartFactory {
     // Use demo data if in demo mode, otherwise use passed data
     const chartData = isDemoMode ? generateDemoFinancialData() : (data || null);
 
-    console.log('📊 ChartFactory.createChart - Chart request received:', {
-      chartType,
-      isDemoMode,
-      hasData: !!chartData,
-      dataKeys: chartData ? Object.keys(chartData) : [],
-      period,
-      selectedPeriod,
-      extractedPeriod
-    });
-
     // Helper function to get the most recent period from chartData for financial statements
     const getMostRecentPeriod = () => {
       if (!chartData || Object.keys(chartData).length === 0) {
@@ -295,8 +278,6 @@ export class ChartFactory {
       customTitle: `Financial ${chartType} Analysis`,
       ...chartConfig
     };
-
-    console.log('📊 ChartFactory - Creating:', chartType, 'with', chartData ? Object.keys(chartData).length : 0, 'data periods');
 
     try {
       switch (chartType.toLowerCase()) {
@@ -671,22 +652,7 @@ export class ChartFactory {
         case 'profitability_graph':
           return (
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
-              <DashboardProfitabilityGraph
-                title={defaultConfig.customTitle}
-                description={context || `Profitability trends analysis`}
-                chartConfig={{
-                  chartType: defaultConfig.chartStyle,
-                  showLegend: true,
-                  showGrid: true,
-                  showSummary: true,
-                  metricsToShow: metrics.length > 0 ? metrics : ["grossProfit", "operatingProfit", "netProfit"],
-                  metricsConfig: {
-                    grossProfit: { chartType: defaultConfig.chartStyle, color: "#10b981" },
-                    operatingProfit: { chartType: defaultConfig.chartStyle, color: "#059669" },
-                    netProfit: { chartType: defaultConfig.chartStyle, color: "#16a34a" },
-                  }
-                }}
-              />
+              <DashboardProfitabilityGraph />
             </SimpleFinanceProvider>
           );
 
@@ -880,14 +846,6 @@ export class ChartFactory {
     // Use demo data if in demo mode, otherwise use passed data
     const dashboardData = isDemoMode ? generateDemoFinancialData() : (data || null);
 
-    console.log('📊 ChartFactory.createDashboard - Dashboard request received:', {
-      kpiGroups,
-      isDemoMode,
-      hasData: !!dashboardData,
-      dataKeys: dashboardData ? Object.keys(dashboardData) : [],
-      focus
-    });
-
     // Create a chat-friendly dashboard layout
     return (
       <div className="space-y-4">
@@ -907,8 +865,6 @@ export class ChartFactory {
               },
               data: dashboardData // Pass the dashboard data to each chart
             };
-
-            console.log(`📊 ChartFactory.createDashboard - Creating chart for group: ${group} with data:`, !!dashboardData);
 
             return (
               <div key={index} className="border border-gray-200 rounded-lg p-4 bg-gray-50">
@@ -1422,16 +1378,9 @@ export const extractChartRequests = (functionCalls: any[]): ChartRequest[] => {
   // Get the extracted period from the function calls
   const extractedPeriod = functionCalls.find(call => call.functionName === 'extract_period_info')?.args;
   
-  console.log('🔍 extractChartRequests - Function calls:', functionCalls?.length || 0);
-  console.log('🔍 extractChartRequests - Looking for generate_chart calls');
-  
   return functionCalls
     .filter(call => call.functionName === 'generate_chart')
     .map(call => {
-      console.log('🔍 extractChartRequests - Processing chart call:', call);
-      console.log('🔍 extractChartRequests - Chart data available:', !!call.response?.data);
-      console.log('🔍 extractChartRequests - Chart data keys:', call.response?.data ? Object.keys(call.response.data) : 'No data');
-      
       return {
         chartType: call.args.chartType,
         metrics: call.args.metrics || [],

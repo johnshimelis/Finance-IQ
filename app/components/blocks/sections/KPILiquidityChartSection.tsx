@@ -91,16 +91,19 @@ export default function KPILiquidityChartSection({
   onDataUpdate,
   savedChartData
 }: KPILiquidityChartSectionProps) {
-  const { financialData: contextFinancialData } = useFinanceData()
+  const { financialData: contextFinancialDataFromHook } = useFinanceData()
   const [metricsData, setMetricsData] = useState<MetricData[]>([])
-  
+
+  // Use prop financialData if provided (from dashboard), otherwise use context (from report)
+  const contextFinancialData = financialData || contextFinancialDataFromHook
+
   useEffect(() => {
     // If we have saved data, use it instead of calculating
     if (savedChartData && savedChartData.length > 0) {
       setMetricsData(savedChartData);
       return;
     }
-    
+
     if (!contextFinancialData) return
     
     // Generate data for each metric
@@ -566,29 +569,42 @@ export default function KPILiquidityChartSection({
 
   return (
     <div className="space-y-6">
-      {/* Commented out duplicate header to avoid duplication with parent component
-      <div className="space-y-2 text-center">
-        <EditableContent
-          loggedIn={loggedIn}
-          canEdit={canEdit}
-          initialValue={title}
-          onSave={(value: string) => onContentChange('kpiLiquidityChartTitle', value)}
-          className="text-2xl font-semibold text-foreground"
-          isTitle={true}
-          richText={false}
-        />
-        <EditableContent
-          loggedIn={loggedIn}
-          canEdit={canEdit}
-          initialValue={description}
-          onSave={(value: string) => onContentChange('kpiLiquidityChartDescription', value)}
-          className="text-base text-foreground"
-          isTitle={false}
-          richText={false}
-        />
+      {/* Header Section */}
+      <div className="space-y-2">
+        <div className="text-2xl font-bold text-foreground">
+          {canEdit ? (
+            <EditableContent
+              loggedIn={loggedIn}
+              canEdit={canEdit}
+              initialValue={title}
+              onSave={(value: string) => onContentChange('kpiLiquidityChartTitle', value)}
+              className="text-2xl font-bold text-foreground"
+              isTitle={true}
+              richText={false}
+            />
+          ) : (
+            title
+          )}
+        </div>
+        {description && (
+          <div className="text-sm text-muted-foreground">
+            {canEdit ? (
+              <EditableContent
+                loggedIn={loggedIn}
+                canEdit={canEdit}
+                initialValue={description}
+                onSave={(value: string) => onContentChange('kpiLiquidityChartDescription', value)}
+                className="text-sm text-muted-foreground"
+                isTitle={false}
+                richText={false}
+              />
+            ) : (
+              description
+            )}
+          </div>
+        )}
       </div>
-      */}
-      
+
       {renderChart()}
     </div>
   )

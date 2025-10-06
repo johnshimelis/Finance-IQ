@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { KPIProfitabilityTableBlock } from '../../types/blocks'
 import { Button } from '@/components/ui/button'
-import { Trash2, GripVertical, X, Calendar, Table } from 'lucide-react'   
-import KPIProfitabilityTableSection from '../sections/KPIProfitabilityTableSection'     
+import { Trash2, GripVertical, X, Calendar, Table } from 'lucide-react'
+import KPIProfitabilityTableSection from '@/app/components/blocks/sections/KPIProfitabilityTableSection'     
 import { type SelectedPeriod } from '../../utils/financialDataService'
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -566,7 +566,7 @@ export default function KPIProfitabilityTableBlockComponent({
   return (
     <>
       <div
-        className={`group relative rounded-lg bg-white transition-all duration-200 ${
+        className={`group relative rounded-lg bg-white transition-all duration-200 p-6 ${
           isSelected ? 'ring-2 ring-blue-500' : ''
         } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}
@@ -575,40 +575,21 @@ export default function KPIProfitabilityTableBlockComponent({
         onDrop={onDrop}
         draggable
       >
-        {/* Header with controls - Matching Chart style */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-100">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
-              <Table className="w-4 h-4 text-green-600 dark:text-green-400" />
-            </div>
-            <div>
-              <h3 className="text-sm font-medium text-foreground">{previewData.title}</h3>
-              <p className="text-xs text-muted-foreground">Profitability metrics table</p>
-            </div>
-          </div>
-
-          <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="p-6">
-          <KPIProfitabilityTableSection
-            loggedIn={loggedIn}
-            canEdit={canEdit || false}
-            title={previewData.title}
-            description={previewData.description}
-            reportData={reportData}
-            onContentChange={onContentChange}
-            financialData={financialData}
-            chartData={[]}
-            selectedPeriod={selectedPeriod}
-            tableConfig={getPreviewTableConfig()}
-            onDataUpdate={handleDataUpdate}
-            savedTableData={rowsToRender || undefined}
-          />
-        </div>
+        {/* Content - Section handles title/description */}
+        <KPIProfitabilityTableSection
+          loggedIn={loggedIn}
+          canEdit={canEdit || false}
+          title={previewData.title}
+          description={previewData.description}
+          reportData={reportData}
+          onContentChange={onContentChange}
+          financialData={financialData}
+          chartData={[]}
+          selectedPeriod={selectedPeriod}
+          tableConfig={getPreviewTableConfig()}
+          onDataUpdate={handleDataUpdate}
+          savedTableData={rowsToRender || undefined}
+        />
       </div>
 
       {/* Right Sidebar Edit Panel */}
