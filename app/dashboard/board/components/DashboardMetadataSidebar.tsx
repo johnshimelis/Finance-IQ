@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { SavedBoard } from "@/app/api/saved-boards/route";
 import { useDashboardFilter } from "../contexts/DashboardFilterContext";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import {
   Users,
   X,
   Menu,
+  Crown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +35,11 @@ export default function DashboardMetadataSidebar({
 }: DashboardMetadataSidebarProps) {
   const { currentFilter, getFilterDescription } = useDashboardFilter();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [ownerInfo, setOwnerInfo] = useState<{
+    name: string;
+    email: string;
+  } | null>(null);
+  const [isLoadingOwner, setIsLoadingOwner] = useState(false);
 
   // Listen for custom event to open sidebar on mobile
   React.useEffect(() => {
@@ -46,6 +52,42 @@ export default function DashboardMetadataSidebar({
       window.removeEventListener("open-dashboard-sidebar", handleOpenSidebar);
     };
   }, []);
+
+  // Fetch owner information if user is not the owner
+  useEffect(() => {
+    const fetchOwnerInfo = async () => {
+      if (dashboard.is_shared && dashboard.user_id) {
+        setIsLoadingOwner(true);
+        try {
+          const response = await fetch(`/api/user/${dashboard.user_id}`);
+          if (response.ok) {
+            const userData = await response.json();
+            setOwnerInfo({
+              name: userData.name || userData.email || "Unknown User",
+              email: userData.email || "No email available",
+            });
+          } else {
+            // Fallback if API call fails
+            setOwnerInfo({
+              name: "Unknown User",
+              email: "No email available",
+            });
+          }
+        } catch (error) {
+          console.error("Error fetching owner info:", error);
+          // Fallback if API call fails
+          setOwnerInfo({
+            name: "Unknown User",
+            email: "No email available",
+          });
+        } finally {
+          setIsLoadingOwner(false);
+        }
+      }
+    };
+
+    fetchOwnerInfo();
+  }, [dashboard.is_shared, dashboard.user_id]);
 
   // Format dashboard type for display
   const getDashboardTypeDisplay = (category: string) => {
@@ -168,6 +210,14 @@ export default function DashboardMetadataSidebar({
             <div className="flex flex-col items-center space-y-2">
               <ownership.icon className="h-5 w-5 text-muted-foreground" />
               <div className="w-2 h-2 rounded-full bg-green-500"></div>
+              {dashboard.is_shared && ownerInfo && (
+                <div className="text-center">
+                  <div className="text-xs text-muted-foreground">by</div>
+                  <div className="text-xs font-medium text-foreground truncate max-w-[60px]">
+                    {ownerInfo.name}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Last Updated */}
@@ -283,6 +333,36 @@ export default function DashboardMetadataSidebar({
               {dashboard.user_permission && (
                 <div className="text-xs text-muted-foreground">
                   Role: {dashboard.user_permission.role}
+                </div>
+              )}
+
+              {/* Owner Information */}
+              {dashboard.is_shared && (
+                <div className="space-y-1 pt-2 border-t border-border">
+                  <div className="flex items-center gap-2">
+                    <Crown className="h-3 w-3 text-amber-500" />
+                    <span className="text-xs font-medium text-foreground">
+                      Owner
+                    </span>
+                  </div>
+                  {isLoadingOwner ? (
+                    <div className="text-xs text-muted-foreground">
+                      Loading owner info...
+                    </div>
+                  ) : ownerInfo ? (
+                    <div className="space-y-1">
+                      <div className="text-xs font-medium text-foreground">
+                        {ownerInfo.name}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {ownerInfo.email}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-xs text-muted-foreground">
+                      Owner information unavailable
+                    </div>
+                  )}
                 </div>
               )}
             </div>
