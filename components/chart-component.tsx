@@ -109,7 +109,7 @@ interface ChartConfig {
 export default function ChartComponent({
   loggedIn = true,
   canEdit = false,
-  metrics,
+  metrics = [],
   yearRange,
   height = "100%",
   isLoading = false,
@@ -229,10 +229,13 @@ export default function ChartComponent({
 
   // Merge data from all metrics into a single dataset for the chart
   const mergedData = useMemo(() => {
-    if (metrics.length === 0 || metrics[0].data.length === 0) return [];
+    // Defensive guards: allow callers to omit metrics or data
+    if (!Array.isArray(metrics) || metrics.length === 0) return [];
+    const firstData = metrics[0]?.data;
+    if (!Array.isArray(firstData) || firstData.length === 0) return [];
 
     // Use the first metric's data points as the base
-    const baseData = [...metrics[0].data];
+    const baseData = [...firstData];
 
     // Create a map of dates to merged data points
     const dataMap = new Map();
@@ -254,7 +257,8 @@ export default function ChartComponent({
     // Merge in data from other metrics
     for (let i = 1; i < metrics.length; i++) {
       const metric = metrics[i];
-      metric.data.forEach((point) => {
+      const metricData = Array.isArray(metric?.data) ? metric!.data : [];
+      metricData.forEach((point) => {
         // Skip yearly summary points if showYearlySummary is false
         if (!showYearlySummary && point.isYearly) return;
 

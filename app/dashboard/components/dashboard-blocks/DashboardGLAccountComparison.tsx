@@ -110,6 +110,10 @@ export default function DashboardGLAccountComparison({
       .sort((a, b) => a!.date.getTime() - b!.date.getTime());
 
     // Generate data for each period
+    // NOTE: We cannot reference comparisonData while building it (TDZ error).
+    // Track previous balances per account as we iterate forward.
+    const lastBalances: Record<string, number> = {};
+
     return availablePeriods
       .map((period, index) => {
         if (!period) return null;
@@ -129,11 +133,7 @@ export default function DashboardGLAccountComparison({
               selectedAccounts.includes(item.account_name)
             ) {
               const balance = Math.abs(parseFloat(item.balance || 0));
-              const previousBalance =
-                index > 0
-                  ? comparisonData[index - 1]?.accounts[item.account_name]
-                      ?.balance || 0
-                  : 0;
+              const previousBalance = lastBalances[item.account_name] || 0;
               const change = balance - previousBalance;
               const percentage =
                 previousBalance > 0 ? (change / previousBalance) * 100 : 0;
@@ -143,6 +143,9 @@ export default function DashboardGLAccountComparison({
                 change,
                 percentage,
               };
+
+              // Update last balance for next iteration
+              lastBalances[item.account_name] = balance;
             }
           });
         }

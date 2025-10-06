@@ -246,12 +246,15 @@ export default function DashboardYearlyPerformance({
           {/* Chart */}
           <div className="h-64">
             <ChartComponent
-              data={chartData}
-              title="Revenue & Profit Trends"
-              subtitle="Annual performance over time"
+              metrics={chartData}
+              yearRange={
+                yearlyData.length > 0
+                  ? `${yearlyData[0].year} - ${yearlyData[yearlyData.length - 1].year}`
+                  : ""
+              }
               showLegend={true}
               showGrid={true}
-              showSummary={false}
+              showYearlySummary={true}
             />
           </div>
 

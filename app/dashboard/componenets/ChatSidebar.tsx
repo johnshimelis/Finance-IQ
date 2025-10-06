@@ -60,8 +60,10 @@ export default function ChatSidebar({
   const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
 
-  const loadSessions = async () => {
-    setIsLoadingSessions(true);
+  const loadSessions = async (silent: boolean = false) => {
+    if (!silent) {
+      setIsLoadingSessions(true);
+    }
     try {
       const supabase = createClient();
       const {
@@ -82,12 +84,25 @@ export default function ChatSidebar({
       }
 
       if (data) {
-        setSessions(data);
+        // If we're doing a background refresh, merge without changing order
+        if (silent) {
+          setSessions((prev) => {
+            if (!prev || prev.length === 0) return data;
+            const byId = new Map<string, ChatSession>(data.map((s) => [s.id, s]));
+            const mergedInOrder = prev.map((s) => byId.get(s.id) || s);
+            const extras = data.filter((s) => !prev.some((p) => p.id === s.id));
+            return [...mergedInOrder, ...extras];
+          });
+        } else {
+          setSessions(data);
+        }
       }
     } catch (error) {
       console.error("Error loading sessions:", error);
     } finally {
-      setIsLoadingSessions(false);
+      if (!silent) {
+        setIsLoadingSessions(false);
+      }
     }
   };
 
@@ -262,10 +277,10 @@ export default function ChatSidebar({
     loadSessions();
   }, []);
 
-  // Reload sessions when refreshTrigger changes
+  // Reload sessions when refreshTrigger changes (silent merge, no reorder)
   useEffect(() => {
     if (refreshTrigger) {
-      loadSessions();
+      loadSessions(true);
     }
   }, [refreshTrigger]);
 
