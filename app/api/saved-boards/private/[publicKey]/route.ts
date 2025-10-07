@@ -30,27 +30,53 @@ export async function GET(
 
     const supabase = await createClient();
 
+    // Get the current user for permission checking
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
 
-    // For public boards (isPublic === "true"), no authentication required
+    if (authError || !user) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 }
+      );
+    }
+
+    // First, check if the user has permission to access this board
+    const { data: share, error: shareError } = await supabase
+      .from("board_shares")
+      .select("*")
+      .eq("board_id", publicKey)
+      .or(
+        `shared_with_user_id.eq.${user.id},shared_with_email.eq.${user.email}`
+      )
+      .single();
+
+    // If no share found, check if the user owns the board
     const { data: board, error } = await supabase
       .from("saved_boards")
       .select("*")
       .eq("id", publicKey)
-    //   .eq("is_public", true)
       .single();
 
-      console.log("boardFetched",board)
+    console.log("boardFetched", board);
+    console.log("shareFetched", share);
+
+    // Check if user has access (either owns the board or has a share)
+    const hasAccess = board?.user_id === user.id || share;
+
+    if (!hasAccess) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "You don't have permission to access this board",
+        },
+        { status: 403 }
+      );
+    }
 
     if (error) {
-      if (error.code === "PGRST116") {
-        return NextResponse.json(
-          {
-            success: false,
-            error: "Board not found or not publicly accessible",
-          },
-          { status: 404 }
-        );
-      }
       console.error(
         "[API /api/saved-boards/private][GET] error fetching board:",
         error.message
@@ -58,9 +84,9 @@ export async function GET(
       return NextResponse.json(
         {
           success: false,
-          error: "Failed to fetch board",
+          error: "Board not found",
         },
-        { status: 500 }
+        { status: 404 }
       );
     }
 
@@ -68,12 +94,11 @@ export async function GET(
       return NextResponse.json(
         {
           success: false,
-          error: "Board not found or not publicly accessible",
+          error: "Board not found",
         },
         { status: 404 }
       );
     }
-
 
     let financialData = {};
     let accountsData = null;
@@ -81,18 +106,16 @@ export async function GET(
     if (board.instance_id && board.instance_id !== "demo-instance") {
       try {
         // Use the baseUrl passed from frontend, with fallbacks
-        const fetchBaseUrl = baseUrl ;
-        // | process.env.VERCEL_URL 
+        const fetchBaseUrl = baseUrl;
+        // | process.env.VERCEL_URL
         //   ? `https://${process.env.VERCEL_URL}`
         //   : process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-        
+
         console.log("Using base URL for financial data fetch:", fetchBaseUrl);
-        
+
         // Fetch financial data for the board owner using the public endpoint
         const response = await fetch(
-          `${fetchBaseUrl}/api/financial-data/public?userId=${board.user_id}&instanceId=${
-            board.instance_id
-          }&boardId=${board.id}`,
+          `${fetchBaseUrl}/api/financial-data/public?userId=${board.user_id}&instanceId=${board.instance_id}&boardId=${board.id}`,
           {
             method: "GET",
             headers: {
@@ -151,19 +174,16 @@ export async function GET(
 
     console.log("✅ Returning board data successfully");
 
-
-    
-
     return NextResponse.json({
-        success: true,
-        data: {
-          board: {
-            ...board,
-            financial_data: financialData,
-            accounts: accountsData,
-          },
+      success: true,
+      data: {
+        board: {
+          ...board,
+          financial_data: financialData,
+          accounts: accountsData,
         },
-      });
+      },
+    });
   } catch (error: any) {
     console.error("[API /api/saved-boards/private][GET] fatal error:", error);
     return NextResponse.json(

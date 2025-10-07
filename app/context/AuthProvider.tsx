@@ -25,6 +25,9 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Global counter for NetSuite token refreshes
+let netsuiteRefreshCount = 0;
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { selectedInstance } = useNetSuiteInstance();
   const [token, setToken] = useState<TokenData | null>(null);
@@ -38,8 +41,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshToken = useCallback(
     async (force: boolean = false): Promise<boolean> => {
       if (!selectedInstance || selectedInstance.id === "demo-instance") {
+        console.log(
+          `⚠️ [NETSUITE] Skipping refresh - no instance or demo instance`
+        );
         return false;
       }
+
+      netsuiteRefreshCount++;
+      const timestamp = new Date().toISOString();
+      console.log(
+        `🔄 [NETSUITE] Token refresh #${netsuiteRefreshCount} at ${timestamp} (force: ${force}) for instance: ${selectedInstance.id}`
+      );
 
       try {
         setIsLoading(true);
@@ -59,13 +71,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const result = await response.json();
 
         if (!response.ok || !result.success) {
+          console.log(
+            `❌ [NETSUITE] Token refresh #${netsuiteRefreshCount} failed:`,
+            result.error
+          );
           throw new Error(result.error || "Token refresh failed");
         }
 
         setToken(result.data);
 
         if (result.data.refreshed) {
-          console.log("Token refreshed successfully");
+          console.log(
+            `✅ [NETSUITE] Token refreshed successfully #${netsuiteRefreshCount} at ${timestamp}`
+          );
           // Broadcast to other tabs that token was refreshed
           if (typeof window !== "undefined" && window.BroadcastChannel) {
             const channel = new BroadcastChannel("netsuite-token-refresh");
@@ -76,11 +94,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             });
             channel.close();
           }
+        } else {
+          console.log(
+            `ℹ️ [NETSUITE] Token refresh #${netsuiteRefreshCount} - token was still valid, no refresh needed`
+          );
         }
 
         return true;
       } catch (err: any) {
-        console.error("Token refresh error:", err);
+        console.error(
+          `❌ [NETSUITE] Token refresh error #${netsuiteRefreshCount}:`,
+          err
+        );
         setError(err.message);
         return false;
       } finally {
@@ -93,9 +118,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Function to get initial token
   const getInitialToken = useCallback(async () => {
     if (!selectedInstance || selectedInstance.id === "demo-instance") {
+      console.log(
+        `⚠️ [NETSUITE] Skipping initial token - no instance or demo instance`
+      );
       setToken(null);
       return;
     }
+
+    netsuiteRefreshCount++;
+    const timestamp = new Date().toISOString();
+    console.log(
+      `🔄 [NETSUITE] Initial token fetch #${netsuiteRefreshCount} at ${timestamp} for instance: ${selectedInstance.id}`
+    );
 
     try {
       setIsLoading(true);
@@ -114,12 +148,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
+        console.log(
+          `❌ [NETSUITE] Initial token fetch #${netsuiteRefreshCount} failed:`,
+          result.error
+        );
         throw new Error(result.error || "Failed to get token");
       }
 
+      console.log(
+        `✅ [NETSUITE] Initial token fetched successfully #${netsuiteRefreshCount} at ${timestamp}`
+      );
       setToken(result.data);
     } catch (err: any) {
-      console.error("Get initial token error:", err);
+      console.error(
+        `❌ [NETSUITE] Get initial token error #${netsuiteRefreshCount}:`,
+        err
+      );
       setError(err.message);
       setToken(null);
     } finally {
@@ -143,7 +187,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // Set up 55-minute refresh interval
     const interval = setInterval(() => {
-      console.log("Automatic token refresh triggered");
+      console.log(
+        `🔄 [NETSUITE] Automatic token refresh triggered at ${new Date().toISOString()}`
+      );
       refreshToken();
     }, 55 * 60 * 1000); // 55 minutes in milliseconds
 

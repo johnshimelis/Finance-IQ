@@ -116,8 +116,8 @@ interface BoardBlockRendererProps {
 }
 
 // Default functions for board context
-const mockOnUpdate = (block: any) => { };
-const mockOnDelete = (blockId: string) => { };
+const mockOnUpdate = (block: any) => {};
+const mockOnDelete = (blockId: string) => {};
 
 export default function BoardBlockRenderer({
   element,
@@ -1079,7 +1079,8 @@ export default function BoardBlockRenderer({
               {metricData.delta && (
                 <div className="kpi-card-trend-section">
                   <span
-                    className={`dashboard-text-trend inline-flex items-center gap-1 ${metricData.delta.tone === "negative"
+                    className={`dashboard-text-trend inline-flex items-center gap-1 ${
+                      metricData.delta.tone === "negative"
                       ? "text-red-600 dark:text-red-400"
                       : metricData.delta.tone === "neutral"
                         ? "text-muted-foreground"
@@ -1499,7 +1500,8 @@ export default function BoardBlockRenderer({
                 const changePercent =
                   ((currentValue - previousValue) / previousValue) * 100;
                 trend = changePercent >= 0 ? "up" : "down";
-                change = `${changePercent >= 0 ? "+" : ""
+                change = `${
+                  changePercent >= 0 ? "+" : ""
                   }${changePercent.toFixed(1)}%`;
               }
 
@@ -1776,7 +1778,8 @@ export default function BoardBlockRenderer({
                   {/* Trend indicator */}
                   <div className="flex items-center justify-center gap-1 text-responsive-xs">
                     <span
-                      className={`dashboard-text-trend inline-flex items-center gap-1 ${metric.trend === "up"
+                      className={`dashboard-text-trend inline-flex items-center gap-1 ${
+                        metric.trend === "up"
                         ? "text-green-600 dark:text-green-400"
                         : metric.trend === "down"
                           ? "text-red-600 dark:text-red-400"
@@ -1831,7 +1834,8 @@ export default function BoardBlockRenderer({
             <div className="mt-4 text-responsive-xs text-muted-foreground border-t border-gray-100 pt-3">
               <div className="font-medium mb-1">Summary:</div>
               <div className="leading-relaxed text-truncate-multiline-3">
-                {`Displaying ${metrics.length} key financial metrics across ${groupedContextFinancialData
+                {`Displaying ${metrics.length} key financial metrics across ${
+                  groupedContextFinancialData
                   ? Object.keys(groupedContextFinancialData).length
                   : 0
                   } periods. `}
@@ -2235,8 +2239,8 @@ export default function BoardBlockRenderer({
           <div className="w-full h-full">
             <MediaBlockComponent
               block={mediaBlock}
-              onUpdate={() => { }}
-              onDelete={() => { }}
+              onUpdate={() => {}}
+              onDelete={() => {}}
               isSelected={false}
               loggedIn={true}
               permissions={null}
@@ -2251,8 +2255,8 @@ export default function BoardBlockRenderer({
           <div className="w-full h-full">
             <ColumnWrapperComponent
               block={columnWrapperBlock}
-              onUpdate={() => { }}
-              onDelete={() => { }}
+              onUpdate={() => {}}
+              onDelete={() => {}}
               isSelected={false}
               renderChildBlock={() => null}
               loggedIn={true}
@@ -2980,11 +2984,13 @@ export default function BoardBlockRenderer({
             currentYearMetrics.revenue > 0 &&
             currentYearMetrics.netIncome > 0
           ) {
-            summary += ` Revenue growth of ${calculateChange(
+            summary += ` Revenue growth of ${
+              calculateChange(
               currentYearMetrics.revenue,
               previousYearMetrics.revenue
             ).change
-              } supported by ${calculateChange(
+            } supported by ${
+              calculateChange(
                 currentYearMetrics.netIncome,
                 previousYearMetrics.netIncome
               ).change
@@ -3102,7 +3108,8 @@ export default function BoardBlockRenderer({
                           {metric.name}
                         </div>
                         <div
-                          className={`text-xs px-2 py-1 rounded-full ${metric.trend === "up"
+                          className={`text-xs px-2 py-1 rounded-full ${
+                            metric.trend === "up"
                             ? "bg-green-100 text-green-800 dark:text-green-300"
                             : metric.trend === "down"
                               ? "bg-red-100 text-red-800"
@@ -3135,7 +3142,8 @@ export default function BoardBlockRenderer({
                       {/* Trend indicator */}
                       <div className="flex items-center justify-center mt-2">
                         <span
-                          className={`text-xs font-medium ${metric.trend === "up"
+                          className={`text-xs font-medium ${
+                            metric.trend === "up"
                             ? "text-green-600 dark:text-green-400"
                             : metric.trend === "down"
                               ? "text-red-600 dark:text-red-400"
@@ -3171,7 +3179,8 @@ export default function BoardBlockRenderer({
                           {metric.name}
                         </div>
                         <div
-                          className={`text-xs px-2 py-1 rounded-full ${metric.trend === "up"
+                          className={`text-xs px-2 py-1 rounded-full ${
+                            metric.trend === "up"
                             ? "bg-green-100 text-green-800 dark:text-green-300"
                             : metric.trend === "down"
                               ? "bg-red-100 text-red-800"
@@ -3204,7 +3213,8 @@ export default function BoardBlockRenderer({
                       {/* Trend indicator */}
                       <div className="flex items-center justify-center mt-2">
                         <span
-                          className={`text-xs font-medium ${metric.trend === "up"
+                          className={`text-xs font-medium ${
+                            metric.trend === "up"
                             ? "text-green-600 dark:text-green-400"
                             : metric.trend === "down"
                               ? "text-red-600 dark:text-red-400"
@@ -3240,8 +3250,9 @@ export default function BoardBlockRenderer({
                           {metric.name}
                         </div>
                         <div
-                          className={`text-xs px-2 py-1 rounded-full ${metric.trend === "up"
-                            ? "bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-300 dark:text-green-300"
+                          className={`text-xs px-2 py-1 rounded-full ${
+                            metric.trend === "up"
+                              ? "bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-300"
                             : metric.trend === "down"
                               ? "bg-red-100 dark:bg-red-900/20 text-red-800 dark:text-red-300"
                               : "bg-secondary dark:bg-gray-600 text-foreground dark:text-gray-300"
@@ -3273,7 +3284,8 @@ export default function BoardBlockRenderer({
                       {/* Trend indicator */}
                       <div className="flex items-center justify-center mt-2">
                         <span
-                          className={`text-xs font-medium ${metric.trend === "up"
+                          className={`text-xs font-medium ${
+                            metric.trend === "up"
                             ? "text-green-600 dark:text-green-400"
                             : metric.trend === "down"
                               ? "text-red-600 dark:text-red-400"
@@ -3322,1085 +3334,30 @@ export default function BoardBlockRenderer({
         );
 
       case "accountsReceivableDays":
-        // For board view, render accounts receivable days KPI
-        const arDaysBlock = block as any; // Board element, not finance report block
-
-        // Get financial data from the dashboard context
-        const {
-          financialData: arContextFinancialData,
-          selectedPeriod: arContextPeriod,
-        } = useBoardFinanceContext();
-
-        // Calculate accounts receivable days from actual financial data
-        const calculateARDays = () => {
-          if (
-            !arContextFinancialData ||
-            Object.keys(arContextFinancialData).length === 0
-          ) {
-            console.log(
-              "No financial data available for AR days, using demo data"
-            );
-            return {
-              value: 45,
-              format: "days",
-              decimals: 0,
-              sparkline: [42, 44, 43, 45, 47, 46, 45],
-              delta: {
-                value: "+3",
-                direction: "up" as const,
-                tone: "neutral" as const,
-              },
-            };
-          }
-
-          // Get all available periods and sort them chronologically
-          const periods = Object.keys(arContextFinancialData)
-            .filter((key) => {
-              const parts = key.split("-");
               return (
-                parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]))
-              );
-            })
-            .map((key) => {
-              const [monthName, year] = key.split("-");
-              const monthNames = [
-                "january",
-                "february",
-                "march",
-                "april",
-                "may",
-                "june",
-                "july",
-                "august",
-                "september",
-                "october",
-                "november",
-                "december",
-              ];
-              const monthIndex = monthNames.indexOf(monthName.toLowerCase());
-              if (monthIndex === -1 || !year || isNaN(parseInt(year)))
-                return null;
-
-              const monthNumber = monthIndex + 1;
-              const yearNumber = parseInt(year);
-              const date = new Date(yearNumber, monthIndex);
-              return { key, monthNumber, yearNumber, date };
-            })
-            .filter((item) => item !== null)
-            .sort((a, b) => a!.date.getTime() - b!.date.getTime());
-
-          if (periods.length === 0) {
-            console.log("No valid periods found for AR days, using demo data");
-            return {
-              value: 45,
-              format: "days",
-              decimals: 0,
-              sparkline: [42, 44, 43, 45, 47, 46, 45],
-              delta: {
-                value: "+3",
-                direction: "up" as const,
-                tone: "neutral" as const,
-              },
-            };
-          }
-
-          const sparklineData: number[] = [];
-
-          // Calculate AR days for each period
-          periods.forEach((period) => {
-            try {
-              if (!period) return;
-
-              const periodData = arContextFinancialData[period.key];
-              if (Array.isArray(periodData)) {
-                let accountsReceivable = 0;
-                let revenue = 0;
-
-                periodData.forEach((item) => {
-                  try {
-                    // Get accounts receivable from balance sheet using account_type
-                    if (item.account_type === "AcctRec") {
-                      accountsReceivable += Math.abs(
-                        parseFloat(item.balance || "0") || 0
-                      );
-                    }
-
-                    // Get revenue from income statement using account_type
-                    if (item.account_type === "Income") {
-                      revenue += Math.abs(parseFloat(item.balance || "0") || 0);
-                    }
-                  } catch (itemError) {
-                    console.warn(
-                      "Error processing item for AR days:",
-                      itemError,
-                      item
-                    );
-                  }
-                });
-
-                // Calculate AR days: (Accounts Receivable / Revenue) * 30 (assuming monthly periods)
-                let arDays = 0;
-                if (revenue > 0) {
-                  arDays = (accountsReceivable / revenue) * 30;
-                }
-
-                sparklineData.push(arDays);
-              }
-            } catch (periodError) {
-              console.warn(
-                "Error processing period for AR days:",
-                periodError,
-                period
-              );
-              sparklineData.push(0);
-            }
-          });
-
-          // Calculate aggregated AR days across all periods
-          let totalAccountsReceivable = 0;
-          let totalRevenue = 0;
-
-          periods.forEach((period) => {
-            if (!period) return;
-
-            const periodData = arContextFinancialData[period.key];
-            if (Array.isArray(periodData)) {
-              periodData.forEach((item) => {
-                try {
-                  if (item.account_type === "AcctRec") {
-                    totalAccountsReceivable += Math.abs(
-                      parseFloat(item.balance || "0") || 0
-                    );
-                  }
-                  if (item.account_type === "Income") {
-                    totalRevenue += Math.abs(
-                      parseFloat(item.balance || "0") || 0
-                    );
-                  }
-                } catch (itemError) {
-                  console.warn(
-                    "Error processing item for aggregated AR days:",
-                    itemError,
-                    item
-                  );
-                }
-              });
-            }
-          });
-
-          const currentValue =
-            totalRevenue > 0
-              ? (totalAccountsReceivable / totalRevenue) * (periods.length * 30)
-              : 0;
-
-          const previousValue =
-            sparklineData.length > 1
-              ? sparklineData[sparklineData.length - 2]
-              : 0;
-
-          // Calculate delta
-          let delta = null;
-          if (previousValue > 0) {
-            const change = currentValue - previousValue;
-            delta = {
-              value: `${change >= 0 ? "+" : ""}${change.toFixed(0)}`,
-              direction: change >= 0 ? ("up" as const) : ("down" as const),
-              tone: change <= 0 ? ("positive" as const) : ("negative" as const), // Lower AR days is better
-            };
-          }
-
-          return {
-            value: currentValue,
-            format: "days",
-            decimals: 0,
-            sparkline: sparklineData,
-            delta,
-          };
-        };
-
-        const arDaysData = calculateARDays();
-
-        return (
-          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm">
-            <div className="flex items-center justify-between border-b border-border pb-2 mb-4">
-              <div className="text-sm font-semibold text-foreground">
-                {arDaysBlock.title || "Accounts Receivable Days"}
-              </div>
-
-              {/* Refresh button */}
-              <button
-                onClick={() => {
-                  if (onUpdate) {
-                    onUpdate({ ...element });
-                  }
-                }}
-                className="text-xs text-muted-foreground hover:text-blue-600 dark:text-blue-400 transition-colors"
-                title="Refresh AR days data"
-              >
-                <svg
-                  className="w-3 h-3"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                  />
-                </svg>
-              </button>
-            </div>
-
-            <div className="text-2xl font-semibold text-foreground mb-2">
-              {arDaysData.value.toFixed(0)} days
-            </div>
-
-            {/* Data source indicator */}
-            {/* {arContextFinancialData && (
-              <div className="text-xs text-muted-foreground mb-3">
-                <span className="font-medium">Data:</span>{" "}
-                {Object.keys(arContextFinancialData).length} periods
-                {arContextPeriod && (
-                  <span className="ml-2">
-                    ({arContextPeriod.startMonth} - {arContextPeriod.endMonth})
-                  </span>
-                )}
-              </div>
-            )} */}
-
-            {/* {arDaysData.delta && (
-              <div className="flex items-center gap-2 text-sm mb-3">
-                <span
-                  className={`inline-flex items-center gap-1 ${
-                    arDaysData.delta.tone === "positive"
-                      ? "text-green-600 dark:text-green-400"
-                      : "text-red-600 dark:text-red-400"
-                  }`}
-                >
-                  {arDaysData.delta.direction === "up" ? "↑" : "↓"}
-                  {arDaysData.delta.value} days
-                </span>
-                <span className="text-muted-foreground">from previous period</span>
-              </div>
-            )} */}
-
-            <div className="mt-auto">
-              {renderSparkline(arDaysData.sparkline)}
-            </div>
+          <div className="w-full h-full">
+            <DashboardAccountsReceivableDaysKPI />
           </div>
         );
 
       case "inventoryDays":
-        // For board view, render inventory days KPI
-        const inventoryDaysBlock = block as any; // Board element, not finance report block
-
-        // Get financial data from the dashboard context
-        const {
-          financialData: inventoryContextFinancialData,
-          selectedPeriod: inventoryContextPeriod,
-        } = useBoardFinanceContext();
-
-        // Calculate inventory days from actual financial data
-        const calculateInventoryDays = () => {
-          if (
-            !inventoryContextFinancialData ||
-            Object.keys(inventoryContextFinancialData).length === 0
-          ) {
-            console.log(
-              "No financial data available for inventory days, using demo data"
-            );
-            return {
-              value: 32,
-              format: "days",
-              decimals: 0,
-              sparkline: [30, 31, 29, 32, 33, 31, 32],
-              delta: {
-                value: "+1",
-                direction: "up" as const,
-                tone: "neutral" as const,
-              },
-            };
-          }
-
-          // Get all available periods and sort them chronologically
-          const periods = Object.keys(inventoryContextFinancialData)
-            .filter((key) => {
-              const parts = key.split("-");
               return (
-                parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]))
-              );
-            })
-            .map((key) => {
-              const [monthName, year] = key.split("-");
-              const monthNames = [
-                "january",
-                "february",
-                "march",
-                "april",
-                "may",
-                "june",
-                "july",
-                "august",
-                "september",
-                "october",
-                "november",
-                "december",
-              ];
-              const monthIndex = monthNames.indexOf(monthName.toLowerCase());
-              if (monthIndex === -1 || !year || isNaN(parseInt(year)))
-                return null;
-
-              const monthNumber = monthIndex + 1;
-              const yearNumber = parseInt(year);
-              const date = new Date(yearNumber, monthIndex);
-              return { key, monthNumber, yearNumber, date };
-            })
-            .filter((item) => item !== null)
-            .sort((a, b) => a!.date.getTime() - b!.date.getTime());
-
-          if (periods.length === 0) {
-            console.log(
-              "No valid periods found for inventory days, using demo data"
-            );
-            return {
-              value: 32,
-              format: "days",
-              decimals: 0,
-              sparkline: [30, 31, 29, 32, 33, 31, 32],
-              delta: {
-                value: "+1",
-                direction: "up" as const,
-                tone: "neutral" as const,
-              },
-            };
-          }
-
-          const sparklineData: number[] = [];
-
-          // Calculate inventory days for each period
-          periods.forEach((period) => {
-            try {
-              if (!period) return;
-
-              const periodData = inventoryContextFinancialData[period.key];
-              if (Array.isArray(periodData)) {
-                let inventory = 0;
-                let cogs = 0;
-
-                periodData.forEach((item) => {
-                  try {
-                    // Get inventory from balance sheet using account_type
-                    if (item.account_type === "OthCurrAsset") {
-                      inventory += Math.abs(
-                        parseFloat(item.balance || "0") || 0
-                      );
-                    }
-
-                    // Get cost of goods sold from income statement using account_type
-                    if (item.account_type === "COGS") {
-                      cogs += Math.abs(parseFloat(item.balance || "0") || 0);
-                    }
-                  } catch (itemError) {
-                    console.warn(
-                      "Error processing item for inventory days:",
-                      itemError,
-                      item
-                    );
-                  }
-                });
-
-                // Calculate inventory days: (Inventory / COGS) * 30 (assuming monthly periods)
-                let inventoryDays = 0;
-                if (cogs > 0) {
-                  inventoryDays = (inventory / cogs) * 30;
-                }
-
-                sparklineData.push(inventoryDays);
-              }
-            } catch (periodError) {
-              console.warn(
-                "Error processing period for inventory days:",
-                periodError,
-                period
-              );
-              sparklineData.push(0);
-            }
-          });
-
-          // Calculate aggregated inventory days across all periods
-          let totalInventory = 0;
-          let totalCOGS = 0;
-
-          periods.forEach((period) => {
-            if (!period) return;
-
-            const periodData = inventoryContextFinancialData[period.key];
-            if (Array.isArray(periodData)) {
-              periodData.forEach((item) => {
-                try {
-                  if (item.account_type === "OthCurrAsset") {
-                    totalInventory += Math.abs(
-                      parseFloat(item.balance || "0") || 0
-                    );
-                  }
-                  if (item.account_type === "COGS") {
-                    totalCOGS += Math.abs(parseFloat(item.balance || "0") || 0);
-                  }
-                } catch (itemError) {
-                  console.warn(
-                    "Error processing item for aggregated inventory days:",
-                    itemError,
-                    item
-                  );
-                }
-              });
-            }
-          });
-
-          const currentValue =
-            totalCOGS > 0
-              ? (totalInventory / totalCOGS) * (periods.length * 30)
-              : 0;
-
-          const previousValue =
-            sparklineData.length > 1
-              ? sparklineData[sparklineData.length - 2]
-              : 0;
-
-          // Calculate delta
-          let delta = null;
-          if (previousValue > 0) {
-            const change = currentValue - previousValue;
-            delta = {
-              value: `${change >= 0 ? "+" : ""}${change.toFixed(0)}`,
-              direction: change >= 0 ? ("up" as const) : ("down" as const),
-              tone: change <= 0 ? ("positive" as const) : ("negative" as const), // Lower inventory days is generally better
-            };
-          }
-
-          return {
-            value: currentValue,
-            format: "days",
-            decimals: 0,
-            sparkline: sparklineData,
-            delta,
-          };
-        };
-
-        const inventoryDaysData = calculateInventoryDays();
-
-        return (
-          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm">
-            <div className="flex items-center justify-between border-b border-border pb-2 mb-4">
-              <div className="text-sm font-semibold text-foreground">
-                {inventoryDaysBlock.title || "Inventory Days"}
-              </div>
-
-              {/* Refresh button */}
-              <button
-                onClick={() => {
-                  if (onUpdate) {
-                    onUpdate({ ...element });
-                  }
-                }}
-                className="text-xs text-muted-foreground hover:text-blue-600 dark:text-blue-400 transition-colors"
-                title="Refresh inventory days data"
-              >
-                <svg
-                  className="w-3 h-3"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                  />
-                </svg>
-              </button>
-            </div>
-
-            <div className="text-2xl font-semibold text-foreground mb-2">
-              {inventoryDaysData.value.toFixed(0)} days
-            </div>
-
-            {/* Data source indicator */}
-            {/* {inventoryContextFinancialData && (
-              <div className="text-xs text-muted-foreground mb-3">
-                <span className="font-medium">Data:</span>{" "}
-                {Object.keys(inventoryContextFinancialData).length} periods
-                {inventoryContextPeriod && (
-                  <span className="ml-2">
-                    ({inventoryContextPeriod.startMonth} -{" "}
-                    {inventoryContextPeriod.endMonth})
-                  </span>
-                )}
-              </div>
-            )} */}
-
-            {/* {inventoryDaysData.delta && (
-              <div className="flex items-center gap-2 text-sm mb-3">
-                <span
-                  className={`inline-flex items-center gap-1 ${
-                    inventoryDaysData.delta.tone === "positive"
-                      ? "text-green-600 dark:text-green-400"
-                      : "text-red-600 dark:text-red-400"
-                  }`}
-                >
-                  {inventoryDaysData.delta.direction === "up" ? "↑" : "↓"}
-                  {inventoryDaysData.delta.value} days
-                </span>
-                <span className="text-muted-foreground">from previous period</span>
-              </div>
-            )} */}
-
-            <div className="mt-auto">
-              {renderSparkline(inventoryDaysData.sparkline)}
-            </div>
+          <div className="w-full h-full">
+            <DashboardInventoryDaysKPI />
           </div>
         );
 
       case "accountsPayableDays":
-        // For board view, render accounts payable days KPI
-        const apDaysBlock = block as any; // Board element, not finance report block
-
-        // Get financial data from the dashboard context
-        const {
-          financialData: apContextFinancialData,
-          selectedPeriod: apContextPeriod,
-        } = useBoardFinanceContext();
-
-        // Calculate accounts payable days from actual financial data
-        const calculateAPDays = () => {
-          if (
-            !apContextFinancialData ||
-            Object.keys(apContextFinancialData).length === 0
-          ) {
-            console.log(
-              "No financial data available for AP days, using demo data"
-            );
-            return {
-              value: 28,
-              format: "days",
-              decimals: 0,
-              sparkline: [26, 27, 25, 28, 29, 27, 28],
-              delta: {
-                value: "+1",
-                direction: "up" as const,
-                tone: "neutral" as const,
-              },
-            };
-          }
-
-          // Get all available periods and sort them chronologically
-          const periods = Object.keys(apContextFinancialData)
-            .filter((key) => {
-              const parts = key.split("-");
               return (
-                parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]))
-              );
-            })
-            .map((key) => {
-              const [monthName, year] = key.split("-");
-              const monthNames = [
-                "january",
-                "february",
-                "march",
-                "april",
-                "may",
-                "june",
-                "july",
-                "august",
-                "september",
-                "october",
-                "november",
-                "december",
-              ];
-              const monthIndex = monthNames.indexOf(monthName.toLowerCase());
-              if (monthIndex === -1 || !year || isNaN(parseInt(year)))
-                return null;
-
-              const monthNumber = monthIndex + 1;
-              const yearNumber = parseInt(year);
-              const date = new Date(yearNumber, monthIndex);
-              return { key, monthNumber, yearNumber, date };
-            })
-            .filter((item) => item !== null)
-            .sort((a, b) => a!.date.getTime() - b!.date.getTime());
-
-          if (periods.length === 0) {
-            console.log("No valid periods found for AP days, using demo data");
-            return {
-              value: 28,
-              format: "days",
-              decimals: 0,
-              sparkline: [26, 27, 25, 28, 29, 27, 28],
-              delta: {
-                value: "+1",
-                direction: "up" as const,
-                tone: "neutral" as const,
-              },
-            };
-          }
-
-          const sparklineData: number[] = [];
-
-          // Calculate AP days for each period
-          periods.forEach((period) => {
-            try {
-              if (!period) return;
-
-              const periodData = apContextFinancialData[period.key];
-              if (Array.isArray(periodData)) {
-                let accountsPayable = 0;
-                let cogs = 0;
-
-                periodData.forEach((item) => {
-                  try {
-                    // Get accounts payable from balance sheet using account_type
-                    if (item.account_type === "AcctPay") {
-                      accountsPayable += Math.abs(
-                        parseFloat(item.balance || "0") || 0
-                      );
-                    }
-
-                    // Get cost of goods sold from income statement using account_type
-                    if (item.account_type === "COGS") {
-                      cogs += Math.abs(parseFloat(item.balance || "0") || 0);
-                    }
-                  } catch (itemError) {
-                    console.warn(
-                      "Error processing item for AP days:",
-                      itemError,
-                      item
-                    );
-                  }
-                });
-
-                // Calculate AP days: (Accounts Payable / COGS) * 30 (assuming monthly periods)
-                let apDays = 0;
-                if (cogs > 0) {
-                  apDays = (accountsPayable / cogs) * 30;
-                }
-
-                sparklineData.push(apDays);
-              }
-            } catch (periodError) {
-              console.warn(
-                "Error processing period for AP days:",
-                periodError,
-                period
-              );
-              sparklineData.push(0);
-            }
-          });
-
-          // Calculate aggregated AP days across all periods
-          let totalAccountsPayable = 0;
-          let totalCOGS = 0;
-
-          periods.forEach((period) => {
-            if (!period) return;
-
-            const periodData = apContextFinancialData[period.key];
-            if (Array.isArray(periodData)) {
-              periodData.forEach((item) => {
-                try {
-                  if (item.account_type === "AcctPay") {
-                    totalAccountsPayable += Math.abs(
-                      parseFloat(item.balance || "0") || 0
-                    );
-                  }
-                  if (item.account_type === "COGS") {
-                    totalCOGS += Math.abs(parseFloat(item.balance || "0") || 0);
-                  }
-                } catch (itemError) {
-                  console.warn(
-                    "Error processing item for aggregated AP days:",
-                    itemError,
-                    item
-                  );
-                }
-              });
-            }
-          });
-
-          const currentValue =
-            totalCOGS > 0
-              ? (totalAccountsPayable / totalCOGS) * (periods.length * 30)
-              : 0;
-
-          const previousValue =
-            sparklineData.length > 1
-              ? sparklineData[sparklineData.length - 2]
-              : 0;
-
-          // Calculate delta
-          let delta = null;
-          if (previousValue > 0) {
-            const change = currentValue - previousValue;
-            delta = {
-              value: `${change >= 0 ? "+" : ""}${change.toFixed(0)}`,
-              direction: change >= 0 ? ("up" as const) : ("down" as const),
-              tone: change >= 0 ? ("positive" as const) : ("negative" as const), // Higher AP days can be better (longer payment terms)
-            };
-          }
-
-          return {
-            value: currentValue,
-            format: "days",
-            decimals: 0,
-            sparkline: sparklineData,
-            delta,
-          };
-        };
-
-        const apDaysData = calculateAPDays();
-
-        return (
-          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm">
-            <div className="flex items-center justify-between border-b border-border pb-2 mb-4">
-              <div className="text-sm font-semibold text-foreground">
-                {apDaysBlock.title || "Accounts Payable Days"}
-              </div>
-
-              {/* Refresh button */}
-              <button
-                onClick={() => {
-                  if (onUpdate) {
-                    onUpdate({ ...element });
-                  }
-                }}
-                className="text-xs text-muted-foreground hover:text-blue-600 dark:text-blue-400 transition-colors"
-                title="Refresh AP days data"
-              >
-                <svg
-                  className="w-3 h-3"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                  />
-                </svg>
-              </button>
-            </div>
-
-            <div className="text-2xl font-semibold text-foreground mb-2">
-              {apDaysData.value.toFixed(0)} days
-            </div>
-
-            {/* Data source indicator
-            {apContextFinancialData && (
-              <div className="text-xs text-muted-foreground mb-3">
-                <span className="font-medium">Data:</span>{" "}
-                {Object.keys(apContextFinancialData).length} periods
-                {apContextPeriod && (
-                  <span className="ml-2">
-                    ({apContextPeriod.startMonth} - {apContextPeriod.endMonth})
-                  </span>
-                )}
-              </div>
-            )}
-
-            {apDaysData.delta && (
-              <div className="flex items-center gap-2 text-sm mb-3">
-                <span
-                  className={`inline-flex items-center gap-1 ${
-                    apDaysData.delta.tone === "positive"
-                      ? "text-green-600 dark:text-green-400"
-                      : "text-red-600 dark:text-red-400"
-                  }`}
-                >
-                  {apDaysData.delta.direction === "up" ? "↑" : "↓"}
-                  {apDaysData.delta.value} days
-                </span>
-                <span className="text-muted-foreground">from previous period</span>
-              </div>
-            )} */}
-
-            <div className="mt-auto">
-              {renderSparkline(apDaysData.sparkline)}
-            </div>
+          <div className="w-full h-full">
+            <DashboardAccountsPayableDaysKPI />
           </div>
         );
 
       case "assetTurnover":
-        // For board view, render asset turnover KPI
-        const assetTurnoverBlock = block as any; // Board element, not finance report block
-
-        // Get financial data from the dashboard context
-        const {
-          financialData: assetTurnoverContextFinancialData,
-          selectedPeriod: assetTurnoverContextPeriod,
-        } = useBoardFinanceContext();
-
-        // Calculate asset turnover from actual financial data
-        const calculateAssetTurnover = () => {
-          if (
-            !assetTurnoverContextFinancialData ||
-            Object.keys(assetTurnoverContextFinancialData).length === 0
-          ) {
-            console.log(
-              "No financial data available for asset turnover, using demo data"
-            );
-            return {
-              value: 2.4,
-              format: "ratio",
-              decimals: 2,
-              sparkline: [2.1, 2.2, 2.3, 2.4, 2.5, 2.4, 2.4],
-              delta: {
-                value: "+0.1",
-                direction: "up" as const,
-                tone: "positive" as const,
-              },
-            };
-          }
-
-          // Get all available periods and sort them chronologically
-          const periods = Object.keys(assetTurnoverContextFinancialData)
-            .filter((key) => {
-              const parts = key.split("-");
               return (
-                parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]))
-              );
-            })
-            .map((key) => {
-              const [monthName, year] = key.split("-");
-              const monthNames = [
-                "january",
-                "february",
-                "march",
-                "april",
-                "may",
-                "june",
-                "july",
-                "august",
-                "september",
-                "october",
-                "november",
-                "december",
-              ];
-              const monthIndex = monthNames.indexOf(monthName.toLowerCase());
-              if (monthIndex === -1 || !year || isNaN(parseInt(year)))
-                return null;
-
-              const monthNumber = monthIndex + 1;
-              const yearNumber = parseInt(year);
-              const date = new Date(yearNumber, monthIndex);
-              return { key, monthNumber, yearNumber, date };
-            })
-            .filter((item) => item !== null)
-            .sort((a, b) => a!.date.getTime() - b!.date.getTime());
-
-          if (periods.length === 0) {
-            console.log(
-              "No valid periods found for asset turnover, using demo data"
-            );
-            return {
-              value: 2.4,
-              format: "ratio",
-              decimals: 2,
-              sparkline: [2.1, 2.2, 2.3, 2.4, 2.5, 2.4, 2.4],
-              delta: {
-                value: "+0.1",
-                direction: "up" as const,
-                tone: "positive" as const,
-              },
-            };
-          }
-
-          const sparklineData: number[] = [];
-
-          // Calculate asset turnover for each period
-          periods.forEach((period) => {
-            try {
-              if (!period) return;
-
-              const periodData = assetTurnoverContextFinancialData[period.key];
-              if (Array.isArray(periodData)) {
-                let revenue = 0;
-                let totalAssets = 0;
-
-                periodData.forEach((item) => {
-                  try {
-                    // Get revenue from income statement using account_type
-                    if (item.account_type === "Income") {
-                      revenue += Math.abs(parseFloat(item.balance || "0") || 0);
-                    }
-
-                    // Get total assets from balance sheet using account_type
-                    if (item.account_type === "Asset") {
-                      totalAssets += Math.abs(
-                        parseFloat(item.balance || "0") || 0
-                      );
-                    }
-                  } catch (itemError) {
-                    console.warn(
-                      "Error processing item for asset turnover:",
-                      itemError,
-                      item
-                    );
-                  }
-                });
-
-                // Calculate asset turnover: Revenue / Total Assets
-                let assetTurnover = 0;
-                if (totalAssets > 0) {
-                  assetTurnover = revenue / totalAssets;
-                }
-
-                sparklineData.push(assetTurnover);
-              }
-            } catch (periodError) {
-              console.warn(
-                "Error processing period for asset turnover:",
-                periodError,
-                period
-              );
-              sparklineData.push(0);
-            }
-          });
-
-          // Calculate aggregated asset turnover across all periods
-          let totalRevenue = 0;
-          let totalAssets = 0;
-
-          periods.forEach((period) => {
-            if (!period) return;
-
-            const periodData = assetTurnoverContextFinancialData[period.key];
-            if (Array.isArray(periodData)) {
-              periodData.forEach((item) => {
-                try {
-                  if (item.account_type === "Income") {
-                    totalRevenue += Math.abs(
-                      parseFloat(item.balance || "0") || 0
-                    );
-                  }
-                  if (item.account_type === "Asset") {
-                    totalAssets += Math.abs(
-                      parseFloat(item.balance || "0") || 0
-                    );
-                  }
-                } catch (itemError) {
-                  console.warn(
-                    "Error processing item for aggregated asset turnover:",
-                    itemError,
-                    item
-                  );
-                }
-              });
-            }
-          });
-
-          const currentValue = totalAssets > 0 ? totalRevenue / totalAssets : 0;
-
-          const previousValue =
-            sparklineData.length > 1
-              ? sparklineData[sparklineData.length - 2]
-              : 0;
-
-          // Calculate delta
-          let delta = null;
-          if (previousValue > 0) {
-            const change = currentValue - previousValue;
-            delta = {
-              value: `${change >= 0 ? "+" : ""}${change.toFixed(2)}`,
-              direction: change >= 0 ? ("up" as const) : ("down" as const),
-              tone: change >= 0 ? ("positive" as const) : ("negative" as const), // Higher asset turnover is better
-            };
-          }
-
-          return {
-            value: currentValue,
-            format: "ratio",
-            decimals: 2,
-            sparkline: sparklineData,
-            delta,
-          };
-        };
-
-        const assetTurnoverData = calculateAssetTurnover();
-
-        return (
-          <div className="w-full h-full p-4 bg-card text-card-foreground rounded-lg border border-border shadow-sm">
-            <div className="flex items-center justify-between border-b border-border pb-2 mb-4">
-              <div className="text-sm font-semibold text-foreground">
-                {assetTurnoverBlock.title || "Asset Turnover"}
-              </div>
-
-              {/* Refresh button */}
-              <button
-                onClick={() => {
-                  if (onUpdate) {
-                    onUpdate({ ...element });
-                  }
-                }}
-                className="text-xs text-muted-foreground hover:text-blue-600 dark:text-blue-400 transition-colors"
-                title="Refresh asset turnover data"
-              >
-                <svg
-                  className="w-3 h-3"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                  />
-                </svg>
-              </button>
-            </div>
-
-            <div className="text-2xl font-semibold text-foreground mb-2">
-              {assetTurnoverData.value.toFixed(2)}
-            </div>
-
-            {/* Data source indicator
-            {assetTurnoverContextFinancialData && (
-              <div className="text-xs text-muted-foreground mb-3">
-                <span className="font-medium">Data:</span>{" "}
-                {Object.keys(assetTurnoverContextFinancialData).length} periods
-                {assetTurnoverContextPeriod && (
-                  <span className="ml-2">
-                    ({assetTurnoverContextPeriod.startMonth} -{" "}
-                    {assetTurnoverContextPeriod.endMonth})
-                  </span>
-                )}
-              </div>
-            )}
-
-            {assetTurnoverData.delta && (
-              <div className="flex items-center gap-2 text-sm mb-3">
-                <span
-                  className={`inline-flex items-center gap-1 ${
-                    assetTurnoverData.delta.tone === "positive"
-                      ? "text-green-600 dark:text-green-400"
-                      : "text-red-600 dark:text-red-400"
-                  }`}
-                >
-                  {assetTurnoverData.delta.direction === "up" ? "↑" : "↓"}
-                  {assetTurnoverData.delta.value}
-                </span>
-                <span className="text-muted-foreground">from previous period</span>
-              </div>
-            )} */}
-
-            <div className="mt-auto">
-              {renderSparkline(assetTurnoverData.sparkline)}
-            </div>
+          <div className="w-full h-full">
+            <DashboardAssetTurnoverKPI />
           </div>
         );
 
@@ -4433,40 +3390,53 @@ export default function BoardBlockRenderer({
           </div>
         );
 
-      case "accountsReceivableDaysCard":
-        return (
-          <div className="w-full h-full">
-            <DashboardAccountsReceivableDaysKPI />
-          </div>
-        );
-
-      case "inventoryDaysCard":
-        return (
-          <div className="w-full h-full">
-            <DashboardInventoryDaysKPI />
-          </div>
-        );
-
-      case "accountsPayableDaysCard":
-        return (
-          <div className="w-full h-full">
-            <DashboardAccountsPayableDaysKPI />
-          </div>
-        );
-
-      case "assetTurnoverCard":
-        return (
-          <div className="w-full h-full">
-            <DashboardAssetTurnoverKPI />
-          </div>
-        );
-
       default:
+        console.warn(
+          `Unknown element type: ${element.type}. Available types:`,
+          [
+            "individualMetric",
+            "metricsGroup",
+            "incomeStatement",
+            "balanceSheet",
+            "cashFlow",
+            "financialAnalysis",
+            "revenueChart",
+            "cogsChart",
+            "expensesChart",
+            "profitabilityGraph",
+            "glAccountChart",
+            "kpiProfitabilityChart",
+            "kpiProfitabilityTable",
+            "kpiLiquidityChart",
+            "kpiEfficiencyChart",
+            "totalRevenueCard",
+            "grossProfitMarginCard",
+            "netProfitMarginCard",
+            "cashOnHandCard",
+            "accountsReceivableDays",
+            "inventoryDays",
+            "accountsPayableDays",
+            "assetTurnover",
+            "footer",
+          ]
+        );
         return (
-          <div className="flex items-center justify-center h-full bg-card rounded-lg">
-            <p className="text-muted-foreground">
-              Unknown block type: {element.type}
-            </p>
+          <div className="flex flex-col items-center justify-center h-full bg-card rounded-lg border border-dashed border-border p-4">
+            <div className="text-center">
+              <div className="text-lg font-medium text-muted-foreground mb-2">
+                Unknown Element Type
+          </div>
+              <div className="text-sm text-muted-foreground mb-2">
+                Type:{" "}
+                <code className="bg-secondary px-2 py-1 rounded">
+                  {element.type}
+                </code>
+          </div>
+              <div className="text-xs text-muted-foreground">
+                This element type is not supported. Please check the element
+                configuration.
+          </div>
+            </div>
           </div>
         );
     }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import Navbar from "@/components/navbar2";
 import NetSuiteExpirationBar from "@/components/netsuite-expiration-bar";
 import { LoadingScreen } from "@/components/ui/loading";
@@ -18,8 +18,34 @@ export default function DashboardLayout({
   const [isLoading, setIsLoading] = useState(!authChecked);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const pathname = usePathname();
+
+  // Helper function to extract public key and board type from URL
+  const extractBoardInfo = (
+    path: string
+  ): { publicKey: string | null; isPublic: boolean } => {
+    // Match patterns like /dashboard/board/public/[publicKey] or /dashboard/board/private/[publicKey]
+    const publicMatch = path.match(/\/dashboard\/board\/public\/([^\/]+)/);
+    const privateMatch = path.match(/\/dashboard\/board\/private\/([^\/]+)/);
+
+    if (publicMatch) {
+      return { publicKey: publicMatch[1], isPublic: true };
+    }
+    if (privateMatch) {
+      return { publicKey: privateMatch[1], isPublic: false };
+    }
+    return { publicKey: null, isPublic: false };
+  };
 
   useEffect(() => {
+    // Check if this is a public board route - if so, skip auth check entirely
+    const { publicKey, isPublic } = extractBoardInfo(pathname);
+    if (isPublic && publicKey) {
+      console.log("🌐 Public board route detected, skipping auth check");
+      setIsLoading(false);
+      return;
+    }
+
     // If auth has already been checked, don't show loading
     if (authChecked) {
       setIsLoading(false);
@@ -53,12 +79,24 @@ export default function DashboardLayout({
 
     async function checkProfileStatus(): Promise<boolean> {
       try {
+        // Check if this is a public board route - if so, allow it to proceed without auth
+        const { publicKey, isPublic } = extractBoardInfo(pathname);
+        if (isPublic && publicKey) {
+          console.log(
+            "🌐 Public board route detected, allowing without authentication"
+          );
+          return true; // Allow public board routes to proceed
+        }
+
         // Fetch profile status from API
         const response = await fetch("/api/user-profile/status");
 
         // If not authenticated, redirect to login
         if (response.status === 401) {
-          router.push("/log-in");
+          const redirectUrl = publicKey
+            ? `/log-in?publicKey=${publicKey}&isPublic=${isPublic}`
+            : "/log-in";
+          window.location.href = redirectUrl;
           return false;
         }
 
@@ -66,7 +104,10 @@ export default function DashboardLayout({
 
         // If not authenticated, redirect to login
         if (!data.authenticated) {
-          router.push("/log-in");
+          const redirectUrl = publicKey
+            ? `/log-in?publicKey=${publicKey}&isPublic=${isPublic}`
+            : "/log-in";
+          router.push(redirectUrl);
           return false;
         }
 
@@ -109,6 +150,15 @@ export default function DashboardLayout({
         </div>
       </div>
     );
+  }
+
+  // Check if this is a public board route
+  const { publicKey, isPublic } = extractBoardInfo(pathname);
+  const isPublicBoardRoute = isPublic && publicKey;
+
+  if (isPublicBoardRoute) {
+    // For public board routes, render without navbar and NetSuite bar
+    return <main className="flex-1">{children}</main>;
   }
 
   return (

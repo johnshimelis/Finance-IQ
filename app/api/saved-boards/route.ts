@@ -89,7 +89,41 @@ export async function GET(request: NextRequest) {
       }
 
       // Check if user can access this board
-      if (board.user_id !== user.id && !board.is_public) {
+      const isOwner = board.user_id === user.id;
+      const isPublic = board.is_public;
+
+      // First check if user has been granted access through board_shares
+      // This should take precedence over public access
+      const { data: share, error: shareError } = await supabase
+        .from("board_shares")
+        .select("*")
+        .eq("board_id", boardId)
+        .or(
+          `shared_with_user_id.eq.${user.id},shared_with_email.eq.${user.email}`
+        )
+        .single();
+
+      if (!shareError && share) {
+        // User has access through sharing, add permission data
+        const boardWithPermissions = {
+          ...board,
+          user_permission: {
+            role: share.can_edit ? "editor" : "viewer",
+            can_share: share.can_duplicate || false,
+            can_edit: share.can_edit || false,
+            can_duplicate: share.can_duplicate || false,
+          },
+          is_shared: true,
+        };
+
+        return NextResponse.json({
+          success: true,
+          data: boardWithPermissions,
+        });
+      }
+
+      // If no share found and not owner, check if board is public
+      if (!isOwner && !isPublic) {
         return NextResponse.json(
           {
             success: false,
@@ -99,9 +133,28 @@ export async function GET(request: NextRequest) {
         );
       }
 
+      // User is owner or board is public
+      const boardWithPermissions = {
+        ...board,
+        user_permission: isOwner
+          ? {
+              role: "owner" as const,
+              can_share: true,
+              can_edit: true,
+              can_duplicate: true,
+            }
+          : {
+              role: "viewer" as const,
+              can_share: false,
+              can_edit: false,
+              can_duplicate: false,
+            },
+        is_shared: !isOwner,
+      };
+
       return NextResponse.json({
         success: true,
-        data: board,
+        data: boardWithPermissions,
       });
     }
 
@@ -156,11 +209,13 @@ export async function GET(request: NextRequest) {
     }
 
     // Fetch boards where user has permissions (invited to)
-    // Step 1: Filter board_shares by shared_with_user_id
+    // Step 1: Filter board_shares by shared_with_user_id OR shared_with_email
     const { data: shares, error: sharesError } = await supabase
       .from("board_shares")
       .select("*")
-      .eq("shared_with_user_id", user.id);
+      .or(
+        `shared_with_user_id.eq.${user.id},shared_with_email.eq.${user.email}`
+      );
 
     // Step 2: If we have shares, fetch the actual boards from saved_boards
     let processedSharedBoards: any[] = [];
@@ -333,7 +388,7 @@ export async function POST(request: NextRequest) {
         message: error.message,
         details: error.details,
         hint: error.hint,
-        code: error.code
+        code: error.code,
       });
       return NextResponse.json(
         {
@@ -341,7 +396,7 @@ export async function POST(request: NextRequest) {
           error: error.message,
           details: error.details,
           hint: error.hint,
-          code: error.code
+          code: error.code,
         },
         { status: 500 }
       );

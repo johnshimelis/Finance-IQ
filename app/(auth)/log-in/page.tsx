@@ -20,6 +20,8 @@ function LoginForm() {
   useEffect(() => {
     // Check for redirect in URL params first, then localStorage
     const urlRedirect = searchParams.get("redirect");
+    const publicKey = searchParams.get("publicKey");
+    const isPublic = searchParams.get("isPublic");
     const storedRedirect =
       typeof window !== "undefined"
         ? localStorage.getItem("redirectAfterLogin")
@@ -27,10 +29,42 @@ function LoginForm() {
 
     if (urlRedirect) {
       setRedirectTo(urlRedirect);
+    } else if (publicKey) {
+      // If publicKey is provided, fetch the actual board ID and construct the internal URL
+      const currentPath = window.location.pathname;
+      if (currentPath.includes("/log-in")) {
+        fetchBoardId(publicKey, isPublic === "true");
+      }
     } else if (storedRedirect) {
       setRedirectTo(storedRedirect);
     }
   }, [searchParams]);
+
+  const fetchBoardId = async (publicKey: string, isPublic: boolean) => {
+    try {
+      const response = await fetch(
+        `/api/boards/lookup?publicKey=${publicKey}&isPublic=${isPublic}`
+      );
+      const result = await response.json();
+
+      if (result.success && result.data) {
+        // Redirect to the internal board URL using the actual board ID
+        const redirectUrl = result.data.useDemoInstance
+          ? `/dashboard/board/${result.data.boardId}?demo=true`
+          : `/dashboard/board/${result.data.boardId}`;
+        setRedirectTo(redirectUrl);
+      } else {
+        // Fallback to the original public/private URL if lookup fails
+        const boardType = isPublic ? "public" : "private";
+        setRedirectTo(`/dashboard/board/${boardType}/${publicKey}`);
+      }
+    } catch (error) {
+      console.error("Error fetching board ID:", error);
+      // Fallback to the original public/private URL if lookup fails
+      const boardType = isPublic ? "public" : "private";
+      setRedirectTo(`/dashboard/board/${boardType}/${publicKey}`);
+    }
+  };
 
   const handleLogin = async (formData: FormData) => {
     setError(null);

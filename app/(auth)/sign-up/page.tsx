@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
@@ -15,15 +15,18 @@ function SignUpForm() {
   const [userEmail, setUserEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const searchParams = useSearchParams();
-  
+
   // Get redirect parameter from URL or localStorage
-  const [redirectTo, setRedirectTo] = useState<string>('/dashboard');
+  const [redirectTo, setRedirectTo] = useState<string>("/dashboard");
 
   useEffect(() => {
     // Check for redirect in URL params first, then localStorage
-    const urlRedirect = searchParams.get('redirect');
-    const storedRedirect = typeof window !== 'undefined' ? localStorage.getItem('redirectAfterLogin') : null;
-    
+    const urlRedirect = searchParams.get("redirect");
+    const storedRedirect =
+      typeof window !== "undefined"
+        ? localStorage.getItem("redirectAfterLogin")
+        : null;
+
     if (urlRedirect) {
       setRedirectTo(urlRedirect);
     } else if (storedRedirect) {
@@ -34,14 +37,14 @@ function SignUpForm() {
   const handleSignup = async (formData: FormData) => {
     setError(null);
     setIsSubmitting(true);
-    
+
     // Store the redirect path for after email confirmation
-    if (redirectTo !== '/dashboard') {
-      localStorage.setItem('redirectAfterLogin', redirectTo);
+    if (redirectTo !== "/dashboard") {
+      localStorage.setItem("redirectAfterLogin", redirectTo);
     }
-    
+
     const result = await signup(formData);
-    
+
     if (result?.error) {
       setError(result.error);
     } else if (result?.success) {
@@ -56,7 +59,8 @@ function SignUpForm() {
       {isSuccess ? (
         <div className="text-center space-y-6">
           <p className="text-foreground">
-            Please check your inbox and click the confirmation link to activate your account.
+            Please check your inbox and click the confirmation link to activate
+            your account.
           </p>
           <p className="text-foreground">
             If you don't see the email, please check your spam folder.
@@ -106,9 +110,13 @@ function SignUpForm() {
           <div className="mt-6 text-center">
             <p className="text-muted-foreground text-sm md:text-base">
               Already have an account?{" "}
-              <Link 
-                href="/log-in" 
-                className={`text-[#3788d8] ${isSubmitting ? 'pointer-events-none opacity-50' : 'hover:underline'}`}
+              <Link
+                href="/log-in"
+                className={`text-[#3788d8] ${
+                  isSubmitting
+                    ? "pointer-events-none opacity-50"
+                    : "hover:underline"
+                }`}
               >
                 Login
               </Link>
@@ -142,14 +150,16 @@ export default function SignUpPage() {
             </p>
           </div>
 
-          <Suspense fallback={
-            <div className="text-center space-y-6">
-              <div className="flex items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin" />
+          <Suspense
+            fallback={
+              <div className="text-center space-y-6">
+                <div className="flex items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin" />
+                </div>
+                <p className="text-foreground">Loading...</p>
               </div>
-              <p className="text-foreground">Loading...</p>
-            </div>
-          }>
+            }
+          >
             <SignUpForm />
           </Suspense>
         </div>
@@ -158,10 +168,9 @@ export default function SignUpPage() {
         <footer className="relative overflow-hidden mt-8 py-12">
           {/* Background */}
           <div className="absolute inset-0 bg-[#101d41]"></div>
-          
+
           <div className="relative z-10 container mx-auto px-6">
             <div className="flex flex-col lg:flex-row items-center justify-between">
-              
               {/* Left Content */}
               <div className="lg:w-1/2 text-white mb-8 lg:mb-0">
                 {/* Badge */}
@@ -169,47 +178,79 @@ export default function SignUpPage() {
                   <div className="w-1.5 h-1.5 bg-blue-50 dark:bg-blue-900/200 rounded-full"></div>
                   15-MINUTE SETUP
                 </div>
-                
+
                 {/* Main Heading */}
                 <h2 className="text-2xl lg:text-3xl font-bold leading-tight mb-4">
-                  Welcome to <span className="text-yellow-400">FinanceIQ</span> — Your Financial Intelligence Starts Here
+                  Welcome to <span className="text-yellow-400">FinanceIQ</span>{" "}
+                  — Your Financial Intelligence Starts Here
                 </h2>
-                
+
                 {/* Description */}
                 <p className="text-sm lg:text-base text-white/80 mb-6 leading-relaxed">
-                  Join thousands of businesses using AI-driven financial analysis, real-time dashboards, and professional management reports to make smarter decisions.
+                  Join thousands of businesses using AI-driven financial
+                  analysis, real-time dashboards, and professional management
+                  reports to make smarter decisions.
                 </p>
-                
+
                 {/* Feature List */}
                 <div className="space-y-2 mb-6">
                   <div className="flex items-center gap-2">
                     <div className="w-4 h-4 rounded-full bg-blue-50 dark:bg-blue-900/200 flex items-center justify-center">
-                      <svg className="w-2 h-2 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      <svg
+                        className="w-2 h-2 text-white"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                          clipRule="evenodd"
+                        />
                       </svg>
                     </div>
-                    <span className="text-white/90 font-medium text-sm">Native NetSuite API integration</span>
+                    <span className="text-white/90 font-medium text-sm">
+                      Native NetSuite API integration
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="w-4 h-4 rounded-full bg-blue-50 dark:bg-blue-900/200 flex items-center justify-center">
-                      <svg className="w-2 h-2 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      <svg
+                        className="w-2 h-2 text-white"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                          clipRule="evenodd"
+                        />
                       </svg>
                     </div>
-                    <span className="text-white/90 font-medium text-sm">Real-time financial dashboards</span>
+                    <span className="text-white/90 font-medium text-sm">
+                      Real-time financial dashboards
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="w-4 h-4 rounded-full bg-blue-50 dark:bg-blue-900/200 flex items-center justify-center">
-                      <svg className="w-2 h-2 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      <svg
+                        className="w-2 h-2 text-white"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                          clipRule="evenodd"
+                        />
                       </svg>
                     </div>
-                    <span className="text-white/90 font-medium text-sm">AI-powered financial analysis</span>
+                    <span className="text-white/90 font-medium text-sm">
+                      AI-powered financial analysis
+                    </span>
                   </div>
                 </div>
-                
               </div>
-              
+
               {/* Right Content - Dashboard Mockups */}
               <div className="lg:w-1/2 relative">
                 <div className="relative max-w-lg mx-auto">
@@ -217,7 +258,9 @@ export default function SignUpPage() {
                   <div className="bg-card rounded-lg shadow-xl p-4 transform rotate-2 hover:rotate-0 transition-transform duration-300">
                     <div className="flex items-center gap-2 mb-3">
                       <div className="w-2 h-2 bg-blue-50 dark:bg-blue-900/200 rounded-full"></div>
-                      <span className="font-semibold text-foreground text-sm">Profitability Analysis</span>
+                      <span className="font-semibold text-foreground text-sm">
+                        Profitability Analysis
+                      </span>
                     </div>
                     <div className="relative w-full h-24 overflow-hidden rounded">
                       <Image
@@ -229,12 +272,14 @@ export default function SignUpPage() {
                       />
                     </div>
                   </div>
-                  
+
                   {/* Secondary Cards */}
                   <div className="absolute -top-2 -right-2 bg-white rounded shadow-lg p-3 transform -rotate-3 hover:rotate-0 transition-transform duration-300">
                     <div className="flex items-center gap-1 mb-1">
                       <div className="w-1.5 h-1.5 bg-yellow-50 dark:bg-yellow-900/200 rounded-full"></div>
-                      <span className="text-xs font-semibold text-foreground">Expenses</span>
+                      <span className="text-xs font-semibold text-foreground">
+                        Expenses
+                      </span>
                     </div>
                     <div className="relative h-12 w-16 overflow-hidden rounded">
                       <Image
@@ -246,21 +291,23 @@ export default function SignUpPage() {
                       />
                     </div>
                   </div>
-                  
+
                   <div className="absolute -bottom-4 -left-2 bg-white rounded shadow-lg p-3 transform rotate-3 hover:rotate-0 transition-transform duration-300">
                     <div className="flex items-center gap-1 mb-1">
                       <div className="w-1.5 h-1.5 bg-blue-50 dark:bg-blue-900/200 rounded-full"></div>
-                      <span className="text-xs font-semibold text-foreground">Revenue</span>
+                      <span className="text-xs font-semibold text-foreground">
+                        Revenue
+                      </span>
                     </div>
-                                          <div className="relative h-12 w-16 overflow-hidden rounded">
-                        <Image
-                          src="/revenue.png"
-                          alt="Revenue Chart"
-                          fill
-                          className="object-cover object-center"
-                          sizes="64px"
-                        />
-                      </div>
+                    <div className="relative h-12 w-16 overflow-hidden rounded">
+                      <Image
+                        src="/revenue.png"
+                        alt="Revenue Chart"
+                        fill
+                        className="object-cover object-center"
+                        sizes="64px"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>

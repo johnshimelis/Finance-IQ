@@ -79,6 +79,16 @@ export async function POST(request: NextRequest) {
     }
 
     // Update the board's public status
+    console.log(
+      "[API /api/saved-boards/public-toggle][POST] updating board with:",
+      {
+        boardId,
+        makePublic,
+        publicKey: makePublic ? publicKey : null,
+        userId: user.id,
+      }
+    );
+
     const { data: board, error } = await supabase
       .from("saved_boards")
       .update({
@@ -93,7 +103,9 @@ export async function POST(request: NextRequest) {
     if (error) {
       console.error(
         "[API /api/saved-boards/public-toggle][POST] error updating board:",
-        error.message
+        error.message,
+        "Error details:",
+        error
       );
       return NextResponse.json(
         {
@@ -103,6 +115,12 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       );
     }
+
+    console.log("[API /api/saved-boards/public-toggle][POST] update result:", {
+      board,
+      is_public: board?.is_public,
+      public_key: board?.public_key,
+    });
 
     if (!board) {
       return NextResponse.json(
