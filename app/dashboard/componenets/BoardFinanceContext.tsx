@@ -221,10 +221,14 @@ export function BoardFinanceProvider({
   children,
   isPublicView = false,
   publicBoardData = null,
+  boardOwnerId = null,
+  boardInstanceId = null,
 }: {
   children: ReactNode;
   isPublicView?: boolean;
   publicBoardData?: any;
+  boardOwnerId?: string | null;
+  boardInstanceId?: string | null;
 }) {
   const { selectedInstance } = useNetSuiteInstance();
   const {
@@ -377,18 +381,22 @@ export function BoardFinanceProvider({
         const { data: sessionData } = await supabase.auth.getSession();
 
         if (sessionData.session) {
-          const currentUserId = sessionData.session.user.id;
+          // Use board owner's data if available, otherwise use current user's data
+          const targetUserId = boardOwnerId || sessionData.session.user.id;
+          const targetInstanceId = boardInstanceId || selectedInstance.id;
+
           console.log(
             "Fetching financial data for user:",
-            currentUserId,
+            targetUserId,
             "instance:",
-            selectedInstance.id
+            targetInstanceId,
+            boardOwnerId ? "(board owner)" : "(current user)"
           );
 
-          // Fetch financial data for this user
+          // Fetch financial data for the target user
           try {
             const response = await fetch(
-              `/api/financial-data?userId=${currentUserId}&instanceId=${selectedInstance.id}`,
+              `/api/financial-data?userId=${targetUserId}&instanceId=${targetInstanceId}`,
               {
                 method: "GET",
                 headers: {

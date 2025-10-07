@@ -57,6 +57,22 @@ export default function IndividualDashboardPage() {
   // Check if demo instance should be selected
   const shouldUseDemoInstance = searchParams.get("demo") === "true";
 
+  // Check if user came from a public link (should have view-only access)
+  const [isFromPublicLink, setIsFromPublicLink] = useState(() => {
+    // Initialize from URL parameter immediately to prevent flash of edit buttons
+    return searchParams.get("publicLink") === "true";
+  });
+
+  // Clean up the publicLink parameter from URL after processing
+  useEffect(() => {
+    if (isFromPublicLink) {
+      // Clean up the publicLink parameter from URL
+      const url = new URL(window.location.href);
+      url.searchParams.delete("publicLink");
+      window.history.replaceState({}, "", url.toString());
+    }
+  }, [isFromPublicLink]);
+
   // Create stable demo instance object (outside useEffect to prevent recreation)
   const demoInstance = useMemo(
     () => ({
@@ -348,6 +364,19 @@ export default function IndividualDashboardPage() {
           updated_at: new Date().toISOString(),
         };
 
+        // If user came from a public link, override permissions to view-only
+        if (isFromPublicLink) {
+          console.log(
+            "🔒 User came from public link, setting view-only permissions for template"
+          );
+          templateDashboard.user_permission = {
+            role: "viewer",
+            can_edit: false,
+            can_duplicate: false,
+            can_share: false,
+          };
+        }
+
         setDashboard(templateDashboard);
         setIsLoading(false);
         return;
@@ -363,6 +392,20 @@ export default function IndividualDashboardPage() {
 
       // Process dashboard elements to apply current blockOptions dimensions
       const processedDashboard = processDashboardElements(data.data);
+
+      // If user came from a public link, override permissions to view-only
+      if (isFromPublicLink) {
+        console.log(
+          "🔒 User came from public link, setting view-only permissions"
+        );
+        processedDashboard.user_permission = {
+          role: "viewer",
+          can_edit: false,
+          can_duplicate: false,
+          can_share: false,
+        };
+      }
+
       setIsTemplate(false);
       setTemplateData(null);
       setDashboard(processedDashboard);
@@ -741,7 +784,7 @@ export default function IndividualDashboardPage() {
                           {/* Dashboard Controls */}
                           <div className="flex items-center space-x-3 ml-4">
                             {/* Data Range */}
-                            <div className="flex items-center text-xs sm:text-sm text-muted-foreground">
+                            {/* <div className="flex items-center text-xs sm:text-sm text-muted-foreground">
                               <Calendar className="h-4 w-4 mr-2" />
                               <span>
                                 Data Range: <br className="sm:hidden" />
@@ -781,7 +824,7 @@ export default function IndividualDashboardPage() {
                                   </span>
                                 )}
                               </span>
-                            </div>
+                            </div> */}
 
                             {/* Mobile: Primary button + overflow menu */}
                             <div className="flex items-center gap-2 md:hidden">
@@ -1000,6 +1043,40 @@ export default function IndividualDashboardPage() {
                                           Share Board
                                         </button>
                                       </>
+                                    )}
+
+                                    {/* Request Edit Access button for view-only users */}
+                                    {!dashboard.user_permission?.can_edit && (
+                                      <button
+                                        className="flex items-center w-full px-4 py-2 text-sm text-left text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20"
+                                        onClick={() => {
+                                          // TODO: Implement request edit access functionality
+                                          console.log(
+                                            "Request edit access clicked (mobile)"
+                                          );
+                                          alert(
+                                            "Request edit access feature will be implemented soon!"
+                                          );
+                                          document
+                                            .getElementById("mobile-menu")
+                                            ?.classList.add("hidden");
+                                        }}
+                                      >
+                                        <svg
+                                          className="h-4 w-4 mr-3"
+                                          fill="none"
+                                          viewBox="0 0 24 24"
+                                        >
+                                          <path
+                                            stroke="currentColor"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                                          />
+                                        </svg>
+                                        Request Edit Access
+                                      </button>
                                     )}
 
                                     {/* Dashboard Details Button */}
@@ -1252,6 +1329,42 @@ export default function IndividualDashboardPage() {
                                   </button>
                                 </>
                               )}
+
+                              {/* Request Edit Access button for view-only users */}
+                              {!dashboard.user_permission?.can_edit && (
+                                <button
+                                  className="inline-flex items-center px-3 py-2 border border-amber-300 shadow-sm text-sm leading-4 font-medium rounded-md text-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500"
+                                  onClick={() => {
+                                    // TODO: Implement request edit access functionality
+                                    console.log("Request edit access clicked");
+                                    alert(
+                                      "Request edit access feature will be implemented soon!"
+                                    );
+                                  }}
+                                >
+                                  <svg
+                                    className="h-4 w-4 mr-2"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      stroke="currentColor"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                                    />
+                                  </svg>
+                                  <span>
+                                    Request
+                                    <span className="max-lg:hidden">
+                                      {" "}
+                                      Edit{" "}
+                                    </span>
+                                    Access
+                                  </span>
+                                </button>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -1264,7 +1377,10 @@ export default function IndividualDashboardPage() {
                     <div className="flex h-full">
                       {/* Board Content */}
                       <div className="flex-1">
-                        <BoardFinanceProvider>
+                        <BoardFinanceProvider
+                          boardOwnerId={dashboard.user_id}
+                          boardInstanceId={dashboard.instance_id}
+                        >
                           <Board
                             elements={dashboard.elements}
                             periodConfig={dashboard.period_config}

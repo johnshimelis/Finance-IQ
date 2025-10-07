@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { AlertTriangle, Eye, Lock, Home, LogIn, UserPlus } from "lucide-react";
 import Board from "../../../componenets/board";
 import { BoardFinanceProvider } from "../../../componenets/BoardFinanceContext";
+import { DashboardFilterProvider } from "../../contexts/DashboardFilterContext";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { createClient } from "@/utils/supabase/client";
 
@@ -24,6 +25,8 @@ interface BoardData {
   user_id: string;
   is_public: boolean;
   public_key: string;
+  instance_id?: string;
+  category?: string;
 }
 
 export default function PublicBoardPage() {
@@ -37,6 +40,7 @@ export default function PublicBoardPage() {
   const [error, setError] = useState<string | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [shouldLoadBoard, setShouldLoadBoard] = useState(false);
+  const [initialFilter, setInitialFilter] = useState<any>(null);
 
   // Handle navigation to ensure proper provider context
   const handleLoginClick = (e: React.MouseEvent) => {
@@ -211,7 +215,27 @@ export default function PublicBoardPage() {
         console.log("Accounts data:", result.data.board.accounts);
         console.log("=== END PUBLIC BOARD DATA ===");
 
-        setBoardData(result.data.board);
+        const board = result.data.board;
+        setBoardData(board);
+
+        // Set initial filter if dashboard has filter configuration
+        if (board.board_config?.selectedValues) {
+          setInitialFilter({
+            type: board.category,
+            selectedValues: board.board_config.selectedValues,
+          });
+        } else if (board.board_config?.selectedValue) {
+          // Convert single value to array for backward compatibility
+          setInitialFilter({
+            type: board.category,
+            selectedValues: [
+              {
+                id: board.board_config.selectedValue,
+                name: board.board_config.selectedValueName || "Unknown",
+              },
+            ],
+          });
+        }
       } catch (error) {
         console.error("Error loading public board:", error);
         setError(
@@ -348,15 +372,22 @@ export default function PublicBoardPage() {
 
         {/* Public Board Content */}
         <div className="bg-card rounded-lg shadow-sm border border-border">
-          <BoardFinanceProvider isPublicView={true} publicBoardData={boardData}>
-            <Board
+          <DashboardFilterProvider initialFilter={initialFilter}>
+            <BoardFinanceProvider
               isPublicView={true}
               publicBoardData={boardData}
-              elements={boardData.elements}
-              periodConfig={boardData.period_config}
-              layoutConfig={boardData.layout_config}
-            />
-          </BoardFinanceProvider>
+              boardOwnerId={boardData.user_id}
+              boardInstanceId={boardData.instance_id}
+            >
+              <Board
+                isPublicView={true}
+                publicBoardData={boardData}
+                elements={boardData.elements}
+                periodConfig={boardData.period_config}
+                layoutConfig={boardData.layout_config}
+              />
+            </BoardFinanceProvider>
+          </DashboardFilterProvider>
         </div>
       </div>
     </div>

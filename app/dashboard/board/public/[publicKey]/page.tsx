@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle, Eye, Lock, Home, LogIn, UserPlus } from "lucide-react";
 import Board from "../../../componenets/board";
 import { BoardFinanceProvider } from "../../../componenets/BoardFinanceContext";
+import { DashboardFilterProvider } from "../../contexts/DashboardFilterContext";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { createClient } from "@/utils/supabase/client";
 
@@ -23,6 +24,8 @@ interface BoardData {
   user_id: string;
   is_public: boolean;
   public_key: string;
+  instance_id?: string;
+  category?: string;
 }
 
 export default function PublicBoardPage() {
@@ -37,6 +40,7 @@ export default function PublicBoardPage() {
   const [redirectTo, setRedirectTo] = useState(window.location.pathname);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [shouldLoadBoard, setShouldLoadBoard] = useState(false);
+  const [initialFilter, setInitialFilter] = useState<any>(null);
 
   // Handle navigation to ensure proper provider context
   const handleLoginClick = (e: React.MouseEvent) => {
@@ -123,9 +127,25 @@ export default function PublicBoardPage() {
             console.log("📡 Board lookup response:", result);
 
             if (result.success && result.data) {
-              const redirectUrl = result.data.useDemoInstance
+              // Check if the current user is the owner of the board
+              const isOwner = result.data.userId === user.id;
+              console.log("👤 User ownership check:", {
+                currentUserId: user.id,
+                boardOwnerId: result.data.userId,
+                isOwner,
+              });
+
+              // Add publicLink parameter to indicate user came from public link
+              const baseUrl = result.data.useDemoInstance
                 ? `/dashboard/board/${result.data.boardId}?demo=true`
                 : `/dashboard/board/${result.data.boardId}`;
+
+              const redirectUrl = isOwner
+                ? baseUrl // Owner gets full access
+                : `${baseUrl}${
+                    baseUrl.includes("?") ? "&" : "?"
+                  }publicLink=true`; // Non-owner gets view-only access
+
               console.log("✅ Board found, redirecting to:", redirectUrl);
               // Redirect to internal board URL
               window.location.href = redirectUrl;
@@ -212,7 +232,27 @@ export default function PublicBoardPage() {
         console.log("Accounts data:", result.data.board.accounts);
         console.log("=== END PUBLIC BOARD DATA ===");
 
-        setBoardData(result.data.board);
+        const board = result.data.board;
+        setBoardData(board);
+
+        // Set initial filter if dashboard has filter configuration
+        if (board.board_config?.selectedValues) {
+          setInitialFilter({
+            type: board.category,
+            selectedValues: board.board_config.selectedValues,
+          });
+        } else if (board.board_config?.selectedValue) {
+          // Convert single value to array for backward compatibility
+          setInitialFilter({
+            type: board.category,
+            selectedValues: [
+              {
+                id: board.board_config.selectedValue,
+                name: board.board_config.selectedValueName || "Unknown",
+              },
+            ],
+          });
+        }
       } catch (error) {
         console.error("Error loading public board:", error);
         setError(
@@ -224,7 +264,7 @@ export default function PublicBoardPage() {
     }
 
     loadPublicBoard();
-  }, [publicKey]);
+  }, [publicKey, shouldLoadBoard]);
 
   // Set page name when board data is loaded
   useEffect(() => {
@@ -329,15 +369,22 @@ export default function PublicBoardPage() {
 
         {/* Public Board Content */}
         <div className="bg-card rounded-lg shadow-sm border border-border">
-          <BoardFinanceProvider isPublicView={true} publicBoardData={boardData}>
-            <Board
+          <DashboardFilterProvider initialFilter={initialFilter}>
+            <BoardFinanceProvider
               isPublicView={true}
               publicBoardData={boardData}
-              elements={boardData.elements}
-              periodConfig={boardData.period_config}
-              layoutConfig={boardData.layout_config}
-            />
-          </BoardFinanceProvider>
+              boardOwnerId={boardData.user_id}
+              boardInstanceId={boardData.instance_id}
+            >
+              <Board
+                isPublicView={true}
+                publicBoardData={boardData}
+                elements={boardData.elements}
+                periodConfig={boardData.period_config}
+                layoutConfig={boardData.layout_config}
+              />
+            </BoardFinanceProvider>
+          </DashboardFilterProvider>
         </div>
       </div>
     </div>

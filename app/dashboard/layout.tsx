@@ -38,6 +38,14 @@ export default function DashboardLayout({
   };
 
   useEffect(() => {
+    // Check if this is a public board route - if so, skip auth check entirely
+    const { publicKey, isPublic } = extractBoardInfo(pathname);
+    if (isPublic && publicKey) {
+      console.log("🌐 Public board route detected, skipping auth check");
+      setIsLoading(false);
+      return;
+    }
+
     // If auth has already been checked, don't show loading
     if (authChecked) {
       setIsLoading(false);
@@ -71,12 +79,20 @@ export default function DashboardLayout({
 
     async function checkProfileStatus(): Promise<boolean> {
       try {
+        // Check if this is a public board route - if so, allow it to proceed without auth
+        const { publicKey, isPublic } = extractBoardInfo(pathname);
+        if (isPublic && publicKey) {
+          console.log(
+            "🌐 Public board route detected, allowing without authentication"
+          );
+          return true; // Allow public board routes to proceed
+        }
+
         // Fetch profile status from API
         const response = await fetch("/api/user-profile/status");
 
         // If not authenticated, redirect to login
         if (response.status === 401) {
-          const { publicKey, isPublic } = extractBoardInfo(pathname);
           const redirectUrl = publicKey
             ? `/log-in?publicKey=${publicKey}&isPublic=${isPublic}`
             : "/log-in";
@@ -88,7 +104,6 @@ export default function DashboardLayout({
 
         // If not authenticated, redirect to login
         if (!data.authenticated) {
-          const { publicKey, isPublic } = extractBoardInfo(pathname);
           const redirectUrl = publicKey
             ? `/log-in?publicKey=${publicKey}&isPublic=${isPublic}`
             : "/log-in";
@@ -135,6 +150,15 @@ export default function DashboardLayout({
         </div>
       </div>
     );
+  }
+
+  // Check if this is a public board route
+  const { publicKey, isPublic } = extractBoardInfo(pathname);
+  const isPublicBoardRoute = isPublic && publicKey;
+
+  if (isPublicBoardRoute) {
+    // For public board routes, render without navbar and NetSuite bar
+    return <main className="flex-1">{children}</main>;
   }
 
   return (
