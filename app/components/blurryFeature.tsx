@@ -5,7 +5,7 @@ import React from 'react'
 interface BlurryFeatureProps {
   children: React.ReactNode
   message?: string
-  subMessage?: string
+  subMessage?: string | React.ReactNode
   className?: string
 }
 
@@ -45,9 +45,9 @@ export default function BlurryFeature({
           <h3 className="text-lg font-semibold text-foreground mb-2">
             {message}
           </h3>
-          <p className="text-sm text-muted-foreground">
+          <div className="text-sm text-muted-foreground">
             {subMessage}
-          </p>
+          </div>
         </div>
       </div>
     </div>
