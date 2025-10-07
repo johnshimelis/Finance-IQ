@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { useRouter, useParams } from "next/navigation";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { LoadingScreen } from "@/components/ui/loading";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useDateContext } from "@/app/context/DateContext";
 import { usePageName } from "@/app/context/PageContext";
+import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { cn } from "@/lib/utils";
 import Board from "../../componenets/board";
 import { Calendar, Share2, Save, Plus, ArrowLeft } from "lucide-react";
@@ -42,8 +43,84 @@ export default function IndividualDashboardPage() {
 
   const router = useRouter();
   const params = useParams();
+  const searchParams = useSearchParams();
   const dashboardId = params.id as string;
   const { setPageName, clearPageName } = usePageName();
+  const netSuiteContext = useNetSuiteInstance();
+  const { selectInstance, instances, hasCheckedInstances, refreshInstances } =
+    netSuiteContext || {
+      selectInstance: () => {},
+      instances: [],
+      hasCheckedInstances: false,
+      refreshInstances: () => Promise.resolve(),
+    };
+
+  // Check if demo instance should be selected
+  const shouldUseDemoInstance = searchParams.get("demo") === "true";
+
+  // Create stable demo instance object (outside useEffect to prevent recreation)
+  const demoInstance = useMemo(
+    () => ({
+      id: "demo-instance",
+      netsuite_company: "Demo View",
+      netsuite_role: "demo-role",
+      netsuite_entity: "demo-entity",
+      created_at: "2024-01-01T00:00:00.000Z", // Fixed timestamp
+      updated_at: "2024-01-01T00:00:00.000Z", // Fixed timestamp
+    }),
+    []
+  );
+
+  // Handle demo instance selection when coming from shared board links
+  useEffect(() => {
+    if (shouldUseDemoInstance) {
+      console.log("🎯 Demo instance requested, selecting demo instance");
+
+      // Immediate action: Set localStorage for instant effect
+      localStorage.setItem("selectedNetSuiteInstanceId", "demo-instance");
+      console.log(
+        "⚡ Set localStorage immediately for instant demo instance selection"
+      );
+
+      console.log("⚡ Using stable demo instance object:", demoInstance);
+
+      // Use the context's selectInstance function immediately
+      console.log(
+        "✅ Selecting demo instance via context immediately:",
+        demoInstance
+      );
+      selectInstance(demoInstance);
+
+      // Trigger custom event immediately for other components
+      console.log("🔄 Triggering custom event for demo instance selection");
+      window.dispatchEvent(
+        new CustomEvent("netsuite-instance-changed", {
+          detail: { instanceId: "demo-instance", instance: demoInstance },
+        })
+      );
+
+      // Quick verification (reduced delay)
+      setTimeout(() => {
+        const currentSelection = localStorage.getItem(
+          "selectedNetSuiteInstanceId"
+        );
+        console.log("🔍 Verifying demo instance selection:", currentSelection);
+        if (currentSelection !== "demo-instance") {
+          console.log("⚠️ Demo instance not selected, retrying...");
+          localStorage.setItem("selectedNetSuiteInstanceId", "demo-instance");
+          selectInstance(demoInstance);
+        } else {
+          console.log("✅ Demo instance selection verified");
+        }
+      }, 50);
+
+      // Remove the demo parameter from URL to prevent infinite reload
+      const url = new URL(window.location.href);
+      url.searchParams.delete("demo");
+      window.history.replaceState({}, "", url.toString());
+      console.log("🧹 Cleaned URL, removed demo parameter");
+    }
+  }, [shouldUseDemoInstance, selectInstance, demoInstance]);
 
   // Set page name immediately for templates and saved boards
   useEffect(() => {
@@ -236,9 +313,7 @@ export default function IndividualDashboardPage() {
           template: foundTemplateData,
           templateType: foundTemplate,
         });
-        setPageName(
-          `Dashboard Management - Visual Board - ${foundTemplateData.name}`
-        );
+        setPageName(foundTemplateData.name);
 
         const templateDashboard: SavedBoard = {
           user_id: user?.id || "",
@@ -313,11 +388,7 @@ export default function IndividualDashboardPage() {
         });
       }
 
-      setPageName(
-        `Dashboard Management - Visual Board - ${
-          processedDashboard.board_name || "Untitled Board"
-        }`
-      );
+      setPageName(processedDashboard.board_name || "Untitled Board");
       setIsLoading(false);
     } catch (err: any) {
       console.error("Error loading dashboard:", err);
@@ -437,9 +508,7 @@ export default function IndividualDashboardPage() {
   // Update page name when dashboard data changes
   useEffect(() => {
     if (dashboard?.board_name) {
-      setPageName(
-        `Dashboard Management - Visual Board - ${dashboard.board_name}`
-      );
+      setPageName(dashboard.board_name);
     }
   }, [dashboard?.board_name, setPageName]);
 
@@ -654,9 +723,7 @@ export default function IndividualDashboardPage() {
                             </button>
                             <div className="flex items-center gap-2">
                               <h1 className="text-md sm:text-3xl font-bold text-foreground">
-                                {dashboard?.board_name
-                                  ? `Visual Board - ${dashboard.board_name}`
-                                  : "Visual Board"}
+                                {dashboard?.board_name || "Untitled Board"}
                               </h1>
                               <FeedbackButton
                                 feedbackType="page"

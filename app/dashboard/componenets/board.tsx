@@ -733,6 +733,17 @@ export default function Board({
   >("idle");
   const [publicLink, setPublicLink] = useState<string>("");
 
+  // Initialize boardData from dashboardData prop
+  useEffect(() => {
+    if (dashboardData && !boardData) {
+      console.log(
+        "📋 Initializing boardData from dashboardData:",
+        dashboardData
+      );
+      setBoardData(dashboardData);
+    }
+  }, [dashboardData, boardData]);
+
   // Unsaved changes tracking
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [lastSavedState, setLastSavedState] = useState<any>(null);
@@ -2862,13 +2873,21 @@ export default function Board({
       // First save the board if it doesn't have an ID
       let boardId = boardData?.id;
 
+      console.log("🔍 Current boardData:", boardData);
+      console.log("🔍 Board ID from boardData:", boardId);
+
       if (!boardId) {
+        console.log("⚠️ No board ID found, saving board first...");
         // Save the board first using the saveBoard function
         const savedBoard = await saveBoard();
         boardId = savedBoard.id;
+        console.log("💾 Board saved with ID:", boardId);
+      } else {
+        console.log("✅ Using existing board ID:", boardId);
       }
 
       // Make the board public
+      console.log("🔗 Making board public with boardId:", boardId);
       const response = await fetch("/api/saved-boards/public-toggle", {
         method: "POST",
         headers: {
@@ -2881,7 +2900,10 @@ export default function Board({
       });
 
       const result = await response.json();
+      console.log("🔗 Make public API response:", result);
+
       if (result.success) {
+        console.log("✅ Board made public successfully:", result.data);
         setBoardMadePublic(true);
         // Update board data with the new public key and public status
         const updatedBoardData = {
@@ -2889,6 +2911,7 @@ export default function Board({
           public_key: result.data.publicKey,
           is_public: true,
         };
+        console.log("📝 Updated board data:", updatedBoardData);
         setBoardData(updatedBoardData);
         setPublicLink(result.data.publicKey);
 
@@ -2896,11 +2919,13 @@ export default function Board({
         if (dashboardData) {
           dashboardData.is_public = true;
           dashboardData.public_key = result.data.publicKey;
+          console.log("📝 Updated dashboard data:", dashboardData);
         }
 
         // Don't close the popup - let user see the success message and copy link
         // setIsSharing(false);
       } else {
+        console.error("❌ Failed to make board public:", result.error);
         throw new Error(result.error || "Failed to make board public");
       }
     } catch (error) {

@@ -25,9 +25,17 @@ export async function login(formData: FormData) {
 
   revalidatePath("/", "layout");
 
-  // If login is successful, user already has an account and completed onboarding
-  // So redirect directly to post-onboarding (NetSuite account selection/creation)
-  redirect("/post-onboarding");
+  // Get redirect parameter from form data
+  const redirectTo = formData.get("redirect") as string;
+
+  // If a redirect URL is provided, use it; otherwise default to post-onboarding
+  if (redirectTo && redirectTo !== "/onboarding") {
+    redirect(redirectTo);
+  } else {
+    // If login is successful, user already has an account and completed onboarding
+    // So redirect directly to post-onboarding (NetSuite account selection/creation)
+    redirect("/post-onboarding");
+  }
 }
 
 export async function signup(formData: FormData) {
