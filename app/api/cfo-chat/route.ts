@@ -666,6 +666,7 @@ export async function POST(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
+      console.log('🔍 CFO Chat API - Unauthorized');
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
         { status: 401 }
