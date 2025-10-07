@@ -169,6 +169,7 @@ export default function ExpensesChartBlockComponent({
 
   // Update preview data when block changes or when contextFinancialData changes
   useEffect(() => {
+    if (editSidebarOpen) return;
     // Get chronologically sorted months for proper date range
     const getChronologicalMonths = () => {
       if (!contextFinancialData) return []
@@ -212,7 +213,7 @@ export default function ExpensesChartBlockComponent({
       frequency: 'month',
       metrics: getDefaultMetrics()
     })
-  }, [block, contextFinancialData])
+  }, [block, contextFinancialData, editSidebarOpen])
 
 
   const handleSaveEdit = () => {

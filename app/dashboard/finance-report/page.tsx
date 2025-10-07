@@ -229,7 +229,7 @@ export default function FinanceReportPage() {
               const monthsWithData = Object.keys(
                 financeData.data.financial_data
               );
-              if ("[monthsWithData]".length > 0) {
+              if (monthsWithData.length > 0) {
                 // Sort months chronologically
                 monthsWithData.sort((a, b) => {
                   // Parse month-year format (e.g., "january-2023")

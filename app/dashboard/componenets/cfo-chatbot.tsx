@@ -1518,7 +1518,7 @@ I have access to your synced financial data. Ask me anything about your finances
             </li>
           </ul>
         </>}
-        className={"hidden"}
+        className={ isDemoMode ? "hidden" : ""}
       >
         <div className="h-full flex">
           {/* Chat Sidebar */}
@@ -1536,7 +1536,7 @@ I have access to your synced financial data. Ask me anything about your finances
           />
 
           {/* Main Chat Area */}
-          <div className="flex-1 chat-container">
+          <div className="flex-1 chat-container flex flex-col h-full overflow-hidden">
             {/* Header */}
             <div className="flex-shrink-0 flex items-center justify-between px-6 pt-4 pb-4  border-gray-50 mobile-chat-header">
               <div className="flex items-center gap-3">
@@ -1600,7 +1600,7 @@ I have access to your synced financial data. Ask me anything about your finances
             </div>
 
             {/* Messages */}
-            <div className="chat-messages-area px-4 sm:px-6 space-y-4 sm:space-y-6">
+            <div className="chat-messages-area px-4 sm:px-6 space-y-4 sm:space-y-6 flex-1 overflow-y-auto">
               {messages.map((message, index) => {
                 // Find the corresponding user query for assistant messages
                 const getUserQuery = (messageIndex: number) => {
@@ -1875,7 +1875,7 @@ I have access to your synced financial data. Ask me anything about your finances
 
             {/* Input */}
             <div
-              className="chat-input-area p-4 safe-area-inset-bottom bg-transparent"
+              className="chat-input-area p-4 safe-area-inset-bottom bg-transparent flex-shrink-0"
               style={{
                 paddingBottom: isMobile
                   ? `${16 + safeAreaInsets.bottom}px`
