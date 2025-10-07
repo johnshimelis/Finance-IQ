@@ -8,6 +8,7 @@ import { AlertTriangle, Eye, Lock, Home, LogIn, UserPlus } from "lucide-react";
 import Board from "../../../componenets/board";
 import { BoardFinanceProvider } from "../../../componenets/BoardFinanceContext";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { createClient } from "@/utils/supabase/client";
 
 interface BoardData {
   id: string;
@@ -33,7 +34,9 @@ export default function PublicBoardPage() {
   const [boardData, setBoardData] = useState<BoardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [redirectTo, setRedirectTo] = window.location.pathname;
+  const [redirectTo, setRedirectTo] = useState(window.location.pathname);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [shouldLoadBoard, setShouldLoadBoard] = useState(false);
 
   // Handle navigation to ensure proper provider context
   const handleLoginClick = (e: React.MouseEvent) => {
@@ -74,7 +77,97 @@ export default function PublicBoardPage() {
     window.location.href = "/";
   };
 
+  // Check if user is authenticated and redirect to internal board URL
   useEffect(() => {
+    console.log(
+      "🚀 AUTH CHECK useEffect triggered for dashboard public board:",
+      publicKey
+    );
+    console.log("🚀 useEffect dependencies:", { publicKey, router });
+
+    const checkAuthAndRedirect = async () => {
+      try {
+        console.log(
+          "🔍 Checking authentication for dashboard public board:",
+          publicKey
+        );
+        const supabase = createClient();
+        console.log("📦 Supabase client created");
+
+        // Wait a bit for Supabase to initialize
+        await new Promise((resolve) => setTimeout(resolve, 100));
+
+        console.log("🔍 About to call supabase.auth.getUser()");
+        const {
+          data: { user },
+          error: authError,
+        } = await supabase.auth.getUser();
+
+        console.log("🔍 Auth result:", { user, authError });
+
+        console.log(
+          "👤 User authentication status:",
+          user ? "Logged in" : "Not logged in"
+        );
+        console.log("👤 User data:", user);
+
+        if (user) {
+          // User is logged in, fetch board ID and redirect to internal URL
+          try {
+            console.log("🔍 Fetching board ID for redirect...");
+            const response = await fetch(
+              `/api/boards/lookup?publicKey=${publicKey}&isPublic=true`
+            );
+            const result = await response.json();
+
+            console.log("📡 Board lookup response:", result);
+
+            if (result.success && result.data) {
+              const redirectUrl = result.data.useDemoInstance
+                ? `/dashboard/board/${result.data.boardId}?demo=true`
+                : `/dashboard/board/${result.data.boardId}`;
+              console.log("✅ Board found, redirecting to:", redirectUrl);
+              // Redirect to internal board URL
+              window.location.href = redirectUrl;
+              return;
+            } else {
+              console.log("❌ Board lookup failed:", result.error);
+            }
+          } catch (error) {
+            console.error("❌ Error fetching board ID for redirect:", error);
+          }
+        }
+
+        // If not authenticated or lookup failed, allow board loading
+        console.log("📄 Continuing with public view");
+        setIsCheckingAuth(false);
+        setShouldLoadBoard(true);
+      } catch (error) {
+        console.error("❌ Error checking authentication:", error);
+        console.error(
+          "❌ Error details:",
+          error instanceof Error ? error.message : String(error),
+          error instanceof Error ? error.stack : undefined
+        );
+        setIsCheckingAuth(false);
+        setShouldLoadBoard(true);
+      }
+    };
+
+    checkAuthAndRedirect();
+  }, [publicKey, router]);
+
+  useEffect(() => {
+    console.log(
+      "📋 BOARD LOADING useEffect triggered. shouldLoadBoard:",
+      shouldLoadBoard
+    );
+    if (!shouldLoadBoard) {
+      console.log("⏸️ Board loading skipped - waiting for auth check");
+      return;
+    }
+    console.log("✅ Board loading starting...");
+
     async function loadPublicBoard() {
       try {
         setIsLoading(true);
@@ -147,7 +240,8 @@ export default function PublicBoardPage() {
     };
   }, [clearPageName]);
 
-  if (isLoading) {
+  if (isLoading || isCheckingAuth) {
+    console.log("⏳ Showing loading screen");
     return <LoadingScreen />;
   }
 

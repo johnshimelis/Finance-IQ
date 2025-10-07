@@ -701,9 +701,13 @@ export default function Board({
   const [shareMode, setShareMode] = useState<"restricted" | "public">(
     "restricted"
   );
-  const [invitedUsers, setInvitedUsers] = useState([
-    { email: "", permission: "viewer" as const, status: "pending" as const },
-  ]);
+  const [invitedUsers, setInvitedUsers] = useState<
+    Array<{
+      email: string;
+      permission: "owner" | "editor" | "viewer";
+      status: "pending" | "sent" | "accepted" | "declined";
+    }>
+  >([{ email: "", permission: "viewer", status: "pending" }]);
   const [isSendingInvites, setIsSendingInvites] = useState(false);
   const [boardMadePublic, setBoardMadePublic] = useState(false);
   const [isLinkCopied, setIsLinkCopied] = useState(false);
@@ -1269,18 +1273,22 @@ export default function Board({
             // Upsert each invitee to board permissions
             const results = await Promise.all(
               shareDetail.invitedUsers.map(async (u: any) => {
+                console.log("🔐 Processing user permission:", u);
                 const payload = {
                   board_id: boardData.id,
                   grantee_email: u.email,
                   role:
-                    u.role === "owner"
+                    u.permission === "owner"
                       ? "owner"
-                      : u.role === "editor"
+                      : u.permission === "editor"
                       ? "editor"
                       : "viewer",
-                  can_edit: u.role === "owner" || u.role === "editor",
-                  can_duplicate: u.role === "owner" || u.role === "editor",
+                  can_edit:
+                    u.permission === "owner" || u.permission === "editor",
+                  can_duplicate:
+                    u.permission === "owner" || u.permission === "editor",
                 };
+                console.log("🔐 Permission payload:", payload);
 
                 const response = await fetch("/api/board-permissions", {
                   method: "POST",
@@ -2762,7 +2770,17 @@ export default function Board({
 
       const validUsers = invitedUsers
         .filter((u) => u.email.trim() !== "")
-        .map((u) => ({ email: u.email.trim(), role: u.permission }));
+        .map((u) => ({
+          email: u.email.trim(),
+          role:
+            u.permission === "owner"
+              ? "owner"
+              : u.permission === "editor"
+              ? "editor"
+              : "viewer",
+          can_edit: u.permission === "owner" || u.permission === "editor",
+          can_duplicate: u.permission === "owner" || u.permission === "editor",
+        }));
 
       // Get board ID
       let boardId = boardData?.id;
@@ -2797,14 +2815,18 @@ export default function Board({
       // Update board_shares table for each invited user
       const permissionPromises = validUsers.map(async (user) => {
         try {
+          const payload = {
+            board_id: boardId,
+            grantee_email: user.email,
+            role: user.role,
+            can_edit: user.can_edit,
+            can_duplicate: user.can_duplicate,
+          };
+
           const permissionRes = await fetch("/api/board-permissions", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              board_id: boardId,
-              grantee_email: user.email,
-              role: user.role,
-            }),
+            body: JSON.stringify(payload),
           });
 
           const permissionData = await permissionRes.json();

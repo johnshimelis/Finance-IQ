@@ -17,8 +17,6 @@ import {
   X,
   Menu,
   Crown,
-  ChevronDown,
-  ChevronUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FeedbackButton } from "@/components/ui/feedback-button";
@@ -49,20 +47,6 @@ export default function DashboardMetadataSidebar({
     email: string;
   } | null>(null);
   const [isLoadingOwner, setIsLoadingOwner] = useState(false);
-  const [isSubtypesExpanded, setIsSubtypesExpanded] = useState(false);
-
-  // Get subtypes from dashboard board_config
-  const getSubtypes = () => {
-    if (
-      dashboard.board_config?.selectedValues &&
-      Array.isArray(dashboard.board_config.selectedValues)
-    ) {
-      return dashboard.board_config.selectedValues;
-    }
-    return [];
-  };
-
-  const subtypes = getSubtypes();
 
   // Listen for custom event to open sidebar on mobile
   React.useEffect(() => {
@@ -243,20 +227,6 @@ export default function DashboardMetadataSidebar({
               </div>
             )}
 
-            {/* Subtypes Count */}
-            {subtypes.length > 0 && (
-              <div className="flex flex-col items-center space-y-2">
-                <div className="h-5 w-5 rounded-full bg-purple-100 dark:bg-purple-900/20 flex items-center justify-center">
-                  <span className="text-xs font-bold text-purple-600 dark:text-purple-400">
-                    {subtypes.length}
-                  </span>
-                </div>
-                <div className="text-xs text-muted-foreground text-center">
-                  subtypes
-                </div>
-              </div>
-            )}
-
             {/* Elements Count */}
             <div className="flex flex-col items-center space-y-2">
               <div className="h-5 w-5 rounded-full bg-blue-100 dark:bg-blue-900/20 flex items-center justify-center">
@@ -311,78 +281,6 @@ export default function DashboardMetadataSidebar({
                 {getDashboardTypeDisplay(dashboard.category)}
               </Badge>
             </div>
-
-            {/* Dashboard Subtypes */}
-            {subtypes.length > 0 && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="h-4 w-4 rounded-full bg-purple-100 dark:bg-purple-900/20 flex items-center justify-center">
-                      <span className="text-xs font-bold text-purple-600 dark:text-purple-400">
-                        {subtypes.length}
-                      </span>
-                    </div>
-                    <span className="text-sm font-medium text-foreground">
-                      {getDashboardTypeDisplay(dashboard.category)} Subtypes
-                    </span>
-                  </div>
-                  {subtypes.length > 5 && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setIsSubtypesExpanded(!isSubtypesExpanded)}
-                      className="h-6 w-6 p-0"
-                    >
-                      {isSubtypesExpanded ? (
-                        <ChevronUp className="h-3 w-3" />
-                      ) : (
-                        <ChevronDown className="h-3 w-3" />
-                      )}
-                    </Button>
-                  )}
-                </div>
-                <div className="space-y-1">
-                  {subtypes.length <= 5 || isSubtypesExpanded ? (
-                    // Show all subtypes
-                    subtypes.map(
-                      (
-                        subtype: { id: string; name: string },
-                        index: number
-                      ) => (
-                        <div
-                          key={index}
-                          className="text-xs text-muted-foreground bg-purple-50 dark:bg-purple-900/10 px-2 py-1 rounded border border-purple-200 dark:border-purple-800"
-                        >
-                          {subtype.name}
-                        </div>
-                      )
-                    )
-                  ) : (
-                    // Show first 5 subtypes with "and X more" indicator
-                    <>
-                      {subtypes
-                        .slice(0, 5)
-                        .map(
-                          (
-                            subtype: { id: string; name: string },
-                            index: number
-                          ) => (
-                            <div
-                              key={index}
-                              className="text-xs text-muted-foreground bg-purple-50 dark:bg-purple-900/10 px-2 py-1 rounded border border-purple-200 dark:border-purple-800"
-                            >
-                              {subtype.name}
-                            </div>
-                          )
-                        )}
-                      <div className="text-xs text-muted-foreground italic">
-                        and {subtypes.length - 5} more...
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-            )}
 
             {/* Filters/Subtypes */}
             {currentFilter && currentFilter.selectedValues.length > 0 && (

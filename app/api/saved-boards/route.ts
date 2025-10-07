@@ -92,27 +92,18 @@ export async function GET(request: NextRequest) {
       const isOwner = board.user_id === user.id;
       const isPublic = board.is_public;
 
-      if (!isOwner && !isPublic) {
-        // Check if user has been granted access through board_shares
-        const { data: share, error: shareError } = await supabase
-          .from("board_shares")
-          .select("*")
-          .eq("board_id", boardId)
-          .or(
-            `shared_with_user_id.eq.${user.id},shared_with_email.eq.${user.email}`
-          )
-          .single();
+      // First check if user has been granted access through board_shares
+      // This should take precedence over public access
+      const { data: share, error: shareError } = await supabase
+        .from("board_shares")
+        .select("*")
+        .eq("board_id", boardId)
+        .or(
+          `shared_with_user_id.eq.${user.id},shared_with_email.eq.${user.email}`
+        )
+        .single();
 
-        if (shareError || !share) {
-          return NextResponse.json(
-            {
-              success: false,
-              error: "Access denied",
-            },
-            { status: 403 }
-          );
-        }
-
+      if (!shareError && share) {
         // User has access through sharing, add permission data
         const boardWithPermissions = {
           ...board,
@@ -129,6 +120,17 @@ export async function GET(request: NextRequest) {
           success: true,
           data: boardWithPermissions,
         });
+      }
+
+      // If no share found and not owner, check if board is public
+      if (!isOwner && !isPublic) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Access denied",
+          },
+          { status: 403 }
+        );
       }
 
       // User is owner or board is public
