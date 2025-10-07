@@ -2,8 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import axios from "axios";
 
+// Global counter for API token refresh calls
+let apiRefreshCount = 0;
+
 // NetSuite automatic token refresh endpoint
 export async function POST(request: NextRequest) {
+  apiRefreshCount++;
+  const timestamp = new Date().toISOString();
+  console.log(
+    `🔄 [API] NetSuite token refresh API call #${apiRefreshCount} at ${timestamp}`
+  );
+
   try {
     // Get current user
     const supabase = await createClient();
@@ -13,17 +22,32 @@ export async function POST(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
+      console.log(
+        `❌ [API] Auth error in refresh #${apiRefreshCount}:`,
+        authError?.message
+      );
       return NextResponse.json(
         { success: false, error: "User authentication required" },
         { status: 401 }
       );
     }
 
+    console.log(
+      `👤 [API] User authenticated for refresh #${apiRefreshCount}: ${user.id}`
+    );
+
     // Get instance ID and force flag from request body
     const body = await request.json();
     const { instanceId, force = false } = body;
 
+    console.log(
+      `🔍 [API] Refresh #${apiRefreshCount} - instanceId: ${instanceId}, force: ${force}`
+    );
+
     if (!instanceId) {
+      console.log(
+        `❌ [API] No instance ID provided for refresh #${apiRefreshCount}`
+      );
       return NextResponse.json(
         { success: false, error: "Instance ID required" },
         { status: 400 }
@@ -72,7 +96,9 @@ export async function POST(request: NextRequest) {
 
     // If token doesn't need refresh yet and not forced, return current token
     if (!shouldRefreshToken) {
-      console.log("Token does not need refresh, returning current token");
+      console.log(
+        `ℹ️ [API] Token does not need refresh #${apiRefreshCount}, returning current token`
+      );
       return NextResponse.json({
         success: true,
         data: {
@@ -85,18 +111,28 @@ export async function POST(request: NextRequest) {
     }
 
     // Refresh the access token
+    console.log(
+      `🔄 [API] Attempting to refresh NetSuite token #${apiRefreshCount} for company: ${tokenData.netsuite_company}`
+    );
     const refreshResult = await refreshAccessToken(
       tokenData.refresh_token,
       tokenData.netsuite_company
     );
 
     if (!refreshResult.success) {
-      console.error("Token refresh failed:", refreshResult.error);
+      console.error(
+        `❌ [API] Token refresh failed #${apiRefreshCount}:`,
+        refreshResult.error
+      );
       return NextResponse.json(
         { success: false, error: "Token refresh failed" },
         { status: 500 }
       );
     }
+
+    console.log(
+      `✅ [API] NetSuite token refresh successful #${apiRefreshCount}`
+    );
 
     // Update tokens in database
     const { error: updateError } = await supabase
@@ -112,7 +148,10 @@ export async function POST(request: NextRequest) {
       .eq("id", tokenData.id);
 
     if (updateError) {
-      console.error("Failed to update tokens:", updateError);
+      console.error(
+        `❌ [API] Failed to update tokens #${apiRefreshCount}:`,
+        updateError
+      );
       return NextResponse.json(
         { success: false, error: "Failed to update tokens" },
         { status: 500 }
@@ -120,10 +159,7 @@ export async function POST(request: NextRequest) {
     }
 
     console.log(
-      "Token refreshed successfully for user:",
-      user.id,
-      "instance:",
-      instanceId
+      `✅ [API] Tokens updated successfully in database for refresh #${apiRefreshCount} - user: ${user.id}, instance: ${instanceId}`
     );
 
     return NextResponse.json({
@@ -136,8 +172,11 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error: any) {
-    console.error("Token refresh endpoint error:", error);
-    console.error("Error details:", {
+    console.error(
+      `❌ [API] Token refresh endpoint error #${apiRefreshCount}:`,
+      error
+    );
+    console.error(`❌ [API] Error details #${apiRefreshCount}:`, {
       message: error.message,
       stack: error.stack,
       name: error.name,

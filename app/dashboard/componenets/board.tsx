@@ -70,6 +70,7 @@ import {
   Loader2,
   AlertCircle,
   Command,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useBoardFinanceContext } from "./BoardFinanceContext";
@@ -710,6 +711,7 @@ export default function Board({
   >([{ email: "", permission: "viewer", status: "pending" }]);
   const [isSendingInvites, setIsSendingInvites] = useState(false);
   const [boardMadePublic, setBoardMadePublic] = useState(false);
+  const [invitesSent, setInvitesSent] = useState(false);
   const [isLinkCopied, setIsLinkCopied] = useState(false);
   const [commandPalettePosition, setCommandPalettePosition] = useState({
     x: 0,
@@ -2879,7 +2881,7 @@ export default function Board({
       }
 
       // alert(`Invites sent to ${validUsers.length} people`);
-      setIsSharing(false);
+      setInvitesSent(true);
     } catch (error) {
       console.error("Error sending invites:", error);
       // alert('Failed to send invites');
@@ -2968,6 +2970,7 @@ export default function Board({
       setShareMode("restricted");
       setInvitedUsers([{ email: "", permission: "viewer", status: "pending" }]);
       setBoardMadePublic(false);
+      setInvitesSent(false);
     }
   };
 
@@ -4352,6 +4355,20 @@ export default function Board({
                   </div>
                 )}
 
+                {/* Success Message for Private Invites */}
+                {invitesSent && (
+                  <div className="mb-6">
+                    <Alert className="border-green-200 dark:border-green-800 dark:border-green-800 bg-green-50 dark:bg-green-900/20">
+                      <Users className="h-4 w-4 text-green-600 dark:text-green-400" />
+                      <AlertDescription className="text-green-800 dark:text-green-300 dark:text-green-300">
+                        <strong>Success!</strong> Invites have been sent
+                        successfully. Invited users will receive an email with
+                        access to the board.
+                      </AlertDescription>
+                    </Alert>
+                  </div>
+                )}
+
                 {/* User Management Section - Only show for restricted mode. */}
                 {shareMode === "restricted" && (
                   <div className="mb-6">
@@ -4459,6 +4476,15 @@ export default function Board({
                 {/* Action Buttons */}
                 <div className="flex justify-end gap-3">
                   {shareMode === "public" && boardMadePublic ? (
+                    <>
+                      <Button onClick={closeSharePopup} variant="outline">
+                        Close
+                      </Button>
+                      <Button onClick={closeSharePopup} variant="default">
+                        Done
+                      </Button>
+                    </>
+                  ) : shareMode === "restricted" && invitesSent ? (
                     <>
                       <Button onClick={closeSharePopup} variant="outline">
                         Close
