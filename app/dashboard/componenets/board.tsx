@@ -111,6 +111,12 @@ interface BoardProps {
   isTemplate?: boolean;
   templateData?: any;
   dashboardData?: any;
+  userPermissions?: {
+    can_edit: boolean;
+    can_view: boolean;
+    can_duplicate: boolean;
+    can_share: boolean;
+  };
 }
 
 // Extended block option interface to include disabled state and size constraints
@@ -664,6 +670,12 @@ export default function Board({
   isTemplate = false,
   templateData = null,
   dashboardData = null,
+  userPermissions = {
+    can_edit: true,
+    can_view: true,
+    can_duplicate: true,
+    can_share: true,
+  },
 }: BoardProps = {}) {
   const router = useRouter();
   const {
@@ -700,13 +712,6 @@ export default function Board({
     y: 0,
   });
 
-  // Initialize sharing state based on dashboard data
-  useEffect(() => {
-    if (dashboardData?.is_public) {
-      setBoardMadePublic(true);
-      setShareMode("public");
-    }
-  }, [dashboardData?.is_public]);
   const [hasInitialized, setHasInitialized] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [gridKey, setGridKey] = useState(0); // Force grid re-render when needed
@@ -738,6 +743,10 @@ export default function Board({
   const [localIsPublicView, setLocalIsPublicView] = useState(isPublicView);
   const [localPublicBoardData, setLocalPublicBoardData] =
     useState(publicBoardData);
+
+  // Determine if user can edit based on permissions and view mode
+  const canUserEdit =
+    userPermissions.can_edit && !localIsPublicView && !isTemplate;
 
   // Save modal state for templates
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -840,8 +849,8 @@ export default function Board({
         minH,
         maxW,
         maxH,
-        isDraggable: !localIsPublicView && !(isTemplate && showSaveModal),
-        isResizable: !localIsPublicView && !(isTemplate && showSaveModal),
+        isDraggable: canUserEdit && !(isTemplate && showSaveModal),
+        isResizable: canUserEdit && !(isTemplate && showSaveModal),
         // Enhanced resize configuration
       };
     });
@@ -869,7 +878,7 @@ export default function Board({
 
   // Save board function
   const saveBoard = async () => {
-    if (localIsPublicView) return; // Don't save in public view
+    if (localIsPublicView || !canUserEdit) return; // Don't save in public view or if user can't edit
 
     // If this is a template, show save modal first
     if (isTemplate && templateData) {
@@ -2009,7 +2018,8 @@ export default function Board({
     if (!hasInitialized && elements.length === 0) {
       if (
         (localIsPublicView && (localPublicBoardData || initialElements)) ||
-        (isTemplate && initialElements)
+        (isTemplate && initialElements) ||
+        (initialElements && initialElements.length > 0) // Handle shared dashboards with initialElements
       ) {
         const boardElements =
           initialElements || localPublicBoardData?.elements || [];
@@ -2085,6 +2095,7 @@ export default function Board({
     if (
       !localIsPublicView &&
       !isTemplate &&
+      !initialElements && // Don't load saved board if initialElements are provided
       selectedInstance?.id &&
       !hasInitialized &&
       elements.length === 0
@@ -2095,6 +2106,7 @@ export default function Board({
     selectedInstance?.id,
     localIsPublicView,
     isTemplate,
+    initialElements,
     hasInitialized,
     elements.length,
     loadUserSavedBoard,
@@ -2947,8 +2959,8 @@ export default function Board({
   // Command palette keyboard event handler
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Only trigger on / key when not in an input field and not in public view mode
-      if (e.key === "/" && !isCommandPaletteOpen && !localIsPublicView) {
+      // Only trigger on / key when not in an input field and user can edit
+      if (e.key === "/" && !isCommandPaletteOpen && canUserEdit) {
         const target = e.target as HTMLElement;
         if (target.tagName !== "INPUT" && target.tagName !== "TEXTAREA") {
           e.preventDefault();
@@ -2964,8 +2976,8 @@ export default function Board({
         }
       }
 
-      // Save shortcut (Ctrl+S) when not in public view mode
-      if (e.ctrlKey && e.key === "s" && !localIsPublicView) {
+      // Save shortcut (Ctrl+S) when user can edit
+      if (e.ctrlKey && e.key === "s" && canUserEdit) {
         const target = e.target as HTMLElement;
         if (target.tagName !== "INPUT" && target.tagName !== "TEXTAREA") {
           e.preventDefault();
@@ -3583,6 +3595,20 @@ export default function Board({
 
         {/* Main Board Area */}
         <div className="p-6">
+          {/* View-Only Mode Banner */}
+          {!canUserEdit && !localIsPublicView && (
+            <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+              <div className="flex items-center gap-2">
+                <Eye className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                <span className="text-sm font-medium text-amber-800 dark:text-amber-200">
+                  View-Only Mode
+                </span>
+                <span className="text-sm text-amber-700 dark:text-amber-300">
+                  You can view this dashboard but cannot make changes.
+                </span>
+              </div>
+            </div>
+          )}
           {/* Save Status Indicator - Commented out */}
           {/* {!localIsPublicView && (
             <div className="mb-4 p-3 border rounded-lg">
@@ -3822,8 +3848,8 @@ export default function Board({
                       onResizeStop={handleResizeStop}
                       onDragStart={handleDragStart}
                       onDragStop={handleDragStop}
-                      isDraggable={true}
-                      isResizable={true}
+                      isDraggable={canUserEdit}
+                      isResizable={canUserEdit}
                       resizeHandles={[
                         "se",
                         "sw",
@@ -3875,7 +3901,7 @@ export default function Board({
                                     <Edit3 className="h-3 w-3" />
                                   </Button>
                                 )} */}
-                                {!localIsPublicView && (
+                                {canUserEdit && (
                                   <>
                                     <div
                                       onClick={(e) => {
@@ -4073,7 +4099,7 @@ export default function Board({
         </div>
 
         {/* Enhanced Add Element Modal - Matching Report Editor */}
-        {isAddingElement && !localIsPublicView && (
+        {isAddingElement && canUserEdit && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
             <div className="bg-card rounded-lg p-6 max-w-4xl w-full mx-4 max-h-[90vh] overflow-hidden">
               <div className="flex items-center justify-between mb-4">
@@ -4215,7 +4241,7 @@ export default function Board({
         )}
 
         {/* Share Board Modal */}
-        {isSharing && !localIsPublicView && (
+        {isSharing && canUserEdit && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div className="w-[700px] max-w-[90vw] mx-4 bg-card shadow-2xl border-2 border-blue-200 dark:border-blue-800 dark:border-blue-400 rounded-lg">
               <div className="p-6">
@@ -4446,7 +4472,7 @@ export default function Board({
         )}
 
         {/* Delete Confirmation Modal */}
-        {deleteConfirmation.isOpen && !localIsPublicView && (
+        {deleteConfirmation.isOpen && canUserEdit && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
             <div className="bg-card rounded-lg p-6 max-w-md w-full mx-4 shadow-xl border border-border">
               <div className="flex items-center space-x-3 mb-4">

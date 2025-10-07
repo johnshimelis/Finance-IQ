@@ -89,19 +89,70 @@ export async function GET(request: NextRequest) {
       }
 
       // Check if user can access this board
-      if (board.user_id !== user.id && !board.is_public) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: "Access denied",
+      const isOwner = board.user_id === user.id;
+      const isPublic = board.is_public;
+
+      if (!isOwner && !isPublic) {
+        // Check if user has been granted access through board_shares
+        const { data: share, error: shareError } = await supabase
+          .from("board_shares")
+          .select("*")
+          .eq("board_id", boardId)
+          .or(
+            `shared_with_user_id.eq.${user.id},shared_with_email.eq.${user.email}`
+          )
+          .single();
+
+        if (shareError || !share) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: "Access denied",
+            },
+            { status: 403 }
+          );
+        }
+
+        // User has access through sharing, add permission data
+        const boardWithPermissions = {
+          ...board,
+          user_permission: {
+            role: share.can_edit ? "editor" : "viewer",
+            can_share: share.can_duplicate || false,
+            can_edit: share.can_edit || false,
+            can_duplicate: share.can_duplicate || false,
           },
-          { status: 403 }
-        );
+          is_shared: true,
+        };
+
+        return NextResponse.json({
+          success: true,
+          data: boardWithPermissions,
+        });
       }
+
+      // User is owner or board is public
+      const boardWithPermissions = {
+        ...board,
+        user_permission: isOwner
+          ? {
+              role: "owner" as const,
+              can_share: true,
+              can_edit: true,
+              can_duplicate: true,
+            }
+          : {
+              role: "viewer" as const,
+              can_share: false,
+              can_edit: false,
+              can_duplicate: false,
+            },
+        is_shared: !isOwner,
+      };
 
       return NextResponse.json({
         success: true,
-        data: board,
+        data: boardWithPermissions,
       });
     }
 

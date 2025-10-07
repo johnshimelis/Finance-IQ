@@ -1175,6 +1175,19 @@ export default function IndividualDashboardPage() {
                             isTemplate={isTemplate}
                             templateData={templateData}
                             dashboardData={dashboard}
+                            userPermissions={
+                              dashboard.user_permission
+                                ? {
+                                    can_edit:
+                                      dashboard.user_permission.can_edit,
+                                    can_view: true, // All users can view if they have access
+                                    can_duplicate:
+                                      dashboard.user_permission.can_duplicate,
+                                    can_share:
+                                      dashboard.user_permission.can_share,
+                                  }
+                                : undefined
+                            }
                           />
                         </BoardFinanceProvider>
                       </div>

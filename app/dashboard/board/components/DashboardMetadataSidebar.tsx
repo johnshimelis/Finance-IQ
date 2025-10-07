@@ -95,18 +95,18 @@ export default function DashboardMetadataSidebar({
               email: userData.email || "No email available",
             });
           } else {
-            // Fallback if API call fails
+            // Fallback if API call fails - show a generic message
             setOwnerInfo({
-              name: "Unknown User",
-              email: "No email available",
+              name: "Dashboard Owner",
+              email: "Owner information unavailable",
             });
           }
         } catch (error) {
           console.error("Error fetching owner info:", error);
-          // Fallback if API call fails
+          // Fallback if API call fails - show a generic message
           setOwnerInfo({
-            name: "Unknown User",
-            email: "No email available",
+            name: "Dashboard Owner",
+            email: "Owner information unavailable",
           });
         } finally {
           setIsLoadingOwner(false);
