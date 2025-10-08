@@ -529,6 +529,29 @@ export default function IndividualDashboardPage() {
     };
   }, [navigateWithGuard, hasUnsavedChanges]);
 
+  // Listen for dashboard filters updated events
+  useEffect(() => {
+    const handleDashboardFiltersUpdated = (event: CustomEvent) => {
+      console.log(
+        "📢 Dashboard page received dashboard-filters-updated event",
+        event.detail
+      );
+      // Reload the dashboard to get the updated data
+      loadDashboard();
+    };
+
+    window.addEventListener(
+      "dashboard-filters-updated",
+      handleDashboardFiltersUpdated as EventListener
+    );
+    return () => {
+      window.removeEventListener(
+        "dashboard-filters-updated",
+        handleDashboardFiltersUpdated as EventListener
+      );
+    };
+  }, [loadDashboard]);
+
   // Add a more robust time window update mechanism
   // Note: This now works with filtered data from BoardFinanceContext
   const updateTimeWindowFromBoardData = useCallback(() => {

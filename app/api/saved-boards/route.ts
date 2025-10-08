@@ -612,7 +612,7 @@ export async function PUT(request: NextRequest) {
 
     console.log("[API /api/saved-boards][PUT] auth user =", user.id);
 
-    // Check if user owns this board
+    // Check if user owns this board or has edit permissions
     const { data: existingBoard, error: fetchError } = await supabase
       .from("saved_boards")
       .select("user_id")
@@ -629,11 +629,30 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    if (existingBoard.user_id !== user.id) {
+    const isOwner = existingBoard.user_id === user.id;
+    let canEdit = isOwner;
+
+    // If not owner, check for shared board permissions
+    if (!isOwner) {
+      const { data: share, error: shareError } = await supabase
+        .from("board_shares")
+        .select("can_edit")
+        .eq("board_id", boardId)
+        .or(
+          `shared_with_user_id.eq.${user.id},shared_with_email.eq.${user.email}`
+        )
+        .single();
+
+      if (!shareError && share) {
+        canEdit = share.can_edit || false;
+      }
+    }
+
+    if (!canEdit) {
       return NextResponse.json(
         {
           success: false,
-          error: "Access denied",
+          error: "Access denied - insufficient permissions",
         },
         { status: 403 }
       );
@@ -667,6 +686,8 @@ export async function PUT(request: NextRequest) {
       mappedUpdateData.layout_config = updateData.layoutConfig;
     if (updateData.instanceId !== undefined)
       mappedUpdateData.instance_id = updateData.instanceId;
+    if (updateData.category !== undefined)
+      mappedUpdateData.category = updateData.category;
     if (updateData.is_public !== undefined)
       mappedUpdateData.is_public = updateData.is_public;
     if (updateData.is_template !== undefined)
@@ -687,7 +708,6 @@ export async function PUT(request: NextRequest) {
       .from("saved_boards")
       .update(mappedUpdateData)
       .eq("id", boardId)
-      .eq("user_id", user.id) // Extra safety check
       .select()
       .single();
 
