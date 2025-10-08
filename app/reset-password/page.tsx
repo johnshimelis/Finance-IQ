@@ -1,7 +1,8 @@
-"use client"
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import TestimonialBubble from "@/components/TestimonialBubble";
 import { resetPassword } from "@/app/(auth)/actions";
 import { useState, useEffect } from "react";
@@ -15,22 +16,22 @@ export default function ResetPasswordPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
-  
+
   // Check if user is authenticated for password reset
   useEffect(() => {
     const checkSession = async () => {
       const supabase = createClient();
-      const { data } = await supabase.auth.getSession();     
-      
+      const { data } = await supabase.auth.getSession();
+
       if (data.session) {
         setIsAuthenticated(true);
       } else {
         // If no session, redirect to forgot password
-        router.push('/forgot-password');
+        router.push("/forgot-password");
       }
       setIsLoading(false);
     };
-    
+
     checkSession();
   }, [router]);
 
@@ -54,7 +55,7 @@ export default function ResetPasswordPage() {
     }
 
     const result = await resetPassword(formData);
-    
+
     if (result?.error) {
       setError(result.error);
     } else if (result?.success) {
@@ -98,8 +99,8 @@ export default function ResetPasswordPage() {
               {isSuccess ? "Password Updated" : "Create New Password"}
             </h1>
             <p className="text-muted-foreground">
-              {isSuccess 
-                ? "Your password has been successfully updated" 
+              {isSuccess
+                ? "Your password has been successfully updated"
                 : "Please enter your new password"}
             </p>
           </div>
@@ -124,9 +125,8 @@ export default function ResetPasswordPage() {
               )}
               <form className="space-y-4" action={handleResetPassword}>
                 <div>
-                  <Input
+                  <PasswordInput
                     name="password"
-                    type="password"
                     placeholder="New Password"
                     className="border-border rounded-md p-3 h-12 w-full"
                     required
@@ -134,9 +134,8 @@ export default function ResetPasswordPage() {
                 </div>
 
                 <div>
-                  <Input
+                  <PasswordInput
                     name="confirmPassword"
-                    type="password"
                     placeholder="Confirm New Password"
                     className="border-border rounded-md p-3 h-12 w-full"
                     required
@@ -191,4 +190,4 @@ export default function ResetPasswordPage() {
       </div>
     </div>
   );
-} 
+}

@@ -70,19 +70,11 @@ export async function GET(request: NextRequest) {
 
       let query = supabase.from("saved_boards").select("*").eq("id", boardId);
 
-      // Add instance filter - be strict about instance matching
-      if (instanceId) {
-        // Only return boards that match the specific instance
-        query = query.eq("instance_id", instanceId);
-      } else {
-        // Only return boards that have no instance_id (legacy boards)
-        query = query.is("instance_id", null);
-      }
+      // First, try to get the board without instance filtering to check if it's public
+      const { data: boardCheck, error: checkError } = await query.single();
 
-      const { data: board, error } = await query.single();
-
-      if (error) {
-        if (error.code === "PGRST116") {
+      if (checkError) {
+        if (checkError.code === "PGRST116") {
           return NextResponse.json(
             {
               success: false,
@@ -93,7 +85,7 @@ export async function GET(request: NextRequest) {
         }
         console.error(
           "[API /api/saved-boards][GET] error fetching board:",
-          error.message
+          checkError.message
         );
         return NextResponse.json(
           {
@@ -102,6 +94,56 @@ export async function GET(request: NextRequest) {
           },
           { status: 500 }
         );
+      }
+
+      let board;
+
+      // If the board is public, allow access regardless of instance
+      if (boardCheck.is_public) {
+        console.log("[API /api/saved-boards][GET] Public board access granted");
+        // Return the board data directly
+        board = boardCheck;
+      } else {
+        // For private boards, apply instance filtering
+        console.log(
+          "[API /api/saved-boards][GET] Private board, applying instance filter"
+        );
+
+        // Add instance filter - be strict about instance matching
+        if (instanceId) {
+          // Only return boards that match the specific instance
+          query = query.eq("instance_id", instanceId);
+        } else {
+          // Only return boards that have no instance_id (legacy boards)
+          query = query.is("instance_id", null);
+        }
+
+        const { data: boardData, error } = await query.single();
+
+        if (error) {
+          if (error.code === "PGRST116") {
+            return NextResponse.json(
+              {
+                success: false,
+                error: "Board not found",
+              },
+              { status: 404 }
+            );
+          }
+          console.error(
+            "[API /api/saved-boards][GET] error fetching board:",
+            error.message
+          );
+          return NextResponse.json(
+            {
+              success: false,
+              error: "Failed to fetch board",
+            },
+            { status: 500 }
+          );
+        }
+
+        board = boardData;
       }
 
       // Check if user can access this board
@@ -207,18 +249,20 @@ export async function GET(request: NextRequest) {
         is_shared: !isOwner,
       };
 
-      // For owners, fetch financial data to get time frame information
+      // For owners and public boards, fetch financial data to get time frame information
       let financialDataMetadata = null;
-      if (isOwner && board.instance_id) {
+      if ((isOwner || isPublic) && board.instance_id) {
         try {
           console.log(
-            "🔍 Fetching financial data for owner's board time frame"
+            `🔍 Fetching financial data for ${
+              isOwner ? "owner's" : "public"
+            } board time frame`
           );
           const { getFinancialDataForUser } = await import(
             "@/app/lib/supabase"
           );
           const financialData = await getFinancialDataForUser(
-            user.id,
+            board.user_id, // Use board owner's ID for financial data
             board.instance_id
           );
 
@@ -230,7 +274,9 @@ export async function GET(request: NextRequest) {
               last_updated: financialData.last_updated,
             };
             console.log(
-              "🔍 Owner's financial data metadata:",
+              `🔍 ${
+                isOwner ? "Owner's" : "Public board"
+              } financial data metadata:`,
               financialDataMetadata
             );
           }

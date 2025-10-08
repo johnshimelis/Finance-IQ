@@ -2,6 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { signup } from "../actions";
 import { useState, useEffect, Suspense } from "react";
@@ -88,9 +89,8 @@ function SignUpForm() {
               required
             />
 
-            <Input
+            <PasswordInput
               name="password"
-              type="password"
               placeholder="Password"
               className="border-border rounded-md p-3 h-12 w-full"
               disabled={isSubmitting}
