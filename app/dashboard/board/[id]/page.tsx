@@ -39,6 +39,11 @@ export default function IndividualDashboardPage() {
   const [templateData, setTemplateData] = useState<any>(null);
   const [initialFilter, setInitialFilter] = useState<any>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [originalDashboardState, setOriginalDashboardState] = useState<{
+    elements: any[];
+    periodConfig: any;
+    layoutConfig: any;
+  } | null>(null);
 
   const router = useRouter();
   const params = useParams();
@@ -46,13 +51,19 @@ export default function IndividualDashboardPage() {
   const dashboardId = params.id as string;
   const { setPageName, clearPageName } = usePageName();
   const netSuiteContext = useNetSuiteInstance();
-  const { selectInstance, instances, hasCheckedInstances, refreshInstances } =
-    netSuiteContext || {
-      selectInstance: () => {},
-      instances: [],
-      hasCheckedInstances: false,
-      refreshInstances: () => Promise.resolve(),
-    };
+  const {
+    selectedInstance,
+    selectInstance,
+    instances,
+    hasCheckedInstances,
+    refreshInstances,
+  } = netSuiteContext || {
+    selectedInstance: null,
+    selectInstance: () => {},
+    instances: [],
+    hasCheckedInstances: false,
+    refreshInstances: () => Promise.resolve(),
+  };
 
   // Check if demo instance should be selected
   const shouldUseDemoInstance = searchParams.get("demo") === "true";
@@ -62,16 +73,6 @@ export default function IndividualDashboardPage() {
     // Initialize from URL parameter immediately to prevent flash of edit buttons
     return searchParams.get("publicLink") === "true";
   });
-
-  // Clean up the publicLink parameter from URL after processing
-  useEffect(() => {
-    if (isFromPublicLink) {
-      // Clean up the publicLink parameter from URL
-      const url = new URL(window.location.href);
-      url.searchParams.delete("publicLink");
-      window.history.replaceState({}, "", url.toString());
-    }
-  }, [isFromPublicLink]);
 
   // Create stable demo instance object (outside useEffect to prevent recreation)
   const demoInstance = useMemo(
@@ -165,11 +166,10 @@ export default function IndividualDashboardPage() {
   } = useUnsavedChangesGuard({
     hasUnsavedChanges,
     onSave: async () => {
-      // Trigger save board event
+      // Trigger save board event and continue immediately
       const event = new CustomEvent("save-board");
       window.dispatchEvent(event);
-      // Wait a bit for the save to complete
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      // Don't wait - let the save happen in the background
     },
     onDiscard: () => {
       // Reset unsaved changes state
@@ -378,12 +378,31 @@ export default function IndividualDashboardPage() {
         }
 
         setDashboard(templateDashboard);
+
+        // Capture original dashboard state for reset functionality (templates)
+        setOriginalDashboardState({
+          elements: JSON.parse(
+            JSON.stringify(templateDashboard.elements || [])
+          ),
+          periodConfig: JSON.parse(
+            JSON.stringify(templateDashboard.period_config || {})
+          ),
+          layoutConfig: JSON.parse(
+            JSON.stringify(templateDashboard.layout_config || {})
+          ),
+        });
+
         setIsLoading(false);
         return;
       }
 
-      // Not a template ID, try to fetch from database
-      const response = await fetch(`/api/saved-boards?boardId=${dashboardId}`);
+      // Not a template ID, try to fetch from database with instance filter
+      const instanceId = selectedInstance?.id;
+      const response = await fetch(
+        `/api/saved-boards?boardId=${dashboardId}${
+          instanceId ? `&instanceId=${instanceId}` : ""
+        }`
+      );
       const data = await response.json();
 
       if (!data.success) {
@@ -409,6 +428,17 @@ export default function IndividualDashboardPage() {
       setIsTemplate(false);
       setTemplateData(null);
       setDashboard(processedDashboard);
+
+      // Capture original dashboard state for reset functionality
+      setOriginalDashboardState({
+        elements: JSON.parse(JSON.stringify(processedDashboard.elements || [])),
+        periodConfig: JSON.parse(
+          JSON.stringify(processedDashboard.period_config || {})
+        ),
+        layoutConfig: JSON.parse(
+          JSON.stringify(processedDashboard.layout_config || {})
+        ),
+      });
 
       // Set initial filter if dashboard has filter configuration
       if (processedDashboard.board_config?.selectedValues) {
@@ -437,7 +467,7 @@ export default function IndividualDashboardPage() {
       setError(err.message || "Failed to load dashboard");
       setIsLoading(false);
     }
-  }, [dashboardId, processDashboardElements]);
+  }, [dashboardId, processDashboardElements, selectedInstance?.id]);
 
   // Listen for public view toggle events
   useEffect(() => {
@@ -497,6 +527,29 @@ export default function IndividualDashboardPage() {
       );
     };
   }, [navigateWithGuard, hasUnsavedChanges]);
+
+  // Listen for dashboard filters updated events
+  useEffect(() => {
+    const handleDashboardFiltersUpdated = (event: CustomEvent) => {
+      console.log(
+        "📢 Dashboard page received dashboard-filters-updated event",
+        event.detail
+      );
+      // Reload the dashboard to get the updated data
+      loadDashboard();
+    };
+
+    window.addEventListener(
+      "dashboard-filters-updated",
+      handleDashboardFiltersUpdated as EventListener
+    );
+    return () => {
+      window.removeEventListener(
+        "dashboard-filters-updated",
+        handleDashboardFiltersUpdated as EventListener
+      );
+    };
+  }, [loadDashboard]);
 
   // Add a more robust time window update mechanism
   // Note: This now works with filtered data from BoardFinanceContext
@@ -1390,6 +1443,7 @@ export default function IndividualDashboardPage() {
                             isTemplate={isTemplate}
                             templateData={templateData}
                             dashboardData={dashboard}
+                            originalDashboardState={originalDashboardState}
                             userPermissions={
                               dashboard.user_permission
                                 ? {

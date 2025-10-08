@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { X, ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { X, ArrowLeft, ArrowRight, Check, AlertCircle } from "lucide-react";
 import MultiSelectTableValueSelector from "./MultiSelectTableValueSelector";
 import ComponentSelector from "./ComponentSelector";
 import { createClient } from "@/utils/supabase/client";
@@ -67,9 +67,73 @@ export default function EnhancedCreateDashboardModal({
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
+  const [nameValidation, setNameValidation] = useState<{
+    isValidating: boolean;
+    isDuplicate: boolean;
+    isValid: boolean;
+  }>({
+    isValidating: false,
+    isDuplicate: false,
+    isValid: false,
+  });
 
   const router = useRouter();
   const { selectedInstance } = useNetSuiteInstance();
+
+  // Debounced name validation
+  useEffect(() => {
+    const validateName = async () => {
+      if (!dashboardData.dashboardName.trim() || !userId) {
+        setNameValidation({
+          isValidating: false,
+          isDuplicate: false,
+          isValid: false,
+        });
+        return;
+      }
+
+      setNameValidation((prev) => ({ ...prev, isValidating: true }));
+
+      try {
+        const response = await fetch("/api/saved-boards/check-name", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            boardName: dashboardData.dashboardName.trim(),
+            excludeId: duplicateId, // Exclude current board when duplicating
+          }),
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          setNameValidation({
+            isValidating: false,
+            isDuplicate: result.isDuplicate,
+            isValid: !result.isDuplicate,
+          });
+        } else {
+          setNameValidation({
+            isValidating: false,
+            isDuplicate: false,
+            isValid: false,
+          });
+        }
+      } catch (error) {
+        console.error("Error validating name:", error);
+        setNameValidation({
+          isValidating: false,
+          isDuplicate: false,
+          isValid: false,
+        });
+      }
+    };
+
+    const timeoutId = setTimeout(validateName, 500); // 500ms debounce
+    return () => clearTimeout(timeoutId);
+  }, [dashboardData.dashboardName, userId, duplicateId]);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -150,6 +214,20 @@ export default function EnhancedCreateDashboardModal({
         setError("Please complete all required fields");
         return;
       }
+      if (nameValidation.isDuplicate) {
+        setError(
+          "Dashboard name already exists. Please choose a different name."
+        );
+        return;
+      }
+      if (nameValidation.isValidating) {
+        setError("Please wait while we validate the dashboard name.");
+        return;
+      }
+      if (!nameValidation.isValid) {
+        setError("Please enter a valid dashboard name.");
+        return;
+      }
       setError(null);
       setCurrentStep(2);
     } else if (currentStep === 2) {
@@ -181,6 +259,23 @@ export default function EnhancedCreateDashboardModal({
       !dashboardData.dashboardName
     ) {
       setError("Please complete all required fields");
+      return;
+    }
+
+    if (nameValidation.isDuplicate) {
+      setError(
+        "Dashboard name already exists. Please choose a different name."
+      );
+      return;
+    }
+
+    if (nameValidation.isValidating) {
+      setError("Please wait while we validate the dashboard name.");
+      return;
+    }
+
+    if (!nameValidation.isValid) {
+      setError("Please enter a valid dashboard name.");
       return;
     }
 
@@ -336,7 +431,12 @@ export default function EnhancedCreateDashboardModal({
   const canProceedToNext = () => {
     switch (currentStep) {
       case 1:
-        return dashboardData.type && dashboardData.dashboardName;
+        return (
+          dashboardData.type &&
+          dashboardData.dashboardName &&
+          nameValidation.isValid &&
+          !nameValidation.isValidating
+        );
       case 2:
         return (
           dashboardData.selectedValues &&
@@ -459,19 +559,54 @@ export default function EnhancedCreateDashboardModal({
                   >
                     Dashboard Name *
                   </Label>
-                  <Input
-                    id="dashboardName"
-                    type="text"
-                    value={dashboardData.dashboardName}
-                    onChange={(e) =>
-                      setDashboardData({
-                        ...dashboardData,
-                        dashboardName: e.target.value,
-                      })
-                    }
-                    placeholder="Enter dashboard name"
-                    className="mt-2 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
-                  />
+                  <div className="relative mt-2">
+                    <Input
+                      id="dashboardName"
+                      type="text"
+                      value={dashboardData.dashboardName}
+                      onChange={(e) =>
+                        setDashboardData({
+                          ...dashboardData,
+                          dashboardName: e.target.value,
+                        })
+                      }
+                      placeholder="Enter dashboard name"
+                      className={`bg-white dark:bg-gray-800 pr-10 ${
+                        nameValidation.isValidating
+                          ? "border-yellow-300 dark:border-yellow-600"
+                          : nameValidation.isDuplicate
+                          ? "border-red-300 dark:border-red-600"
+                          : nameValidation.isValid
+                          ? "border-green-300 dark:border-green-600"
+                          : "border-gray-300 dark:border-gray-600"
+                      }`}
+                    />
+                    <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                      {nameValidation.isValidating ? (
+                        <div className="w-4 h-4 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
+                      ) : nameValidation.isDuplicate ? (
+                        <AlertCircle className="w-4 h-4 text-red-500" />
+                      ) : nameValidation.isValid ? (
+                        <Check className="w-4 h-4 text-green-500" />
+                      ) : null}
+                    </div>
+                  </div>
+                  {nameValidation.isValidating && (
+                    <p className="text-sm text-yellow-600 mt-1">
+                      Checking name availability...
+                    </p>
+                  )}
+                  {nameValidation.isDuplicate && (
+                    <p className="text-sm text-red-600 mt-1">
+                      This name is already taken. Please choose a different
+                      name.
+                    </p>
+                  )}
+                  {nameValidation.isValid && !nameValidation.isValidating && (
+                    <p className="text-sm text-green-600 mt-1">
+                      Name is available!
+                    </p>
+                  )}
                 </div>
 
                 <div>

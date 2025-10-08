@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { X } from "lucide-react";
+import { X, Check, AlertCircle } from "lucide-react";
 import TableValueSelector from "./TableValueSelector";
 import ComponentSelector from "./ComponentSelector";
 import { createClient } from "@/utils/supabase/client";
@@ -54,9 +54,73 @@ export default function CreateDashboardModal({
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
+  const [nameValidation, setNameValidation] = useState<{
+    isValidating: boolean;
+    isDuplicate: boolean;
+    isValid: boolean;
+  }>({
+    isValidating: false,
+    isDuplicate: false,
+    isValid: false,
+  });
 
   const router = useRouter();
   const { selectedInstance } = useNetSuiteInstance();
+
+  // Debounced name validation
+  useEffect(() => {
+    const validateName = async () => {
+      if (!dashboardData.dashboardName.trim() || !userId) {
+        setNameValidation({
+          isValidating: false,
+          isDuplicate: false,
+          isValid: false,
+        });
+        return;
+      }
+
+      setNameValidation((prev) => ({ ...prev, isValidating: true }));
+
+      try {
+        const response = await fetch("/api/saved-boards/check-name", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            boardName: dashboardData.dashboardName.trim(),
+            excludeId: duplicateId, // Exclude current board when duplicating
+          }),
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          setNameValidation({
+            isValidating: false,
+            isDuplicate: result.isDuplicate,
+            isValid: !result.isDuplicate,
+          });
+        } else {
+          setNameValidation({
+            isValidating: false,
+            isDuplicate: false,
+            isValid: false,
+          });
+        }
+      } catch (error) {
+        console.error("Error validating name:", error);
+        setNameValidation({
+          isValidating: false,
+          isDuplicate: false,
+          isValid: false,
+        });
+      }
+    };
+
+    const timeoutId = setTimeout(validateName, 500); // 500ms debounce
+    return () => clearTimeout(timeoutId);
+  }, [dashboardData.dashboardName, userId, duplicateId]);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -79,9 +143,9 @@ export default function CreateDashboardModal({
       if (duplicateId) {
         loadDuplicateData();
       } else if (typeFromUrl) {
-        setDashboardData(prev => ({
+        setDashboardData((prev) => ({
           ...prev,
-          type: typeFromUrl as any
+          type: typeFromUrl as any,
         }));
       } else {
         // Reset to empty state
@@ -135,6 +199,20 @@ export default function CreateDashboardModal({
       setError("Please complete all required fields");
       return;
     }
+    if (nameValidation.isDuplicate) {
+      setError(
+        "Dashboard name already exists. Please choose a different name."
+      );
+      return;
+    }
+    if (nameValidation.isValidating) {
+      setError("Please wait while we validate the dashboard name.");
+      return;
+    }
+    if (!nameValidation.isValid) {
+      setError("Please enter a valid dashboard name.");
+      return;
+    }
     setError(null);
     setCurrentStep(2);
   };
@@ -152,6 +230,23 @@ export default function CreateDashboardModal({
       !dashboardData.dashboardName
     ) {
       setError("Please complete all required fields");
+      return;
+    }
+
+    if (nameValidation.isDuplicate) {
+      setError(
+        "Dashboard name already exists. Please choose a different name."
+      );
+      return;
+    }
+
+    if (nameValidation.isValidating) {
+      setError("Please wait while we validate the dashboard name.");
+      return;
+    }
+
+    if (!nameValidation.isValid) {
+      setError("Please enter a valid dashboard name.");
       return;
     }
 
@@ -190,10 +285,30 @@ export default function CreateDashboardModal({
                 sw: { bottom: 0, left: 0, cursor: "sw-resize" },
                 ne: { top: 0, right: 0, cursor: "ne-resize" },
                 nw: { top: 0, left: 0, cursor: "nw-resize" },
-                s: { bottom: 0, left: "50%", transform: "translateX(-50%)", cursor: "s-resize" },
-                n: { top: 0, left: "50%", transform: "translateY(-50%)", cursor: "n-resize" },
-                e: { top: "50%", right: 0, transform: "translateY(-50%)", cursor: "e-resize" },
-                w: { top: "50%", left: 0, transform: "translateY(-50%)", cursor: "e-resize" },
+                s: {
+                  bottom: 0,
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  cursor: "s-resize",
+                },
+                n: {
+                  top: 0,
+                  left: "50%",
+                  transform: "translateY(-50%)",
+                  cursor: "n-resize",
+                },
+                e: {
+                  top: "50%",
+                  right: 0,
+                  transform: "translateY(-50%)",
+                  cursor: "e-resize",
+                },
+                w: {
+                  top: "50%",
+                  left: 0,
+                  transform: "translateY(-50%)",
+                  cursor: "e-resize",
+                },
               },
             },
           },
@@ -293,7 +408,9 @@ export default function CreateDashboardModal({
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
               {duplicateId ? "Duplicate Dashboard" : "Create New Dashboard"}
             </h2>
-            <p className="text-sm text-gray-500 mt-1">Step {currentStep} of 2</p>
+            <p className="text-sm text-gray-500 mt-1">
+              Step {currentStep} of 2
+            </p>
           </div>
           <Button
             variant="ghost"
@@ -308,10 +425,18 @@ export default function CreateDashboardModal({
         {/* Progress Bar - Like consultation booking */}
         <div className="px-6 py-4 bg-gray-50 dark:bg-gray-900">
           <div className="flex items-center justify-between mb-3">
-            <span className={`text-sm font-medium ${currentStep >= 1 ? 'text-blue-600' : 'text-gray-400'}`}>
+            <span
+              className={`text-sm font-medium ${
+                currentStep >= 1 ? "text-blue-600" : "text-gray-400"
+              }`}
+            >
               Dashboard Details
             </span>
-            <span className={`text-sm font-medium ${currentStep >= 2 ? 'text-blue-600' : 'text-gray-400'}`}>
+            <span
+              className={`text-sm font-medium ${
+                currentStep >= 2 ? "text-blue-600" : "text-gray-400"
+              }`}
+            >
               Add Elements
             </span>
           </div>
@@ -321,7 +446,7 @@ export default function CreateDashboardModal({
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div
                   className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                  style={{ width: currentStep >= 1 ? '100%' : '0%' }}
+                  style={{ width: currentStep >= 1 ? "100%" : "0%" }}
                 />
               </div>
             </div>
@@ -330,7 +455,7 @@ export default function CreateDashboardModal({
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div
                   className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                  style={{ width: currentStep >= 2 ? '100%' : '0%' }}
+                  style={{ width: currentStep >= 2 ? "100%" : "0%" }}
                 />
               </div>
             </div>
@@ -339,7 +464,7 @@ export default function CreateDashboardModal({
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div
                   className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                  style={{ width: currentStep >= 2 ? '100%' : '0%' }}
+                  style={{ width: currentStep >= 2 ? "100%" : "0%" }}
                 />
               </div>
             </div>
@@ -347,7 +472,10 @@ export default function CreateDashboardModal({
         </div>
 
         {/* Content */}
-        <div className="flex-1 p-6 overflow-y-auto" style={{ maxHeight: 'calc(95vh - 240px)' }}>
+        <div
+          className="flex-1 p-6 overflow-y-auto"
+          style={{ maxHeight: "calc(95vh - 240px)" }}
+        >
           {error && (
             <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-red-700 text-sm">
               {error}
@@ -357,27 +485,74 @@ export default function CreateDashboardModal({
           {currentStep === 1 ? (
             <div className="space-y-6">
               <div className="rounded-lg mb-6">
-                <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Dashboard Information</h4>
+                <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                  Dashboard Information
+                </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="dashboardName" className="text-gray-700 dark:text-gray-300 font-medium">Dashboard Name *</Label>
-                    <Input
-                      id="dashboardName"
-                      type="text"
-                      value={dashboardData.dashboardName}
-                      onChange={(e) =>
-                        setDashboardData({
-                          ...dashboardData,
-                          dashboardName: e.target.value,
-                        })
-                      }
-                      placeholder="Enter dashboard name"
-                      className="mt-2 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
-                    />
+                    <Label
+                      htmlFor="dashboardName"
+                      className="text-gray-700 dark:text-gray-300 font-medium"
+                    >
+                      Dashboard Name *
+                    </Label>
+                    <div className="relative mt-2">
+                      <Input
+                        id="dashboardName"
+                        type="text"
+                        value={dashboardData.dashboardName}
+                        onChange={(e) =>
+                          setDashboardData({
+                            ...dashboardData,
+                            dashboardName: e.target.value,
+                          })
+                        }
+                        placeholder="Enter dashboard name"
+                        className={`bg-white dark:bg-gray-800 pr-10 ${
+                          nameValidation.isValidating
+                            ? "border-yellow-300 dark:border-yellow-600"
+                            : nameValidation.isDuplicate
+                            ? "border-red-300 dark:border-red-600"
+                            : nameValidation.isValid
+                            ? "border-green-300 dark:border-green-600"
+                            : "border-gray-300 dark:border-gray-600"
+                        }`}
+                      />
+                      <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                        {nameValidation.isValidating ? (
+                          <div className="w-4 h-4 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
+                        ) : nameValidation.isDuplicate ? (
+                          <AlertCircle className="w-4 h-4 text-red-500" />
+                        ) : nameValidation.isValid ? (
+                          <Check className="w-4 h-4 text-green-500" />
+                        ) : null}
+                      </div>
+                    </div>
+                    {nameValidation.isValidating && (
+                      <p className="text-sm text-yellow-600 mt-1">
+                        Checking name availability...
+                      </p>
+                    )}
+                    {nameValidation.isDuplicate && (
+                      <p className="text-sm text-red-600 mt-1">
+                        This name is already taken. Please choose a different
+                        name.
+                      </p>
+                    )}
+                    {nameValidation.isValid && !nameValidation.isValidating && (
+                      <p className="text-sm text-green-600 mt-1">
+                        Name is available!
+                      </p>
+                    )}
                   </div>
 
                   <div>
-                    <Label htmlFor="dashboardType" className="text-gray-700 dark:text-gray-300 font-medium">Dashboard Type *</Label>
+                    <Label
+                      htmlFor="dashboardType"
+                      className="text-gray-700 dark:text-gray-300 font-medium"
+                    >
+                      Dashboard Type *
+                    </Label>
                     <Select
                       onValueChange={(value) =>
                         setDashboardData({
@@ -404,7 +579,12 @@ export default function CreateDashboardModal({
               </div>
 
               <div>
-                <Label htmlFor="description" className="text-gray-700 dark:text-gray-300 font-medium">Description (Optional)</Label>
+                <Label
+                  htmlFor="description"
+                  className="text-gray-700 dark:text-gray-300 font-medium"
+                >
+                  Description (Optional)
+                </Label>
                 <Textarea
                   id="description"
                   value={dashboardData.description}
@@ -434,7 +614,8 @@ export default function CreateDashboardModal({
                   Add Dashboard Elements
                 </h3>
                 <p className="text-gray-500">
-                  Choose components to add to your dashboard. You can skip this step and add elements later.
+                  Choose components to add to your dashboard. You can skip this
+                  step and add elements later.
                 </p>
               </div>
 
@@ -471,7 +652,9 @@ export default function CreateDashboardModal({
                 disabled={
                   !dashboardData.type ||
                   !dashboardData.selectedValue ||
-                  !dashboardData.dashboardName
+                  !dashboardData.dashboardName ||
+                  !nameValidation.isValid ||
+                  nameValidation.isValidating
                 }
                 className="bg-blue-600 hover:bg-blue-700 text-white"
               >
@@ -493,7 +676,9 @@ export default function CreateDashboardModal({
                 </Button>
                 <Button
                   onClick={() => handleCreateDashboard(true)}
-                  disabled={isCreating || !dashboardData.selectedComponents?.length}
+                  disabled={
+                    isCreating || !dashboardData.selectedComponents?.length
+                  }
                   className="bg-blue-600 hover:bg-blue-700 text-white"
                 >
                   {isCreating ? (
@@ -502,7 +687,10 @@ export default function CreateDashboardModal({
                       Creating...
                     </>
                   ) : (
-                    <>Create Dashboard ({dashboardData.selectedComponents?.length || 0} elements)</>
+                    <>
+                      Create Dashboard (
+                      {dashboardData.selectedComponents?.length || 0} elements)
+                    </>
                   )}
                 </Button>
               </div>

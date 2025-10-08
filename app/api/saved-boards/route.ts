@@ -28,6 +28,12 @@ export type SavedBoard = {
     can_duplicate: boolean;
   };
   is_shared?: boolean;
+  financial_data_metadata?: {
+    start_date?: string;
+    end_date?: string;
+    date_range?: string;
+    last_updated?: string;
+  };
 };
 
 // GET: Fetch saved boards for a user
@@ -36,12 +42,15 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const userId = searchParams.get("userId");
     const boardId = searchParams.get("boardId");
+    const instanceId = searchParams.get("instanceId");
 
     console.log(
       "[API /api/saved-boards][GET] userId =",
       userId,
       "boardId =",
-      boardId
+      boardId,
+      "instanceId =",
+      instanceId
     );
 
     if (boardId) {
@@ -59,14 +68,13 @@ export async function GET(request: NextRequest) {
         );
       }
 
-      const { data: board, error } = await supabase
-        .from("saved_boards")
-        .select("*")
-        .eq("id", boardId)
-        .single();
+      let query = supabase.from("saved_boards").select("*").eq("id", boardId);
 
-      if (error) {
-        if (error.code === "PGRST116") {
+      // First, try to get the board without instance filtering to check if it's public
+      const { data: boardCheck, error: checkError } = await query.single();
+
+      if (checkError) {
+        if (checkError.code === "PGRST116") {
           return NextResponse.json(
             {
               success: false,
@@ -77,7 +85,7 @@ export async function GET(request: NextRequest) {
         }
         console.error(
           "[API /api/saved-boards][GET] error fetching board:",
-          error.message
+          checkError.message
         );
         return NextResponse.json(
           {
@@ -86,6 +94,56 @@ export async function GET(request: NextRequest) {
           },
           { status: 500 }
         );
+      }
+
+      let board;
+
+      // If the board is public, allow access regardless of instance
+      if (boardCheck.is_public) {
+        console.log("[API /api/saved-boards][GET] Public board access granted");
+        // Return the board data directly
+        board = boardCheck;
+      } else {
+        // For private boards, apply instance filtering
+        console.log(
+          "[API /api/saved-boards][GET] Private board, applying instance filter"
+        );
+
+        // Add instance filter - be strict about instance matching
+        if (instanceId) {
+          // Only return boards that match the specific instance
+          query = query.eq("instance_id", instanceId);
+        } else {
+          // Only return boards that have no instance_id (legacy boards)
+          query = query.is("instance_id", null);
+        }
+
+        const { data: boardData, error } = await query.single();
+
+        if (error) {
+          if (error.code === "PGRST116") {
+            return NextResponse.json(
+              {
+                success: false,
+                error: "Board not found",
+              },
+              { status: 404 }
+            );
+          }
+          console.error(
+            "[API /api/saved-boards][GET] error fetching board:",
+            error.message
+          );
+          return NextResponse.json(
+            {
+              success: false,
+              error: "Failed to fetch board",
+            },
+            { status: 500 }
+          );
+        }
+
+        board = boardData;
       }
 
       // Check if user can access this board
@@ -116,9 +174,48 @@ export async function GET(request: NextRequest) {
           is_shared: true,
         };
 
+        // For shared boards, fetch financial data from the board owner
+        let financialDataMetadata = null;
+        if (board.instance_id) {
+          try {
+            console.log(
+              "🔍 Fetching financial data for shared board time frame"
+            );
+            const { getFinancialDataForUser } = await import(
+              "@/app/lib/supabase"
+            );
+            const financialData = await getFinancialDataForUser(
+              board.user_id,
+              board.instance_id
+            );
+
+            if (financialData) {
+              financialDataMetadata = {
+                start_date: financialData.start_date,
+                end_date: financialData.end_date,
+                date_range: financialData.date_range,
+                last_updated: financialData.last_updated,
+              };
+              console.log(
+                "🔍 Shared board financial data metadata:",
+                financialDataMetadata
+              );
+            }
+          } catch (error) {
+            console.error(
+              "Error fetching financial data for shared board time frame:",
+              error
+            );
+            // Continue without financial data metadata
+          }
+        }
+
         return NextResponse.json({
           success: true,
-          data: boardWithPermissions,
+          data: {
+            ...boardWithPermissions,
+            financial_data_metadata: financialDataMetadata,
+          },
         });
       }
 
@@ -152,9 +249,49 @@ export async function GET(request: NextRequest) {
         is_shared: !isOwner,
       };
 
+      // For owners and public boards, fetch financial data to get time frame information
+      let financialDataMetadata = null;
+      if ((isOwner || isPublic) && board.instance_id) {
+        try {
+          console.log(
+            `🔍 Fetching financial data for ${
+              isOwner ? "owner's" : "public"
+            } board time frame`
+          );
+          const { getFinancialDataForUser } = await import(
+            "@/app/lib/supabase"
+          );
+          const financialData = await getFinancialDataForUser(
+            board.user_id, // Use board owner's ID for financial data
+            board.instance_id
+          );
+
+          if (financialData) {
+            financialDataMetadata = {
+              start_date: financialData.start_date,
+              end_date: financialData.end_date,
+              date_range: financialData.date_range,
+              last_updated: financialData.last_updated,
+            };
+            console.log(
+              `🔍 ${
+                isOwner ? "Owner's" : "Public board"
+              } financial data metadata:`,
+              financialDataMetadata
+            );
+          }
+        } catch (error) {
+          console.error("Error fetching financial data for time frame:", error);
+          // Continue without financial data metadata
+        }
+      }
+
       return NextResponse.json({
         success: true,
-        data: boardWithPermissions,
+        data: {
+          ...boardWithPermissions,
+          financial_data_metadata: financialDataMetadata,
+        },
       });
     }
 
@@ -187,12 +324,23 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Fetch user's own saved boards
-    const { data: ownBoards, error: ownBoardsError } = await supabase
+    // Fetch user's own saved boards with instance filter
+    let ownBoardsQuery = supabase
       .from("saved_boards")
       .select("*")
-      .eq("user_id", userId)
-      .order("updated_at", { ascending: false });
+      .eq("user_id", userId);
+
+    // Add instance filter - be strict about instance matching
+    if (instanceId) {
+      // Only return boards that match the specific instance
+      ownBoardsQuery = ownBoardsQuery.eq("instance_id", instanceId);
+    } else {
+      // Only return boards that have no instance_id (legacy boards)
+      ownBoardsQuery = ownBoardsQuery.is("instance_id", null);
+    }
+
+    const { data: ownBoards, error: ownBoardsError } =
+      await ownBoardsQuery.order("updated_at", { ascending: false });
 
     if (ownBoardsError) {
       console.error(
@@ -221,12 +369,20 @@ export async function GET(request: NextRequest) {
     let processedSharedBoards: any[] = [];
     if (shares && !sharesError && shares.length > 0) {
       const boardIds = shares.map((s) => s.board_id);
+      let sharedBoardsQuery = supabase
+        .from("saved_boards")
+        .select("*")
+        .in("id", boardIds);
+
+      // Add instance filter to shared boards as well
+      if (instanceId) {
+        sharedBoardsQuery = sharedBoardsQuery.eq("instance_id", instanceId);
+      } else {
+        sharedBoardsQuery = sharedBoardsQuery.is("instance_id", null);
+      }
+
       const { data: sharedBoardsData, error: sharedBoardsError } =
-        await supabase
-          .from("saved_boards")
-          .select("*")
-          .in("id", boardIds)
-          .order("updated_at", { ascending: false });
+        await sharedBoardsQuery.order("updated_at", { ascending: false });
 
       if (sharedBoardsError) {
         console.error(
@@ -456,7 +612,7 @@ export async function PUT(request: NextRequest) {
 
     console.log("[API /api/saved-boards][PUT] auth user =", user.id);
 
-    // Check if user owns this board
+    // Check if user owns this board or has edit permissions
     const { data: existingBoard, error: fetchError } = await supabase
       .from("saved_boards")
       .select("user_id")
@@ -473,11 +629,30 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    if (existingBoard.user_id !== user.id) {
+    const isOwner = existingBoard.user_id === user.id;
+    let canEdit = isOwner;
+
+    // If not owner, check for shared board permissions
+    if (!isOwner) {
+      const { data: share, error: shareError } = await supabase
+        .from("board_shares")
+        .select("can_edit")
+        .eq("board_id", boardId)
+        .or(
+          `shared_with_user_id.eq.${user.id},shared_with_email.eq.${user.email}`
+        )
+        .single();
+
+      if (!shareError && share) {
+        canEdit = share.can_edit || false;
+      }
+    }
+
+    if (!canEdit) {
       return NextResponse.json(
         {
           success: false,
-          error: "Access denied",
+          error: "Access denied - insufficient permissions",
         },
         { status: 403 }
       );
@@ -511,6 +686,8 @@ export async function PUT(request: NextRequest) {
       mappedUpdateData.layout_config = updateData.layoutConfig;
     if (updateData.instanceId !== undefined)
       mappedUpdateData.instance_id = updateData.instanceId;
+    if (updateData.category !== undefined)
+      mappedUpdateData.category = updateData.category;
     if (updateData.is_public !== undefined)
       mappedUpdateData.is_public = updateData.is_public;
     if (updateData.is_template !== undefined)
@@ -531,7 +708,6 @@ export async function PUT(request: NextRequest) {
       .from("saved_boards")
       .update(mappedUpdateData)
       .eq("id", boardId)
-      .eq("user_id", user.id) // Extra safety check
       .select()
       .single();
 

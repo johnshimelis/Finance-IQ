@@ -11,11 +11,13 @@ import { BoardFinanceProvider } from "../../../componenets/BoardFinanceContext";
 import { DashboardFilterProvider } from "../../contexts/DashboardFilterContext";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { createClient } from "@/utils/supabase/client";
+import DashboardMetadataSidebar from "../../components/DashboardMetadataSidebar";
 
 interface BoardData {
   id: string;
   board_name: string;
   description?: string;
+  category: string;
   elements: any[];
   period_config: any;
   board_config: any;
@@ -26,7 +28,25 @@ interface BoardData {
   is_public: boolean;
   public_key: string;
   instance_id?: string;
-  category?: string;
+  is_template?: boolean;
+  thumbnail_url?: string;
+  tags?: string[];
+  created_at?: string;
+  updated_at?: string;
+  last_accessed_at?: string;
+  user_permission?: {
+    role: "owner" | "editor" | "viewer";
+    can_share: boolean;
+    can_edit: boolean;
+    can_duplicate: boolean;
+  };
+  is_shared?: boolean;
+  financial_data_metadata?: {
+    start_date?: string;
+    end_date?: string;
+    date_range?: string;
+    last_updated?: string;
+  };
 }
 
 export default function PublicBoardPage() {
@@ -41,6 +61,7 @@ export default function PublicBoardPage() {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [shouldLoadBoard, setShouldLoadBoard] = useState(false);
   const [initialFilter, setInitialFilter] = useState<any>(null);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   // Handle navigation to ensure proper provider context
   const handleLoginClick = (e: React.MouseEvent) => {
@@ -373,20 +394,35 @@ export default function PublicBoardPage() {
         {/* Public Board Content */}
         <div className="bg-card rounded-lg shadow-sm border border-border">
           <DashboardFilterProvider initialFilter={initialFilter}>
-            <BoardFinanceProvider
-              isPublicView={true}
-              publicBoardData={boardData}
-              boardOwnerId={boardData.user_id}
-              boardInstanceId={boardData.instance_id}
-            >
-              <Board
-                isPublicView={true}
-                publicBoardData={boardData}
-                elements={boardData.elements}
-                periodConfig={boardData.period_config}
-                layoutConfig={boardData.layout_config}
+            <div className="flex h-full">
+              {/* Board Content */}
+              <div className="flex-1">
+                <BoardFinanceProvider
+                  isPublicView={true}
+                  publicBoardData={boardData}
+                  boardOwnerId={boardData.user_id}
+                  boardInstanceId={boardData.instance_id}
+                >
+                  <Board
+                    isPublicView={true}
+                    publicBoardData={boardData}
+                    elements={boardData.elements}
+                    periodConfig={boardData.period_config}
+                    layoutConfig={boardData.layout_config}
+                  />
+                </BoardFinanceProvider>
+              </div>
+
+              {/* Dashboard Metadata Sidebar */}
+              <DashboardMetadataSidebar
+                dashboard={boardData}
+                currentUser={null}
+                isCollapsed={isSidebarCollapsed}
+                onToggleCollapse={() =>
+                  setIsSidebarCollapsed(!isSidebarCollapsed)
+                }
               />
-            </BoardFinanceProvider>
+            </div>
           </DashboardFilterProvider>
         </div>
       </div>

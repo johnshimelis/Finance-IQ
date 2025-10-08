@@ -288,48 +288,48 @@ export function BoardFinanceProvider({
     };
   }, [year, month, viewMode, activeQuarter, startDate, endDate, isInitialized]);
 
-// Filter financial data based on time range from Settings AND dashboard filters
-const financialData = useMemo(() => {
-  // First apply time range filtering
-  const timeFiltered = filterFinancialDataByTimeRange(
+  // Filter financial data based on time range from Settings AND dashboard filters
+  const financialData = useMemo(() => {
+    // First apply time range filtering
+    const timeFiltered = filterFinancialDataByTimeRange(
+      rawFinancialData,
+      startDate,
+      endDate
+    );
+
+    // Then apply dashboard filters if active
+    const dashboardFiltered = applyDashboardFilters(
+      timeFiltered,
+      currentFilter
+    );
+
+    // Debug logging for filtering
+    if (rawFinancialData) {
+      console.log("🔍 BoardFinanceContext: Data filtering applied");
+      console.log("Raw data periods:", Object.keys(rawFinancialData).length);
+      console.log(
+        "Time filtered periods:",
+        timeFiltered ? Object.keys(timeFiltered).length : 0
+      );
+      console.log(
+        "Dashboard filtered periods:",
+        dashboardFiltered ? Object.keys(dashboardFiltered).length : 0
+      );
+      console.log("Time range from Settings:", { startDate, endDate });
+      console.log("Dashboard filter active:", isFilterActive);
+      console.log("Dashboard filter type:", currentFilter?.type);
+      console.log("Selected period:", selectedPeriod);
+    }
+
+    return dashboardFiltered;
+  }, [
     rawFinancialData,
     startDate,
-    endDate
-  );
-
-  // Then apply dashboard filters if active
-  const dashboardFiltered = applyDashboardFilters(
-    timeFiltered,
-    currentFilter
-  );
-
-  // Debug logging for filtering
-  if (rawFinancialData) {
-    console.log("🔍 BoardFinanceContext: Data filtering applied");
-    console.log("Raw data periods:", Object.keys(rawFinancialData).length);
-    console.log(
-      "Time filtered periods:",
-      timeFiltered ? Object.keys(timeFiltered).length : 0
-    );
-    console.log(
-      "Dashboard filtered periods:",
-      dashboardFiltered ? Object.keys(dashboardFiltered).length : 0
-    );
-    console.log("Time range from Settings:", { startDate, endDate });
-    console.log("Dashboard filter active:", isFilterActive);
-    console.log("Dashboard filter type:", currentFilter?.type);
-    console.log("Selected period:", selectedPeriod);
-  }
-
-  return dashboardFiltered;
-}, [
-  rawFinancialData,
-  startDate,
-  endDate,
-  selectedPeriod,
-  currentFilter,
-  isFilterActive,
-]);
+    endDate,
+    selectedPeriod,
+    currentFilter,
+    isFilterActive,
+  ]);
 
   // Fetch financial data with retry mechanism
   const fetchFinancialData = async (retryCount = 0) => {

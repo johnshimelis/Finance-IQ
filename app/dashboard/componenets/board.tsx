@@ -112,6 +112,11 @@ interface BoardProps {
   isTemplate?: boolean;
   templateData?: any;
   dashboardData?: any;
+  originalDashboardState?: {
+    elements: any[];
+    periodConfig: any;
+    layoutConfig: any;
+  } | null;
   userPermissions?: {
     can_edit: boolean;
     can_view: boolean;
@@ -671,6 +676,7 @@ export default function Board({
   isTemplate = false,
   templateData = null,
   dashboardData = null,
+  originalDashboardState = null,
   userPermissions = {
     can_edit: true,
     can_view: true,
@@ -773,6 +779,15 @@ export default function Board({
     type: "",
     selectedValue: { id: "", name: "" },
   });
+  const [nameValidation, setNameValidation] = useState<{
+    isValidating: boolean;
+    isDuplicate: boolean;
+    isValid: boolean;
+  }>({
+    isValidating: false,
+    isDuplicate: false,
+    isValid: false,
+  });
 
   // Layout configuration state - converted from constants for saved board loading
   const [breakpoints, setBreakpoints] = useState(defaultBreakpoints);
@@ -795,6 +810,74 @@ export default function Board({
       setShowSaveModal(true);
     }
   }, [isTemplate, templateData, showSaveModal]);
+
+  // Debounced name validation for save modal
+  useEffect(() => {
+    const validateName = async () => {
+      if (!saveFormData.boardName.trim()) {
+        setNameValidation({
+          isValidating: false,
+          isDuplicate: false,
+          isValid: false,
+        });
+        return;
+      }
+
+      // Get current user ID
+      const supabase = createClient();
+      const { data: sessionData } = await supabase.auth.getSession();
+
+      if (!sessionData.session?.user?.id) {
+        setNameValidation({
+          isValidating: false,
+          isDuplicate: false,
+          isValid: false,
+        });
+        return;
+      }
+
+      setNameValidation((prev) => ({ ...prev, isValidating: true }));
+
+      try {
+        const response = await fetch("/api/saved-boards/check-name", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            boardName: saveFormData.boardName.trim(),
+            excludeId: boardData?.id, // Exclude current board when updating
+          }),
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          setNameValidation({
+            isValidating: false,
+            isDuplicate: result.isDuplicate,
+            isValid: !result.isDuplicate,
+          });
+        } else {
+          setNameValidation({
+            isValidating: false,
+            isDuplicate: false,
+            isValid: false,
+          });
+        }
+      } catch (error) {
+        console.error("Error validating name:", error);
+        setNameValidation({
+          isValidating: false,
+          isDuplicate: false,
+          isValid: false,
+        });
+      }
+    };
+
+    const timeoutId = setTimeout(validateName, 500); // 500ms debounce
+    return () => clearTimeout(timeoutId);
+  }, [saveFormData.boardName, boardData?.id]);
 
   // Change detection function
   const detectChanges = useCallback(() => {
@@ -832,7 +915,18 @@ export default function Board({
   useEffect(() => {
     const hasChanges = detectChanges();
     setHasUnsavedChanges(hasChanges);
-  }, [detectChanges]);
+  }, [
+    elements,
+    layouts,
+    layoutMode,
+    showHiddenElements,
+    selectedCategory,
+    breakpoints,
+    cols,
+    rowHeight,
+    resizeConfig,
+    lastSavedState,
+  ]);
 
   // Notify parent component of unsaved changes state
   useEffect(() => {
@@ -1032,6 +1126,22 @@ export default function Board({
       return;
     }
 
+    if (nameValidation.isDuplicate) {
+      setSaveStatus("error");
+      setShowSaveModal(true); // Reopen modal on error
+      return;
+    }
+
+    if (nameValidation.isValidating) {
+      return;
+    }
+
+    if (!nameValidation.isValid) {
+      setSaveStatus("error");
+      setShowSaveModal(true); // Reopen modal on error
+      return;
+    }
+
     setIsSaving(true);
     setSaveStatus("saving");
     setShowSaveModal(false);
@@ -1210,40 +1320,68 @@ export default function Board({
     resizeConfig,
   ]);
 
-  // Handle board reset to default positions
+  // Handle board reset to original positions
   const handleResetBoard = useCallback(() => {
-    // Create default elements based on current board type
-    const defaultElements = createDefaultKPIAnalyticsElements();
-    const validatedElements = validateInitialLayout(defaultElements);
+    // Check if we have original state to restore
+    if (!originalDashboardState) {
+      console.warn("No original dashboard state available for reset");
+      return;
+    }
 
-    // Update elements with default positions and sizes
+    // Restore original elements
+    const originalElements = JSON.parse(
+      JSON.stringify(originalDashboardState.elements)
+    );
+    const validatedElements = validateInitialLayout(originalElements);
+
+    // Update elements with original positions and sizes
     setElements(validatedElements);
 
-    // Reset layouts to default
-    const newLayouts: any = {};
-    ["lg", "md", "sm", "xs", "xxs"].forEach((breakpoint) => {
-      newLayouts[breakpoint] = validatedElements.map((el: BoardElement) => ({
-        i: el.id,
-        x: el.gridPosition.x,
-        y: el.gridPosition.y,
-        w: el.width,
-        h: el.height,
-        minW: 2,
-        minH: 2,
-        maxW: 12,
-        maxH: 20,
-      }));
-    });
+    // Restore original layouts if available, otherwise create from elements
+    let newLayouts: any = {};
+
+    if (
+      originalDashboardState.layoutConfig &&
+      originalDashboardState.layoutConfig.layouts
+    ) {
+      // Use original layouts if available
+      newLayouts = JSON.parse(
+        JSON.stringify(originalDashboardState.layoutConfig.layouts)
+      );
+    } else {
+      // Fallback: create layouts from original elements
+      ["lg", "md", "sm", "xs", "xxs"].forEach((breakpoint) => {
+        newLayouts[breakpoint] = validatedElements.map((el: BoardElement) => ({
+          i: el.id,
+          x: el.gridPosition.x,
+          y: el.gridPosition.y,
+          w: el.width,
+          h: el.height,
+          minW: 2,
+          minH: 2,
+          maxW: 12,
+          maxH: 20,
+        }));
+      });
+    }
     setLayouts(newLayouts);
+
+    // Restore original period config if available
+    if (originalDashboardState.periodConfig) {
+      setSelectedPeriod(originalDashboardState.periodConfig);
+    }
 
     // Force grid re-render
     setGridKey((prev) => prev + 1);
 
-    // Auto-save the reset board
-    setTimeout(() => {
-      saveBoard();
-    }, 100);
-  }, [setElements, setLayouts, setGridKey, saveBoard]);
+    // Note: Reset does not auto-save - user must explicitly save to persist changes
+  }, [
+    originalDashboardState,
+    setElements,
+    setLayouts,
+    setGridKey,
+    setSelectedPeriod,
+  ]);
 
   // Listen for header control events
   useEffect(() => {
@@ -1870,7 +2008,32 @@ export default function Board({
         rowHeight: rowHeight,
         resizeConfig: resizeConfig,
       };
-      setLastSavedState(currentState);
+
+      // Use originalDashboardState as the baseline if available, otherwise use current state
+      const baselineState = originalDashboardState
+        ? {
+            elements: originalDashboardState.elements,
+            layouts:
+              originalDashboardState.layoutConfig?.layouts ||
+              currentState.layouts,
+            layoutMode: currentState.layoutMode,
+            showHiddenElements: currentState.showHiddenElements,
+            selectedCategory: currentState.selectedCategory,
+            breakpoints:
+              originalDashboardState.layoutConfig?.breakpoints ||
+              currentState.breakpoints,
+            cols:
+              originalDashboardState.layoutConfig?.cols || currentState.cols,
+            rowHeight:
+              originalDashboardState.layoutConfig?.rowHeight ||
+              currentState.rowHeight,
+            resizeConfig:
+              originalDashboardState.layoutConfig?.resizeConfig ||
+              currentState.resizeConfig,
+          }
+        : currentState;
+
+      setLastSavedState(baselineState);
       setHasUnsavedChanges(false);
       setIsLoadingBoard(false);
 
@@ -1888,6 +2051,7 @@ export default function Board({
       cols,
       rowHeight,
       resizeConfig,
+      originalDashboardState,
     ]
   );
 
@@ -2078,6 +2242,11 @@ export default function Board({
         }
 
         setHasInitialized(true);
+
+        // Set the final board state after initialization, but only if originalDashboardState is available
+        if (originalDashboardState) {
+          setTimeout(() => setFinalBoardState(), 100);
+        }
       } else {
         // Check if user has a saved board first
         loadUserSavedBoard();
@@ -2092,6 +2261,19 @@ export default function Board({
     initialPeriodConfig,
     isTemplate,
     loadUserSavedBoard,
+    setFinalBoardState,
+  ]);
+
+  // Initialize lastSavedState when originalDashboardState becomes available
+  useEffect(() => {
+    if (originalDashboardState && hasInitialized && !lastSavedState) {
+      setFinalBoardState();
+    }
+  }, [
+    originalDashboardState,
+    hasInitialized,
+    lastSavedState,
+    setFinalBoardState,
   ]);
 
   // Update time window when financial data changes
@@ -2132,6 +2314,48 @@ export default function Board({
     elements.length,
     loadUserSavedBoard,
   ]);
+
+  // Track previous instance ID to prevent unnecessary resets
+  const prevInstanceIdRef = useRef<string | null>(null);
+
+  // Reset board state when instance changes (for instance-specific dashboards)
+  useEffect(() => {
+    if (
+      selectedInstance &&
+      hasInitialized &&
+      !localIsPublicView &&
+      !isTemplate &&
+      selectedInstance.id !== prevInstanceIdRef.current
+    ) {
+      console.log(
+        "🔄 Instance changed, resetting board state for instance:",
+        selectedInstance.id
+      );
+
+      // Update the ref to track the current instance
+      prevInstanceIdRef.current = selectedInstance.id;
+
+      // Reset board state
+      setElements([]);
+      setHasInitialized(false);
+      setSelectedElement(null);
+      setIsAddingElement(false);
+
+      // Clear layouts
+      setLayouts({
+        lg: [],
+        md: [],
+        sm: [],
+        xs: [],
+        xxs: [],
+      });
+
+      // Reset grid key to force re-render
+      setGridKey((prev) => prev + 1);
+
+      console.log("✅ Board state reset for new instance");
+    }
+  }, [selectedInstance?.id, hasInitialized, localIsPublicView, isTemplate]);
 
   // Auto-save functionality removed - board only saves when Save Board button is pressed
 
@@ -3951,53 +4175,54 @@ export default function Board({
                                     <Edit3 className="h-3 w-3" />
                                   </Button>
                                 )} */}
-                                {canUserEdit && (
-                                  <>
-                                    <div
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        e.nativeEvent.stopImmediatePropagation();
-                                      }}
-                                      onMouseDown={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                      }}
-                                    >
-                                      <FeedbackButton
-                                        feedbackType="component"
-                                        targetId={element.id}
-                                        targetName={element.title}
-                                        variant="ghost"
-                                        size="sm"
-                                        iconOnly
-                                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors mr-1"
-                                      />
-                                    </div>
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        e.nativeEvent.stopImmediatePropagation();
+                                {/* Feedback button - show for all users (edit and public view) */}
+                                <div
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    e.nativeEvent.stopImmediatePropagation();
+                                  }}
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                  }}
+                                >
+                                  <FeedbackButton
+                                    feedbackType="component"
+                                    targetId={element.id}
+                                    targetName={element.title}
+                                    variant="ghost"
+                                    size="sm"
+                                    iconOnly
+                                    className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors mr-1"
+                                  />
+                                </div>
 
-                                        // Show delete confirmation instead of immediate deletion
-                                        showDeleteConfirmation(
-                                          element.id,
-                                          element.title
-                                        );
-                                      }}
-                                      onMouseDown={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                      }}
-                                      className="h-6 w-6 p-0 text-xs hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 hover:text-red-600 dark:text-red-400 dark:hover:text-red-400 transition-colors"
-                                      title="Delete"
-                                    >
-                                      <Trash2 className="h-3 w-3" />
-                                    </Button>
-                                  </>
+                                {/* Edit and delete buttons - only show for users with edit access */}
+                                {canUserEdit && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      e.nativeEvent.stopImmediatePropagation();
+
+                                      // Show delete confirmation instead of immediate deletion
+                                      showDeleteConfirmation(
+                                        element.id,
+                                        element.title
+                                      );
+                                    }}
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                    }}
+                                    className="h-6 w-6 p-0 text-xs hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 hover:text-red-600 dark:text-red-400 dark:hover:text-red-400 transition-colors"
+                                    title="Delete"
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                  </Button>
                                 )}
                               </div>
 
@@ -4636,18 +4861,53 @@ export default function Board({
                   >
                     Dashboard Name
                   </Label>
-                  <Input
-                    id="boardName"
-                    value={saveFormData.boardName}
-                    onChange={(e) =>
-                      setSaveFormData((prev) => ({
-                        ...prev,
-                        boardName: e.target.value,
-                      }))
-                    }
-                    className="mt-1"
-                    placeholder="Enter dashboard name"
-                  />
+                  <div className="relative mt-1">
+                    <Input
+                      id="boardName"
+                      value={saveFormData.boardName}
+                      onChange={(e) =>
+                        setSaveFormData((prev) => ({
+                          ...prev,
+                          boardName: e.target.value,
+                        }))
+                      }
+                      className={`pr-10 ${
+                        nameValidation.isValidating
+                          ? "border-yellow-300 dark:border-yellow-600"
+                          : nameValidation.isDuplicate
+                          ? "border-red-300 dark:border-red-600"
+                          : nameValidation.isValid
+                          ? "border-green-300 dark:border-green-600"
+                          : ""
+                      }`}
+                      placeholder="Enter dashboard name"
+                    />
+                    <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                      {nameValidation.isValidating ? (
+                        <div className="w-4 h-4 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
+                      ) : nameValidation.isDuplicate ? (
+                        <AlertCircle className="w-4 h-4 text-red-500" />
+                      ) : nameValidation.isValid ? (
+                        <Check className="w-4 h-4 text-green-500" />
+                      ) : null}
+                    </div>
+                  </div>
+                  {nameValidation.isValidating && (
+                    <p className="text-sm text-yellow-600 mt-1">
+                      Checking name availability...
+                    </p>
+                  )}
+                  {nameValidation.isDuplicate && (
+                    <p className="text-sm text-red-600 mt-1">
+                      This name is already taken. Please choose a different
+                      name.
+                    </p>
+                  )}
+                  {nameValidation.isValid && !nameValidation.isValidating && (
+                    <p className="text-sm text-green-600 mt-1">
+                      Name is available!
+                    </p>
+                  )}
                 </div>
 
                 {/* Description */}
@@ -4749,7 +5009,10 @@ export default function Board({
                     isSaving ||
                     !saveFormData.selectedValue.id ||
                     !saveFormData.boardName ||
-                    !saveFormData.type
+                    !saveFormData.type ||
+                    nameValidation.isDuplicate ||
+                    nameValidation.isValidating ||
+                    !nameValidation.isValid
                   }
                   className="bg-[#0074C7] hover:bg-[#0074C7]/90 text-white"
                 >

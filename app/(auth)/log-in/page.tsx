@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
+import { PasswordInput } from "@/components/ui/password-input";
 import { login } from "../actions";
 import { useState, useEffect, Suspense } from "react";
 import { Loader2, Linkedin, Twitter, Mail } from "lucide-react";
@@ -103,28 +103,15 @@ function LoginForm() {
           required
         />
 
-        <Input
+        <PasswordInput
           name="password"
-          type="password"
           placeholder="Password"
           className="border-border rounded-md p-3 h-12 w-full"
           disabled={isSubmitting}
           required
         />
 
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="remember"
-              className="rounded-sm data-[state=checked]:bg-[#3788d8] data-[state=checked]:border-[#3788d8]"
-            />
-            <label
-              htmlFor="remember"
-              className="text-sm text-muted-foreground cursor-pointer"
-            >
-              Remember me
-            </label>
-          </div>
+        <div className="flex items-center justify-end">
           <Link
             href="/forgot-password"
             className="text-sm text-[#3788d8] hover:underline"
