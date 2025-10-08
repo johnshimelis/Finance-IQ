@@ -14,6 +14,7 @@ import {
   Info,
   Filter,
   Calendar,
+  Clock,
   User,
   Users,
   X,
@@ -24,7 +25,15 @@ import { cn } from "@/lib/utils";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 
 interface DashboardMetadataSidebarProps {
-  dashboard: SavedBoard;
+  dashboard: SavedBoard & {
+    financial_data?: any;
+    financial_data_metadata?: {
+      start_date?: string;
+      end_date?: string;
+      date_range?: string;
+      last_updated?: string;
+    };
+  };
   currentUser?: {
     id: string;
     email?: string;
@@ -71,6 +80,68 @@ export default function DashboardMetadataSidebar({
   };
 
   const effectiveFilter = getBoardFilter();
+
+  // Extract time frame from financial data
+  const getTimeFrameFromFinancialData = () => {
+    // For public boards, time frame info is in financial_data_metadata
+    // For private/dashboard boards, it might be in financial_data or need to be fetched from context
+    const timeFrameSource =
+      dashboard.financial_data_metadata || dashboard.financial_data;
+
+    console.log("🔍 DashboardMetadataSidebar - Debug time frame extraction:");
+    console.log("Dashboard object:", dashboard);
+    console.log("financial_data_metadata:", dashboard.financial_data_metadata);
+    console.log("financial_data:", dashboard.financial_data);
+    console.log("timeFrameSource:", timeFrameSource);
+
+    if (timeFrameSource) {
+      const { start_date, end_date, date_range, last_updated } =
+        timeFrameSource;
+
+      console.log("Time frame fields:", {
+        start_date,
+        end_date,
+        date_range,
+        last_updated,
+      });
+
+      if (date_range) {
+        console.log("Using date_range:", date_range);
+        return {
+          displayText: date_range,
+          startDate: start_date,
+          endDate: end_date,
+          lastUpdated: last_updated,
+        };
+      } else if (start_date && end_date) {
+        console.log("Using start_date and end_date:", start_date, end_date);
+        // Format date range if date_range is not available
+        const formatDate = (dateStr: string) => {
+          try {
+            return new Date(dateStr).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            });
+          } catch {
+            return dateStr;
+          }
+        };
+
+        return {
+          displayText: `${formatDate(start_date)} - ${formatDate(end_date)}`,
+          startDate: start_date,
+          endDate: end_date,
+          lastUpdated: last_updated,
+        };
+      }
+    }
+
+    console.log("No time frame data found");
+    return null;
+  };
+
+  const timeFrameInfo = getTimeFrameFromFinancialData();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [ownerInfo, setOwnerInfo] = useState<{
     name: string;
@@ -264,6 +335,20 @@ export default function DashboardMetadataSidebar({
               </div>
             )}
 
+            {/* Time Frame */}
+            {timeFrameInfo && (
+              <div className="flex flex-col items-center space-y-2">
+                <Clock className="h-5 w-5 text-muted-foreground" />
+                <div className="text-center">
+                  <div className="text-xs text-muted-foreground">
+                    {timeFrameInfo.displayText.length > 12
+                      ? `${timeFrameInfo.displayText.substring(0, 12)}...`
+                      : timeFrameInfo.displayText}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Elements Count */}
             <div className="flex flex-col items-center space-y-2">
               <div className="h-5 w-5 rounded-full bg-blue-100 dark:bg-blue-900/20 flex items-center justify-center">
@@ -386,6 +471,38 @@ export default function DashboardMetadataSidebar({
                         </>
                       )}
                     </Button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Time Frame */}
+            {timeFrameInfo && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm font-medium text-foreground">
+                    Data Time Frame
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm text-muted-foreground">
+                    {timeFrameInfo.displayText}
+                  </p>
+                  {timeFrameInfo.lastUpdated && (
+                    <p className="text-xs text-muted-foreground">
+                      Last updated:{" "}
+                      {new Date(timeFrameInfo.lastUpdated).toLocaleDateString(
+                        "en-US",
+                        {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        }
+                      )}
+                    </p>
                   )}
                 </div>
               </div>

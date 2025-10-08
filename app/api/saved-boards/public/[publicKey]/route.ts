@@ -162,12 +162,13 @@ export async function GET(
     // Get the board owner's financial data for the period specified in the board
     let financialData = {};
     let accountsData = null;
+    let financialDataRecord = null; // Store the complete financial_data table record
 
     if (board.instance_id && board.instance_id !== "demo-instance") {
       try {
         // Use the baseUrl passed from frontend, with fallbacks
-        const fetchBaseUrl = baseUrl
-        //  || process.env.VERCEL_URL 
+        const fetchBaseUrl = baseUrl;
+        //  || process.env.VERCEL_URL
         //   ? `https://${process.env.VERCEL_URL}`
         //   : process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
@@ -175,9 +176,7 @@ export async function GET(
 
         // Fetch financial data for the board owner using the public endpoint
         const response = await fetch(
-          `${fetchBaseUrl}/api/financial-data/public?userId=${board.user_id}&instanceId=${
-            board.instance_id
-          }&boardId=${board.id}`,
+          `${fetchBaseUrl}/api/financial-data/public?userId=${board.user_id}&instanceId=${board.instance_id}&boardId=${board.id}`,
           {
             method: "GET",
             headers: {
@@ -191,6 +190,16 @@ export async function GET(
           if (result.success && result.data) {
             financialData = result.data.financial_data || {};
             accountsData = result.data.accounts || null;
+            // Store the complete financial_data table record for time frame info
+            financialDataRecord = {
+              start_date: result.data.start_date,
+              end_date: result.data.end_date,
+              date_range: result.data.date_range,
+              last_updated: result.data.last_updated,
+            };
+
+            console.log("🔍 Public Board API - Time frame data extracted:");
+            console.log("financialDataRecord:", financialDataRecord);
             console.log(
               "[API /api/saved-boards/public/[publicKey]][GET] fetched financial data for user =",
               board.user_id,
@@ -218,6 +227,16 @@ export async function GET(
         const demoData = getDemoFinancialData(board.user_id);
         financialData = demoData.financial_data || {};
         accountsData = demoData.accounts || null;
+        // Store demo data time frame info
+        financialDataRecord = {
+          start_date: demoData.start_date,
+          end_date: demoData.end_date,
+          date_range: demoData.date_range,
+          last_updated: demoData.last_updated,
+        };
+
+        console.log("🔍 Public Board API - Demo time frame data:");
+        console.log("financialDataRecord:", financialDataRecord);
         console.log(
           "[API /api/saved-boards/public/[publicKey]][GET] using demo data for user =",
           board.user_id
@@ -235,6 +254,8 @@ export async function GET(
     }
 
     console.log("✅ Returning board data successfully");
+    console.log("🔍 Final board data being returned:");
+    console.log("financial_data_metadata:", financialDataRecord);
 
     // Return the board data with financial data
     return NextResponse.json({
@@ -244,6 +265,8 @@ export async function GET(
           ...board,
           financial_data: financialData,
           accounts: accountsData,
+          // Include time frame information from financial_data table
+          financial_data_metadata: financialDataRecord,
         },
       },
     });

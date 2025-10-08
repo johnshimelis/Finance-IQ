@@ -28,6 +28,12 @@ export type SavedBoard = {
     can_duplicate: boolean;
   };
   is_shared?: boolean;
+  financial_data_metadata?: {
+    start_date?: string;
+    end_date?: string;
+    date_range?: string;
+    last_updated?: string;
+  };
 };
 
 // GET: Fetch saved boards for a user
@@ -126,9 +132,48 @@ export async function GET(request: NextRequest) {
           is_shared: true,
         };
 
+        // For shared boards, fetch financial data from the board owner
+        let financialDataMetadata = null;
+        if (board.instance_id) {
+          try {
+            console.log(
+              "🔍 Fetching financial data for shared board time frame"
+            );
+            const { getFinancialDataForUser } = await import(
+              "@/app/lib/supabase"
+            );
+            const financialData = await getFinancialDataForUser(
+              board.user_id,
+              board.instance_id
+            );
+
+            if (financialData) {
+              financialDataMetadata = {
+                start_date: financialData.start_date,
+                end_date: financialData.end_date,
+                date_range: financialData.date_range,
+                last_updated: financialData.last_updated,
+              };
+              console.log(
+                "🔍 Shared board financial data metadata:",
+                financialDataMetadata
+              );
+            }
+          } catch (error) {
+            console.error(
+              "Error fetching financial data for shared board time frame:",
+              error
+            );
+            // Continue without financial data metadata
+          }
+        }
+
         return NextResponse.json({
           success: true,
-          data: boardWithPermissions,
+          data: {
+            ...boardWithPermissions,
+            financial_data_metadata: financialDataMetadata,
+          },
         });
       }
 
@@ -162,9 +207,45 @@ export async function GET(request: NextRequest) {
         is_shared: !isOwner,
       };
 
+      // For owners, fetch financial data to get time frame information
+      let financialDataMetadata = null;
+      if (isOwner && board.instance_id) {
+        try {
+          console.log(
+            "🔍 Fetching financial data for owner's board time frame"
+          );
+          const { getFinancialDataForUser } = await import(
+            "@/app/lib/supabase"
+          );
+          const financialData = await getFinancialDataForUser(
+            user.id,
+            board.instance_id
+          );
+
+          if (financialData) {
+            financialDataMetadata = {
+              start_date: financialData.start_date,
+              end_date: financialData.end_date,
+              date_range: financialData.date_range,
+              last_updated: financialData.last_updated,
+            };
+            console.log(
+              "🔍 Owner's financial data metadata:",
+              financialDataMetadata
+            );
+          }
+        } catch (error) {
+          console.error("Error fetching financial data for time frame:", error);
+          // Continue without financial data metadata
+        }
+      }
+
       return NextResponse.json({
         success: true,
-        data: boardWithPermissions,
+        data: {
+          ...boardWithPermissions,
+          financial_data_metadata: financialDataMetadata,
+        },
       });
     }
 

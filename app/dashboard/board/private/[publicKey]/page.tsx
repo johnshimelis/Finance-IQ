@@ -41,6 +41,12 @@ interface BoardData {
     can_duplicate: boolean;
   };
   is_shared?: boolean;
+  financial_data_metadata?: {
+    start_date?: string;
+    end_date?: string;
+    date_range?: string;
+    last_updated?: string;
+  };
 }
 
 export default function PublicBoardPage() {
