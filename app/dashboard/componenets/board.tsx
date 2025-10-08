@@ -112,6 +112,11 @@ interface BoardProps {
   isTemplate?: boolean;
   templateData?: any;
   dashboardData?: any;
+  originalDashboardState?: {
+    elements: any[];
+    periodConfig: any;
+    layoutConfig: any;
+  } | null;
   userPermissions?: {
     can_edit: boolean;
     can_view: boolean;
@@ -671,6 +676,7 @@ export default function Board({
   isTemplate = false,
   templateData = null,
   dashboardData = null,
+  originalDashboardState = null,
   userPermissions = {
     can_edit: true,
     can_view: true,
@@ -1210,40 +1216,68 @@ export default function Board({
     resizeConfig,
   ]);
 
-  // Handle board reset to default positions
+  // Handle board reset to original positions
   const handleResetBoard = useCallback(() => {
-    // Create default elements based on current board type
-    const defaultElements = createDefaultKPIAnalyticsElements();
-    const validatedElements = validateInitialLayout(defaultElements);
+    // Check if we have original state to restore
+    if (!originalDashboardState) {
+      console.warn("No original dashboard state available for reset");
+      return;
+    }
 
-    // Update elements with default positions and sizes
+    // Restore original elements
+    const originalElements = JSON.parse(
+      JSON.stringify(originalDashboardState.elements)
+    );
+    const validatedElements = validateInitialLayout(originalElements);
+
+    // Update elements with original positions and sizes
     setElements(validatedElements);
 
-    // Reset layouts to default
-    const newLayouts: any = {};
-    ["lg", "md", "sm", "xs", "xxs"].forEach((breakpoint) => {
-      newLayouts[breakpoint] = validatedElements.map((el: BoardElement) => ({
-        i: el.id,
-        x: el.gridPosition.x,
-        y: el.gridPosition.y,
-        w: el.width,
-        h: el.height,
-        minW: 2,
-        minH: 2,
-        maxW: 12,
-        maxH: 20,
-      }));
-    });
+    // Restore original layouts if available, otherwise create from elements
+    let newLayouts: any = {};
+
+    if (
+      originalDashboardState.layoutConfig &&
+      originalDashboardState.layoutConfig.layouts
+    ) {
+      // Use original layouts if available
+      newLayouts = JSON.parse(
+        JSON.stringify(originalDashboardState.layoutConfig.layouts)
+      );
+    } else {
+      // Fallback: create layouts from original elements
+      ["lg", "md", "sm", "xs", "xxs"].forEach((breakpoint) => {
+        newLayouts[breakpoint] = validatedElements.map((el: BoardElement) => ({
+          i: el.id,
+          x: el.gridPosition.x,
+          y: el.gridPosition.y,
+          w: el.width,
+          h: el.height,
+          minW: 2,
+          minH: 2,
+          maxW: 12,
+          maxH: 20,
+        }));
+      });
+    }
     setLayouts(newLayouts);
+
+    // Restore original period config if available
+    if (originalDashboardState.periodConfig) {
+      setSelectedPeriod(originalDashboardState.periodConfig);
+    }
 
     // Force grid re-render
     setGridKey((prev) => prev + 1);
 
-    // Auto-save the reset board
-    setTimeout(() => {
-      saveBoard();
-    }, 100);
-  }, [setElements, setLayouts, setGridKey, saveBoard]);
+    // Note: Reset does not auto-save - user must explicitly save to persist changes
+  }, [
+    originalDashboardState,
+    setElements,
+    setLayouts,
+    setGridKey,
+    setSelectedPeriod,
+  ]);
 
   // Listen for header control events
   useEffect(() => {
@@ -1870,7 +1904,32 @@ export default function Board({
         rowHeight: rowHeight,
         resizeConfig: resizeConfig,
       };
-      setLastSavedState(currentState);
+
+      // Use originalDashboardState as the baseline if available, otherwise use current state
+      const baselineState = originalDashboardState
+        ? {
+            elements: originalDashboardState.elements,
+            layouts:
+              originalDashboardState.layoutConfig?.layouts ||
+              currentState.layouts,
+            layoutMode: currentState.layoutMode,
+            showHiddenElements: currentState.showHiddenElements,
+            selectedCategory: currentState.selectedCategory,
+            breakpoints:
+              originalDashboardState.layoutConfig?.breakpoints ||
+              currentState.breakpoints,
+            cols:
+              originalDashboardState.layoutConfig?.cols || currentState.cols,
+            rowHeight:
+              originalDashboardState.layoutConfig?.rowHeight ||
+              currentState.rowHeight,
+            resizeConfig:
+              originalDashboardState.layoutConfig?.resizeConfig ||
+              currentState.resizeConfig,
+          }
+        : currentState;
+
+      setLastSavedState(baselineState);
       setHasUnsavedChanges(false);
       setIsLoadingBoard(false);
 
@@ -1888,6 +1947,7 @@ export default function Board({
       cols,
       rowHeight,
       resizeConfig,
+      originalDashboardState,
     ]
   );
 
@@ -2078,6 +2138,11 @@ export default function Board({
         }
 
         setHasInitialized(true);
+
+        // Set the final board state after initialization, but only if originalDashboardState is available
+        if (originalDashboardState) {
+          setTimeout(() => setFinalBoardState(), 100);
+        }
       } else {
         // Check if user has a saved board first
         loadUserSavedBoard();
@@ -2092,6 +2157,19 @@ export default function Board({
     initialPeriodConfig,
     isTemplate,
     loadUserSavedBoard,
+    setFinalBoardState,
+  ]);
+
+  // Initialize lastSavedState when originalDashboardState becomes available
+  useEffect(() => {
+    if (originalDashboardState && hasInitialized && !lastSavedState) {
+      setFinalBoardState();
+    }
+  }, [
+    originalDashboardState,
+    hasInitialized,
+    lastSavedState,
+    setFinalBoardState,
   ]);
 
   // Update time window when financial data changes

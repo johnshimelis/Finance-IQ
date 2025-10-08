@@ -39,6 +39,11 @@ export default function IndividualDashboardPage() {
   const [templateData, setTemplateData] = useState<any>(null);
   const [initialFilter, setInitialFilter] = useState<any>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [originalDashboardState, setOriginalDashboardState] = useState<{
+    elements: any[];
+    periodConfig: any;
+    layoutConfig: any;
+  } | null>(null);
 
   const router = useRouter();
   const params = useParams();
@@ -378,6 +383,20 @@ export default function IndividualDashboardPage() {
         }
 
         setDashboard(templateDashboard);
+
+        // Capture original dashboard state for reset functionality (templates)
+        setOriginalDashboardState({
+          elements: JSON.parse(
+            JSON.stringify(templateDashboard.elements || [])
+          ),
+          periodConfig: JSON.parse(
+            JSON.stringify(templateDashboard.period_config || {})
+          ),
+          layoutConfig: JSON.parse(
+            JSON.stringify(templateDashboard.layout_config || {})
+          ),
+        });
+
         setIsLoading(false);
         return;
       }
@@ -409,6 +428,17 @@ export default function IndividualDashboardPage() {
       setIsTemplate(false);
       setTemplateData(null);
       setDashboard(processedDashboard);
+
+      // Capture original dashboard state for reset functionality
+      setOriginalDashboardState({
+        elements: JSON.parse(JSON.stringify(processedDashboard.elements || [])),
+        periodConfig: JSON.parse(
+          JSON.stringify(processedDashboard.period_config || {})
+        ),
+        layoutConfig: JSON.parse(
+          JSON.stringify(processedDashboard.layout_config || {})
+        ),
+      });
 
       // Set initial filter if dashboard has filter configuration
       if (processedDashboard.board_config?.selectedValues) {
@@ -1390,6 +1420,7 @@ export default function IndividualDashboardPage() {
                             isTemplate={isTemplate}
                             templateData={templateData}
                             dashboardData={dashboard}
+                            originalDashboardState={originalDashboardState}
                             userPermissions={
                               dashboard.user_permission
                                 ? {
