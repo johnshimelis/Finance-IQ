@@ -166,11 +166,10 @@ export default function IndividualDashboardPage() {
   } = useUnsavedChangesGuard({
     hasUnsavedChanges,
     onSave: async () => {
-      // Trigger save board event
+      // Trigger save board event and continue immediately
       const event = new CustomEvent("save-board");
       window.dispatchEvent(event);
-      // Wait a bit for the save to complete
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      // Don't wait - let the save happen in the background
     },
     onDiscard: () => {
       // Reset unsaved changes state
