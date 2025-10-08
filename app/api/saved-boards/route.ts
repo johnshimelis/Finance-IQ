@@ -36,12 +36,15 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const userId = searchParams.get("userId");
     const boardId = searchParams.get("boardId");
+    const instanceId = searchParams.get("instanceId");
 
     console.log(
       "[API /api/saved-boards][GET] userId =",
       userId,
       "boardId =",
-      boardId
+      boardId,
+      "instanceId =",
+      instanceId
     );
 
     if (boardId) {
@@ -59,11 +62,18 @@ export async function GET(request: NextRequest) {
         );
       }
 
-      const { data: board, error } = await supabase
-        .from("saved_boards")
-        .select("*")
-        .eq("id", boardId)
-        .single();
+      let query = supabase.from("saved_boards").select("*").eq("id", boardId);
+
+      // Add instance filter - be strict about instance matching
+      if (instanceId) {
+        // Only return boards that match the specific instance
+        query = query.eq("instance_id", instanceId);
+      } else {
+        // Only return boards that have no instance_id (legacy boards)
+        query = query.is("instance_id", null);
+      }
+
+      const { data: board, error } = await query.single();
 
       if (error) {
         if (error.code === "PGRST116") {
@@ -187,12 +197,23 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Fetch user's own saved boards
-    const { data: ownBoards, error: ownBoardsError } = await supabase
+    // Fetch user's own saved boards with instance filter
+    let ownBoardsQuery = supabase
       .from("saved_boards")
       .select("*")
-      .eq("user_id", userId)
-      .order("updated_at", { ascending: false });
+      .eq("user_id", userId);
+
+    // Add instance filter - be strict about instance matching
+    if (instanceId) {
+      // Only return boards that match the specific instance
+      ownBoardsQuery = ownBoardsQuery.eq("instance_id", instanceId);
+    } else {
+      // Only return boards that have no instance_id (legacy boards)
+      ownBoardsQuery = ownBoardsQuery.is("instance_id", null);
+    }
+
+    const { data: ownBoards, error: ownBoardsError } =
+      await ownBoardsQuery.order("updated_at", { ascending: false });
 
     if (ownBoardsError) {
       console.error(
@@ -221,12 +242,20 @@ export async function GET(request: NextRequest) {
     let processedSharedBoards: any[] = [];
     if (shares && !sharesError && shares.length > 0) {
       const boardIds = shares.map((s) => s.board_id);
+      let sharedBoardsQuery = supabase
+        .from("saved_boards")
+        .select("*")
+        .in("id", boardIds);
+
+      // Add instance filter to shared boards as well
+      if (instanceId) {
+        sharedBoardsQuery = sharedBoardsQuery.eq("instance_id", instanceId);
+      } else {
+        sharedBoardsQuery = sharedBoardsQuery.is("instance_id", null);
+      }
+
       const { data: sharedBoardsData, error: sharedBoardsError } =
-        await supabase
-          .from("saved_boards")
-          .select("*")
-          .in("id", boardIds)
-          .order("updated_at", { ascending: false });
+        await sharedBoardsQuery.order("updated_at", { ascending: false });
 
       if (sharedBoardsError) {
         console.error(

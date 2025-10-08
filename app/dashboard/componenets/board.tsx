@@ -838,7 +838,18 @@ export default function Board({
   useEffect(() => {
     const hasChanges = detectChanges();
     setHasUnsavedChanges(hasChanges);
-  }, [detectChanges]);
+  }, [
+    elements,
+    layouts,
+    layoutMode,
+    showHiddenElements,
+    selectedCategory,
+    breakpoints,
+    cols,
+    rowHeight,
+    resizeConfig,
+    lastSavedState,
+  ]);
 
   // Notify parent component of unsaved changes state
   useEffect(() => {
@@ -2210,6 +2221,48 @@ export default function Board({
     elements.length,
     loadUserSavedBoard,
   ]);
+
+  // Track previous instance ID to prevent unnecessary resets
+  const prevInstanceIdRef = useRef<string | null>(null);
+
+  // Reset board state when instance changes (for instance-specific dashboards)
+  useEffect(() => {
+    if (
+      selectedInstance &&
+      hasInitialized &&
+      !localIsPublicView &&
+      !isTemplate &&
+      selectedInstance.id !== prevInstanceIdRef.current
+    ) {
+      console.log(
+        "🔄 Instance changed, resetting board state for instance:",
+        selectedInstance.id
+      );
+
+      // Update the ref to track the current instance
+      prevInstanceIdRef.current = selectedInstance.id;
+
+      // Reset board state
+      setElements([]);
+      setHasInitialized(false);
+      setSelectedElement(null);
+      setIsAddingElement(false);
+
+      // Clear layouts
+      setLayouts({
+        lg: [],
+        md: [],
+        sm: [],
+        xs: [],
+        xxs: [],
+      });
+
+      // Reset grid key to force re-render
+      setGridKey((prev) => prev + 1);
+
+      console.log("✅ Board state reset for new instance");
+    }
+  }, [selectedInstance?.id, hasInitialized, localIsPublicView, isTemplate]);
 
   // Auto-save functionality removed - board only saves when Save Board button is pressed
 
@@ -4029,53 +4082,54 @@ export default function Board({
                                     <Edit3 className="h-3 w-3" />
                                   </Button>
                                 )} */}
-                                {canUserEdit && (
-                                  <>
-                                    <div
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        e.nativeEvent.stopImmediatePropagation();
-                                      }}
-                                      onMouseDown={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                      }}
-                                    >
-                                      <FeedbackButton
-                                        feedbackType="component"
-                                        targetId={element.id}
-                                        targetName={element.title}
-                                        variant="ghost"
-                                        size="sm"
-                                        iconOnly
-                                        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors mr-1"
-                                      />
-                                    </div>
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        e.nativeEvent.stopImmediatePropagation();
+                                {/* Feedback button - show for all users (edit and public view) */}
+                                <div
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    e.nativeEvent.stopImmediatePropagation();
+                                  }}
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                  }}
+                                >
+                                  <FeedbackButton
+                                    feedbackType="component"
+                                    targetId={element.id}
+                                    targetName={element.title}
+                                    variant="ghost"
+                                    size="sm"
+                                    iconOnly
+                                    className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors mr-1"
+                                  />
+                                </div>
 
-                                        // Show delete confirmation instead of immediate deletion
-                                        showDeleteConfirmation(
-                                          element.id,
-                                          element.title
-                                        );
-                                      }}
-                                      onMouseDown={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                      }}
-                                      className="h-6 w-6 p-0 text-xs hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 hover:text-red-600 dark:text-red-400 dark:hover:text-red-400 transition-colors"
-                                      title="Delete"
-                                    >
-                                      <Trash2 className="h-3 w-3" />
-                                    </Button>
-                                  </>
+                                {/* Edit and delete buttons - only show for users with edit access */}
+                                {canUserEdit && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      e.nativeEvent.stopImmediatePropagation();
+
+                                      // Show delete confirmation instead of immediate deletion
+                                      showDeleteConfirmation(
+                                        element.id,
+                                        element.title
+                                      );
+                                    }}
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                    }}
+                                    className="h-6 w-6 p-0 text-xs hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 hover:text-red-600 dark:text-red-400 dark:hover:text-red-400 transition-colors"
+                                    title="Delete"
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                  </Button>
                                 )}
                               </div>
 

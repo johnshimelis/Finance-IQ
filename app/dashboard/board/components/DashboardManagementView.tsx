@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
+import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import TypeItemSelector from "./TypeItemSelector";
 import SharedDashboardsView from "./SharedDashboardsView";
 import CascadingFilter from "./CascadingFilter";
@@ -58,6 +59,7 @@ const getSingularForm = (plural: string): string => {
 
 export default function DashboardManagementView() {
   const router = useRouter();
+  const { selectedInstance } = useNetSuiteInstance();
   const [userId, setUserId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"create" | "saved" | "shared">(
     "create"
@@ -93,11 +95,14 @@ export default function DashboardManagementView() {
         const currentUserId = data.session.user.id;
         setUserId(currentUserId);
 
-        // Fetch all dashboards once
+        // Fetch dashboards for current instance
         try {
           setIsDashboardsLoading(true);
+          const instanceId = selectedInstance?.id;
           const response = await fetch(
-            `/api/saved-boards?userId=${currentUserId}`
+            `/api/saved-boards?userId=${currentUserId}${
+              instanceId ? `&instanceId=${instanceId}` : ""
+            }`
           );
           const dashboardData = await response.json();
 
@@ -112,7 +117,7 @@ export default function DashboardManagementView() {
       }
     };
     fetchUserAndDashboards();
-  }, []);
+  }, [selectedInstance?.id]);
 
   // Handle creating new dashboard
   const handleCreateDashboard = (type: string) => {

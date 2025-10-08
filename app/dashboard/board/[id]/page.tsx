@@ -51,13 +51,19 @@ export default function IndividualDashboardPage() {
   const dashboardId = params.id as string;
   const { setPageName, clearPageName } = usePageName();
   const netSuiteContext = useNetSuiteInstance();
-  const { selectInstance, instances, hasCheckedInstances, refreshInstances } =
-    netSuiteContext || {
-      selectInstance: () => {},
-      instances: [],
-      hasCheckedInstances: false,
-      refreshInstances: () => Promise.resolve(),
-    };
+  const {
+    selectedInstance,
+    selectInstance,
+    instances,
+    hasCheckedInstances,
+    refreshInstances,
+  } = netSuiteContext || {
+    selectedInstance: null,
+    selectInstance: () => {},
+    instances: [],
+    hasCheckedInstances: false,
+    refreshInstances: () => Promise.resolve(),
+  };
 
   // Check if demo instance should be selected
   const shouldUseDemoInstance = searchParams.get("demo") === "true";
@@ -67,16 +73,6 @@ export default function IndividualDashboardPage() {
     // Initialize from URL parameter immediately to prevent flash of edit buttons
     return searchParams.get("publicLink") === "true";
   });
-
-  // Clean up the publicLink parameter from URL after processing
-  useEffect(() => {
-    if (isFromPublicLink) {
-      // Clean up the publicLink parameter from URL
-      const url = new URL(window.location.href);
-      url.searchParams.delete("publicLink");
-      window.history.replaceState({}, "", url.toString());
-    }
-  }, [isFromPublicLink]);
 
   // Create stable demo instance object (outside useEffect to prevent recreation)
   const demoInstance = useMemo(
@@ -401,8 +397,13 @@ export default function IndividualDashboardPage() {
         return;
       }
 
-      // Not a template ID, try to fetch from database
-      const response = await fetch(`/api/saved-boards?boardId=${dashboardId}`);
+      // Not a template ID, try to fetch from database with instance filter
+      const instanceId = selectedInstance?.id;
+      const response = await fetch(
+        `/api/saved-boards?boardId=${dashboardId}${
+          instanceId ? `&instanceId=${instanceId}` : ""
+        }`
+      );
       const data = await response.json();
 
       if (!data.success) {
@@ -467,7 +468,7 @@ export default function IndividualDashboardPage() {
       setError(err.message || "Failed to load dashboard");
       setIsLoading(false);
     }
-  }, [dashboardId, processDashboardElements]);
+  }, [dashboardId, processDashboardElements, selectedInstance?.id]);
 
   // Listen for public view toggle events
   useEffect(() => {

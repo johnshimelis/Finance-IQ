@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import {
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Info,
   Filter,
   Calendar,
@@ -41,12 +43,41 @@ export default function DashboardMetadataSidebar({
   className = "",
 }: DashboardMetadataSidebarProps) {
   const { currentFilter, getFilterDescription } = useDashboardFilter();
+
+  // Fallback filter from board data if context doesn't have it
+  const getBoardFilter = () => {
+    if (currentFilter) return currentFilter;
+
+    // Try to get filter from board config
+    if (dashboard.board_config?.selectedValues) {
+      return {
+        type: dashboard.category as any,
+        selectedValues: dashboard.board_config.selectedValues,
+      };
+    } else if (dashboard.board_config?.selectedValue) {
+      return {
+        type: dashboard.category as any,
+        selectedValues: [
+          {
+            id: dashboard.board_config.selectedValue,
+            name:
+              dashboard.board_config.selectedValueName ||
+              dashboard.board_config.selectedValue,
+          },
+        ],
+      };
+    }
+    return null;
+  };
+
+  const effectiveFilter = getBoardFilter();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [ownerInfo, setOwnerInfo] = useState<{
     name: string;
     email: string;
   } | null>(null);
   const [isLoadingOwner, setIsLoadingOwner] = useState(false);
+  const [showAllFilters, setShowAllFilters] = useState(false);
 
   // Listen for custom event to open sidebar on mobile
   React.useEffect(() => {
@@ -78,8 +109,14 @@ export default function DashboardMetadataSidebar({
               name: userData.name || userData.email || "Unknown User",
               email: userData.email || "No email available",
             });
+          } else if (response.status === 401) {
+            // User is not authenticated (public view) - show generic owner info
+            setOwnerInfo({
+              name: "Dashboard Owner",
+              email: "Public dashboard",
+            });
           } else {
-            // Fallback if API call fails - show a generic message
+            // Other API errors - show a generic message
             setOwnerInfo({
               name: "Dashboard Owner",
               email: "Owner information unavailable",
@@ -215,12 +252,12 @@ export default function DashboardMetadataSidebar({
             </div>
 
             {/* Filters Count */}
-            {currentFilter && currentFilter.selectedValues.length > 0 && (
+            {effectiveFilter && effectiveFilter.selectedValues.length > 0 && (
               <div className="flex flex-col items-center space-y-2">
                 <Filter className="h-5 w-5 text-muted-foreground" />
                 <div className="text-center">
                   <div className="text-xs font-medium text-foreground">
-                    {currentFilter.selectedValues.length}
+                    {effectiveFilter.selectedValues.length}
                   </div>
                   <div className="text-xs text-muted-foreground">filters</div>
                 </div>
@@ -283,7 +320,7 @@ export default function DashboardMetadataSidebar({
             </div>
 
             {/* Filters/Subtypes */}
-            {currentFilter && currentFilter.selectedValues.length > 0 && (
+            {effectiveFilter && effectiveFilter.selectedValues.length > 0 && (
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <Filter className="h-4 w-4 text-muted-foreground" />
@@ -293,26 +330,63 @@ export default function DashboardMetadataSidebar({
                 </div>
                 <div className="space-y-1">
                   <p className="text-sm text-muted-foreground">
-                    {getFilterDescription()}
+                    {effectiveFilter.type.charAt(0).toUpperCase() +
+                      effectiveFilter.type.slice(1)}
+                    :{" "}
+                    {showAllFilters
+                      ? effectiveFilter.selectedValues
+                          .map((v: any) => v.name)
+                          .join(", ")
+                      : effectiveFilter.selectedValues
+                          .slice(0, 3)
+                          .map((v: any) => v.name)
+                          .join(", ") +
+                        (effectiveFilter.selectedValues.length > 3
+                          ? ` and ${
+                              effectiveFilter.selectedValues.length - 3
+                            } more`
+                          : "")}
                   </p>
                   <div className="flex flex-wrap gap-1">
-                    {currentFilter.selectedValues
-                      .slice(0, 3)
-                      .map((value, index) => (
-                        <Badge
-                          key={index}
-                          variant="secondary"
-                          className="text-xs"
-                        >
-                          {value.name}
-                        </Badge>
-                      ))}
-                    {currentFilter.selectedValues.length > 3 && (
-                      <Badge variant="secondary" className="text-xs">
-                        +{currentFilter.selectedValues.length - 3} more
+                    {(showAllFilters
+                      ? effectiveFilter.selectedValues
+                      : effectiveFilter.selectedValues.slice(0, 3)
+                    ).map((value: any, index: number) => (
+                      <Badge
+                        key={index}
+                        variant="secondary"
+                        className="text-xs"
+                      >
+                        {value.name}
                       </Badge>
-                    )}
+                    ))}
+                    {!showAllFilters &&
+                      effectiveFilter.selectedValues.length > 3 && (
+                        <Badge variant="secondary" className="text-xs">
+                          +{effectiveFilter.selectedValues.length - 3} more
+                        </Badge>
+                      )}
                   </div>
+                  {effectiveFilter.selectedValues.length > 3 && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowAllFilters(!showAllFilters)}
+                      className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
+                    >
+                      {showAllFilters ? (
+                        <>
+                          <ChevronUp className="h-3 w-3 mr-1" />
+                          Show Less
+                        </>
+                      ) : (
+                        <>
+                          <ChevronDown className="h-3 w-3 mr-1" />
+                          Show All ({effectiveFilter.selectedValues.length})
+                        </>
+                      )}
+                    </Button>
+                  )}
                 </div>
               </div>
             )}
