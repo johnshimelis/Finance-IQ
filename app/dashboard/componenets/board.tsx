@@ -779,6 +779,15 @@ export default function Board({
     type: "",
     selectedValue: { id: "", name: "" },
   });
+  const [nameValidation, setNameValidation] = useState<{
+    isValidating: boolean;
+    isDuplicate: boolean;
+    isValid: boolean;
+  }>({
+    isValidating: false,
+    isDuplicate: false,
+    isValid: false,
+  });
 
   // Layout configuration state - converted from constants for saved board loading
   const [breakpoints, setBreakpoints] = useState(defaultBreakpoints);
@@ -801,6 +810,74 @@ export default function Board({
       setShowSaveModal(true);
     }
   }, [isTemplate, templateData, showSaveModal]);
+
+  // Debounced name validation for save modal
+  useEffect(() => {
+    const validateName = async () => {
+      if (!saveFormData.boardName.trim()) {
+        setNameValidation({
+          isValidating: false,
+          isDuplicate: false,
+          isValid: false,
+        });
+        return;
+      }
+
+      // Get current user ID
+      const supabase = createClient();
+      const { data: sessionData } = await supabase.auth.getSession();
+
+      if (!sessionData.session?.user?.id) {
+        setNameValidation({
+          isValidating: false,
+          isDuplicate: false,
+          isValid: false,
+        });
+        return;
+      }
+
+      setNameValidation((prev) => ({ ...prev, isValidating: true }));
+
+      try {
+        const response = await fetch("/api/saved-boards/check-name", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            boardName: saveFormData.boardName.trim(),
+            excludeId: boardData?.id, // Exclude current board when updating
+          }),
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          setNameValidation({
+            isValidating: false,
+            isDuplicate: result.isDuplicate,
+            isValid: !result.isDuplicate,
+          });
+        } else {
+          setNameValidation({
+            isValidating: false,
+            isDuplicate: false,
+            isValid: false,
+          });
+        }
+      } catch (error) {
+        console.error("Error validating name:", error);
+        setNameValidation({
+          isValidating: false,
+          isDuplicate: false,
+          isValid: false,
+        });
+      }
+    };
+
+    const timeoutId = setTimeout(validateName, 500); // 500ms debounce
+    return () => clearTimeout(timeoutId);
+  }, [saveFormData.boardName, boardData?.id]);
 
   // Change detection function
   const detectChanges = useCallback(() => {
@@ -1046,6 +1123,22 @@ export default function Board({
       !saveFormData.type ||
       !saveFormData.boardName
     ) {
+      return;
+    }
+
+    if (nameValidation.isDuplicate) {
+      setSaveStatus("error");
+      setShowSaveModal(true); // Reopen modal on error
+      return;
+    }
+
+    if (nameValidation.isValidating) {
+      return;
+    }
+
+    if (!nameValidation.isValid) {
+      setSaveStatus("error");
+      setShowSaveModal(true); // Reopen modal on error
       return;
     }
 
@@ -4768,18 +4861,53 @@ export default function Board({
                   >
                     Dashboard Name
                   </Label>
-                  <Input
-                    id="boardName"
-                    value={saveFormData.boardName}
-                    onChange={(e) =>
-                      setSaveFormData((prev) => ({
-                        ...prev,
-                        boardName: e.target.value,
-                      }))
-                    }
-                    className="mt-1"
-                    placeholder="Enter dashboard name"
-                  />
+                  <div className="relative mt-1">
+                    <Input
+                      id="boardName"
+                      value={saveFormData.boardName}
+                      onChange={(e) =>
+                        setSaveFormData((prev) => ({
+                          ...prev,
+                          boardName: e.target.value,
+                        }))
+                      }
+                      className={`pr-10 ${
+                        nameValidation.isValidating
+                          ? "border-yellow-300 dark:border-yellow-600"
+                          : nameValidation.isDuplicate
+                          ? "border-red-300 dark:border-red-600"
+                          : nameValidation.isValid
+                          ? "border-green-300 dark:border-green-600"
+                          : ""
+                      }`}
+                      placeholder="Enter dashboard name"
+                    />
+                    <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                      {nameValidation.isValidating ? (
+                        <div className="w-4 h-4 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
+                      ) : nameValidation.isDuplicate ? (
+                        <AlertCircle className="w-4 h-4 text-red-500" />
+                      ) : nameValidation.isValid ? (
+                        <Check className="w-4 h-4 text-green-500" />
+                      ) : null}
+                    </div>
+                  </div>
+                  {nameValidation.isValidating && (
+                    <p className="text-sm text-yellow-600 mt-1">
+                      Checking name availability...
+                    </p>
+                  )}
+                  {nameValidation.isDuplicate && (
+                    <p className="text-sm text-red-600 mt-1">
+                      This name is already taken. Please choose a different
+                      name.
+                    </p>
+                  )}
+                  {nameValidation.isValid && !nameValidation.isValidating && (
+                    <p className="text-sm text-green-600 mt-1">
+                      Name is available!
+                    </p>
+                  )}
                 </div>
 
                 {/* Description */}
@@ -4881,7 +5009,10 @@ export default function Board({
                     isSaving ||
                     !saveFormData.selectedValue.id ||
                     !saveFormData.boardName ||
-                    !saveFormData.type
+                    !saveFormData.type ||
+                    nameValidation.isDuplicate ||
+                    nameValidation.isValidating ||
+                    !nameValidation.isValid
                   }
                   className="bg-[#0074C7] hover:bg-[#0074C7]/90 text-white"
                 >
