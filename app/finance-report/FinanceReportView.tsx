@@ -6,8 +6,6 @@ import { Permissions } from "./types/permissions";
 // Hooks
 import { useReportLogic } from "@/app/hooks/useReportLogic";
 import { useFinanceData } from "./contexts/FinanceDataContext";
-// Print styles
-import "./styles/print.css";
 
 // Components
 import ReportHeader from "./components/ReportHeader";
