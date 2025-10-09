@@ -20,6 +20,8 @@ import { blockOptions } from "../../shared/blockOptions";
 import { dashboardTemplates } from "../../shared/dashboardTemplates";
 import { DashboardFilterProvider } from "../contexts/DashboardFilterContext";
 import DashboardMetadataSidebar from "../components/DashboardMetadataSidebar";
+import RequestEditAccessModal from "@/components/RequestEditAccessModal";
+import OwnerNotificationPanel from "@/components/OwnerNotificationPanel";
 
 export default function IndividualDashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
@@ -44,6 +46,10 @@ export default function IndividualDashboardPage() {
     periodConfig: any;
     layoutConfig: any;
   } | null>(null);
+  const [showRequestModal, setShowRequestModal] = useState(false);
+
+  // Check if current user is the board owner
+  const isOwner = user && dashboard && user.id === dashboard.user_id;
 
   const router = useRouter();
   const params = useParams();
@@ -67,6 +73,9 @@ export default function IndividualDashboardPage() {
 
   // Check if demo instance should be selected
   const shouldUseDemoInstance = searchParams.get("demo") === "true";
+
+  // Check if board instance ID is provided in URL (from shared link redirect)
+  const boardInstanceIdFromUrl = searchParams.get("boardInstanceId");
 
   // Check if user came from a public link (should have view-only access)
   const [isFromPublicLink, setIsFromPublicLink] = useState(() => {
@@ -137,6 +146,98 @@ export default function IndividualDashboardPage() {
       console.log("🧹 Cleaned URL, removed demo parameter");
     }
   }, [shouldUseDemoInstance, selectInstance, demoInstance]);
+
+  // Handle board instance ID from URL when coming from shared links
+  useEffect(() => {
+    if (boardInstanceIdFromUrl && !shouldUseDemoInstance) {
+      console.log("🎯 Board instance ID from URL:", boardInstanceIdFromUrl);
+
+      // Find the instance in the user's available instances
+      const targetInstance = instances.find(
+        (instance) => instance.id === boardInstanceIdFromUrl
+      );
+
+      if (targetInstance) {
+        console.log("✅ Found matching instance, selecting:", targetInstance);
+
+        // Set localStorage for instant effect
+        localStorage.setItem(
+          "selectedNetSuiteInstanceId",
+          boardInstanceIdFromUrl
+        );
+
+        // Use the context's selectInstance function
+        selectInstance(targetInstance);
+
+        // Trigger custom event for other components
+        window.dispatchEvent(
+          new CustomEvent("netsuite-instance-changed", {
+            detail: {
+              instanceId: boardInstanceIdFromUrl,
+              instance: targetInstance,
+            },
+          })
+        );
+
+        // Clean up URL parameter
+        const url = new URL(window.location.href);
+        url.searchParams.delete("boardInstanceId");
+        window.history.replaceState({}, "", url.toString());
+        console.log("🧹 Cleaned URL, removed boardInstanceId parameter");
+      } else {
+        console.log(
+          "⚠️ Board instance not found in user's instances:",
+          boardInstanceIdFromUrl
+        );
+        console.log(
+          "Available instances:",
+          instances.map((i) => i.id)
+        );
+      }
+    }
+  }, [
+    boardInstanceIdFromUrl,
+    shouldUseDemoInstance,
+    instances,
+    selectInstance,
+  ]);
+
+  // Redirect board owner to dashboard when they change their selected instance
+  useEffect(() => {
+    // Only apply this logic if:
+    // 1. User is authenticated
+    // 2. User is the board owner (not viewing someone else's board)
+    // 3. We have a selected instance
+    // 4. We're not in the middle of setting instance from URL
+    // 5. We're not using demo instance
+    if (
+      user &&
+      dashboard &&
+      user.id === dashboard.user_id &&
+      selectedInstance &&
+      !boardInstanceIdFromUrl &&
+      !shouldUseDemoInstance
+    ) {
+      // Check if the selected instance is different from the board's instance
+      if (selectedInstance.id !== dashboard.instance_id) {
+        console.log(
+          "🔄 Board owner changed instance, redirecting to dashboard"
+        );
+        console.log("Selected instance:", selectedInstance.id);
+        console.log("Board instance:", dashboard.instance_id);
+
+        // Redirect to dashboard/board
+        window.location.href = "/dashboard/board";
+        return;
+      }
+    }
+  }, [
+    user,
+    dashboard,
+    selectedInstance,
+    boardInstanceIdFromUrl,
+    shouldUseDemoInstance,
+  ]);
 
   // Set page name immediately for templates and saved boards
   useEffect(() => {
@@ -403,6 +504,13 @@ export default function IndividualDashboardPage() {
           instanceId ? `&instanceId=${instanceId}` : ""
         }`
       );
+
+      // Log debug info from response headers
+      const debugHeader = response.headers.get("X-Debug-Permissions");
+      if (debugHeader) {
+        console.log("🔍 BROWSER DEBUG - Permission Debug Info:", debugHeader);
+      }
+
       const data = await response.json();
 
       if (!data.success) {
@@ -412,10 +520,18 @@ export default function IndividualDashboardPage() {
       // Process dashboard elements to apply current blockOptions dimensions
       const processedDashboard = processDashboardElements(data.data);
 
+      // Log the permissions received from API
+      console.log("🔍 BROWSER DEBUG - Permissions from API:", {
+        user_permission: processedDashboard.user_permission,
+        is_shared: processedDashboard.is_shared,
+        is_public: processedDashboard.is_public,
+      });
+
       // If user came from a public link, override permissions to view-only
-      if (isFromPublicLink) {
+      // UNLESS they have a board share (which gives them proper permissions)
+      if (isFromPublicLink && !processedDashboard.is_shared) {
         console.log(
-          "🔒 User came from public link, setting view-only permissions"
+          "🔒 User came from public link and has no board share, setting view-only permissions"
         );
         processedDashboard.user_permission = {
           role: "viewer",
@@ -423,6 +539,11 @@ export default function IndividualDashboardPage() {
           can_duplicate: false,
           can_share: false,
         };
+      } else if (isFromPublicLink && processedDashboard.is_shared) {
+        console.log(
+          "🔒 User came from public link but has board share, keeping API permissions:",
+          processedDashboard.user_permission
+        );
       }
 
       setIsTemplate(false);
@@ -547,6 +668,29 @@ export default function IndividualDashboardPage() {
       window.removeEventListener(
         "dashboard-filters-updated",
         handleDashboardFiltersUpdated as EventListener
+      );
+    };
+  }, [loadDashboard]);
+
+  // Listen for dashboard permission updated events
+  useEffect(() => {
+    const handleDashboardPermissionUpdated = (event: CustomEvent) => {
+      console.log(
+        "📢 Dashboard page received dashboard-permission-updated event",
+        event.detail
+      );
+      // Reload the dashboard to get the updated permissions
+      loadDashboard();
+    };
+
+    window.addEventListener(
+      "dashboard-permission-updated",
+      handleDashboardPermissionUpdated as EventListener
+    );
+    return () => {
+      window.removeEventListener(
+        "dashboard-permission-updated",
+        handleDashboardPermissionUpdated as EventListener
       );
     };
   }, [loadDashboard]);
@@ -1103,13 +1247,7 @@ export default function IndividualDashboardPage() {
                                       <button
                                         className="flex items-center w-full px-4 py-2 text-sm text-left text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20"
                                         onClick={() => {
-                                          // TODO: Implement request edit access functionality
-                                          console.log(
-                                            "Request edit access clicked (mobile)"
-                                          );
-                                          alert(
-                                            "Request edit access feature will be implemented soon!"
-                                          );
+                                          setShowRequestModal(true);
                                           document
                                             .getElementById("mobile-menu")
                                             ?.classList.add("hidden");
@@ -1387,13 +1525,7 @@ export default function IndividualDashboardPage() {
                               {!dashboard.user_permission?.can_edit && (
                                 <button
                                   className="inline-flex items-center px-3 py-2 border border-amber-300 shadow-sm text-sm leading-4 font-medium rounded-md text-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500"
-                                  onClick={() => {
-                                    // TODO: Implement request edit access functionality
-                                    console.log("Request edit access clicked");
-                                    alert(
-                                      "Request edit access feature will be implemented soon!"
-                                    );
-                                  }}
+                                  onClick={() => setShowRequestModal(true)}
                                 >
                                   <svg
                                     className="h-4 w-4 mr-2"
@@ -1430,9 +1562,18 @@ export default function IndividualDashboardPage() {
                     <div className="flex h-full">
                       {/* Board Content */}
                       <div className="flex-1">
+                        {/* Owner Notification Panel */}
+                        {/* {dashboard.id && (
+                          <OwnerNotificationPanel
+                            boardId={dashboard.id}
+                            isOwner={isOwner}
+                          />
+                        )} */}
+
                         <BoardFinanceProvider
                           boardOwnerId={dashboard.user_id}
                           boardInstanceId={dashboard.instance_id}
+                          boardId={dashboard.id}
                         >
                           <Board
                             elements={dashboard.elements}
@@ -1474,6 +1615,7 @@ export default function IndividualDashboardPage() {
                         onToggleCollapse={() =>
                           setIsSidebarCollapsed(!isSidebarCollapsed)
                         }
+                        onDashboardUpdate={loadDashboard}
                       />
                     </div>
                   </div>
@@ -1499,6 +1641,20 @@ export default function IndividualDashboardPage() {
           }}
           pendingPath={pendingNavigation || undefined}
         />
+
+        {/* Request Edit Access Modal */}
+        {dashboard.id && (
+          <RequestEditAccessModal
+            isOpen={showRequestModal}
+            onClose={() => setShowRequestModal(false)}
+            boardId={dashboard.id}
+            boardTitle={dashboard.board_name}
+            userEmail={user?.email}
+            userName={
+              user?.user_metadata?.full_name || user?.user_metadata?.name
+            }
+          />
+        )}
       </div>
     </DashboardFilterProvider>
   );

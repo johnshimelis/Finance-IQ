@@ -23,6 +23,10 @@ import {
   Edit3,
   Save,
   Loader2,
+  UserPlus,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FeedbackButton } from "@/components/ui/feedback-button";
@@ -46,6 +50,7 @@ interface DashboardMetadataSidebarProps {
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
   className?: string;
+  onDashboardUpdate?: () => void; // Callback to refresh dashboard data
 }
 
 export default function DashboardMetadataSidebar({
@@ -54,6 +59,7 @@ export default function DashboardMetadataSidebar({
   isCollapsed = false,
   onToggleCollapse,
   className = "",
+  onDashboardUpdate,
 }: DashboardMetadataSidebarProps) {
   const { currentFilter, getFilterDescription, setCurrentFilter } =
     useDashboardFilter();
@@ -163,6 +169,11 @@ export default function DashboardMetadataSidebar({
   } | null>(null);
   const [isSavingFilters, setIsSavingFilters] = useState(false);
   const [filterSaveError, setFilterSaveError] = useState<string | null>(null);
+
+  // Edit requests state
+  const [editRequests, setEditRequests] = useState<any[]>([]);
+  const [isLoadingRequests, setIsLoadingRequests] = useState(false);
+  const [requestsError, setRequestsError] = useState<string | null>(null);
 
   // Listen for custom event to open sidebar on mobile
   React.useEffect(() => {
@@ -366,6 +377,71 @@ export default function DashboardMetadataSidebar({
     }
   };
 
+  // Fetch edit requests for board owners
+  const fetchEditRequests = async () => {
+    if (!isCurrentUserOwner || !dashboard?.id) return;
+
+    setIsLoadingRequests(true);
+    setRequestsError(null);
+
+    try {
+      const response = await fetch(
+        `/api/board-edit-requests?board_id=${dashboard.id}`
+      );
+      if (response.ok) {
+        const data = await response.json();
+        setEditRequests(data.requests || []);
+      } else {
+        setRequestsError("Failed to load edit requests");
+      }
+    } catch (error) {
+      console.error("Error fetching edit requests:", error);
+      setRequestsError("Failed to load edit requests");
+    } finally {
+      setIsLoadingRequests(false);
+    }
+  };
+
+  // Handle approve/reject edit requests
+  const handleRequestAction = async (
+    requestId: string,
+    action: "approve" | "reject"
+  ) => {
+    try {
+      const response = await fetch("/api/board-edit-requests", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          request_id: requestId,
+          action: action,
+        }),
+      });
+
+      if (response.ok) {
+        // Refresh the requests list
+        await fetchEditRequests();
+
+        // If approved, refresh dashboard data to update permissions
+        if (action === "approve" && onDashboardUpdate) {
+          onDashboardUpdate();
+        }
+      } else {
+        console.error(`Failed to ${action} request`);
+      }
+    } catch (error) {
+      console.error(`Error ${action}ing request:`, error);
+    }
+  };
+
+  // Fetch edit requests when component mounts and user is owner
+  useEffect(() => {
+    if (isCurrentUserOwner && dashboard?.id) {
+      fetchEditRequests();
+    }
+  }, [isCurrentUserOwner, dashboard?.id]);
+
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
       {/* Header */}
@@ -486,6 +562,19 @@ export default function DashboardMetadataSidebar({
                 </div>
               )}
             </div>
+
+            {/* Edit Requests Count - Only for owners */}
+            {isCurrentUserOwner && (
+              <div className="flex flex-col items-center space-y-2">
+                <UserPlus className="h-5 w-5 text-muted-foreground" />
+                <div className="text-center">
+                  <div className="text-xs font-medium text-foreground">
+                    {editRequests.filter((r) => r.status === "pending").length}
+                  </div>
+                  <div className="text-xs text-muted-foreground">requests</div>
+                </div>
+              </div>
+            )}
 
             {/* Last Updated */}
             <div className="flex flex-col items-center space-y-2">
@@ -788,6 +877,97 @@ export default function DashboardMetadataSidebar({
                 </div>
               )}
             </div>
+
+            {/* Edit Access Requests - Only show for board owners */}
+            {isCurrentUserOwner && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <UserPlus className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm font-medium text-foreground">
+                    Edit Access Requests
+                  </span>
+                </div>
+
+                {isLoadingRequests ? (
+                  <div className="text-sm text-muted-foreground">
+                    Loading requests...
+                  </div>
+                ) : requestsError ? (
+                  <div className="text-sm text-red-600">{requestsError}</div>
+                ) : editRequests.length === 0 ? (
+                  <div className="text-sm text-muted-foreground">
+                    No pending requests
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {editRequests.map((request) => (
+                      <Card key={request.id} className="p-3">
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <div className="text-sm font-medium text-foreground">
+                              {request.requester_name ||
+                                request.requester_email}
+                            </div>
+                            <Badge
+                              variant={
+                                request.status === "pending"
+                                  ? "secondary"
+                                  : request.status === "approved"
+                                  ? "default"
+                                  : "destructive"
+                              }
+                              className="text-xs"
+                            >
+                              {request.status}
+                            </Badge>
+                          </div>
+
+                          {request.request_message && (
+                            <p className="text-xs text-muted-foreground">
+                              {request.request_message}
+                            </p>
+                          )}
+
+                          <div className="text-xs text-muted-foreground">
+                            Requested:{" "}
+                            {new Date(
+                              request.requested_at
+                            ).toLocaleDateString()}
+                          </div>
+
+                          {request.status === "pending" && (
+                            <div className="flex gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() =>
+                                  handleRequestAction(request.id, "approve")
+                                }
+                                className="h-6 px-2 text-xs text-green-600 hover:text-green-700 hover:bg-green-50"
+                              >
+                                <CheckCircle className="h-3 w-3 mr-1" />
+                                Approve
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() =>
+                                  handleRequestAction(request.id, "reject")
+                                }
+                                className="h-6 px-2 text-xs text-red-600 hover:text-red-700 hover:bg-red-50"
+                              >
+                                <XCircle className="h-3 w-3 mr-1" />
+                                Reject
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Additional Info */}
             <div className="space-y-2">

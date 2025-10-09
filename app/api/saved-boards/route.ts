@@ -152,6 +152,31 @@ export async function GET(request: NextRequest) {
 
       // First check if user has been granted access through board_shares
       // This should take precedence over public access
+      console.log("🔍 PERMISSION DEBUG - Checking board_shares for user:", {
+        boardId,
+        userId: user.id,
+        userEmail: user.email,
+        query: `shared_with_user_id.eq.${user.id},shared_with_email.eq.${user.email}`,
+      });
+
+      // Debug: Check what shares exist for this board (as owner, should bypass RLS)
+      const { data: allSharesForBoard, error: allSharesError } = await supabase
+        .from("board_shares")
+        .select("*")
+        .eq("board_id", boardId);
+
+      console.log("🔍 PERMISSION DEBUG - All shares for this board:", {
+        allSharesForBoard: allSharesForBoard?.map((s) => ({
+          id: s.id,
+          shared_with_user_id: s.shared_with_user_id,
+          shared_with_email: s.shared_with_email,
+          can_edit: s.can_edit,
+          can_view: s.can_view,
+        })),
+        allSharesError,
+        count: allSharesForBoard?.length || 0,
+      });
+
       const { data: share, error: shareError } = await supabase
         .from("board_shares")
         .select("*")
@@ -160,6 +185,39 @@ export async function GET(request: NextRequest) {
           `shared_with_user_id.eq.${user.id},shared_with_email.eq.${user.email}`
         )
         .single();
+
+      const debugInfo = {
+        share: share
+          ? {
+              id: share.id,
+              shared_with_user_id: share.shared_with_user_id,
+              shared_with_email: share.shared_with_email,
+              can_edit: share.can_edit,
+              can_view: share.can_view,
+            }
+          : null,
+        shareError: shareError
+          ? {
+              code: shareError.code,
+              message: shareError.message,
+              details: shareError.details,
+            }
+          : null,
+        hasShare: !!share,
+        canEdit: share?.can_edit,
+        willUseShare: !shareError && !!share,
+        willFallbackToOwnerPublic: shareError || !share,
+      };
+
+      console.log(
+        "🔍 PERMISSION DEBUG - Board shares query result:",
+        debugInfo
+      );
+
+      // Also log to browser console via response header
+      const browserLog = `PERMISSION DEBUG: share=${!!share}, canEdit=${
+        share?.can_edit
+      }, willUseShare=${!shareError && !!share}`;
 
       if (!shareError && share) {
         // User has access through sharing, add permission data
@@ -210,17 +268,30 @@ export async function GET(request: NextRequest) {
           }
         }
 
-        return NextResponse.json({
+        const response = NextResponse.json({
           success: true,
           data: {
             ...boardWithPermissions,
             financial_data_metadata: financialDataMetadata,
           },
         });
+
+        // Add debug info to response headers for browser console
+        response.headers.set(
+          "X-Debug-Permissions",
+          `SHARE_USED: can_edit=${share.can_edit}, role=${
+            share.can_edit ? "editor" : "viewer"
+          }`
+        );
+
+        return response;
       }
 
       // If no share found and not owner, check if board is public
       if (!isOwner && !isPublic) {
+        console.log(
+          "🔍 PERMISSION DEBUG - No share found, not owner, not public - ACCESS DENIED"
+        );
         return NextResponse.json(
           {
             success: false,
@@ -229,6 +300,12 @@ export async function GET(request: NextRequest) {
           { status: 403 }
         );
       }
+
+      console.log("🔍 PERMISSION DEBUG - Falling back to owner/public logic:", {
+        isOwner,
+        isPublic,
+        reason: isOwner ? "owner" : "public board",
+      });
 
       // User is owner or board is public
       const boardWithPermissions = {
@@ -248,6 +325,26 @@ export async function GET(request: NextRequest) {
             },
         is_shared: !isOwner,
       };
+
+      console.log("🔍 PERMISSION DEBUG - Final permissions:", {
+        isOwner,
+        isPublic,
+        finalPermissions: boardWithPermissions.user_permission,
+        reason: isOwner ? "owner" : isPublic ? "public" : "no access",
+      });
+
+      const response = NextResponse.json({
+        success: true,
+        data: boardWithPermissions,
+      });
+
+      // Add debug info to response headers for browser console
+      response.headers.set(
+        "X-Debug-Permissions",
+        `FALLBACK_USED: isOwner=${isOwner}, isPublic=${isPublic}, can_edit=${boardWithPermissions.user_permission.can_edit}`
+      );
+
+      return response;
 
       // For owners and public boards, fetch financial data to get time frame information
       let financialDataMetadata = null;
@@ -512,6 +609,7 @@ export async function POST(request: NextRequest) {
     // Prepare insert data with proper public_key handling
     const insertData: any = {
       user_id: user.id,
+      owner_email: user.email, // Store the owner's email for notifications
       board_name: boardName,
       description: description || "",
       elements: elements,

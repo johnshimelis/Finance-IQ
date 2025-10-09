@@ -223,12 +223,14 @@ export function BoardFinanceProvider({
   publicBoardData = null,
   boardOwnerId = null,
   boardInstanceId = null,
+  boardId = null,
 }: {
   children: ReactNode;
   isPublicView?: boolean;
   publicBoardData?: any;
   boardOwnerId?: string | null;
   boardInstanceId?: string | null;
+  boardId?: string | null;
 }) {
   const { selectedInstance } = useNetSuiteInstance();
   const {
@@ -341,13 +343,13 @@ export function BoardFinanceProvider({
 
       // If this is a public board view, use the public board's financial data
       if (isPublicView && publicBoardData) {
-        console.log("=== PUBLIC BOARD FINANCIAL DATA ===");
-        console.log("Public board data:", publicBoardData);
-        console.log(
-          "Financial data keys:",
-          Object.keys(publicBoardData.financial_data || {})
-        );
-        console.log("Accounts data:", publicBoardData.accounts);
+        // console.log("=== PUBLIC BOARD FINANCIAL DATA ===");
+        // console.log("Public board data:", publicBoardData);
+        // console.log(
+        //   "Financial data keys:",
+        //   Object.keys(publicBoardData.financial_data || {})
+        // );
+        // console.log("Accounts data:", publicBoardData.accounts);
 
         // The public board data should already contain the owner's financial data
         // fetched from the API when the public board was loaded
@@ -359,6 +361,37 @@ export function BoardFinanceProvider({
           },
         };
         console.log("=== END PUBLIC BOARD FINANCIAL DATA ===");
+      } else if (boardInstanceId) {
+        // Use the board owner's instance ID if available (from shared link redirect)
+        console.log("=== USING BOARD OWNER'S INSTANCE ===");
+        console.log("Board instance ID:", boardInstanceId);
+        console.log("Board owner ID:", boardOwnerId);
+        console.log("Board ID:", boardId);
+
+        // Use the public financial data API for board owner's data
+        const response = await fetch(
+          `/api/financial-data/public?userId=${boardOwnerId}&instanceId=${boardInstanceId}&boardId=${boardId}`
+        );
+        const result = await response.json();
+
+        if (result.success) {
+          financeData = result;
+          console.log(
+            "✅ Fetched financial data using board owner's instance via public API"
+          );
+        } else {
+          console.error(
+            "❌ Failed to fetch financial data using board owner's instance:",
+            result.error
+          );
+          // Fall back to demo data
+          const demoData = getDemoFinancialData();
+          financeData = {
+            success: true,
+            data: demoData,
+          };
+        }
+        console.log("=== END BOARD OWNER'S INSTANCE ===");
       } else if (!selectedInstance) {
         // No instance selected, use demo data
         console.log("No instance selected, using demo data");
@@ -550,6 +583,13 @@ export function BoardFinanceProvider({
       // For public boards, fetch data immediately
       console.log("Public board view, fetching financial data");
       fetchFinancialData();
+    } else if (boardInstanceId) {
+      // Use board owner's instance if available (from shared link redirect)
+      console.log(
+        "Using board owner's instance for financial data:",
+        boardInstanceId
+      );
+      fetchFinancialData();
     } else if (selectedInstance) {
       console.log(
         "Selected instance changed, fetching financial data:",
@@ -559,7 +599,7 @@ export function BoardFinanceProvider({
     } else {
       console.log("No selected instance, skipping financial data fetch");
     }
-  }, [selectedInstance, isPublicView, publicBoardData]);
+  }, [selectedInstance, isPublicView, publicBoardData, boardInstanceId]);
 
   const contextValue: BoardFinanceContextType = {
     financialData, // This is now the filtered data based on Settings time range
