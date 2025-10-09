@@ -50,19 +50,11 @@ export async function GET(request: NextRequest) {
 
     // Extract query parameters for instance-specific reconnection
     const { searchParams } = new URL(request.url);
-    console.log("searchParams line 53", searchParams);
     const returnTo = searchParams.get("returnTo");
     const instanceId = searchParams.get("instanceId");
     const instanceCompany = searchParams.get("instanceCompany");
     const instanceEntity = searchParams.get("instanceEntity");
     const instanceRole = searchParams.get("instanceRole");
-    console.log(
-      "instanceRole line 59",
-      instanceRole,
-      instanceId,
-      instanceCompany,
-      instanceEntity
-    );
 
     // Get environment variables
     const clientId = process.env.NETSUITE_CLIENT_ID;
@@ -104,7 +96,6 @@ export async function GET(request: NextRequest) {
       });
 
     if (storeError) {
-      console.error("Failed to store OAuth session:", storeError);
       return NextResponse.json(
         { error: "Failed to store OAuth session" },
         { status: 500 }
@@ -116,22 +107,14 @@ export async function GET(request: NextRequest) {
     let authUrl: URL;
     if (instanceCompany && instanceEntity && instanceRole) {
       // Use instance-specific URL for targeted reconnection
-      console.log("instanceCompany line 113", instanceCompany);
       authUrl = new URL(
         `https://${instanceCompany}.app.netsuite.com/app/login/oauth2/authorize.nl`
-      );
-
-      console.log(
-        "Using instance-specific URL for reconnection:",
-        instanceCompany
       );
     } else {
       authUrl = new URL(
         "https://system.netsuite.com/app/login/oauth2/authorize.nl"
       );
       // Use system URL for general authorization
-      console.log("TRYING TO GO TO SYSTEM URL");
-      console.log("Using system URL for general authorization");
     }
 
     authUrl.searchParams.append("response_type", "code");
@@ -147,22 +130,8 @@ export async function GET(request: NextRequest) {
       crypto.randomBytes(16).toString("hex")
     );
 
-    console.log("NetSuite authorization URL:", authUrl.toString());
-    console.log("Client ID:", clientId);
-    console.log("Redirect URI:", redirectUri);
-    console.log("State:", state);
-    console.log("Code Challenge:", codeChallenge);
-    console.log("Instance info:", {
-      instanceId,
-      instanceCompany,
-      instanceEntity,
-      instanceRole,
-    });
-    console.log("Return URL:", returnTo);
-
     return NextResponse.redirect(authUrl.toString());
   } catch (error) {
-    console.error("NetSuite authorization error:", error);
     return NextResponse.json(
       { error: "Failed to initiate authorization" },
       { status: 500 }

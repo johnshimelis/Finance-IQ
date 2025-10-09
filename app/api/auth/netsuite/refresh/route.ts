@@ -8,10 +8,6 @@ let apiRefreshCount = 0;
 // NetSuite automatic token refresh endpoint
 export async function POST(request: NextRequest) {
   apiRefreshCount++;
-  const timestamp = new Date().toISOString();
-  console.log(
-    `🔄 [API] NetSuite token refresh API call #${apiRefreshCount} at ${timestamp}`
-  );
 
   try {
     // Get current user
@@ -22,32 +18,17 @@ export async function POST(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      console.log(
-        `❌ [API] Auth error in refresh #${apiRefreshCount}:`,
-        authError?.message
-      );
       return NextResponse.json(
         { success: false, error: "User authentication required" },
         { status: 401 }
       );
     }
 
-    console.log(
-      `👤 [API] User authenticated for refresh #${apiRefreshCount}: ${user.id}`
-    );
-
     // Get instance ID and force flag from request body
     const body = await request.json();
     const { instanceId, force = false } = body;
 
-    console.log(
-      `🔍 [API] Refresh #${apiRefreshCount} - instanceId: ${instanceId}, force: ${force}`
-    );
-
     if (!instanceId) {
-      console.log(
-        `❌ [API] No instance ID provided for refresh #${apiRefreshCount}`
-      );
       return NextResponse.json(
         { success: false, error: "Instance ID required" },
         { status: 400 }
@@ -86,19 +67,8 @@ export async function POST(request: NextRequest) {
         tokenData.updated_at &&
         tokenAge > (tokenData.expires_in || 0) * 1000 - 300000); // Refresh 5 minutes before expiry
 
-    console.log("Token refresh check:", {
-      force,
-      tokenAge: Math.round(tokenAge / 1000) + "s",
-      expiresIn: tokenData.expires_in + "s",
-      timeUntilExpiry: Math.round(timeUntilExpiry / 1000) + "s",
-      shouldRefresh: shouldRefreshToken,
-    });
-
     // If token doesn't need refresh yet and not forced, return current token
     if (!shouldRefreshToken) {
-      console.log(
-        `ℹ️ [API] Token does not need refresh #${apiRefreshCount}, returning current token`
-      );
       return NextResponse.json({
         success: true,
         data: {
@@ -111,28 +81,17 @@ export async function POST(request: NextRequest) {
     }
 
     // Refresh the access token
-    console.log(
-      `🔄 [API] Attempting to refresh NetSuite token #${apiRefreshCount} for company: ${tokenData.netsuite_company}`
-    );
     const refreshResult = await refreshAccessToken(
       tokenData.refresh_token,
       tokenData.netsuite_company
     );
 
     if (!refreshResult.success) {
-      console.error(
-        `❌ [API] Token refresh failed #${apiRefreshCount}:`,
-        refreshResult.error
-      );
       return NextResponse.json(
         { success: false, error: "Token refresh failed" },
         { status: 500 }
       );
     }
-
-    console.log(
-      `✅ [API] NetSuite token refresh successful #${apiRefreshCount}`
-    );
 
     // Update tokens in database
     const { error: updateError } = await supabase
@@ -148,19 +107,11 @@ export async function POST(request: NextRequest) {
       .eq("id", tokenData.id);
 
     if (updateError) {
-      console.error(
-        `❌ [API] Failed to update tokens #${apiRefreshCount}:`,
-        updateError
-      );
       return NextResponse.json(
         { success: false, error: "Failed to update tokens" },
         { status: 500 }
       );
     }
-
-    console.log(
-      `✅ [API] Tokens updated successfully in database for refresh #${apiRefreshCount} - user: ${user.id}, instance: ${instanceId}`
-    );
 
     return NextResponse.json({
       success: true,
@@ -172,15 +123,6 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error: any) {
-    console.error(
-      `❌ [API] Token refresh endpoint error #${apiRefreshCount}:`,
-      error
-    );
-    console.error(`❌ [API] Error details #${apiRefreshCount}:`, {
-      message: error.message,
-      stack: error.stack,
-      name: error.name,
-    });
     return NextResponse.json(
       {
         success: false,
@@ -234,14 +176,6 @@ async function refreshAccessToken(refreshToken: string, accountId: string) {
       data: response.data,
     };
   } catch (error: any) {
-    console.error("Token refresh error:", {
-      message: error.message,
-      status: error.response?.status,
-      statusText: error.response?.statusText,
-      url: error.config?.url,
-      response: error.response?.data,
-      accountId, // keep context for debugging
-    });
     return {
       success: false,
       error: error.response?.data || error.message,

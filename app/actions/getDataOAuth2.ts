@@ -90,7 +90,7 @@ export async function getDataOAuth2<T>({
         ],
         count: 5,
         hasMore: false,
-        links: []
+        links: [],
       } as T;
 
       return {
@@ -121,16 +121,13 @@ export async function getDataOAuth2<T>({
     // If instanceId is provided, use specific instance, otherwise get the first available
     if (instanceId) {
       tokenQuery = tokenQuery.eq("id", instanceId);
-      console.log("🔍 Looking for specific instance:", instanceId);
     } else {
       tokenQuery = tokenQuery
         .order("created_at", { ascending: false })
         .limit(1);
-      console.log("🔍 Looking for most recent instance");
     }
 
     const { data: tokenData, error: tokenError } = await tokenQuery.single();
-    // console.log("tokenData", tokenData)
     if (tokenError || !tokenData) {
       return {
         data: null,
@@ -166,16 +163,7 @@ export async function getDataOAuth2<T>({
       validateStatus: (status: number) => true, // accept all responses like the working version
     };
 
-    console.log("OAuth 2.0 Request config:", {
-      url: config.url,
-      method: config.method,
-      headers: { ...config.headers, Authorization: "Bearer [REDACTED]" }, // Don't log the actual token
-      userId: user.id, // Log user ID for audit trail
-      timestamp: new Date().toISOString(),
-    });
-
     const response = await axios(config);
-    console.log("response✅", response);
     // Handle authorization errors
     if (response.status === 401) {
       return {
@@ -194,12 +182,7 @@ export async function getDataOAuth2<T>({
       error: null,
     };
   } catch (error) {
-    console.error("OAuth 2.0 API request error:", error);
-
     if (axios.isAxiosError(error) && error.response) {
-      console.error("Error Response Status:", error.response.status);
-      console.error("Error Response Data:", error.response.data);
-
       if (error.response.status === 401) {
         return {
           data: null,
@@ -258,10 +241,6 @@ async function refreshAccessToken(refreshToken: string, accountId: string) {
       data: response.data,
     };
   } catch (error: any) {
-    console.error(
-      "Token refresh error:",
-      error.response?.data || error.message
-    );
     return {
       success: false,
       error: error.response?.data || error.message,

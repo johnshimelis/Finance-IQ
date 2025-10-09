@@ -108,11 +108,11 @@ const applyDashboardFilters = (
   );
   const filterField = currentFilter.type; // e.g., "accounts", "classes", etc.
 
-  console.log("🔍 BoardFinanceContext: Applying dashboard filters", {
-    filterType: filterField,
-    selectedIds: Array.from(selectedIds),
-    dataPeriods: Object.keys(data).length,
-  });
+  // console.log("🔍 BoardFinanceContext: Applying dashboard filters", {
+  //   filterType: filterField,
+  //   selectedIds: Array.from(selectedIds),
+  //   dataPeriods: Object.keys(data).length,
+  // });
 
   const filteredData: { [key: string]: FinancialDataItem[] } = {};
 
@@ -152,18 +152,18 @@ const applyDashboardFilters = (
     }
   });
 
-  console.log("🔍 BoardFinanceContext: Dashboard filtering applied", {
-    originalPeriods: Object.keys(data).length,
-    filteredPeriods: Object.keys(filteredData).length,
-    totalOriginalItems: Object.values(data).reduce(
-      (sum, arr) => sum + arr.length,
-      0
-    ),
-    totalFilteredItems: Object.values(filteredData).reduce(
-      (sum, arr) => sum + arr.length,
-      0
-    ),
-  });
+  // console.log("🔍 BoardFinanceContext: Dashboard filtering applied", {
+  //   originalPeriods: Object.keys(data).length,
+  //   filteredPeriods: Object.keys(filteredData).length,
+  //   totalOriginalItems: Object.values(data).reduce(
+  //     (sum, arr) => sum + arr.length,
+  //     0
+  //   ),
+  //   totalFilteredItems: Object.values(filteredData).reduce(
+  //     (sum, arr) => sum + arr.length,
+  //     0
+  //   ),
+  // });
 
   return filteredData;
 };
@@ -223,12 +223,14 @@ export function BoardFinanceProvider({
   publicBoardData = null,
   boardOwnerId = null,
   boardInstanceId = null,
+  boardId = null,
 }: {
   children: ReactNode;
   isPublicView?: boolean;
   publicBoardData?: any;
   boardOwnerId?: string | null;
   boardInstanceId?: string | null;
+  boardId?: string | null;
 }) {
   const { selectedInstance } = useNetSuiteInstance();
   const {
@@ -305,20 +307,20 @@ export function BoardFinanceProvider({
 
     // Debug logging for filtering
     if (rawFinancialData) {
-      console.log("🔍 BoardFinanceContext: Data filtering applied");
-      console.log("Raw data periods:", Object.keys(rawFinancialData).length);
-      console.log(
-        "Time filtered periods:",
-        timeFiltered ? Object.keys(timeFiltered).length : 0
-      );
-      console.log(
-        "Dashboard filtered periods:",
-        dashboardFiltered ? Object.keys(dashboardFiltered).length : 0
-      );
-      console.log("Time range from Settings:", { startDate, endDate });
-      console.log("Dashboard filter active:", isFilterActive);
-      console.log("Dashboard filter type:", currentFilter?.type);
-      console.log("Selected period:", selectedPeriod);
+      // console.log("🔍 BoardFinanceContext: Data filtering applied");
+      // console.log("Raw data periods:", Object.keys(rawFinancialData).length);
+      // console.log(
+      //   "Time filtered periods:",
+      //   timeFiltered ? Object.keys(timeFiltered).length : 0
+      // );
+      // console.log(
+      //   "Dashboard filtered periods:",
+      //   dashboardFiltered ? Object.keys(dashboardFiltered).length : 0
+      // );
+      // console.log("Time range from Settings:", { startDate, endDate });
+      // console.log("Dashboard filter active:", isFilterActive);
+      // console.log("Dashboard filter type:", currentFilter?.type);
+      // console.log("Selected period:", selectedPeriod);
     }
 
     return dashboardFiltered;
@@ -341,13 +343,13 @@ export function BoardFinanceProvider({
 
       // If this is a public board view, use the public board's financial data
       if (isPublicView && publicBoardData) {
-        console.log("=== PUBLIC BOARD FINANCIAL DATA ===");
-        console.log("Public board data:", publicBoardData);
-        console.log(
-          "Financial data keys:",
-          Object.keys(publicBoardData.financial_data || {})
-        );
-        console.log("Accounts data:", publicBoardData.accounts);
+        // console.log("=== PUBLIC BOARD FINANCIAL DATA ===");
+        // console.log("Public board data:", publicBoardData);
+        // console.log(
+        //   "Financial data keys:",
+        //   Object.keys(publicBoardData.financial_data || {})
+        // );
+        // console.log("Accounts data:", publicBoardData.accounts);
 
         // The public board data should already contain the owner's financial data
         // fetched from the API when the public board was loaded
@@ -359,9 +361,96 @@ export function BoardFinanceProvider({
           },
         };
         console.log("=== END PUBLIC BOARD FINANCIAL DATA ===");
+      } else if (boardInstanceId) {
+        // Check if current user is the board owner
+        const supabase = createClient();
+        const { data: sessionData } = await supabase.auth.getSession();
+        const isCurrentUserOwner =
+          sessionData.session &&
+          boardOwnerId &&
+          sessionData.session.user.id === boardOwnerId;
+
+        if (isCurrentUserOwner) {
+          // Current user is the board owner, use regular API
+          console.log("=== USING REGULAR API FOR BOARD OWNER ===");
+          const targetUserId = boardOwnerId;
+          const targetInstanceId = boardInstanceId;
+
+          try {
+            const response = await fetch(
+              `/api/financial-data?userId=${targetUserId}&instanceId=${targetInstanceId}`,
+              {
+                method: "GET",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                signal: AbortSignal.timeout(10000),
+              }
+            );
+
+            if (response.ok) {
+              const result = await response.json();
+              if (result.success) {
+                financeData = result;
+              } else {
+                console.error("❌ Regular API returned error:", result.error);
+                // Fall back to demo data
+                const demoData = getDemoFinancialData();
+                financeData = {
+                  success: true,
+                  data: demoData,
+                };
+              }
+            } else {
+              console.error("❌ Regular API request failed:", response.status);
+              // Fall back to demo data
+              const demoData = getDemoFinancialData();
+              financeData = {
+                success: true,
+                data: demoData,
+              };
+            }
+          } catch (error) {
+            console.error("❌ Error calling regular API:", error);
+            // Fall back to demo data
+            const demoData = getDemoFinancialData();
+            financeData = {
+              success: true,
+              data: demoData,
+            };
+          }
+          console.log("=== END REGULAR API FOR BOARD OWNER ===");
+        } else {
+          // Current user is not the board owner, use public API
+          console.log("=== USING PUBLIC API FOR NON-OWNER ===");
+          console.log("Board instance ID:", boardInstanceId);
+          console.log("Board owner ID:", boardOwnerId);
+          console.log("Board ID:", boardId);
+
+          const response = await fetch(
+            `/api/financial-data/public?userId=${boardOwnerId}&instanceId=${boardInstanceId}&boardId=${boardId}`
+          );
+          const result = await response.json();
+
+          if (result.success) {
+            financeData = result;
+          } else {
+            console.error(
+              "❌ Failed to fetch financial data using public API:",
+              result.error
+            );
+            // Fall back to demo data
+            const demoData = getDemoFinancialData();
+            financeData = {
+              success: true,
+              data: demoData,
+            };
+          }
+          console.log("=== END PUBLIC API FOR NON-OWNER ===");
+        }
       } else if (!selectedInstance) {
         // No instance selected, use demo data
-        console.log("No instance selected, using demo data");
+        // console.log("No instance selected, using demo data");
         const demoData = getDemoFinancialData();
         financeData = {
           success: true,
@@ -385,13 +474,13 @@ export function BoardFinanceProvider({
           const targetUserId = boardOwnerId || sessionData.session.user.id;
           const targetInstanceId = boardInstanceId || selectedInstance.id;
 
-          console.log(
-            "Fetching financial data for user:",
-            targetUserId,
-            "instance:",
-            targetInstanceId,
-            boardOwnerId ? "(board owner)" : "(current user)"
-          );
+          // console.log(
+          //   "Fetching financial data for user:",
+          //   targetUserId,
+          //   "instance:",
+          //   targetInstanceId,
+          //   boardOwnerId ? "(board owner)" : "(current user)"
+          // );
 
           // Fetch financial data for the target user
           try {
@@ -412,10 +501,10 @@ export function BoardFinanceProvider({
             }
 
             financeData = await response.json();
-            console.log(
-              "Financial data fetched successfully:",
-              financeData.success
-            );
+            // console.log(
+            //   "Financial data fetched successfully:",
+            //   financeData.success
+            // );
           } catch (fetchError) {
             console.error("Fetch error:", fetchError);
 
@@ -450,27 +539,11 @@ export function BoardFinanceProvider({
       if (financeData.success && financeData.data) {
         // Store all financial data
         if (financeData.data.financial_data) {
-          console.log(
-            "=== BoardFinanceContext: Setting Raw Financial Data ==="
-          );
-          console.log(
-            "Data source:",
-            selectedInstance?.id === "demo-instance" ? "DEMO DATA" : "DATABASE"
-          );
-          console.log(
-            "Number of periods:",
-            Object.keys(financeData.data.financial_data).length
-          );
-          console.log(
-            "Available periods:",
-            Object.keys(financeData.data.financial_data)
-          );
-
           const firstPeriodData = Object.values(
             financeData.data.financial_data
           )[0];
           if (Array.isArray(firstPeriodData)) {
-            console.log("First period sample:", firstPeriodData.slice(0, 2));
+            // console.log("First period sample:", firstPeriodData.slice(0, 2));
           }
           console.log("=== End Raw Financial Data Debug ===");
 
@@ -541,7 +614,7 @@ export function BoardFinanceProvider({
   // Handle content changes
   const onContentChange = (blockId: string, content: any) => {
     // This is a no-op for the board view since it's read-only
-    console.log("Content change requested for block:", blockId, content);
+    // console.log("Content change requested for block:", blockId, content);
   };
 
   // Fetch data on mount and when instance changes
@@ -549,6 +622,13 @@ export function BoardFinanceProvider({
     if (isPublicView && publicBoardData) {
       // For public boards, fetch data immediately
       console.log("Public board view, fetching financial data");
+      fetchFinancialData();
+    } else if (boardInstanceId) {
+      // Use board owner's instance if available (from shared link redirect)
+      console.log(
+        "Using board owner's instance for financial data:",
+        boardInstanceId
+      );
       fetchFinancialData();
     } else if (selectedInstance) {
       console.log(
@@ -559,7 +639,7 @@ export function BoardFinanceProvider({
     } else {
       console.log("No selected instance, skipping financial data fetch");
     }
-  }, [selectedInstance, isPublicView, publicBoardData]);
+  }, [selectedInstance, isPublicView, publicBoardData, boardInstanceId]);
 
   const contextValue: BoardFinanceContextType = {
     financialData, // This is now the filtered data based on Settings time range

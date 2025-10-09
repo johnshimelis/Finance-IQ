@@ -61,13 +61,13 @@ export async function GET(request: NextRequest) {
     // Fetch financial data for the user
     const financialData = await getFinancialDataForUser(userId, instanceId);
 
-    console.log("=== PUBLIC FINANCIAL DATA API RESPONSE ===");
-    console.log("Financial data type:", typeof financialData);
-    console.log(
-      "Financial data keys:",
-      financialData ? Object.keys(financialData) : "No data"
-    );
-    console.log("=== END PUBLIC FINANCIAL DATA API ===");
+    // console.log("=== PUBLIC FINANCIAL DATA API RESPONSE ===");
+    // console.log("Financial data type:", typeof financialData);
+    // console.log(
+    //   "Financial data keys:",
+    //   financialData ? Object.keys(financialData) : "No data"
+    // );
+    // console.log("=== END PUBLIC FINANCIAL DATA API ===");
 
     return NextResponse.json({
       success: true,

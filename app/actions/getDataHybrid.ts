@@ -51,7 +51,6 @@ async function refreshAccessToken(
       data: response.data,
     };
   } catch (error) {
-    console.error("Token refresh error:", error);
     return {
       success: false,
       error: error instanceof Error ? error.message : "Token refresh failed",
@@ -141,14 +140,6 @@ export async function getDataHybrid<T>({
       validateStatus: (status: number) => true, // accept all responses
     };
 
-    console.log("OAuth 2.0 Request config:", {
-      url: config.url,
-      method: config.method,
-      headers: { ...config.headers, Authorization: "Bearer [REDACTED]" }, // Don't log the actual token
-      userId: user.id, // Log user ID for audit trail
-      timestamp: new Date().toISOString(),
-    });
-
     const response = await axios(config);
 
     // Handle authorization errors
@@ -170,12 +161,7 @@ export async function getDataHybrid<T>({
       authMethod: "oauth2",
     };
   } catch (error) {
-    console.error("OAuth 2.0 API request error:", error);
-
     if (axios.isAxiosError(error) && error.response) {
-      console.error("Error Response Status:", error.response.status);
-      console.error("Error Response Data:", error.response.data);
-
       if (error.response.status === 401) {
         return {
           data: null,

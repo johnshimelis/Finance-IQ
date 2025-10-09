@@ -14,6 +14,7 @@ import {
   Shield,
   Wifi,
   Settings,
+  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -107,6 +108,8 @@ export function NotificationIcon() {
         return <Wifi className="w-3 h-3 text-green-500" />;
       case "system":
         return <Settings className="w-3 h-3 text-muted-foreground" />;
+      case "board_access":
+        return <Users className="w-3 h-3 text-indigo-500" />;
       default:
         return <Info className="w-3 h-3 text-muted-foreground" />;
     }
@@ -139,6 +142,8 @@ export function NotificationIcon() {
         return "bg-green-100 text-green-800 dark:text-green-300";
       case "system":
         return "bg-secondary text-foreground";
+      case "board_access":
+        return "bg-indigo-100 text-indigo-800 dark:text-indigo-300";
       default:
         return "bg-secondary text-muted-foreground";
     }

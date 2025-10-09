@@ -104,10 +104,25 @@ export default function PublicBoardPage() {
             console.log("📡 Board lookup response:", result);
 
             if (result.success && result.data) {
-              const redirectUrl = result.data.useDemoInstance
-                ? `/dashboard/board/${result.data.boardId}?demo=true`
-                : `/dashboard/board/${result.data.boardId}`;
+              // Build redirect URL with board owner's instance information
+              const urlParams = new URLSearchParams();
+
+              if (result.data.useDemoInstance) {
+                urlParams.set("demo", "true");
+              } else if (result.data.instanceId) {
+                // Preserve the board owner's instance ID
+                urlParams.set("boardInstanceId", result.data.instanceId);
+              }
+
+              const redirectUrl = `/dashboard/board/${result.data.boardId}${
+                urlParams.toString() ? `?${urlParams.toString()}` : ""
+              }`;
+
               console.log("✅ Board found, redirecting to:", redirectUrl);
+              console.log(
+                "📋 Board owner's instance ID:",
+                result.data.instanceId
+              );
               // Redirect to internal board URL
               window.location.href = redirectUrl;
               return;

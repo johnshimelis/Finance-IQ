@@ -20,7 +20,6 @@ export async function GET(request: NextRequest) {
 
     // Handle authorization errors
     if (error) {
-      console.error("NetSuite authorization error:", error, error_description);
       return NextResponse.redirect(
         new URL(
           `/dashboard/settings?error=netsuite_auth_failed&error_description=${encodeURIComponent(
@@ -33,7 +32,6 @@ export async function GET(request: NextRequest) {
 
     // Validate required parameters
     if (!code || !state) {
-      console.error("Missing required parameters: code or state");
       return NextResponse.redirect(
         new URL("/dashboard/settings?error=invalid_callback", request.url)
       );
@@ -47,7 +45,6 @@ export async function GET(request: NextRequest) {
     } = await supabaseClient.auth.getUser();
 
     if (userError || !currentUser) {
-      console.error("User authentication failed:", userError);
       return NextResponse.redirect(
         new URL("/log-in?error=auth_required", request.url)
       );
@@ -62,7 +59,6 @@ export async function GET(request: NextRequest) {
       .single();
 
     if (sessionError || !oauthSession) {
-      console.error("Invalid or expired OAuth session:", sessionError);
       return NextResponse.redirect(
         new URL("/dashboard/settings?error=invalid_session", request.url)
       );
@@ -70,13 +66,6 @@ export async function GET(request: NextRequest) {
 
     // Validate instance information if this was an instance-specific reconnection
     if (oauthSession.instance_id && oauthSession.return_to) {
-      console.log("Validating instance-specific reconnection:", {
-        expectedInstanceId: oauthSession.instance_id,
-        callbackCompany: company,
-        callbackEntity: entity,
-        callbackRole: role,
-      });
-
       // Note: We can't directly validate the instance_id against the callback parameters
       // because the instance_id is our internal ID, while company/entity/role come from NetSuite
       // The validation will happen when we try to find the matching instance in the database
@@ -84,7 +73,6 @@ export async function GET(request: NextRequest) {
 
     // Check if session has expired
     if (new Date() > new Date(oauthSession.expires_at)) {
-      console.error("OAuth session expired");
       // Clean up expired session
       await supabaseClient
         .from("netsuite_oauth_sessions")
@@ -97,7 +85,6 @@ export async function GET(request: NextRequest) {
 
     // Validate that company parameter is provided (this is the account ID)
     if (!company) {
-      console.error("Missing company parameter from NetSuite callback");
       return NextResponse.redirect(
         new URL(
           "/dashboard/settings?error=missing_company_parameter",
@@ -108,7 +95,6 @@ export async function GET(request: NextRequest) {
 
     // Validate that entity parameter is provided (required for unique constraint)
     if (!entity) {
-      console.error("Missing entity parameter from NetSuite callback");
       return NextResponse.redirect(
         new URL(
           "/dashboard/settings?error=missing_entity_parameter",
@@ -116,13 +102,6 @@ export async function GET(request: NextRequest) {
         )
       );
     }
-
-    console.log("NetSuite callback parameters:", {
-      role: role || "Not provided",
-      entity: entity, // Required parameter
-      company: company,
-      accountId: company,
-    });
 
     // Exchange authorization code for access token using NetSuite OAuth 2.0
     const tokenResponse = await exchangeCodeForTokens(
@@ -132,7 +111,6 @@ export async function GET(request: NextRequest) {
     );
 
     if (!tokenResponse.success) {
-      console.error("Token exchange failed:", tokenResponse.error);
       return NextResponse.redirect(
         new URL(
           `/dashboard/settings?error=token_exchange_failed&details=${encodeURIComponent(
@@ -160,10 +138,7 @@ export async function GET(request: NextRequest) {
       .eq("netsuite_role", role)
       .single();
 
-    // If query error is not "not found", log it but continue
-    if (queryError && queryError.code !== "PGRST116") {
-      console.warn("Error querying existing tokens:", queryError);
-    }
+    // If query error is not "not found", continue
 
     let dbError;
     if (existingToken) {
@@ -203,18 +178,11 @@ export async function GET(request: NextRequest) {
     }
 
     if (dbError) {
-      console.error("Failed to store tokens:", dbError);
-
       // Check if it's a unique constraint violation
       if (
         dbError.code === "23505" &&
         dbError.message?.includes("user_netsuite_tokens_unique_instance")
       ) {
-        console.error("NetSuite instance already registered:", {
-          entity,
-          company,
-          role,
-        });
         return NextResponse.redirect(
           new URL(
             "/dashboard/settings?error=instance_already_registered",
@@ -227,11 +195,6 @@ export async function GET(request: NextRequest) {
         new URL("/dashboard/settings?error=token_storage_failed", request.url)
       );
     }
-
-    console.log(
-      "NetSuite tokens stored successfully for user:",
-      currentUser.id
-    );
 
     // Get the newly created instance ID for auto-selection
     const { data: newInstance } = await supabaseClient
@@ -262,7 +225,6 @@ export async function GET(request: NextRequest) {
       new URL(`${returnTo}?${redirectParams.toString()}`, request.url)
     );
   } catch (error) {
-    console.error("NetSuite callback error:", error);
     return NextResponse.redirect(
       new URL("/dashboard/settings?error=callback_failed", request.url)
     );
@@ -289,12 +251,6 @@ async function exchangeCodeForTokens(
     // NetSuite OAuth 2.0 token endpoint
     const tokenUrl = `https://${accountId}.suitetalk.api.netsuite.com/services/rest/auth/oauth2/v1/token`;
 
-    console.log("Token exchange URL:", tokenUrl);
-    console.log("Client ID:", clientId);
-    console.log("Client ID length:", clientId.length);
-    console.log("Account ID:", accountId);
-    console.log("Redirect URI:", redirectUri);
-
     // Get client secret for confidential client
     const clientSecret = process.env.NETSUITE_CLIENT_SECRET;
 
@@ -315,19 +271,6 @@ async function exchangeCodeForTokens(
     const base64Credentials = Buffer.from(credentials).toString("base64");
     const authHeader = `Basic ${base64Credentials}`;
 
-    console.log("Token request data:", {
-      grant_type: "authorization_code",
-      code: code ? "[PRESENT]" : "MISSING",
-      redirect_uri: redirectUri,
-      code_verifier: codeVerifier ? "[PRESENT]" : "MISSING",
-    });
-
-    console.log("Request headers:", {
-      "Content-Type": "application/x-www-form-urlencoded",
-      Accept: "application/json",
-      Authorization: "Basic [REDACTED]",
-    });
-
     const response = await axios.post(tokenUrl, tokenData, {
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
@@ -340,11 +283,6 @@ async function exchangeCodeForTokens(
 
     // Check if the token request was successful
     if (response.status !== 200) {
-      console.error(
-        "Token exchange failed with status:",
-        response.status,
-        response.data
-      );
       return {
         success: false,
         error: {
@@ -357,10 +295,6 @@ async function exchangeCodeForTokens(
 
     // Validate that we received the required tokens
     if (!response.data.access_token) {
-      console.error(
-        "Token exchange response missing access token:",
-        response.data
-      );
       return {
         success: false,
         error: {
@@ -371,30 +305,11 @@ async function exchangeCodeForTokens(
       };
     }
 
-    console.log("Token exchange successful:", {
-      status: response.status,
-      data: {
-        access_token: response.data.access_token ? "[PRESENT]" : "MISSING",
-        refresh_token: response.data.refresh_token ? "[PRESENT]" : "MISSING",
-        token_type: response.data.token_type,
-        expires_in: response.data.expires_in,
-        scope: response.data.scope,
-      },
-    });
-
     return {
       success: true,
       data: response.data,
     };
   } catch (error: any) {
-    console.error("Token exchange error details:", {
-      message: error.message,
-      status: error.response?.status,
-      statusText: error.response?.statusText,
-      data: error.response?.data,
-      headers: error.response?.headers?.["www-authenticate"] || "Not present",
-    });
-
     return {
       success: false,
       error: {
