@@ -56,6 +56,9 @@ export default function EditReportPage() {
   const [isGenerating, setIsGenerating] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   
+  // Print mode state for browser-native PDF export
+  const [isPrintMode, setIsPrintMode] = useState(false)
+  
   const router = useRouter()
   const params = useParams()
   const searchParams = useSearchParams()
@@ -222,33 +225,46 @@ export default function EditReportPage() {
     }
   }
 
-  // PDF Generation function
+  // PDF Generation function - now triggers print mode
   const handleCustomPDFGeneration = async () => {
-    console.log('PDF generation requested from main page')
+    console.log('PDF generation requested from main page - triggering print mode')
     
     try {
       setIsGenerating(true)
+      setIsPrintMode(true)
       
-      // Simple approach: trigger PDF generation from the child component
-      // We'll use a custom event to communicate with the child
-      const pdfEvent = new CustomEvent('generatePDF', {
-        detail: {
-          filename: `Report_${initialPeriod?.viewMode || 'monthly'}-${initialPeriod?.year || '2024'}.pdf`
-        }
-      });
-      
-      // Dispatch the event
-      window.dispatchEvent(pdfEvent);
-      
-      console.log('PDF generation event dispatched');
+      // Wait for DOM to update, then trigger print
+      setTimeout(() => {
+        window.print();
+      }, 100);
       
     } catch (error) {
       console.error('Error generating PDF:', error);
-      // alert(`PDF generation failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      setIsPrintMode(false);
     } finally {
       setIsGenerating(false);
     }
   }
+
+  // Listen for print events to restore normal view
+  useEffect(() => {
+    const handleAfterPrint = () => {
+      console.log("Print dialog closed, restoring normal view");
+      setIsPrintMode(false);
+    };
+
+    const handleBeforePrint = () => {
+      console.log("Print dialog opened");
+    };
+
+    window.addEventListener("afterprint", handleAfterPrint);
+    window.addEventListener("beforeprint", handleBeforePrint);
+
+    return () => {
+      window.removeEventListener("afterprint", handleAfterPrint);
+      window.removeEventListener("beforeprint", handleBeforePrint);
+    };
+  }, []);
 
   // Save Report function
   const handleSaveReport = () => {
@@ -681,13 +697,14 @@ export default function EditReportPage() {
   }
 
   return (
-    <div className="min-h-screen bg-muted">
-      <Navbar />
+    <div className={`min-h-screen bg-muted ${isPrintMode ? 'print-mode' : ''}`}>
+      {!isPrintMode && <Navbar />}
       <main className="">
         <FinanceDataProvider initialFinancialData={financialData}>
           <div className="min-h-screen">
-              {/* Header with ReportHeader integration */}
-              <div className="bg-card border-b border-border px-6 py-3">
+              {/* Header with ReportHeader integration - hidden in print mode */}
+              {!isPrintMode && (
+                <div className="bg-card border-b border-border px-6 py-3">
                 <div className="flex flex-col gap-2">
                   {/* Top row: Back button, Dropdown, Feedback button, and ReportHeader */}
                   <div className="flex items-center justify-start">
@@ -1039,6 +1056,7 @@ export default function EditReportPage() {
 
                 </div>
               </div>
+              )}
 
               {/* Report Editor */}
               <div className=" min-h-screen">

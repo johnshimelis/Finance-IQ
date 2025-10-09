@@ -5,7 +5,6 @@ import { Separator } from "@/components/ui/separator";
 import { Permissions } from "./types/permissions";
 // Hooks
 import { useReportLogic } from "@/app/hooks/useReportLogic";
-import { usePDFGenerator } from "@/app/hooks/usePDFGenerator";
 import { useFinanceData } from "./contexts/FinanceDataContext";
 
 // Components
@@ -565,6 +564,7 @@ export default function FinanceReportView({
   // Save dialog state
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [currentSavedReport, setCurrentSavedReport] =
     useState<SavedReport | null>(
       !isNewReport && savedReportId
@@ -576,6 +576,9 @@ export default function FinanceReportView({
 
   // Company name state for PDF header
   const [companyName, setCompanyName] = useState<string>("Your Company");
+
+  // Print mode state for browser-native PDF export
+  const [isPrintMode, setIsPrintMode] = useState<boolean>(false);
 
   // Public access handling
   const [isPublicMode, setIsPublicMode] = useState<boolean>(isPublic);
@@ -611,20 +614,27 @@ export default function FinanceReportView({
     chartData,
   } = useReportLogic(templateBlocks, initialTitle, initialSubtitle);
 
-  // Expose PDF generation to parent component
+  // Handle print mode for browser-native PDF export
   useEffect(() => {
-    // Listen for PDF generation requests from parent
     const handlePDFRequest = async (event: Event) => {
       try {
         const customEvent = event as CustomEvent;
-        console.log(
-          "PDF generation requested via custom event:",
-          customEvent.detail
-        );
-        await generatePDF();
-        console.log("PDF generation completed successfully");
+        console.log("PDF generation requested via custom event:", customEvent.detail);
+        
+        // Set generating state
+        setIsGenerating(true);
+        
+        // Enter print mode
+        setIsPrintMode(true);
+        
+        // Wait for DOM to update, then trigger print
+        setTimeout(() => {
+          window.print();
+        }, 100);
       } catch (error) {
         console.error("PDF generation failed:", error);
+        setIsPrintMode(false);
+        setIsGenerating(false);
       }
     };
 
@@ -634,6 +644,27 @@ export default function FinanceReportView({
     return () => {
       // Cleanup
       window.removeEventListener("generatePDF", handlePDFRequest);
+    };
+  }, []);
+
+  // Listen for print events to restore normal view
+  useEffect(() => {
+    const handleAfterPrint = () => {
+      console.log("Print dialog closed, restoring normal view");
+      setIsPrintMode(false);
+      setIsGenerating(false);
+    };
+
+    const handleBeforePrint = () => {
+      console.log("Print dialog opened");
+    };
+
+    window.addEventListener("afterprint", handleAfterPrint);
+    window.addEventListener("beforeprint", handleBeforePrint);
+
+    return () => {
+      window.removeEventListener("afterprint", handleAfterPrint);
+      window.removeEventListener("beforeprint", handleBeforePrint);
     };
   }, []);
 
@@ -930,31 +961,16 @@ export default function FinanceReportView({
   // Always use reportData.blocks - this ensures updates are reflected
   const blocksToUse = reportData.blocks;
 
-  const blocksForPDF = React.useMemo(
-    () => [{ id: "title-section", type: "title" }, ...reportData.blocks],
-    [reportData.blocks]
-  );
+  // No longer needed for print mode
+  // const blocksForPDF = React.useMemo(
+  //   () => [{ id: "title-section", type: "title" }, ...reportData.blocks],
+  //   [reportData.blocks]
+  // );
 
-  const { handleGeneratePDF: generatePDF, isGenerating } = usePDFGenerator(
-    reportRef,
-    blocksForPDF,
-    `${selectedPeriod?.viewMode || 'monthly'}-${selectedPeriod?.year || '2024'}`,
-    {
-      companyName: companyName,
-      reportTitle: reportData.title || "Financial Report",
-      reportSubtitle: reportData.subtitle,
-      reportDate: new Date().toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      }),
-      // We render the full styled title section; don't add a programmatic header page
-      useHeaderPage: false,
-    }
-  );
-
+  // Print mode handler - no longer using PDF generation
   const handleCustomPDFGeneration = async () => {
-    await generatePDF();
+    // This will be handled by the print mode logic above
+    console.log("PDF generation requested - will trigger print mode");
   };
 
   const handleSaveReport = () => {
@@ -1310,14 +1326,12 @@ export default function FinanceReportView({
   }, [isSaveDialogOpen]);
 
   return (
-    <div className="h-full flex flex-col finance-report-view">
-      {/* Downloading Indicator */}
-      <DownloadingIndicator isVisible={isGenerating} />
+    <div className={`h-full flex flex-col finance-report-view ${isPrintMode ? 'print-mode' : ''}`}>
+      {/* Downloading Indicator - hidden in print mode */}
+      {!isPrintMode && <DownloadingIndicator isVisible={isGenerating} />}
 
-      {/* Fixed Sidebars */}
-      {/* Mini Sidebar - Dynamic Position */}
-
-      {loggedIn && (
+      {/* Fixed Sidebars - hidden in print mode */}
+      {!isPrintMode && loggedIn && (
         <div
           className="fixed  mt-10 left-0 bottom-0 z-30 w-16 bg-card dark:bg-card border-r border-border dark:border-border transition-all duration-200"
           style={{ top: isScrolled ? "0px" : "calc(100px + 80px)" }}
@@ -1330,8 +1344,8 @@ export default function FinanceReportView({
         </div>
       )}
 
-      {/* Main Sidebar - Dynamic Position Overlay */}
-      {isSidebarVisible && (
+      {/* Main Sidebar - hidden in print mode */}
+      {!isPrintMode && isSidebarVisible && (
         <div
           className="fixed left-16 bottom-0 z-50 w-80 bg-card dark:bg-card border-r border-border dark:border-border shadow-lg transition-all duration-200"
           style={{ top: isScrolled ? "0px" : "calc(100px + 80px)" }}
@@ -1348,11 +1362,11 @@ export default function FinanceReportView({
       {/* Content Area */}
       <div
         className="flex-1 overflow-auto relative"
-        style={{ marginLeft: "64px" }}
+        style={{ marginLeft: isPrintMode ? "0px" : "64px" }}
       >
         {/* Main Content - Full Width */}
         <div className="flex-1 bg-muted dark:bg-gray-900 relative">
-          {  isSidebarVisible && (
+          {!isPrintMode && isSidebarVisible && (
             <div
               className="absolute inset-0 bg-black bg-opacity-15 z-40"
               onClick={handleCloseSidebar}
@@ -1388,11 +1402,11 @@ export default function FinanceReportView({
           <div className="p-6">
             <div
               ref={reportRef}
-              className="report-container bg-card dark:bg-card rounded-lg border border-border dark:border-border space-y-8 w-full"
+              className={`report-container bg-card dark:bg-card rounded-lg border border-border dark:border-border space-y-8 w-full ${isPrintMode ? 'print-report-container' : ''}`}
               style={{
                 fontSize: "16px", // Base font size
-                padding: "40px", // Better document margins  
-                minHeight: "calc(100vh - 200px)", // Ensure it takes good height
+                padding: isPrintMode ? "20px" : "40px", // Reduced padding for print
+                minHeight: isPrintMode ? "auto" : "calc(100vh - 200px)", // Auto height for print
               }}
             >
               <div ref={reportContainerRef}>
