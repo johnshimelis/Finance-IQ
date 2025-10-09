@@ -44,15 +44,6 @@ export async function GET(request: NextRequest) {
     const boardId = searchParams.get("boardId");
     const instanceId = searchParams.get("instanceId");
 
-    console.log(
-      "[API /api/saved-boards][GET] userId =",
-      userId,
-      "boardId =",
-      boardId,
-      "instanceId =",
-      instanceId
-    );
-
     if (boardId) {
       // Get specific board
       const supabase = await createClient();
@@ -100,14 +91,10 @@ export async function GET(request: NextRequest) {
 
       // If the board is public, allow access regardless of instance
       if (boardCheck.is_public) {
-        console.log("[API /api/saved-boards][GET] Public board access granted");
         // Return the board data directly
         board = boardCheck;
       } else {
         // For private boards, apply instance filtering
-        console.log(
-          "[API /api/saved-boards][GET] Private board, applying instance filter"
-        );
 
         // Add instance filter - be strict about instance matching
         if (instanceId) {
@@ -152,30 +139,12 @@ export async function GET(request: NextRequest) {
 
       // First check if user has been granted access through board_shares
       // This should take precedence over public access
-      console.log("🔍 PERMISSION DEBUG - Checking board_shares for user:", {
-        boardId,
-        userId: user.id,
-        userEmail: user.email,
-        query: `shared_with_user_id.eq.${user.id},shared_with_email.eq.${user.email}`,
-      });
 
       // Debug: Check what shares exist for this board (as owner, should bypass RLS)
       const { data: allSharesForBoard, error: allSharesError } = await supabase
         .from("board_shares")
         .select("*")
         .eq("board_id", boardId);
-
-      console.log("🔍 PERMISSION DEBUG - All shares for this board:", {
-        allSharesForBoard: allSharesForBoard?.map((s) => ({
-          id: s.id,
-          shared_with_user_id: s.shared_with_user_id,
-          shared_with_email: s.shared_with_email,
-          can_edit: s.can_edit,
-          can_view: s.can_view,
-        })),
-        allSharesError,
-        count: allSharesForBoard?.length || 0,
-      });
 
       const { data: share, error: shareError } = await supabase
         .from("board_shares")
@@ -209,11 +178,6 @@ export async function GET(request: NextRequest) {
         willFallbackToOwnerPublic: shareError || !share,
       };
 
-      console.log(
-        "🔍 PERMISSION DEBUG - Board shares query result:",
-        debugInfo
-      );
-
       // Also log to browser console via response header
       const browserLog = `PERMISSION DEBUG: share=${!!share}, canEdit=${
         share?.can_edit
@@ -236,9 +200,6 @@ export async function GET(request: NextRequest) {
         let financialDataMetadata = null;
         if (board.instance_id) {
           try {
-            console.log(
-              "🔍 Fetching financial data for shared board time frame"
-            );
             const { getFinancialDataForUser } = await import(
               "@/app/lib/supabase"
             );
@@ -254,10 +215,6 @@ export async function GET(request: NextRequest) {
                 date_range: financialData.date_range,
                 last_updated: financialData.last_updated,
               };
-              console.log(
-                "🔍 Shared board financial data metadata:",
-                financialDataMetadata
-              );
             }
           } catch (error) {
             console.error(
@@ -289,9 +246,6 @@ export async function GET(request: NextRequest) {
 
       // If no share found and not owner, check if board is public
       if (!isOwner && !isPublic) {
-        console.log(
-          "🔍 PERMISSION DEBUG - No share found, not owner, not public - ACCESS DENIED"
-        );
         return NextResponse.json(
           {
             success: false,
@@ -300,12 +254,6 @@ export async function GET(request: NextRequest) {
           { status: 403 }
         );
       }
-
-      console.log("🔍 PERMISSION DEBUG - Falling back to owner/public logic:", {
-        isOwner,
-        isPublic,
-        reason: isOwner ? "owner" : "public board",
-      });
 
       // User is owner or board is public
       const boardWithPermissions = {
@@ -326,13 +274,6 @@ export async function GET(request: NextRequest) {
         is_shared: !isOwner,
       };
 
-      console.log("🔍 PERMISSION DEBUG - Final permissions:", {
-        isOwner,
-        isPublic,
-        finalPermissions: boardWithPermissions.user_permission,
-        reason: isOwner ? "owner" : isPublic ? "public" : "no access",
-      });
-
       const response = NextResponse.json({
         success: true,
         data: boardWithPermissions,
@@ -350,11 +291,6 @@ export async function GET(request: NextRequest) {
       let financialDataMetadata = null;
       if ((isOwner || isPublic) && board.instance_id) {
         try {
-          console.log(
-            `🔍 Fetching financial data for ${
-              isOwner ? "owner's" : "public"
-            } board time frame`
-          );
           const { getFinancialDataForUser } = await import(
             "@/app/lib/supabase"
           );
@@ -370,12 +306,6 @@ export async function GET(request: NextRequest) {
               date_range: financialData.date_range,
               last_updated: financialData.last_updated,
             };
-            console.log(
-              `🔍 ${
-                isOwner ? "Owner's" : "Public board"
-              } financial data metadata:`,
-              financialDataMetadata
-            );
           }
         } catch (error) {
           console.error("Error fetching financial data for time frame:", error);
@@ -574,13 +504,6 @@ export async function POST(request: NextRequest) {
       tags = [],
     } = body;
 
-    console.log("[API /api/saved-boards][POST] incoming payload summary =", {
-      boardName,
-      elementsCount: Array.isArray(elements) ? elements.length : 0,
-      hasPeriodConfig: !!periodConfig,
-      hasLayoutConfig: !!layoutConfig,
-    });
-
     // Validate required fields
     if (!boardName || !elements) {
       return NextResponse.json(
@@ -603,8 +526,6 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       );
     }
-
-    console.log("[API /api/saved-boards][POST] auth user =", user.id);
 
     // Prepare insert data with proper public_key handling
     const insertData: any = {
@@ -656,8 +577,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log("[API /api/saved-boards][POST] created id =", board?.id);
-
     return NextResponse.json({
       success: true,
       data: board,
@@ -680,13 +599,6 @@ export async function PUT(request: NextRequest) {
     const body = await request.json();
     const { boardId, ...updateData } = body;
 
-    console.log(
-      "[API /api/saved-boards][PUT] boardId =",
-      boardId,
-      "update keys =",
-      Object.keys(updateData)
-    );
-
     if (!boardId) {
       return NextResponse.json(
         { error: "Board ID is required for updates" },
@@ -707,8 +619,6 @@ export async function PUT(request: NextRequest) {
         { status: 401 }
       );
     }
-
-    console.log("[API /api/saved-boards][PUT] auth user =", user.id);
 
     // Check if user owns this board or has edit permissions
     const { data: existingBoard, error: fetchError } = await supabase
@@ -796,11 +706,6 @@ export async function PUT(request: NextRequest) {
     if (updateData.public_key !== undefined)
       mappedUpdateData.public_key = updateData.public_key;
 
-    console.log(
-      "[API /api/saved-boards][PUT] mapped update data keys =",
-      Object.keys(mappedUpdateData)
-    );
-
     // Update the board
     const { data: board, error } = await supabase
       .from("saved_boards")
@@ -830,8 +735,6 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    console.log("[API /api/saved-boards][PUT] updated id =", board.id);
-
     return NextResponse.json({
       success: true,
       data: board,
@@ -854,8 +757,6 @@ export async function DELETE(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const boardId = searchParams.get("boardId");
 
-    console.log("[API /api/saved-boards][DELETE] boardId =", boardId);
-
     if (!boardId) {
       return NextResponse.json(
         { error: "Board ID is required" },
@@ -876,8 +777,6 @@ export async function DELETE(request: NextRequest) {
         { status: 401 }
       );
     }
-
-    console.log("[API /api/saved-boards][DELETE] auth user =", user.id);
 
     // Check if user owns this board
     const { data: existingBoard, error: fetchError } = await supabase
@@ -923,8 +822,6 @@ export async function DELETE(request: NextRequest) {
         { status: 500 }
       );
     }
-
-    console.log("[API /api/saved-boards][DELETE] deleted id =", boardId);
 
     return NextResponse.json({
       success: true,

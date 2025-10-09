@@ -59,7 +59,6 @@ function LoginForm() {
         setRedirectTo(`/dashboard/board/${boardType}/${publicKey}`);
       }
     } catch (error) {
-      console.error("Error fetching board ID:", error);
       // Fallback to the original public/private URL if lookup fails
       const boardType = isPublic ? "public" : "private";
       setRedirectTo(`/dashboard/board/${boardType}/${publicKey}`);
@@ -81,7 +80,6 @@ function LoginForm() {
     } else {
       // Login successful - the redirect will be handled by the auth action
       // Don't set isSubmitting to false here as the page will redirect
-      console.log("Login successful, redirecting to:", redirectTo);
     }
   };
 

@@ -26,23 +26,16 @@ export async function POST(request: NextRequest) {
       error: authError,
     } = await supabase.auth.getUser();
 
-    console.log("Board edit request auth check:", {
-      user: user?.id,
-      authError,
-    });
-
     if (authError || !user) {
       console.error("Board edit request authentication failed:", authError);
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const body = await request.json();
-    console.log("Request body:", body);
 
     let validatedData;
     try {
       validatedData = CreateRequestSchema.parse(body);
-      console.log("Validated data:", validatedData);
     } catch (validationError) {
       console.error("Validation error:", validationError);
       return NextResponse.json(
@@ -64,12 +57,6 @@ export async function POST(request: NextRequest) {
       .eq("id", validatedData.board_id)
       .single();
 
-    console.log("Board details:", {
-      board,
-      boardError,
-      boardId: validatedData.board_id,
-    });
-
     if (boardError || !board) {
       console.error("Board not found:", boardError);
       return NextResponse.json({ error: "Board not found" }, { status: 404 });
@@ -80,13 +67,6 @@ export async function POST(request: NextRequest) {
     const isOwner = board.user_id === user.id;
     const isPublic = board.is_public;
 
-    console.log("Access check:", {
-      isOwner,
-      isPublic,
-      boardOwnerId: board.user_id,
-      userId: user.id,
-    });
-
     let hasAccess = isOwner; // Owners always have access
     let canEdit = isOwner;
 
@@ -95,7 +75,6 @@ export async function POST(request: NextRequest) {
         // Public boards allow anyone to request edit access
         hasAccess = true;
         canEdit = false; // They don't have edit access yet, that's why they're requesting
-        console.log("Public board - allowing edit request");
       } else {
         // Private boards require view access through board_shares
         const { data: share, error: shareError } = await supabase
@@ -104,8 +83,6 @@ export async function POST(request: NextRequest) {
           .eq("board_id", validatedData.board_id)
           .eq("shared_with_user_id", user.id)
           .single();
-
-        console.log("Share check:", { share, shareError });
 
         if (shareError || !share?.can_view) {
           console.error("No view access through board_shares:", {
@@ -125,8 +102,6 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    console.log("Final access:", { hasAccess, canEdit });
-
     if (!hasAccess) {
       console.error("Access denied - no access:", {
         isOwner,
@@ -144,7 +119,6 @@ export async function POST(request: NextRequest) {
 
     // Check if user already has edit access
     if (canEdit) {
-      console.log("User already has edit access");
       return NextResponse.json(
         { error: "You already have edit access to this board" },
         { status: 400 }
@@ -194,19 +168,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log("=== ABOUT TO CREATE IN-APP NOTIFICATION ===");
-    console.log("Request created successfully:", newRequest.id);
-
     // Create in-app notification for board owner
     try {
-      console.log(
-        "Creating in-app notification for board owner:",
-        board.user_id
-      );
-
       const baseUrl =
         process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-      console.log("Using base URL for notification:", baseUrl);
 
       const notificationPayload = {
         user_id: board.user_id,
@@ -228,8 +193,6 @@ export async function POST(request: NextRequest) {
         },
       };
 
-      console.log("Notification payload:", notificationPayload);
-
       const notificationResponse = await fetch(
         `${baseUrl}/api/user-notifications`,
         {
@@ -242,9 +205,7 @@ export async function POST(request: NextRequest) {
         }
       );
 
-      console.log("Notification response status:", notificationResponse.status);
       const notificationResult = await notificationResponse.text();
-      console.log("Notification response body:", notificationResult);
 
       if (!notificationResponse.ok) {
         const errorText = await notificationResponse.text();
@@ -254,7 +215,6 @@ export async function POST(request: NextRequest) {
           errorText
         );
       } else {
-        console.log("In-app notification created successfully");
       }
     } catch (notificationError) {
       console.error("Failed to create in-app notification:", notificationError);
@@ -263,7 +223,6 @@ export async function POST(request: NextRequest) {
 
     // Send notification email to board owner
     try {
-      console.log("Sending notification email for request:", newRequest.id);
       const baseUrl =
         process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
       const notificationResponse = await fetch(
@@ -291,7 +250,6 @@ export async function POST(request: NextRequest) {
           errorText
         );
       } else {
-        console.log("Notification email sent successfully");
       }
     } catch (emailError) {
       console.error("Failed to send notification email:", emailError);
@@ -462,13 +420,6 @@ export async function PUT(request: NextRequest) {
 
     // If approved, create board share
     if (validatedData.action === "approve") {
-      console.log("🔍 BOARD SHARE CREATION - Creating board share:", {
-        board_id: editRequest.board_id,
-        shared_by_user_id: user.id,
-        shared_with_user_id: editRequest.requester_user_id,
-        requester_email: editRequest.requester_email,
-      });
-
       // First check if a share already exists
       const { data: existingShare, error: checkError } = await supabase
         .from("board_shares")
@@ -476,12 +427,6 @@ export async function PUT(request: NextRequest) {
         .eq("board_id", editRequest.board_id)
         .eq("shared_with_user_id", editRequest.requester_user_id)
         .single();
-
-      console.log("🔍 BOARD SHARE CREATION - Existing share check:", {
-        existingShare,
-        checkError,
-        hasExistingShare: !!existingShare,
-      });
 
       if (existingShare) {
         // Update existing share
@@ -495,11 +440,6 @@ export async function PUT(request: NextRequest) {
           })
           .eq("id", existingShare.id)
           .select();
-
-        console.log("🔍 BOARD SHARE CREATION - Board share update result:", {
-          shareData,
-          shareError,
-        });
 
         if (shareError) {
           console.error("Error updating board share:", shareError);
@@ -523,11 +463,6 @@ export async function PUT(request: NextRequest) {
           })
           .select();
 
-        console.log("🔍 BOARD SHARE CREATION - Board share creation result:", {
-          shareData,
-          shareError,
-        });
-
         if (shareError) {
           console.error("Error creating board share:", shareError);
           return NextResponse.json(
@@ -539,14 +474,6 @@ export async function PUT(request: NextRequest) {
     }
 
     // Create notification for requester
-    console.log(
-      "🔔 NOTIFICATION CREATION - Creating notification for requester:",
-      {
-        requester_user_id: editRequest.requester_user_id,
-        action: validatedData.action,
-        board_name: editRequest.board.board_name,
-      }
-    );
 
     try {
       const baseUrl =
@@ -579,11 +506,6 @@ export async function PUT(request: NextRequest) {
         },
       };
 
-      console.log(
-        "🔔 NOTIFICATION CREATION - Notification payload:",
-        notificationPayload
-      );
-
       const notificationResponse = await fetch(
         `${baseUrl}/api/user-notifications`,
         {
@@ -596,12 +518,7 @@ export async function PUT(request: NextRequest) {
         }
       );
 
-      console.log(
-        "🔔 NOTIFICATION CREATION - Response status:",
-        notificationResponse.status
-      );
       const responseText = await notificationResponse.text();
-      console.log("🔔 NOTIFICATION CREATION - Response body:", responseText);
 
       if (!notificationResponse.ok) {
         console.error(
@@ -610,9 +527,6 @@ export async function PUT(request: NextRequest) {
           responseText
         );
       } else {
-        console.log(
-          "🔔 NOTIFICATION CREATION - Notification created successfully for requester"
-        );
       }
     } catch (notificationError) {
       console.error(

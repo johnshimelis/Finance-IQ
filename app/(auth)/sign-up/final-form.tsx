@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
-export default function FinalForm({ initialEmail = null }: { initialEmail?: string | null }) {
+export default function FinalForm({
+  initialEmail = null,
+}: {
+  initialEmail?: string | null;
+}) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [companyName, setCompanyName] = useState("");
@@ -17,31 +21,31 @@ export default function FinalForm({ initialEmail = null }: { initialEmail?: stri
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
+
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    
+
     if (!termsAccepted) {
       setError("You must accept the terms of service to continue");
       return;
     }
-    
+
     if (!firstName || !lastName || !companyName) {
       setError("Please fill in all required fields");
       return;
     }
-    
+
     setIsSubmitting(true);
-    
+
     try {
       // Use our API endpoint to update the user data
-      const response = await fetch('/api/user-data', {
-        method: 'POST',
+      const response = await fetch("/api/user-data", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           firstName,
@@ -49,31 +53,29 @@ export default function FinalForm({ initialEmail = null }: { initialEmail?: stri
           companyName,
           phone,
           referralCode,
-          termsAccepted
+          termsAccepted,
         }),
       });
-      
+
       const data = await response.json();
-      
+
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to update profile');
+        throw new Error(data.error || "Failed to update profile");
       }
-      
+
       // Redirect to dashboard on success
       // Check if there's a stored redirect path from before login
-      const storedRedirect = localStorage.getItem('redirectAfterLogin');
-      
+      const storedRedirect = localStorage.getItem("redirectAfterLogin");
+
       if (storedRedirect) {
-        console.log('FinalForm: Found stored redirect path, redirecting to:', storedRedirect);
         // Clear the stored redirect and go to the intended destination
-        localStorage.removeItem('redirectAfterLogin');
+        localStorage.removeItem("redirectAfterLogin");
         router.push(storedRedirect);
       } else {
         // No stored redirect, go to post-onboarding as usual
-        router.push('/post-onboarding');
+        router.push("/post-onboarding");
       }
     } catch (err: any) {
-      console.error("Error updating profile:", err);
       setError(err.message || "Failed to update profile. Please try again.");
     } finally {
       setIsSubmitting(false);
@@ -100,7 +102,7 @@ export default function FinalForm({ initialEmail = null }: { initialEmail?: stri
               Set up your account to start your 14-day trial
             </p>
           </div>
-          
+
           {error && (
             <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
               {error}
@@ -110,10 +112,12 @@ export default function FinalForm({ initialEmail = null }: { initialEmail?: stri
           <form className="space-y-4" onSubmit={handleSubmit}>
             {initialEmail && (
               <div className="mb-4">
-                <p className="text-muted-foreground">Email: <span className="font-medium">{initialEmail}</span></p>
+                <p className="text-muted-foreground">
+                  Email: <span className="font-medium">{initialEmail}</span>
+                </p>
               </div>
             )}
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Input
                 type="text"
@@ -166,9 +170,11 @@ export default function FinalForm({ initialEmail = null }: { initialEmail?: stri
             <div className="flex items-center space-x-2 mt-4">
               <Checkbox
                 id="terms"
-                                  className="rounded-sm data-[state=checked]:bg-[#3788d8] data-[state=checked]:border-[#3788d8]"
+                className="rounded-sm data-[state=checked]:bg-[#3788d8] data-[state=checked]:border-[#3788d8]"
                 checked={termsAccepted}
-                onCheckedChange={(checked) => setTermsAccepted(checked === true)}
+                onCheckedChange={(checked) =>
+                  setTermsAccepted(checked === true)
+                }
                 disabled={isSubmitting}
                 required
               />
@@ -177,11 +183,25 @@ export default function FinalForm({ initialEmail = null }: { initialEmail?: stri
                 className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
               >
                 I agree to the{" "}
-                <Link href="#" className={`text-[#3788d8] ${isSubmitting ? 'pointer-events-none opacity-50' : 'hover:underline'}`}>
+                <Link
+                  href="#"
+                  className={`text-[#3788d8] ${
+                    isSubmitting
+                      ? "pointer-events-none opacity-50"
+                      : "hover:underline"
+                  }`}
+                >
                   Terms of service
                 </Link>{" "}
                 and{" "}
-                <Link href="#" className={`text-[#3788d8] ${isSubmitting ? 'pointer-events-none opacity-50' : 'hover:underline'}`}>
+                <Link
+                  href="#"
+                  className={`text-[#3788d8] ${
+                    isSubmitting
+                      ? "pointer-events-none opacity-50"
+                      : "hover:underline"
+                  }`}
+                >
                   Privacy policy
                 </Link>
               </label>
@@ -198,7 +218,6 @@ export default function FinalForm({ initialEmail = null }: { initialEmail?: stri
           </form>
         </div>
         <div className="overflow-hidden">
-
           {/* Testimonial bubbles */}
           <TestimonialBubble
             text="Just get it, you need it"

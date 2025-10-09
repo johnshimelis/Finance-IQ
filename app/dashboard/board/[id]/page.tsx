@@ -99,25 +99,15 @@ export default function IndividualDashboardPage() {
   // Handle demo instance selection when coming from shared board links
   useEffect(() => {
     if (shouldUseDemoInstance) {
-      console.log("🎯 Demo instance requested, selecting demo instance");
-
       // Immediate action: Set localStorage for instant effect
       localStorage.setItem("selectedNetSuiteInstanceId", "demo-instance");
-      console.log(
-        "⚡ Set localStorage immediately for instant demo instance selection"
-      );
-
-      console.log("⚡ Using stable demo instance object:", demoInstance);
 
       // Use the context's selectInstance function immediately
-      console.log(
-        "✅ Selecting demo instance via context immediately:",
-        demoInstance
-      );
+
       selectInstance(demoInstance);
 
       // Trigger custom event immediately for other components
-      console.log("🔄 Triggering custom event for demo instance selection");
+
       window.dispatchEvent(
         new CustomEvent("netsuite-instance-changed", {
           detail: { instanceId: "demo-instance", instance: demoInstance },
@@ -129,13 +119,11 @@ export default function IndividualDashboardPage() {
         const currentSelection = localStorage.getItem(
           "selectedNetSuiteInstanceId"
         );
-        console.log("🔍 Verifying demo instance selection:", currentSelection);
+
         if (currentSelection !== "demo-instance") {
-          console.log("⚠️ Demo instance not selected, retrying...");
           localStorage.setItem("selectedNetSuiteInstanceId", "demo-instance");
           selectInstance(demoInstance);
         } else {
-          console.log("✅ Demo instance selection verified");
         }
       }, 50);
 
@@ -143,23 +131,18 @@ export default function IndividualDashboardPage() {
       const url = new URL(window.location.href);
       url.searchParams.delete("demo");
       window.history.replaceState({}, "", url.toString());
-      console.log("🧹 Cleaned URL, removed demo parameter");
     }
   }, [shouldUseDemoInstance, selectInstance, demoInstance]);
 
   // Handle board instance ID from URL when coming from shared links
   useEffect(() => {
     if (boardInstanceIdFromUrl && !shouldUseDemoInstance) {
-      console.log("🎯 Board instance ID from URL:", boardInstanceIdFromUrl);
-
       // Find the instance in the user's available instances
       const targetInstance = instances.find(
         (instance) => instance.id === boardInstanceIdFromUrl
       );
 
       if (targetInstance) {
-        console.log("✅ Found matching instance, selecting:", targetInstance);
-
         // Set localStorage for instant effect
         localStorage.setItem(
           "selectedNetSuiteInstanceId",
@@ -183,16 +166,7 @@ export default function IndividualDashboardPage() {
         const url = new URL(window.location.href);
         url.searchParams.delete("boardInstanceId");
         window.history.replaceState({}, "", url.toString());
-        console.log("🧹 Cleaned URL, removed boardInstanceId parameter");
       } else {
-        console.log(
-          "⚠️ Board instance not found in user's instances:",
-          boardInstanceIdFromUrl
-        );
-        console.log(
-          "Available instances:",
-          instances.map((i) => i.id)
-        );
       }
     }
   }, [
@@ -220,12 +194,6 @@ export default function IndividualDashboardPage() {
     ) {
       // Check if the selected instance is different from the board's instance
       if (selectedInstance.id !== dashboard.instance_id) {
-        console.log(
-          "🔄 Board owner changed instance, redirecting to dashboard"
-        );
-        console.log("Selected instance:", selectedInstance.id);
-        console.log("Board instance:", dashboard.instance_id);
-
         // Redirect to dashboard/board
         window.location.href = "/dashboard/board";
         return;
@@ -467,9 +435,6 @@ export default function IndividualDashboardPage() {
 
         // If user came from a public link, override permissions to view-only
         if (isFromPublicLink) {
-          console.log(
-            "🔒 User came from public link, setting view-only permissions for template"
-          );
           templateDashboard.user_permission = {
             role: "viewer",
             can_edit: false,
@@ -508,7 +473,6 @@ export default function IndividualDashboardPage() {
       // Log debug info from response headers
       const debugHeader = response.headers.get("X-Debug-Permissions");
       if (debugHeader) {
-        console.log("🔍 BROWSER DEBUG - Permission Debug Info:", debugHeader);
       }
 
       const data = await response.json();
@@ -521,18 +485,10 @@ export default function IndividualDashboardPage() {
       const processedDashboard = processDashboardElements(data.data);
 
       // Log the permissions received from API
-      console.log("🔍 BROWSER DEBUG - Permissions from API:", {
-        user_permission: processedDashboard.user_permission,
-        is_shared: processedDashboard.is_shared,
-        is_public: processedDashboard.is_public,
-      });
 
       // If user came from a public link, override permissions to view-only
       // UNLESS they have a board share (which gives them proper permissions)
       if (isFromPublicLink && !processedDashboard.is_shared) {
-        console.log(
-          "🔒 User came from public link and has no board share, setting view-only permissions"
-        );
         processedDashboard.user_permission = {
           role: "viewer",
           can_edit: false,
@@ -540,10 +496,6 @@ export default function IndividualDashboardPage() {
           can_share: false,
         };
       } else if (isFromPublicLink && processedDashboard.is_shared) {
-        console.log(
-          "🔒 User came from public link but has board share, keeping API permissions:",
-          processedDashboard.user_permission
-        );
       }
 
       setIsTemplate(false);
@@ -593,7 +545,6 @@ export default function IndividualDashboardPage() {
   // Listen for public view toggle events
   useEffect(() => {
     const handlePublicViewToggle = () => {
-      console.log("📢 Dashboard page received toggle-public-view event");
       setIsPublicView((prev) => !prev);
     };
 
@@ -652,10 +603,6 @@ export default function IndividualDashboardPage() {
   // Listen for dashboard filters updated events
   useEffect(() => {
     const handleDashboardFiltersUpdated = (event: CustomEvent) => {
-      console.log(
-        "📢 Dashboard page received dashboard-filters-updated event",
-        event.detail
-      );
       // Reload the dashboard to get the updated data
       loadDashboard();
     };
@@ -675,10 +622,6 @@ export default function IndividualDashboardPage() {
   // Listen for dashboard permission updated events
   useEffect(() => {
     const handleDashboardPermissionUpdated = (event: CustomEvent) => {
-      console.log(
-        "📢 Dashboard page received dashboard-permission-updated event",
-        event.detail
-      );
       // Reload the dashboard to get the updated permissions
       loadDashboard();
     };
@@ -704,10 +647,7 @@ export default function IndividualDashboardPage() {
         const financialData = JSON.parse(boardDataStatus.dataset.financialData);
         if (Object.keys(financialData).length > 0) {
           const timeWindow = calculateTimeWindow(financialData);
-          console.log(
-            "Robust update - Calculated time window from filtered data:",
-            timeWindow
-          );
+
           setTimeWindowDisplay(timeWindow);
           setDataStatus("loaded");
           return true; // Successfully updated
@@ -726,10 +666,7 @@ export default function IndividualDashboardPage() {
       if (data && Object.keys(data).length > 0) {
         try {
           const timeWindow = calculateTimeWindow(data);
-          console.log(
-            "Global update - Calculated time window from filtered data:",
-            timeWindow
-          );
+
           setTimeWindowDisplay(timeWindow);
           setDataStatus("loaded");
         } catch (error) {
@@ -1323,16 +1260,10 @@ export default function IndividualDashboardPage() {
                                       : "border-green-300 text-green-700 dark:text-green-300 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 focus:ring-green-500"
                                   )}
                                   onClick={() => {
-                                    console.log(
-                                      "🔘 Public view button clicked"
-                                    );
                                     const event = new CustomEvent(
                                       "toggle-public-view"
                                     );
                                     window.dispatchEvent(event);
-                                    console.log(
-                                      "📤 Dispatched toggle-public-view event"
-                                    );
                                   }}
                                 >
                                   {/* Your existing public view button content */}

@@ -31,10 +31,6 @@ export interface FinancialData {
 
 export async function upsertFinancialData(data: FinancialData) {
   try {
-    console.log("=== SUPABASE UPSERT FINANCIAL DATA ===");
-    console.log("Upserting data for userId:", data.user_id);
-    console.log("Instance ID:", data.instance_id);
-
     // Check if data already exists for this user and instance (fetch full row for merge)
     let query = supabase
       .from("financial_data")
@@ -59,7 +55,7 @@ export async function upsertFinancialData(data: FinancialData) {
     let result;
     if (existingData) {
       // Update existing record with MERGE of financial_data for incremental saving
-      console.log("Updating existing financial data record (merging months)");
+
       const mergedFinancialData = {
         ...(existingData.financial_data || {}),
         ...(data.financial_data || {}),
@@ -82,7 +78,7 @@ export async function upsertFinancialData(data: FinancialData) {
         .eq("id", existingData.id);
     } else {
       // Insert new record
-      console.log("Creating new financial data record");
+
       result = await supabase.from("financial_data").insert({
         user_id: data.user_id,
         company_name: data.company_name,
@@ -101,7 +97,6 @@ export async function upsertFinancialData(data: FinancialData) {
       throw result.error;
     }
 
-    console.log("Financial data upserted successfully");
     return { success: true, data: result.data };
   } catch (error) {
     console.error("Error in upsertFinancialData:", error);
@@ -114,20 +109,10 @@ export async function getFinancialDataForUser(
   instanceId?: string
 ) {
   try {
-    console.log("=== SUPABASE DATABASE QUERY ===");
-    console.log(
-      "Querying financial_data table for userId:",
-      userId,
-      "instanceId:",
-      instanceId
-    );
-
     let query = supabase
       .from("financial_data")
       .select("*")
       .eq("user_id", userId);
-
-    console.log("finance Data", query);
 
     if (instanceId && instanceId !== "undefined" && instanceId !== "null") {
       // Query for specific instance
@@ -139,22 +124,10 @@ export async function getFinancialDataForUser(
 
     const { data, error } = await query.single();
 
-    console.log("=== SUPABASE QUERY RESULT ===");
-    console.log("Query error:", error);
-    console.log("Data found:", !!data);
-    console.log("finance Data", data.financial_data);
     if (data) {
-      console.log("Data keys:", Object.keys(data));
-      console.log("Has financial_data property:", !!data.financial_data);
       if (data.financial_data) {
-        console.log(
-          "Number of periods in financial_data:",
-          Object.keys(data.financial_data).length
-        );
-        console.log("Available periods:", Object.keys(data.financial_data));
       }
     }
-    console.log("=== END SUPABASE QUERY ===");
 
     if (error) {
       console.error("Error fetching financial data:", error);
@@ -178,9 +151,6 @@ export async function deleteFinancialDataForUser(
   instanceId?: string
 ) {
   try {
-    console.log("=== SUPABASE DELETE FINANCIAL DATA ===");
-    console.log("Deleting data for userId:", userId, "instanceId:", instanceId);
-
     // First check if the user has data
     let query = supabase
       .from("financial_data")
@@ -202,7 +172,6 @@ export async function deleteFinancialDataForUser(
 
     // If no data exists for this user, consider it a successful "clear" operation
     if (!existingData) {
-      console.log("No financial data found for this user - nothing to clear");
       return { success: true };
     }
 
@@ -225,7 +194,6 @@ export async function deleteFinancialDataForUser(
       throw deleteError;
     }
 
-    console.log("Financial data deleted successfully");
     return { success: true };
   } catch (error) {
     console.error("Error in deleteFinancialDataForUser:", error);

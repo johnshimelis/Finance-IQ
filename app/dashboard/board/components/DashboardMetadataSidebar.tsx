@@ -99,25 +99,11 @@ export default function DashboardMetadataSidebar({
     const timeFrameSource =
       dashboard.financial_data_metadata || dashboard.financial_data;
 
-    console.log("🔍 DashboardMetadataSidebar - Debug time frame extraction:");
-    console.log("Dashboard object:", dashboard);
-    console.log("financial_data_metadata:", dashboard.financial_data_metadata);
-    console.log("financial_data:", dashboard.financial_data);
-    console.log("timeFrameSource:", timeFrameSource);
-
     if (timeFrameSource) {
       const { start_date, end_date, date_range, last_updated } =
         timeFrameSource;
 
-      console.log("Time frame fields:", {
-        start_date,
-        end_date,
-        date_range,
-        last_updated,
-      });
-
       if (date_range) {
-        console.log("Using date_range:", date_range);
         return {
           displayText: date_range,
           startDate: start_date,
@@ -125,7 +111,6 @@ export default function DashboardMetadataSidebar({
           lastUpdated: last_updated,
         };
       } else if (start_date && end_date) {
-        console.log("Using start_date and end_date:", start_date, end_date);
         // Format date range if date_range is not available
         const formatDate = (dateStr: string) => {
           try {
@@ -148,7 +133,6 @@ export default function DashboardMetadataSidebar({
       }
     }
 
-    console.log("No time frame data found");
     return null;
   };
 
