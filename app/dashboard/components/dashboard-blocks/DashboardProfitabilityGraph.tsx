@@ -73,16 +73,12 @@ export default function DashboardProfitabilityGraph({
 
   // Debug logging to verify data source
   console.log("=== DashboardProfitabilityGraph Debug ===");
-  console.log("financialData:", financialData);
+  console.log("financialData available:", !!financialData);
   console.log("financialData type:", typeof financialData);
   console.log(
     "financialData keys:",
     financialData ? Object.keys(financialData) : "No data"
   );
-  if (financialData) {
-    console.log("Number of periods:", Object.keys(financialData).length);
-    console.log("Available periods:", Object.keys(financialData));
-  }
   console.log("selectedPeriod:", selectedPeriod);
   console.log("=== End Debug ===");
 

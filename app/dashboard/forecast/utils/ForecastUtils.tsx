@@ -266,7 +266,7 @@ export const logAccountDataFlow = (
     }
   })
   
-  console.log('📊 All Financial Data Entries:', allFinancialDataEntries)
+  console.log('📊 All Financial Data Entries count:', allFinancialDataEntries.length)
   
   // Check in forecastData
   const forecastEntry = forecastData.entries.find(entry => 
@@ -274,11 +274,9 @@ export const logAccountDataFlow = (
   )
   
   if (forecastEntry) {
-    console.log('📊 Forecast Data Entry:', {
+    console.log('📊 Forecast Data Entry found:', {
       accountName: forecastEntry.accountName,
       accountType: forecastEntry.accountType,
-      historical: forecastEntry.historical,
-      forecasted: forecastEntry.forecasted,
       historicalPeriods: Object.keys(forecastEntry.historical),
       forecastedPeriods: Object.keys(forecastEntry.forecasted)
     })

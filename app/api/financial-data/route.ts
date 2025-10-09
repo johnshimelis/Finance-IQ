@@ -59,7 +59,6 @@ export async function GET(request: NextRequest) {
       console.log('Financial data type:', typeof financialData)
       console.log('Financial data keys:', financialData ? Object.keys(financialData) : 'No data')
       console.log('=== END FINANCIAL DATA API ===')
-      console.log("financialData", financialData.financial_data);
 
       return NextResponse.json({
         success: true,

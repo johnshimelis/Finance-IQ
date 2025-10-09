@@ -16,7 +16,6 @@ export default function DashboardTotalRevenueCard({
   const { financialData } = useBoardFinanceContext();
   
   console.log('📊 DashboardTotalRevenueCard - Financial data available:', !!financialData);
-  console.log('📊 DashboardTotalRevenueCard - Data keys:', financialData ? Object.keys(financialData) : 'No data');
 
   // Calculate revenue data from financial data
   const revenueData = useMemo(() => {

@@ -63,9 +63,9 @@ export default function BalanceSheetBlockComponent({
       tableDataLength: block.tableData?.length || 0,
       tableDataSample: block.tableData?.slice(0, 2) // Show first 2 items
     });
-    console.log("financialData in balancesheert line 48", financialData);
-    console.log("block incomestatement line 49", block);
-    console.log("reportData in balancesheert line 50", reportData);
+    console.log("financialData in balancesheert line 48 available:", !!financialData);
+    console.log("block incomestatement line 49 available:", !!block);
+    console.log("reportData in balancesheert line 50 available:", !!reportData);
     console.log("selectedPeriod in balancesheert line 51", selectedPeriod);
 
   }, [block, financialData, reportData, selectedPeriod]);

@@ -399,7 +399,7 @@ export function calculateChartData(
           // Parse the balance exactly like IncomeStatementSection.tsx does
           const raw = parseFloat(item.balance) || 0;
           
-          console.log(`Adding balance: ${item.balance} -> ${raw} for account ${item.account_number} (${item.account_name})`);
+          // console.log(`Adding balance: ${item.balance} -> ${raw} for account ${item.account_number} (${item.account_name})`);
           
           // For chart of accounts, we generally want the raw balance value
           // No need to apply credit/debit rules here since we're showing actual account balances

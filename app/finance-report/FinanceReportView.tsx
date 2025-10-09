@@ -1022,11 +1022,10 @@ export default function FinanceReportView({
     if (initialFinancialData) {
       const currentPeriodKey = getCurrentPeriodKey(selectedPeriod);
       const currentData = initialFinancialData[currentPeriodKey];
-      console.log("financialdata", financialData);
-      console.log("initialFinancialData", initialFinancialData);
+      console.log("financialdata available:", !!financialData);
+      console.log("initialFinancialData available:", !!initialFinancialData);
       console.log("selectedPeriod", selectedPeriod);
       console.log("currentPeriodKey", currentPeriodKey);
-      console.log("currentData", currentData);
 
       if (currentData) {
         const formattedData: FinancialData = {
