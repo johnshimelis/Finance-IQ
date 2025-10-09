@@ -64,7 +64,7 @@ export default function EditReportPage() {
   
   // Helper function to set initial period from financial data
   const setInitialPeriodFromFinancialData = (financialData: any) => {
-    console.log("🟡 [FUNCTION CALL] setInitialPeriodFromFinancialData called with:", financialData)
+    console.log("🟡 [FUNCTION CALL] setInitialPeriodFromFinancialData called with data available:", !!financialData)
     console.log("🟡 [FUNCTION CALL] Current initialPeriod before function:", initialPeriod)
     const monthsWithData = Object.keys(financialData)
     if (monthsWithData.length > 0) {
@@ -597,7 +597,7 @@ export default function EditReportPage() {
   useEffect(() => {
     console.log("🔍 [DEBUG] Values being passed to FinanceReportView:")
     console.log("🔍 [DEBUG] initialPeriod:", initialPeriod)
-    console.log("🔍 [DEBUG] financialData:", financialData)
+    console.log("🔍 [DEBUG] financialData available:", !!financialData)
     console.log("🔍 [DEBUG] dateRange:", dateRange)
     console.log("🔍 [DEBUG] savedReport?.period_config:", savedReport?.period_config)
     console.log("🔍 [DEBUG] savedReport?.id:", savedReport?.id)

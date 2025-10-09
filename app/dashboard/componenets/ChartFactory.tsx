@@ -56,7 +56,6 @@ function SimpleFinanceProvider({
   console.log('🎯 SimpleFinanceProvider - Data structure:', financialData ? Object.keys(financialData) : 'No data');
   console.log('🎯 SimpleFinanceProvider - Selected period:', selectedPeriod);
   console.log('🎯 SimpleFinanceProvider - Financial data type:', typeof financialData);
-  console.log('🎯 SimpleFinanceProvider - Financial data sample:', financialData ? Object.keys(financialData).slice(0, 2).map(key => ({ key, sample: financialData[key]?.slice(0, 2) })) : 'No data');
 
   const contextValue = {
     financialData, // Direct data from API response

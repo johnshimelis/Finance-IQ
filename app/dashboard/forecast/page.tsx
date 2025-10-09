@@ -4039,15 +4039,7 @@ function ForecastPageContent({
 
         if (matchingItems.length > 0) {
           console.log(
-            `📅 ${period}:`,
-            matchingItems.map((item: any) => ({
-              account_name: item.account_name,
-              account_type: item.account_type,
-              balance: item.balance,
-              statement: item.statement,
-              is_historical: item.is_historical,
-              raw_balance: parseFloat(item.balance) || 0,
-            }))
+            `📅 ${period}: Found ${matchingItems.length} matching items`
           );
         }
       }

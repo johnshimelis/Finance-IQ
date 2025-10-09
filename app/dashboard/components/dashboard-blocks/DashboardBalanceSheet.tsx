@@ -40,15 +40,6 @@ export default function DashboardBalanceSheet({
   console.log('📊 DashboardBalanceSheet - Financial data received:', !!financialData);
   console.log('📊 DashboardBalanceSheet - Data periods:', financialData ? Object.keys(financialData) : 'No data');
   console.log('📊 DashboardBalanceSheet - Selected period:', selectedPeriod);
-  if (financialData) {
-    Object.keys(financialData).forEach(period => {
-      console.log(`📊 Period ${period}: ${financialData[period]?.length || 0} items`);
-      if (financialData[period] && financialData[period].length > 0) {
-        console.log(`📊 Sample account types in ${period}:`, [...new Set(financialData[period].map((item: any) => item.account_type))]);
-        console.log(`📊 Sample accounts in ${period}:`, financialData[period].slice(0, 3));
-      }
-    });
-  }
 
   // Calculate balance sheet data across all periods
   const balanceSheetData = useMemo(() => {
