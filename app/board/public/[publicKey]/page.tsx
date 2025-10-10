@@ -373,9 +373,9 @@ export default function PublicBoardPage() {
 
         {/* Public Board Content */}
         <div className="bg-card rounded-lg shadow-sm border border-border">
-          <div className="flex h-full">
-            {/* Board Content */}
-            <div className="flex-1">
+          <div className="relative h-full">
+            {/* Board Content - Full Width */}
+            <div className="w-full h-full">
               <BoardFinanceProvider
                 isPublicView={true}
                 publicBoardData={boardData}
@@ -390,7 +390,7 @@ export default function PublicBoardPage() {
               </BoardFinanceProvider>
             </div>
 
-            {/* Dashboard Metadata Sidebar */}
+            {/* Dashboard Metadata Sidebar - Overlay */}
             <DashboardMetadataSidebar
               dashboard={boardData}
               currentUser={null}

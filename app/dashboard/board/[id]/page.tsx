@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useRef,
+} from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { LoadingScreen } from "@/components/ui/loading";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -47,9 +53,27 @@ export default function IndividualDashboardPage() {
     layoutConfig: any;
   } | null>(null);
   const [showRequestModal, setShowRequestModal] = useState(false);
+  const [boardStartTop, setBoardStartTop] = useState<number>(0);
+  const boardContainerRef = useRef<HTMLDivElement>(null);
 
   // Check if current user is the board owner
   const isOwner = user && dashboard && user.id === dashboard.user_id;
+
+  // Calculate board start position for sidebar positioning
+  useEffect(() => {
+    const updateBoardStartTop = () => {
+      if (boardContainerRef.current) {
+        const rect = boardContainerRef.current.getBoundingClientRect();
+        setBoardStartTop(rect.top);
+      }
+    };
+
+    // Update on mount and resize
+    updateBoardStartTop();
+    window.addEventListener("resize", updateBoardStartTop);
+
+    return () => window.removeEventListener("resize", updateBoardStartTop);
+  }, [dashboard]);
 
   const router = useRouter();
   const params = useParams();
@@ -1489,10 +1513,13 @@ export default function IndividualDashboardPage() {
                   </div>
 
                   {/* Visual Board Dashboard */}
-                  <div className="flex-1 overflow-auto min-h-0">
-                    <div className="flex h-full">
-                      {/* Board Content */}
-                      <div className="flex-1">
+                  <div
+                    ref={boardContainerRef}
+                    className="flex-1 overflow-auto min-h-0"
+                  >
+                    <div className="relative h-full">
+                      {/* Board Content - Full Width */}
+                      <div className="w-full h-full">
                         {/* Owner Notification Panel */}
                         {/* {dashboard.id && (
                           <OwnerNotificationPanel
@@ -1538,7 +1565,7 @@ export default function IndividualDashboardPage() {
                         </BoardFinanceProvider>
                       </div>
 
-                      {/* Dashboard Metadata Sidebar */}
+                      {/* Dashboard Metadata Sidebar - Overlay */}
                       <DashboardMetadataSidebar
                         dashboard={dashboard}
                         currentUser={user}
@@ -1547,6 +1574,7 @@ export default function IndividualDashboardPage() {
                           setIsSidebarCollapsed(!isSidebarCollapsed)
                         }
                         onDashboardUpdate={loadDashboard}
+                        boardStartTop={boardStartTop}
                       />
                     </div>
                   </div>
