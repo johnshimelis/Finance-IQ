@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
-import { ExpensesChartBlock } from '../../types/blocks'
+import { ExpensesChartBlock } from '@/app/components/blocks/types/blocks'
 import { Button } from '@/components/ui/button'
 import { Trash2, GripVertical, X, Calendar, TrendingUp, BarChart3, AreaChart, Receipt, DollarSign } from 'lucide-react'
-import ExpensesChartSection from '../sections/ExpensesChartSection'
-import { type SelectedPeriod } from '../../utils/financialDataService'
+import ExpensesChartSection from '@/app/components/blocks/sections/ExpensesChartSection'
+import { type SelectedPeriod } from '@/app/components/blocks/utils/financialDataService'
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -19,27 +19,50 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { format } from "date-fns"
-import { useFinanceData } from '../../contexts/FinanceDataContext'
+import { useFinanceData } from '@/app/finance-report/contexts/FinanceDataContext'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
-import { Permissions } from '../../types/permissions'
+import { Permissions } from '@/app/components/blocks/types/permissions'
+import ChartComponent from "@/components/chart-component"
+import { formatCurrency } from "@/lib/utils"
+
+// Chart configuration interface for standalone mode
+interface ChartConfig {
+  chartType?: "line" | "bar" | "area";
+  chartColor?: string;
+  showLegend?: boolean;
+  showGrid?: boolean;
+  showSummary?: boolean;
+  metricsToShow?: string[];
+  metricsConfig?: Record<string, { chartType: string; color: string }>;
+}
+
 interface ExpensesChartBlockComponentProps {
-  permissions: Permissions | null;
-  block: ExpensesChartBlock
-  onUpdate: (block: ExpensesChartBlock) => void
-  onDelete: (blockId: string) => void
+  // Mode selection
+  mode?: 'block' | 'standalone';
+
+  // Block-specific props (optional in standalone mode)
+  permissions?: Permissions | null;
+  block?: ExpensesChartBlock
+  onUpdate?: (block: ExpensesChartBlock) => void
+  onDelete?: (blockId: string) => void
   isSelected?: boolean
   onSelect?: () => void
   onDragStart?: (e: React.DragEvent) => void
   onDragOver?: (e: React.DragEvent) => void
   onDrop?: (e: React.DragEvent) => void
   isDragging?: boolean
-  reportData: any
-  onContentChange: (field: string, value: string) => void
-  financialData: any
-  selectedPeriod: SelectedPeriod
+  reportData?: any
+  onContentChange?: (field: string, value: string) => void
+  financialData?: any
+  selectedPeriod?: SelectedPeriod
   isEditSidebarOpen?: boolean
   onEditSidebarChange?: (isOpen: boolean) => void
   loggedIn?: boolean
+
+  // Standalone-specific props
+  title?: string;
+  description?: string;
+  chartConfig?: ChartConfig;
 }
 
 // Enhanced metrics with individual settings for Expenses
@@ -75,6 +98,7 @@ const chartTypeOptions = [
 ]
 
 export default function ExpensesChartBlockComponent({
+  mode = 'block',
   permissions,
   block,
   onUpdate,
@@ -87,11 +111,14 @@ export default function ExpensesChartBlockComponent({
   isDragging = false,
   reportData,
   onContentChange,
-  financialData,
+  financialData: propFinancialData,
   selectedPeriod,
   isEditSidebarOpen = false,
   onEditSidebarChange,
-  loggedIn = true
+  loggedIn = true,
+  title: standaloneTitle,
+  description: standaloneDescription,
+  chartConfig: standaloneChartConfig
 }: ExpensesChartBlockComponentProps) {
   const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false)
   const canEdit = permissions?.canEdit;
@@ -99,21 +126,24 @@ export default function ExpensesChartBlockComponent({
   // Get financial data context at the top level
   const { financialData: contextFinancialData } = useFinanceData()
 
+  // Use prop data in standalone mode, context data in block mode
+  const financialData = mode === 'standalone' ? propFinancialData : contextFinancialData;
+
   // Initialize with default Expenses metrics - all 2 metrics enabled with different colors and line charts
   const getDefaultMetrics = () => [
     {
       id: 'expenses',
       label: 'Total Expenses',
-      enabled: block.chartConfig?.metricsToShow?.includes('expenses') !== false,
-      chartType: (block.chartConfig?.metricsConfig?.expenses?.chartType || 'line') as 'line' | 'bar' | 'area',
-      color: block.chartConfig?.metricsConfig?.expenses?.color || '#f59e0b'
+      enabled: block?.chartConfig?.metricsToShow?.includes('expenses') !== false,
+      chartType: (block?.chartConfig?.metricsConfig?.expenses?.chartType || 'line') as 'line' | 'bar' | 'area',
+      color: block?.chartConfig?.metricsConfig?.expenses?.color || '#f59e0b'
     },
     {
       id: 'expensesPercentage',
       label: 'Expenses % of Revenue',
-      enabled: block.chartConfig?.metricsToShow?.includes('expensesPercentage') !== false,
-      chartType: (block.chartConfig?.metricsConfig?.expensesPercentage?.chartType || 'line') as 'line' | 'bar' | 'area',
-      color: block.chartConfig?.metricsConfig?.expensesPercentage?.color || '#f97316'
+      enabled: block?.chartConfig?.metricsToShow?.includes('expensesPercentage') !== false,
+      chartType: (block?.chartConfig?.metricsConfig?.expensesPercentage?.chartType || 'line') as 'line' | 'bar' | 'area',
+      color: block?.chartConfig?.metricsConfig?.expensesPercentage?.color || '#f97316'
     }
   ]
 
@@ -148,15 +178,15 @@ export default function ExpensesChartBlockComponent({
     const availableMonths = getChronologicalMonths()
 
     return {
-      title: block.title || 'Expenses Analysis',
-      description: block.description || 'Track operating expenses, cost management, and spending efficiency over time',
-      showLegend: block.chartConfig?.showLegend !== false,
-      showGrid: block.chartConfig?.showGrid !== false,
-      showSummary: block.chartConfig?.showSummary !== false,
+      title: block?.title || 'Expenses Analysis',
+      description: block?.description || 'Track operating expenses, cost management, and spending efficiency over time',
+      showLegend: block?.chartConfig?.showLegend !== false,
+      showGrid: block?.chartConfig?.showGrid !== false,
+      showSummary: block?.chartConfig?.showSummary !== false,
       dateRange: {
         // Always default to full range unless specifically set by user
-        startMonth: block.chartConfig?.dateRange?.startMonth && block.chartConfig.dateRange.startMonth !== '' ? block.chartConfig.dateRange.startMonth : (availableMonths.length > 0 ? availableMonths[0] : ''),
-        endMonth: block.chartConfig?.dateRange?.endMonth && block.chartConfig.dateRange.endMonth !== '' ? block.chartConfig.dateRange.endMonth : (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
+        startMonth: block?.chartConfig?.dateRange?.startMonth && block?.chartConfig.dateRange.startMonth !== '' ? block?.chartConfig.dateRange.startMonth : (availableMonths.length > 0 ? availableMonths[0] : ''),
+        endMonth: block?.chartConfig?.dateRange?.endMonth && block?.chartConfig.dateRange.endMonth !== '' ? block?.chartConfig.dateRange.endMonth : (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
       },
       frequency: 'month',
       metrics: getDefaultMetrics()
@@ -200,15 +230,15 @@ export default function ExpensesChartBlockComponent({
     const availableMonths = getChronologicalMonths()
 
     setPreviewData({
-      title: block.title || 'Expenses Analysis',
-      description: block.description || 'Track operating expenses, cost management, and spending efficiency over time',
-      showLegend: block.chartConfig?.showLegend !== false,
-      showGrid: block.chartConfig?.showGrid !== false,
-      showSummary: block.chartConfig?.showSummary !== false,
+      title: block?.title || 'Expenses Analysis',
+      description: block?.description || 'Track operating expenses, cost management, and spending efficiency over time',
+      showLegend: block?.chartConfig?.showLegend !== false,
+      showGrid: block?.chartConfig?.showGrid !== false,
+      showSummary: block?.chartConfig?.showSummary !== false,
       dateRange: {
         // Always default to full range unless specifically set by user
-        startMonth: block.chartConfig?.dateRange?.startMonth && block.chartConfig.dateRange.startMonth !== '' ? block.chartConfig.dateRange.startMonth : (availableMonths.length > 0 ? availableMonths[0] : ''),
-        endMonth: block.chartConfig?.dateRange?.endMonth && block.chartConfig.dateRange.endMonth !== '' ? block.chartConfig.dateRange.endMonth : (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
+        startMonth: block?.chartConfig?.dateRange?.startMonth && block?.chartConfig.dateRange.startMonth !== '' ? block?.chartConfig.dateRange.startMonth : (availableMonths.length > 0 ? availableMonths[0] : ''),
+        endMonth: block?.chartConfig?.dateRange?.endMonth && block?.chartConfig.dateRange.endMonth !== '' ? block?.chartConfig.dateRange.endMonth : (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
       },
       frequency: 'month',
       metrics: getDefaultMetrics()
@@ -217,6 +247,8 @@ export default function ExpensesChartBlockComponent({
 
 
   const handleSaveEdit = () => {
+    if (!block || !onUpdate) return;
+
     const enabledMetrics = previewData.metrics.filter(m => m.enabled).map(m => m.id)
     const metricsConfig = previewData.metrics.reduce((acc, metric) => {
       acc[metric.id] = {
@@ -276,14 +308,14 @@ export default function ExpensesChartBlockComponent({
     const availableMonths = getChronologicalMonths()
 
     setPreviewData({
-      title: block.title || 'Expenses Analysis',
-      description: block.description || 'Track operating expenses, cost management, and spending efficiency over time',
-      showLegend: block.chartConfig?.showLegend !== false,
-      showGrid: block.chartConfig?.showGrid !== false,
-      showSummary: block.chartConfig?.showSummary !== false,
+      title: block?.title || 'Expenses Analysis',
+      description: block?.description || 'Track operating expenses, cost management, and spending efficiency over time',
+      showLegend: block?.chartConfig?.showLegend !== false,
+      showGrid: block?.chartConfig?.showGrid !== false,
+      showSummary: block?.chartConfig?.showSummary !== false,
       dateRange: {
-        startMonth: block.chartConfig?.dateRange?.startMonth && block.chartConfig.dateRange.startMonth !== '' ? block.chartConfig.dateRange.startMonth : (availableMonths.length > 0 ? availableMonths[0] : ''),
-        endMonth: block.chartConfig?.dateRange?.endMonth && block.chartConfig.dateRange.endMonth !== '' ? block.chartConfig.dateRange.endMonth : (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
+        startMonth: block?.chartConfig?.dateRange?.startMonth && block?.chartConfig.dateRange.startMonth !== '' ? block?.chartConfig.dateRange.startMonth : (availableMonths.length > 0 ? availableMonths[0] : ''),
+        endMonth: block?.chartConfig?.dateRange?.endMonth && block?.chartConfig.dateRange.endMonth !== '' ? block?.chartConfig.dateRange.endMonth : (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
       },
       frequency: 'month',
       metrics: getDefaultMetrics()
@@ -823,31 +855,166 @@ export default function ExpensesChartBlockComponent({
     return null;
   };
 
-  return (
-    <>
-      {/* Main Content Section */}
-      <div className="relative group transition-colors">
-        {/* Block Header with Drag Handle */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center space-x-2">
-            <Receipt className="w-5 h-5 text-amber-600" />
-            <h3 className="text-lg font-semibold text-foreground">{block.title || 'Expenses Chart'}</h3>
-          </div>
+  // ===== STANDALONE MODE LOGIC =====
+  const getMetricColor = (metricId: string) => {
+    switch (metricId) {
+      case "expenses":
+        return "#f59e0b"; // amber-500
+      case "expensesPercentage":
+        return "#f97316"; // orange-500
+      default:
+        return "#f59e0b";
+    }
+  };
 
-          <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 mt-8">
-          </div>
+  const extractMetricValue = (data: any[], metricId: string): number => {
+    if (!data || !Array.isArray(data)) return 0;
+
+    switch (metricId) {
+      case "expenses":
+        return data
+          .filter((item) => item.account_type === "Expense")
+          .reduce((sum, item) => sum + Math.abs(parseFloat(item.balance || 0)), 0);
+
+      case "expensesPercentage":
+        const expenses = extractMetricValue(data, "expenses");
+        const revenue = data
+          .filter((item) => item.account_type === "Income")
+          .reduce((sum, item) => sum + Math.abs(parseFloat(item.balance || 0)), 0);
+        return revenue > 0 ? (expenses / revenue) * 100 : 0;
+
+      default:
+        return 0;
+    }
+  };
+
+  const generateStandaloneMetricData = (metricId: string) => {
+    if (!financialData) {
+      return {
+        id: metricId,
+        label: metricId === "expenses" ? "Total Expenses" : "Expenses % of Revenue",
+        chartType: (standaloneChartConfig?.metricsConfig?.[metricId]?.chartType || standaloneChartConfig?.chartType || "line") as "line" | "bar" | "area",
+        data: [],
+        color: standaloneChartConfig?.metricsConfig?.[metricId]?.color || standaloneChartConfig?.chartColor || getMetricColor(metricId),
+        currencyCode: "USD",
+      };
+    }
+
+    const availablePeriods = Object.keys(financialData)
+      .filter((key) => {
+        const parts = key.split("-");
+        return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]));
+      })
+      .map((key) => {
+        const [monthName, year] = key.split("-");
+        const monthNames = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+        const monthIndex = monthNames.indexOf(monthName.toLowerCase());
+
+        if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
+          return null;
+        }
+
+        const monthNumber = monthIndex + 1;
+        const yearNumber = parseInt(year);
+        const date = new Date(yearNumber, monthIndex);
+
+        return { key, monthNumber, yearNumber, date };
+      })
+      .filter((item) => item !== null)
+      .sort((a, b) => a!.date.getTime() - b!.date.getTime());
+
+    const dataPoints = availablePeriods
+      .map((period) => {
+        if (!period) return null;
+
+        const periodData = financialData[period.key];
+        const value = extractMetricValue(periodData, metricId);
+
+        return {
+          date: period.date.toISOString(),
+          value: value,
+          month: period.monthNumber,
+          year: period.yearNumber,
+          shortDate: `${period.date.toLocaleDateString("en-US", { month: "short", year: "numeric" })}`,
+          isYearly: false,
+        };
+      })
+      .filter((point) => point !== null);
+
+    return {
+      id: metricId,
+      label: metricId === "expenses" ? "Total Expenses" : "Expenses % of Revenue",
+      chartType: (standaloneChartConfig?.metricsConfig?.[metricId]?.chartType || standaloneChartConfig?.chartType || "line") as "line" | "bar" | "area",
+      data: dataPoints,
+      color: standaloneChartConfig?.metricsConfig?.[metricId]?.color || standaloneChartConfig?.chartColor || getMetricColor(metricId),
+      currencyCode: "USD",
+    };
+  };
+
+  const standaloneChartData = useMemo(() => {
+    if (mode !== 'standalone') return [];
+    const metricsToShow = standaloneChartConfig?.metricsToShow || ["expenses", "expensesPercentage"];
+    return metricsToShow.map((metricId) => generateStandaloneMetricData(metricId));
+  }, [mode, financialData, standaloneChartConfig]);
+
+  const standaloneSummaryStats = useMemo(() => {
+    if (mode !== 'standalone' || !standaloneChartData.length || !standaloneChartData[0].data.length) return null;
+
+    const allValues = standaloneChartData[0].data.map((point: any) => point.value);
+    const total = allValues.reduce((sum: number, val: number) => sum + val, 0);
+    const average = total / allValues.length;
+    const max = Math.max(...allValues);
+    const min = Math.min(...allValues);
+
+    const firstValue = allValues[0];
+    const lastValue = allValues[allValues.length - 1];
+    const growthRate = firstValue > 0 ? ((lastValue - firstValue) / firstValue) * 100 : 0;
+
+    return {
+      total: formatCurrency(total),
+      average: formatCurrency(average),
+      max: formatCurrency(max),
+      min: formatCurrency(min),
+      growthRate: growthRate.toFixed(1),
+      periods: allValues.length,
+    };
+  }, [mode, standaloneChartData]);
+
+  // Render standalone mode - use ExpensesChartSection for consistent UI
+  if (mode === 'standalone') {
+    if (!financialData) {
+      return (
+        <div className="h-full flex items-center justify-center p-6">
+          <p className="text-muted-foreground">No financial data available</p>
         </div>
+      );
+    }
 
+    return (
+      <div className="bg-white dark:bg-gray-900 rounded-lg shadow h-full p-5">
         <ExpensesChartSection
-          loggedIn={loggedIn}
-          canEdit={canEdit}
-          reportData={reportData}
-          onContentChange={onContentChange}
-          selectedPeriod={selectedPeriod}
-          chartConfig={getPreviewChartConfig()}
-          title={block.title}
+          mode="standalone"
+          data={financialData}
+          title={standaloneTitle || 'Expenses Analysis'}
+          description={standaloneDescription || 'Operating expenses trends across the selected time period'}
+          chartConfig={standaloneChartConfig}
         />
       </div>
+    );
+  }
+
+  // Block mode rendering
+  return (
+    <>
+      <ExpensesChartSection
+        loggedIn={loggedIn}
+        canEdit={canEdit}
+        reportData={reportData}
+        onContentChange={onContentChange}
+        selectedPeriod={selectedPeriod}
+        chartConfig={getPreviewChartConfig()}
+        title={block?.title}
+      />
 
       {/* Right Sidebar Edit Panel */}
       {renderSidebar()}

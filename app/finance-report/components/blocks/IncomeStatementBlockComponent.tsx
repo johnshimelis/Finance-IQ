@@ -54,6 +54,10 @@ export default function IncomeStatementBlockComponent({
       reportData={reportData}
       onContentChange={onContentChange}
       selectedPeriod={selectedPeriod}
+      onDataUpdate={handleDataUpdate}
+      savedTableData={block.tableData}
+      canEdit={canEdit}
+      loggedIn={loggedIn}
     />
   );
 }

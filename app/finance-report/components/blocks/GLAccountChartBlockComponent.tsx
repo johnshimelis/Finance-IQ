@@ -19,7 +19,7 @@ import {
   Loader2,
   AlertCircle,
 } from "lucide-react";
-import GLAccountChartSection from "../sections/GLAccountChartSection";
+import GLAccountChartSection from "@/app/components/blocks/sections/GLAccountChartSection";
 import { type SelectedPeriod } from "../../utils/financialDataService";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,7 +48,7 @@ import {
   calculateChartData,
   classificationRules,
   sectionMap,
-} from "../../utils/glAccountCalculations";
+} from "@/app/components/blocks/utils/glAccountCalculations";
 
 interface GLAccountChartBlockComponentProps {
   block: GLAccountChartBlock;

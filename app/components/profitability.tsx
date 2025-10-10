@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import { Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/utils/supabase/client";
-import ProfitabilityChart from "./ProfitabilityChart";
+import ProfitabilityGraphBlockComponent from "./blocks/ProfitabilityGraphBlockComponent";
 import ProfitabilityMetrics from "./ProfitabilityMetrics";
 import { 
   calculateProfitabilityMetrics, 
@@ -401,17 +401,14 @@ export default function Profitability() {
           setCurrentMonthData(data);
           
 
-          console.log('Sample monthly data structure:', data.slice(0, 2)); // Log first 2 items to see structure
           
           const metrics = calculateProfitabilityMetrics(data);
           setCalculatedMetrics(metrics);
           
-          console.log('Monthly metrics calculated:', metrics);
         } else {
           // No data available for this month/year
           setCurrentMonthData([]);
           setCalculatedMetrics(null);
-          console.log('No data available for month/year:', monthYearKey);
         }
       }
 
@@ -1042,16 +1039,17 @@ export default function Profitability() {
           <div className="grid grid-cols-4 gap-6">
             {/* Chart Component */}
             <div className="col-span-3">
-              <ProfitabilityChart 
-                onHoveredPointChange={handleHoveredPointChange} 
+              <ProfitabilityGraphBlockComponent
+                mode="standalone"
+                onHoveredPointChange={handleHoveredPointChange}
                 calculatedMetrics={calculatedMetrics}
               />
             </div>
 
             {/* Metrics Component */}
-            <ProfitabilityMetrics 
-              hoveredPoint={hoveredPoint} 
-              profitabilityData={profitabilityData} 
+            <ProfitabilityMetrics
+              hoveredPoint={hoveredPoint}
+              profitabilityData={profitabilityData}
               calculatedMetrics={calculatedMetrics}
             />
           </div>

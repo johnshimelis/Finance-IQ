@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useState, useCallback, useMemo, useEffect } from "react";
+import React, { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Block } from "../../types/blocks";
+import { Block } from "@/app/components/blocks/types/blocks";
 import { Button } from "@/components/ui/button";
 import { Trash2, GripVertical, X, BarChart3 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import EditableContent from "../EditableContent";
-import { useFinanceData } from "../../contexts/FinanceDataContext";
+import EditableContent from "@/app/components/blocks/EditableContent";
+import { useFinanceData } from "@/app/finance-report/contexts/FinanceDataContext";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createPortal } from "react-dom";
-import { Permissions } from '../../types/permissions'
+import { Permissions } from '@/app/components/blocks/types/permissions'
 
 // Define type for hovered point
 interface HoveredPoint {
@@ -57,10 +57,14 @@ interface ProfitabilityGraphBlock {
 }
 
 interface ProfitabilityGraphBlockComponentProps {
-  permissions: Permissions | null;
-  block: ProfitabilityGraphBlock;
-  onUpdate: (block: ProfitabilityGraphBlock) => void;
-  onDelete: (blockId: string) => void;
+  // Mode selection
+  mode?: 'block' | 'standalone';
+
+  // Block-specific props (optional in standalone mode)
+  permissions?: Permissions | null;
+  block?: ProfitabilityGraphBlock;
+  onUpdate?: (block: ProfitabilityGraphBlock) => void;
+  onDelete?: (blockId: string) => void;
   isSelected?: boolean;
   onSelect?: () => void;
   onDragStart?: (e: React.DragEvent) => void;
@@ -72,9 +76,15 @@ interface ProfitabilityGraphBlockComponentProps {
   loggedIn?: boolean;
   isEditSidebarOpen?: boolean;
   onEditSidebarChange?: (isOpen: boolean) => void;
+
+  // Standalone-specific props
+  calculatedMetrics?: ProfitabilityMetrics | null;
+  onHoveredPointChange?: (point: HoveredPoint | null) => void;
+  showAllMetrics?: boolean; // Show all 8 metrics in standalone mode (for dashboard)
 }
 
 export default function ProfitabilityGraphBlockComponent({
+  mode = 'block',
   permissions,
   block,
   onUpdate,
@@ -90,6 +100,9 @@ export default function ProfitabilityGraphBlockComponent({
   isInColumn = false,
   isEditSidebarOpen = false,
   onEditSidebarChange,
+  calculatedMetrics,
+  onHoveredPointChange,
+  showAllMetrics = false,
 }: ProfitabilityGraphBlockComponentProps) {
   const { financialData: contextFinancialData } = useFinanceData();
   const [isAnimating, setIsAnimating] = useState(true);
@@ -102,16 +115,21 @@ export default function ProfitabilityGraphBlockComponent({
   const [isBreakevenHovered, setIsBreakevenHovered] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false);
+  const [showHelpTooltip, setShowHelpTooltip] = useState(false);
   const [previewData, setPreviewData] = useState({
-    title: block.title || "Profitability Graph",
+    title: mode === 'block' && block ? block.title : "Profitability Graph",
     description:
-      block.description ||
-      "Break-even analysis and profitability visualization",
-    showLegend: block.showLegend ?? true,
-    showGrid: block.showGrid ?? true,
-    lineThickness: block.lineThickness ?? 2,
-    colorScheme: block.colorScheme ?? "default",
+      mode === 'block' && block
+        ? block.description
+        : "Break-even analysis and profitability visualization",
+    showLegend: mode === 'block' && block ? (block.showLegend ?? true) : true,
+    showGrid: mode === 'block' && block ? (block.showGrid ?? true) : true,
+    lineThickness: mode === 'block' && block ? (block.lineThickness ?? 2) : 2,
+    colorScheme: mode === 'block' && block ? (block.colorScheme ?? "default") : "default",
   });
+
+  // Store period data in local state to break dependency cycle
+  const [currentPeriodData, setCurrentPeriodData] = useState<any[]>([]);
 
   const canEdit = permissions?.canEdit;
 
@@ -186,9 +204,14 @@ export default function ProfitabilityGraphBlockComponent({
     return `${month}-${period.year}`;
   };
 
-  // Get the current period's data from context
-  const currentPeriodKey = getCurrentPeriodKey(selectedPeriod);
-  const currentPeriodData = contextFinancialData?.[currentPeriodKey] || [];
+  // Update period data when period changes (only in block mode)
+  useEffect(() => {
+    if (mode === 'block' && selectedPeriod && contextFinancialData) {
+      const periodKey = getCurrentPeriodKey(selectedPeriod);
+      const data = contextFinancialData[periodKey] || [];
+      setCurrentPeriodData(data);
+    }
+  }, [mode, selectedPeriod, contextFinancialData]);
 
   // Validation helper to ensure no NaN values
   const validateNumber = useCallback(
@@ -281,11 +304,12 @@ export default function ProfitabilityGraphBlockComponent({
 
   // Generate chart data based on calculated metrics or use fallback
   const generateChartData = useCallback(() => {
-    const calculatedMetrics = currentPeriodData
-      ? calculateProfitabilityMetrics(currentPeriodData)
-      : null;
+    // Use calculatedMetrics prop in standalone mode, or calculate from context in block mode
+    const metricsToUse = mode === 'standalone'
+      ? calculatedMetrics
+      : (currentPeriodData.length > 0 ? calculateProfitabilityMetrics(currentPeriodData) : null);
 
-    if (!calculatedMetrics) {
+    if (!metricsToUse) {
       // Fallback demo data when no real data is available
       const revenue = [
         0, 100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000,
@@ -343,24 +367,24 @@ export default function ProfitabilityGraphBlockComponent({
     }
 
     // Use real calculated metrics
-    const actualRevenue = validateNumber(calculatedMetrics.revenue, 100000);
+    const actualRevenue = validateNumber(metricsToUse.revenue, 100000);
     const actualVariableCosts = validateNumber(
-      Math.abs(calculatedMetrics.variableCosts),
+      Math.abs(metricsToUse.variableCosts),
       50000
     );
     const actualFixedCosts = validateNumber(
-      Math.abs(calculatedMetrics.fixedCosts),
+      Math.abs(metricsToUse.fixedCosts),
       50000
     );
-    const actualGrossProfit = validateNumber(calculatedMetrics.grossProfit, 0);
+    const actualGrossProfit = validateNumber(metricsToUse.grossProfit, 0);
     const actualOperatingProfit = validateNumber(
-      calculatedMetrics.operatingProfit,
+      metricsToUse.operatingProfit,
       0
     );
     const actualTotalCosts = actualVariableCosts + actualFixedCosts;
 
     const variableCostRatio = validateNumber(
-      Math.abs(calculatedMetrics.variableCostsRatio),
+      Math.abs(metricsToUse.variableCostsRatio),
       0.5
     );
 
@@ -386,7 +410,7 @@ export default function ProfitabilityGraphBlockComponent({
     }
 
     const contributionMarginRatio = validateNumber(
-      calculatedMetrics.contributionMarginRatio / 100,
+      metricsToUse.contributionMarginRatio / 100,
       0.4
     );
     const safeContributionMarginRatio = Math.max(contributionMarginRatio, 0.01);
@@ -430,6 +454,8 @@ export default function ProfitabilityGraphBlockComponent({
       hasReachedBreakeven,
     };
   }, [
+    mode,
+    calculatedMetrics,
     currentPeriodData,
     calculateProfitabilityMetrics,
     validateNumber,
@@ -441,13 +467,14 @@ export default function ProfitabilityGraphBlockComponent({
   // Set initial shading color based on chart data and color scheme
   useEffect(() => {
     if (chartData && chartData.revenueHighlight && chartData.breakEvenPoint) {
+      const colors = getColorScheme(previewData.colorScheme);
       if (chartData.revenueHighlight.x < chartData.breakEvenPoint.x) {
-        setShadingColor(currentColors.lossShading); // Loss color
+        setShadingColor(colors.lossShading); // Loss color
       } else {
-        setShadingColor(currentColors.profitShading); // Profit color
+        setShadingColor(colors.profitShading); // Profit color
       }
     }
-  }, [chartData, currentColors]);
+  }, [chartData, previewData.colorScheme]);
 
   // Chart dimensions and padding
   const chartWidth = 800;
@@ -545,8 +572,15 @@ export default function ProfitabilityGraphBlockComponent({
     const revenueY = chartData.revenue[index];
     const costsY = chartData.totalCosts[index];
     const profit = revenueY - costsY;
-    setHoveredPoint({ x: index, revenueY, costsY, profit });
+    const point = { x: index, revenueY, costsY, profit };
+    setHoveredPoint(point);
     onSelect?.();
+
+    // Call hover callback in standalone mode
+    if (mode === 'standalone' && onHoveredPointChange) {
+      onHoveredPointChange(point);
+    }
+
     // Set shading color based on before/after breakeven
     if (index < chartData.breakEvenPoint.x) {
       setShadingColor(currentColors.lossShading); // Loss color
@@ -567,6 +601,12 @@ export default function ProfitabilityGraphBlockComponent({
 
   const handlePointLeave = (): void => {
     setHoveredPoint(null);
+
+    // Call hover callback in standalone mode
+    if (mode === 'standalone' && onHoveredPointChange) {
+      onHoveredPointChange(null);
+    }
+
     // Reset shading color based on default highlight point
     if (chartData.revenueHighlight.x < chartData.breakEvenPoint.x) {
       setShadingColor(currentColors.lossShading); // Loss color
@@ -575,10 +615,16 @@ export default function ProfitabilityGraphBlockComponent({
     }
   };
 
-  const handleMouseMove = (event: React.MouseEvent<SVGSVGElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const mouseX = event.clientX - rect.left;
-    const mouseY = event.clientY - rect.top;
+  const handleMouseMove = (event: React.MouseEvent<SVGElement>) => {
+    // Get the SVG element's bounding box (not the rect's)
+    const svg = event.currentTarget.ownerSVGElement || event.currentTarget as SVGSVGElement;
+    const rect = svg.getBoundingClientRect();
+
+    // Convert screen coordinates to viewBox coordinates
+    const scaleX = chartWidth / rect.width;
+    const scaleY = chartHeight / rect.height;
+    const mouseX = (event.clientX - rect.left) * scaleX;
+    const mouseY = (event.clientY - rect.top) * scaleY;
 
     const index = Math.round(
       (mouseX - padding.left) /
@@ -608,28 +654,30 @@ export default function ProfitabilityGraphBlockComponent({
 
 
   const handleSaveEdit = () => {
-    onUpdate({
-      ...block,
-      title: previewData.title,
-      description: previewData.description,
-      showLegend: previewData.showLegend,
-      showGrid: previewData.showGrid,
-      lineThickness: previewData.lineThickness,
-      colorScheme: previewData.colorScheme,
-    });
+    if (block && onUpdate) {
+      onUpdate({
+        ...block,
+        title: previewData.title,
+        description: previewData.description,
+        showLegend: previewData.showLegend,
+        showGrid: previewData.showGrid,
+        lineThickness: previewData.lineThickness,
+        colorScheme: previewData.colorScheme,
+      });
+    }
     setEditSidebarOpen(false);
   };
 
   const handleCancelEdit = () => {
     setPreviewData({
-      title: block.title || "Profitability Graph",
+      title: block?.title || "Profitability Graph",
       description:
-        block.description ||
+        block?.description ||
         "Break-even analysis and profitability visualization",
-      showLegend: block.showLegend ?? true,
-      showGrid: block.showGrid ?? true,
-      lineThickness: block.lineThickness ?? 2,
-      colorScheme: block.colorScheme ?? "default",
+      showLegend: block?.showLegend ?? true,
+      showGrid: block?.showGrid ?? true,
+      lineThickness: block?.lineThickness ?? 2,
+      colorScheme: block?.colorScheme ?? "default",
     });
     setEditSidebarOpen(false);
   };
@@ -644,12 +692,18 @@ export default function ProfitabilityGraphBlockComponent({
   const handleDelete = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    onDelete(block.id);
+    if (block && onDelete) {
+      onDelete(block.id);
+    }
   };
 
-  // Function to render sidebar outside of any wrapper elements
+  const toggleHelpTooltip = () => {
+    setShowHelpTooltip(!showHelpTooltip);
+  };
+
+  // Function to render sidebar outside of any wrapper elements (only in block mode)
   const renderSidebar = () => {
-    if (!editSidebarOpen) return null;
+    if (mode !== 'block' || !editSidebarOpen) return null;
 
     return createPortal(
       <>
@@ -840,31 +894,77 @@ export default function ProfitabilityGraphBlockComponent({
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        {/* Header with controls - Matching KPI style */}
-        <div className="flex items-center justify-between border-b border-gray-100 mt-10">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
-              <BarChart3 className="w-4 h-4 text-green-600 dark:text-green-400" />
+        {/* Header with controls - Only show in block mode */}
+        {mode === 'block' && (
+          <div className="flex items-center justify-between border-b border-gray-100">
+            <div className="flex items-center space-x-3">
+              <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
+                <BarChart3 className="w-4 h-4 text-green-600 dark:text-green-400" />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium text-foreground">
+                  {previewData.title}
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  {previewData.description}
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="text-sm font-medium text-foreground">
-                {previewData.title}
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                {previewData.description}
-              </p>
-            </div>
-          </div>
 
-          <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* Data source indicator with help button - Only in standalone mode */}
+        {mode === 'standalone' && (
+          <div className="m-4 mt-0 text-xs text-muted-foreground flex items-center">
+            <span className="p-5 pl-0">
+              {calculatedMetrics
+                ? "📊 Chart data from your financial records"
+                : "📊 Demo data (no financial data available)"}
+            </span>
+            <div className="relative ml-2">
+              <div
+                className="inline-flex justify-center items-center w-5 h-5 rounded-full bg-white border border-indigo-500 cursor-pointer"
+                onClick={toggleHelpTooltip}
+              >
+                <span className="text-xs font-bold text-indigo-500">?</span>
+              </div>
+
+              {/* Help tooltip - positioned below the button */}
+              {showHelpTooltip && (
+                <div className="absolute z-10 top-6 left-0 bg-white p-3 rounded-md shadow-lg border border-border w-[280px]">
+                  <div className="flex justify-between items-start mb-2">
+                    <span className="font-bold text-sm text-foreground">
+                      How This Chart Works
+                    </span>
+                    <button
+                      onClick={toggleHelpTooltip}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      ×
+                    </button>
+                  </div>
+                  <ul className="text-xs text-muted-foreground space-y-1.5">
+                    <li>• Green Line: Revenue (starts at 0)</li>
+                    <li>• Red Line: Total Costs (Fixed + Variable)</li>
+                    <li>• Black Line: Your Fixed Costs</li>
+                    <li>• Variable Costs = Revenue × Cost Ratio</li>
+                    <li>• Breakeven = Fixed Costs ÷ (1 - Cost Ratio)</li>
+                    <li>• Hover anywhere to see exact numbers</li>
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Block content */}
-        <div className="p-2 ">
+        <div className={mode === 'standalone' ? 'p-4' : 'p-2'}>
           {/* Metrics summary card (matches original) */}
           <div className="rounded-md bg-white p-4 mb-4 ">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className={`grid gap-4 ${mode === 'standalone' && !showAllMetrics ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-2 md:grid-cols-4'}`}>
               {/* Revenue */}
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
@@ -899,39 +999,46 @@ export default function ProfitabilityGraphBlockComponent({
                       ).toLocaleString()}`}
                 </span>
               </div>
-              {/* Gross Profit */}
-              <div className="flex flex-col items-start">
-                <div className="flex items-center mb-1">
-                  <div className="mr-2 h-3 w-3 rounded-full bg-indigo-500"></div>
-                  <span className="text-xs font-medium uppercase text-muted-foreground">
-                    Gross Profit
+
+              {/* Gross Profit - Show in block mode or when showAllMetrics is true */}
+              {(mode === 'block' || showAllMetrics) && (
+                <div className="flex flex-col items-start">
+                  <div className="flex items-center mb-1">
+                    <div className="mr-2 h-3 w-3 rounded-full bg-indigo-500"></div>
+                    <span className="text-xs font-medium uppercase text-muted-foreground">
+                      Gross Profit
+                    </span>
+                  </div>
+                  <span className="text-lg font-semibold text-foreground">
+                    {hoveredPoint
+                      ? `$${(
+                          hoveredPoint.revenueY - hoveredPoint.costsY
+                        ).toLocaleString()}`
+                      : `$${(chartData && chartData.actualGrossProfit
+                          ? chartData.actualGrossProfit
+                          : 0
+                        ).toLocaleString()}`}
                   </span>
                 </div>
-                <span className="text-lg font-semibold text-foreground">
-                  {hoveredPoint
-                    ? `$${(
-                        hoveredPoint.revenueY - hoveredPoint.costsY
-                      ).toLocaleString()}`
-                    : `$${(chartData && chartData.actualGrossProfit
-                        ? chartData.actualGrossProfit
-                        : 0
-                      ).toLocaleString()}`}
-                </span>
-              </div>
-              {/* Operating Profit */}
-              <div className="flex flex-col items-start">
-                <div className="flex items-center mb-1">
-                  <div className="mr-2 h-3 w-3 rounded-full bg-yellow-50 dark:bg-yellow-900/200"></div>
-                  <span className="text-xs font-medium uppercase text-muted-foreground">
-                    Operating Profit
+              )}
+
+              {/* Operating Profit - Show in block mode or when showAllMetrics is true */}
+              {(mode === 'block' || showAllMetrics) && (
+                <div className="flex flex-col items-start">
+                  <div className="flex items-center mb-1">
+                    <div className="mr-2 h-3 w-3 rounded-full bg-yellow-50 dark:bg-yellow-900/200"></div>
+                    <span className="text-xs font-medium uppercase text-muted-foreground">
+                      Operating Profit
+                    </span>
+                  </div>
+                  <span className="text-lg font-semibold text-foreground">
+                    {chartData && chartData.operatingProfit !== undefined
+                      ? `$${chartData.operatingProfit.toLocaleString()}`
+                      : "$0"}
                   </span>
                 </div>
-                <span className="text-lg font-semibold text-foreground">
-                  {chartData && chartData.operatingProfit !== undefined
-                    ? `$${chartData.operatingProfit.toLocaleString()}`
-                    : "$0"}
-                </span>
-              </div>
+              )}
+
               {/* Breakeven Point */}
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
@@ -1012,10 +1119,20 @@ export default function ProfitabilityGraphBlockComponent({
               height="100%"
               viewBox={`0 0 ${chartWidth} ${chartHeight}`}
               preserveAspectRatio="none"
-              onMouseMove={handleMouseMove}
-              onMouseLeave={handleMouseLeave}
               style={{ width: "100%", height: "100%", display: "block" }}
             >
+              {/* Transparent overlay to capture all mouse events */}
+              <rect
+                x={padding.left}
+                y={padding.top}
+                width={chartWidth - padding.left - padding.right}
+                height={chartHeight - padding.top - padding.bottom}
+                fill="transparent"
+                onMouseMove={handleMouseMove}
+                onMouseLeave={handleMouseLeave}
+                style={{ pointerEvents: "all" }}
+              />
+
               {/* Grid lines */}
               {previewData.showGrid && (
                 <>
@@ -1252,7 +1369,7 @@ export default function ProfitabilityGraphBlockComponent({
               )}
 
               {/* Profit margin area (dynamic color) and chart lines/dots */}
-              <g>
+              <g style={{ pointerEvents: "none" }}>
                 {/* Profit margin area (dynamic color) */}
                 <path
                   d={generateProfitAreaPath()}
@@ -1366,45 +1483,8 @@ export default function ProfitabilityGraphBlockComponent({
                 ))}
               </g>
 
-              {/* Highlight current points that intersect with the line */}
-              {mousePosition && hoveredPoint && (
-                <>
-                  {/* Revenue point highlight */}
-                  <circle
-                    cx={xScale(hoveredPoint.x)}
-                    cy={yScale(hoveredPoint.revenueY)}
-                    r="6"
-                    fill={currentColors.revenue}
-                    stroke="white"
-                    strokeWidth="2"
-                  />
-
-                  {/* Total costs point highlight */}
-                  <circle
-                    cx={xScale(hoveredPoint.x)}
-                    cy={yScale(hoveredPoint.costsY)}
-                    r="6"
-                    fill={currentColors.variableCosts}
-                    stroke="white"
-                    strokeWidth="2"
-                  />
-
-                  {/* Fixed costs point highlight */}
-                  {chartData.fixedCosts[hoveredPoint.x] && (
-                    <circle
-                      cx={xScale(hoveredPoint.x)}
-                      cy={yScale(chartData.fixedCosts[hoveredPoint.x])}
-                      r="6"
-                      fill={currentColors.fixedCosts}
-                      stroke="white"
-                      strokeWidth="2"
-                    />
-                  )}
-                </>
-              )}
-
               {/* Breakeven Point Circular Highlighter with hover/click interaction */}
-              <g>
+              <g style={{ pointerEvents: "all" }}>
                 {/* Interactive breakeven point circle */}
                 <circle
                   cx={xScale(chartData.breakEvenPoint.x)}
@@ -1485,6 +1565,195 @@ export default function ProfitabilityGraphBlockComponent({
                   </g>
                 )}
               </g>
+
+              {/* Highlight current points that intersect with the line */}
+              {mousePosition && hoveredPoint && (
+                <>
+                  {/* Revenue point highlight */}
+                  <circle
+                    cx={xScale(hoveredPoint.x)}
+                    cy={yScale(hoveredPoint.revenueY)}
+                    r="6"
+                    fill={currentColors.revenue}
+                    stroke="white"
+                    strokeWidth="2"
+                  />
+
+                  {/* Total costs point highlight */}
+                  <circle
+                    cx={xScale(hoveredPoint.x)}
+                    cy={yScale(hoveredPoint.costsY)}
+                    r="6"
+                    fill={currentColors.variableCosts}
+                    stroke="white"
+                    strokeWidth="2"
+                  />
+
+                  {/* Fixed costs point highlight */}
+                  {chartData.fixedCosts[hoveredPoint.x] && (
+                    <circle
+                      cx={xScale(hoveredPoint.x)}
+                      cy={yScale(chartData.fixedCosts[hoveredPoint.x])}
+                      r="6"
+                      fill={currentColors.fixedCosts}
+                      stroke="white"
+                      strokeWidth="2"
+                    />
+                  )}
+                </>
+              )}
+
+              {/* Tooltip for hovered point - drawn on top */}
+              {hoveredPoint && mousePosition && !isBreakevenHovered && (
+                <g style={{ pointerEvents: "none" }}>
+                  <filter
+                    id="hover-shadow"
+                    x="-20%"
+                    y="-20%"
+                    width="140%"
+                    height="140%"
+                  >
+                    <feDropShadow
+                      dx="0"
+                      dy="0"
+                      stdDeviation="2"
+                      floodOpacity="0.3"
+                    />
+                  </filter>
+                  <rect
+                    x={
+                      // Use actual mouse position for smoother tracking
+                      mousePosition.x + 10 + 150 > chartWidth - padding.right
+                        ? Math.max(padding.left, mousePosition.x - 160) // Left side, but not off screen
+                        : mousePosition.x + 10 // Right side
+                    }
+                    y={
+                      yScale(
+                        Math.max(hoveredPoint.revenueY, hoveredPoint.costsY)
+                      ) < 100
+                        ? yScale(
+                            Math.min(
+                              hoveredPoint.revenueY,
+                              hoveredPoint.costsY
+                            )
+                          ) + 10
+                        : yScale(
+                            Math.max(
+                              hoveredPoint.revenueY,
+                              hoveredPoint.costsY
+                            )
+                          ) - 80
+                    }
+                    width="150"
+                    height="75"
+                    rx="5"
+                    fill="white"
+                    stroke="#e5e7eb"
+                    strokeWidth="1.5"
+                    opacity="1"
+                    filter="url(#hover-shadow)"
+                  />
+                  <text
+                    x={
+                      // Use actual mouse position for smoother tracking
+                      mousePosition.x + 10 + 150 > chartWidth - padding.right
+                        ? Math.max(padding.left + 15, mousePosition.x - 145) // Left side, but not off screen
+                        : mousePosition.x + 15 // Right side
+                    }
+                    y={
+                      yScale(
+                        Math.max(hoveredPoint.revenueY, hoveredPoint.costsY)
+                      ) < 100
+                        ? yScale(
+                            Math.min(
+                              hoveredPoint.revenueY,
+                              hoveredPoint.costsY
+                            )
+                          ) + 30
+                        : yScale(
+                            Math.max(
+                              hoveredPoint.revenueY,
+                              hoveredPoint.costsY
+                            )
+                          ) - 60
+                    }
+                    fontSize="12"
+                    fill={currentColors.revenue}
+                    fontWeight="bold"
+                    dominantBaseline="middle"
+                  >
+                    Revenue: {formatCurrency(hoveredPoint.revenueY)}
+                  </text>
+                  <text
+                    x={
+                      // Use actual mouse position for smoother tracking
+                      mousePosition.x + 10 + 150 > chartWidth - padding.right
+                        ? Math.max(padding.left + 15, mousePosition.x - 145) // Left side, but not off screen
+                        : mousePosition.x + 15 // Right side
+                    }
+                    y={
+                      yScale(
+                        Math.max(hoveredPoint.revenueY, hoveredPoint.costsY)
+                      ) < 100
+                        ? yScale(
+                            Math.min(
+                              hoveredPoint.revenueY,
+                              hoveredPoint.costsY
+                            )
+                          ) + 50
+                        : yScale(
+                            Math.max(
+                              hoveredPoint.revenueY,
+                              hoveredPoint.costsY
+                            )
+                          ) - 40
+                    }
+                    fontSize="12"
+                    fill={currentColors.variableCosts}
+                    fontWeight="bold"
+                    dominantBaseline="middle"
+                  >
+                    Costs: {formatCurrency(hoveredPoint.costsY)}
+                  </text>
+                  <text
+                    x={
+                      // Use actual mouse position for smoother tracking
+                      mousePosition.x + 10 + 150 > chartWidth - padding.right
+                        ? Math.max(padding.left + 15, mousePosition.x - 145) // Left side, but not off screen
+                        : mousePosition.x + 15 // Right side
+                    }
+                    y={
+                      yScale(
+                        Math.max(hoveredPoint.revenueY, hoveredPoint.costsY)
+                      ) < 100
+                        ? yScale(
+                            Math.min(
+                              hoveredPoint.revenueY,
+                              hoveredPoint.costsY
+                            )
+                          ) + 70
+                        : yScale(
+                            Math.max(
+                              hoveredPoint.revenueY,
+                              hoveredPoint.costsY
+                            )
+                          ) - 20
+                    }
+                    fontSize="13"
+                    fill={
+                      (hoveredPoint.profit || 0) < 0
+                        ? currentColors.variableCosts
+                        : currentColors.breakeven
+                    }
+                    fontWeight="bold"
+                    dominantBaseline="middle"
+                  >
+                    {(hoveredPoint.profit || 0) < 0
+                      ? `Loss: ${formatCurrency(Math.abs(hoveredPoint.profit || 0))}`
+                      : `Gross Profit: ${formatCurrency(hoveredPoint.profit || 0)}`}
+                  </text>
+                </g>
+              )}
             </svg>
           </div>
 

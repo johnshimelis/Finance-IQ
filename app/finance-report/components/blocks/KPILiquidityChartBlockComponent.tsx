@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { KPILiquidityChartBlock } from '../../types/blocks'
 import { Button } from '@/components/ui/button'
 import { Trash2, GripVertical, X, Calendar, TrendingUp, BarChart3, AreaChart, LineChart } from 'lucide-react'
-import KPILiquidityChartSection from '../sections/KPILiquidityChartSection'
+import KPILiquidityChartSection from '@/app/components/blocks/sections/KPILiquidityChartSection'
 import { type SelectedPeriod } from '../../utils/financialDataService'
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -86,7 +86,7 @@ const chartTypeOptions = [
 // Custom Switch component with visible thumb
 const CustomSwitch = ({ checked, onCheckedChange }: { checked: boolean; onCheckedChange: (checked: boolean) => void }) => {
   return (
-    <button 
+    <button
       type="button"
       role="switch"
       aria-checked={checked}
@@ -94,7 +94,7 @@ const CustomSwitch = ({ checked, onCheckedChange }: { checked: boolean; onChecke
       onClick={() => onCheckedChange && onCheckedChange(!checked)}
     >
       <span className="sr-only">{checked ? 'On' : 'Off'}</span>
-      <span 
+      <span
         className={`block absolute top-1 w-4 h-4 bg-white rounded-full shadow-md transition-transform duration-200 ${checked ? 'translate-x-6' : 'translate-x-1'}`}
       />
     </button>
@@ -121,12 +121,11 @@ export default function KPILiquidityChartBlockComponent({
   onEditSidebarChange
 }: KPILiquidityChartBlockComponentProps) {
   const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false)
-  console.log('KPILiquidityChartBlockComponent')
-  
+
   // Get financial data context at the top level
   const { financialData: contextFinancialData } = useFinanceData()
   const canEdit = permissions?.canEdit;
-  
+
   // Initialize with default values - liquidity ratios
   const getDefaultMetrics = () => [
     {
@@ -164,8 +163,8 @@ export default function KPILiquidityChartBlockComponent({
         })
         .map(key => {
           const [monthName, year] = key.split('-')
-          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
-                             'july', 'august', 'september', 'october', 'november', 'december']
+          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
+            'july', 'august', 'september', 'october', 'november', 'december']
           const monthIndex = monthNames.indexOf(monthName.toLowerCase())
 
           if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
@@ -214,7 +213,7 @@ export default function KPILiquidityChartBlockComponent({
         .map(key => {
           const [monthName, year] = key.split('-')
           const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
-                             'july', 'august', 'september', 'october', 'november', 'december']
+            'july', 'august', 'september', 'october', 'november', 'december']
           const monthIndex = monthNames.indexOf(monthName.toLowerCase())
 
           if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
@@ -276,7 +275,7 @@ export default function KPILiquidityChartBlockComponent({
         }, {} as Record<string, { chartType: 'line' | 'bar' | 'area'; color: string }>)
       }
     })
-    
+
     setEditSidebarOpen(false)
   }
 
@@ -285,7 +284,7 @@ export default function KPILiquidityChartBlockComponent({
     // Get chronologically sorted months for proper date range
     const getChronologicalMonths = () => {
       if (!contextFinancialData) return []
-      
+
       return Object.keys(contextFinancialData)
         .filter(key => {
           const parts = key.split('-')
@@ -293,14 +292,14 @@ export default function KPILiquidityChartBlockComponent({
         })
         .map(key => {
           const [monthName, year] = key.split('-')
-          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
-                             'july', 'august', 'september', 'october', 'november', 'december']
+          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
+            'july', 'august', 'september', 'october', 'november', 'december']
           const monthIndex = monthNames.indexOf(monthName.toLowerCase())
-          
+
           if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
             return null
           }
-          
+
           const date = new Date(parseInt(year), monthIndex)
           return { key, date }
         })
@@ -308,9 +307,9 @@ export default function KPILiquidityChartBlockComponent({
         .sort((a, b) => a!.date.getTime() - b!.date.getTime())
         .map(item => item!.key)
     }
-    
+
     const availableMonths = getChronologicalMonths()
-    
+
     setPreviewData({
       title: block.title || 'KPI Liquidity Analysis',
       description: block.description || 'Liquidity metrics and trends over time',
@@ -323,7 +322,7 @@ export default function KPILiquidityChartBlockComponent({
       frequency: 'month',
       metrics: getDefaultMetrics()
     })
-    
+
     setEditSidebarOpen(false)
   }
 
@@ -343,7 +342,7 @@ export default function KPILiquidityChartBlockComponent({
   // Get available months from financial data
   const getAvailableMonths = () => {
     if (!contextFinancialData) return []
-    
+
     // Get chronologically sorted months
     return Object.keys(contextFinancialData)
       .filter(key => {
@@ -353,18 +352,18 @@ export default function KPILiquidityChartBlockComponent({
       })
       .map(key => {
         const [monthName, year] = key.split('-')
-        const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
-                           'july', 'august', 'september', 'october', 'november', 'december']
+        const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
+          'july', 'august', 'september', 'october', 'november', 'december']
         const monthIndex = monthNames.indexOf(monthName.toLowerCase())
-        
+
         if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
           return null
         }
-        
+
         // Create a date object for sorting
         const date = new Date(parseInt(year), monthIndex)
-        return { 
-          key, 
+        return {
+          key,
           date,
           display: `${monthName.charAt(0).toUpperCase() + monthName.slice(1)} ${year}`,
           monthName: monthName.charAt(0).toUpperCase() + monthName.slice(1),
@@ -394,15 +393,15 @@ export default function KPILiquidityChartBlockComponent({
   // Function to render sidebar outside of any wrapper elements
   const renderSidebar = () => {
     if (!editSidebarOpen) return null;
-    
+
     return createPortal(
       <>
         {/* Backdrop overlay */}
-        <div 
+        <div
           className="fixed inset-0 bg-black bg-opacity-25 z-40"
           onClick={handleCancelEdit}
         />
-        
+
         {/* Right Sidebar */}
         <div className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-white shadow-2xl z-50 flex flex-col border-l border-gray-100" onMouseDown={(e) => e.stopPropagation()}>
           {/* Header */}
@@ -442,14 +441,13 @@ export default function KPILiquidityChartBlockComponent({
                     {previewData.metrics.filter(m => m.enabled).length} of {previewData.metrics.length} selected
                   </span>
                 </div>
-                
+
                 <div className="space-y-4">
                   {previewData.metrics.map((metric) => (
-                    <div key={metric.id} className={`p-4 border rounded-lg transition-all ${
-                      metric.enabled 
-                        ? 'border-border bg-white' 
+                    <div key={metric.id} className={`p-4 border rounded-lg transition-all ${metric.enabled
+                        ? 'border-border bg-white'
                         : 'border-gray-100 bg-muted/50'
-                    }`}>
+                      }`}>
                       {/* Metric Header */}
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center space-x-3">
@@ -477,11 +475,10 @@ export default function KPILiquidityChartBlockComponent({
                                         }, 50);
                                       }
                                     }}
-                                    className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
-                                      metric.color === color.value 
-                                        ? 'border-gray-900 ring-2 ring-blue-500' 
+                                    className={`w-7 h-7 rounded border transition-all hover:scale-105 ${metric.color === color.value
+                                        ? 'border-gray-900 ring-2 ring-blue-500'
                                         : 'border-border'
-                                    }`}
+                                      }`}
                                     style={{ backgroundColor: color.color }}
                                     title={color.label}
                                   />
@@ -499,20 +496,18 @@ export default function KPILiquidityChartBlockComponent({
                         {/* Custom iOS-style Toggle */}
                         <button
                           onClick={() => updateMetric(metric.id, { enabled: !metric.enabled })}
-                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                            metric.enabled 
-                              ? 'bg-green-50 dark:bg-green-900/200' 
+                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${metric.enabled
+                              ? 'bg-green-50 dark:bg-green-900/200'
                               : 'bg-gray-400'
-                          }`}
+                            }`}
                         >
                           <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                              metric.enabled ? 'translate-x-6' : 'translate-x-1'
-                            }`}
+                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${metric.enabled ? 'translate-x-6' : 'translate-x-1'
+                              }`}
                           />
                         </button>
                       </div>
-                      
+
                       {/* Chart Type Dropdown - Only show when enabled */}
                       {metric.enabled && (
                         <div className="space-y-3">
@@ -552,7 +547,7 @@ export default function KPILiquidityChartBlockComponent({
               {/* Date Range */}
               <div className="space-y-4">
                 <Label className="text-sm font-medium text-foreground">Date Range</Label>
-                
+
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <Label className="text-xs text-muted-foreground uppercase tracking-wide">From</Label>
@@ -588,8 +583,8 @@ export default function KPILiquidityChartBlockComponent({
                           />
                         </div>
                         {availableMonths.map((month) => (
-                          <SelectItem 
-                            key={month.key} 
+                          <SelectItem
+                            key={month.key}
                             value={month.key}
                             className="bg-white hover:bg-blue-50 dark:bg-blue-900/20 focus:bg-blue-50 dark:bg-blue-900/20 cursor-pointer"
                             data-month-item
@@ -634,8 +629,8 @@ export default function KPILiquidityChartBlockComponent({
                           />
                         </div>
                         {availableMonths.map((month) => (
-                          <SelectItem 
-                            key={month.key} 
+                          <SelectItem
+                            key={month.key}
                             value={month.key}
                             className="bg-white hover:bg-blue-50 dark:bg-blue-900/20 focus:bg-blue-50 dark:bg-blue-900/20 cursor-pointer"
                             data-month-item-end
@@ -647,7 +642,7 @@ export default function KPILiquidityChartBlockComponent({
                     </Select>
                   </div>
                 </div>
-                
+
                 {/* Data range info and quick actions */}
                 {availableMonths.length > 0 && (
                   <div className="space-y-2">
@@ -689,22 +684,20 @@ export default function KPILiquidityChartBlockComponent({
               {/* Chart Options */}
               <div className="space-y-4">
                 <Label className="text-sm font-medium text-foreground">Display Options</Label>
-                
+
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">Legend</span>
                     <button
                       onClick={() => updatePreviewData('showLegend', !previewData.showLegend)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                        previewData.showLegend 
-                          ? 'bg-green-50 dark:bg-green-900/200' 
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${previewData.showLegend
+                          ? 'bg-green-50 dark:bg-green-900/200'
                           : 'bg-gray-400'
-                      }`}
+                        }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          previewData.showLegend ? 'translate-x-6' : 'translate-x-1'
-                        }`}
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${previewData.showLegend ? 'translate-x-6' : 'translate-x-1'
+                          }`}
                       />
                     </button>
                   </div>
@@ -713,16 +706,14 @@ export default function KPILiquidityChartBlockComponent({
                     <span className="text-sm text-muted-foreground">Grid lines</span>
                     <button
                       onClick={() => updatePreviewData('showGrid', !previewData.showGrid)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                        previewData.showGrid 
-                          ? 'bg-green-50 dark:bg-green-900/200' 
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${previewData.showGrid
+                          ? 'bg-green-50 dark:bg-green-900/200'
                           : 'bg-gray-400'
-                      }`}
+                        }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          previewData.showGrid ? 'translate-x-6' : 'translate-x-1'
-                        }`}
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${previewData.showGrid ? 'translate-x-6' : 'translate-x-1'
+                          }`}
                       />
                     </button>
                   </div>
@@ -734,14 +725,14 @@ export default function KPILiquidityChartBlockComponent({
           {/* Footer Actions */}
           <div className="border-t border-gray-100 p-6">
             <div className="flex space-x-3">
-              <Button 
+              <Button
                 onClick={handleSaveEdit}
                 className="flex-1 h-9 bg-green-600 hover:bg-green-700 text-white text-sm font-medium"
               >
                 Apply
               </Button>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={handleCancelEdit}
                 className="flex-1 h-9 text-sm font-medium border-border text-foreground hover:bg-muted"
               >
@@ -762,7 +753,7 @@ export default function KPILiquidityChartBlockComponent({
     const prev = block.chartData ?? []
     try {
       if (JSON.stringify(prev) === JSON.stringify(chartData)) return
-    } catch {}
+    } catch { }
     // Always update the block when data changes to ensure it is saved
     onUpdate({ ...block, chartData })
   }, [block, onUpdate])
@@ -770,14 +761,7 @@ export default function KPILiquidityChartBlockComponent({
   // Ensure data is saved to the block when it's first created and has no saved data
   React.useEffect(() => {
     if (block.chartData && block.chartData.length > 0) {
-      console.log('KPI Liquidity Chart: Block already has saved data:', block.chartData.length, 'metrics')
       return;
-    }
-    
-    // If no saved data, trigger a data update to initialize the block
-    if (contextFinancialData && Object.keys(contextFinancialData).length > 0) {
-      console.log('KPI Liquidity Chart: Initializing block with calculated data')
-      // The section will calculate and send data via handleDataUpdate
     }
   }, [block.chartData, contextFinancialData])
 
@@ -789,17 +773,14 @@ export default function KPILiquidityChartBlockComponent({
     const isOwner = permissions?.canEdit;
     const hasSavedData = block.chartData && block.chartData.length > 0;
     const hasFinancialData = !!contextFinancialData;
-    
+
     // For owners: use new data if available, otherwise fall back to saved data
     // For invited users: always use saved data since they don't have financial data access
     if (isOwner && hasFinancialData) {
-      console.log('KPI Liquidity Chart: Using calculated data for new period');
       return null; // Let the section calculate new data
     } else if (hasSavedData) {
-      console.log('KPI Liquidity Chart: Using saved data');
       return block.chartData;
     } else {
-      console.log('KPI Liquidity Chart: No data available');
       return null; // Let the section calculate new data
     }
   }, [block.chartData, permissions, contextFinancialData]);
@@ -807,35 +788,14 @@ export default function KPILiquidityChartBlockComponent({
   return (
     <>
       <div
-        className={`group relative rounded-lg bg-white transition-all duration-200 ${
-          isSelected ? 'ring-2 ring-blue-500' : ''
-        } ${isDragging ? 'opacity-50' : ''}`}
+        className={`group relative rounded-lg bg-white transition-all duration-200 ${isSelected ? 'ring-2 ring-blue-500' : ''
+          } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}
         onDragStart={onDragStart}
         onDragOver={onDragOver}
         onDrop={onDrop}
         draggable
       >
-        {/* Header with controls */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-100 mt-10">
-          <div className="flex items-center space-x-3">
-            <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-              <LineChart className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            </div>
-            <div>
-              <h3 className="font-medium text-foreground">{previewData.title}</h3>
-              <p className="text-sm text-muted-foreground">Liquidity metrics and trends</p>
-            </div>
-          </div>
-          
-          <div className="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            {loggedIn && canEdit &&
-            <div>
-            </div>
-            }
-          </div>
-        </div>
-
         {/* Content */}
         <div className="p-6">
           <KPILiquidityChartSection

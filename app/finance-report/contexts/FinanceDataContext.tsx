@@ -68,9 +68,13 @@ const FinanceDataContext = createContext<FinanceDataContextType>({
 export function FinanceDataProvider({
   children,
   initialFinancialData = null,
+  initialAccountsData = null,
+  skipAccountsFetch = false,
 }: {
   children: ReactNode;
   initialFinancialData?: { [key: string]: FinancialDataItem[] } | null;
+  initialAccountsData?: Account[] | null;
+  skipAccountsFetch?: boolean;
 }) {
   const { selectedInstance } = useNetSuiteInstance();
   const [pendingPeriods, setPendingPeriods] = useState<Set<string>>(new Set());
@@ -98,24 +102,23 @@ export function FinanceDataProvider({
   >({});
   const [accountsById, setAccountsById] = useState<Record<string, Account>>({});
 
-  // Use the data fetch hook for accounts data
+  // State for accounts data (can be initialized or fetched)
+  const [accountsDataState, setAccountsDataState] = useState<Account[] | null>(
+    initialAccountsData
+  );
+
+  // Use the data fetch hook for accounts data (only if not provided initially)
   const {
-    data: accountsData,
+    data: fetchedAccountsData,
     loading: loadingAccountsData,
     error: errorAccountsData,
     fetchData: fetchAccountsData,
   } = useDataFetch<any>({
     disableAutoNotifications: true, // We handle notifications manually in the context
     onSuccess: (data) => {
-      console.log("Accounts data fetched successfully in context");
       if (data?.items) {
+        setAccountsDataState(data.items);
         processAccountsData(data.items);
-
-        // Log some sample data to verify the accounts loaded correctly
-        console.log(`Successfully loaded ${data.items.length} accounts`);
-        if (data.items.length > 0) {
-          console.log("Sample account:", data.items[0]);
-        }
       }
     },
     onError: (error) => {
@@ -123,6 +126,9 @@ export function FinanceDataProvider({
       showNetSuiteError(error);
     },
   });
+
+  // Use either provided or fetched accounts data
+  const accountsData = accountsDataState || fetchedAccountsData?.items || null;
 
   // Process accounts data to create parent-child mapping and by-id lookup
   const processAccountsData = (accounts: Account[]) => {
@@ -144,13 +150,6 @@ export function FinanceDataProvider({
 
     setParentAccountMap(parentMap);
     setAccountsById(byIdMap);
-
-    // Log the created mappings
-    console.log(
-      `Created account mappings: ${
-        Object.keys(parentMap).length
-      } parent groups, ${Object.keys(byIdMap).length} accounts by ID`
-    );
   };
 
   // Handle demo instance changes - only provide demo data for demo instances
@@ -192,19 +191,25 @@ export function FinanceDataProvider({
 
       // Update the financial data with the processed data
       setFinancialData(processedData);
-      console.log("Updated financial data with account information");
     }
   }, [initialFinancialData, accountsById]);
 
-  // Fetch accounts data on component mount
+  // Process initial accounts data if provided
   useEffect(() => {
-    console.log("Fetching accounts data...");
-    refreshAccountsData();
-  }, []);
+    if (initialAccountsData && initialAccountsData.length > 0) {
+      processAccountsData(initialAccountsData);
+    }
+  }, [initialAccountsData]);
+
+  // Fetch accounts data on component mount (only if not skipped and not provided)
+  useEffect(() => {
+    if (!skipAccountsFetch && !initialAccountsData) {
+      refreshAccountsData();
+    }
+  }, [skipAccountsFetch, initialAccountsData]);
 
   // Function to refresh accounts data
   const refreshAccountsData = () => {
-    console.log("Refreshing accounts data from API...");
     fetchAccountsData({
       url: `https://${selectedInstance?.netsuite_company}.suitetalk.api.netsuite.com/services/rest/query/v1/suiteql`,
       method: "POST",
@@ -215,15 +220,14 @@ export function FinanceDataProvider({
     });
   };
 
-  // When accountsData changes, process it
+  // When fetched accounts data changes, process it (only if not using initial data)
   useEffect(() => {
-    if (selectedInstance) {
-      if (accountsData?.items) {
-        console.log(`Processing ${accountsData.items.length} accounts...`);
-        processAccountsData(accountsData.items);
+    if (selectedInstance && !initialAccountsData) {
+      if (fetchedAccountsData?.items) {
+        processAccountsData(fetchedAccountsData.items);
       }
     }
-  }, [accountsData, selectedInstance]);
+  }, [fetchedAccountsData, selectedInstance, initialAccountsData]);
 
   return (
     <FinanceDataContext.Provider

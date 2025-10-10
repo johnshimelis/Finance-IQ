@@ -42,7 +42,7 @@ import {
   KPIEfficiencyChartBlock,
   KPIEfficiencyTableBlock,
   KpiResultsBlock,
-} from "../../types/blocks";
+} from "@/app/components/blocks/types/blocks";
 import { type SelectedPeriod } from "../../utils/financialDataService";
 import BlockSelector from "./BlockSelector";
 import {
@@ -58,7 +58,7 @@ import ExecutiveSummaryBlockComponent from "./ExecutiveSummaryBlockComponent";
 import MetricsBlockComponent from "./MetricsBlockComponent";
 import TextBlockComponent from "./TextBlockComponent";
 import { Permissions } from "../../types/permissions";
-import ProfitabilityGraphBlockComponent from "./ProfitabilityGraphBlockComponent";
+import ProfitabilityGraphBlockComponent from "@/app/components/blocks/ProfitabilityGraphBlockComponent";
 import KPIEfficiencyTableBlockComponent from "./KPIEfficiencyTableBlockComponent";
 import KPIEfficiencyChartBlockComponent from "./KPIEfficiencyChartBlockComponent";
 import KPILiquidityTableBlockComponent from "./KPILiquidityTableBlockComponent";
@@ -78,9 +78,9 @@ import KPIProfitabilityTableBlockComponent from "./KPIProfitabilityTableBlockCom
 import KPIProfitabilityChartBlockComponent from "./KPIProfitabilityChartBlockComponent";
 import GLAccountComparisonBlockComponent from "./GLAccountComparisonBlockComponent";
 import GLAccountChartBlockComponent from "./GLAccountChartBlockComponent";
-import ExpensesChartBlockComponent from "./ExpensesChartBlockComponent";
-import COGSChartBlockComponent from "./COGSChartBlockComponent";
-import RevenueChartBlockComponent from "./RevenueChartBlockComponent";
+import ExpensesChartBlockComponent from "@/app/components/blocks/ExpensesChartBlockComponent";
+import COGSChartBlockComponent from "@/app/components/blocks/COGSChartBlockComponent";
+import RevenueChartBlockComponent from "@/app/components/blocks/RevenueChartBlockComponent";
 import CashFlowBlockComponent from "./CashFlowBlockComponent";
 import BalanceSheetBlockComponent from "./BalanceSheetBlockComponent";
 import IncomeStatementBlockComponent from "./IncomeStatementBlockComponent";
@@ -754,6 +754,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
         minH: blockOption?.minHeight || 1,
         maxW: blockOption?.maxWidth || 12,
         maxH: blockOption?.maxHeight || 20,
+        static: block.static || false,
       };
     });
 
@@ -1339,54 +1340,25 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
         return { x: 0, y: 0 };
       }
 
-      let x = 0;
-      let y = 0;
-      let attempts = 0;
-      const maxAttempts = 100; // Prevent infinite loops
 
-      while (attempts < maxAttempts) {
-        let canPlace = true;
+      const maxY = Math.max(
+        ...existingBlocks.map(
+          (block) =>
+            (block.y || 0) + (block.h || getBlockDefaultHeight(block.type)),
+        ),
+      );
 
-        // Check if this position overlaps with any existing block (DASHBOARD'S EXACT LOGIC)
-        for (const block of existingBlocks) {
-          const blockX = block.x || 0;
-          const blockY = block.y || 0;
-          const blockWidth = block.w || getBlockDefaultWidth(block.type);
-          const blockHeight = block.h || getBlockDefaultHeight(block.type);
+      const gridRowsUsed = Math.max(
+        ...existingBlocks.map(
+          (block) =>
+            (block.y || 0) + (block.h || getBlockDefaultHeight(block.type)),
+        ),
+      );
 
-          // Dashboard's collision detection logic
-          if (
-            x < blockX + blockWidth &&
-            x + newWidth > blockX &&
-            y < blockY + blockHeight &&
-            y + newHeight > blockY
-          ) {
-            canPlace = false;
-            break;
-          }
-        }
+      const actualBottom = Math.max(maxY, gridRowsUsed);
+      const safeBottomY = actualBottom + 1; // Small buffer to prevent overlap
 
-        if (canPlace) {
-          return { x, y };
-        }
-
-        // Try next position (move right, then down)
-        x += 1;
-        if (x + newWidth > 12) {
-          // Grid width limit
-          x = 0;
-          y += 1;
-        }
-
-        attempts++;
-      }
-
-
-      const maxY = Math.max(...existingBlocks.map(block =>
-        (block.y || 0) + (block.h || getBlockDefaultHeight(block.type))
-      ));
-
-      return { x: 0, y: maxY };
+      return { x: 0, y: safeBottomY };
     };
 
     const generateId = () =>
@@ -1395,7 +1367,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
     const createBlockWithGridLayoutFromBlocks = (
       blockType: string,
       existingBlocks: Block[],
-      partialBlock: Partial<Block> = {}
+      partialBlock: Partial<Block> = {},
     ): Block => {
       const width = getBlockDefaultWidth(blockType);
       const height = getBlockDefaultHeight(blockType);
@@ -1412,7 +1384,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
         y: position.y,
         w: width,
         h: height,
-        static: false,
+        static: true,
         // Merge any specific properties for this block type
         ...partialBlock,
       };
@@ -1972,7 +1944,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
 
     const createBlockWithGridLayout = (
       blockType: string,
-      partialBlock: Partial<Block> = {}
+      partialBlock: Partial<Block> = {},
     ): Block => {
       const width = getBlockDefaultWidth(blockType);
       const height = getBlockDefaultHeight(blockType);
@@ -1987,6 +1959,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
         y: position.y,
         w: width,
         h: height,
+        static: true, 
         ...partialBlock,
       } as Block;
 
@@ -2556,17 +2529,35 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
           const updatedBlocks = [...prevBlocks, newBlock];
           setTimeout(() => {
             autoHeightEnabled.current.set(newBlock.id, true);
-          }, 2000);
+            if (onChangeFn) {
+              // Update storedLayouts FIRST to lock position
+              setStoredLayouts((prev) => {
+                const updated = { ...prev };
+                Object.keys(updated).forEach((breakpoint) => {
+                  if (updated[breakpoint]) {
+                    updated[breakpoint] = updated[breakpoint].map((item) =>
+                      item.i === newBlock.id ? { ...item, static: false } : item,
+                    );
+                  }
+                });
+                return updated;
+              });
+              // Then update block state after small delay
+              setTimeout(() => {
+                onChangeFn((prevBlocks) => {
+                  const updated = prevBlocks.map((b) =>
+                    b.id === newBlock.id ? { ...b, static: false } : b,
+                  );
+                  return updated;
+                });
+              }, 50);
+            }
+          }, 1000);
 
           return updatedBlocks;
         });
       } else {
         const newBlock = createBlockWithGridLayout(blockType);
-
-        const existingIds = blocks.map((b) => b.id);
-        if (existingIds.includes(newBlock.id)) {
-          console.error("🚨 DUPLICATE ID DETECTED!", newBlock.id);
-        }
 
         autoHeightEnabled.current.set(newBlock.id, false);
         // Dashboard's approach: Single state update, let React Grid Layout handle the rest
@@ -2574,7 +2565,26 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
         onChange(updatedBlocks);
         setTimeout(() => {
           autoHeightEnabled.current.set(newBlock.id, true);
-        }, 2000);
+          // Update storedLayouts FIRST to lock position
+          setStoredLayouts((prev) => {
+            const updated = { ...prev };
+            Object.keys(updated).forEach((breakpoint) => {
+              if (updated[breakpoint]) {
+                updated[breakpoint] = updated[breakpoint].map((item) =>
+                  item.i === newBlock.id ? { ...item, static: false } : item,
+                );
+              }
+            });
+            return updated;
+          });
+          // Then update block state after small delay
+          setTimeout(() => {
+            const updatedBlocks = blocks.map((b) =>
+              b.id === newBlock.id ? { ...b, static: false } : b,
+            );
+            onChange(updatedBlocks);
+          }, 50);
+        }, 1000);
       }
       setShowBlockSelector(false);
     };
@@ -3396,8 +3406,8 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               margin={[16, 16]}
               containerPadding={[0, 0]}
               useCSSTransforms={true}
-              preventCollision={false}
-              compactType={"vertical"}
+              preventCollision={true}
+              compactType="vertical"
               allowOverlap={false}
               autoSize={true}
               verticalCompact={true}
@@ -3446,7 +3456,10 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                           <FeedbackButton
                             feedbackType="component"
                             targetId={`${block.type}-${block.id}`}
-                            targetName={block.type.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase()).replace(' Block', '')}
+                            targetName={block.type
+                              .replace(/([A-Z])/g, " $1")
+                              .replace(/^./, (str) => str.toUpperCase())
+                              .replace(" Block", "")}
                             variant="ghost"
                             size="sm"
                             iconOnly={true}

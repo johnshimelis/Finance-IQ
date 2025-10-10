@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { KPILiquidityTableBlock } from '../../types/blocks'
 import { Button } from '@/components/ui/button'
 import { Trash2, GripVertical, X, Calendar, TrendingUp, Table } from 'lucide-react'
-import KPILiquidityTableSection from '../sections/KPILiquidityTableSection'
+import KPILiquidityTableSection from '@/app/components/blocks/sections/KPILiquidityTableSection'
 import { type SelectedPeriod } from '../../utils/financialDataService'
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -115,6 +115,21 @@ export default function KPILiquidityTableBlockComponent({
       id: 'cashRatio',
       label: 'Cash Ratio',
       enabled: block.tableConfig?.metricsToShow?.includes('cashRatio') ?? true
+    },
+    {
+      id: 'workingCapital',
+      label: 'Working Capital',
+      enabled: block.tableConfig?.metricsToShow?.includes('workingCapital') ?? false
+    },
+    {
+      id: 'cashConversionCycle',
+      label: 'Cash Conversion Cycle',
+      enabled: block.tableConfig?.metricsToShow?.includes('cashConversionCycle') ?? false
+    },
+    {
+      id: 'daysSalesOutstanding',
+      label: 'Days Sales Outstanding',
+      enabled: block.tableConfig?.metricsToShow?.includes('daysSalesOutstanding') ?? false
     }
   ]
 
@@ -638,7 +653,7 @@ export default function KPILiquidityTableBlockComponent({
   return (
     <>
       <div
-        className={`group relative rounded-lg bg-white transition-all duration-200 ${
+        className={`group relative rounded-lg bg-white transition-all duration-200 p-6 ${
           isSelected ? 'ring-2 ring-blue-500' : ''
         } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}
@@ -647,40 +662,21 @@ export default function KPILiquidityTableBlockComponent({
         onDrop={onDrop}
         draggable
       >
-        {/* Header with controls */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-100">
-          <div className="flex items-center space-x-3">
-            <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-              <Table className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            </div>
-            <div>
-              <h3 className="font-medium text-foreground">{previewData.title}</h3>
-              <p className="text-sm text-muted-foreground">Liquidity metrics and data</p>
-            </div>
-          </div>
-          
-          <div className="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
-
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="p-6">
-          <KPILiquidityTableSection
-            loggedIn={loggedIn}
-            canEdit={canEdit || false}
-            title={block.title || 'KPI Liquidity Table'}
-            description={block.description || 'Liquidity metrics and data table'}
-            reportData={reportData}
-            onContentChange={onContentChange}
-            financialData={financialData}
-            chartData={[]}
-            selectedPeriod={selectedPeriod}
-            tableConfig={getPreviewTableConfig()}
-            onDataUpdate={handleDataUpdate}
-            savedTableData={rowsToRender || undefined}
-          />
-        </div>
+        {/* Content - Section handles title/description */}
+        <KPILiquidityTableSection
+          loggedIn={loggedIn}
+          canEdit={canEdit || false}
+          title={block.title || 'KPI Liquidity Table'}
+          description={block.description || 'Liquidity metrics and data table'}
+          reportData={reportData}
+          onContentChange={onContentChange}
+          financialData={financialData}
+          chartData={[]}
+          selectedPeriod={selectedPeriod}
+          tableConfig={getPreviewTableConfig()}
+          onDataUpdate={handleDataUpdate}
+          savedTableData={rowsToRender || undefined}
+        />
       </div>
 
       {/* Render sidebar using portal */}

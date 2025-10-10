@@ -42,11 +42,13 @@ import {
   // New components for full time period data
   DashboardMetricsGroup,
   DashboardYearlyPerformance,
+  DashboardMonthlyPerformance,
   DashboardFutureOutlook,
   DashboardAccountsReceivableDaysKPI,
   DashboardInventoryDaysKPI,
   DashboardAccountsPayableDaysKPI,
   DashboardAssetTurnoverKPI,
+  DashboardKPIResults,
 } from "../components/dashboard-blocks";
 
 // Import remaining report components for other block types
@@ -65,6 +67,9 @@ import KPIProfitabilityChartSection from "@/app/finance-report/components/sectio
 import KPIEfficiencyChartBlockComponent from "@/app/finance-report/components/blocks/KPIEfficiencyChartBlockComponent";
 
 import ProfitabilityGraphBlockComponent from "@/app/finance-report/components/blocks/ProfitabilityGraphBlockComponent";
+import RevenueChartBlockComponent from "@/app/components/blocks/RevenueChartBlockComponent";
+import COGSChartBlockComponent from "@/app/components/blocks/COGSChartBlockComponent";
+import ExpensesChartBlockComponent from "@/app/components/blocks/ExpensesChartBlockComponent";
 import FutureOutlookBlockComponent from "@/app/finance-report/components/blocks/FutureOutlookBlockComponent";
 import FooterBlockComponent from "@/app/finance-report/components/blocks/FooterBlockComponent";
 import BannerBlockComponent from "@/app/finance-report/components/blocks/BannerBlockComponent";
@@ -240,11 +245,26 @@ export default function BoardBlockRenderer({
             element.description || "Annual financial performance comparison",
         } as any;
 
+      case "monthlyPerformance":
+        return {
+          ...baseBlock,
+          title: element.title || "Monthly Performance",
+          description:
+            element.description || "Monthly breakdown of revenue, net income, and profitability metrics",
+        } as any;
+
       case "quarterlyTable":
         return {
           ...baseBlock,
           title: element.title || "Quarterly Table",
           description: element.description || "Quarterly financial data table",
+        } as any;
+
+      case "kpiResults":
+        return {
+          ...baseBlock,
+          title: element.title || "KPI Results",
+          description: element.description || "Comprehensive KPI metrics with sparklines and trends",
         } as any;
 
       case "textBlock":
@@ -357,17 +377,6 @@ export default function BoardBlockRenderer({
           selectedPeriod: contextPeriod,
         } = useBoardFinanceContext();
 
-        // Debug logging
-        console.log("=== IndividualMetric Debug ===");
-        console.log("Element:", element);
-        console.log("Element data:", element.data);
-        console.log("Context financial data:", contextFinancialData);
-        console.log("Context period:", contextPeriod);
-        console.log(
-          "Available periods:",
-          contextFinancialData ? Object.keys(contextFinancialData) : "None"
-        );
-
         // Calculate the metric value from the actual financial data
         const calculateMetricValue = () => {
           try {
@@ -375,9 +384,6 @@ export default function BoardBlockRenderer({
               !contextFinancialData ||
               Object.keys(contextFinancialData).length === 0
             ) {
-              console.log(
-                "No financial data available, using demo data as fallback"
-              );
 
               // Use demo data as fallback
               const metricType = element.data?.metricType || "revenue";
@@ -422,7 +428,6 @@ export default function BoardBlockRenderer({
 
             // Get the metric type from the element data or default to revenue
             const metricType = element.data?.metricType || "revenue";
-            console.log("Calculating metric for type:", metricType);
 
             // Aggregate data across the selected time period
             let totalValue = 0;
@@ -462,13 +467,11 @@ export default function BoardBlockRenderer({
               }
             });
 
-            console.log("Sorted periods:", periods);
 
             // Calculate total value and build sparkline
             periods.forEach((period, index) => {
               try {
                 const periodData = contextFinancialData[period];
-                console.log(`Processing period ${period}:`, periodData);
 
                 if (Array.isArray(periodData)) {
                   let periodValue = 0;
@@ -791,11 +794,6 @@ export default function BoardBlockRenderer({
                         break;
                     }
                   }
-
-                  console.log(
-                    `Period ${period} value for ${metricType}:`,
-                    periodValue
-                  );
                   totalValue += periodValue;
                   sparklineData.push(periodValue);
 
@@ -870,10 +868,6 @@ export default function BoardBlockRenderer({
               sparkline: sparklineData,
               delta,
             };
-
-            console.log("Calculated metric result:", result);
-            console.log("=== End IndividualMetric Debug ===");
-
             return result;
           } catch (error) {
             console.error("Error calculating metric value:", error);
@@ -1208,9 +1202,6 @@ export default function BoardBlockRenderer({
             !groupedContextFinancialData ||
             Object.keys(groupedContextFinancialData).length === 0
           ) {
-            console.log(
-              "No financial data available for grouped metrics, using demo data"
-            );
             return [
               {
                 id: "revenue",
@@ -1849,6 +1840,16 @@ export default function BoardBlockRenderer({
           </div>
         );
 
+      case "monthlyPerformance":
+        return (
+          <DashboardMonthlyPerformance
+            title={"Monthly Performance"}
+            description={
+              "Monthly breakdown of revenue, net income, and profitability metrics"
+            }
+          />
+        );
+
       case "quarterlyTable":
         return (
           <DashboardQuarterlyTable
@@ -1904,60 +1905,64 @@ export default function BoardBlockRenderer({
         );
 
       case "revenueChart":
-        // For board view, render the dashboard revenue chart component
+        // For board view, render the revenue chart in standalone mode
         const revenueChartBlock = block as RevenueChartBlock;
         return (
-          <DashboardRevenueChart
+          <RevenueChartBlockComponent
+            mode="standalone"
+            financialData={financialData}
             title={revenueChartBlock.title || "Revenue Chart"}
             description={
               revenueChartBlock.description ||
               "Revenue growth trends across the selected time period"
             }
             chartConfig={revenueChartBlock.chartConfig}
+            loggedIn={true}
           />
         );
 
       case "cogsChart":
-        // For board view, render the dashboard COGS chart component
+        // For board view, render the COGS chart in standalone mode
         const cogsChartBlock = block as COGSChartBlock;
         return (
-          <DashboardCOGSChart
+          <COGSChartBlockComponent
+            mode="standalone"
+            financialData={financialData}
             title={cogsChartBlock.title || "COGS Chart"}
             description={
               cogsChartBlock.description ||
               "Cost of goods sold trends and analysis across the selected time period"
             }
             chartConfig={cogsChartBlock.chartConfig}
+            loggedIn={true}
           />
         );
 
       case "expensesChart":
-        // For board view, render the dashboard expenses chart component
+        // For board view, render the expenses chart in standalone mode
         const expensesChartBlock = block as ExpensesChartBlock;
         return (
-          <DashboardExpensesChart
+          <ExpensesChartBlockComponent
+            mode="standalone"
+            financialData={financialData}
             title={expensesChartBlock.title || "Expenses Chart"}
             description={
               expensesChartBlock.description ||
               "Operating expenses trends and analysis across the selected time period"
             }
             chartConfig={expensesChartBlock.chartConfig}
+            loggedIn={true}
           />
         );
 
       case "glAccountChart":
+        const glAccountChartBlock = block as any;
         return (
           <DashboardGLAccountChart
-            title={"General Ledger Account Analysis"}
-            description={
-              "Account balances and trends across the selected time period"
-            }
-            chartConfig={{
-              chartType: "bar",
-              showLegend: true,
-              showGrid: true,
-              showSummary: true,
-            }}
+            block={glAccountChartBlock}
+            title={glAccountChartBlock.title || "GL Account Chart"}
+            description={glAccountChartBlock.description}
+            chartConfig={glAccountChartBlock.chartConfig}
           />
         );
 
@@ -1982,28 +1987,13 @@ export default function BoardBlockRenderer({
         );
 
       case "kpiProfitabilityChart":
+        const kpiProfitabilityChartBlock = block as KPIProfitabilityChartBlock;
         return (
           <DashboardKPIProfitabilityChart
-            title={"Profitability KPIs"}
-            description={
-              "Key profitability indicators across the selected time period"
-            }
-            chartConfig={{
-              chartType: "line",
-              showLegend: true,
-              showGrid: true,
-              showSummary: true,
-              kpisToShow: [
-                "grossProfitMargin",
-                "netProfitMargin",
-                "operatingMargin",
-              ],
-              kpiConfig: {
-                grossProfitMargin: { chartType: "line", color: "#22c55e" },
-                netProfitMargin: { chartType: "line", color: "#3b82f6" },
-                operatingMargin: { chartType: "line", color: "#10b981" },
-              },
-            }}
+            block={kpiProfitabilityChartBlock}
+            title={kpiProfitabilityChartBlock.title || "Profitability KPIs"}
+            description={kpiProfitabilityChartBlock.description}
+            chartConfig={kpiProfitabilityChartBlock.chartConfig}
           />
         );
 
@@ -2033,24 +2023,13 @@ export default function BoardBlockRenderer({
         );
 
       case "kpiLiquidityChart":
+        const kpiLiquidityChartBlock = block as KPILiquidityChartBlock;
         return (
           <DashboardKPILiquidityChart
-            title={"Liquidity KPIs"}
-            description={
-              "Key liquidity indicators across the selected time period"
-            }
-            chartConfig={{
-              chartType: "line",
-              showLegend: true,
-              showGrid: true,
-              showSummary: true,
-              kpisToShow: ["currentRatio", "quickRatio", "workingCapital"],
-              kpiConfig: {
-                currentRatio: { chartType: "line", color: "#3b82f6" },
-                quickRatio: { chartType: "line", color: "#06b6d4" },
-                workingCapital: { chartType: "line", color: "#8b5cf6" },
-              },
-            }}
+            block={kpiLiquidityChartBlock}
+            title={kpiLiquidityChartBlock.title || "Liquidity KPIs"}
+            description={kpiLiquidityChartBlock.description}
+            chartConfig={kpiLiquidityChartBlock.chartConfig}
           />
         );
 
@@ -2074,32 +2053,13 @@ export default function BoardBlockRenderer({
         );
 
       case "kpiEfficiencyChart":
+        const kpiEfficiencyChartBlock = block as any;
         return (
           <DashboardKPIEfficiencyChart
-            title={"Efficiency KPIs"}
-            description={
-              "Key efficiency indicators across the selected time period"
-            }
-            chartConfig={{
-              chartType: "line",
-              showLegend: true,
-              showGrid: true,
-              showSummary: true,
-              kpisToShow: [
-                "assetTurnover",
-                "inventoryTurnover",
-                "receivablesTurnover",
-                "returnOnEquity",
-                "grossMargin",
-              ],
-              kpiConfig: {
-                assetTurnover: { chartType: "line", color: "#3b82f6" },
-                inventoryTurnover: { chartType: "line", color: "#06b6d4" },
-                receivablesTurnover: { chartType: "line", color: "#10b981" },
-                returnOnEquity: { chartType: "line", color: "#ec4899" },
-                grossMargin: { chartType: "line", color: "#84cc16" },
-              },
-            }}
+            block={kpiEfficiencyChartBlock}
+            title={kpiEfficiencyChartBlock.title || "Efficiency KPIs"}
+            description={kpiEfficiencyChartBlock.description}
+            chartConfig={kpiEfficiencyChartBlock.chartConfig}
           />
         );
 
@@ -2128,43 +2088,35 @@ export default function BoardBlockRenderer({
           />
         );
 
-      case "profitabilityGraph":
+      case "kpiResults":
+        const kpiResultsBlock = block as any;
         return (
-          <DashboardProfitabilityGraph
-            title={"Profitability Trends"}
+          <DashboardKPIResults
+            block={kpiResultsBlock}
+            title={kpiResultsBlock.title || "KPI Results"}
             description={
-              "Profitability metrics and trends across the selected time period"
+              kpiResultsBlock.description ||
+              "Comprehensive KPI metrics with sparklines and trends"
             }
-            chartConfig={{
-              chartType: "line",
-              showLegend: true,
-              showGrid: true,
-              showSummary: true,
-              metricsToShow: ["grossProfit", "operatingProfit", "netProfit"],
-              metricsConfig: {
-                grossProfit: { chartType: "line", color: "#10b981" },
-                operatingProfit: { chartType: "line", color: "#059669" },
-                netProfit: { chartType: "line", color: "#16a34a" },
-              },
-            }}
+            onUpdate={onUpdate}
           />
         );
 
+      case "profitabilityGraph":
+        return <DashboardProfitabilityGraph />;
+
       case "futureOutlook":
-        // For board view, render only the outlook without wrapper
-        const futureOutlookBlock = block as FutureOutlookBlock;
+        const futureOutlookBlock = block as any;
         return (
-          <div className="w-full h-full p-4">
-            <div className="space-y-2">
-              <div className="text-lg font-semibold text-foreground">
-                Future Outlook
-              </div>
-              <div className="text-sm text-muted-foreground">
-                {futureOutlookBlock.content ||
-                  "Looking ahead, we anticipate continued growth in our core markets with projected revenue increases of 15-20% in the next fiscal year. Our investment in R&D and market expansion positions us well for capturing new opportunities."}
-              </div>
-            </div>
-          </div>
+          <DashboardFutureOutlook
+            block={futureOutlookBlock}
+            title={futureOutlookBlock.title || "Future Outlook"}
+            description={
+              futureOutlookBlock.description ||
+              "Strategic projections and business outlook"
+            }
+            onUpdate={onUpdate}
+          />
         );
 
       case "executiveSummary":
@@ -2323,9 +2275,6 @@ export default function BoardBlockRenderer({
             !yearlyContextFinancialData ||
             Object.keys(yearlyContextFinancialData).length === 0
           ) {
-            console.log(
-              "No financial data available for yearly performance, using demo data"
-            );
             return {
               currentYear: "2024",
               previousYear: "2023",
@@ -2480,7 +2429,6 @@ export default function BoardBlockRenderer({
             (a, b) => parseInt(a) - parseInt(b)
           );
           if (years.length < 2) {
-            console.log("Insufficient years for comparison, using demo data");
             return {
               currentYear: "2024",
               previousYear: "2023",
@@ -3324,12 +3272,21 @@ export default function BoardBlockRenderer({
         );
 
       case "futureOutlook":
+        const futureOutlookEl = element as any;
         return (
           <DashboardFutureOutlook
-            title={"Future Outlook"}
+            block={futureOutlookEl}
+            title={futureOutlookEl.title || "Future Outlook"}
             description={
-              "Strategic projections based on financial trends across the selected time period"
+              futureOutlookEl.description ||
+              "Strategic projections and business outlook"
             }
+            onUpdate={(updated) => {
+              const updatedElements = elements.map((el) =>
+                el.id === element.id ? { ...el, ...updated } : el
+              );
+              onElementsChange?.(updatedElements);
+            }}
           />
         );
 

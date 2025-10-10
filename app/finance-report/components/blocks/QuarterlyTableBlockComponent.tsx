@@ -2,7 +2,7 @@ import React from 'react'
 import { QuarterlyTableBlock } from '../../types/blocks'
 import { Button } from '@/components/ui/button'
 import { Trash2, GripVertical } from 'lucide-react'
-import QuarterlyTableSection from '../sections/QuarterlyTableSection'
+import MonthlyPerformanceSection from '@/app/components/blocks/sections/MonthlyPerformanceSection'
 import { type SelectedPeriod } from '../../utils/financialDataService'
 import { Permissions } from '../../types/permissions'
 
@@ -177,8 +177,8 @@ export default function QuarterlyTableBlockComponent({
     >
       <div className="flex items-start gap-3">
         <div className="flex-1">
-          {/* Pass the selectedPeriod and data update handler to the QuarterlyTableSection */}
-          <QuarterlyTableSection 
+          {/* Pass the selectedPeriod and data update handler to the MonthlyPerformanceSection */}
+          <MonthlyPerformanceSection 
             canEdit={canEdit}
             loggedIn={loggedIn}
             reportData={reportData}

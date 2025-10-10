@@ -2,17 +2,18 @@ import React, { useMemo } from "react";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { useBoardFinanceContext } from "../../componenets/BoardFinanceContext";
 import { formatCurrency } from "@/lib/utils";
 import ChartComponent from "@/components/chart-component";
+import EditableContent from "@/app/components/blocks/EditableContent";
 
 interface DashboardYearlyPerformanceProps {
+  block?: any;
   title?: string;
   description?: string;
+  onUpdate?: (block: any) => void;
 }
 
 interface YearlyData {
@@ -27,8 +28,10 @@ interface YearlyData {
 }
 
 export default function DashboardYearlyPerformance({
+  block,
   title = "Yearly Performance",
   description = "Annual financial performance across the selected time period",
+  onUpdate,
 }: DashboardYearlyPerformanceProps) {
   const { financialData } = useBoardFinanceContext();
 
@@ -169,8 +172,34 @@ export default function DashboardYearlyPerformance({
     return (
       <Card className="h-full">
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
+          <div className="space-y-2">
+            <EditableContent
+              canEdit={true}
+              loggedIn={true}
+              initialValue={block?.title || title}
+              onSave={(value: string) => {
+                if (onUpdate && block) {
+                  onUpdate({ ...block, title: value });
+                }
+              }}
+              className="text-2xl font-bold text-foreground"
+              isTitle={true}
+              richText={false}
+            />
+            <EditableContent
+              canEdit={true}
+              loggedIn={true}
+              initialValue={block?.description || description}
+              onSave={(value: string) => {
+                if (onUpdate && block) {
+                  onUpdate({ ...block, description: value });
+                }
+              }}
+              className="text-sm text-muted-foreground"
+              isTitle={false}
+              richText={false}
+            />
+          </div>
         </CardHeader>
         <CardContent>
           <div className="text-center text-muted-foreground py-8">
@@ -198,8 +227,34 @@ export default function DashboardYearlyPerformance({
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <div className="space-y-2">
+          <EditableContent
+            canEdit={true}
+            loggedIn={true}
+            initialValue={block?.title || title}
+            onSave={(value: string) => {
+              if (onUpdate && block) {
+                onUpdate({ ...block, title: value });
+              }
+            }}
+            className="text-2xl font-bold text-foreground"
+            isTitle={true}
+            richText={false}
+          />
+          <EditableContent
+            canEdit={true}
+            loggedIn={true}
+            initialValue={block?.description || description}
+            onSave={(value: string) => {
+              if (onUpdate && block) {
+                onUpdate({ ...block, description: value });
+              }
+            }}
+            className="text-sm text-muted-foreground"
+            isTitle={false}
+            richText={false}
+          />
+        </div>
       </CardHeader>
       <CardContent>
         <div className="space-y-6">
