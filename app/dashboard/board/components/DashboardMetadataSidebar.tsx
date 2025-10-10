@@ -51,6 +51,7 @@ interface DashboardMetadataSidebarProps {
   onToggleCollapse?: () => void;
   className?: string;
   onDashboardUpdate?: () => void; // Callback to refresh dashboard data
+  boardStartTop?: number; // Top position of the board container
 }
 
 export default function DashboardMetadataSidebar({
@@ -60,6 +61,7 @@ export default function DashboardMetadataSidebar({
   onToggleCollapse,
   className = "",
   onDashboardUpdate,
+  boardStartTop = 0,
 }: DashboardMetadataSidebarProps) {
   const { currentFilter, getFilterDescription, setCurrentFilter } =
     useDashboardFilter();
@@ -994,13 +996,25 @@ export default function DashboardMetadataSidebar({
         <SidebarContent />
       </div>
 
-      {/* Desktop Sidebar */}
+      {/* Desktop Backdrop - Only show when sidebar is expanded */}
+      {!isCollapsed && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-20 z-40 hidden lg:block"
+          onClick={onToggleCollapse}
+        />
+      )}
+
+      {/* Desktop Sidebar - Overlay */}
       <div
         className={cn(
-          "hidden lg:block bg-card border-l border-border transition-all duration-300 ease-in-out sticky top-0 h-full overflow-y-auto flex-shrink-0",
+          "hidden lg:block bg-card border-l border-border transition-all duration-300 ease-in-out fixed right-0 overflow-y-auto z-50 shadow-lg",
           isCollapsed ? "w-20" : "w-80",
           className
         )}
+        style={{
+          top: `${boardStartTop}px`,
+          height: `calc(100vh - ${boardStartTop}px)`,
+        }}
       >
         <SidebarContent />
       </div>

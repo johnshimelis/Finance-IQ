@@ -8,7 +8,7 @@ import { createClient } from "@/utils/supabase/client";
 import { usePathname } from "next/navigation";
 
 interface TokenData {
-  updated_at: string;
+  refresh_token_issued_at: string;
   netsuite_company: string;
   netsuite_role: string;
 }
@@ -68,24 +68,27 @@ export default function NetSuiteExpirationBar() {
 
         const { data: tokenData, error } = await supabase
           .from("user_netsuite_tokens")
-          .select("updated_at, netsuite_company, netsuite_role")
+          .select("refresh_token_issued_at, netsuite_company, netsuite_role")
           .eq("id", selectedInstance.id)
           .eq("user_id", user.id)
           .single();
 
-        if (error || !tokenData || !tokenData.updated_at) {
+        if (error || !tokenData || !tokenData.refresh_token_issued_at) {
           setIsVisible(false);
           setIsLoading(false);
           return;
         }
 
-        // Calculate refresh token expiry (7 days from updated_at)
-        const updatedAt = new Date(tokenData.updated_at).getTime();
-        const refreshTokenExpiry = updatedAt + 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
+        // Calculate refresh token expiry (7 days from refresh_token_issued_at)
+        const refreshTokenIssuedAt = new Date(
+          tokenData.refresh_token_issued_at
+        ).getTime();
+        const refreshTokenExpiry =
+          refreshTokenIssuedAt + 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
         const currentTime = Date.now();
         const timeRemaining = refreshTokenExpiry - currentTime;
 
-        console.log("updatedAt", new Date(updatedAt));
+        console.log("refreshTokenIssuedAt", new Date(refreshTokenIssuedAt));
         console.log("refreshTokenExpiry", new Date(refreshTokenExpiry));
         console.log("currentTime", new Date(currentTime));
         console.log("timeRemaining", timeRemaining);
@@ -123,7 +126,6 @@ export default function NetSuiteExpirationBar() {
           );
           return;
         }
-
 
         // Always show the banner
         setIsVisible(true);

@@ -823,6 +823,16 @@ export default function Board({
         return;
       }
 
+      // Skip validation in demo mode
+      if (selectedInstance?.id === "demo-instance") {
+        setNameValidation({
+          isValidating: false,
+          isDuplicate: false,
+          isValid: true, // Always valid in demo mode
+        });
+        return;
+      }
+
       // Get current user ID
       const supabase = createClient();
       const { data: sessionData } = await supabase.auth.getSession();
@@ -877,7 +887,7 @@ export default function Board({
 
     const timeoutId = setTimeout(validateName, 500); // 500ms debounce
     return () => clearTimeout(timeoutId);
-  }, [saveFormData.boardName, boardData?.id]);
+  }, [saveFormData.boardName, boardData?.id, selectedInstance?.id]);
 
   // Change detection function
   const detectChanges = useCallback(() => {
@@ -1028,6 +1038,34 @@ export default function Board({
         instanceId: selectedInstance?.id || null,
       };
 
+      // Handle demo mode - redirect to existing demo board instead of creating new one
+      if (selectedInstance?.id === "demo-instance") {
+        console.log(
+          "Demo mode: Redirecting to existing demo board instead of creating new one"
+        );
+
+        // Get available demo boards
+        const { getDemoData } = await import("@/app/lib/demoDataRegistry");
+        const demoBoards = getDemoData("boards");
+
+        // Select the first demo board (Executive Dashboard)
+        const targetBoard = demoBoards[0];
+
+        if (targetBoard) {
+          // Redirect to the existing demo board
+          window.location.href = `/dashboard/board/${targetBoard.id}?demo=true`;
+          return;
+        } else {
+          // Fallback: show error if no demo boards available
+          setSaveStatus("error");
+          setIsSaving(false);
+          setTimeout(() => {
+            setSaveStatus("idle");
+          }, 3000);
+          return;
+        }
+      }
+
       let response;
       if (boardData?.id && !isTemplate) {
         // Update existing board (only if not a template)
@@ -1126,20 +1164,23 @@ export default function Board({
       return;
     }
 
-    if (nameValidation.isDuplicate) {
-      setSaveStatus("error");
-      setShowSaveModal(true); // Reopen modal on error
-      return;
-    }
+    // Skip validation checks in demo mode
+    if (selectedInstance?.id !== "demo-instance") {
+      if (nameValidation.isDuplicate) {
+        setSaveStatus("error");
+        setShowSaveModal(true); // Reopen modal on error
+        return;
+      }
 
-    if (nameValidation.isValidating) {
-      return;
-    }
+      if (nameValidation.isValidating) {
+        return;
+      }
 
-    if (!nameValidation.isValid) {
-      setSaveStatus("error");
-      setShowSaveModal(true); // Reopen modal on error
-      return;
+      if (!nameValidation.isValid) {
+        setSaveStatus("error");
+        setShowSaveModal(true); // Reopen modal on error
+        return;
+      }
     }
 
     setIsSaving(true);
@@ -1176,6 +1217,46 @@ export default function Board({
         ],
         instanceId: selectedInstance?.id || null,
       };
+
+      // Handle demo mode - redirect to existing demo board instead of creating new one
+      if (selectedInstance?.id === "demo-instance") {
+        console.log(
+          "Demo mode: Redirecting to existing demo board from template instead of creating new one"
+        );
+
+        // Get available demo boards
+        const { getDemoData } = await import("@/app/lib/demoDataRegistry");
+        const demoBoards = getDemoData("boards");
+
+        // Select a demo board based on the template type or default to first one
+        let targetBoard = demoBoards[0]; // Default to Executive Dashboard
+
+        // Try to match board type if possible
+        if (boardPayload.category && demoBoards.length > 1) {
+          const matchingBoard = demoBoards.find(
+            (board: any) =>
+              board.category === boardPayload.category ||
+              board.tags.includes(boardPayload.category)
+          );
+          if (matchingBoard) {
+            targetBoard = matchingBoard;
+          }
+        }
+
+        if (targetBoard) {
+          // Redirect to the existing demo board
+          window.location.href = `/dashboard/board/${targetBoard.id}?demo=true`;
+          return;
+        } else {
+          // Fallback: show error if no demo boards available
+          setSaveStatus("error");
+          setIsSaving(false);
+          setTimeout(() => {
+            setSaveStatus("idle");
+          }, 3000);
+          return;
+        }
+      }
 
       const response = await fetch(`/api/saved-boards`, {
         method: "POST",

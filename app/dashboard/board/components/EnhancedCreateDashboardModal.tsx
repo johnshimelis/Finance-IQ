@@ -262,25 +262,73 @@ export default function EnhancedCreateDashboardModal({
       return;
     }
 
-    if (nameValidation.isDuplicate) {
-      setError(
-        "Dashboard name already exists. Please choose a different name."
-      );
-      return;
-    }
+    // Skip validation checks in demo mode
+    if (selectedInstance?.id !== "demo-instance") {
+      if (nameValidation.isDuplicate) {
+        setError(
+          "Dashboard name already exists. Please choose a different name."
+        );
+        return;
+      }
 
-    if (nameValidation.isValidating) {
-      setError("Please wait while we validate the dashboard name.");
-      return;
-    }
+      if (nameValidation.isValidating) {
+        setError("Please wait while we validate the dashboard name.");
+        return;
+      }
 
-    if (!nameValidation.isValid) {
-      setError("Please enter a valid dashboard name.");
-      return;
+      if (!nameValidation.isValid) {
+        setError("Please enter a valid dashboard name.");
+        return;
+      }
     }
 
     setIsCreating(true);
     setError(null);
+
+    // Handle demo mode - redirect to existing demo board instead of creating new one
+    if (selectedInstance?.id === "demo-instance") {
+      console.log(
+        "Demo mode: Redirecting to existing demo board instead of creating new one"
+      );
+
+      try {
+        // Get available demo boards
+        const { getDemoData } = await import("@/app/lib/demoDataRegistry");
+        const demoBoards = getDemoData("boards");
+
+        // Select a demo board based on the dashboard type or default to first one
+        let targetBoard = demoBoards[0]; // Default to Executive Dashboard
+
+        // Try to match dashboard type if possible
+        if (dashboardData.type && demoBoards.length > 1) {
+          const matchingBoard = demoBoards.find(
+            (board: any) =>
+              board.category === dashboardData.type ||
+              board.tags.includes(dashboardData.type)
+          );
+          if (matchingBoard) {
+            targetBoard = matchingBoard;
+          }
+        }
+
+        if (targetBoard) {
+          // Redirect to the existing demo board
+          onClose();
+          router.push(`/dashboard/board/${targetBoard.id}?demo=true`);
+          return;
+        } else {
+          // Fallback: show error if no demo boards available
+          setError("No demo boards available");
+          setIsCreating(false);
+          return;
+        }
+      } catch (error) {
+        console.error("Error loading demo data:", error);
+        setError("Failed to load demo data");
+        setIsCreating(false);
+        return;
+      }
+    }
 
     try {
       const response = await fetch("/api/saved-boards", {

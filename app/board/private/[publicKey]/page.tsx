@@ -63,16 +63,9 @@ export default function PublicBoardPage() {
 
   // Check if user is authenticated and redirect to internal board URL
   useEffect(() => {
-    console.log(
-      "🚀 AUTH CHECK useEffect triggered for private board:",
-      publicKey
-    );
-
     const checkAuthAndRedirect = async () => {
       try {
-        console.log("🔍 Checking authentication for private board:", publicKey);
         const supabase = createClient();
-        console.log("📦 Supabase client created");
 
         // Wait a bit for Supabase to initialize
         await new Promise((resolve) => setTimeout(resolve, 100));
@@ -380,11 +373,11 @@ export default function PublicBoardPage() {
           </div>
         </div>
 
-        {/* Public Board Content */}
+        {/* Private Board Content */}
         <div className="bg-card rounded-lg shadow-sm border border-border">
-          <div className="flex h-full">
-            {/* Board Content */}
-            <div className="flex-1">
+          <div className="relative h-full">
+            {/* Board Content - Full Width */}
+            <div className="w-full h-full">
               <BoardFinanceProvider
                 isPublicView={true}
                 publicBoardData={boardData}
@@ -399,7 +392,7 @@ export default function PublicBoardPage() {
               </BoardFinanceProvider>
             </div>
 
-            {/* Dashboard Metadata Sidebar */}
+            {/* Dashboard Metadata Sidebar - Overlay */}
             <DashboardMetadataSidebar
               dashboard={boardData}
               currentUser={null}
