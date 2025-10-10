@@ -1,9 +1,9 @@
 /* Finance Report Specific Styles - Scoped to prevent global impact */
 
 /* Ensure text decorations work consistently for all EditableContent within finance report */
-.report-container u, 
+.report-container u,
 .report-container u *,
-.report-container span[style*="text-decoration: underline"], 
+.report-container span[style*="text-decoration: underline"],
 .report-container span[style*="text-decoration: underline"] *,
 .report-container span[style*="text-decoration-line: underline"],
 .report-container span[style*="text-decoration-line: underline"] * {
@@ -12,7 +12,7 @@
 }
 
 /* Ensure bold formatting is preserved within finance report */
-.report-container strong, 
+.report-container strong,
 .report-container b,
 .report-container span[style*="font-weight: bold"],
 .report-container span[style*="font-weight: 700"] {
@@ -117,10 +117,12 @@
     width: 0%;
     opacity: 1;
   }
+
   50% {
     width: 70%;
     opacity: 0.8;
   }
+
   100% {
     width: 100%;
     opacity: 0.6;
@@ -133,6 +135,7 @@
     transform: translateY(-100%);
     opacity: 0;
   }
+
   100% {
     transform: translateY(0);
     opacity: 1;
@@ -149,6 +152,7 @@
   transform: translateY(-2px) scale(1.02);
   box-shadow: 0 25px 50px -12px rgba(59, 130, 246, 0.25);
 }
+
 .pdf-generation [class*="hover:border-gray-200"],
 .pdf-generation [class*="hover:bg-gray-50"] {
   cursor: default !important;
@@ -238,19 +242,51 @@
 
 /* Add print-specific styles */
 @media print {
-  .prose {
-    max-width: 100%;
+  @page {
+    margin: 0;
+    size: A4;
   }
-  
+
   button {
     display: none !important;
   }
-  
+
+  /* Hide sidebars */
+  .fixed {
+    display: none !important;
+  }
+
+  /* Remove sidebar margin - remove left space */
+  .flex-1.overflow-auto.relative {
+    margin-left: 0 !important;
+  }
+
+  /* Remove wrapper padding */
+  .p-6 {
+    padding: 0 !important;
+  }
+
+  /* Remove border and make report container full width */
   .report-container {
-    padding: 0;
-    margin: 0;
-    border: none;
-    box-shadow: none;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    transform: scale(0.7);
+    transform-origin: top left;
+  }
+
+  /* Ensure parent containers are full width */
+  .flex-1.bg-secondary.relative,
+  .min-h-screen,
+  body,
+  html {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 }
 
@@ -258,7 +294,8 @@
 
 /* Title section styling for PDF generation */
 .pdf-generation .report-section {
-  page-break-inside: avoid; /* Keep title section together */
+  page-break-inside: avoid;
+  /* Keep title section together */
   break-inside: avoid;
 }
 
@@ -327,7 +364,7 @@
 }
 
 /* Ensure the title text renders properly */
-.pdf-generation .text-5xl, 
+.pdf-generation .text-5xl,
 .pdf-generation .text-2xl {
   display: block !important;
   visibility: visible !important;
@@ -374,4 +411,4 @@
 .finance-report-card {
   min-height: fit-content;
   height: auto;
-} 
+}

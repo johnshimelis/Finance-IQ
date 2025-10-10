@@ -26,9 +26,9 @@
 }
 
 /* Ensure text decorations work consistently for all EditableContent within finance report */
-.report-container u, 
+.report-container u,
 .report-container u *,
-.report-container span[style*="text-decoration: underline"], 
+.report-container span[style*="text-decoration: underline"],
 .report-container span[style*="text-decoration: underline"] *,
 .report-container span[style*="text-decoration-line: underline"],
 .report-container span[style*="text-decoration-line: underline"] * {
@@ -37,7 +37,7 @@
 }
 
 /* Ensure bold formatting is preserved within finance report */
-.report-container strong, 
+.report-container strong,
 .report-container b,
 .report-container span[style*="font-weight: bold"],
 .report-container span[style*="font-weight: 700"] {
@@ -142,10 +142,12 @@
     width: 0%;
     opacity: 1;
   }
+
   50% {
     width: 70%;
     opacity: 0.8;
   }
+
   100% {
     width: 100%;
     opacity: 0.6;
@@ -158,6 +160,7 @@
     transform: translateY(-100%);
     opacity: 0;
   }
+
   100% {
     transform: translateY(0);
     opacity: 1;
@@ -174,6 +177,7 @@
   transform: translateY(-2px) scale(1.02);
   box-shadow: 0 25px 50px -12px rgba(59, 130, 246, 0.25);
 }
+
 .pdf-generation [class*="hover:border-gray-200"],
 .pdf-generation [class*="hover:bg-gray-50"] {
   cursor: default !important;
@@ -263,27 +267,206 @@
 
 /* Add print-specific styles */
 @media print {
-  .prose {
-    max-width: 100%;
+  @page {
+    margin: 0;
+    size: A4;
   }
-  
+
+  /* Compensate for scale transformation */
+  @page: last {
+    margin: 0;
+  }
+
   button {
     display: none !important;
   }
-  
-  .report-container {
-    padding: 0;
-    margin: 0;
-    border: none;
-    box-shadow: none;
+
+  /* Hide sidebars */
+  .fixed {
+    display: none !important;
   }
+
+  /* Remove sidebar margin - remove left space */
+  .flex-1.overflow-auto.relative {
+    margin-left: 0 !important;
+  }
+
+  /* Remove wrapper padding */
+  .p-6 {
+    padding: 0 !important;
+  }
+
+  /* Remove border and make report container full width */
+  .report-container {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    zoom: 0.47 !important;
+    /* -moz-transform: scale(0.5);
+    -moz-transform-origin: top left; */
+  }
+
+  /* Hide all resize handles */
+  .react-resizable-handle,
+  .react-resizable-handle-nw,
+  .react-resizable-handle-ne,
+  .react-resizable-handle-sw,
+  .react-resizable-handle-se,
+  [class*="react-resizable-handle"] {
+    display: none !important;
+  }
+
+  /* Increase font sizes for PDF */
+  body {
+    font-size: 16pt !important;
+  }
+
+  h1 {
+    font-size: 32pt !important;
+  }
+
+  h2 {
+    font-size: 28pt !important;
+  }
+
+  h3 {
+    font-size: 24pt !important;
+  }
+
+  h4 {
+    font-size: 20pt !important;
+  }
+
+  p,
+  div,
+  span,
+  td,
+  th {
+    font-size: 15pt !important;
+  }
+
+  .text-sm,
+  .text-xs {
+    font-size: 14pt !important;
+  }
+
+  .text-lg {
+    font-size: 18pt !important;
+  }
+
+  .text-xl {
+    font-size: 20pt !important;
+  }
+
+  .text-2xl {
+    font-size: 24pt !important;
+  }
+
+  .text-3xl {
+    font-size: 28pt !important;
+  }
+
+  table {
+    font-size: 14pt !important;
+  }
+
+  table th,
+  table td {
+    font-size: 14pt !important;
+    padding: 10px !important;
+  }
+
+  /* Remove empty pages - disable orphan/widow control */
+  * {
+    orphans: 1 !important;
+    widows: 1 !important;
+  }
+
+  /* No extra margins or page breaks */
+  .space-y-8>* {
+    margin: 0 !important;
+    padding-top: 2rem;
+  }
+
+  .space-y-8>*:first-child {
+    padding-top: 0 !important;
+  }
+
+  /* Tables flow naturally */
+  table {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  /* Only avoid breaking rows */
+  tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  tbody {
+    display: table-row-group !important;
+  }
+
+  /* Prevent empty pages at end - aggressive approach */
+  .report-container>*:last-child {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  .report-container::after,
+  .space-y-8::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  /* Force content to fit without creating extra pages */
+  html,
+  body {
+    overflow: hidden !important;
+  }
+
+  .report-container {
+    overflow: visible !important;
+    page-break-after: avoid !important;
+  }
+
+  /* Add padding-bottom to table headers */
+  .text-xs.border-b.border-border.font-semibold.tracking-wider.text-muted-foreground.uppercase {
+    padding-bottom: 12px !important;
+    line-height: 20px !important;
+  }
+
+  /* Remove border from first box only */
+  .report-container>div:first-child,
+  .report-container>div:first-child .rounded-lg.border-2 {
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Make ONLY the cover page box full height - targets the div containing logo, title, date */
+  .report-container .rounded-lg.border-2:has(> .p-6.relative.group > .flex.justify-center > .w-50.h-50) {
+    padding: 900px 0px 1100px 0px !important;
+  }
+
 }
 
 /* Add the following styles to ensure title section renders properly in PDF */
 
 /* Title section styling for PDF generation */
 .pdf-generation .report-section {
-  page-break-inside: avoid; /* Keep title section together */
+  page-break-inside: avoid;
+  /* Keep title section together */
   break-inside: avoid;
 }
 
@@ -352,7 +535,7 @@
 }
 
 /* Ensure the title text renders properly */
-.pdf-generation .text-5xl, 
+.pdf-generation .text-5xl,
 .pdf-generation .text-2xl {
   display: block !important;
   visibility: visible !important;
@@ -399,4 +582,4 @@
 .finance-report-card {
   min-height: fit-content;
   height: auto;
-} 
+}
