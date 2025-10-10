@@ -19,28 +19,34 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Verify that the board is actually public
-    const supabase = await createClient();
-    const { data: board, error: boardError } = await supabase
-      .from("saved_boards")
-      .select("id, is_public, public_key, user_id")
-      .eq("id", boardId)
-      .eq("is_public", true)
-      .single();
+    // Handle demo instance - skip database verification
+    if (instanceId === "demo-instance") {
+      // For demo mode, we don't need to verify board existence in database
+      console.log("=== DEMO MODE: Skipping board verification ===");
+    } else {
+      // Verify that the board is actually public
+      const supabase = await createClient();
+      const { data: board, error: boardError } = await supabase
+        .from("saved_boards")
+        .select("id, is_public, public_key, user_id")
+        .eq("id", boardId)
+        .eq("is_public", true)
+        .single();
 
-    if (boardError || !board) {
-      return NextResponse.json(
-        { error: "Board not found or not publicly accessible" },
-        { status: 404 }
-      );
-    }
+      if (boardError || !board) {
+        return NextResponse.json(
+          { error: "Board not found or not publicly accessible" },
+          { status: 404 }
+        );
+      }
 
-    // Verify the board belongs to the specified user
-    if (board.user_id !== userId) {
-      return NextResponse.json(
-        { error: "Board user mismatch" },
-        { status: 403 }
-      );
+      // Verify the board belongs to the specified user
+      if (board.user_id !== userId) {
+        return NextResponse.json(
+          { error: "Board user mismatch" },
+          { status: 403 }
+        );
+      }
     }
 
     console.log("=== PUBLIC FINANCIAL DATA API CALLED ===");

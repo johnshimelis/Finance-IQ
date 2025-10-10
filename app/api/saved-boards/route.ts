@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { randomUUID } from "crypto";
+import { getDemoData, isDemoInstance } from "@/app/lib/demoDataRegistry";
 
 export type SavedBoard = {
   id?: string;
@@ -45,6 +46,39 @@ export async function GET(request: NextRequest) {
     const instanceId = searchParams.get("instanceId");
 
     if (boardId) {
+      // Handle demo instance for specific board
+      if (isDemoInstance(instanceId)) {
+        const demoBoards = getDemoData("boards");
+        const demoBoard = demoBoards.find((board: any) => board.id === boardId);
+
+        if (!demoBoard) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: "Demo board not found",
+            },
+            { status: 404 }
+          );
+        }
+
+        // Add permission data for demo boards
+        const boardWithPermissions = {
+          ...demoBoard,
+          user_permission: {
+            role: "owner" as const,
+            can_share: true,
+            can_edit: true,
+            can_duplicate: true,
+          },
+          is_shared: false,
+        };
+
+        return NextResponse.json({
+          success: true,
+          data: boardWithPermissions,
+        });
+      }
+
       // Get specific board
       const supabase = await createClient();
       const {
@@ -327,6 +361,28 @@ export async function GET(request: NextRequest) {
         { error: "User ID is required" },
         { status: 400 }
       );
+    }
+
+    // Handle demo instance for board list
+    if (isDemoInstance(instanceId)) {
+      const demoBoards = getDemoData("boards", userId);
+
+      // Add permission data for all demo boards
+      const boardsWithPermissions = demoBoards.map((board: any) => ({
+        ...board,
+        user_permission: {
+          role: "owner" as const,
+          can_share: true,
+          can_edit: true,
+          can_duplicate: true,
+        },
+        is_shared: false,
+      }));
+
+      return NextResponse.json({
+        success: true,
+        data: boardsWithPermissions,
+      });
     }
 
     // Authenticate the request

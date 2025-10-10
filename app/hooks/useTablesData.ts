@@ -95,7 +95,7 @@ export function useTablesData(): UseTablesDataReturn {
 
   // Fetch data from database first, fallback to NetSuite API
   const fetchData = useCallback(async () => {
-    if (!selectedInstance || selectedInstance.id === "demo-instance") {
+    if (!selectedInstance) {
       setData({
         accounts: null,
         classes: null,
@@ -104,6 +104,34 @@ export function useTablesData(): UseTablesDataReturn {
         subsidiaries: null,
       });
       return;
+    }
+
+    // Handle demo instance
+    if (selectedInstance.id === "demo-instance") {
+      try {
+        // Import demo data dynamically to avoid circular dependencies
+        const { getAllDemoTablesData } = await import(
+          "@/app/lib/demoDataRegistry"
+        );
+        const demoData = getAllDemoTablesData();
+
+        setData({
+          accounts: demoData.accounts.accounts || [],
+          classes: demoData.classes.classes || [],
+          departments: demoData.departments.departments || [],
+          locations: demoData.locations.locations || [],
+          subsidiaries: demoData.subsidiaries.subsidiaries || [],
+        });
+        setSyncState((prev) => ({
+          ...prev,
+          lastSyncedAt: new Date().toISOString(),
+        }));
+        return;
+      } catch (error) {
+        console.error("Error loading demo data:", error);
+        setError("Failed to load demo data");
+        return;
+      }
     }
 
     setLoading(true);
@@ -141,8 +169,32 @@ export function useTablesData(): UseTablesDataReturn {
   // Fetch specific table data
   const fetchTableData = useCallback(
     async (dataType: TablesDataType) => {
-      if (!selectedInstance || selectedInstance.id === "demo-instance") {
+      if (!selectedInstance) {
         return;
+      }
+
+      // Handle demo instance
+      if (selectedInstance.id === "demo-instance") {
+        try {
+          const { getAllDemoTablesData } = await import(
+            "@/app/lib/demoDataRegistry"
+          );
+          const demoData = getAllDemoTablesData();
+
+          setData((prev) => ({
+            ...prev,
+            [dataType]: (demoData[dataType] as any)[dataType] || [],
+          }));
+          setSyncState((prev) => ({
+            ...prev,
+            lastSyncedAt: new Date().toISOString(),
+          }));
+          return;
+        } catch (error) {
+          console.error("Error loading demo data:", error);
+          setError("Failed to load demo data");
+          return;
+        }
       }
 
       try {
@@ -171,7 +223,13 @@ export function useTablesData(): UseTablesDataReturn {
 
   // Sync all data from NetSuite and store in database
   const syncData = useCallback(async () => {
-    if (!selectedInstance || selectedInstance.id === "demo-instance") {
+    if (!selectedInstance) {
+      return;
+    }
+
+    // Handle demo instance - just refresh demo data
+    if (selectedInstance.id === "demo-instance") {
+      await fetchData();
       return;
     }
 
@@ -220,7 +278,13 @@ export function useTablesData(): UseTablesDataReturn {
   // Sync specific table data
   const syncTableData = useCallback(
     async (dataType: TablesDataType) => {
-      if (!selectedInstance || selectedInstance.id === "demo-instance") {
+      if (!selectedInstance) {
+        return;
+      }
+
+      // Handle demo instance - just refresh demo data
+      if (selectedInstance.id === "demo-instance") {
+        await fetchTableData(dataType);
         return;
       }
 

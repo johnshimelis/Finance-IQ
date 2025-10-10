@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { z } from "zod";
+import { getDemoData, isDemoInstance } from "@/app/lib/demoDataRegistry";
 
 // Validation schemas
 const GetNotificationsSchema = z.object({
@@ -46,8 +47,48 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Parse query parameters
+    // Check if this is a demo instance request
     const { searchParams } = new URL(request.url);
+    const instanceId = searchParams.get("instanceId");
+
+    if (isDemoInstance(instanceId)) {
+      const demoNotifications = getDemoData("notifications", user.id);
+
+      // Apply filters to demo data
+      let filteredNotifications = demoNotifications;
+
+      const category = searchParams.get("category");
+      if (category) {
+        filteredNotifications = filteredNotifications.filter(
+          (n) => n.category === category
+        );
+      }
+
+      const unreadOnly = searchParams.get("unread_only") === "true";
+      if (unreadOnly) {
+        filteredNotifications = filteredNotifications.filter((n) => !n.read);
+      }
+
+      // Apply pagination
+      const limit = parseInt(searchParams.get("limit") || "50");
+      const offset = parseInt(searchParams.get("offset") || "0");
+      const paginatedNotifications = filteredNotifications.slice(
+        offset,
+        offset + limit
+      );
+
+      return NextResponse.json({
+        notifications: paginatedNotifications,
+        pagination: {
+          total: filteredNotifications.length,
+          limit,
+          offset,
+          has_more: filteredNotifications.length > offset + limit,
+        },
+      });
+    }
+
+    // Parse query parameters
     const queryParams = {
       limit: searchParams.get("limit") || "50",
       offset: searchParams.get("offset") || "0",

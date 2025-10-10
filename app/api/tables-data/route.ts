@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { getTableData } from "@/app/lib/actions/tables-data";
+import { getDemoData, isDemoInstance } from "@/app/lib/demoDataRegistry";
 
 export async function GET(request: NextRequest) {
   try {
@@ -25,6 +26,18 @@ export async function GET(request: NextRequest) {
         { success: false, error: "Data type is required" },
         { status: 400 }
       );
+    }
+
+    // Handle demo instance
+    if (isDemoInstance(instanceId)) {
+      const demoData = getDemoData(dataType);
+      return NextResponse.json({
+        success: true,
+        data: demoData,
+        lastSyncedAt: new Date().toISOString(),
+        message: `Demo ${dataType} data fetched successfully`,
+        source: "demo",
+      });
     }
 
     // Get current user
