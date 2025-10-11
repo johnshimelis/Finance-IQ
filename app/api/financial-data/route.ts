@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getFinancialDataForUser, deleteFinancialDataForUser } from '@/app/lib/supabase'
 import { getDemoFinancialData } from '@/app/lib/demoData'
 
+
 // GET: Fetch financial data for a user
 export async function GET(request: NextRequest) {
   try {

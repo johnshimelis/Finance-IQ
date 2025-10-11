@@ -4,6 +4,7 @@
 
 import { formatCurrency } from '@/lib/utils'
 
+
 // Helper function to enrich financial items - exactly like glAccountCalculations.ts
 function enrichFinancialItem(item: any) {
   // Ensure every item has an id and account_id

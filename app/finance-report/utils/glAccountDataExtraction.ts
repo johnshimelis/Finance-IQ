@@ -10,6 +10,7 @@ const formatCurrency = (value: number): string => {
   }).format(value)
 }
 
+
 // Classification rules matching the IncomeStatementSection
 const classificationRules = [
   { name: 'Income', abbreviation: 'INC', netSuiteType: 'Income', isDefault: true, normalBalance: 'Credit' },

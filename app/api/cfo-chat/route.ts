@@ -203,6 +203,7 @@ function createMasterCFOPrompt(userId: string, allFinancialData: any, userProfil
   console.log('🔍 CFO Prompt - Available months:', availableMonths);
   console.log('🔍 CFO Prompt - Latest month:', latestMonth);
   
+  
   return `You are a CFO analyst with access to financial data and visualization tools.
 
 RULES:
@@ -210,6 +211,11 @@ RULES:
 - For KPI dashboards and comprehensive analysis, use generate_kpi_dashboard tool
 - For recommendations/future advice, provide text-only responses
 - Keep responses concise and focused
+- ALWAYS use extract_period_info tool FIRST to understand user's time request
+- ALWAYS use generate_chart tool for financial statements (income_statement, balance_sheet, cash_flow)
+- ALWAYS use generate_kpi_dashboard tool for financial summaries and overviews
+- NEVER say "I don't have data" - always generate charts with available data
+- Make ALL required function calls in a SINGLE response
 - ALWAYS mention the specific months/periods you're analyzing in your responses
 - When asked about available data periods, ALWAYS list the AVAILABLE MONTHS shown below
 - **CRITICAL: When users mention relative time periods (last month, first year, second last month, etc.), ALWAYS interpret these relative to the AVAILABLE DATA PERIODS listed below, NOT calendar dates. For example: "last month" = the most recent month in available data, "first year" = the earliest year in available data, "second last month" = second most recent month in available data.**
@@ -226,6 +232,7 @@ DATA AVAILABILITY:
 - Always provide the complete list of available months when asked about data availability
 
 AVAILABLE TOOLS:
+- extract_period_info: Extract time periods from user requests
 - generate_chart: Use for specific financial statements and individual charts
   • income_statement: Income statement with revenue, expenses, profit
   • balance_sheet_statement: Balance sheet with assets, liabilities, equity  
@@ -654,9 +661,13 @@ const tools: Tool[] = [
 export async function POST(request: NextRequest) {
   try {
     // Get instance_id from the request body
-    const { message, conversationHistory, instanceId } = await request.json();
+    const { message, conversationHistory , instanceId} = await request.json();
     
     console.log('🔍 CFO Chat API - Received message:', message);
+    console.log('🔍 CFO Chat API - Received instanceId:', instanceId);
+    console.log('🔍 CFO Chat API - Full request body:', { message, conversationHistory, instanceId });
+    console.log('🔍 CFO Chat API - instanceId type:', typeof instanceId);
+    console.log('🔍 CFO Chat API - instanceId value:', JSON.stringify(instanceId));
 
     // Verify user authentication
     const supabase = await createClient();
@@ -677,6 +688,7 @@ export async function POST(request: NextRequest) {
     console.log('🔍 CFO Chat API - Starting data fetch for user:', user.id, 'instance:', instanceId);
     
     const { getFinancialDataForUser } = await import('@/app/lib/supabase');
+    console.log('🔍 CFO Chat API - Calling getFinancialDataForUser with:', { userId: user.id, instanceId });
     const financialDataResponse = await getFinancialDataForUser(user.id, instanceId);
     
     console.log('🔍 CFO Chat API - Raw response from getFinancialDataForUser:', {
@@ -728,7 +740,6 @@ export async function POST(request: NextRequest) {
     }
     
     console.log('🔍 CFO Chat API - Using real Supabase data:', Object.keys(allFinancialData).length, 'periods');
-    console.log("allfinancialdata",allFinancialData);
 
 
     if (!process.env.GEMINI_API_KEY) {
@@ -746,9 +757,9 @@ export async function POST(request: NextRequest) {
     console.log('🔍 CFO Chat API - Passing financial data to context:', {
       dataPeriods: Object.keys(allFinancialData).length,
       periods: Object.keys(allFinancialData),
-      totalRecords: Object.values(allFinancialData).reduce((total, periodData) => {
-        return total + (Array.isArray(periodData) ? periodData.length : 0);
-      }, 0)
+        totalRecords: Object.values(allFinancialData).reduce((total: number, periodData: any) => {
+          return total + (Array.isArray(periodData) ? periodData.length : 0);
+        }, 0)
     });
     
     const masterCFOPrompt = await getLightweightCFOContext(user.id, allFinancialData);
