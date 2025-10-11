@@ -1959,7 +1959,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
         y: position.y,
         w: width,
         h: height,
-        static: true, 
+        static: true,
         ...partialBlock,
       } as Block;
 
@@ -3307,54 +3307,54 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               layouts={
                 Object.keys(storedLayouts).length > 0
                   ? {
-                      ...storedLayouts,
-                      // Merge with current layouts to ensure new blocks get proper defaults
-                      lg: [
-                        ...layouts.lg.filter(
-                          (item) =>
-                            !storedLayouts.lg?.find(
-                              (stored) => stored.i === item.i
-                            )
-                        ),
-                        ...(storedLayouts.lg || []),
-                      ],
-                      md: [
-                        ...layouts.md.filter(
-                          (item) =>
-                            !storedLayouts.md?.find(
-                              (stored) => stored.i === item.i
-                            )
-                        ),
-                        ...(storedLayouts.md || []),
-                      ],
-                      sm: [
-                        ...layouts.sm.filter(
-                          (item) =>
-                            !storedLayouts.sm?.find(
-                              (stored) => stored.i === item.i
-                            )
-                        ),
-                        ...(storedLayouts.sm || []),
-                      ],
-                      xs: [
-                        ...layouts.xs.filter(
-                          (item) =>
-                            !storedLayouts.xs?.find(
-                              (stored) => stored.i === item.i
-                            )
-                        ),
-                        ...(storedLayouts.xs || []),
-                      ],
-                      xxs: [
-                        ...layouts.xxs.filter(
-                          (item) =>
-                            !storedLayouts.xxs?.find(
-                              (stored) => stored.i === item.i
-                            )
-                        ),
-                        ...(storedLayouts.xxs || []),
-                      ],
-                    }
+                    ...storedLayouts,
+                    // Merge with current layouts to ensure new blocks get proper defaults
+                    lg: [
+                      ...layouts.lg.filter(
+                        (item) =>
+                          !storedLayouts.lg?.find(
+                            (stored) => stored.i === item.i
+                          )
+                      ),
+                      ...(storedLayouts.lg || []),
+                    ],
+                    md: [
+                      ...layouts.md.filter(
+                        (item) =>
+                          !storedLayouts.md?.find(
+                            (stored) => stored.i === item.i
+                          )
+                      ),
+                      ...(storedLayouts.md || []),
+                    ],
+                    sm: [
+                      ...layouts.sm.filter(
+                        (item) =>
+                          !storedLayouts.sm?.find(
+                            (stored) => stored.i === item.i
+                          )
+                      ),
+                      ...(storedLayouts.sm || []),
+                    ],
+                    xs: [
+                      ...layouts.xs.filter(
+                        (item) =>
+                          !storedLayouts.xs?.find(
+                            (stored) => stored.i === item.i
+                          )
+                      ),
+                      ...(storedLayouts.xs || []),
+                    ],
+                    xxs: [
+                      ...layouts.xxs.filter(
+                        (item) =>
+                          !storedLayouts.xxs?.find(
+                            (stored) => stored.i === item.i
+                          )
+                      ),
+                      ...(storedLayouts.xxs || []),
+                    ],
+                  }
                   : layouts
               }
               breakpoints={breakpoints}
@@ -3406,7 +3406,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               margin={[16, 16]}
               containerPadding={[0, 0]}
               useCSSTransforms={true}
-              preventCollision={true}
+              preventCollision={false}
               compactType="vertical"
               allowOverlap={false}
               autoSize={true}
@@ -3525,36 +3525,36 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                     marginY={16}
                     enabled={true} // Force enable auto-height for all blocks
                     className={`block-content-wrapper w-full relative transition-all duration-300 ease-out p-8 ${[
-                        "futureOutlook",
-                        "text",
-                        "executiveSummary",
-                        "banner",
-                        "financialAnalysis",
-                        "columnWrapper",
-                        "footer",
-                        "incomeStatement",
-                        "balanceSheet",
-                        "cashFlow",
-                        "kpiResults",
-                        "metrics",
-                        "individualMetric",
-                        "groupedMetrics",
-                        "revenueChart",
-                        "expensesChart",
-                        "cogsChart",
-                        "glAccountChart",
-                        "kpiProfitabilityChart",
-                        "kpiLiquidityChart",
-                        "kpiEfficiencyChart",
-                        "profitabilityGraph",
-                        "quarterlyTable",
-                        "kpiLiquidityTable",
-                        "kpiProfitabilityTable",
-                        "kpiEfficiencyTable",
-                        "glAccountComparison",
-                      ].includes(block.type)
-                        ? "overflow-visible"
-                        : "h-full overflow-hidden"
+                      "futureOutlook",
+                      "text",
+                      "executiveSummary",
+                      "banner",
+                      "financialAnalysis",
+                      "columnWrapper",
+                      "footer",
+                      "incomeStatement",
+                      "balanceSheet",
+                      "cashFlow",
+                      "kpiResults",
+                      "metrics",
+                      "individualMetric",
+                      "groupedMetrics",
+                      "revenueChart",
+                      "expensesChart",
+                      "cogsChart",
+                      "glAccountChart",
+                      "kpiProfitabilityChart",
+                      "kpiLiquidityChart",
+                      "kpiEfficiencyChart",
+                      "profitabilityGraph",
+                      "quarterlyTable",
+                      "kpiLiquidityTable",
+                      "kpiProfitabilityTable",
+                      "kpiEfficiencyTable",
+                      "glAccountComparison",
+                    ].includes(block.type)
+                      ? "overflow-visible"
+                      : "h-full overflow-hidden"
                       }`}
                   >
                     {renderBlockContent(block)}
