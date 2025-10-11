@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { GLAccountChartBlock } from "../../types/blocks";
 import { Button } from "@/components/ui/button";
@@ -196,6 +196,54 @@ export default function GLAccountChartBlockComponent({
       );
     }
 
+    const prevSidebarOpen = useRef(false);
+
+    const getChronologicalMonths = () => {
+      if (!contextFinancialData || typeof contextFinancialData !== "object")
+        return [];
+
+      try {
+        return Object.keys(contextFinancialData)
+          .filter((key) => {
+            if (!key || typeof key !== "string") return false;
+            const parts = key.split("-");
+            return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]));
+          })
+          .map((key) => {
+            if (!key || typeof key !== "string") return null;
+            const [monthName, year] = key.split("-");
+            const monthNames = [
+              "january",
+              "february",
+              "march",
+              "april",
+              "may",
+              "june",
+              "july",
+              "august",
+              "september",
+              "october",
+              "november",
+              "december",
+            ];
+            const monthIndex = monthNames.indexOf(monthName.toLowerCase());
+
+            if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
+              return null;
+            }
+
+            const date = new Date(parseInt(year), monthIndex);
+            return { key, date };
+          })
+          .filter((item) => item !== null)
+          .sort((a, b) => a!.date.getTime() - b!.date.getTime())
+          .map((item) => item!.key);
+      } catch (error) {
+        console.warn("Error processing financial data keys:", error);
+        return [];
+      }
+    };
+
     // Get dynamic GL account groups based on actual accounts data
     const getGLAccountGroups = () => ({
       incomeStatement: [
@@ -359,55 +407,6 @@ export default function GLAccountChartBlockComponent({
     };
 
     const [previewData, setPreviewData] = useState<PreviewDataState>(() => {
-      // Get chronologically sorted months
-      const getChronologicalMonths = () => {
-        if (!contextFinancialData || typeof contextFinancialData !== "object")
-          return [];
-
-        try {
-          return Object.keys(contextFinancialData)
-            .filter((key) => {
-              if (!key || typeof key !== "string") return false;
-              const parts = key.split("-");
-              return (
-                parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]))
-              );
-            })
-            .map((key) => {
-              if (!key || typeof key !== "string") return null;
-              const [monthName, year] = key.split("-");
-              const monthNames = [
-                "january",
-                "february",
-                "march",
-                "april",
-                "may",
-                "june",
-                "july",
-                "august",
-                "september",
-                "october",
-                "november",
-                "december",
-              ];
-              const monthIndex = monthNames.indexOf(monthName.toLowerCase());
-
-              if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
-                return null;
-              }
-
-              const date = new Date(parseInt(year), monthIndex);
-              return { key, date };
-            })
-            .filter((item) => item !== null)
-            .sort((a, b) => a!.date.getTime() - b!.date.getTime())
-            .map((item) => item!.key);
-        } catch (error) {
-          console.warn("Error processing financial data keys:", error);
-          return [];
-        }
-      };
-
       const availableMonths = getChronologicalMonths();
 
       return {
@@ -441,79 +440,34 @@ export default function GLAccountChartBlockComponent({
         ? onEditSidebarChange
         : setLocalEditSidebarOpen;
 
-    // Update preview data when block changes
+    // Update preview data when sidebar transitions from closed to open
     useEffect(() => {
-      if (editSidebarOpen) return;
-      const getChronologicalMonths = () => {
-        if (!contextFinancialData || typeof contextFinancialData !== "object")
-          return [];
+      if (editSidebarOpen && !prevSidebarOpen.current) {
+        const availableMonths = getChronologicalMonths();
 
-        try {
-          return Object.keys(contextFinancialData)
-            .filter((key) => {
-              if (!key || typeof key !== "string") return false;
-              const parts = key.split("-");
-              return (
-                parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]))
-              );
-            })
-            .map((key) => {
-              if (!key || typeof key !== "string") return null;
-              const [monthName, year] = key.split("-");
-              const monthNames = [
-                "january",
-                "february",
-                "march",
-                "april",
-                "may",
-                "june",
-                "july",
-                "august",
-                "september",
-                "october",
-                "november",
-                "december",
-              ];
-              const monthIndex = monthNames.indexOf(monthName.toLowerCase());
-
-              if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
-                return null;
-              }
-
-              const date = new Date(parseInt(year), monthIndex);
-              return { key, date };
-            })
-            .filter((item) => item !== null)
-            .sort((a, b) => a!.date.getTime() - b!.date.getTime())
-            .map((item) => item!.key);
-        } catch (error) {
-          console.warn("Error processing financial data keys:", error);
-          return [];
-        }
-      };
-
-      const availableMonths = getChronologicalMonths();
-
-      setPreviewData({
-        title: block.title || "GL Account Analysis",
-        description:
-          block.description || "Compare GL account groups and trends over time",
-        showLegend: block.chartConfig?.showLegend !== false,
-        showGrid: block.chartConfig?.showGrid !== false,
-        dateRange: {
-          startMonth:
-            block.chartConfig?.dateRange?.startMonth ||
-            (availableMonths.length > 0 ? availableMonths[0] : ""),
-          endMonth:
-            block.chartConfig?.dateRange?.endMonth ||
-            (availableMonths.length > 0
-              ? availableMonths[availableMonths.length - 1]
-              : ""),
-        },
-        frequency: "month",
-        groups: getDefaultGroups(),
-      });
-    }, [block, contextFinancialData, editSidebarOpen]);
+        setPreviewData({
+          title: block.title || "GL Account Analysis",
+          description:
+            block.description ||
+            "Compare GL account groups and trends over time",
+          showLegend: block.chartConfig?.showLegend !== false,
+          showGrid: block.chartConfig?.showGrid !== false,
+          dateRange: {
+            startMonth:
+              block.chartConfig?.dateRange?.startMonth ||
+              (availableMonths.length > 0 ? availableMonths[0] : ""),
+            endMonth:
+              block.chartConfig?.dateRange?.endMonth ||
+              (availableMonths.length > 0
+                ? availableMonths[availableMonths.length - 1]
+                : ""),
+          },
+          frequency: "month",
+          groups: getDefaultGroups(),
+        });
+      }
+      prevSidebarOpen.current = editSidebarOpen;
+    }, [editSidebarOpen, block, contextFinancialData]);
 
 
     const handleSaveEdit = () => {
@@ -537,7 +491,10 @@ export default function GLAccountChartBlockComponent({
         title: previewData.title,
         description: previewData.description,
         chartConfig: {
+          ...block.chartConfig,
           chartType: previewData.groups[0]?.chartType || "line",
+          chartColor:
+            previewData.groups[0]?.color || block.chartConfig?.chartColor,
           showLegend: previewData.showLegend,
           showGrid: previewData.showGrid,
           groupsToShow: groupsToSave,
@@ -552,54 +509,6 @@ export default function GLAccountChartBlockComponent({
 
     const handleCancelEdit = () => {
       // Reset to current block state
-      const getChronologicalMonths = () => {
-        if (!contextFinancialData || typeof contextFinancialData !== "object")
-          return [];
-
-        try {
-          return Object.keys(contextFinancialData)
-            .filter((key) => {
-              if (!key || typeof key !== "string") return false;
-              const parts = key.split("-");
-              return (
-                parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]))
-              );
-            })
-            .map((key) => {
-              if (!key || typeof key !== "string") return null;
-              const [monthName, year] = key.split("-");
-              const monthNames = [
-                "january",
-                "february",
-                "march",
-                "april",
-                "may",
-                "june",
-                "july",
-                "august",
-                "september",
-                "october",
-                "november",
-                "december",
-              ];
-              const monthIndex = monthNames.indexOf(monthName.toLowerCase());
-
-              if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
-                return null;
-              }
-
-              const date = new Date(parseInt(year), monthIndex);
-              return { key, date };
-            })
-            .filter((item) => item !== null)
-            .sort((a, b) => a!.date.getTime() - b!.date.getTime())
-            .map((item) => item!.key);
-        } catch (error) {
-          console.warn("Error processing financial data keys:", error);
-          return [];
-        }
-      };
-
       const availableMonths = getChronologicalMonths();
 
       setPreviewData({
@@ -1465,42 +1374,76 @@ export default function GLAccountChartBlockComponent({
       return createPortal(sidebarContent, document.body);
     };
 
-    // Get preview chart config
-    const getPreviewChartConfig = () => {
-      // Debug: Log the data we're working with
-      console.log("=== GL ACCOUNT CHART DEBUG ===");
-      console.log("Context Financial Data:", contextFinancialData);
-      console.log("Accounts Data:", accountsData);
-      console.log("Preview Data Groups:", previewData.groups);
+    const buildChartSectionProps = (
+      groups: GLAccountGroup[],
+      options: {
+        dateRange: { startMonth?: string; endMonth?: string };
+        showLegend: boolean;
+        showGrid: boolean;
+      }
+    ) => {
+      const availableMonths = getChronologicalMonths();
+      const startMonth = options.dateRange?.startMonth ?? "";
+      const endMonth = options.dateRange?.endMonth ?? "";
+      const resolvedRange = {
+        startMonth:
+          startMonth && startMonth.trim() !== ""
+            ? startMonth
+            : availableMonths.length > 0
+            ? availableMonths[0]
+            : "",
+        endMonth:
+          endMonth && endMonth.trim() !== ""
+            ? endMonth
+            : availableMonths.length > 0
+            ? availableMonths[availableMonths.length - 1]
+            : "",
+      };
 
-      const enabledGroups = previewData.groups
-        .filter((g) => g.enabled)
-        .map((g) => ({
-          id: g.id,
-          chartType: g.chartType,
-          color: g.color,
-          label: g.label, // Include the label for display
-        }));
+      const enabledGroups = groups.filter((g) => g.enabled);
+      const formattedGroups = enabledGroups.map((g) => ({
+        id: g.id,
+        chartType: g.chartType,
+        color: g.color,
+        label: g.label,
+      }));
 
-      console.log("Enabled Groups:", enabledGroups);
-
-      // Use the new calculation utility
-      const chartData = calculateChartData(
-        contextFinancialData || {},
-        enabledGroups.map((g) => g.id),
-        previewData.dateRange,
-        accountsData || undefined
-      );
-
-      console.log("Calculated Chart Data:", chartData);
+      const data =
+        formattedGroups.length > 0
+          ? calculateChartData(
+              contextFinancialData || {},
+              formattedGroups.map((g) => g.id),
+              resolvedRange,
+              accountsData || undefined
+            )
+          : [];
 
       return {
-        data: chartData,
-        groups: enabledGroups,
-        showLegend: previewData.showLegend,
-        showGrid: previewData.showGrid,
+        data,
+        groups: formattedGroups,
+        showLegend: options.showLegend,
+        showGrid: options.showGrid,
       };
     };
+
+    const getPreviewChartConfig = () =>
+      buildChartSectionProps(previewData.groups, {
+        dateRange: previewData.dateRange,
+        showLegend: previewData.showLegend,
+        showGrid: previewData.showGrid,
+      });
+
+    const getSavedChartConfig = () =>
+      buildChartSectionProps(getDefaultGroups(), {
+        dateRange:
+          block.chartConfig?.dateRange || { startMonth: "", endMonth: "" },
+        showLegend: block.chartConfig?.showLegend !== false,
+        showGrid: block.chartConfig?.showGrid !== false,
+      });
+
+    const chartSectionConfig = editSidebarOpen
+      ? getPreviewChartConfig()
+      : getSavedChartConfig();
 
     const [expandedSections, setExpandedSections] = useState<
       Record<string, boolean>
@@ -1559,8 +1502,13 @@ export default function GLAccountChartBlockComponent({
             </div>
           ) : (
             <GLAccountChartSection
-              {...getPreviewChartConfig()}
-              title={block.title}
+              {...chartSectionConfig}
+              title={editSidebarOpen ? previewData.title : block.title}
+              description={
+                editSidebarOpen
+                  ? previewData.description
+                  : block.description
+              }
             />
           )}
         </div>
