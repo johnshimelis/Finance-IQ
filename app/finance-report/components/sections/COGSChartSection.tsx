@@ -424,21 +424,6 @@ export default function COGSChartSection({
           disableInteraction={true}
         />
       </div>
-
-      {/* Chart Legend - Custom for COGS */}
-      {chartConfig?.showLegend !== false && chartMetrics.length > 0 && (
-        <div className="flex flex-wrap gap-4 justify-center pt-4 border-t border-gray-100">
-          {chartMetrics.map((metric) => (
-            <div key={metric.id} className="flex items-center gap-2">
-              <div
-                className="w-3 h-3 rounded-full"
-                style={{ backgroundColor: metric.color }}
-              />
-              <span className="text-sm text-foreground">{metric.label}</span>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

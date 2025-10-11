@@ -504,23 +504,6 @@ export default function ExpensesChartSection({
           disableInteraction={true}
         />
       </div>
-
-      {/* Chart Legend - Custom for Expenses */}
-      {chartConfig?.showLegend !== false && chartMetrics.length > 0 && (
-        <div className="flex flex-wrap gap-4 justify-center pt-4 border-t border-gray-100">
-          {chartMetrics.map((metric) => (
-            <div key={metric.id} className="flex items-center gap-2">
-              <div
-                className="w-3 h-3 rounded-full"
-                style={{ backgroundColor: metric.color }}
-              />
-              <span className="text-sm text-foreground">
-                {metric.label}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
     </>
   );
 
@@ -570,39 +553,40 @@ export default function ExpensesChartSection({
 
   // Block mode - with Card wrapper
   return (
-    <Card className="w-full bg-card dark:bg-card border-none shadow-none">
-      <CardHeader className="p-0">
-        <CardTitle
-          className="text-xl font-semibold text-foreground outline-none"
-          contentEditable
-          suppressContentEditableWarning
-          onBlur={(e) =>
-            onContentChange?.(
-              "expensesChartTitle",
-              e.currentTarget.textContent || "Expenses Chart Analysis"
-            )
-          }
-        >
-          {title || "Expenses Chart Analysis"}
-        </CardTitle>
-        <CardDescription
-          className="text-muted-foreground outline-none"
-          contentEditable
-          suppressContentEditableWarning
-          onBlur={(e) =>
-            onContentChange?.(
-              "expensesChartDescription",
-              e.currentTarget.textContent || "Operating expenses trends over time"
-            )
-          }
-        >
-          Operating expenses trends over time
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6 border-none p-0">
-        {/* Shared chart content */}
-        {chartContent}
-      </CardContent>
-    </Card>
+    <div className="w-full space-y-6">
+      <Card className="border-none shadow-none">
+        <CardHeader className="p-0">
+          <CardTitle
+            className="text-xl font-semibold text-foreground outline-none"
+            contentEditable
+            suppressContentEditableWarning
+            onBlur={(e) =>
+              onContentChange?.(
+                "expensesChartTitle",
+                e.currentTarget.textContent || "Expenses Chart Analysis"
+              )
+            }
+          >
+            {title || "Expenses Chart Analysis"}
+          </CardTitle>
+          <CardDescription
+            className="text-muted-foreground outline-none"
+            contentEditable
+            suppressContentEditableWarning
+            onBlur={(e) =>
+              onContentChange?.(
+                "expensesChartDescription",
+                e.currentTarget.textContent || "Operating expenses trends over time"
+              )
+            }
+          >
+            Operating expenses trends over time
+          </CardDescription>
+        </CardHeader>
+      </Card>
+
+      {/* Shared chart content */}
+      {chartContent}
+    </div>
   );
 }

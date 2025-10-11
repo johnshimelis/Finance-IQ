@@ -453,40 +453,6 @@ export default function RevenueChartSection({
               disableInteraction={true}
             />
           </div>
-
-          {/* Summary Cards - Conditional based on showSummary */}
-          {(chartConfig?.showSummary ?? true) && (
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
-                <div className="text-sm text-muted-foreground dark:text-muted-foreground">Revenue</div>
-                <div className="mt-1 text-lg font-semibold" style={{ color: getMetricColor('revenue') }}>
-                  {formatCurrency(summaryValues.revenue, 'USD')}
-                </div>
-              </div>
-              <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
-                <div className="text-sm text-muted-foreground dark:text-muted-foreground">
-                  Gross Profit
-                </div>
-                <div
-                  className="mt-1 text-lg font-semibold"
-                  style={{ color: getMetricColor("grossProfit") }}
-                >
-                  {formatCurrency(summaryValues.grossProfit, "USD")}
-                </div>
-              </div>
-              <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
-                <div className="text-sm text-muted-foreground dark:text-muted-foreground">
-                  Net Profit
-                </div>
-                <div
-                  className="mt-1 text-lg font-semibold"
-                  style={{ color: getMetricColor("netProfit") }}
-                >
-                  {formatCurrency(summaryValues.netProfit, "USD")}
-                </div>
-              </div>
-            </div>
-          )}
         </>
       )}
     </>
@@ -538,8 +504,8 @@ export default function RevenueChartSection({
 
   // Block mode - with Card wrapper
   return (
-    <div className="report-section">
-      <Card className="border-none shadow-none bg-card dark:bg-card">
+    <div className="w-full space-y-6">
+      <Card className="border-none shadow-none">
         <CardHeader className="p-0">
           <CardTitle
             className="text-xl font-semibold text-foreground outline-none"
@@ -568,11 +534,10 @@ export default function RevenueChartSection({
             Revenue growth trends over time
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-0">
-          {/* Shared chart content */}
-          {chartContent}
-        </CardContent>
       </Card>
+
+      {/* Shared chart content */}
+      {chartContent}
     </div>
   );
 }

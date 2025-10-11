@@ -707,7 +707,7 @@ export default function KPIProfitabilityBlockComponent({
         </div>
 
         {/* Content */}
-        <div className="p-6">
+        <div>
           <KPIProfitabilitySection
             title={previewData.title}
             description={previewData.description}

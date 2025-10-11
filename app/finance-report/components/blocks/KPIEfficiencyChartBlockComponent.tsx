@@ -746,11 +746,11 @@ export default function KPIEfficiencyChartBlockComponent({
         draggable
       >
         {/* Content */}
-        <div className="p-6">
+        <div>
           {/* Chart content - directly implemented instead of using KPIEfficiencyChartSection */}
           <div className="space-y-4">
             <div className="space-y-2">
-              <div className="text-2xl font-bold text-foreground">
+              <div className="text-xl font-semibold text-foreground">
                 {canEdit ? (
                   <EditableContent
                     loggedIn={loggedIn}
@@ -761,7 +761,7 @@ export default function KPIEfficiencyChartBlockComponent({
                       const updatedBlock = { ...block, title: value }
                       onUpdate(updatedBlock)
                     }}
-                    className="text-2xl font-bold text-foreground"
+                    className="text-xl font-semibold text-foreground"
                     isTitle={true}
                     richText={false}
                   />
@@ -802,10 +802,10 @@ export default function KPIEfficiencyChartBlockComponent({
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   {hasMixedTypes ? (
-                    <ComposedChart data={rowsToRender}>
-                      {previewData.showGrid && <CartesianGrid strokeDasharray="3 3" />}
-                      <XAxis dataKey="period" />
-                      <YAxis />
+                    <ComposedChart data={rowsToRender} margin={{ top: 8, right: 12, bottom: 8, left: 12 }}>
+                      {previewData.showGrid && <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.4} />}
+                      <XAxis dataKey="period" tick={{ fontSize: 10 }} tickMargin={6} interval="preserveStartEnd" />
+                      <YAxis tick={{ fontSize: 10 }} tickMargin={8} tickCount={5} />
                       <Tooltip content={<CustomTooltip />} />
                       {previewData.showLegend && <Legend />}
                       {enabledMetrics.map((metricId) => {
@@ -854,10 +854,10 @@ export default function KPIEfficiencyChartBlockComponent({
 
                       if (chartType === 'bar') {
                         return (
-                          <BarChart data={rowsToRender}>
-                            {previewData.showGrid && <CartesianGrid strokeDasharray="3 3" />}
-                            <XAxis dataKey="period" />
-                            <YAxis />
+                          <BarChart data={rowsToRender} margin={{ top: 8, right: 12, bottom: 8, left: 12 }}>
+                            {previewData.showGrid && <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.4} />}
+                            <XAxis dataKey="period" tick={{ fontSize: 10 }} tickMargin={6} interval="preserveStartEnd" />
+                            <YAxis tick={{ fontSize: 10 }} tickMargin={8} tickCount={5} />
                             <Tooltip content={<CustomTooltip />} />
                             {previewData.showLegend && <Legend />}
                             {enabledMetrics.map((metricId) => {
@@ -875,10 +875,10 @@ export default function KPIEfficiencyChartBlockComponent({
                         )
                       } else if (chartType === 'area') {
                         return (
-                          <AreaChart data={rowsToRender}>
-                            {previewData.showGrid && <CartesianGrid strokeDasharray="3 3" />}
-                            <XAxis dataKey="period" />
-                            <YAxis />
+                          <AreaChart data={rowsToRender} margin={{ top: 8, right: 12, bottom: 8, left: 12 }}>
+                            {previewData.showGrid && <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.4} />}
+                            <XAxis dataKey="period" tick={{ fontSize: 10 }} tickMargin={6} interval="preserveStartEnd" />
+                            <YAxis tick={{ fontSize: 10 }} tickMargin={8} tickCount={5} />
                             <Tooltip content={<CustomTooltip />} />
                             {previewData.showLegend && <Legend />}
                             {enabledMetrics.map((metricId) => {
@@ -900,10 +900,10 @@ export default function KPIEfficiencyChartBlockComponent({
                         )
                       } else {
                         return (
-                          <LineChart data={rowsToRender}>
-                            {previewData.showGrid && <CartesianGrid strokeDasharray="3 3" />}
-                            <XAxis dataKey="period" />
-                            <YAxis />
+                          <LineChart data={rowsToRender} margin={{ top: 8, right: 12, bottom: 8, left: 12 }}>
+                            {previewData.showGrid && <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.4} />}
+                            <XAxis dataKey="period" tick={{ fontSize: 10 }} tickMargin={6} interval="preserveStartEnd" />
+                            <YAxis tick={{ fontSize: 10 }} tickMargin={8} tickCount={5} />
                             <Tooltip content={<CustomTooltip />} />
                             {previewData.showLegend && <Legend />}
                             {enabledMetrics.map((metricId) => {
@@ -916,7 +916,7 @@ export default function KPIEfficiencyChartBlockComponent({
                                   stroke={config.color}
                                   name={metricLabels[metricId] || metricId}
                                   strokeWidth={2}
-                                  dot={{ r: 4 }}
+                                  dot={{ r: 3 }}
                                 />
                               )
                             })}

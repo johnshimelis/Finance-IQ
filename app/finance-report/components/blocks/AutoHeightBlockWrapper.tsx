@@ -104,14 +104,23 @@ export const AutoHeightBlockWrapper: React.FC<AutoHeightBlockWrapperProps> = ({
     ];
 
     if (chartTypes.includes(block.type)) {
-      return { minHeight: 2, maxHeight: 18 };
+      // Charts can need more space when legends/tooltips are enabled
+      return { minHeight: 2, maxHeight: 24 };
     }
     if (tableTypes.includes(block.type)) {
       // Cash flow needs more height due to expandable sections
       if (block.type === "cashFlow") {
         return { minHeight: 2, maxHeight: 35 };
       }
-      return { minHeight: 2, maxHeight: 20 };
+      // KPI tables can be very tall (many rows/months)
+      if (
+        block.type === "kpiProfitabilityTable" ||
+        block.type === "kpiLiquidityTable" ||
+        block.type === "kpiEfficiencyTable"
+      ) {
+        return { minHeight: 2, maxHeight: 36 };
+      }
+      return { minHeight: 2, maxHeight: 24 };
     }
     if (block.type === "columnWrapper") {
       return { minHeight: 2, maxHeight: 12 };

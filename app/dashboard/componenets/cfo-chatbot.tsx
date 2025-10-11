@@ -1788,62 +1788,41 @@ I have access to your synced financial data. Ask me anything about your finances
                         </div>
 
                         {/* Action buttons */}
-                        {editingMessageId !== message.id && (
+                        {editingMessageId !== message.id && message.role === "assistant" && (
                           <div className="flex items-center gap-1 ml-2">
-                            {message.role === "assistant" ? (
-                              <>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() =>
-                                    handleCopyToClipboard(
-                                      message.content,
-                                      message.id
-                                    )
-                                  }
-                                  className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200"
-                                >
-                                  {copiedMessageId === message.id ? (
-                                    <>
-                                      <Check className="h-3 w-3 mr-1" />
-                                      <span className="text-xs">Copied!</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Copy className="h-3 w-3 mr-1" />
-                                      <span className="text-xs">Copy</span>
-                                    </>
-                                  )}
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => retryMessage(message.id)}
-                                  disabled={isLoading || isStreaming}
-                                  className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200 disabled:opacity-50"
-                                >
-                                  <RotateCcw className="h-3 w-3 mr-1" />
-                                  <span className="text-xs">Retry</span>
-                                </Button>
-                              </>
-                            ) : (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() =>
-                                  editUserMessage(message.id, message.content)
-                                }
-                                disabled={
-                                  isLoading ||
-                                  isStreaming ||
-                                  editingMessageId !== null
-                                }
-                                className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200 disabled:opacity-50"
-                              >
-                                <Edit2 className="h-3 w-3 mr-1" />
-                                <span className="text-xs">Edit</span>
-                              </Button>
-                            )}
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                handleCopyToClipboard(
+                                  message.content,
+                                  message.id
+                                )
+                              }
+                              className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200"
+                            >
+                              {copiedMessageId === message.id ? (
+                                <>
+                                  <Check className="h-3 w-3 mr-1" />
+                                  <span className="text-xs">Copied!</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="h-3 w-3 mr-1" />
+                                  <span className="text-xs">Copy</span>
+                                </>
+                              )}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => retryMessage(message.id)}
+                              disabled={isLoading || isStreaming}
+                              className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200 disabled:opacity-50"
+                            >
+                              <RotateCcw className="h-3 w-3 mr-1" />
+                              <span className="text-xs">Retry</span>
+                            </Button>
                           </div>
                         )}
                       </div>
@@ -1943,14 +1922,6 @@ I have access to your synced financial data. Ask me anything about your finances
                         Math.min(target.scrollHeight, 128) + "px";
                     }}
                   />
-                  {/* TEST BUTTON - Remove after testing */}
-                  <Button
-                    onClick={testBlocks}
-                    className="w-8 h-8 sm:w-10 sm:h-10 p-0 mr-2 bg-green-600 text-white rounded-xl hover:bg-green-700 flex items-center justify-center transition-all duration-200 mb-1"
-                    title="Test Blocks"
-                  >
-                    🧪
-                  </Button>
                   <Button
                     onClick={sendMessage}
                     disabled={!input.trim() || isLoading || isStreaming}

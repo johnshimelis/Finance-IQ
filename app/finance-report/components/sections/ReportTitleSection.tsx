@@ -1128,100 +1128,10 @@ export default function ReportTitleSection({
                 >
                   Period:
                 </span>
-                
-                <div className="relative date-picker-container">
-                <div
-                  className="text-lg font-semibold text-foreground border-b-2 border-dashed border-gray-400 hover:border-[#0074C7] cursor-pointer transition-colors duration-200 inline-block"
-                  onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
-                >
+
+                <div className="text-lg font-semibold text-foreground inline-block">
                   {getSelectedPeriodText()}
                 </div>
-                
-                {/* Date Picker dropdown */}
-                { isDatePickerOpen && loggedIn && permissions?.canEdit && (
-                  <div className="absolute top-full right-0 mt-1 bg-background border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
-                    {/* View toggle */}
-                    <div className="flex border-b border-border">
-                      <button
-                        className={cn(
-                          "flex-1 py-1.5 text-xs",
-                          pendingPeriod.viewMode === 'monthly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
-                        )}
-                        onClick={() => handleViewModeChange('monthly')}
-                      >
-                        Monthly View
-                      </button>
-                      <button
-                        className={cn(
-                          "flex-1 py-1.5 text-xs",
-                          pendingPeriod.viewMode === 'quarterly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
-                        )}
-                        onClick={() => handleViewModeChange('quarterly')}
-                      >
-                        Quarterly View   
-                      </button>
-                    </div>
-                    
-                    {/* Selection area */}
-                    <div className="flex">
-                      {/* Year selection (left column) */}
-                      <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
-                        {availableYears.map((yearVal) => (
-                          <div 
-                            key={yearVal}
-                            onClick={() => handleYearChange(yearVal.toString())}
-                            className={cn(
-                              "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
-                              parseInt(pendingPeriod.year) === yearVal && "bg-[#0074C7]/10 relative"
-                            )}
-                          >
-                            {parseInt(pendingPeriod.year) === yearVal && (
-                              <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7]"></div>
-                            )}
-                            <span>{yearVal}</span>
-                          </div>
-                        ))}
-                      </div>
-                      
-                      {/* Month/Quarter selection (right column) */}
-                      <div className="w-[65%] py-1">
-                        {pendingPeriod.viewMode === 'monthly' ? (
-                          <div className="grid grid-cols-3 gap-0.5">
-                            {renderMonthOptions()}
-                          </div>
-                        ) : (
-                          <div className="grid grid-cols-2 gap-1 p-1">
-                            {[1, 2, 3, 4].map((q) => {
-                              // Check if quarter is in range
-                              const inRange = isQuarterInRange(q, pendingPeriod.year)
-                              
-                              return (
-                                <div 
-                                  key={q}
-                                  onClick={() => {
-                                    if (inRange) {
-                                      handleQuarterChange(q as 1 | 2 | 3 | 4)
-                                    }
-                                  }}
-                                  className={cn(
-                                    "py-2 px-2 text-center text-xs rounded",
-                                    inRange ? "cursor-pointer" : "cursor-not-allowed opacity-40",
-                                    pendingPeriod.activeQuarter === q ? "bg-[#0074C7]/10" : inRange ? "hover:bg-muted" : ""
-                                  )}
-                                >
-                                  {getQuarterName(q)}
-                                </div>
-                              )
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-
               </div>
 
 

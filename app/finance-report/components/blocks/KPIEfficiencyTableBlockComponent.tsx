@@ -607,7 +607,7 @@ export default function KPIEfficiencyTableBlockComponent({
   return (
     <>
       <div
-        className={`group relative rounded-lg bg-white transition-all duration-200 p-6 ${isSelected ? 'ring-2 ring-blue-500' : ''
+        className={`group relative rounded-lg bg-white transition-all duration-200${isSelected ? 'ring-2 ring-blue-500' : ''
           } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}
         onDragStart={onDragStart}
@@ -621,7 +621,7 @@ export default function KPIEfficiencyTableBlockComponent({
         <div className="space-y-6">
           {/* Header Section */}
           <div className="space-y-2">
-            <div className="text-2xl font-bold text-foreground">
+            <div className="text-xl font-semibold text-foreground">
               {canEdit ? (
                 <EditableContent
                   loggedIn={loggedIn}
@@ -632,7 +632,7 @@ export default function KPIEfficiencyTableBlockComponent({
                     const updatedBlock = { ...block, title: value }
                     onUpdate(updatedBlock)
                   }}
-                  className="text-2xl font-bold text-foreground"
+                  className="text-xl font-semibold text-foreground"
                   isTitle={true}
                   richText={false}
                 />

@@ -331,7 +331,7 @@ export default function KPIProfitabilityTableSection({
   const enabledMetrics = tableConfig.metricsToShow || ['revenue', 'grossProfit', 'operatingProfit', 'grossProfitMargin', 'operatingProfitMargin']
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2">
       {/* Header Section */}
       {/* <div className="text-center space-y-4">
         <div className="flex items-center justify-center space-x-2">
@@ -367,7 +367,7 @@ export default function KPIProfitabilityTableSection({
               Detailed profitability metrics by period
             </CardDescription>
           </CardHeader> */}
-          <CardContent>
+          <CardContent className="pt-0">
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-muted">

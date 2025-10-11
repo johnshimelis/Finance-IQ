@@ -797,7 +797,7 @@ export default function KPILiquidityChartBlockComponent({
         draggable
       >
         {/* Content */}
-        <div className="p-6">
+        <div>
           <KPILiquidityChartSection
             loggedIn={loggedIn}
             canEdit={canEdit || false}

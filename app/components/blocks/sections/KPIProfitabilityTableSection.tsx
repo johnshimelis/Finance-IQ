@@ -333,17 +333,17 @@ export default function KPIProfitabilityTableSection({
   const enabledMetrics = tableConfig.metricsToShow || ['revenue', 'grossProfit', 'operatingProfit', 'grossProfitMargin', 'operatingProfitMargin']
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2">
       {/* Header Section */}
       <div className="space-y-2">
-        <div className="text-2xl font-bold text-foreground">
+        <div className="text-xl font-semibold text-foreground">
           {canEdit ? (
             <EditableContent
               loggedIn={loggedIn}
               canEdit={canEdit}
               initialValue={title}
               onSave={(value: string) => onContentChange('kpiProfitabilityTableTitle', value)}
-              className="text-2xl font-bold text-foreground"
+              className="text-xl font-semibold text-foreground"
               isTitle={true}
               richText={false}
             />
@@ -373,7 +373,7 @@ export default function KPIProfitabilityTableSection({
       {/* Data Table */}
       {tableConfig.showTable !== false && (
         <Card>
-          <CardContent className="pt-6">
+          <CardContent className="pt-0">
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-muted">
