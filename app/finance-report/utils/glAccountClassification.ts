@@ -1,5 +1,6 @@
 import { formatCurrency } from '@/lib/utils';
 
+
 // Classification rules with normal balance for sign inference - exactly matching IncomeStatementSection.tsx
 export const classificationRules = [
   { name: 'Income', abbreviation: 'INC', netSuiteType: 'Income', isDefault: true, normalBalance: 'Credit' },

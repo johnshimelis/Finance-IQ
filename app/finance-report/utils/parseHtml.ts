@@ -6,6 +6,7 @@ export interface TextSegment {
   strikethrough: boolean
 }
 
+
 export function parseHtmlContent(html: string) {
   // First handle lists separately
   const listRegex = /<ul><li>([\s\S]*?)<\/li><\/ul>/g

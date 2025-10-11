@@ -1,6 +1,7 @@
 import { type ViewMode } from '../components/DatePicker'
 import { format } from 'date-fns'
 
+
 // Types for financial data
 export interface FinancialData {
   cashFlow: CashFlowData[]

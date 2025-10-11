@@ -747,15 +747,8 @@ function FormattedMessage({
             ) : section.type === "chart" ? (
               <div className="my-4 w-full">
                 {(() => {
-                  console.group(
-                    `🎨 Rendering Chart: ${section.chartRequest.chartType}`
-                  );
-                  console.log("📊 Chart request:", section.chartRequest);
-                  console.log("🎯 Demo mode:", demoMode);
-                  console.log("👤 User query:", userQuery);
-                  console.log("📅 Available months:", availableMonths);
-                  console.log("⏰ Extracted period:", extractedPeriod);
-
+             
+                
                   try {
                     const chart = ChartFactory.createChart(
                       section.chartRequest,
@@ -764,12 +757,8 @@ function FormattedMessage({
                       availableMonths,
                       extractedPeriod
                     );
-                    console.log("✅ Chart created successfully:", !!chart);
-                    console.groupEnd();
                     return chart;
                   } catch (error) {
-                    console.error("❌ Chart creation failed:", error);
-                    console.groupEnd();
                     return (
                       <div className="text-red-500">
                         Chart creation failed:{" "}
@@ -782,34 +771,17 @@ function FormattedMessage({
             ) : section.type === "dashboard" ? (
               <div className="my-4 w-full">
                 {(() => {
-                  console.group(
-                    `🎨 Rendering Dashboard: ${section.dashboardRequest.kpiGroups.join(
-                      ", "
-                    )}`
-                  );
-                  console.log(
-                    "📈 Dashboard request:",
-                    section.dashboardRequest
-                  );
-                  console.log("🎯 Demo mode:", demoMode);
-                  console.log("👤 User query:", userQuery);
-                  console.log("📅 Available months:", availableMonths);
-                  console.log("⏰ Extracted period:", extractedPeriod);
+                 ;
 
                   try {
                     const dashboard = ChartFactory.createDashboard(
                       section.dashboardRequest,
                       demoMode
                     );
-                    console.log(
-                      "✅ Dashboard created successfully:",
-                      !!dashboard
-                    );
-                    console.groupEnd();
+                   
                     return dashboard;
                   } catch (error) {
-                    console.error("❌ Dashboard creation failed:", error);
-                    console.groupEnd();
+                   
                     return (
                       <div className="text-red-500">
                         Dashboard creation failed:{" "}
@@ -872,7 +844,12 @@ export default function CFOChatbot() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Get NetSuite instance context
-  const { selectedInstance } = useNetSuiteInstance();
+  const { selectedInstance, loading: instanceLoading, instances } = useNetSuiteInstance();
+  
+ 
+  // Additional debugging for localStorage
+  const storedInstanceId = localStorage.getItem("selectedNetSuiteInstanceId");
+  console.log('🔍 CFO Chatbot - storedInstanceId from localStorage:', storedInstanceId);
 
   // Check if we're in demo mode
   const isDemoMode = selectedInstance?.id === "demo-instance";
@@ -1026,6 +1003,7 @@ I have access to your synced financial data. Ask me anything about your finances
       // Re-send the request with the conversation history up to the user message
       const conversationHistory = messagesUpToUser.slice(0, -1); // Exclude the user message we're retrying
 
+      // EXACT SAME LOGIC AS sendMessage function
       const response = await fetch("/api/cfo-chat", {
         method: "POST",
         headers: {
@@ -1034,6 +1012,7 @@ I have access to your synced financial data. Ask me anything about your finances
         body: JSON.stringify({
           message: userMessage.content,
           conversationHistory: conversationHistory,
+          instanceId: selectedInstance?.id // Hardcoded fallback
         }),
       });
 
@@ -1411,43 +1390,43 @@ I have access to your synced financial data. Ask me anything about your finances
   };
 
   // TEST FUNCTION - Shows all blocks without API call
-  const testBlocks = () => {
-    const testMessage: Message = {
-      id: Date.now().toString(),
-      role: "assistant",
-      content: "Here are all available dashboard blocks:",
-      timestamp: new Date(),
-      functionCalls: [
-        // KPI Tables
-        { functionName: "generate_chart", args: { chartType: "kpi_profitability_table", customTitle: "Profitability KPIs Table" }},
-        { functionName: "generate_chart", args: { chartType: "kpi_liquidity_table", customTitle: "Liquidity KPIs Table" }},
-        { functionName: "generate_chart", args: { chartType: "kpi_efficiency_table", customTitle: "Efficiency KPIs Table" }},
-        { functionName: "generate_chart", args: { chartType: "kpi_results", customTitle: "KPI Results" }},
-        // KPI Charts
-        { functionName: "generate_chart", args: { chartType: "profitability", customTitle: "Profitability Chart" }},
-        { functionName: "generate_chart", args: { chartType: "liquidity", customTitle: "Liquidity Chart" }},
-        { functionName: "generate_chart", args: { chartType: "efficiency", customTitle: "Efficiency Chart" }},
-        // Financial Charts
-        { functionName: "generate_chart", args: { chartType: "revenue", customTitle: "Revenue Chart" }},
-        { functionName: "generate_chart", args: { chartType: "cogs", customTitle: "COGS Chart" }},
-        { functionName: "generate_chart", args: { chartType: "expenses", customTitle: "Expenses Chart" }},
-        { functionName: "generate_chart", args: { chartType: "profitability_graph", customTitle: "Profitability Graph" }},
-        // Financial Statements
-        { functionName: "generate_chart", args: { chartType: "income_statement", customTitle: "Income Statement" }},
-        { functionName: "generate_chart", args: { chartType: "balance_sheet_statement", customTitle: "Balance Sheet" }},
-        { functionName: "generate_chart", args: { chartType: "cash_flow_statement", customTitle: "Cash Flow Statement" }},
-        // KPI Cards
-        { functionName: "generate_chart", args: { chartType: "total_revenue_card", customTitle: "Total Revenue" }},
-        { functionName: "generate_chart", args: { chartType: "gross_profit_margin_card", customTitle: "Gross Profit Margin" }},
-        { functionName: "generate_chart", args: { chartType: "cash_on_hand_card", customTitle: "Cash on Hand" }},
-        // Other Blocks
-        { functionName: "generate_chart", args: { chartType: "metrics_group", customTitle: "Metrics Group" }},
-        { functionName: "generate_chart", args: { chartType: "quarterly_table", customTitle: "Quarterly Table" }},
-        { functionName: "generate_chart", args: { chartType: "gl_account_chart", customTitle: "GL Account Chart" }},
-      ]
-    };
-    setMessages((prev) => [...prev, testMessage]);
-  };
+  // const testBlocks = () => {
+  //   const testMessage: Message = {
+  //     id: Date.now().toString(),
+  //     role: "assistant",
+  //     content: "Here are all available dashboard blocks:",
+  //     timestamp: new Date(),
+  //     functionCalls: [
+  //       // KPI Tables
+  //       { functionName: "generate_chart", args: { chartType: "kpi_profitability_table", customTitle: "Profitability KPIs Table" }},
+  //       { functionName: "generate_chart", args: { chartType: "kpi_liquidity_table", customTitle: "Liquidity KPIs Table" }},
+  //       { functionName: "generate_chart", args: { chartType: "kpi_efficiency_table", customTitle: "Efficiency KPIs Table" }},
+  //       { functionName: "generate_chart", args: { chartType: "kpi_results", customTitle: "KPI Results" }},
+  //       // KPI Charts
+  //       { functionName: "generate_chart", args: { chartType: "profitability", customTitle: "Profitability Chart" }},
+  //       { functionName: "generate_chart", args: { chartType: "liquidity", customTitle: "Liquidity Chart" }},
+  //       { functionName: "generate_chart", args: { chartType: "efficiency", customTitle: "Efficiency Chart" }},
+  //       // Financial Charts
+  //       { functionName: "generate_chart", args: { chartType: "revenue", customTitle: "Revenue Chart" }},
+  //       { functionName: "generate_chart", args: { chartType: "cogs", customTitle: "COGS Chart" }},
+  //       { functionName: "generate_chart", args: { chartType: "expenses", customTitle: "Expenses Chart" }},
+  //       { functionName: "generate_chart", args: { chartType: "profitability_graph", customTitle: "Profitability Graph" }},
+  //       // Financial Statements
+  //       { functionName: "generate_chart", args: { chartType: "income_statement", customTitle: "Income Statement" }},
+  //       { functionName: "generate_chart", args: { chartType: "balance_sheet_statement", customTitle: "Balance Sheet" }},
+  //       { functionName: "generate_chart", args: { chartType: "cash_flow_statement", customTitle: "Cash Flow Statement" }},
+  //       // KPI Cards
+  //       { functionName: "generate_chart", args: { chartType: "total_revenue_card", customTitle: "Total Revenue" }},
+  //       { functionName: "generate_chart", args: { chartType: "gross_profit_margin_card", customTitle: "Gross Profit Margin" }},
+  //       { functionName: "generate_chart", args: { chartType: "cash_on_hand_card", customTitle: "Cash on Hand" }},
+  //       // Other Blocks
+  //       { functionName: "generate_chart", args: { chartType: "metrics_group", customTitle: "Metrics Group" }},
+  //       { functionName: "generate_chart", args: { chartType: "quarterly_table", customTitle: "Quarterly Table" }},
+  //       { functionName: "generate_chart", args: { chartType: "gl_account_chart", customTitle: "GL Account Chart" }},
+  //     ]
+  //   };
+  //   setMessages((prev) => [...prev, testMessage]);
+  // };
 
   const sendMessage = async () => {
     if (!input.trim() || isLoading || isStreaming) return;
@@ -1464,6 +1443,15 @@ I have access to your synced financial data. Ask me anything about your finances
     setIsLoading(true);
 
     try {
+      // Get instance ID with fallback - use netsuite_company as the instance ID
+      let instanceId = selectedInstance?.id;
+      
+    
+      
+      console.log('🔍 CFO Chatbot - Final instanceId:', instanceId);
+      
+   
+      
       const response = await fetch("/api/cfo-chat", {
         method: "POST",
         headers: {
@@ -1472,6 +1460,7 @@ I have access to your synced financial data. Ask me anything about your finances
         body: JSON.stringify({
           message: input,
           conversationHistory: messages,
+          instanceId: selectedInstance?.id,
         }),
       });
 
@@ -1790,39 +1779,63 @@ I have access to your synced financial data. Ask me anything about your finances
                         {/* Action buttons */}
                         {editingMessageId !== message.id && message.role === "assistant" && (
                           <div className="flex items-center gap-1 ml-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() =>
-                                handleCopyToClipboard(
-                                  message.content,
-                                  message.id
-                                )
-                              }
-                              className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200"
-                            >
-                              {copiedMessageId === message.id ? (
-                                <>
-                                  <Check className="h-3 w-3 mr-1" />
-                                  <span className="text-xs">Copied!</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Copy className="h-3 w-3 mr-1" />
-                                  <span className="text-xs">Copy</span>
-                                </>
-                              )}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => retryMessage(message.id)}
-                              disabled={isLoading || isStreaming}
-                              className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200 disabled:opacity-50"
-                            >
-                              <RotateCcw className="h-3 w-3 mr-1" />
-                              <span className="text-xs">Retry</span>
-                            </Button>
+                            {message.role === "assistant" ? (
+                              <>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() =>
+                                    handleCopyToClipboard(
+                                      message.content,
+                                      message.id
+                                    )
+                                  }
+                                  className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200"
+                                >
+                                  {copiedMessageId === message.id ? (
+                                    <>
+                                      <Check className="h-3 w-3 mr-1" />
+                                      <span className="text-xs">Copied!</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy className="h-3 w-3 mr-1" />
+                                      <span className="text-xs">Copy</span>
+                                    </>
+                                  )}
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    console.log('🔍 RETRY BUTTON CLICKED!', message.id);
+                                    retryMessage(message.id);
+                                  }}
+                                  disabled={isLoading || isStreaming}
+                                  className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200 disabled:opacity-50"
+                                >
+                                  <RotateCcw className="h-3 w-3 mr-1" />
+                                  <span className="text-xs">Retry</span>
+                                </Button>
+                              </>
+                            ) : (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() =>
+                                  editUserMessage(message.id, message.content)
+                                }
+                                disabled={
+                                  isLoading ||
+                                  isStreaming ||
+                                  editingMessageId !== null
+                                }
+                                className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-200 disabled:opacity-50"
+                              >
+                                <Edit2 className="h-3 w-3 mr-1" />
+                                <span className="text-xs">Edit</span>
+                              </Button>
+                            )}
                           </div>
                         )}
                       </div>
@@ -1922,6 +1935,14 @@ I have access to your synced financial data. Ask me anything about your finances
                         Math.min(target.scrollHeight, 128) + "px";
                     }}
                   />
+                  {/* TEST BUTTON - Remove after testing */}
+                  {/* <Button
+                    onClick={testBlocks}
+                    className="w-8 h-8 sm:w-10 sm:h-10 p-0 mr-2 bg-green-600 text-white rounded-xl hover:bg-green-700 flex items-center justify-center transition-all duration-200 mb-1"
+                    title="Test Blocks"
+                  >
+                    🧪
+                  </Button> */}
                   <Button
                     onClick={sendMessage}
                     disabled={!input.trim() || isLoading || isStreaming}
