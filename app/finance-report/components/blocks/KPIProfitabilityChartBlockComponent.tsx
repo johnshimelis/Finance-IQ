@@ -95,7 +95,6 @@ export default function KPIProfitabilityChartBlockComponent({
   loggedIn = true
 }: KPIProfitabilityChartBlockComponentProps) {
   const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false)
-  console.log('KPIProfitabilityChartBlockComponent')
 
   // Get financial data context at the top level
   const { financialData: contextFinancialData } = useFinanceData()
@@ -388,13 +387,11 @@ export default function KPIProfitabilityChartBlockComponent({
   // Ensure data is saved to the block when it's first created and has no saved data
   React.useEffect(() => {
     if (block.chartData && block.chartData.length > 0) {
-      console.log('KPI Profitability Chart: Block already has saved data:', block.chartData.length, 'data points')
       return;
     }
     
     // If no saved data, trigger a data update to initialize the block
     if (contextFinancialData && Object.keys(contextFinancialData).length > 0) {
-      console.log('KPI Profitability Chart: Initializing block with calculated data')
       // The section will calculate and send data via handleDataUpdate
     }
   }, [block.chartData, contextFinancialData])
@@ -411,13 +408,10 @@ export default function KPIProfitabilityChartBlockComponent({
     // For owners: use new data if available, otherwise fall back to saved data
     // For invited users: always use saved data since they don't have financial data access
     if (isOwner && hasFinancialData) {
-      console.log('KPI Profitability Chart: Using calculated data for new period');
       return null; // Let the section calculate new data
     } else if (hasSavedData) {
-      console.log('KPI Profitability Chart: Using saved data');
       return block.chartData;
     } else {
-      console.log('KPI Profitability Chart: No data available');
       return null; // Let the section calculate new data
     }
   }, [block.chartData, permissions, contextFinancialData]);

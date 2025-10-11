@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { COGSChartBlock } from "@/app/components/blocks/types/blocks";
 import { Button } from "@/components/ui/button";
@@ -148,6 +148,9 @@ export default function COGSChartBlockComponent({
   // Use prop data in standalone mode, context data in block mode
   const financialData = mode === 'standalone' ? propFinancialData : contextFinancialData;
 
+  // Track previous sidebar state to detect opening
+  const prevSidebarOpen = useRef(false);
+
   // Initialize with default COGS metrics - all 2 metrics enabled with different colors and line charts
   const getDefaultMetrics = () => [
     {
@@ -155,8 +158,11 @@ export default function COGSChartBlockComponent({
       label: "Total COGS",
       enabled: block?.chartConfig?.metricsToShow?.includes("cogs") !== false,
       chartType: (block?.chartConfig?.metricsConfig?.cogs?.chartType ||
+        block?.chartConfig?.chartType ||
         "line") as "line" | "bar" | "area",
-      color: block?.chartConfig?.metricsConfig?.cogs?.color || "#ef4444",
+      color: block?.chartConfig?.metricsConfig?.cogs?.color ||
+        block?.chartConfig?.chartColor ||
+        "#ef4444",
     },
     {
       id: "cogsPercentage",
@@ -164,9 +170,12 @@ export default function COGSChartBlockComponent({
       enabled:
         block?.chartConfig?.metricsToShow?.includes("cogsPercentage") !== false,
       chartType: (block?.chartConfig?.metricsConfig?.cogsPercentage?.chartType ||
+        block?.chartConfig?.chartType ||
         "line") as "line" | "bar" | "area",
       color:
-        block?.chartConfig?.metricsConfig?.cogsPercentage?.color || "#f97316",
+        block?.chartConfig?.metricsConfig?.cogsPercentage?.color ||
+        block?.chartConfig?.chartColor ||
+        "#f97316",
     },
   ];
 
@@ -250,79 +259,82 @@ export default function COGSChartBlockComponent({
     ? onEditSidebarChange
     : setLocalEditSidebarOpen;
 
-  // Update preview data when block changes or when contextFinancialData changes
+  // Update preview data when sidebar opens (sync with block)
   useEffect(() => {
-    if (editSidebarOpen) return;
-    // Get chronologically sorted months for proper date range
-    const getChronologicalMonths = () => {
-      if (!contextFinancialData) return [];
+    // Only sync when sidebar transitions from closed to open
+    if (editSidebarOpen && !prevSidebarOpen.current) {
+      // Get chronologically sorted months for proper date range
+      const getChronologicalMonths = () => {
+        if (!contextFinancialData) return [];
 
-      return Object.keys(contextFinancialData)
-        .filter((key) => {
-          const parts = key.split("-");
-          return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]));
-        })
-        .map((key) => {
-          const [monthName, year] = key.split("-");
-          const monthNames = [
-            "january",
-            "february",
-            "march",
-            "april",
-            "may",
-            "june",
-            "july",
-            "august",
-            "september",
-            "october",
-            "november",
-            "december",
-          ];
-          const monthIndex = monthNames.indexOf(monthName.toLowerCase());
+        return Object.keys(contextFinancialData)
+          .filter((key) => {
+            const parts = key.split("-");
+            return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]));
+          })
+          .map((key) => {
+            const [monthName, year] = key.split("-");
+            const monthNames = [
+              "january",
+              "february",
+              "march",
+              "april",
+              "may",
+              "june",
+              "july",
+              "august",
+              "september",
+              "october",
+              "november",
+              "december",
+            ];
+            const monthIndex = monthNames.indexOf(monthName.toLowerCase());
 
-          if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
-            return null;
-          }
+            if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
+              return null;
+            }
 
-          const date = new Date(parseInt(year), monthIndex);
-          return { key, date };
-        })
-        .filter((item) => item !== null)
-        .sort((a, b) => a!.date.getTime() - b!.date.getTime())
-        .map((item) => item!.key);
-    };
+            const date = new Date(parseInt(year), monthIndex);
+            return { key, date };
+          })
+          .filter((item) => item !== null)
+          .sort((a, b) => a!.date.getTime() - b!.date.getTime())
+          .map((item) => item!.key);
+      };
 
-    const availableMonths = getChronologicalMonths();
+      const availableMonths = getChronologicalMonths();
 
-    setPreviewData({
-      title: block?.title || "Cost of Goods Sold Analysis",
-      description:
-        block?.description ||
-        "Track COGS trends, components, and efficiency over time",
-      showLegend: block?.chartConfig?.showLegend !== false,
-      showGrid: block?.chartConfig?.showGrid !== false,
-      showSummary: block?.chartConfig?.showSummary !== false,
-      dateRange: {
-        // Always default to full range unless specifically set by user
-        startMonth:
-          block?.chartConfig?.dateRange?.startMonth &&
-          block.chartConfig.dateRange.startMonth !== ""
-            ? block.chartConfig.dateRange.startMonth
-            : availableMonths.length > 0
-            ? availableMonths[0]
-            : "",
-        endMonth:
-          block?.chartConfig?.dateRange?.endMonth &&
-          block.chartConfig.dateRange.endMonth !== ""
-            ? block.chartConfig.dateRange.endMonth
-            : availableMonths.length > 0
-            ? availableMonths[availableMonths.length - 1]
-            : "",
-      },
-      frequency: "month",
-      metrics: getDefaultMetrics(),
-    });
-  }, [block, contextFinancialData, editSidebarOpen]);
+      setPreviewData({
+        title: block?.title || "Cost of Goods Sold Analysis",
+        description:
+          block?.description ||
+          "Track COGS trends, components, and efficiency over time",
+        showLegend: block?.chartConfig?.showLegend !== false,
+        showGrid: block?.chartConfig?.showGrid !== false,
+        showSummary: block?.chartConfig?.showSummary !== false,
+        dateRange: {
+          // Always default to full range unless specifically set by user
+          startMonth:
+            block?.chartConfig?.dateRange?.startMonth &&
+            block.chartConfig.dateRange.startMonth !== ""
+              ? block.chartConfig.dateRange.startMonth
+              : availableMonths.length > 0
+              ? availableMonths[0]
+              : "",
+          endMonth:
+            block?.chartConfig?.dateRange?.endMonth &&
+            block.chartConfig.dateRange.endMonth !== ""
+              ? block.chartConfig.dateRange.endMonth
+              : availableMonths.length > 0
+              ? availableMonths[availableMonths.length - 1]
+              : "",
+        },
+        frequency: "month",
+        metrics: getDefaultMetrics(),
+      });
+    }
+    prevSidebarOpen.current = editSidebarOpen;
+  }, [editSidebarOpen, block, contextFinancialData]);
 
 
   const handleSaveEdit = () => {

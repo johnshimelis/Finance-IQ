@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { RevenueChartBlock } from '@/app/components/blocks/types/blocks'
 import { Button } from '@/components/ui/button'
@@ -128,28 +128,40 @@ export default function RevenueChartBlockComponent({
   // Use prop data in standalone mode, context data in block mode
   const financialData = mode === 'standalone' ? propFinancialData : contextFinancialData
 
-  // Initialize with default values - all 3 metrics enabled with different yellowish colors and line charts
+  // Track previous sidebar state to detect opening
+  const prevSidebarOpen = useRef(false);
+
+  // Initialize with default values - all 3 metrics enabled with section's default colors
   const getDefaultMetrics = () => [
     {
       id: 'revenue',
       label: 'Revenue + Rolling average',
       enabled: block?.chartConfig?.metricsToShow?.includes('revenue') !== false,
-      chartType: (block?.chartConfig?.metricsConfig?.revenue?.chartType || 'line') as 'line' | 'bar' | 'area',
-      color: block?.chartConfig?.metricsConfig?.revenue?.color || '#eab308'
+      chartType: (block?.chartConfig?.metricsConfig?.revenue?.chartType ||
+        block?.chartConfig?.chartType ||
+        'line') as 'line' | 'bar' | 'area',
+      color: block?.chartConfig?.metricsConfig?.revenue?.color ||
+        '#3b82f6'
     },
     {
       id: 'grossProfit',
       label: 'Target Projection',
       enabled: block?.chartConfig?.metricsToShow?.includes('grossProfit') !== false,
-      chartType: (block?.chartConfig?.metricsConfig?.grossProfit?.chartType || 'line') as 'line' | 'bar' | 'area',
-      color: block?.chartConfig?.metricsConfig?.grossProfit?.color || '#f59e0b'
+      chartType: (block?.chartConfig?.metricsConfig?.grossProfit?.chartType ||
+        block?.chartConfig?.chartType ||
+        'line') as 'line' | 'bar' | 'area',
+      color: block?.chartConfig?.metricsConfig?.grossProfit?.color ||
+        '#10b981'
     },
     {
       id: 'netProfit',
       label: 'Last Year',
       enabled: block?.chartConfig?.metricsToShow?.includes('netProfit') !== false,
-      chartType: (block?.chartConfig?.metricsConfig?.netProfit?.chartType || 'line') as 'line' | 'bar' | 'area',
-      color: block?.chartConfig?.metricsConfig?.netProfit?.color || '#d97706'
+      chartType: (block?.chartConfig?.metricsConfig?.netProfit?.chartType ||
+        block?.chartConfig?.chartType ||
+        'line') as 'line' | 'bar' | 'area',
+      color: block?.chartConfig?.metricsConfig?.netProfit?.color ||
+        '#16a34a'
     }
   ]
 
@@ -202,9 +214,10 @@ export default function RevenueChartBlockComponent({
   const editSidebarOpen = onEditSidebarChange ? isEditSidebarOpen : localEditSidebarOpen
   const setEditSidebarOpen = onEditSidebarChange ? onEditSidebarChange : setLocalEditSidebarOpen
 
-  // Update preview data when block changes or when contextFinancialData changes
+  // Update preview data when sidebar opens (sync with block)
   useEffect(() => {
-    if (editSidebarOpen) return;
+    // Only sync when sidebar transitions from closed to open
+    if (editSidebarOpen && !prevSidebarOpen.current) {
     // Get chronologically sorted months for proper date range
     const getChronologicalMonths = () => {
       if (!contextFinancialData) return []
@@ -247,7 +260,9 @@ export default function RevenueChartBlockComponent({
       frequency: 'month',
       metrics: getDefaultMetrics()
     })
-  }, [block, contextFinancialData, editSidebarOpen])
+    }
+    prevSidebarOpen.current = editSidebarOpen;
+  }, [editSidebarOpen, block, contextFinancialData])
 
 
   const handleSaveEdit = () => {
