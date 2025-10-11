@@ -813,22 +813,20 @@ export default function KPIProfitabilityChartBlockComponent({
         draggable
       >
         {/* Content */}
-        <div className="p-6">
-          <KPIProfitabilityChartSection
-            loggedIn={loggedIn}
-            canEdit={canEdit || false}
-            title={previewData.title}
-            description={previewData.description}
-            reportData={reportData}
-            onContentChange={onContentChange}
-            financialData={financialData}
-            chartData={[]}
-            selectedPeriod={selectedPeriod}
-            chartConfig={getPreviewChartConfig()}
-            onDataUpdate={handleDataUpdate}
-            savedChartData={rowsToRender || undefined}
-          />
-        </div>
+        <KPIProfitabilityChartSection
+          loggedIn={loggedIn}
+          canEdit={canEdit || false}
+          title={previewData.title}
+          description={previewData.description}
+          reportData={reportData}
+          onContentChange={onContentChange}
+          financialData={financialData}
+          chartData={[]}
+          selectedPeriod={selectedPeriod}
+          chartConfig={getPreviewChartConfig()}
+          onDataUpdate={handleDataUpdate}
+          savedChartData={rowsToRender || undefined}
+        />
       </div>
 
       {/* Render sidebar using portal */}

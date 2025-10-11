@@ -450,9 +450,9 @@ export default function ExpensesChartSection({
       <CardContent className="space-y-6 border-none p-0">
         {/* Summary Statistics */}
         {chartConfig?.showSummary !== false && (
-          <div className="grid grid-cols-2 gap-4 p-4 bg-amber-50 rounded-lg">
+          <div className="grid grid-cols-2 gap-4 p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-100 mb-6">
             <div className="text-center">
-              <div className="text-2xl font-bold text-amber-600">
+              <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
                 {formatCurrency(summaryStats.totalExpenses)}
               </div>
               <div className="text-sm text-muted-foreground">
@@ -460,7 +460,7 @@ export default function ExpensesChartSection({
               </div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-orange-600">
+              <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
                 {summaryStats.expensesPercentage.toFixed(1)}%
               </div>
               <div className="text-sm text-muted-foreground">
@@ -484,23 +484,6 @@ export default function ExpensesChartSection({
             disableInteraction={true}
           />
         </div>
-
-        {/* Chart Legend - Custom for Expenses */}
-        {chartConfig?.showLegend !== false && chartMetrics.length > 0 && (
-          <div className="flex flex-wrap gap-4 justify-center pt-4 border-t border-gray-100">
-            {chartMetrics.map((metric) => (
-              <div key={metric.id} className="flex items-center gap-2">
-                <div
-                  className="w-3 h-3 rounded-full"
-                  style={{ backgroundColor: metric.color }}
-                />
-                <span className="text-sm text-foreground">
-                  {metric.label}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
       </CardContent>
     </Card>
   );

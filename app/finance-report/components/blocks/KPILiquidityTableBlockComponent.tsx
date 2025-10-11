@@ -653,7 +653,7 @@ export default function KPILiquidityTableBlockComponent({
   return (
     <>
       <div
-        className={`group relative rounded-lg bg-white transition-all duration-200 p-6 ${
+        className={`group relative rounded-lg bg-white transition-all duration-200${
           isSelected ? 'ring-2 ring-blue-500' : ''
         } ${isDragging ? 'opacity-50' : ''}`}
         onClick={onSelect}

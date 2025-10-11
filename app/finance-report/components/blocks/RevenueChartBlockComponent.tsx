@@ -779,29 +779,26 @@ export default function RevenueChartBlockComponent({
           } ${isDragging ? 'opacity-50 transform scale-95' : ''}`}
         onClick={onSelect}
       >
-        <div className="px-2">
-          <div className="flex-1">
-            {/* Use preview data when editing, otherwise use block data */}
-            <RevenueChartSection
-              canEdit={canEdit}
-              loggedIn={loggedIn}
-              reportData={reportData}
-              onContentChange={onContentChange}
-              selectedPeriod={selectedPeriod}
-              chartConfig={editSidebarOpen ? getPreviewChartConfig() : {
-                chartType: block.chartConfig?.chartType,
-                chartColor: block.chartConfig?.chartColor,
-                showLegend: block.chartConfig?.showLegend,
-                showGrid: block.chartConfig?.showGrid,
-                showSummary: block.chartConfig?.showSummary,
-                metricsToShow: block.chartConfig?.metricsToShow || ['revenue', 'grossProfit', 'netProfit'],
-                dateRange: block.chartConfig?.dateRange,
-                metricsConfig: block.chartConfig?.metricsConfig, // Include saved individual metric configurations
-              }}
-              title={editSidebarOpen ? previewData.title : block.title}
-            />
-          </div>
-
+        <div className="flex-1">
+          {/* Use preview data when editing, otherwise use block data */}
+          <RevenueChartSection
+            canEdit={canEdit}
+            loggedIn={loggedIn}
+            reportData={reportData}
+            onContentChange={onContentChange}
+            selectedPeriod={selectedPeriod}
+            chartConfig={editSidebarOpen ? getPreviewChartConfig() : {
+              chartType: block.chartConfig?.chartType,
+              chartColor: block.chartConfig?.chartColor,
+              showLegend: block.chartConfig?.showLegend,
+              showGrid: block.chartConfig?.showGrid,
+              showSummary: block.chartConfig?.showSummary,
+              metricsToShow: block.chartConfig?.metricsToShow || ['revenue', 'grossProfit', 'netProfit'],
+              dateRange: block.chartConfig?.dateRange,
+              metricsConfig: block.chartConfig?.metricsConfig, // Include saved individual metric configurations
+            }}
+            title={editSidebarOpen ? previewData.title : block.title}
+          />
         </div>
       </div>
 

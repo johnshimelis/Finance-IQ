@@ -192,14 +192,14 @@ export default function KPILiquidityTableSection({
     <div className="space-y-6">
       {/* Header Section */}
       <div className="space-y-2">
-        <div className="text-2xl font-bold text-foreground">
+        <div className="text-xl font-semibold text-foreground">
           {canEdit ? (
             <EditableContent
               loggedIn={loggedIn}
               canEdit={canEdit}
               initialValue={title}
               onSave={(value: string) => onContentChange('kpiLiquidityTableTitle', value)}
-              className="text-2xl font-bold text-foreground"
+              className="text-xl font-semibold text-foreground"
               isTitle={true}
               richText={false}
             />

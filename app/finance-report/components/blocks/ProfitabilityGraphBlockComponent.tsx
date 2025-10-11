@@ -1756,34 +1756,6 @@ export default function ProfitabilityGraphBlockComponent({
               )}
             </svg>
           </div>
-
-          {/* Legend positioned below the chart */}
-          {previewData.showLegend && (
-            <div className="mt-4 flex justify-center items-center space-x-6 ">
-              <div className="flex items-center">
-                <div className="w-4 h-0.5 mr-2" style={{ backgroundColor: currentColors.revenue }}></div>
-                <span className="text-sm font-medium text-foreground">Revenue</span>
-              </div>
-              <div className="flex items-center">
-                <div className="w-4 h-0.5 mr-2" style={{ backgroundColor: currentColors.variableCosts }}></div>
-                <span className="text-sm font-medium text-foreground">
-                  Variable Costs
-                </span>
-              </div>
-              <div className="flex items-center">
-                <div className="w-4 h-0.5 mr-2" style={{ backgroundColor: currentColors.fixedCosts }}></div>
-                <span className="text-sm font-medium text-foreground">
-                  Fixed Costs
-                </span>
-              </div>
-              <div className="flex items-center">
-                <div className="h-3 w-3 rounded-full mr-2" style={{ backgroundColor: currentColors.breakeven }}></div>
-                <span className="text-sm font-medium text-foreground">
-                  Breakeven
-                </span>
-              </div>
-            </div>
-          )}
         </div>
       </div>
 

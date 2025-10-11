@@ -4,7 +4,7 @@ import { useFinanceData } from '@/app/finance-report/contexts/FinanceDataContext
 import { type SelectedPeriod } from '@/app/components/blocks/utils/financialDataService'
 import { calculateProfitabilityMetrics, formatCurrency, formatPercentage } from '@/app/dashboard/utils/profitabilityUtils'
 import { TrendingUp, BarChart3 } from 'lucide-react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+// Render chart directly without Card to match Liquidity styling
 import { LineChart, Line, BarChart, Bar, AreaChart, Area, ComposedChart, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import { useNetSuiteInstance } from '@/app/context/NetSuiteInstanceContext'
 
@@ -225,11 +225,11 @@ export default function KPIProfitabilityChartSection({
     if (hasMixedTypes) {
       // Render a combination chart with different elements using ComposedChart
       return (
-        <ResponsiveContainer width="100%" height={400}>
-          <ComposedChart data={finalDataToUse}>
+        <ResponsiveContainer width="100%" height={350}>
+          <ComposedChart data={finalDataToUse} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
             {chartConfig.showGrid !== false && <CartesianGrid strokeDasharray="3 3" />}
-            <XAxis dataKey="period" />
-            <YAxis />
+            <XAxis dataKey="period" tick={{ fontSize: 12 }} padding={{ left: 10, right: 10 }} />
+            <YAxis tick={{ fontSize: 12 }} tickCount={5} />
             <Tooltip content={<CustomTooltip />} />
             {chartConfig.showLegend !== false && <Legend />}
 
@@ -279,11 +279,11 @@ export default function KPIProfitabilityChartSection({
     // Render uniform chart type
     if (defaultChartType === 'bar') {
       return (
-        <ResponsiveContainer width="100%" height={400}>
-          <BarChart data={finalDataToUse}>
+        <ResponsiveContainer width="100%" height={350}>
+          <BarChart data={finalDataToUse} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
             {chartConfig.showGrid !== false && <CartesianGrid strokeDasharray="3 3" />}
-            <XAxis dataKey="period" />
-            <YAxis />
+            <XAxis dataKey="period" tick={{ fontSize: 12 }} padding={{ left: 10, right: 10 }} />
+            <YAxis tick={{ fontSize: 12 }} tickCount={5} />
             <Tooltip content={<CustomTooltip />} />
             {chartConfig.showLegend !== false && <Legend />}
 
@@ -305,11 +305,11 @@ export default function KPIProfitabilityChartSection({
       )
     } else if (defaultChartType === 'area') {
       return (
-        <ResponsiveContainer width="100%" height={400}>
-          <AreaChart data={finalDataToUse}>
+        <ResponsiveContainer width="100%" height={350}>
+          <AreaChart data={finalDataToUse} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
             {chartConfig.showGrid !== false && <CartesianGrid strokeDasharray="3 3" />}
-            <XAxis dataKey="period" />
-            <YAxis />
+            <XAxis dataKey="period" tick={{ fontSize: 12 }} padding={{ left: 10, right: 10 }} />
+            <YAxis tick={{ fontSize: 12 }} tickCount={5} />
             <Tooltip content={<CustomTooltip />} />
             {chartConfig.showLegend !== false && <Legend />}
 
@@ -336,11 +336,11 @@ export default function KPIProfitabilityChartSection({
 
     // Default to line chart
     return (
-      <ResponsiveContainer width="100%" height={400}>
-        <LineChart data={finalDataToUse}>
+      <ResponsiveContainer width="100%" height={350}>
+        <LineChart data={finalDataToUse} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
           {chartConfig.showGrid !== false && <CartesianGrid strokeDasharray="3 3" />}
-          <XAxis dataKey="period" />
-          <YAxis />
+          <XAxis dataKey="period" tick={{ fontSize: 12 }} padding={{ left: 10, right: 10 }} />
+          <YAxis tick={{ fontSize: 12 }} tickCount={5} />
           <Tooltip content={<CustomTooltip />} />
           {chartConfig.showLegend !== false && <Legend />}
 
@@ -365,17 +365,17 @@ export default function KPIProfitabilityChartSection({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2">
       {/* Header Section */}
       <div className="space-y-2">
-        <div className="text-2xl font-bold text-foreground">
+        <div className="text-xl font-semibold text-foreground">
           {canEdit ? (
             <EditableContent
               loggedIn={loggedIn}
               canEdit={canEdit}
               initialValue={title}
               onSave={(value: string) => onContentChange('kpiProfitabilityChartTitle', value)}
-              className="text-2xl font-bold text-foreground"
+              className="text-xl font-semibold text-foreground"
               isTitle={true}
               richText={false}
             />
@@ -402,12 +402,8 @@ export default function KPIProfitabilityChartSection({
         )}
       </div>
 
-      {/* Chart Section */}
-      <Card>
-        <CardContent className="pt-6">
-          {renderChart()}
-        </CardContent>
-      </Card>
+      {/* Chart Section: render directly without Card to match Liquidity */}
+      {renderChart()}
     </div>
   )
 }

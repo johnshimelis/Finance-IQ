@@ -17,7 +17,8 @@
   flex-shrink: 0; /* Prevent shrinking */
   flex-grow: 0; /* Prevent growing to fill space */
   margin-bottom: 2rem; /* Space for controls */
-  overflow: hidden; /* Prevent content overflow */
+  /* Allow inner charts/tables to render fully without clipping */
+  overflow: visible;
   transform: translateZ(0); /* Force hardware acceleration */
   z-index: 1;
   isolation: isolate; /* Create new stacking context */

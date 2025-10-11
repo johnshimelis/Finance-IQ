@@ -461,40 +461,6 @@ export default function RevenueChartSection({
                   disableInteraction={true}
                 />
               </div>
-
-              {/* Summary Cards - Conditional based on showSummary */}
-              {(chartConfig?.showSummary ?? true) && (
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
-                    <div className="text-sm text-muted-foreground dark:text-muted-foreground">Revenue</div>
-                    <div className="mt-1 text-lg font-semibold" style={{ color: getMetricColor('revenue') }}>
-                      {formatCurrency(currentRevenue, 'USD')}
-                    </div>
-                  </div>
-                  <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
-                    <div className="text-sm text-muted-foreground dark:text-muted-foreground">
-                      Gross Profit
-                    </div>
-                    <div
-                      className="mt-1 text-lg font-semibold"
-                      style={{ color: getMetricColor("grossProfit") }}
-                    >
-                      {formatCurrency(currentGrossProfit, "USD")}
-                    </div>
-                  </div>
-                  <div className="p-3 bg-muted/50 dark:bg-muted/50 rounded-lg">
-                    <div className="text-sm text-muted-foreground dark:text-muted-foreground">
-                      Net Profit
-                    </div>
-                    <div
-                      className="mt-1 text-lg font-semibold"
-                      style={{ color: getMetricColor("netProfit") }}
-                    >
-                      {formatCurrency(currentNetProfit, "USD")}
-                    </div>
-                  </div>
-                </div>
-              )}
             </>
           )}
         </CardContent>

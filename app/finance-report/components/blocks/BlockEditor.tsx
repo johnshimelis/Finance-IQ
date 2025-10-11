@@ -237,8 +237,8 @@ const blockOptions = [
     description: "Visual revenue growth trends",
     icon: "LineChart",
     category: "analysis",
-    defaultWidth: 6,
-    defaultHeight: 6,
+    defaultWidth: 4,
+    defaultHeight: 4,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
@@ -251,8 +251,8 @@ const blockOptions = [
     description: "Cost of goods sold trends and analysis",
     icon: "Package",
     category: "analysis",
-    defaultWidth: 6,
-    defaultHeight: 7,
+    defaultWidth: 4,
+    defaultHeight: 4,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
@@ -265,8 +265,8 @@ const blockOptions = [
     description: "Operating expenses trends and analysis",
     icon: "Receipt",
     category: "analysis",
-    defaultWidth: 6,
-    defaultHeight: 7,
+    defaultWidth: 4,
+    defaultHeight: 4,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
@@ -309,8 +309,8 @@ const blockOptions = [
     description: "Revenue vs costs breakeven analysis",
     icon: "TrendingUp",
     category: "analysis",
-    defaultWidth: 8,
-    defaultHeight: 9,
+    defaultWidth: 6,
+    defaultHeight: 6,
     minWidth: 6,
     maxWidth: 12,
     minHeight: 4,
@@ -393,8 +393,8 @@ const blockOptions = [
     description: "Profitability metrics chart visualization only",
     icon: "BarChart3",
     category: "kpi",
-    defaultWidth: 6,
-    defaultHeight: 6,
+    defaultWidth: 4,
+    defaultHeight: 4,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
@@ -408,11 +408,11 @@ const blockOptions = [
     icon: "Table",
     category: "kpi",
     defaultWidth: 12,
-    defaultHeight: 9,
+    defaultHeight: 12,
     minWidth: 6,
     maxWidth: 12,
     minHeight: 4,
-    maxHeight: 14,
+    maxHeight: 36,
     hasEditCapability: true, // Has table settings sidebar
   },
   {
@@ -421,8 +421,8 @@ const blockOptions = [
     description: "Liquidity metrics chart visualization only",
     icon: "BarChart3",
     category: "kpi",
-    defaultWidth: 6,
-    defaultHeight: 6,
+    defaultWidth: 4,
+    defaultHeight: 5,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
@@ -440,7 +440,7 @@ const blockOptions = [
     minWidth: 6,
     maxWidth: 12,
     minHeight: 4,
-    maxHeight: 12,
+    maxHeight: 36,
     hasEditCapability: true, // Has table settings sidebar
   },
   {
@@ -449,8 +449,8 @@ const blockOptions = [
     description: "Efficiency metrics chart visualization only",
     icon: "BarChart3",
     category: "kpi",
-    defaultWidth: 6,
-    defaultHeight: 6,
+    defaultWidth: 4,
+    defaultHeight: 5,
     minWidth: 4,
     maxWidth: 12,
     minHeight: 3,
@@ -468,7 +468,7 @@ const blockOptions = [
     minWidth: 6,
     maxWidth: 12,
     minHeight: 4,
-    maxHeight: 12,
+    maxHeight: 36,
     hasEditCapability: true, // Has table settings sidebar
   },
   {
@@ -1041,14 +1041,14 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
 
       // Trigger autoheight for all blocks after they're rendered (mimics resize behavior)
       const triggerAutoHeight = () => {
-
         let successCount = 0;
         blocks.forEach((block) => {
           // Find the actual AutoHeightBlockWrapper div (child of grid item)
-          const gridItem = document.querySelector(`[data-block-id="${block.id}"]`);
-          const wrapperElement = gridItem?.querySelector('div[data-block-id]'); // AutoHeightBlockWrapper
+          const gridItem = document.querySelector(
+            `[data-block-id="${block.id}"]`
+          );
+          const wrapperElement = gridItem?.querySelector("div[data-block-id]"); // AutoHeightBlockWrapper
           const isEnabled = autoHeightEnabled.current.get(block.id);
-
 
           if (wrapperElement && isEnabled) {
             const customEvent = new CustomEvent("force-remeasure", {
@@ -1063,7 +1063,6 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             successCount++;
           }
         });
-
       };
       setTimeout(triggerAutoHeight, 2000);
     }, [blocks]);
@@ -1209,7 +1208,6 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
           }, 100);
         }
 
-
         lastGridUpdateRef.current = Date.now();
 
         // Reset flag immediately after update
@@ -1340,19 +1338,18 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
         return { x: 0, y: 0 };
       }
 
-
       const maxY = Math.max(
         ...existingBlocks.map(
           (block) =>
-            (block.y || 0) + (block.h || getBlockDefaultHeight(block.type)),
-        ),
+            (block.y || 0) + (block.h || getBlockDefaultHeight(block.type))
+        )
       );
 
       const gridRowsUsed = Math.max(
         ...existingBlocks.map(
           (block) =>
-            (block.y || 0) + (block.h || getBlockDefaultHeight(block.type)),
-        ),
+            (block.y || 0) + (block.h || getBlockDefaultHeight(block.type))
+        )
       );
 
       const actualBottom = Math.max(maxY, gridRowsUsed);
@@ -1367,7 +1364,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
     const createBlockWithGridLayoutFromBlocks = (
       blockType: string,
       existingBlocks: Block[],
-      partialBlock: Partial<Block> = {},
+      partialBlock: Partial<Block> = {}
     ): Block => {
       const width = getBlockDefaultWidth(blockType);
       const height = getBlockDefaultHeight(blockType);
@@ -1944,7 +1941,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
 
     const createBlockWithGridLayout = (
       blockType: string,
-      partialBlock: Partial<Block> = {},
+      partialBlock: Partial<Block> = {}
     ): Block => {
       const width = getBlockDefaultWidth(blockType);
       const height = getBlockDefaultHeight(blockType);
@@ -2536,7 +2533,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                 Object.keys(updated).forEach((breakpoint) => {
                   if (updated[breakpoint]) {
                     updated[breakpoint] = updated[breakpoint].map((item) =>
-                      item.i === newBlock.id ? { ...item, static: false } : item,
+                      item.i === newBlock.id ? { ...item, static: false } : item
                     );
                   }
                 });
@@ -2546,7 +2543,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               setTimeout(() => {
                 onChangeFn((prevBlocks) => {
                   const updated = prevBlocks.map((b) =>
-                    b.id === newBlock.id ? { ...b, static: false } : b,
+                    b.id === newBlock.id ? { ...b, static: false } : b
                   );
                   return updated;
                 });
@@ -2571,7 +2568,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             Object.keys(updated).forEach((breakpoint) => {
               if (updated[breakpoint]) {
                 updated[breakpoint] = updated[breakpoint].map((item) =>
-                  item.i === newBlock.id ? { ...item, static: false } : item,
+                  item.i === newBlock.id ? { ...item, static: false } : item
                 );
               }
             });
@@ -2580,7 +2577,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
           // Then update block state after small delay
           setTimeout(() => {
             const updatedBlocks = blocks.map((b) =>
-              b.id === newBlock.id ? { ...b, static: false } : b,
+              b.id === newBlock.id ? { ...b, static: false } : b
             );
             onChange(updatedBlocks);
           }, 50);
@@ -2659,7 +2656,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
       const commonProps = {
         onDelete: handleBlockDelete,
         isSelected: false,
-        onSelect: () => { },
+        onSelect: () => {},
         isInColumn: false,
         isDropTarget: false,
       };
@@ -2760,7 +2757,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onUpdate={handleBlockUpdate}
               onDelete={handleBlockDelete}
               isSelected={false}
-              onSelect={() => { }}
+              onSelect={() => {}}
               renderChildBlock={(childBlock, columnIndex) =>
                 renderBlockContent(childBlock)
               }
@@ -2812,7 +2809,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onUpdate={handleBlockUpdate}
               onDelete={handleBlockDelete}
               isSelected={false}
-              onSelect={() => { }}
+              onSelect={() => {}}
             />
           );
 
@@ -3291,7 +3288,6 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
           />
         )}
 
-
         {/* Grid Layout Container */}
         <div className="grid-container">
           {hasOverlappingBlocks ? (
@@ -3307,54 +3303,54 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               layouts={
                 Object.keys(storedLayouts).length > 0
                   ? {
-                    ...storedLayouts,
-                    // Merge with current layouts to ensure new blocks get proper defaults
-                    lg: [
-                      ...layouts.lg.filter(
-                        (item) =>
-                          !storedLayouts.lg?.find(
-                            (stored) => stored.i === item.i
-                          )
-                      ),
-                      ...(storedLayouts.lg || []),
-                    ],
-                    md: [
-                      ...layouts.md.filter(
-                        (item) =>
-                          !storedLayouts.md?.find(
-                            (stored) => stored.i === item.i
-                          )
-                      ),
-                      ...(storedLayouts.md || []),
-                    ],
-                    sm: [
-                      ...layouts.sm.filter(
-                        (item) =>
-                          !storedLayouts.sm?.find(
-                            (stored) => stored.i === item.i
-                          )
-                      ),
-                      ...(storedLayouts.sm || []),
-                    ],
-                    xs: [
-                      ...layouts.xs.filter(
-                        (item) =>
-                          !storedLayouts.xs?.find(
-                            (stored) => stored.i === item.i
-                          )
-                      ),
-                      ...(storedLayouts.xs || []),
-                    ],
-                    xxs: [
-                      ...layouts.xxs.filter(
-                        (item) =>
-                          !storedLayouts.xxs?.find(
-                            (stored) => stored.i === item.i
-                          )
-                      ),
-                      ...(storedLayouts.xxs || []),
-                    ],
-                  }
+                      ...storedLayouts,
+                      // Merge with current layouts to ensure new blocks get proper defaults
+                      lg: [
+                        ...layouts.lg.filter(
+                          (item) =>
+                            !storedLayouts.lg?.find(
+                              (stored) => stored.i === item.i
+                            )
+                        ),
+                        ...(storedLayouts.lg || []),
+                      ],
+                      md: [
+                        ...layouts.md.filter(
+                          (item) =>
+                            !storedLayouts.md?.find(
+                              (stored) => stored.i === item.i
+                            )
+                        ),
+                        ...(storedLayouts.md || []),
+                      ],
+                      sm: [
+                        ...layouts.sm.filter(
+                          (item) =>
+                            !storedLayouts.sm?.find(
+                              (stored) => stored.i === item.i
+                            )
+                        ),
+                        ...(storedLayouts.sm || []),
+                      ],
+                      xs: [
+                        ...layouts.xs.filter(
+                          (item) =>
+                            !storedLayouts.xs?.find(
+                              (stored) => stored.i === item.i
+                            )
+                        ),
+                        ...(storedLayouts.xs || []),
+                      ],
+                      xxs: [
+                        ...layouts.xxs.filter(
+                          (item) =>
+                            !storedLayouts.xxs?.find(
+                              (stored) => stored.i === item.i
+                            )
+                        ),
+                        ...(storedLayouts.xxs || []),
+                      ],
+                    }
                   : layouts
               }
               breakpoints={breakpoints}
@@ -3375,7 +3371,6 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
 
                 // Temporarily disable auto-height during layout changes to prevent loops
                 isAutoHeightUpdating.current = true;
-
 
                 const sortedLayouts = {
                   ...allLayouts,
@@ -3480,7 +3475,8 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                                 e.nativeEvent.stopImmediatePropagation();
                                 handleEditSidebarChange(
                                   block.id,
-                                  !openEditSidebar || openEditSidebar !== block.id
+                                  !openEditSidebar ||
+                                    openEditSidebar !== block.id
                                 );
                               }}
                               onMouseDown={(e) => {
@@ -3524,38 +3520,39 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                     rowHeight={rowHeight}
                     marginY={16}
                     enabled={true} // Force enable auto-height for all blocks
-                    className={`block-content-wrapper w-full relative transition-all duration-300 ease-out p-8 ${[
-                      "futureOutlook",
-                      "text",
-                      "executiveSummary",
-                      "banner",
-                      "financialAnalysis",
-                      "columnWrapper",
-                      "footer",
-                      "incomeStatement",
-                      "balanceSheet",
-                      "cashFlow",
-                      "kpiResults",
-                      "metrics",
-                      "individualMetric",
-                      "groupedMetrics",
-                      "revenueChart",
-                      "expensesChart",
-                      "cogsChart",
-                      "glAccountChart",
-                      "kpiProfitabilityChart",
-                      "kpiLiquidityChart",
-                      "kpiEfficiencyChart",
-                      "profitabilityGraph",
-                      "quarterlyTable",
-                      "kpiLiquidityTable",
-                      "kpiProfitabilityTable",
-                      "kpiEfficiencyTable",
-                      "glAccountComparison",
-                    ].includes(block.type)
-                      ? "overflow-visible"
-                      : "h-full overflow-hidden"
-                      }`}
+                    className={`block-content-wrapper w-full relative transition-all duration-300 ease-out p-6 ${
+                      [
+                        "futureOutlook",
+                        "text",
+                        "executiveSummary",
+                        "banner",
+                        "financialAnalysis",
+                        "columnWrapper",
+                        "footer",
+                        "incomeStatement",
+                        "balanceSheet",
+                        "cashFlow",
+                        "kpiResults",
+                        "metrics",
+                        "individualMetric",
+                        "groupedMetrics",
+                        "revenueChart",
+                        "expensesChart",
+                        "cogsChart",
+                        "glAccountChart",
+                        "kpiProfitabilityChart",
+                        "kpiLiquidityChart",
+                        "kpiEfficiencyChart",
+                        "profitabilityGraph",
+                        "quarterlyTable",
+                        "kpiLiquidityTable",
+                        "kpiProfitabilityTable",
+                        "kpiEfficiencyTable",
+                        "glAccountComparison",
+                      ].includes(block.type)
+                        ? "overflow-visible"
+                        : "h-full overflow-hidden"
+                    }`}
                   >
                     {renderBlockContent(block)}
                   </AutoHeightBlockWrapper>
