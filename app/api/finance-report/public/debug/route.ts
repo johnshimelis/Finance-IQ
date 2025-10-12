@@ -9,7 +9,7 @@ export async function GET() {
     // Get all saved reports with their public status
     let { data: reports, error } = await supabase
       .from('saved_reports')
-      .select('id, report_name, is_public, public_key, created_at')
+      .select('id, report_name, is_public, created_at')
       .order('created_at', { ascending: false })
       .limit(20)
 
