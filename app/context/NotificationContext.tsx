@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { createClient } from "@/utils/supabase/client";
 
 interface Notification {
   id: string;
@@ -85,10 +86,16 @@ export function NotificationProvider({
   const [dbNotifications, setDbNotifications] = useState<Notification[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoadingNotifications, setIsLoadingNotifications] = useState(false);
+  const [user, setUser] = useState<any>(null);
   const notificationIdCounter = useRef(0);
 
   // Fetch database notifications
   const fetchDatabaseNotifications = useCallback(async () => {
+    if (!user) {
+      console.log("Skipping notification fetch - no authenticated user");
+      return;
+    }
+
     setIsLoadingNotifications(true);
     try {
       const response = await fetch("/api/user-notifications?limit=50");
@@ -163,7 +170,7 @@ export function NotificationProvider({
     } finally {
       setIsLoadingNotifications(false);
     }
-  }, []);
+  }, [user]);
 
   const addNotification = useCallback(
     (
@@ -340,15 +347,39 @@ export function NotificationProvider({
     [allNotifications]
   );
 
-  // Fetch database notifications on mount and set up polling
+  // Track authentication state
   useEffect(() => {
+    const supabase = createClient();
+
+    // Check initial session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+    });
+
+    // Subscribe to auth changes
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  // Fetch database notifications on mount and set up polling (only when user is authenticated)
+  useEffect(() => {
+    if (!user) {
+      console.log("No authenticated user, skipping notification polling");
+      return;
+    }
+
     fetchDatabaseNotifications();
 
     // Poll for new notifications every 30 seconds
     const interval = setInterval(fetchDatabaseNotifications, 30000);
 
     return () => clearInterval(interval);
-  }, [fetchDatabaseNotifications]);
+  }, [fetchDatabaseNotifications, user]);
 
   // Expose notification system globally for error handlers
   useEffect(() => {
