@@ -40,8 +40,6 @@ export async function GET(request: NextRequest) {
       error: authError,
     } = await supabase.auth.getUser();
 
-    console.log("Auth check:", { user: user?.id, authError });
-
     if (authError || !user) {
       console.error("Authentication failed:", authError);
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -96,12 +94,9 @@ export async function GET(request: NextRequest) {
       unread_only: searchParams.get("unread_only") || "false",
     };
 
-    console.log("Query params:", queryParams);
-
     let validatedParams;
     try {
       validatedParams = GetNotificationsSchema.parse(queryParams);
-      console.log("Validated params:", validatedParams);
     } catch (validationError) {
       console.error("Validation error:", validationError);
       return NextResponse.json(
@@ -329,19 +324,6 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const validatedData = CreateNotificationSchema.parse(body);
 
-    console.log(
-      "🔔 USER NOTIFICATIONS API - Creating notification for user:",
-      validatedData.user_id
-    );
-    console.log("🔔 USER NOTIFICATIONS API - Is system call:", isSystemCall);
-    console.log("🔔 USER NOTIFICATIONS API - Notification data:", {
-      type: validatedData.type,
-      title: validatedData.title,
-      message: validatedData.message,
-      category: validatedData.category,
-      source: validatedData.source,
-    });
-
     // Only allow creating notifications for the current user or if user is admin
     // For now, we'll allow creating notifications for any user (system use)
     const { data: notification, error: createError } = await supabase
@@ -360,11 +342,6 @@ export async function POST(request: NextRequest) {
       })
       .select()
       .single();
-
-    console.log("🔔 USER NOTIFICATIONS API - Notification creation result:", {
-      notification,
-      createError,
-    });
 
     if (createError) {
       console.error(
@@ -385,11 +362,6 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       );
     }
-
-    console.log(
-      "🔔 USER NOTIFICATIONS API - Notification created successfully:",
-      notification?.id
-    );
 
     return NextResponse.json({
       success: true,

@@ -89,7 +89,19 @@ export default function NetSuitePage() {
           errorMessage = "Failed to exchange authorization code for tokens.";
           break;
         case "token_storage_failed":
-          errorMessage = "Failed to store authentication tokens.";
+          const errorCode = urlParams.get("error_code");
+          const errorMessageParam = urlParams.get("error_message");
+          const operation = urlParams.get("operation");
+
+          if (errorCode || errorMessageParam) {
+            errorMessage = `Failed to store authentication tokens (${
+              operation || "unknown operation"
+            }). Error: ${errorCode || "unknown"} - ${
+              errorMessageParam || "No details available"
+            }.`;
+          } else {
+            errorMessage = "Failed to store authentication tokens.";
+          }
           break;
         case "callback_failed":
           errorMessage = "Authentication callback failed.";
