@@ -5,21 +5,15 @@ This document summarizes the errors we hit, the fixes applied, the testing stack
 ## What Was Added
 
 - Smoke testing
-  - `scripts/api-smoke.js` – auto‑discovers and probes all `app/api/**/route.*` endpoints (GET/POST/PUT/PATCH/DELETE awareness, public/protected status).
-  - `scripts/netsuite-smoke.js` – NetSuite‑focused smoke (SuiteTalk/Restlets/OAuth2). Loads `.env` and `.env.local`; accepts cookies/tokens; includes required query params for `financial-statements`.
+  - `scripts/api-smoke.js` – sequentially exercises the entire `app/api/**/route.*` surface using a shared endpoint manifest.
+  - `tests/api-endpoints.config.js` – central list of routes, HTTP verbs, sample payloads, and expected status codes.
 - Jest test suite
-  - Config: `jest.config.js`, `tests/jest.setup.js` (sets `BASE_URL=http://localhost:3000` by default)
-  - Unit: `tests/unit/api.test.js`, `tests/unit/utils.test.js`
-  - Integration (axios + Supertest‑ready): `tests/integration/financial-data.test.js`, `tests/integration/cfo-chat.test.js`, `tests/integration/financial-data.supertest.test.js`
-  - Contract (zod): `tests/contract/financials.contract.test.js`
-  - Performance (lightweight): `tests/performance/load-testing.test.js` (gated by `PERF=1`)
-  - Security (basic): `tests/security/security.test.js`
+  - Config: `jest.config.js`, `tests/jest.setup.js` (defaults `BASE_URL=http://localhost:3000`).
+  - API smoke coverage: `tests/integration/api-smoke.test.js` (pulls the same manifest for CI-friendly assertions).
+  - Focused suites: `tests/integration/financial-data.test.js`, `tests/integration/cfo-chat.test.js` (Axios/Supertest hybrid).
+  - Additional scaffolds remain available for targeted layers: `tests/unit/*`, `tests/integration/*`, `tests/contract/*`, `tests/performance/*`, `tests/security/*`.
 - E2E scaffold (Playwright)
-  - `playwright.config.ts`, `tests/e2e/chatbot-flow.spec.ts` (robust login‑page smoke test)
-- Postman
-  - Collection + environment: `postman/FinancialSystem.postman_collection.json`, `postman/FinancialSystem.postman_environment.json`
-- CI example
-  - GitHub Actions: `.github/workflows/tests.yml` (smoke + jest)
+  - `playwright.config.ts`, `tests/e2e/chatbot-flow.spec.ts` (login form smoke), `tests/e2e/user-journey.test.ts` (anonymous landing → login path).
 
 ## Errors Encountered and Fixes Applied
 
@@ -39,9 +33,8 @@ This document summarizes the errors we hit, the fixes applied, the testing stack
    - File: `app/api/test-notification/route.ts`
    - Fix: use `new URL(request.url).origin` to build internal URL.
 
-5) NetSuite smoke failing env precheck / missing params
-   - File: `scripts/netsuite-smoke.js`
-   - Fixes: load both `.env.local` and `.env`; accept `SB_COOKIE_HEADER` or `SB_ACCESS_TOKEN`/`SB_REFRESH_TOKEN`; add required query params for `financial-statements`.
+5) NetSuite smoke coverage (follow-up)
+   - Status: Not yet automated. Use `scripts/api-smoke.js` with valid cookies/tokens to hit the NetSuite-backed routes; further scripting can be layered later.
 
 ## How To Run Locally
 
@@ -66,8 +59,7 @@ Optional auth for protected endpoints
 - Or use a base64 login payload (decoded once to set the same envs).
 
 Smoke tests
-- All routes: `npm run test:apis`
-- NetSuite subset: `npm run test:netsuite`
+- All routes: `npm run test:apis` (set `BASE_URL=http://localhost:3001` if the dev server auto-switched ports)
 
 Jest test layers
 - Unit: `npm run test:unit:jest`
@@ -78,12 +70,7 @@ Jest test layers
 
 E2E (Playwright)
 - Install browsers (once): `npx playwright install`
-- Run: `npm run test:e2e`
-
-Postman / Newman
-- Run collection: `npm run test:postman`
-- For protected requests, add a Cookie header:  
-  `Cookie: sb-dxdxgqyqwllvowtsbkof-auth-token=<ACCESS>; sb-dxdxgqyqwllvowtsbkof-refresh-token=<REFRESH>`
+- Run: `npm run test:e2e` (set `BASE_URL` override if dev server runs on a non-default port)
 
 ## Protected Routes – How to Authenticate
 
@@ -102,14 +89,8 @@ Quick endpoints to try
 
 ## NetSuite Testing Notes
 
-- The smoke script (`scripts/netsuite-smoke.js`) now supports:
-  - Loading `.env`/`.env.local`
-  - Using `SB_COOKIE_HEADER` or tokens
-  - Query params for `financial-statements`
-- To exercise OAuth flows (authorize/refresh), provide NetSuite OAuth and connect an instance:
-  - `NETSUITE_CLIENT_ID`, `NETSUITE_CLIENT_SECRET`, optional `NETSUITE_REDIRECT_URI`
-  - Run: `npm run test:netsuite`
-- Without a valid NetSuite session, expect 401/500 for those specific endpoints (smoke still validates reachability and responses).
+- Use `scripts/api-smoke.js` with valid Supabase cookies (`SB_COOKIE_HEADER`) to probe NetSuite-backed routes (`/api/auth/netsuite/*`, `/api/financial-statements`).
+- Provide `NETSUITE_CLIENT_ID`, `NETSUITE_CLIENT_SECRET`, and related env vars when you need real OAuth flows; without them the endpoints return 401/500, which the smoke runner records for follow-up.
 
 ## Current Status (from local runs)
 
@@ -121,9 +102,8 @@ Quick endpoints to try
 
 ## What Remains (Optional Enhancements)
 
-- Add a full Playwright "user‑journey" test (login → protected action → assert UI/response).
 - Provide DB fixtures/data for POST/PUT endpoints so smoke tests can return 2xx instead of 400 for missing bodies.
-- Wire the Postman/Newman and smokes into your CI (expand `.github/workflows/tests.yml` and add secrets).
+- Extend CI once additional layers (e.g. Newman/Postman) are introduced; current smoke runner can be called from any pipeline.
 
 ## Troubleshooting
 
@@ -131,6 +111,9 @@ Quick endpoints to try
   - Ensure Cookie header is present and the host is `http://localhost:3000`.
 - HTML/500 in smoke output:
   - Usually indicates a server error page; check server logs for missing params (e.g., add query params for `financial-statements`).
+- "Could not reach BASE_URL" in tests:
+  - Confirm the dev server is running and note the port (`npm run dev` may switch to 3001).
+  - Export `BASE_URL` (for example `BASE_URL=http://localhost:3001 npm run test:apis`).
 - `jest` not recognized:
   - Dev deps are installed via `npm ci`. Use `npx jest` if needed.
 - NetSuite authorize/refresh failing:
@@ -139,4 +122,3 @@ Quick endpoints to try
 ---
 
 This guide reflects the current repository state and should enable anyone to run and extend the automated testing stack confidently.
-
