@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getFinancialDataForUser } from "@/app/lib/supabase";
 import { getDemoFinancialData } from "@/app/lib/demoData";
 
-
 // GET: Fetch financial data for a user (public access for public boards)
 export async function GET(request: NextRequest) {
   try {
@@ -23,7 +22,6 @@ export async function GET(request: NextRequest) {
     // Handle demo instance - skip database verification
     if (instanceId === "demo-instance") {
       // For demo mode, we don't need to verify board existence in database
-      console.log("=== DEMO MODE: Skipping board verification ===");
     } else {
       // Verify that the board is actually public
       const supabase = await createClient();
@@ -50,15 +48,9 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    console.log("=== PUBLIC FINANCIAL DATA API CALLED ===");
-    console.log("Fetching data for userId:", userId);
-    console.log("Fetching data for instanceId:", instanceId);
-    console.log("Board ID:", boardId);
-
     // Handle demo instance
     if (instanceId === "demo-instance") {
       const demoData = getDemoFinancialData(userId);
-      console.log("=== DEMO DATA being returned ===");
       return NextResponse.json({
         success: true,
         data: demoData,
@@ -67,14 +59,6 @@ export async function GET(request: NextRequest) {
 
     // Fetch financial data for the user
     const financialData = await getFinancialDataForUser(userId, instanceId);
-
-    // console.log("=== PUBLIC FINANCIAL DATA API RESPONSE ===");
-    // console.log("Financial data type:", typeof financialData);
-    // console.log(
-    //   "Financial data keys:",
-    //   financialData ? Object.keys(financialData) : "No data"
-    // );
-    // console.log("=== END PUBLIC FINANCIAL DATA API ===");
 
     return NextResponse.json({
       success: true,

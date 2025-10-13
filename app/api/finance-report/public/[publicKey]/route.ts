@@ -6,7 +6,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ publicKey: string }> }
 ) {
-  const { publicKey } = await params
+  const { publicKey } = await params;
   // const isPublic = request.nextUrl.searchParams.get('isPublic') === 'true' // <-- read from query string
   try {
     // --- sanitize path param ---
@@ -29,7 +29,6 @@ export async function GET(
 
     // Ensure UUID is in proper format (lowercase, no extra spaces)
     const normalizedId = cleanId.toLowerCase().trim();
-    console.log("Normalized ID:", normalizedId);
 
     if (!raw) {
       return NextResponse.json(
@@ -48,8 +47,6 @@ export async function GET(
     const supabase = await createClient();
 
     if (isPublic) {
-      console.log("Looking for report with public key:", cleanId);
-
       // Fetch the specific report using the public key
       let { data: report, error } = await supabaseDirect
         .from("saved_reports")
@@ -57,9 +54,6 @@ export async function GET(
         .eq("public_key", normalizedId)
         .eq("is_public", true)
         .single();
-
-      console.log("Report found:", report);
-      console.log("Error:", error);
 
       // Return the report data without requiring authentication
       return NextResponse.json({
@@ -71,21 +65,11 @@ export async function GET(
         },
       });
     } else {
-      console.log("Looking for report with public key:", cleanId);
-      console.log("isPublic:", isPublic);
-      console.log("Raw publicKey:", publicKey);
-      console.log("Clean ID:", cleanId);
-      console.log("Clean ID type:", typeof cleanId);
-      console.log("Clean ID length:", cleanId.length);
-
       // Test query to see if table is accessible
       const { data: testData, error: testError } = await supabaseDirect
         .from("saved_reports")
         .select("id, report_name")
         .limit(1);
-      
-      console.log("Test query result:", { data: testData, error: testError });
-      console.log("Table accessible:", !testError);
 
       let { data: report, error } = await supabaseDirect
         .from("saved_reports")
@@ -93,14 +77,9 @@ export async function GET(
         .eq("id", normalizedId)
         .single();
 
-      console.log("Report found:", report);
-      console.log("Supabase error:", error);
-      console.log("Supabase query result:", { data: report, error });
-
       // Check if report exists
       if (error) {
-        console.log("Error fetching report:", error.message, error.code);
-        if (error.code === 'PGRST116') {
+        if (error.code === "PGRST116") {
           return NextResponse.json(
             { success: false, error: "Report not found" },
             { status: 404 }
@@ -113,7 +92,6 @@ export async function GET(
       }
 
       if (!report) {
-        console.log("Report not found in database");
         return NextResponse.json(
           { success: false, error: "Report not found" },
           { status: 404 }

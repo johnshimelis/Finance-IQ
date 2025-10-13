@@ -81,37 +81,54 @@ export async function POST(request: NextRequest) {
     }
 
     // Refresh the access token
+    console.log("🔄 [REFRESH] Attempting to refresh access token...");
     const refreshResult = await refreshAccessToken(
       tokenData.refresh_token,
       tokenData.netsuite_company
     );
 
     if (!refreshResult.success) {
+      console.error("❌ [REFRESH] Token refresh failed:", refreshResult.error);
       return NextResponse.json(
         { success: false, error: "Token refresh failed" },
         { status: 500 }
       );
     }
 
+    console.log("✅ [REFRESH] Token refresh successful:", {
+      hasAccessToken: !!refreshResult.data.access_token,
+      expiresIn: refreshResult.data.expires_in,
+    });
+
     // Update tokens in database
+    // Note: NetSuite does not provide new refresh tokens during access token refresh
+    // The refresh token remains valid for 7 days and is only renewed during full OAuth flow
+    const updateData = {
+      access_token: refreshResult.data.access_token,
+      expires_in: refreshResult.data.expires_in,
+      updated_at: new Date().toISOString(),
+    };
+
+    console.log(
+      "ℹ️ [REFRESH] Updating access token only - refresh token remains unchanged"
+    );
+
     const { error: updateError } = await supabase
       .from("user_netsuite_tokens")
-      .update({
-        access_token: refreshResult.data.access_token,
-        refresh_token:
-          refreshResult.data.refresh_token || tokenData.refresh_token,
-        expires_in: refreshResult.data.expires_in,
-        refresh_token_issued_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      })
+      .update(updateData)
       .eq("id", tokenData.id);
 
     if (updateError) {
+      console.error("❌ [REFRESH] Database update failed:", updateError);
       return NextResponse.json(
         { success: false, error: "Failed to update tokens" },
         { status: 500 }
       );
     }
+
+    console.log("✅ [REFRESH] Database updated successfully:", {
+      updatedFields: Object.keys(updateData),
+    });
 
     return NextResponse.json({
       success: true,

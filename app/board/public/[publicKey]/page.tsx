@@ -63,45 +63,25 @@ export default function PublicBoardPage() {
 
   // Check if user is authenticated and redirect to internal board URL
   useEffect(() => {
-    console.log(
-      "🚀 AUTH CHECK useEffect triggered for public board:",
-      publicKey
-    );
-    console.log("🚀 useEffect dependencies:", { publicKey, router });
-
     const checkAuthAndRedirect = async () => {
       try {
-        console.log("🔍 Checking authentication for public board:", publicKey);
         const supabase = createClient();
-        console.log("📦 Supabase client created");
 
         // Wait a bit for Supabase to initialize
         await new Promise((resolve) => setTimeout(resolve, 100));
 
-        console.log("🔍 About to call supabase.auth.getUser()");
         const {
           data: { user },
           error: authError,
         } = await supabase.auth.getUser();
 
-        console.log("🔍 Auth result:", { user, authError });
-
-        console.log(
-          "👤 User authentication status:",
-          user ? "Logged in" : "Not logged in"
-        );
-        console.log("👤 User data:", user);
-
         if (user) {
           // User is logged in, fetch board ID and redirect to internal URL
           try {
-            console.log("🔍 Fetching board ID for redirect...");
             const response = await fetch(
               `/api/boards/lookup?publicKey=${publicKey}&isPublic=true`
             );
             const result = await response.json();
-
-            console.log("📡 Board lookup response:", result);
 
             if (result.success && result.data) {
               // Build redirect URL with board owner's instance information
@@ -118,16 +98,9 @@ export default function PublicBoardPage() {
                 urlParams.toString() ? `?${urlParams.toString()}` : ""
               }`;
 
-              console.log("✅ Board found, redirecting to:", redirectUrl);
-              console.log(
-                "📋 Board owner's instance ID:",
-                result.data.instanceId
-              );
               // Redirect to internal board URL
               window.location.href = redirectUrl;
               return;
-            } else {
-              console.log("❌ Board lookup failed:", result.error);
             }
           } catch (error) {
             console.error("❌ Error fetching board ID for redirect:", error);
@@ -135,16 +108,10 @@ export default function PublicBoardPage() {
         }
 
         // If not authenticated or lookup failed, allow board loading
-        console.log("📄 Continuing with public view");
         setIsCheckingAuth(false);
         setShouldLoadBoard(true);
       } catch (error) {
         console.error("❌ Error checking authentication:", error);
-        console.error(
-          "❌ Error details:",
-          error instanceof Error ? error.message : String(error),
-          error instanceof Error ? error.stack : undefined
-        );
         setIsCheckingAuth(false);
         setShouldLoadBoard(true);
       }
@@ -164,7 +131,6 @@ export default function PublicBoardPage() {
       "/dashboard/board/"
     );
     localStorage.setItem("redirectAfterLogin", redirectTo);
-    console.log("Stored redirect path for login:", transformedPath);
 
     // Force a full page navigation to ensure providers are properly initialized
     window.location.href = "/log-in";
@@ -180,7 +146,6 @@ export default function PublicBoardPage() {
       "/dashboard/board/"
     );
     localStorage.setItem("redirectAfterLogin", transformedPath);
-    console.log("Stored redirect path for signup:", transformedPath);
 
     // Force a full page navigation to ensure providers are properly initialized
     window.location.href = "/sign-up";
@@ -193,16 +158,10 @@ export default function PublicBoardPage() {
   };
 
   useEffect(() => {
-    console.log(
-      "📋 BOARD LOADING useEffect triggered. shouldLoadBoard:",
-      shouldLoadBoard
-    );
     if (!shouldLoadBoard) {
-      console.log("⏸️ Board loading skipped - waiting for auth check");
       return; // Don't load board until auth check is complete
     }
 
-    console.log("✅ Board loading starting...");
     async function loadPublicBoard() {
       try {
         setIsLoading(true);
@@ -210,23 +169,14 @@ export default function PublicBoardPage() {
 
         // Get the current origin dynamically
         const currentOrigin = window.location.origin;
-        console.log("🌐 Current origin:", currentOrigin);
 
         const apiUrl = `/api/saved-boards/public/${publicKey}?isPublic=true&baseUrl=${encodeURIComponent(
           currentOrigin
         )}`;
-        console.log("🔗 Calling API:", apiUrl);
-        console.log("🔑 Public Key from params:", publicKey);
 
         const response = await fetch(apiUrl);
-        console.log("📡 Response status:", response.status);
-        console.log(
-          "📡 Response headers:",
-          Object.fromEntries(response.headers.entries())
-        );
 
         const result = await response.json();
-        console.log("📄 Response data:", result);
 
         if (!response.ok) {
           throw new Error(result.error || "Failed to load board");
@@ -237,15 +187,6 @@ export default function PublicBoardPage() {
             result.error || "Board not found or not publicly accessible"
           );
         }
-
-        console.log("=== PUBLIC BOARD DATA RECEIVED ===");
-        console.log("Board data:", result.data.board);
-        console.log(
-          "Financial data keys:",
-          Object.keys(result.data.board.financial_data || {})
-        );
-        console.log("Accounts data:", result.data.board.accounts);
-        console.log("=== END PUBLIC BOARD DATA ===");
 
         setBoardData(result.data.board);
       } catch (error) {
@@ -275,17 +216,7 @@ export default function PublicBoardPage() {
     };
   }, [clearPageName]);
 
-  console.log(
-    "🎨 RENDER - isCheckingAuth:",
-    isCheckingAuth,
-    "isLoading:",
-    isLoading,
-    "shouldLoadBoard:",
-    shouldLoadBoard
-  );
-
   if (isLoading || isCheckingAuth) {
-    console.log("⏳ Showing loading screen");
     return <LoadingScreen />;
   }
 

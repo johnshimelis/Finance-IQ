@@ -39,8 +39,6 @@ export async function GET(request: NextRequest) {
     const userId = searchParams.get("userId");
     const instanceId = searchParams.get("instanceId");
 
-    console.log("[API /api/saved-reports][GET] userId =", userId);
-
     if (!userId) {
       return NextResponse.json(
         { error: "User ID is required" },
@@ -227,13 +225,6 @@ export async function POST(request: NextRequest) {
       color,
     } = body;
 
-    console.log("[API /api/saved-reports][POST] incoming payload summary =", {
-      report_name,
-      category,
-      blocksCount: Array.isArray(blocks) ? blocks.length : 0,
-      hasHeader: !!report_config?.header,
-    });
-
     // Validate required fields
     if (!report_name || !blocks || !period_config) {
       return NextResponse.json(
@@ -255,8 +246,6 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       );
     }
-
-    console.log("[API /api/saved-reports][POST] auth user =", user.id);
 
     // Prepare insert data with proper public_key handling
     const insertData: any = {
@@ -299,8 +288,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log("[API /api/saved-reports][POST] created id =", savedReport?.id);
-
     return NextResponse.json({
       success: true,
       data: savedReport,
@@ -323,13 +310,6 @@ export async function PUT(request: NextRequest) {
     const body = await request.json();
     const { id, ...updateData } = body;
 
-    console.log(
-      "[API /api/saved-reports][PUT] id =",
-      id,
-      "update keys =",
-      Object.keys(updateData)
-    );
-
     if (!id) {
       return NextResponse.json(
         { error: "Report ID is required for updates" },
@@ -350,8 +330,6 @@ export async function PUT(request: NextRequest) {
         { status: 401 }
       );
     }
-
-    console.log("[API /api/saved-reports][PUT] auth user =", user.id);
 
     // Handle public_key generation when making a report public
     if (updateData.is_public && !updateData.public_key) {
@@ -390,8 +368,6 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    console.log("[API /api/saved-reports][PUT] updated id =", updatedReport.id);
-
     return NextResponse.json({
       success: true,
       data: updatedReport,
@@ -414,8 +390,6 @@ export async function DELETE(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const reportId = searchParams.get("id");
 
-    console.log("[API /api/saved-reports][DELETE] id =", reportId);
-
     if (!reportId) {
       return NextResponse.json(
         { error: "Report ID is required" },
@@ -437,8 +411,6 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    console.log("[API /api/saved-reports][DELETE] auth user =", user.id);
-
     // Delete the saved report (RLS will ensure user can only delete their own reports)
     const { error } = await supabase
       .from("saved_reports")
@@ -456,8 +428,6 @@ export async function DELETE(request: NextRequest) {
         { status: 500 }
       );
     }
-
-    console.log("[API /api/saved-reports][DELETE] deleted id =", reportId);
 
     return NextResponse.json({
       success: true,
