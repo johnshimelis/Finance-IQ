@@ -133,114 +133,116 @@ export default function ProfilePage() {
   }
   
   return (
-    <div className="container mx-auto py-8">
-      <div className="max-w-xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-[#0074C7]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-            <div className="w-8 h-8 bg-[#0074C7] rounded-full flex items-center justify-center">
-              <span className="text-white font-semibold text-sm">
-                {userData.first_name ? userData.first_name.charAt(0).toUpperCase() : 'U'}
-              </span>
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto py-8 px-4">
+        <div className="max-w-xl mx-auto">
+          {/* Header */}
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 bg-primary/10 dark:bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                <span className="text-primary-foreground font-semibold text-sm">
+                  {userData.first_name ? userData.first_name.charAt(0).toUpperCase() : 'U'}
+                </span>
+              </div>
             </div>
+            <h1 className="text-2xl font-semibold text-foreground mb-2">
+              {isNewProfile ? 'Complete Your Profile' : 'Profile Settings'}
+            </h1>
+            <p className="text-muted-foreground text-sm">
+              {isNewProfile 
+                ? 'Please provide your details to get started'
+                : 'Manage your account information'}
+            </p>
           </div>
-          <h1 className="text-2xl font-semibold text-[#081D40] mb-2">
-            {isNewProfile ? 'Complete Your Profile' : 'Profile Settings'}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {isNewProfile 
-              ? 'Please provide your details to get started'
-              : 'Manage your account information'}
-          </p>
-        </div>
 
-        {/* Form Card */}
-        <Card className="border-0 shadow-sm bg-white/80 backdrop-blur-sm">
-          <CardContent className="p-6">
-            <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="grid grid-cols-2 gap-4">
+          {/* Form Card */}
+          <Card className="border shadow-sm bg-card/80 backdrop-blur-sm">
+            <CardContent className="p-6">
+              <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <Label htmlFor="first_name" className="text-sm font-medium text-foreground">First Name</Label>
+                  <Input
+                    id="first_name"
+                    name="first_name"
+                    value={userData.first_name}
+                    onChange={handleChange}
+                    required
+                    className="border-border focus:border-primary focus:ring-primary/20 transition-all"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="last_name" className="text-sm font-medium text-foreground">Last Name</Label>
+                  <Input
+                    id="last_name"
+                    name="last_name"
+                    value={userData.last_name}
+                    onChange={handleChange}
+                    required
+                    className="border-border focus:border-primary focus:ring-primary/20 transition-all"
+                  />
+                </div>
+              </div>
+              
               <div className="space-y-1">
-                <Label htmlFor="first_name" className="text-sm font-medium text-foreground">First Name</Label>
+                <Label htmlFor="email" className="text-sm font-medium text-foreground">Email</Label>
                 <Input
-                  id="first_name"
-                  name="first_name"
-                  value={userData.first_name}
+                  id="email"
+                  type="email"
+                  value={userData.email}
+                  disabled
+                  className="bg-muted border-border text-muted-foreground"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Email cannot be changed here. Contact support if needed.
+                </p>
+              </div>
+              
+              <div className="space-y-1">
+                <Label htmlFor="company_name" className="text-sm font-medium text-foreground">Company Name</Label>
+                <Input
+                  id="company_name"
+                  name="company_name"
+                  value={userData.company_name}
                   onChange={handleChange}
                   required
-                  className="border-border focus:border-[#0074C7] focus:ring-[#0074C7]/20 transition-all"
+                  className="border-border focus:border-primary focus:ring-primary/20 transition-all"
                 />
               </div>
+              
               <div className="space-y-1">
-                <Label htmlFor="last_name" className="text-sm font-medium text-foreground">Last Name</Label>
+                <Label htmlFor="phone" className="text-sm font-medium text-foreground">Phone <span className="text-muted-foreground font-normal">(Optional)</span></Label>
                 <Input
-                  id="last_name"
-                  name="last_name"
-                  value={userData.last_name}
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  value={userData.phone || ''}
                   onChange={handleChange}
-                  required
-                  className="border-border focus:border-[#0074C7] focus:ring-[#0074C7]/20 transition-all"
+                  className="border-border focus:border-primary focus:ring-primary/20 transition-all"
                 />
               </div>
-            </div>
-            
-            <div className="space-y-1">
-              <Label htmlFor="email" className="text-sm font-medium text-foreground">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={userData.email}
-                disabled
-                className="bg-muted border-border text-muted-foreground"
-              />
-              <p className="text-xs text-muted-foreground mt-1">
-                Email cannot be changed here. Contact support if needed.
-              </p>
-            </div>
-            
-            <div className="space-y-1">
-              <Label htmlFor="company_name" className="text-sm font-medium text-foreground">Company Name</Label>
-              <Input
-                id="company_name"
-                name="company_name"
-                value={userData.company_name}
-                onChange={handleChange}
-                required
-                className="border-border focus:border-[#0074C7] focus:ring-[#0074C7]/20 transition-all"
-              />
-            </div>
-            
-            <div className="space-y-1">
-              <Label htmlFor="phone" className="text-sm font-medium text-foreground">Phone <span className="text-muted-foreground font-normal">(Optional)</span></Label>
-              <Input
-                id="phone"
-                name="phone"
-                type="tel"
-                value={userData.phone || ''}
-                onChange={handleChange}
-                className="border-border focus:border-[#0074C7] focus:ring-[#0074C7]/20 transition-all"
-              />
-            </div>
-            
-            <Button 
-              type="submit" 
-              disabled={isSaving} 
-              className="w-full bg-[#0074C7] hover:bg-[#081D40] text-white h-11 font-medium transition-all duration-200 disabled:opacity-50"
-            >
-              {isSaving ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {isNewProfile ? 'Creating Profile...' : 'Saving Changes...'}
-                </>
-              ) : (
-                <>
-                  <Save className="mr-2 h-4 w-4" />
-                  {isNewProfile ? 'Create Profile' : 'Save Changes'}
-                </>
-              )}
-            </Button>
-            </form>
-          </CardContent>
-        </Card>
+              
+              <Button 
+                type="submit" 
+                disabled={isSaving} 
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground h-11 font-medium transition-all duration-200 disabled:opacity-50"
+              >
+                {isSaving ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {isNewProfile ? 'Creating Profile...' : 'Saving Changes...'}
+                  </>
+                ) : (
+                  <>
+                    <Save className="mr-2 h-4 w-4" />
+                    {isNewProfile ? 'Create Profile' : 'Save Changes'}
+                  </>
+                )}
+              </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   )
