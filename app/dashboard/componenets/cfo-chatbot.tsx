@@ -55,6 +55,7 @@ interface ChatSession {
   created_at: string;
   updated_at: string;
   last_message_at: string;
+  instance_id?: string; // NetSuite instance UUID
 }
 
 // Advanced markdown formatter with table support for Gemini AI
@@ -846,6 +847,10 @@ export default function CFOChatbot() {
   // Get NetSuite instance context
   const { selectedInstance, loading: instanceLoading, instances } = useNetSuiteInstance();
   
+  // Debug: Log the actual selectedInstance object
+  console.log('🔍 CFO Chatbot - selectedInstance object:', selectedInstance);
+  console.log('🔍 CFO Chatbot - selectedInstance.id:', selectedInstance?.id);
+  console.log('🔍 CFO Chatbot - instances available:', instances?.length);
  
   // Additional debugging for localStorage
   const storedInstanceId = localStorage.getItem("selectedNetSuiteInstanceId");
@@ -889,14 +894,36 @@ export default function CFOChatbot() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, streamingMessage]);
 
-  // Monitor selectedInstance changes to update demo mode
+  // Monitor selectedInstance changes - clear messages and start new session
   useEffect(() => {
     if (selectedInstance) {
-      console.log("Selected instance changed:", selectedInstance.id);
-      // The isDemoMode will automatically update since it's derived from selectedInstance
-      // You can add any additional logic here if needed when instance changes
+      console.log("🔄 [CFO Chatbot] Selected instance changed:", {
+        id: selectedInstance.id,
+        instanceLoading,
+        totalInstances: instances?.length
+      });
+      
+      // Clear current messages and session
+      setMessages([]);
+      setCurrentSessionId(null);
+      setIsNewSession(true);
+      
+      // Add welcome message for the new instance
+      if (financialContext) {
+        const welcomeMessage: Message = {
+          id: `welcome-${Date.now()}`,
+          role: "assistant",
+          content: `Hi! I'm your AI CFO advisor for ${financialContext.companyName || "your company"}.
+
+I have access to your synced financial data. Ask me anything about your finances!`,
+          timestamp: new Date(),
+        };
+        setMessages([welcomeMessage]);
+      }
+    } else {
+      console.warn('⚠️ [CFO Chatbot] No instance selected');
     }
-  }, [selectedInstance]);
+  }, [selectedInstance?.id]); // Only trigger on instance ID change
 
   // Handle mobile keyboard open/close
   useEffect(() => {
@@ -1146,22 +1173,38 @@ I have access to your synced financial data. Ask me anything about your finances
   // Auto-save functionality - only save if session exists or user has sent a message
   const autoSaveSession = async () => {
     try {
-      if (messages.length === 0) return;
+      console.log('💾 [CFO Chatbot] autoSaveSession triggered:', {
+        messagesCount: messages.length,
+        isNewSession,
+        currentSessionId,
+        hasUserMessages: messages.some((m) => m.role === "user"),
+        instanceId: selectedInstance?.id
+      });
+
+      if (messages.length === 0) {
+        console.log('⏭️ [CFO Chatbot] No messages to save');
+        return;
+      }
 
       // Don't auto-save new sessions until user sends a message
       if (isNewSession && !messages.some((m) => m.role === "user")) {
+        console.log('⏭️ [CFO Chatbot] New session without user messages - skipping save');
         return;
       }
 
       if (currentSessionId) {
         // Update existing session
+        console.log('🔄 [CFO Chatbot] Updating existing session:', currentSessionId);
         if ((window as any).chatSidebarMethods) {
           await (window as any).chatSidebarMethods.updateSession(
             currentSessionId,
             messages
           );
+          console.log('✅ [CFO Chatbot] Session updated successfully');
           // Trigger sidebar refresh
           setRefreshTrigger(prev => prev + 1);
+        } else {
+          console.warn('⚠️ [CFO Chatbot] chatSidebarMethods not available');
         }
       } else {
         // Create new session only when user has sent a message
@@ -1169,19 +1212,25 @@ I have access to your synced financial data. Ask me anything about your finances
           messages.some((m) => m.role === "user") &&
           (window as any).chatSidebarMethods
         ) {
+          console.log('🆕 [CFO Chatbot] Creating new session with instance:', selectedInstance?.id);
           const newSessionId = await (
             window as any
           ).chatSidebarMethods.createNewSession(messages);
           if (newSessionId) {
+            console.log('✅ [CFO Chatbot] New session created:', newSessionId);
             setCurrentSessionId(newSessionId);
             setIsNewSession(false); // No longer a new unsaved session
             // Trigger sidebar refresh
             setRefreshTrigger(prev => prev + 1);
+          } else {
+            console.error('❌ [CFO Chatbot] Failed to create new session');
           }
+        } else {
+          console.log('⏭️ [CFO Chatbot] Conditions not met for creating new session');
         }
       }
     } catch (error) {
-      console.error("Error auto-saving session:", error);
+      console.error("❌ [CFO Chatbot] Error auto-saving session:", error);
     }
   };
 
@@ -1562,6 +1611,10 @@ I have access to your synced financial data. Ask me anything about your finances
             isOpen={isMobileSidebarOpen}
             onClose={() => setIsMobileSidebarOpen(false)}
             refreshTrigger={refreshTrigger}
+            instanceId={(() => {
+              console.log('🎯 [CFO Chatbot] Passing instanceId to ChatSidebar:', selectedInstance?.id);
+              return selectedInstance?.id;
+            })()}
           />
 
           {/* Main Chat Area */}

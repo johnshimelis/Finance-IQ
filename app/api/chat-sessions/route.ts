@@ -10,13 +10,26 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: '' }, { status: 401 })
     }
 
-    // Get all chat sessions for the user, ordered by last message
+    // Get instance_id from query parameters
+    const { searchParams } = new URL(request.url)
+    const instance_id = searchParams.get('instance_id')
+
+    if (!instance_id) {
+      return NextResponse.json({ error: 'Instance ID is required' }, { status: 400 })
+    }
+
+    console.log("📝 [GET] instance_id received:", instance_id, "user_id:", user.id)
+
+    // Get chat sessions for the user filtered by instance_id, ordered by last message
     const { data: sessions, error } = await supabase
       .from('chat_sessions')
       .select('*')
       .eq('user_id', user.id)
+      .eq('instance_id', instance_id)
       .order('last_message_at', { ascending: false })
 
+    console.log("📦 [GET] sessions fetched:", { count: sessions?.length || 0, instance_id })
+    
     if (error) {
       console.error('Error fetching chat sessions:', error)
       return NextResponse.json({ error: 'Failed to fetch sessions' }, { status: 500 })
@@ -41,10 +54,14 @@ export async function POST(request: NextRequest) {
 
 
     const body = await request.json()
-    const { session_name, messages } = body
+    const { session_name, messages, instance_id } = body
 
     if (!session_name || !messages) {
       return NextResponse.json({ error: 'Session name and messages are required' }, { status: 400 })
+    }
+
+    if (!instance_id) {
+      return NextResponse.json({ error: 'Instance ID is required' }, { status: 400 })
     }
 
     // Create new chat session
@@ -53,7 +70,8 @@ export async function POST(request: NextRequest) {
       .insert({
         user_id: user.id,
         session_name,
-        messages
+        messages,
+        instance_id
       })
       .select()
       .single()
