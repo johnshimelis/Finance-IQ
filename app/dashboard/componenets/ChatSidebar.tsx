@@ -28,6 +28,7 @@ interface ChatSession {
   created_at: string;
   updated_at: string;
   last_message_at: string;
+  instance_id?: string; // NetSuite instance UUID
 }
 
 interface ChatSidebarProps {
@@ -41,6 +42,7 @@ interface ChatSidebarProps {
   isOpen?: boolean;
   onClose?: () => void;
   refreshTrigger?: number;
+  instanceId?: string; // NetSuite instance ID
 }
 
 export default function ChatSidebar({
@@ -54,6 +56,7 @@ export default function ChatSidebar({
   isOpen = true,
   onClose,
   refreshTrigger,
+  instanceId,
 }: ChatSidebarProps) {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [isLoadingSessions, setIsLoadingSessions] = useState(false);
@@ -65,18 +68,25 @@ export default function ChatSidebar({
       setIsLoadingSessions(true);
     }
     try {
-      const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      console.log('📥 [ChatSidebar] loadSessions called with instanceId:', instanceId, 'silent:', silent);
+      
+      // Don't load sessions if no instanceId is provided
+      if (!instanceId) {
+        console.warn('⚠️ [ChatSidebar] No instanceId - clearing sessions');
+        setSessions([]);
+        if (!silent) {
+          setIsLoadingSessions(false);
+        }
+        return;
+      }
 
-      if (!user) return;
-
-      const { data, error } = await supabase
-        .from("chat_sessions")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("last_message_at", { ascending: false });
+      // Use API route to fetch sessions filtered by instance_id
+      const url = `/api/chat-sessions?instance_id=${instanceId}`;
+      console.log('🌐 [ChatSidebar] Fetching sessions from:', url);
+      const response = await fetch(url);
+      console.log('📡 [ChatSidebar] Response status:', response.status);
+      const { sessions: data, error } = await response.json();
+      console.log('📦 [ChatSidebar] Received data:', { sessionsCount: data?.length, error });
 
       if (error) {
         console.error("Error loading sessions:", error);
@@ -88,14 +98,23 @@ export default function ChatSidebar({
         if (silent) {
           setSessions((prev) => {
             if (!prev || prev.length === 0) return data;
-            const byId = new Map<string, ChatSession>(data.map((s) => [s.id, s]));
-            const mergedInOrder = prev.map((s) => byId.get(s.id) || s);
-            const extras = data.filter((s) => !prev.some((p) => p.id === s.id));
+            // IMPORTANT: Only keep sessions that match the current instanceId
+            const filteredData = data.filter((s: ChatSession) => s.instance_id === instanceId);
+            const byId = new Map<string, ChatSession>(filteredData.map((s: ChatSession) => [s.id, s]));
+            const mergedInOrder = prev
+              .filter((s) => s.instance_id === instanceId) // Remove sessions from different instances
+              .map((s) => byId.get(s.id) || s);
+            const extras = filteredData.filter((s: ChatSession) => !prev.some((p) => p.id === s.id));
             return [...mergedInOrder, ...extras];
           });
         } else {
-          setSessions(data);
+          // Always filter by current instanceId to prevent data leakage
+          const filteredData = data.filter((s: ChatSession) => s.instance_id === instanceId);
+          setSessions(filteredData);
         }
+      } else {
+        // No data returned - clear sessions
+        setSessions([]);
       }
     } catch (error) {
       console.error("Error loading sessions:", error);
@@ -201,30 +220,55 @@ export default function ChatSidebar({
   // Create new session method
   const createNewSession = async (messages: Message[]): Promise<string | null> => {
     try {
-      const supabase = createClient();
-      const { data: { user }, } = await supabase.auth.getUser();
-      if (!user) { console.error("No authenticated user"); return null; }
+      console.log('🆕 [ChatSidebar] createNewSession called with:', {
+        instanceId,
+        messagesCount: messages.length
+      });
+
+      // Don't create session if no instanceId
+      if (!instanceId) {
+        console.error("❌ [ChatSidebar] No instance ID provided - cannot create session");
+        return null;
+      }
 
       const firstUserMessage = messages.find(m => m.role === "user");
       const sessionName = firstUserMessage ? 
         firstUserMessage.content.slice(0, 50) + (firstUserMessage.content.length > 50 ? "..." : "") : 
         "New Chat";
 
-      const { data, error } = await supabase
-        .from("chat_sessions")
-        .insert({
-          user_id: user.id,
+      console.log('📝 [ChatSidebar] Preparing to create session:', {
+        sessionName,
+        instanceId,
+        messagesCount: messages.length
+      });
+
+      // Use API route to create session with instance_id
+      const response = await fetch('/api/chat-sessions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
           session_name: sessionName,
           messages: messages,
-          last_message_at: new Date().toISOString()
-        })
-        .select()
-        .single();
+          instance_id: instanceId,
+        }),
+      });
 
-      if (error) {
-        console.error("Error creating new session:", error);
+      console.log('🔄 [ChatSidebar] API response status:', response.status);
+
+      const { session: data, error } = await response.json();
+
+      if (error || !data) {
+        console.error("❌ [ChatSidebar] Error creating new session:", error);
         return null;
       }
+
+      console.log('✅ [ChatSidebar] Session created successfully:', {
+        sessionId: data.id,
+        instanceId: data.instance_id,
+        sessionName: data.session_name
+      });
 
       const newSession: ChatSession = {
         id: data.id,
@@ -233,13 +277,14 @@ export default function ChatSidebar({
         messages: data.messages,
         created_at: data.created_at,
         updated_at: data.updated_at,
-        last_message_at: data.last_message_at
+        last_message_at: data.last_message_at,
+        instance_id: data.instance_id
       };
 
       setSessions(prev => [newSession, ...prev]);
       return data.id;
     } catch (error) {
-      console.error("Error creating new session:", error);
+      console.error("❌ [ChatSidebar] Exception in createNewSession:", error);
       return null;
     }
   };
@@ -247,6 +292,12 @@ export default function ChatSidebar({
   // Update existing session method
   const updateSession = async (sessionId: string, messages: Message[]): Promise<boolean> => {
     try {
+      console.log('🔄 [ChatSidebar] updateSession called:', {
+        sessionId,
+        messagesCount: messages.length,
+        instanceId
+      });
+
       const supabase = createClient();
       const { error } = await supabase
         .from("chat_sessions")
@@ -257,9 +308,11 @@ export default function ChatSidebar({
         .eq("id", sessionId);
 
       if (error) {
-        console.error("Error updating session:", error);
+        console.error("❌ [ChatSidebar] Error updating session:", error);
         return false;
       }
+
+      console.log('✅ [ChatSidebar] Session updated successfully:', sessionId);
 
       setSessions(prev => prev.map(session => 
         session.id === sessionId 
@@ -268,14 +321,23 @@ export default function ChatSidebar({
       ));
       return true;
     } catch (error) {
-      console.error("Error updating session:", error);
+      console.error("❌ [ChatSidebar] Exception in updateSession:", error);
       return false;
     }
   };
 
+  // Reload sessions when instanceId changes (clear and reload)
   useEffect(() => {
-    loadSessions();
-  }, []);
+    console.log('🔄 [ChatSidebar] Instance ID changed, reloading sessions:', instanceId);
+    if (instanceId) {
+      // Clear current sessions first
+      setSessions([]);
+      loadSessions();
+    } else {
+      console.warn('⚠️ [ChatSidebar] No instance ID provided, clearing sessions');
+      setSessions([]);
+    }
+  }, [instanceId]);
 
   // Reload sessions when refreshTrigger changes (silent merge, no reorder)
   useEffect(() => {
