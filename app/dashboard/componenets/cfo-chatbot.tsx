@@ -300,13 +300,13 @@ function FormattedMessage({
 
   // Extract chart and dashboard requests from function calls AND smart content detection
   const functionChartRequests = functionCalls
-    ? extractChartRequests(functionCalls).map(chart => ({
+    ? extractChartRequests(functionCalls).map((chart) => ({
         ...chart,
         data: financialData, // <-- NEW: Add financial data to function chart requests
       }))
     : [];
   const functionDashboardRequests = functionCalls
-    ? extractDashboardRequests(functionCalls).map(dashboard => ({
+    ? extractDashboardRequests(functionCalls).map((dashboard) => ({
         ...dashboard,
         data: financialData, // <-- NEW: Add financial data to function dashboard requests
       }))
@@ -327,7 +327,7 @@ function FormattedMessage({
   console.groupEnd();
 
   // Smart detection: analyze content to determine if charts should be shown
-  const detectedCharts = detectChartsFromContent(content).map(chart => ({
+  const detectedCharts = detectChartsFromContent(content).map((chart) => ({
     ...chart,
     data: financialData, // <-- NEW: Add financial data to detected charts
   }));
@@ -747,8 +747,6 @@ function FormattedMessage({
             ) : section.type === "chart" ? (
               <div className="my-4 w-full">
                 {(() => {
-             
-                
                   try {
                     const chart = ChartFactory.createChart(
                       section.chartRequest,
@@ -771,17 +769,14 @@ function FormattedMessage({
             ) : section.type === "dashboard" ? (
               <div className="my-4 w-full">
                 {(() => {
-                 ;
-
                   try {
                     const dashboard = ChartFactory.createDashboard(
                       section.dashboardRequest,
                       demoMode
                     );
-                   
+
                     return dashboard;
                   } catch (error) {
-                   
                     return (
                       <div className="text-red-500">
                         Dashboard creation failed:{" "}
@@ -844,12 +839,18 @@ export default function CFOChatbot() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Get NetSuite instance context
-  const { selectedInstance, loading: instanceLoading, instances } = useNetSuiteInstance();
-  
- 
+  const {
+    selectedInstance,
+    loading: instanceLoading,
+    instances,
+  } = useNetSuiteInstance();
+
   // Additional debugging for localStorage
   const storedInstanceId = localStorage.getItem("selectedNetSuiteInstanceId");
-  console.log('🔍 CFO Chatbot - storedInstanceId from localStorage:', storedInstanceId);
+  console.log(
+    "🔍 CFO Chatbot - storedInstanceId from localStorage:",
+    storedInstanceId
+  );
 
   // Check if we're in demo mode
   const isDemoMode = selectedInstance?.id === "demo-instance";
@@ -1012,7 +1013,7 @@ I have access to your synced financial data. Ask me anything about your finances
         body: JSON.stringify({
           message: userMessage.content,
           conversationHistory: conversationHistory,
-          instanceId: selectedInstance?.id // Hardcoded fallback
+          instanceId: selectedInstance?.id, // Hardcoded fallback
         }),
       });
 
@@ -1161,7 +1162,7 @@ I have access to your synced financial data. Ask me anything about your finances
             messages
           );
           // Trigger sidebar refresh
-          setRefreshTrigger(prev => prev + 1);
+          setRefreshTrigger((prev) => prev + 1);
         }
       } else {
         // Create new session only when user has sent a message
@@ -1176,7 +1177,7 @@ I have access to your synced financial data. Ask me anything about your finances
             setCurrentSessionId(newSessionId);
             setIsNewSession(false); // No longer a new unsaved session
             // Trigger sidebar refresh
-            setRefreshTrigger(prev => prev + 1);
+            setRefreshTrigger((prev) => prev + 1);
           }
         }
       }
@@ -1446,13 +1447,9 @@ I have access to your synced financial data. Ask me anything about your finances
     try {
       // Get instance ID with fallback - use netsuite_company as the instance ID
       let instanceId = selectedInstance?.id;
-      
-    
-      
-      console.log('🔍 CFO Chatbot - Final instanceId:', instanceId);
-      
-   
-      
+
+      console.log("🔍 CFO Chatbot - Final instanceId:", instanceId);
+
       const response = await fetch("/api/cfo-chat", {
         method: "POST",
         headers: {
@@ -1525,29 +1522,9 @@ I have access to your synced financial data. Ask me anything about your finances
   return (
     <div className="h-full flex">
       <BlurryFeature
-        message="AI CFO Advisor Coming Soon"
-        subMessage={<>
-          This feature is currently under construction. When ready, it will include:
-          <ul className="list-disc pl-4 space-y-1">
-            <li className="flex items-start">
-              <span className="mr-2">📊</span>
-              <span>Real-time financial insights and analysis</span>
-            </li>
-            <li className="flex items-start">
-              <span className="mr-2">💬</span>
-              <span>Natural language queries about your business metrics</span>
-            </li>
-            <li className="flex items-start">
-              <span className="mr-2">📈</span>
-              <span>Custom report generation and visualization</span>
-            </li>
-            <li className="flex items-start">
-              <span className="mr-2">🔔</span>
-              <span>Proactive alerts and recommendations</span>
-            </li>
-          </ul>
-        </>}
-        className={ isDemoMode ? "hidden" : ""}
+        message="Not available for Demo Mode"
+        subMessage="The AI CFO Advisor is not accessible in demo mode. Please connect a real NetSuite account to access the chatbot."
+        className={isDemoMode ? "hidden" : ""}
       >
         <div className="h-full flex">
           {/* Chat Sidebar */}
@@ -1706,7 +1683,9 @@ I have access to your synced financial data. Ask me anything about your finances
                                         )
                                       : []
                                   }
-                                  financialData={financialContext?.financialData} // <-- NEW: Pass financial data
+                                  financialData={
+                                    financialContext?.financialData
+                                  } // <-- NEW: Pass financial data
                                 />
                               </>
                             ) : editingMessageId === message.id ? (
@@ -1767,8 +1746,6 @@ I have access to your synced financial data. Ask me anything about your finances
                                 : "text-muted-foreground"
                             }`}
                           >
-
-
                             {message.timestamp instanceof Date
                               ? message.timestamp.toLocaleTimeString()
                               : new Date(
@@ -1809,7 +1786,10 @@ I have access to your synced financial data. Ask me anything about your finances
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => {
-                                    console.log('🔍 RETRY BUTTON CLICKED!', message.id);
+                                    console.log(
+                                      "🔍 RETRY BUTTON CLICKED!",
+                                      message.id
+                                    );
                                     retryMessage(message.id);
                                   }}
                                   disabled={isLoading || isStreaming}

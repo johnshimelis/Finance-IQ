@@ -217,9 +217,9 @@ export default function SettingsPage() {
           </div>
         ) : (
           <BlurryFeature
-            message="Add netsuite company to use Finance Reports feature"
-            subMessage="Connect your NetSuite account to access the full Finance Reports functionality"
-              // className={isDemoMode ? "hidden" : ""}
+            message="Not available for Demo Mode"
+            subMessage="Settings are not accessible in demo mode. Please connect a real NetSuite account to access settings."
+            className={isDemoMode ? "hidden" : ""}
           >
             <UpdateSourceData />
             {/* <TokenRefreshDebugger /> */}
