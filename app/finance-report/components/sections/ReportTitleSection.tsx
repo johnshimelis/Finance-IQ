@@ -385,6 +385,17 @@ export default function ReportTitleSection({
   // Check if month is in range
   const isMonthInRange = useCallback(
     (month: string, yearVal: string) => {
+      const currentDate = new Date();
+      const currentYear = currentDate.getFullYear();
+      const currentMonth = currentDate.getMonth() + 1; // JavaScript months are 0-based
+
+      const yearNumber = parseInt(yearVal);
+      const monthNumber = parseInt(month);
+
+      // Don't allow future months
+      if (yearNumber > currentYear) return false;
+      if (yearNumber === currentYear && monthNumber >= currentMonth) return false;
+
       if (!dateRange.startDate || !dateRange.endDate) return true;
 
       const start = parseDateString(dateRange.startDate);
@@ -394,21 +405,20 @@ export default function ReportTitleSection({
 
       const startYear = parseInt(start.year);
       const endYear = parseInt(end.year);
-      const currentYear = parseInt(yearVal);
 
       // If year is outside range, all months are out of range
-      if (currentYear < startYear || currentYear > endYear) return false;
+      if (yearNumber < startYear || yearNumber > endYear) return false;
 
       // For start year, check if month >= start month
       if (
-        currentYear === startYear &&
-        parseInt(month) < parseInt(start.month)
+        yearNumber === startYear &&
+        monthNumber < parseInt(start.month)
       ) {
         return false;
       }
 
       // For end year, check if month <= end month
-      if (currentYear === endYear && parseInt(month) > parseInt(end.month)) {
+      if (yearNumber === endYear && monthNumber > parseInt(end.month)) {
         return false;
       }
 
@@ -420,6 +430,21 @@ export default function ReportTitleSection({
   // Check if quarter is in range
   const isQuarterInRange = useCallback(
     (quarter: number, yearVal: string) => {
+      const currentDate = new Date();
+      const currentYear = currentDate.getFullYear();
+      const currentMonth = currentDate.getMonth() + 1; // JavaScript months are 0-based
+
+      const yearNumber = parseInt(yearVal);
+
+      // Don't allow future quarters
+      if (yearNumber > currentYear) return false;
+
+      // For current year, check if the quarter has fully passed
+      if (yearNumber === currentYear) {
+        const quarterEndMonth = quarter * 3; // Q1:3, Q2:6, Q3:9, Q4:12
+        if (quarterEndMonth >= currentMonth) return false;
+      }
+
       if (!dateRange.startDate || !dateRange.endDate) return true;
 
       const start = parseDateString(dateRange.startDate);
@@ -429,10 +454,9 @@ export default function ReportTitleSection({
 
       const startYear = parseInt(start.year);
       const endYear = parseInt(end.year);
-      const currentYear = parseInt(yearVal);
 
       // If year is outside range, all quarters are out of range
-      if (currentYear < startYear || currentYear > endYear) return false;
+      if (yearNumber < startYear || yearNumber > endYear) return false;
 
       // Determine start and end quarters based on months
       const getQuarterFromMonth = (month: string) => {
@@ -447,12 +471,12 @@ export default function ReportTitleSection({
       const endQuarter = getQuarterFromMonth(end.month);
 
       // For start year, check if quarter >= start quarter
-      if (currentYear === startYear && quarter < startQuarter) {
+      if (yearNumber === startYear && quarter < startQuarter) {
         return false;
       }
 
       // For end year, check if quarter <= end quarter
-      if (currentYear === endYear && quarter > endQuarter) {
+      if (yearNumber === endYear && quarter > endQuarter) {
         return false;
       }
 
@@ -785,29 +809,26 @@ export default function ReportTitleSection({
         ? !!preloadedFinancialData[getMonthYearKey(m.num, pendingPeriod.year)]
         : true;
 
+      // Month is only selectable if it's in range AND has data
+      const isSelectable = inRange && hasData;
+
       return (
         <div
           key={m.num}
           onClick={() => {
-            if (inRange) {
+            if (isSelectable) {
               handleMonthChange(m.num);
             }
           }}
           className={cn(
             "py-1.5 text-center text-xs",
-            inRange ? "cursor-pointer" : "cursor-not-allowed opacity-40",
+            isSelectable ? "cursor-pointer hover:bg-muted" : "cursor-not-allowed opacity-40",
             pendingPeriod.month === m.num
-              ? "bg-green-50 dark:bg-green-900/20"
-              : inRange
-              ? "hover:bg-muted"
-              : "",
-            !hasData && inRange ? "text-muted-foreground" : ""
+              ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+              : ""
           )}
         >
           {m.name}
-          {!hasData && inRange && (
-            <span className="block text-[8px] text-muted-foreground">no data</span>
-          )}
         </div>
       );
     });
@@ -1129,9 +1150,107 @@ export default function ReportTitleSection({
                   Period:
                 </span>
 
-                <div className="text-lg font-semibold text-foreground inline-block">
+                <div className="relative date-picker-container">
+                <div
+                  className="text-lg font-semibold text-foreground border-b-2 border-dashed border-gray-400 hover:border-[#0074C7] cursor-pointer transition-colors duration-200 inline-block"
+                  onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
+                >
                   {getSelectedPeriodText()}
                 </div>
+
+                {/* Date Picker dropdown */}
+                { isDatePickerOpen && loggedIn && permissions?.canEdit && (
+                  <div className="absolute top-full right-0 mt-1 bg-background border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
+                    {/* View toggle */}
+                    <div className="flex border-b border-border">
+                      <button
+                        className={cn(
+                          "flex-1 py-1.5 text-xs",
+                          pendingPeriod.viewMode === 'monthly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
+                        )}
+                        onClick={() => handleViewModeChange('monthly')}
+                      >
+                        Monthly View
+                      </button>
+                      <button
+                        className={cn(
+                          "flex-1 py-1.5 text-xs",
+                          pendingPeriod.viewMode === 'quarterly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
+                        )}
+                        onClick={() => handleViewModeChange('quarterly')}
+                      >
+                        Quarterly View
+                      </button>
+                    </div>
+
+                    {/* Selection area */}
+                    <div className="flex">
+                      {/* Year selection (left column) */}
+                      <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
+                        {availableYears.map((yearVal) => (
+                          <div
+                            key={yearVal}
+                            onClick={() => handleYearChange(yearVal.toString())}
+                            className={cn(
+                              "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
+                              parseInt(pendingPeriod.year) === yearVal && "bg-[#0074C7]/10 relative"
+                            )}
+                          >
+                            {parseInt(pendingPeriod.year) === yearVal && (
+                              <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7]"></div>
+                            )}
+                            <span>{yearVal}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Month/Quarter selection (right column) */}
+                      <div className="w-[65%] py-1">
+                        {pendingPeriod.viewMode === 'monthly' ? (
+                          <div className="grid grid-cols-3 gap-0.5">
+                            {renderMonthOptions()}
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-2 gap-1 p-1">
+                            {[1, 2, 3, 4].map((q) => {
+                              // Check if quarter is in range
+                              const inRange = isQuarterInRange(q, pendingPeriod.year)
+
+                              // Check if data exists for this quarter (check first month of quarter)
+                              const quarterStartMonth = (q === 1 ? "01" : q === 2 ? "04" : q === 3 ? "07" : "10")
+                              const hasData = preloadedFinancialData
+                                ? !!preloadedFinancialData[getMonthYearKey(quarterStartMonth, pendingPeriod.year)]
+                                : true
+
+                              const isSelectable = inRange && hasData
+
+                              return (
+                                <div
+                                  key={q}
+                                  onClick={() => {
+                                    if (isSelectable) {
+                                      handleQuarterChange(q as 1 | 2 | 3 | 4)
+                                    }
+                                  }}
+                                  className={cn(
+                                    "py-2 px-2 text-center text-xs rounded",
+                                    isSelectable ? "cursor-pointer hover:bg-muted" : "cursor-not-allowed opacity-40",
+                                    pendingPeriod.activeQuarter === q ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : ""
+                                  )}
+                                >
+                                  {getQuarterName(q)}
+                                </div>
+                              )
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+
               </div>
 
 
