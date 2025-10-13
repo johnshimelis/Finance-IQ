@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 interface ProfileLoadingScreenProps {
   className?: string;
@@ -60,6 +60,28 @@ export function ProfileLoadingScreen({ className }: ProfileLoadingScreenProps) {
 
                 {/* Submit button */}
                 <div className="h-11 bg-primary/20 rounded animate-pulse"></div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Security Card Skeleton */}
+          <Card className="border shadow-sm bg-card/80 backdrop-blur-sm">
+            <CardHeader className="pb-4">
+              <div className="flex items-center gap-2">
+                <div className="p-2 rounded-lg bg-muted animate-pulse">
+                  <div className="h-4 w-4 bg-muted-foreground/20 rounded"></div>
+                </div>
+                <div className="h-6 bg-muted rounded w-16 animate-pulse"></div>
+              </div>
+              <div className="h-4 bg-muted rounded w-64 animate-pulse"></div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between p-4 rounded-lg border bg-muted/30">
+                <div className="space-y-1">
+                  <div className="h-4 bg-muted rounded w-16 animate-pulse"></div>
+                  <div className="h-3 bg-muted rounded w-24 animate-pulse"></div>
+                </div>
+                <div className="h-8 bg-muted rounded w-16 animate-pulse"></div>
               </div>
             </CardContent>
           </Card>

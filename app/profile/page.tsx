@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
-import { Loader2, Save } from "lucide-react";
+import { Loader2, Save, Lock } from "lucide-react";
 import { ProfileLoadingScreen } from "@/components/ui/profile-loading";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/use-toast";
+import { ChangePasswordDialog } from "./components/ChangePasswordDialog";
 
 interface UserData {
   id?: string;
@@ -30,6 +31,7 @@ export default function ProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isNewProfile, setIsNewProfile] = useState(false);
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [userData, setUserData] = useState<UserData>({
     first_name: "",
     last_name: "",
@@ -282,6 +284,46 @@ export default function ProfilePage() {
               </form>
             </CardContent>
           </Card>
+
+          {/* Security Card */}
+          <Card className="border shadow-sm bg-card/80 backdrop-blur-sm transition-all duration-200 hover:shadow-md mt-6">
+            <CardHeader className="pb-4">
+              <CardTitle className="flex items-center gap-2">
+                <div className="p-2 rounded-lg bg-primary/10 dark:bg-primary/20">
+                  <Lock className="h-4 w-4 text-primary" />
+                </div>
+                Security
+              </CardTitle>
+              <CardDescription>
+                Manage your password and security settings to keep your account
+                safe
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between p-4 rounded-lg border bg-muted/30">
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">Password</p>
+                  <p className="text-xs text-muted-foreground">
+                    Last updated: Recently
+                  </p>
+                </div>
+                <Button
+                  onClick={() => setPasswordDialogOpen(true)}
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0"
+                >
+                  <Lock className="mr-2 h-3 w-3" />
+                  Change
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <ChangePasswordDialog
+            open={passwordDialogOpen}
+            onOpenChange={setPasswordDialogOpen}
+          />
         </div>
       </div>
     </div>
