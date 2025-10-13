@@ -1,23 +1,23 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/utils/supabase/client";
 import ProfitabilityGraphBlockComponent from "./blocks/ProfitabilityGraphBlockComponent";
 import ProfitabilityMetrics from "./ProfitabilityMetrics";
-import { 
-  calculateProfitabilityMetrics, 
-  formatCurrency, 
+import {
+  calculateProfitabilityMetrics,
+  formatCurrency,
   formatPercentage,
   calculateBreakevenPoint,
   calculateMarginOfSafety,
-  type ProfitabilityMetrics as ProfitabilityMetricsType
+  type ProfitabilityMetrics as ProfitabilityMetricsType,
 } from "../dashboard/utils/profitabilityUtils";
 import { FeedbackButton } from "@/components/ui/feedback-button";
-import { useNetSuiteInstance } from '@/app/context/NetSuiteInstanceContext';
-import { useDateContext } from '@/app/context/DateContext';
-import DateSyncIndicator from '@/app/components/DateSyncIndicator';
+import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
+import { useDateContext } from "@/app/context/DateContext";
+import DateSyncIndicator from "@/app/components/DateSyncIndicator";
 
 // Demo data for profitability metrics - will be replaced by calculated data
 const defaultProfitabilityData = {
@@ -41,30 +41,31 @@ interface HoveredPoint {
 }
 
 export default function Profitability() {
-  const { selectedInstance } = useNetSuiteInstance()
+  const { selectedInstance } = useNetSuiteInstance();
   const [selectedMonth, setSelectedMonth] = useState("Mar 2025");
   const [hoveredPoint, setHoveredPoint] = useState<HoveredPoint | null>(null);
-  const [calculatedMetrics, setCalculatedMetrics] = useState<ProfitabilityMetricsType | null>(null);
+  const [calculatedMetrics, setCalculatedMetrics] =
+    useState<ProfitabilityMetricsType | null>(null);
 
   // Use global date context instead of local state
-  const { 
-    year, 
-    month, 
-    viewMode, 
-    activeQuarter, 
-    startDate, 
+  const {
+    year,
+    month,
+    viewMode,
+    activeQuarter,
+    startDate,
     endDate,
-    setYear, 
-    setMonth, 
-    setViewMode, 
-    setActiveQuarter, 
+    setYear,
+    setMonth,
+    setViewMode,
+    setActiveQuarter,
     setDateRange,
     isInitialized,
     hasUserSetDate,
     preventOverride,
-    allowOverride
+    allowOverride,
   } = useDateContext();
-  
+
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [userId, setUserId] = useState("");
 
@@ -78,10 +79,13 @@ export default function Profitability() {
 
   const [availableYears, setAvailableYears] = useState<number[]>([]);
 
+  // Track previous instance ID to detect instance changes
+  const previousInstanceIdRef = useRef<string | null>(null);
+  // Track if this is the first load of the component
+  const isFirstLoadRef = useRef<boolean>(true);
+
   // Add a key that changes when the data context changes
   const dataKey = `${month}-${year}-${viewMode}-${activeQuarter}`;
-
-
 
   // Helper to parse the date format from updateSourceMedia
   const parseDateString = (dateString: string) => {
@@ -109,24 +113,24 @@ export default function Profitability() {
     };
   };
 
-    // Generate available years based on date range
+  // Generate available years based on date range
   const generateAvailableYears = useCallback(() => {
     const currentYear = new Date().getFullYear();
     if (!startDate || !endDate) return [currentYear];
-    
+
     const start = parseDateString(startDate);
     const end = parseDateString(endDate);
-    
+
     if (!start || !end) return [currentYear];
-    
+
     const startYear = parseInt(start.year);
     const endYear = parseInt(end.year);
-    
+
     const years = [];
     for (let year = startYear; year <= endYear; year++) {
       years.push(year);
-    }    
-    
+    }
+
     return years;
   }, [startDate, endDate]);
 
@@ -224,29 +228,36 @@ export default function Profitability() {
   // Aggregate financial data for quarterly view
   const aggregateQuarterlyData = useCallback((quarterData: any[][]) => {
     const aggregatedData: any[] = [];
-    const categoryTotals: Record<string, { amount: number, account_type: string, statement: string }> = {};
+    const categoryTotals: Record<
+      string,
+      { amount: number; account_type: string; statement: string }
+    > = {};
 
     // Combine all months' data
     quarterData.forEach((monthData, monthIndex) => {
       if (Array.isArray(monthData)) {
-        monthData.forEach(item => {
-          if (item && typeof item === 'object') {
+        monthData.forEach((item) => {
+          if (item && typeof item === "object") {
             // Use existing field names from the original data structure
-            const category = item.category || item.name || item.account_type || 'Uncategorized';
+            const category =
+              item.category ||
+              item.name ||
+              item.account_type ||
+              "Uncategorized";
             const rawAmount = item.amount || item.value || item.balance || 0;
             const amount = parseFloat(rawAmount);
-            
+
             // Preserve important metadata from original items
-            const accountType = item.account_type || 'unknown';
-            const statement = item.statement || 'unknown';
-            
+            const accountType = item.account_type || "unknown";
+            const statement = item.statement || "unknown";
+
             // Validate the amount - ensure it's a valid number
             if (!isNaN(amount) && isFinite(amount)) {
               if (!categoryTotals[category]) {
                 categoryTotals[category] = {
                   amount: 0,
                   account_type: accountType,
-                  statement: statement
+                  statement: statement,
                 };
               }
               categoryTotals[category].amount += amount;
@@ -268,12 +279,12 @@ export default function Profitability() {
           statement: data.statement,
           // Keep additional fields for reference
           category,
-          date: 'quarterly-aggregated',
-          period: 'quarterly'
+          date: "quarterly-aggregated",
+          period: "quarterly",
         });
       }
     });
-    
+
     // Ensure we always return an array, even if empty
     return aggregatedData.length > 0 ? aggregatedData : [];
   }, []);
@@ -298,7 +309,7 @@ export default function Profitability() {
     const prevQuarterMonths = getQuarterMonths(prevQuarter);
     const prevQuarterData: any[][] = [];
 
-    prevQuarterMonths.forEach(month => {
+    prevQuarterMonths.forEach((month) => {
       if (isMonthInRange(month, prevYear)) {
         const monthYearKey = getMonthYearKey(month, prevYear);
         const monthData = allFinancialData[monthYearKey] || [];
@@ -317,7 +328,7 @@ export default function Profitability() {
     isMonthInRange,
     startDate,
     viewMode,
-    aggregateQuarterlyData
+    aggregateQuarterlyData,
   ]);
 
   // Add a function to get previous month's data
@@ -363,14 +374,12 @@ export default function Profitability() {
         // Quarterly view: aggregate data from all 3 months
         const quarterMonths = getQuarterMonths(activeQuarter);
         const quarterData: any[][] = [];
-        
-
 
         // Fetch data for each month in the quarter
-        quarterMonths.forEach(month => {
+        quarterMonths.forEach((month) => {
           if (isMonthInRange(month, year)) {
             const monthYearKey = getMonthYearKey(month, year);
-                        const monthData = allFinancialData[monthYearKey] || [];
+            const monthData = allFinancialData[monthYearKey] || [];
             quarterData.push(monthData);
           }
         });
@@ -378,8 +387,6 @@ export default function Profitability() {
         // Aggregate all quarter data
         const aggregatedData = aggregateQuarterlyData(quarterData);
         setCurrentMonthData(aggregatedData);
-        
-
 
         // Calculate metrics from aggregated data
         if (aggregatedData.length > 0) {
@@ -390,21 +397,17 @@ export default function Profitability() {
         }
       } else {
         // Monthly view: use existing logic
-        const { month: currentMonth, year: currentYear } = getCurrentMonthYear();
+        const { month: currentMonth, year: currentYear } =
+          getCurrentMonthYear();
         const monthYearKey = getMonthYearKey(currentMonth, currentYear);
-
-
 
         // Check if we have data for this month/year
         if (allFinancialData && allFinancialData[monthYearKey]) {
           const data = allFinancialData[monthYearKey];
           setCurrentMonthData(data);
-          
 
-          
           const metrics = calculateProfitabilityMetrics(data);
           setCalculatedMetrics(metrics);
-          
         } else {
           // No data available for this month/year
           setCurrentMonthData([]);
@@ -414,7 +417,7 @@ export default function Profitability() {
 
       setDataError(null);
     } catch (error) {
-      console.error('Error processing financial data:', error);
+      console.error("Error processing financial data:", error);
       setDataError("Failed to process financial data for the selected period");
       setCurrentMonthData([]);
       setCalculatedMetrics(null);
@@ -430,7 +433,7 @@ export default function Profitability() {
     getMonthYearKey,
     allFinancialData,
     aggregateQuarterlyData,
-    getCurrentMonthYear
+    getCurrentMonthYear,
   ]);
 
   // Filter data when month, year, or viewMode changes
@@ -513,23 +516,36 @@ export default function Profitability() {
             const userData = await response.json();
 
             if (userData.success && userData.data) {
+              // Check if instance has changed
+              const instanceChanged =
+                previousInstanceIdRef.current !== null &&
+                previousInstanceIdRef.current !== selectedInstance?.id;
+
               // Update date settings based on user data
               if (userData.data.start_date && userData.data.end_date) {
-                setDateRange(userData.data.start_date, userData.data.end_date, 'profitability');
+                setDateRange(
+                  userData.data.start_date,
+                  userData.data.end_date,
+                  "profitability"
+                );
 
-                // Only initialize dates if user hasn't set them yet
-                if (!hasUserSetDate) {
+                // Initialize dates if user hasn't set them yet OR if instance has changed OR if this is first load
+                if (
+                  !hasUserSetDate ||
+                  instanceChanged ||
+                  isFirstLoadRef.current
+                ) {
                   const start = parseDateString(userData.data.start_date);
                   const end = parseDateString(userData.data.end_date);
-                  
+
                   if (end) {
                     // Set to the end date (most recent) instead of start date
-                    setMonth(end.month, 'profitability');
-                    setYear(end.year, 'profitability');
+                    setMonth(end.month, "profitability");
+                    setYear(end.year, "profitability");
                   } else if (start) {
                     // Fallback to start date if end date parsing fails
-                    setMonth(start.month, 'profitability');
-                    setYear(start.year, 'profitability');
+                    setMonth(start.month, "profitability");
+                    setYear(start.year, "profitability");
                   }
                 }
               }
@@ -538,6 +554,14 @@ export default function Profitability() {
               if (userData.data.financial_data) {
                 setAllFinancialData(userData.data.financial_data);
               }
+
+              // Update the previous instance ID reference
+              if (selectedInstance?.id) {
+                previousInstanceIdRef.current = selectedInstance.id;
+              }
+
+              // Mark first load as complete
+              isFirstLoadRef.current = false;
             } else {
               setDataError("No financial data available");
             }
@@ -555,7 +579,7 @@ export default function Profitability() {
     };
 
     if (selectedInstance) {
-    fetchUserAndFinancialData();
+      fetchUserAndFinancialData();
     }
   }, [selectedInstance]);
 
@@ -585,15 +609,21 @@ export default function Profitability() {
 
   // Use previous month/quarter data in the formatted data
   const formattedData = useMemo(() => {
-    const previousData = viewMode === "quarterly" 
-      ? getPreviousQuarterData() 
-      : getPreviousMonthData();
+    const previousData =
+      viewMode === "quarterly"
+        ? getPreviousQuarterData()
+        : getPreviousMonthData();
 
     return {
       items: currentMonthData,
       previousMonthItems: previousData, // Keep the same name for backward compatibility
     };
-  }, [currentMonthData, viewMode, getPreviousQuarterData, getPreviousMonthData]);
+  }, [
+    currentMonthData,
+    viewMode,
+    getPreviousQuarterData,
+    getPreviousMonthData,
+  ]);
 
   // Get month name from month number
   const getMonthName = (monthNum: string) => {
@@ -627,15 +657,15 @@ export default function Profitability() {
 
   // Handler functions for date changes
   const handleMonthChange = (value: string) => {
-    setMonth(value, 'profitability');
+    setMonth(value, "profitability");
   };
 
   const handleYearChange = (value: string) => {
-    setYear(value, 'profitability');
+    setYear(value, "profitability");
   };
 
   const handleQuarterChange = (quarter: 1 | 2 | 3 | 4) => {
-    setActiveQuarter(quarter, 'profitability');
+    setActiveQuarter(quarter, "profitability");
     // Set the first month of the quarter
     const quarterMonths = {
       1: "01", // Jan-Mar (Q1)
@@ -643,7 +673,7 @@ export default function Profitability() {
       3: "07", // Jul-Sep (Q3)
       4: "10", // Oct-Dec (Q4)
     };
-    setMonth(quarterMonths[quarter], 'profitability');
+    setMonth(quarterMonths[quarter], "profitability");
   };
 
   const handleRefresh = async () => {
@@ -683,9 +713,24 @@ export default function Profitability() {
         ebit: formatCurrency(calculatedMetrics.operatingProfit), // Using operating profit as EBIT
         revenue: formatCurrency(calculatedMetrics.revenue),
         totalCosts: formatCurrency(Math.abs(calculatedMetrics.totalCosts)), // Display as positive for UI
-        breakEvenPoint: formatCurrency(calculateBreakevenPoint(Math.abs(calculatedMetrics.fixedCosts), calculatedMetrics.contributionMarginRatio)),
-        marginOfSafety: formatCurrency(calculateMarginOfSafety(calculatedMetrics.revenue, calculateBreakevenPoint(Math.abs(calculatedMetrics.fixedCosts), calculatedMetrics.contributionMarginRatio))),
-        variableCostsRatio: `${calculatedMetrics.variableCostsRatio.toFixed(2)} per $ 1 of Revenue`,
+        breakEvenPoint: formatCurrency(
+          calculateBreakevenPoint(
+            Math.abs(calculatedMetrics.fixedCosts),
+            calculatedMetrics.contributionMarginRatio
+          )
+        ),
+        marginOfSafety: formatCurrency(
+          calculateMarginOfSafety(
+            calculatedMetrics.revenue,
+            calculateBreakevenPoint(
+              Math.abs(calculatedMetrics.fixedCosts),
+              calculatedMetrics.contributionMarginRatio
+            )
+          )
+        ),
+        variableCostsRatio: `${calculatedMetrics.variableCostsRatio.toFixed(
+          2
+        )} per $ 1 of Revenue`,
         fixedCosts: formatCurrency(Math.abs(calculatedMetrics.fixedCosts)), // Display as positive for UI
       };
     }
@@ -698,7 +743,9 @@ export default function Profitability() {
         <div className="flex h-[80vh] w-full items-center justify-center">
           <div className="flex flex-col items-center">
             <div className="h-16 w-16 animate-spin rounded-full border-b-2 border-t-2 border-[#0074C7]"></div>
-            <p className="mt-4 text-muted-foreground">Loading financial data...</p>
+            <p className="mt-4 text-muted-foreground">
+              Loading financial data...
+            </p>
           </div>
         </div>
       ) : (
@@ -706,17 +753,17 @@ export default function Profitability() {
           {/* Header */}
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold text-foreground">
-              Profitability
-            </h1>
-            <FeedbackButton 
-              feedbackType="component"
-              targetId="profitability-analysis-feature"
-              targetName="profitability analysis feature"
-              variant="outline"
-              size="sm"
-              iconOnly
-            />
+              <h1 className="text-2xl font-semibold text-foreground">
+                Profitability
+              </h1>
+              <FeedbackButton
+                feedbackType="component"
+                targetId="profitability-analysis-feature"
+                targetName="profitability analysis feature"
+                variant="outline"
+                size="sm"
+                iconOnly
+              />
             </div>
             <div className="flex items-center space-x-2">
               <span className="text-sm text-muted-foreground">For the</span>
@@ -735,7 +782,7 @@ export default function Profitability() {
                 </div>
 
                 {/* Dropdown for year and month/quarter selection */}
-                { isDatePickerOpen && (
+                {isDatePickerOpen && (
                   <div className="absolute top-full right-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
                     {/* View toggle */}
                     <div className="flex border-b border-border">
@@ -757,7 +804,9 @@ export default function Profitability() {
                             ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
                             : "hover:bg-muted"
                         )}
-                        onClick={() => setViewMode("quarterly", "profitability")}
+                        onClick={() =>
+                          setViewMode("quarterly", "profitability")
+                        }
                       >
                         Quarterly View
                       </button>
@@ -776,7 +825,8 @@ export default function Profitability() {
                             }}
                             className={cn(
                               "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
-                              parseInt(year) === yearVal && "bg-[#0074C7]/10 relative"
+                              parseInt(year) === yearVal &&
+                                "bg-[#0074C7]/10 relative"
                             )}
                           >
                             {parseInt(year) === yearVal && (
@@ -891,7 +941,8 @@ export default function Profitability() {
 
                               const startQuarter =
                                 getQuarterFromMonth(startMonthVal);
-                              const endQuarter = getQuarterFromMonth(endMonthVal);
+                              const endQuarter =
+                                getQuarterFromMonth(endMonthVal);
 
                               // Check if quarter is outside date range
                               const isBeforeStartDate =
@@ -947,7 +998,7 @@ export default function Profitability() {
                   </div>
                 )}
               </div>
-                {/* <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-900/200 text-white">
+              {/* <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-900/200 text-white">
                   <Calendar className="h-4 w-4" />
                 </div> */}
               <button
@@ -1001,7 +1052,7 @@ export default function Profitability() {
               </button>
             </div>
           </div>
-          
+
           {/* Date Synchronization Indicator */}
           {/* <div className="mb-4">
             <DateSyncIndicator />

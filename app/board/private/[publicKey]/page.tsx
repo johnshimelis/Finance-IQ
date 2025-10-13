@@ -74,22 +74,13 @@ export default function PublicBoardPage() {
           data: { user },
         } = await supabase.auth.getUser();
 
-        console.log(
-          "👤 User authentication status:",
-          user ? "Logged in" : "Not logged in"
-        );
-        console.log("👤 User data:", user);
-
         if (user) {
           // User is logged in, fetch board ID and redirect to internal URL
           try {
-            console.log("🔍 Fetching board ID for redirect...");
             const response = await fetch(
               `/api/boards/lookup?publicKey=${publicKey}&isPublic=false`
             );
             const result = await response.json();
-
-            console.log("📡 Board lookup response:", result);
 
             if (result.success && result.data) {
               // Build redirect URL with board owner's instance information
@@ -106,16 +97,9 @@ export default function PublicBoardPage() {
                 urlParams.toString() ? `?${urlParams.toString()}` : ""
               }`;
 
-              console.log("✅ Board found, redirecting to:", redirectUrl);
-              console.log(
-                "📋 Board owner's instance ID:",
-                result.data.instanceId
-              );
               // Redirect to internal board URL
               window.location.href = redirectUrl;
               return;
-            } else {
-              console.log("❌ Board lookup failed:", result.error);
             }
           } catch (error) {
             console.error("❌ Error fetching board ID for redirect:", error);
@@ -123,7 +107,6 @@ export default function PublicBoardPage() {
         }
 
         // If not authenticated or lookup failed, allow board loading
-        console.log("📄 Continuing with private view");
         setIsCheckingAuth(false);
         setShouldLoadBoard(true);
       } catch (error) {
@@ -143,7 +126,6 @@ export default function PublicBoardPage() {
     // Store the current URL for post-login redirect
     const currentPath = window.location.pathname;
     localStorage.setItem("redirectAfterLogin", currentPath);
-    console.log("Stored redirect path for login:", currentPath);
 
     // Use Next.js router for navigation
     router.push("/log-in");
@@ -155,7 +137,6 @@ export default function PublicBoardPage() {
     // Store the current URL for post-login redirect
     const currentPath = window.location.pathname;
     localStorage.setItem("redirectAfterLogin", currentPath);
-    console.log("Stored redirect path for signup:", currentPath);
 
     // Force a full page navigation to ensure providers are properly initialized
     window.location.href = "/sign-up";
@@ -168,16 +149,10 @@ export default function PublicBoardPage() {
   };
 
   useEffect(() => {
-    console.log(
-      "📋 BOARD LOADING useEffect triggered. shouldLoadBoard:",
-      shouldLoadBoard
-    );
     if (!shouldLoadBoard) {
-      console.log("⏸️ Board loading skipped - waiting for auth check");
       return; // Don't load board until auth check is complete
     }
 
-    console.log("✅ Board loading starting...");
     async function loadPublicBoard() {
       try {
         setIsLoading(true);
@@ -185,23 +160,14 @@ export default function PublicBoardPage() {
 
         // Get the current origin dynamically
         const currentOrigin = window.location.origin;
-        console.log("🌐 Current origin:", currentOrigin);
 
         const apiUrl = `/api/saved-boards/private/${publicKey}?baseUrl=${encodeURIComponent(
           currentOrigin
         )}`;
-        console.log("🔗 Calling API:", apiUrl);
-        console.log("🔑 Public Key from params:", publicKey);
 
         const response = await fetch(apiUrl);
-        console.log("📡 Response status:", response.status);
-        console.log(
-          "📡 Response headers:",
-          Object.fromEntries(response.headers.entries())
-        );
 
         const result = await response.json();
-        console.log("📄 Response data:", result);
 
         if (!response.ok) {
           if (response.status === 401) {
@@ -219,15 +185,6 @@ export default function PublicBoardPage() {
         if (!result.success) {
           throw new Error(result.error || "Board not found or access denied");
         }
-
-        console.log("=== PUBLIC BOARD DATA RECEIVED ===");
-        console.log("Board data:", result.data.board);
-        console.log(
-          "Financial data keys:",
-          Object.keys(result.data.board.financial_data || {})
-        );
-        console.log("Accounts data:", result.data.board.accounts);
-        console.log("=== END PUBLIC BOARD DATA ===");
 
         setBoardData(result.data.board);
       } catch (error) {
@@ -257,17 +214,7 @@ export default function PublicBoardPage() {
     };
   }, [clearPageName]);
 
-  console.log(
-    "🎨 RENDER - isCheckingAuth:",
-    isCheckingAuth,
-    "isLoading:",
-    isLoading,
-    "shouldLoadBoard:",
-    shouldLoadBoard
-  );
-
   if (isLoading || isCheckingAuth) {
-    console.log("⏳ Showing loading screen");
     return <LoadingScreen />;
   }
 

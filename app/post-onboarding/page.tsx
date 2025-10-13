@@ -315,7 +315,7 @@ export default function PostOnboardingPage() {
               No NetSuite instances found. Create one to get started.
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-lg shadow border border-border bg-white">
+            <div className="rounded-lg shadow border border-border bg-white overflow-x-auto md:overflow-x-visible">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-muted">
                   <tr>

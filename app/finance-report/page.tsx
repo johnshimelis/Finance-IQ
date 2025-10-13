@@ -7,6 +7,7 @@ import FinanceReportView from "./FinanceReportView";
 import FinanceReportDashboard from "./components/FinanceReportDashboard";
 import {
   getLatestFeasiblePeriod,
+  getLatestAvailablePeriod,
   type SelectedPeriod,
 } from "./utils/financialDataService";
 import {
@@ -312,13 +313,13 @@ export default function FinanceReportPage() {
                   260
                 );
               } else {
-                // Fallback to latest feasible period if no data
-                const latestPeriod = getLatestFeasiblePeriod();
+                // Use latest available period from actual data
+                const latestPeriod = getLatestAvailablePeriod(financialData);
                 setInitialPeriod(latestPeriod);
               }
             } else {
-              // Fallback to latest feasible period if no financial data
-              const latestPeriod = getLatestFeasiblePeriod();
+              // Use latest available period if financial data exists
+              const latestPeriod = getLatestAvailablePeriod(financialData);
               setInitialPeriod(latestPeriod);
             }
           } else {

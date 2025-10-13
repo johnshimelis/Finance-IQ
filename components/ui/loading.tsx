@@ -44,28 +44,28 @@ export function Loading({
         <div className="absolute inset-0 rounded-full border-2 border-border"></div>
 
         {/* Animated ring */}
-        <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[#0074C7] border-r-[#59C1E8] animate-spin"></div>
+        <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-primary border-r-primary/60 animate-spin"></div>
 
         {/* Inner pulsing dots */}
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="flex gap-1">
             <div
               className={cn(
-                "rounded-full bg-[#0074C7] animate-pulse",
+                "rounded-full bg-primary animate-pulse",
                 dotSizeClasses[size]
               )}
               style={{ animationDelay: "0ms", animationDuration: "1500ms" }}
             ></div>
             <div
               className={cn(
-                "rounded-full bg-[#59C1E8] animate-pulse",
+                "rounded-full bg-primary/60 animate-pulse",
                 dotSizeClasses[size]
               )}
               style={{ animationDelay: "150ms", animationDuration: "1500ms" }}
             ></div>
             <div
               className={cn(
-                "rounded-full bg-[#FFC615] animate-pulse",
+                "rounded-full bg-accent animate-pulse",
                 dotSizeClasses[size]
               )}
               style={{ animationDelay: "300ms", animationDuration: "1500ms" }}
@@ -119,7 +119,7 @@ export function LoadingScreen({
           <div
             className="w-full h-full"
             style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23081D40' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
             }}
           ></div>
         </div>

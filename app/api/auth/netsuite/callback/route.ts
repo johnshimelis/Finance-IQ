@@ -4,6 +4,11 @@ import axios from "axios";
 
 // NetSuite OAuth 2.0 callback handler
 export async function GET(request: NextRequest) {
+  const timestamp = new Date().toISOString();
+  console.log(`\n${"=".repeat(80)}`);
+  console.log(`🔐 [NETSUITE CALLBACK] Started at ${timestamp}`);
+  console.log(`${"=".repeat(80)}\n`);
+
   try {
     const { searchParams } = new URL(request.url);
 
@@ -17,6 +22,16 @@ export async function GET(request: NextRequest) {
     const role = searchParams.get("role");
     const entity = searchParams.get("entity");
     const company = searchParams.get("company"); // This is the account ID from NetSuite
+
+    console.log("📥 [CALLBACK] Received parameters:", {
+      hasCode: !!code,
+      codeLength: code?.length,
+      state: state,
+      error: error,
+      company: company,
+      entity: entity,
+      role: role,
+    });
 
     // Handle authorization errors
     if (error) {
@@ -45,10 +60,16 @@ export async function GET(request: NextRequest) {
     } = await supabaseClient.auth.getUser();
 
     if (userError || !currentUser) {
+      console.error("❌ [CALLBACK] User authentication failed:", userError);
       return NextResponse.redirect(
         new URL("/log-in?error=auth_required", request.url)
       );
     }
+
+    console.log("✅ [CALLBACK] User authenticated:", {
+      userId: currentUser.id,
+      email: currentUser.email,
+    });
 
     // Retrieve the OAuth session using state
     const { data: oauthSession, error: sessionError } = await supabaseClient
@@ -59,10 +80,22 @@ export async function GET(request: NextRequest) {
       .single();
 
     if (sessionError || !oauthSession) {
+      console.error("❌ [CALLBACK] OAuth session not found:", {
+        state: state,
+        userId: currentUser.id,
+        error: sessionError,
+      });
       return NextResponse.redirect(
         new URL("/dashboard/settings?error=invalid_session", request.url)
       );
     }
+
+    console.log("✅ [CALLBACK] OAuth session found:", {
+      sessionId: oauthSession.id,
+      instanceId: oauthSession.instance_id,
+      returnTo: oauthSession.return_to,
+      expiresAt: oauthSession.expires_at,
+    });
 
     // Validate instance information if this was an instance-specific reconnection
     if (oauthSession.instance_id && oauthSession.return_to) {
@@ -104,6 +137,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Exchange authorization code for access token using NetSuite OAuth 2.0
+    console.log("🔄 [CALLBACK] Exchanging authorization code for tokens...");
     const tokenResponse = await exchangeCodeForTokens(
       code,
       oauthSession.code_verifier,
@@ -111,6 +145,10 @@ export async function GET(request: NextRequest) {
     );
 
     if (!tokenResponse.success) {
+      console.error(
+        "❌ [CALLBACK] Token exchange failed:",
+        tokenResponse.error
+      );
       return NextResponse.redirect(
         new URL(
           `/dashboard/settings?error=token_exchange_failed&details=${encodeURIComponent(
@@ -121,6 +159,13 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    console.log("✅ [CALLBACK] Token exchange successful:", {
+      hasAccessToken: !!tokenResponse.data.access_token,
+      hasRefreshToken: !!tokenResponse.data.refresh_token,
+      expiresIn: tokenResponse.data.expires_in,
+      tokenType: tokenResponse.data.token_type,
+    });
+
     // Clean up the OAuth session after successful token exchange
     await supabaseClient
       .from("netsuite_oauth_sessions")
@@ -128,83 +173,245 @@ export async function GET(request: NextRequest) {
       .eq("id", oauthSession.id);
 
     // Store NetSuite tokens in the user_netsuite_tokens table
-    // First, try to find existing record for this user and instance
-    const { data: existingToken, error: queryError } = await supabaseClient
-      .from("user_netsuite_tokens")
-      .select("id")
-      .eq("user_id", currentUser.id)
-      .eq("netsuite_entity", entity)
-      .eq("netsuite_company", company)
-      .eq("netsuite_role", role)
-      .single();
+    let existingToken = null;
+    let queryError = null;
 
-    // If query error is not "not found", continue
+    // If this is a reconnection (has instance_id in OAuth session), use direct lookup
+    if (oauthSession?.instance_id) {
+      console.log(
+        "🔄 [CALLBACK] Reconnection detected, using instance_id lookup..."
+      );
+      console.log("Instance ID:", oauthSession.instance_id);
+
+      const { data, error } = await supabaseClient
+        .from("user_netsuite_tokens")
+        .select("id, netsuite_entity, netsuite_company, netsuite_role")
+        .eq("id", oauthSession.instance_id)
+        .eq("user_id", currentUser.id)
+        .single();
+
+      existingToken = data;
+      queryError = error;
+
+      if (error) {
+        console.warn("⚠️ [CALLBACK] Instance ID lookup failed:", {
+          code: error.code,
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+        });
+      } else {
+        console.log("✅ [CALLBACK] Found existing record by instance_id:", {
+          id: existingToken?.id,
+          entity: existingToken?.netsuite_entity,
+          company: existingToken?.netsuite_company,
+          role: existingToken?.netsuite_role,
+        });
+      }
+    } else {
+      // New connection - try to find existing record by entity/company/role
+      console.log(
+        "🔍 [CALLBACK] New connection, checking for existing token record..."
+      );
+      console.log("Query parameters:", {
+        user_id: currentUser.id,
+        netsuite_entity: entity,
+        netsuite_company: company,
+        netsuite_role: role,
+      });
+
+      const { data, error } = await supabaseClient
+        .from("user_netsuite_tokens")
+        .select("id")
+        .eq("user_id", currentUser.id)
+        .eq("netsuite_entity", entity)
+        .eq("netsuite_company", company)
+        .eq("netsuite_role", role)
+        .single();
+
+      existingToken = data;
+      queryError = error;
+
+      // If query error is not "not found", continue
+      if (queryError && queryError.code !== "PGRST116") {
+        console.warn("⚠️ [CALLBACK] Query error (not 'not found'):", {
+          code: queryError.code,
+          message: queryError.message,
+          details: queryError.details,
+          hint: queryError.hint,
+        });
+      }
+    }
 
     let dbError;
     if (existingToken) {
       // Update existing record
+      console.log("🔄 [CALLBACK] Existing token found, updating...", {
+        existingTokenId: existingToken.id,
+      });
+
+      const updateData = {
+        access_token: tokenResponse.data.access_token,
+        refresh_token: tokenResponse.data.refresh_token,
+        token_type: tokenResponse.data.token_type || "Bearer",
+        expires_in: tokenResponse.data.expires_in,
+        scope: tokenResponse.data.scope,
+        refresh_token_issued_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      console.log("Update data:", {
+        hasAccessToken: !!updateData.access_token,
+        hasRefreshToken: !!updateData.refresh_token,
+        tokenType: updateData.token_type,
+        expiresIn: updateData.expires_in,
+      });
+
       const { error } = await supabaseClient
         .from("user_netsuite_tokens")
-        .update({
-          access_token: tokenResponse.data.access_token,
-          refresh_token: tokenResponse.data.refresh_token,
-          token_type: tokenResponse.data.token_type || "Bearer",
-          expires_in: tokenResponse.data.expires_in,
-          scope: tokenResponse.data.scope,
-          refresh_token_issued_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
+        .update(updateData)
         .eq("id", existingToken.id);
       dbError = error;
+
+      if (error) {
+        console.error("❌ [CALLBACK] UPDATE failed:", {
+          code: error.code,
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          full_error: JSON.stringify(error, null, 2),
+        });
+      } else {
+        console.log("✅ [CALLBACK] UPDATE successful");
+      }
     } else {
       // Insert new record
+      console.log(
+        "➕ [CALLBACK] No existing token found, inserting new record..."
+      );
+
+      const insertData = {
+        user_id: currentUser.id,
+        access_token: tokenResponse.data.access_token,
+        refresh_token: tokenResponse.data.refresh_token,
+        token_type: tokenResponse.data.token_type || "Bearer",
+        expires_in: tokenResponse.data.expires_in,
+        scope: tokenResponse.data.scope,
+        netsuite_company: company, // Store the account ID from callback URL
+        netsuite_role: role, // Store the role from callback URL
+        netsuite_entity: entity, // Store the entity from callback URL
+        refresh_token_issued_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      console.log("Insert data:", {
+        user_id: insertData.user_id,
+        hasAccessToken: !!insertData.access_token,
+        hasRefreshToken: !!insertData.refresh_token,
+        netsuite_company: insertData.netsuite_company,
+        netsuite_entity: insertData.netsuite_entity,
+        netsuite_role: insertData.netsuite_role,
+        tokenType: insertData.token_type,
+        expiresIn: insertData.expires_in,
+      });
+
       const { error } = await supabaseClient
         .from("user_netsuite_tokens")
-        .insert({
-          user_id: currentUser.id,
-          access_token: tokenResponse.data.access_token,
-          refresh_token: tokenResponse.data.refresh_token,
-          token_type: tokenResponse.data.token_type || "Bearer",
-          expires_in: tokenResponse.data.expires_in,
-          scope: tokenResponse.data.scope,
-          netsuite_company: company, // Store the account ID from callback URL
-          netsuite_role: role, // Store the role from callback URL
-          netsuite_entity: entity, // Store the entity from callback URL
-          refresh_token_issued_at: new Date().toISOString(),
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        });
+        .insert(insertData);
       dbError = error;
+
+      if (error) {
+        console.error("❌ [CALLBACK] INSERT failed:", {
+          code: error.code,
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          full_error: JSON.stringify(error, null, 2),
+        });
+      } else {
+        console.log("✅ [CALLBACK] INSERT successful");
+      }
     }
 
     if (dbError) {
+      console.error("❌ [CALLBACK] Database error occurred:", {
+        code: dbError.code,
+        message: dbError.message,
+        details: dbError.details,
+        hint: dbError.hint,
+        operation: existingToken ? "UPDATE" : "INSERT",
+        full_error: JSON.stringify(dbError, null, 2),
+      });
+
       // Check if it's a unique constraint violation
-      if (
-        dbError.code === "23505" &&
-        dbError.message?.includes("user_netsuite_tokens_unique_instance")
-      ) {
-        return NextResponse.redirect(
-          new URL(
-            "/dashboard/settings?error=instance_already_registered",
-            request.url
-          )
-        );
+      if (dbError.code === "23505") {
+        console.error("🚫 [CALLBACK] Unique constraint violation:", {
+          constraintViolated: dbError.message,
+          isKnownConstraint: dbError.message?.includes(
+            "user_netsuite_tokens_unique_instance"
+          ),
+        });
+
+        if (dbError.message?.includes("user_netsuite_tokens_unique_instance")) {
+          return NextResponse.redirect(
+            new URL(
+              "/dashboard/settings?error=instance_already_registered",
+              request.url
+            )
+          );
+        }
       }
 
+      // Build error details for development mode
+      const errorDetails =
+        process.env.NODE_ENV === "development"
+          ? `&error_code=${dbError.code}&error_message=${encodeURIComponent(
+              dbError.message || ""
+            )}&operation=${existingToken ? "update" : "insert"}`
+          : "";
+
       return NextResponse.redirect(
-        new URL("/dashboard/settings?error=token_storage_failed", request.url)
+        new URL(
+          `/dashboard/settings?error=token_storage_failed${errorDetails}`,
+          request.url
+        )
       );
     }
 
-    // Get the newly created instance ID for auto-selection
-    const { data: newInstance } = await supabaseClient
-      .from("user_netsuite_tokens")
-      .select("id")
-      .eq("user_id", currentUser.id)
-      .eq("netsuite_company", company)
-      .eq("netsuite_entity", entity)
-      .eq("netsuite_role", role)
-      .single();
+    console.log("✅ [CALLBACK] Token storage successful");
+
+    // Get the final instance ID for auto-selection
+    console.log("🔍 [CALLBACK] Fetching final instance ID...");
+    let newInstance = null;
+
+    if (oauthSession?.instance_id && existingToken) {
+      // For reconnections, use the existing instance ID
+      newInstance = { id: oauthSession.instance_id };
+      console.log(
+        "✅ [CALLBACK] Using existing instance ID for reconnection:",
+        oauthSession.instance_id
+      );
+    } else {
+      // For new connections, fetch the newly created instance
+      const { data } = await supabaseClient
+        .from("user_netsuite_tokens")
+        .select("id")
+        .eq("user_id", currentUser.id)
+        .eq("netsuite_company", company)
+        .eq("netsuite_entity", entity)
+        .eq("netsuite_role", role)
+        .single();
+
+      newInstance = data;
+      console.log("✅ [CALLBACK] Fetched new instance ID:", data?.id);
+    }
+
+    console.log("Final instance:", {
+      instanceId: newInstance?.id,
+      wasReconnection: !!oauthSession?.instance_id,
+      originalInstanceId: oauthSession?.instance_id,
+    });
 
     // Redirect to dashboard/settings page with success message and instance ID
     // Use the stored return URL or default to settings
@@ -221,12 +428,32 @@ export async function GET(request: NextRequest) {
       redirectParams.set("reconnectedInstanceId", oauthSession.instance_id);
     }
 
+    console.log(`✅ [CALLBACK] Success! Redirecting to: ${returnTo}`);
+    console.log(`${"=".repeat(80)}\n`);
+
     return NextResponse.redirect(
       new URL(`${returnTo}?${redirectParams.toString()}`, request.url)
     );
-  } catch (error) {
+  } catch (error: any) {
+    console.error("❌ [CALLBACK] Unexpected error:", {
+      message: error?.message,
+      stack: error?.stack,
+      full_error: JSON.stringify(error, null, 2),
+    });
+    console.log(`${"=".repeat(80)}\n`);
+
+    const errorDetails =
+      process.env.NODE_ENV === "development"
+        ? `&error_message=${encodeURIComponent(
+            error?.message || "Unknown error"
+          )}`
+        : "";
+
     return NextResponse.redirect(
-      new URL("/dashboard/settings?error=callback_failed", request.url)
+      new URL(
+        `/dashboard/settings?error=callback_failed${errorDetails}`,
+        request.url
+      )
     );
   }
 }

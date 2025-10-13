@@ -671,7 +671,7 @@ export function mapFinancialData(apiData: any[]): FinancialData {
 
 export function getChronologicalMonths(financialData: any) {
   if (!financialData) return []
-  
+
   return Object.keys(financialData)
     .filter(key => {
       const parts = key.split('-')
@@ -679,17 +679,17 @@ export function getChronologicalMonths(financialData: any) {
     })
     .map(key => {
       const [monthName, year] = key.split('-')
-      const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
+      const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
                          'july', 'august', 'september', 'october', 'november', 'december']
       const monthIndex = monthNames.indexOf(monthName.toLowerCase())
-      
+
       if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
         return null
       }
-      
+
       const date = new Date(parseInt(year), monthIndex)
       const displayMonth = monthName.charAt(0).toUpperCase() + monthName.slice(1)
-      return { 
+      return {
         key,
         value: key,
         label: `${displayMonth} ${year}`,
@@ -700,4 +700,27 @@ export function getChronologicalMonths(financialData: any) {
     })
     .filter(item => item !== null)
     .sort((a, b) => a!.date.getTime() - b!.date.getTime())
+}
+
+// Get the latest available period from preloaded data
+export function getLatestAvailablePeriod(financialData: any): SelectedPeriod {
+  const months = getChronologicalMonths(financialData)
+
+  if (months.length === 0) {
+    // Fallback to current month - 1
+    return getLatestFeasiblePeriod()
+  }
+
+  // Get the latest month
+  const latestMonth = months[months.length - 1]!
+  const latestQuarter = Math.ceil(latestMonth.month / 3) as 1 | 2 | 3 | 4
+
+  return {
+    viewMode: "monthly" as ViewMode,
+    month: latestMonth.month.toString().padStart(2, '0'),
+    year: latestMonth.year.toString(),
+    endMonth: "12",
+    activeQuarter: latestQuarter,
+    startMonth: latestMonth.month.toString().padStart(2, '0')
+  }
 } 

@@ -1795,7 +1795,7 @@ export default function UpdateSourceData() {
         </div>
 
         {/* Budget Analysis */}
-        <div className="bg-white border border-border rounded-lg shadow-sm">
+        {/* <div className="bg-white border border-border rounded-lg shadow-sm">
           <div className="px-4 sm:px-6 py-4 border-b border-border">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex items-center space-x-3">
@@ -1906,7 +1906,7 @@ export default function UpdateSourceData() {
               </div>
             )}
           </div>
-        </div>
+        </div> */}
 
         {/* NetSuite Query Tool */}
         <div className="bg-white border border-border rounded-lg shadow-sm">
