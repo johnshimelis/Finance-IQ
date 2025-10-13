@@ -1,5 +1,5 @@
 import { getDemoFinancialData } from '@/app/lib/demoData'
-import { useNetSuiteInstance } from '@/app/context/NetSuiteInstanceContext'
+// Note: server route – do not import client hooks
 import { createClient } from '@/utils/supabase/server'
 import { NextRequest, NextResponse } from 'next/server'
 
@@ -23,7 +23,6 @@ export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams
     const userId = searchParams.get('userId')
-    const {selectedInstance} = useNetSuiteInstance()
     if (!userId) {
       return NextResponse.json(
         { error: 'User ID is required' },

@@ -6,8 +6,9 @@ export async function POST(request: NextRequest) {
     console.log("Test notification request:", body);
 
     // Test the notification API
+    const origin = new URL(request.url).origin
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_APP_URL}/api/board-edit-request-notifications`,
+      `${origin}/api/board-edit-request-notifications`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
