@@ -1094,6 +1094,7 @@ I have access to your synced financial data. Ask me anything about your finances
           body: JSON.stringify({
             message: editingContent.trim(),
             conversationHistory: conversationHistory,
+            instanceId: selectedInstance?.id, // Include instance ID
           }),
         });
 
@@ -1777,7 +1778,7 @@ I have access to your synced financial data. Ask me anything about your finances
                         </div>
 
                         {/* Action buttons */}
-                        {editingMessageId !== message.id && message.role === "assistant" && (
+                        {editingMessageId !== message.id && (
                           <div className="flex items-center gap-1 ml-2">
                             {message.role === "assistant" ? (
                               <>
