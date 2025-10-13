@@ -493,7 +493,9 @@ function LoadingSpinner() {
   return (
     <div className="flex flex-col items-center justify-center py-12">
       <Loader2 className="h-12 w-12 animate-spin text-[#0074C7] mb-4" />
-      <p className="text-muted-foreground font-medium">Loading financial data...</p>
+      <p className="text-muted-foreground font-medium">
+        Loading financial data...
+      </p>
     </div>
   );
 }
@@ -556,6 +558,11 @@ export default function KPIDashboard() {
   const [availableYears, setAvailableYears] = useState<number[]>([]);
   // Check if no instance is selected
   const noInstanceSelected = !selectedInstance?.id;
+
+  // Track previous instance ID to detect instance changes
+  const previousInstanceIdRef = useRef<string | null>(null);
+  // Track if this is the first load of the component
+  const isFirstLoadRef = useRef<boolean>(true);
 
   // Fetch financial data when component mounts and when instance changes
   useEffect(() => {
@@ -819,6 +826,11 @@ export default function KPIDashboard() {
           const userData = await response.json();
 
           if (userData.success && userData.data) {
+            // Check if instance has changed
+            const instanceChanged =
+              previousInstanceIdRef.current !== null &&
+              previousInstanceIdRef.current !== selectedInstance.id;
+
             // Update date settings based on user data
             if (userData.data.start_date && userData.data.end_date) {
               // Set date range from user preferences
@@ -828,8 +840,12 @@ export default function KPIDashboard() {
                 "kpi-dashboard"
               );
 
-              // Only initialize dates if user hasn't set them yet
-              if (!hasUserSetDate) {
+              // Initialize dates if user hasn't set them yet OR if instance has changed OR if this is first load
+              if (
+                !hasUserSetDate ||
+                instanceChanged ||
+                isFirstLoadRef.current
+              ) {
                 const start = parseDateString(userData.data.start_date);
                 const end = parseDateString(userData.data.end_date);
 
@@ -849,6 +865,12 @@ export default function KPIDashboard() {
             if (userData.data.financial_data) {
               setMonthlyData(userData.data.financial_data);
             }
+
+            // Update the previous instance ID reference
+            previousInstanceIdRef.current = selectedInstance.id;
+
+            // Mark first load as complete
+            isFirstLoadRef.current = false;
           } else {
             setError(
               "No financial data found for the selected NetSuite instance. If you recently connected this instance, please sync your data in Settings."
@@ -1485,9 +1507,7 @@ export default function KPIDashboard() {
             {/* Filters */}
             <div className="mb-6 flex items-center justify-between rounded-md bg-white p-3 text-sm">
               <div className="flex items-center space-x-2">
-                <span className="text-muted-foreground">
-                  Showing:
-                </span>
+                <span className="text-muted-foreground">Showing:</span>
                 <div className="relative">
                   <span
                     className="font-medium cursor-pointer flex items-center"
@@ -1526,9 +1546,7 @@ export default function KPIDashboard() {
                   )}
                 </div>
 
-                <span className="text-muted-foreground">
-                  comparing with
-                </span>
+                <span className="text-muted-foreground">comparing with</span>
                 <div className="relative">
                   <span
                     className="font-medium cursor-pointer flex items-center"
@@ -1927,9 +1945,7 @@ function KpiSection({
           >
             {letter}
           </div>
-          <span className="font-medium text-foreground">
-            {title}
-          </span>
+          <span className="font-medium text-foreground">{title}</span>
 
           {/* Standard period display when not comparing */}
           {period && !isComparing && (
@@ -1955,9 +1971,7 @@ function KpiSection({
           key={index}
           className={cn(
             "border-b dark:border-gray-600 py-4 text-sm cursor-pointer hover:bg-secondary dark:hover:bg-gray-600 transition-colors",
-            index % 2 === 0
-              ? "bg-white dark:bg-gray-800"
-              : "bg-muted"
+            index % 2 === 0 ? "bg-white dark:bg-gray-800" : "bg-muted"
           )}
           onClick={() => onKpiClick(item)}
         >
@@ -2000,7 +2014,9 @@ function KpiSection({
                     </span>
                   )}
                   {isTargetComparison && (
-                    <span className="font-medium text-lg text-muted-foreground">—</span>
+                    <span className="font-medium text-lg text-muted-foreground">
+                      —
+                    </span>
                   )}
                 </div>
               </div>

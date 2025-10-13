@@ -69,6 +69,11 @@ const Financials = () => {
 
   const [availableYears, setAvailableYears] = useState<number[]>([]);
 
+  // Track previous instance ID to detect instance changes
+  const previousInstanceIdRef = useRef<string | null>(null);
+  // Track if this is the first load of the component
+  const isFirstLoadRef = useRef<boolean>(true);
+
   // Add a key that changes when the data context changes
   const dataKey = `${month}-${year}-${viewMode}-${activeQuarter}`;
 
@@ -461,6 +466,11 @@ const Financials = () => {
           const userData = await response.json();
 
           if (userData.success && userData.data) {
+            // Check if instance has changed
+            const instanceChanged =
+              previousInstanceIdRef.current !== null &&
+              previousInstanceIdRef.current !== selectedInstance?.id;
+
             // Update date settings based on user data
             if (userData.data.start_date && userData.data.end_date) {
               // Set date range from user preferences
@@ -470,8 +480,12 @@ const Financials = () => {
                 "financials"
               );
 
-              // Only initialize dates if user hasn't set them yet
-              if (!hasUserSetDate) {
+              // Initialize dates if user hasn't set them yet OR if instance has changed OR if this is first load
+              if (
+                !hasUserSetDate ||
+                instanceChanged ||
+                isFirstLoadRef.current
+              ) {
                 const start = parseDateString(userData.data.start_date);
                 const end = parseDateString(userData.data.end_date);
 
@@ -491,6 +505,14 @@ const Financials = () => {
             if (userData.data.financial_data) {
               setAllFinancialData(userData.data.financial_data);
             }
+
+            // Update the previous instance ID reference
+            if (selectedInstance?.id) {
+              previousInstanceIdRef.current = selectedInstance.id;
+            }
+
+            // Mark first load as complete
+            isFirstLoadRef.current = false;
           } else {
             setDataError("No financial data available");
           }
