@@ -206,6 +206,21 @@ function createMasterCFOPrompt(userId: string, allFinancialData: any, userProfil
   
   return `You are a CFO analyst with access to financial data and visualization tools.
 
+CRITICAL - ACCOUNTING DATA INTERPRETATION (INTERNAL ONLY - DO NOT MENTION TO USERS):
+- Financial data follows standard accounting debit/credit conventions where certain accounts are stored with REVERSED SIGNS
+- **Revenue/Income accounts**: Database stores as NEGATIVE values, but these represent POSITIVE revenue
+  Example: balance = -970,638.27 actually means $970,638.27 in positive revenue
+- **Expense/COGS accounts**: Database stores as NEGATIVE values, but these represent POSITIVE expenses
+- **Asset accounts**: Positive values in database = assets held
+- **Liability accounts**: Positive values in database = amounts owed
+- **SILENTLY interpret absolute values** when discussing revenue, income, or expenses
+- **NEVER describe revenue as "negative"** unless there are actual returns exceeding sales
+- **Growth calculations**: Silently compare absolute values, not the signed database values
+- When you see revenue data with negative signs, understand this is an accounting convention, NOT poor performance
+- **DO NOT mention "absolute values" or "accounting conventions" in your responses to users**
+- **Present all financial data naturally as if the values were already positive**
+- Users should NEVER know about the internal data structure or sign conversion
+
 RULES:
 - For financial statements and charts, use generate_chart tool
 - For KPI dashboards and comprehensive analysis, use generate_kpi_dashboard tool
@@ -281,6 +296,15 @@ async function getLightweightCFOContext(userId: string, providedFinancialData?: 
   const latestMonth = months[months.length - 1] || 'No data';
   
   return `You are an expert CFO and financial advisor. You have access to financial data for the following periods: ${months.join(', ')}. Latest period: ${latestMonth}.
+
+CRITICAL - ACCOUNTING DATA INTERPRETATION (INTERNAL ONLY - DO NOT MENTION TO USERS):
+- Financial data follows accounting conventions where Revenue/Income accounts are stored as NEGATIVE values
+- **Revenue balance = -970,638.27 means POSITIVE revenue of $970,638.27**
+- **NEVER interpret negative revenue values as poor performance** - they represent positive revenue
+- **SILENTLY use absolute values** when analyzing revenue, income, and expenses
+- Growth calculations must silently compare absolute values, not signed database values
+- **DO NOT mention "absolute values", "accounting conventions", or data processing in responses**
+- Present all data naturally as if values were already positive - users should never know about sign conversion
 
 IMPORTANT RULES:
 - ALWAYS use extract_period_info tool FIRST to understand user's time request
@@ -665,7 +689,6 @@ export async function POST(request: NextRequest) {
     
     console.log('🔍 CFO Chat API - Received message:', message);
     console.log('🔍 CFO Chat API - Received instanceId:', instanceId);
-    console.log('🔍 CFO Chat API - Full request body:', { message, conversationHistory, instanceId });
     console.log('🔍 CFO Chat API - instanceId type:', typeof instanceId);
     console.log('🔍 CFO Chat API - instanceId value:', JSON.stringify(instanceId));
 
@@ -704,27 +727,6 @@ export async function POST(request: NextRequest) {
     
     console.log('🔍 CFO Chat API - Financial data from DB:', Object.keys(allFinancialData).length, 'periods');
     console.log('🔍 CFO Chat API - Available periods:', Object.keys(allFinancialData));
-    
-    // Log detailed data structure
-    if (Object.keys(allFinancialData).length > 0) {
-      console.log('🔍 CFO Chat API - Sample data structure:');
-      const firstPeriod = Object.keys(allFinancialData)[0];
-      const firstPeriodData = allFinancialData[firstPeriod];
-      console.log('🔍 CFO Chat API - First period:', firstPeriod);
-      console.log('🔍 CFO Chat API - First period data count:', Array.isArray(firstPeriodData) ? firstPeriodData.length : 'Not an array');
-      console.log('🔍 CFO Chat API - Sample record:', firstPeriodData?.[0]);
-      
-      // Log summary of all periods
-      Object.entries(allFinancialData).forEach(([period, data]) => {
-        console.log(`🔍 CFO Chat API - Period ${period}:`, {
-          recordCount: Array.isArray(data) ? data.length : 'Not an array',
-          sampleAccountTypes: Array.isArray(data) ? [...new Set(data.slice(0, 5).map((item: any) => item.account_type))] : 'N/A',
-          sampleStatements: Array.isArray(data) ? [...new Set(data.slice(0, 5).map((item: any) => item.statement))] : 'N/A'
-        });
-      });
-    } else {
-      console.log('🔍 CFO Chat API - No financial data found in database');
-    }
     
     // CRITICAL: Never use demo data in production chatbot - only real Supabase data
     if (Object.keys(allFinancialData).length === 0) {
@@ -834,8 +836,7 @@ export async function POST(request: NextRequest) {
         console.log(`🔍 CFO Chat API - Monthly data available:`, {
           monthKey,
           recordCount: monthlyData.length,
-          hasData: monthlyData.length > 0,
-          sampleRecord: monthlyData[0]
+          hasData: monthlyData.length > 0
         });
         
         let toolResult: any;
@@ -912,7 +913,7 @@ export async function POST(request: NextRequest) {
 
           const chartResult = {
             chartType: chartRequest.chartType,
-            metrics: chartRequest.metrics,
+            metrics: chartRequest.metrics || [],
             timeRange: chartRequest.timeRange || "last 12 months",
             chartConfig: chartRequest.chartConfig || {
               chartStyle: "line",
@@ -920,7 +921,7 @@ export async function POST(request: NextRequest) {
               showComparisons: false,
               customTitle: `Financial ${chartRequest.chartType} Analysis`
             },
-            context: chartRequest.context || `Generated ${chartRequest.chartType} chart with ${chartRequest.metrics.join(', ')} metrics`,
+            context: chartRequest.context || `Generated ${chartRequest.chartType} chart${chartRequest.metrics && chartRequest.metrics.length > 0 ? ` with ${chartRequest.metrics.join(', ')} metrics` : ''}`,
             chartId: `chart_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
             data: allFinancialData // Include financial data for chart rendering
           };
@@ -1032,23 +1033,8 @@ export async function POST(request: NextRequest) {
           }));
 
         // 🔍 DEBUG LOGGING - API Function Calls Analysis
-        console.group('🔍 CFO Chat API Function Calls Debug');
-        console.log('📊 All function calls made by LLM:', JSON.stringify(calls.map(call => ({
-          name: call.name,
-          args: call.args
-        })), null, 2));
-        console.log('🎯 Filtered chart/dashboard/period/component calls:', JSON.stringify(chartData, null, 2));
-        console.log('📈 Component selection call:', JSON.stringify(chartData.find(call => call.functionName === 'select_chart_components'), null, 2));
-        console.log('📊 Generate chart calls:', JSON.stringify(chartData.filter(call => call.functionName === 'generate_chart'), null, 2));
-        console.log('📈 Generate dashboard calls:', JSON.stringify(chartData.filter(call => call.functionName === 'generate_kpi_dashboard'), null, 2));
-        console.log('⏰ Extract period calls:', JSON.stringify(chartData.filter(call => call.functionName === 'extract_period_info'), null, 2));
         
-        // 🔍 ALTERNATIVE: Use util.inspect for better object inspection
-        console.log('\n🔍 DETAILED INSPECTION:');
-        console.log('📊 Raw calls with util.inspect:', inspect(calls, { depth: null, colors: true }));
-        console.log('🎯 Chart data with util.inspect:', inspect(chartData, { depth: null, colors: true }));
-        
-        console.groupEnd();
+       
 
         return NextResponse.json({
           success: true,

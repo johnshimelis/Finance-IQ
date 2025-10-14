@@ -877,7 +877,6 @@ export class ChartFactory {
 
         default:
           console.warn(`🚨 Unknown chart type: ${chartType}`);
-          console.warn(`📊 Available chart types: profitability, liquidity, efficiency, revenue, cogs, expenses, cashflow, balance, income_statement, balance_sheet_statement, cash_flow_statement, total_revenue_card, gross_profit_margin_card, net_profit_margin_card, cash_on_hand_card, accounts_receivable_days_card, inventory_days_card, accounts_payable_days_card, asset_turnover_card, yearly_performance, quarterly_table, gl_account_chart, gl_account_comparison, kpi_profitability_table, kpi_liquidity_table, kpi_efficiency_table, profitability_graph, metrics_group, future_outlook, advanced_revenue_chart, advanced_expenses_chart, advanced_cogs_chart, advanced_gl_account_chart, advanced_gl_account_comparison, financial_summary_block, performance_insights_block, data_overview_block`);
           // Return null instead of showing error to user - graceful fallback
           return null;
       }
