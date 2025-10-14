@@ -3,6 +3,7 @@
 
 
 import React from "react";
+import { FeedbackButton } from "@/components/ui/feedback-button";
 import {
   DashboardKPIProfitabilityChart,
   DashboardKPILiquidityChart,
@@ -204,6 +205,33 @@ const generateDemoFinancialData = () => {
   return demoData;
 };
 
+// Helper function to wrap charts with feedback button
+function wrapWithFeedback(
+  chartComponent: React.ReactElement,
+  chartType: string,
+  chartTitle: string,
+  chartId?: string
+): React.ReactElement {
+  const uniqueId = chartId || `${chartType}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  
+  return (
+    <div className="relative group">
+      {chartComponent}
+      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <FeedbackButton
+          feedbackType="component"
+          targetId={uniqueId}
+          targetName={chartTitle}
+          variant="ghost"
+          size="sm"
+          iconOnly
+          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+        />
+      </div>
+    </div>
+  );
+}
+
 // Chart Factory Class
 export class ChartFactory {
   static createChart(chartRequest: ChartRequest, isDemoMode: boolean = false, userQuery?: string, availableMonths?: string[], extractedPeriod?: any): React.ReactElement | null {
@@ -284,7 +312,7 @@ export class ChartFactory {
     try {
       switch (chartType.toLowerCase()) {
         case 'profitability':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardKPIProfitabilityChart
                 title={defaultConfig.customTitle}
@@ -306,11 +334,14 @@ export class ChartFactory {
                   }
                 }}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'profitability',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'liquidity':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardKPILiquidityChart
                 title={defaultConfig.customTitle}
@@ -332,11 +363,14 @@ export class ChartFactory {
                   }
                 }}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'liquidity',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'efficiency':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardKPIEfficiencyChart
                 title={defaultConfig.customTitle}
@@ -360,14 +394,17 @@ export class ChartFactory {
                   }
                 }}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'efficiency',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
 
 
 
         case 'revenue':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardRevenueChart
                 title={defaultConfig.customTitle}
@@ -378,11 +415,14 @@ export class ChartFactory {
                   showGrid: true
                 }}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'revenue',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'cogs':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardCOGSChart
                 title={defaultConfig.customTitle}
@@ -393,11 +433,14 @@ export class ChartFactory {
                   showGrid: true,
                 }}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'cogs',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'expenses':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardExpensesChart
                 title={defaultConfig.customTitle}
@@ -408,27 +451,36 @@ export class ChartFactory {
                   showGrid: true,
                 }}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'expenses',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'cashflow':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardCashFlow
                 title={defaultConfig.customTitle}
                 description={context || `Cash flow statement analysis`}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'cashflow',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'balance':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardBalanceSheet
                 title={defaultConfig.customTitle}
                 description={context || `Balance sheet analysis`}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'balance',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'income_statement':
@@ -447,7 +499,7 @@ export class ChartFactory {
             }))
             : null;
 
-          return (
+          return wrapWithFeedback(
             <div className="bg-white dark:bg-gray-900 rounded-lg shadow p-5">
               <FinanceDataProvider
                 initialFinancialData={chartData}
@@ -462,11 +514,14 @@ export class ChartFactory {
                   selectedPeriod={getMostRecentPeriod()}
                 />
               </FinanceDataProvider>
-            </div>
+            </div>,
+            'income_statement',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'balance_sheet_statement':
-          return (
+          return wrapWithFeedback(
             <div className="bg-white dark:bg-gray-900 rounded-lg shadow p-5">
               <FinanceDataProvider initialFinancialData={chartData}>
                 <BalanceSheetSection
@@ -476,11 +531,14 @@ export class ChartFactory {
                   selectedPeriod={getMostRecentPeriod()}
                 />
               </FinanceDataProvider>
-            </div>
+            </div>,
+            'balance_sheet_statement',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'cash_flow_statement':
-          return (
+          return wrapWithFeedback(
             <div className="bg-white dark:bg-gray-900 rounded-lg shadow p-5">
               <FinanceDataProvider initialFinancialData={chartData}>
                 <CashFlowSection
@@ -491,91 +549,124 @@ export class ChartFactory {
                   selectedPeriod={getMostRecentPeriod()}
                 />
               </FinanceDataProvider>
-            </div>
+            </div>,
+            'cash_flow_statement',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         // Individual KPI Cards
         case 'total_revenue_card':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardTotalRevenueCard />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'total_revenue_card',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'gross_profit_margin_card':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardGrossProfitMarginCard />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'gross_profit_margin_card',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'net_profit_margin_card':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardNetProfitMarginCard />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'net_profit_margin_card',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'cash_on_hand_card':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardCashOnHandCard />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'cash_on_hand_card',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'accounts_receivable_days_card':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardAccountsReceivableDaysKPI />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'accounts_receivable_days_card',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'inventory_days_card':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardInventoryDaysKPI />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'inventory_days_card',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'accounts_payable_days_card':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardAccountsPayableDaysKPI />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'accounts_payable_days_card',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'asset_turnover_card':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardAssetTurnoverKPI />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'asset_turnover_card',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         // Yearly Performance Analysis
         case 'yearly_performance':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardYearlyPerformance
                 title={defaultConfig.customTitle}
                 description={context || `Year-over-year performance analysis`}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'yearly_performance',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         // Monthly Performance
         case 'monthly_performance':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardMonthlyPerformance
                 title={defaultConfig.customTitle}
                 description={context || `Monthly breakdown of revenue, net income, and profitability metrics`}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'monthly_performance',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         // Quarterly Analysis
         case 'quarterly_table':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardQuarterlyTable
                 title={defaultConfig.customTitle}
@@ -586,12 +677,15 @@ export class ChartFactory {
                   showTrends: true,
                 }}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'quarterly_table',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         // GL Account Analysis
         case 'gl_account_chart':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardGLAccountChart
                 title={defaultConfig.customTitle}
@@ -603,11 +697,14 @@ export class ChartFactory {
                   showSummary: true,
                 }}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'gl_account_chart',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'gl_account_comparison':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardGLAccountComparison
                 title={defaultConfig.customTitle}
@@ -620,12 +717,15 @@ export class ChartFactory {
                   comparisonType: "balance",
                 }}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'gl_account_comparison',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         // KPI Tables
         case 'kpi_profitability_table':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardKPIProfitabilityTable
                 title={defaultConfig.customTitle}
@@ -641,11 +741,14 @@ export class ChartFactory {
                   ],
                 }}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'kpi_profitability_table',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'kpi_liquidity_table':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardKPILiquidityTable
                 title={defaultConfig.customTitle}
@@ -661,11 +764,14 @@ export class ChartFactory {
                   ],
                 }}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'kpi_liquidity_table',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'kpi_efficiency_table':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardKPIEfficiencyTable
                 title={defaultConfig.customTitle}
@@ -683,25 +789,34 @@ export class ChartFactory {
                   ],
                 }}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'kpi_efficiency_table',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         case 'kpi_results':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardKPIResults
                 title={defaultConfig.customTitle}
                 description={context || `Comprehensive KPI metrics with sparklines and trends`}
               />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'kpi_results',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         // Advanced Charts
         case 'profitability_graph':
-          return (
+          return wrapWithFeedback(
             <SimpleFinanceProvider financialData={chartData} selectedPeriod={period}>
               <DashboardProfitabilityGraph />
-            </SimpleFinanceProvider>
+            </SimpleFinanceProvider>,
+            'profitability_graph',
+            defaultConfig.customTitle,
+            chartRequest.chartId
           );
 
         // Dashboard Components
@@ -895,7 +1010,7 @@ export class ChartFactory {
     const dashboardData = isDemoMode ? generateDemoFinancialData() : (data || null);
 
     // Create a chat-friendly dashboard layout
-    return (
+    return wrapWithFeedback(
       <div className="space-y-4">
         <div className="text-center mb-4">
           <h3 className="text-lg font-semibold text-gray-900">KPI Dashboard</h3>
@@ -923,7 +1038,10 @@ export class ChartFactory {
             );
           })}
         </div>
-      </div>
+      </div>,
+      'dashboard',
+      `KPI Dashboard - ${focus}`,
+      `dashboard_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
     );
   }
 }

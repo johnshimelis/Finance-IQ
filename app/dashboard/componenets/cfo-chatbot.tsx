@@ -58,6 +58,95 @@ interface ChatSession {
   instance_id?: string; // NetSuite instance UUID
 }
 
+// Table component with feedback button
+function TableWithFeedback({ 
+  headerCells, 
+  dataRows, 
+  tableId 
+}: { 
+  headerCells: string[]; 
+  dataRows: string[][]; 
+  tableId: string; 
+}) {
+  return (
+    <div className="my-6 mb-8 relative group">
+      <div className="overflow-x-auto rounded-lg shadow-md border border-border bg-white max-w-full">
+        <table className="min-w-full divide-y divide-gray-300 table-fixed">
+          <thead className="bg-gray-100 dark:bg-gray-800">
+            <tr>
+              {headerCells.map((header, index) => (
+                <th 
+                  key={index}
+                  className="px-3 py-3 text-left text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider border-b-2 border-gray-300 dark:border-gray-600 whitespace-nowrap"
+                >
+                  {header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200">
+            {dataRows.map((row, rowIndex) => {
+              const bgClass = rowIndex % 2 === 0
+                ? "bg-white hover:bg-blue-50 dark:bg-blue-900/20"
+                : "bg-muted hover:bg-blue-50 dark:bg-blue-900/20";
+              
+              return (
+                <tr key={rowIndex} className={`${bgClass} transition-colors duration-150`}>
+                  {row.map((cell, cellIndex) => {
+                    let formattedCell = cell;
+                    if (cell.match(/^\$[\d,.-]+$/)) {
+                      const isNegative = cell.includes("-");
+                      const colorClass = isNegative
+                        ? "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20"
+                        : "text-[#0074C7] bg-[#0074C7]/10";
+                      formattedCell = `<span class="font-mono font-semibold ${colorClass} px-2 py-1 rounded">${cell}</span>`;
+                    } else if (cell.match(/^[\d.-]+%$/)) {
+                      const isNegative = cell.includes("-");
+                      const colorClass = isNegative
+                        ? "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20"
+                        : "text-[#0074C7] bg-[#0074C7]/10";
+                      formattedCell = `<span class="font-mono font-semibold ${colorClass} px-2 py-1 rounded">${cell}</span>`;
+                    } else if (["Bank", "Income", "AcctRec", "OthCurrAsset", "OthCurrLiab"].includes(cell)) {
+                      const badgeColors = {
+                        Bank: "bg-[#0074C7]/10 text-[#0074C7]",
+                        Income: "bg-[#0074C7]/10 text-[#0074C7]",
+                        AcctRec: "bg-[#FFC615]/20 text-[#FFC615]",
+                        OthCurrAsset: "bg-[#59C1E8]/20 text-[#081D40]",
+                        OthCurrLiab: "bg-[#FFC615]/20 text-[#FFC615]",
+                      };
+                      const colorClass = badgeColors[cell as keyof typeof badgeColors] || "bg-secondary text-foreground";
+                      formattedCell = `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${colorClass}">${cell}</span>`;
+                    } else {
+                      formattedCell = `<span class="text-gray-700 font-medium">${cell}</span>`;
+                    }
+                    
+                    return (
+                      <td key={cellIndex} className="px-3 py-3 text-sm whitespace-nowrap">
+                        <div dangerouslySetInnerHTML={{ __html: formattedCell }} />
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <FeedbackButton
+          feedbackType="component"
+          targetId={tableId}
+          targetName="Data Table"
+          variant="ghost"
+          size="sm"
+          iconOnly
+          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+        />
+      </div>
+    </div>
+  );
+}
+
 // Advanced markdown formatter with table support for Gemini AI
 function FormattedMessage({
   content,
@@ -78,10 +167,11 @@ function FormattedMessage({
   availableMonths?: string[];
   financialData?: any; // <-- NEW: Add financial data parameter
 }) {
-  const parseMarkdown = (text: string): string => {
+  const parseMarkdown = (text: string): { html: string; tables: Array<{ headerCells: string[]; dataRows: string[][]; tableId: string }> } => {
     let html = text;
+    const tables: Array<{ headerCells: string[]; dataRows: string[][]; tableId: string }> = [];
 
-    // Convert markdown tables to HTML
+    // Convert markdown tables to placeholders and extract table data
     html = html.replace(
       /(\|[^\n]*\|(?:\n\|[^\n]*\|)*)/gm,
       (match, table, offset) => {
@@ -113,70 +203,14 @@ function FormattedMessage({
 
         if (headerCells.length === 0 || dataRows.length === 0) return match;
 
-        // Generate clean HTML table with proper overflow handling
-        let tableHtml = `<div class="my-6 mb-8 relative group">
-        <div class="overflow-x-auto rounded-lg shadow-md border border-border bg-white max-w-full">
-          <table class="min-w-full divide-y divide-gray-300 table-fixed">`;
+        // Generate unique table ID
+        const tableId = `table_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        
+        // Store table data
+        tables.push({ headerCells, dataRows, tableId });
 
-        // Header
-        tableHtml += '<thead class="bg-gray-100 dark:bg-gray-800"><tr>';
-        headerCells.forEach((header) => {
-          tableHtml += `<th class="px-3 py-3 text-left text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider border-b-2 border-gray-300 dark:border-gray-600 whitespace-nowrap">${header}</th>`;
-        });
-        tableHtml += "</tr></thead>";
-
-        // Body
-        tableHtml += '<tbody class="divide-y divide-gray-200">';
-        dataRows.forEach((row, rowIndex) => {
-          const bgClass =
-            rowIndex % 2 === 0
-              ? "bg-white hover:bg-blue-50 dark:bg-blue-900/20"
-              : "bg-muted hover:bg-blue-50 dark:bg-blue-900/20";
-          tableHtml += `<tr class="${bgClass} transition-colors duration-150">`;
-          row.forEach((cell) => {
-            let formattedCell = cell;
-            if (cell.match(/^\$[\d,.-]+$/)) {
-              const isNegative = cell.includes("-");
-              const colorClass = isNegative
-                ? "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20"
-                : "text-[#0074C7] bg-[#0074C7]/10";
-              formattedCell = `<span class="font-mono font-semibold ${colorClass} px-2 py-1 rounded">${cell}</span>`;
-            } else if (cell.match(/^[\d.-]+%$/)) {
-              const isNegative = cell.includes("-");
-              const colorClass = isNegative
-                ? "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20"
-                : "text-[#0074C7] bg-[#0074C7]/10";
-              formattedCell = `<span class="font-mono font-semibold ${colorClass} px-2 py-1 rounded">${cell}</span>`;
-            } else if (
-              [
-                "Bank",
-                "Income",
-                "AcctRec",
-                "OthCurrAsset",
-                "OthCurrLiab",
-              ].includes(cell)
-            ) {
-              const badgeColors = {
-                Bank: "bg-[#0074C7]/10 text-[#0074C7]",
-                Income: "bg-[#0074C7]/10 text-[#0074C7]",
-                AcctRec: "bg-[#FFC615]/20 text-[#FFC615]",
-                OthCurrAsset: "bg-[#59C1E8]/20 text-[#081D40]",
-                OthCurrLiab: "bg-[#FFC615]/20 text-[#FFC615]",
-              };
-              const colorClass =
-                badgeColors[cell as keyof typeof badgeColors] ||
-                "bg-secondary text-foreground";
-              formattedCell = `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${colorClass}">${cell}</span>`;
-            } else {
-              formattedCell = `<span class="text-gray-700 font-medium">${cell}</span>`;
-            }
-            tableHtml += `<td class="px-3 py-3 text-sm whitespace-nowrap">${formattedCell}</td>`;
-          });
-          tableHtml += "</tr>";
-        });
-        tableHtml += "</tbody></table></div></div>";
-
-        return tableHtml;
+        // Return placeholder for table
+        return `__TABLE_PLACEHOLDER_${tables.length - 1}__`;
       }
     );
 
@@ -273,14 +307,23 @@ function FormattedMessage({
       html += "</div>";
     }
 
-    return html;
+    return { html, tables };
   };
 
   // ⛔ During streaming, we don't render any charts/dashboards at all.
   if (!renderCharts) {
+    const { html, tables } = parseMarkdown(content);
     return (
       <div className="formatted-content">
-        <div dangerouslySetInnerHTML={{ __html: parseMarkdown(content) }} />
+        <div dangerouslySetInnerHTML={{ __html: html }} />
+        {tables.map((table, index) => (
+          <TableWithFeedback
+            key={index}
+            headerCells={table.headerCells}
+            dataRows={table.dataRows}
+            tableId={table.tableId}
+          />
+        ))}
       </div>
     );
   }
@@ -559,8 +602,19 @@ function FormattedMessage({
     if (chartRequests.length === 0 && dashboardRequests.length === 0) {
       console.log("⏭️ No charts/dashboards to render - showing text only");
       console.groupEnd();
+      const { html, tables } = parseMarkdown(content);
       return (
-        <div dangerouslySetInnerHTML={{ __html: parseMarkdown(content) }} />
+        <div>
+          <div dangerouslySetInnerHTML={{ __html: html }} />
+          {tables.map((table, index) => (
+            <TableWithFeedback
+              key={index}
+              headerCells={table.headerCells}
+              dataRows={table.dataRows}
+              tableId={table.tableId}
+            />
+          ))}
+        </div>
       );
     }
 
@@ -738,12 +792,24 @@ function FormattedMessage({
           <div key={index} className="w-full">
             {section.type === "text" ? (
               <div className="w-full overflow-x-auto">
-                <div
-                  className="min-w-full"
-                  dangerouslySetInnerHTML={{
-                    __html: parseMarkdown(section.content),
-                  }}
-                />
+                <div className="min-w-full">
+                  {(() => {
+                    const { html, tables } = parseMarkdown(section.content);
+                    return (
+                      <>
+                        <div dangerouslySetInnerHTML={{ __html: html }} />
+                        {tables.map((table, tableIndex) => (
+                          <TableWithFeedback
+                            key={tableIndex}
+                            headerCells={table.headerCells}
+                            dataRows={table.dataRows}
+                            tableId={table.tableId}
+                          />
+                        ))}
+                      </>
+                    );
+                  })()}
+                </div>
               </div>
             ) : section.type === "chart" ? (
               <div className="my-4 w-full">
