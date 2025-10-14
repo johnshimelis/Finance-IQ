@@ -511,7 +511,8 @@ const blockOptions = [
   {
     type: "monthlyPerformance",
     label: "Monthly Performance",
-    description: "Monthly breakdown of revenue, net income, and profitability metrics",
+    description:
+      "Monthly breakdown of revenue, net income, and profitability metrics",
     icon: "Table",
     category: "financial",
     defaultWidth: 8,
