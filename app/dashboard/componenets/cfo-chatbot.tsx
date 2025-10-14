@@ -288,7 +288,6 @@ function FormattedMessage({
   // ===== LLM-Based Component Selection =====
   // 🔍 TEMPORARY DEBUG: Check if functionCalls reach the component
   console.log("🔍 FormattedMessage received functionCalls:", functionCalls);
-  console.log("🔍 FormattedMessage functionCalls type:", typeof functionCalls);
   console.log(
     "🔍 FormattedMessage functionCalls length:",
     functionCalls?.length
@@ -319,13 +318,6 @@ function FormattedMessage({
   )?.args;
 
   // 🔍 DEBUG LOGGING - Component Selection Analysis
-  console.group("🔍 CFO Chat Component Selection Debug");
-  console.log("📊 Raw function calls:", functionCalls);
-  console.log("🎯 Component selection from LLM:", componentSelection);
-  console.log("📈 Function chart requests:", functionChartRequests);
-  console.log("📊 Function dashboard requests:", functionDashboardRequests);
-  console.log("⏰ Extracted period:", extractedPeriod);
-  console.groupEnd();
 
   // Smart detection: analyze content to determine if charts should be shown
   const detectedCharts = detectChartsFromContent(content).map(chart => ({
@@ -333,11 +325,6 @@ function FormattedMessage({
     data: financialData, // <-- NEW: Add financial data to detected charts
   }));
 
-  // 🔍 DEBUG LOGGING - Smart Detection Analysis
-  console.group("🧠 Smart Detection Analysis");
-  console.log("📝 Content for detection:", content.substring(0, 200) + "...");
-  console.log("🔍 Detected charts from content:", detectedCharts);
-  console.groupEnd();
 
   // Memoize chart requests to prevent them from being cleared during streaming
   const [stableChartRequests, setStableChartRequests] = React.useState<any[]>(
@@ -349,17 +336,7 @@ function FormattedMessage({
 
   // Update stable requests when new ones are available
   React.useEffect(() => {
-    console.group("🔄 Stable Requests Update");
-    console.log("📊 Previous stable chart requests:", stableChartRequests);
-    console.log(
-      "📈 Previous stable dashboard requests:",
-      stableDashboardRequests
-    );
-    console.log("🆕 New function chart requests:", functionChartRequests);
-    console.log(
-      "🆕 New function dashboard requests:",
-      functionDashboardRequests
-    );
+
 
     if (functionChartRequests.length > 0) {
       console.log("✅ Updating stable chart requests");
@@ -1383,10 +1360,10 @@ I have access to your synced financial data. Ask me anything about your finances
     setStreamingMessage("");
   };
 
-  // Load financial context on component mount
+  // Load financial context on component mount and when selectedInstance changes
   useEffect(() => {
     loadFinancialContext();
-  }, []);
+  }, [selectedInstance?.id]);
 
   const loadFinancialContext = async () => {
     try {
@@ -1398,11 +1375,15 @@ I have access to your synced financial data. Ask me anything about your finances
 
       if (sessionData.session) {
         const currentUserId = sessionData.session.user.id;
+        
+        const instanceId = selectedInstance?.id;
 
         const response = await fetch(
-          `/api/financial-data?userId=${currentUserId}`
+          `/api/financial-data?userId=${currentUserId}${instanceId ? `&instanceId=${instanceId}` : ''}`
         );
         const financeData = await response.json();
+
+        console.log("financeData at line 1384", financeData);
 
         if (financeData.success && financeData.data) {
           const context: FinancialContext = {
