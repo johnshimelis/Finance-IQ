@@ -53,27 +53,9 @@ export default function IndividualDashboardPage() {
     layoutConfig: any;
   } | null>(null);
   const [showRequestModal, setShowRequestModal] = useState(false);
-  const [boardStartTop, setBoardStartTop] = useState<number>(0);
-  const boardContainerRef = useRef<HTMLDivElement>(null);
 
   // Check if current user is the board owner
   const isOwner = user && dashboard && user.id === dashboard.user_id;
-
-  // Calculate board start position for sidebar positioning
-  useEffect(() => {
-    const updateBoardStartTop = () => {
-      if (boardContainerRef.current) {
-        const rect = boardContainerRef.current.getBoundingClientRect();
-        setBoardStartTop(rect.top);
-      }
-    };
-
-    // Update on mount and resize
-    updateBoardStartTop();
-    window.addEventListener("resize", updateBoardStartTop);
-
-    return () => window.removeEventListener("resize", updateBoardStartTop);
-  }, [dashboard]);
 
   const router = useRouter();
   const params = useParams();
@@ -940,7 +922,7 @@ export default function IndividualDashboardPage() {
                         {/* Desktop and Tablet Layout */}
                         <div className="flex items-center justify-end lg:space-x-3 lg:space-y-0 flex-[2]">
                           {/* Dashboard Controls */}
-                          <div className="flex items-center space-x-3 ml-4">
+                          <div className="flex items-center space-x-3 ml-4 mr-20">
                             {/* Data Range */}
                             {/* <div className="flex items-center text-xs sm:text-sm text-muted-foreground">
                               <Calendar className="h-4 w-4 mr-2" />
@@ -1513,10 +1495,7 @@ export default function IndividualDashboardPage() {
                   </div>
 
                   {/* Visual Board Dashboard */}
-                  <div
-                    ref={boardContainerRef}
-                    className="flex-1 overflow-auto min-h-0"
-                  >
+                  <div className="flex-1 overflow-auto min-h-0">
                     <div className="relative h-full">
                       {/* Board Content - Full Width */}
                       <div className="w-full h-full">
@@ -1574,7 +1553,6 @@ export default function IndividualDashboardPage() {
                           setIsSidebarCollapsed(!isSidebarCollapsed)
                         }
                         onDashboardUpdate={loadDashboard}
-                        boardStartTop={boardStartTop}
                       />
                     </div>
                   </div>

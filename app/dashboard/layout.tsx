@@ -166,6 +166,11 @@ export default function DashboardLayout({
       <NetSuiteExpirationBar />
       <Navbar />
       <main className="flex-1">{children}</main>
+      <style jsx global>{`
+        :root {
+          --navbar-height: 56px; /* h-14 = 3.5rem = 56px */
+        }
+      `}</style>
     </div>
   );
 }

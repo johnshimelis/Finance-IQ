@@ -51,7 +51,6 @@ interface DashboardMetadataSidebarProps {
   onToggleCollapse?: () => void;
   className?: string;
   onDashboardUpdate?: () => void; // Callback to refresh dashboard data
-  boardStartTop?: number; // Top position of the board container
 }
 
 export default function DashboardMetadataSidebar({
@@ -61,7 +60,6 @@ export default function DashboardMetadataSidebar({
   onToggleCollapse,
   className = "",
   onDashboardUpdate,
-  boardStartTop = 0,
 }: DashboardMetadataSidebarProps) {
   const { currentFilter, getFilterDescription, setCurrentFilter } =
     useDashboardFilter();
@@ -1012,8 +1010,8 @@ export default function DashboardMetadataSidebar({
           className
         )}
         style={{
-          top: `${boardStartTop}px`,
-          height: `calc(100vh - ${boardStartTop}px)`,
+          top: "var(--navbar-height)",
+          height: "calc(100vh - var(--navbar-height))",
         }}
       >
         <SidebarContent />
