@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import { ForecastData, ForecastEntry } from '../components/ForecastTypes'
 
-export function useForecastData() {
+export function useForecastData(instanceId?: string) {
   const [userId, setUserId] = useState<string | null>(null)
   const [allFinancialData, setAllFinancialData] = useState<Record<string, any[]>>({})
   const [forecastData, setForecastData] = useState<ForecastData>({ entries: [], forecastPeriods: [] })
@@ -63,7 +63,7 @@ export function useForecastData() {
       setDataSource('supabase')
       setIsLoadingFromSavedForecast(false)
       
-      const response = await fetch(`/api/financial-data?userId=${user.id}`)
+      const response = await fetch(`/api/financial-data?userId=${user.id}${instanceId ? `&instanceId=${instanceId}` : ''}`)
       if (!response.ok) {
         throw new Error('Failed to fetch financial data')
       }
@@ -82,7 +82,7 @@ export function useForecastData() {
     } finally {
       setIsLoading(false)
     }
-  }, [supabase])
+  }, [supabase, instanceId])
 
   const convertFinancialDataToForecastData = useCallback((financialData: Record<string, any[]>): ForecastData => {
     if (!financialData || typeof financialData !== 'object' || Array.isArray(financialData)) {

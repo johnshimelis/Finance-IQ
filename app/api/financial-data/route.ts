@@ -14,6 +14,8 @@ export async function GET(request: NextRequest) {
     const userId = searchParams.get("userId");
     const instanceId = searchParams.get("instanceId");
 
+    console.log("instanceId passed from report page", instanceId)
+
     // Return error if userId is not provided
     if (!userId) {
       return NextResponse.json(

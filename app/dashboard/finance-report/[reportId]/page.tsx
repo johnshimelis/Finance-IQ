@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import { usePageName } from '@/app/context/PageContext'
+import { useNetSuiteInstance } from '@/app/context/NetSuiteInstanceContext'
 import Navbar from '@/components/navbar2'
 import FinanceReportView from '../FinanceReportView'
 import { getLatestFeasiblePeriod, type SelectedPeriod } from '../utils/financialDataService'
@@ -61,6 +62,7 @@ export default function EditReportPage() {
   const searchParams = useSearchParams()
   const reportId = params.reportId as string
   const { setPageName, clearPageName } = usePageName()
+  const { selectedInstance } = useNetSuiteInstance()
   
   // Helper function to set initial period from financial data
   const setInitialPeriodFromFinancialData = (financialData: any) => {
@@ -498,7 +500,7 @@ export default function EditReportPage() {
         if (isInvitedReport && ownerUserId) {
           // For invited reports, fetch financial data using the report owner's userId
           console.log('Fetching financial data for invited report using owner userId:', ownerUserId)
-          const financeResponse = await fetch(`/api/financial-data?userId=${ownerUserId}`)
+          const financeResponse = await fetch(`/api/financial-data?userId=${ownerUserId}&instanceId=${selectedInstance?.id}`)
           const financeData = await financeResponse.json()
 
           if (financeData.success && financeData.data) {
@@ -512,7 +514,7 @@ export default function EditReportPage() {
         } else {
           // For user's own reports, fetch using current user's ID
           console.log('Fetching financial data for user\'s own report using current userId:', currentUserId)
-          const financeResponse = await fetch(`/api/financial-data?userId=${currentUserId}`)
+          const financeResponse = await fetch(`/api/financial-data?userId=${currentUserId}&instanceId=${selectedInstance?.id}`)
           const financeData = await financeResponse.json()
           console.log("reportId", reportId,"line",451)
 

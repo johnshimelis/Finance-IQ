@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import { usePageName } from '@/app/context/PageContext'
+import { useNetSuiteInstance } from '@/app/context/NetSuiteInstanceContext'
 import Navbar from '@/components/navbar2'
 import FinanceReportView from '../FinanceReportView'
 import { getLatestFeasiblePeriod, type SelectedPeriod } from '../utils/financialDataService'
@@ -64,6 +65,7 @@ export default function EditReportPage() {
   const searchParams = useSearchParams()
   const reportId = params.reportId as string
   const { setPageName, clearPageName } = usePageName()
+  const { selectedInstance } = useNetSuiteInstance()
   
   // Helper function to set initial period from financial data
   const setInitialPeriodFromFinancialData = (financialData: any) => {
@@ -334,6 +336,13 @@ export default function EditReportPage() {
 
         setUserId(currentUserId)
 
+        // Wait for selectedInstance to be loaded before fetching financial data
+        if (!selectedInstance || !selectedInstance.id) {
+          console.log("Waiting for selectedInstance to load...", selectedInstance);
+          setIsLoading(false);
+          return;
+        }
+
         const templateId = searchParams.get('templateId')
         const reportType = determineReportType(reportId, templateId)
 
@@ -346,7 +355,11 @@ export default function EditReportPage() {
         let ownerUserId: string | undefined = undefined
         let isInvitedReport = false
 
-        const responseofsavedreports = await fetch(`/api/saved-reports/${reportId}`)
+        // Only fetch saved report if it's not a new report
+        let responseofsavedreports = null
+        if (reportId !== 'new') {
+          responseofsavedreports = await fetch(`/api/saved-reports/${reportId}`)
+        }
 
         // Clear the redirect path after we've detected it (to prevent future interference)
         if (storedRedirect) {
@@ -514,7 +527,8 @@ export default function EditReportPage() {
         if (isInvitedReport && ownerUserId) {
           // For invited reports, fetch financial data using the report owner's userId
           console.log('Fetching financial data for invited report using owner userId:', ownerUserId)
-          const financeResponse = await fetch(`/api/financial-data?userId=${ownerUserId}`)
+          console.log('Fetching financial data for instance:', selectedInstance.id)
+          const financeResponse = await fetch(`/api/financial-data?userId=${ownerUserId}&instanceId=${selectedInstance.id}`)
           const financeData = await financeResponse.json()
 
           if (financeData.success && financeData.data) {
@@ -528,7 +542,8 @@ export default function EditReportPage() {
         } else {
           // For user's own reports, fetch using current user's ID
           console.log('Fetching financial data for user\'s own report using current userId:', currentUserId)
-          const financeResponse = await fetch(`/api/financial-data?userId=${currentUserId}`)
+          console.log('Fetching financial data for instance:', selectedInstance.id)
+          const financeResponse = await fetch(`/api/financial-data?userId=${currentUserId}&instanceId=${selectedInstance.id}`)
           const financeData = await financeResponse.json()
           console.log("reportId", reportId,"line",451)
 
@@ -584,7 +599,7 @@ export default function EditReportPage() {
     }
     
     loadReportData()
-  }, [reportId, router, searchParams])
+  }, [reportId, router, searchParams, selectedInstance])
 
   
   // Fetch saved reports when userId is available

@@ -63,8 +63,7 @@ export default function ReportTitleSection({
   const [isReportingSettingsOpen, setIsReportingSettingsOpen] = useState(false);
   const [availableYears, setAvailableYears] = useState<number[]>([])
 
-  console.log("dateRange", dateRange ,"line",66 , "selectedPeriod", selectedPeriod)
-  
+
 
   // State for reporting settings
   const [reportingSettings, setReportingSettings] = useState({

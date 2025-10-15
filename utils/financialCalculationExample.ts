@@ -13,10 +13,10 @@ import {
 /**
  * Example function to calculate key metrics for all months
  */
-export async function calculateMonthlyFinancialMetrics(userId: string): Promise<Record<string, FinancialMetrics>> {
+export async function calculateMonthlyFinancialMetrics(userId: string, instanceId?: string): Promise<Record<string, FinancialMetrics>> {
   try {
     // 1. Fetch financial data from API
-    const response = await fetch(`/api/financial-data?userId=${userId}`);
+    const response = await fetch(`/api/financial-data?userId=${userId}${instanceId ? `&instanceId=${instanceId}` : ''}`);
     const userData = await response.json();
     
     if (!userData.success || !userData.data?.financial_data) {
@@ -42,7 +42,8 @@ export async function calculateMonthlyFinancialMetrics(userId: string): Promise<
 export async function getDataPointsForMetric(
   userId: string, 
   metricId: string, 
-  includeYearly: boolean = true
+  includeYearly: boolean = true,
+  instanceId?: string
 ): Promise<Array<{
   date: string;
   value: number;
@@ -53,7 +54,7 @@ export async function getDataPointsForMetric(
 }>> {
   try {
     // 1. Fetch financial data from API
-    const response = await fetch(`/api/financial-data?userId=${userId}`);
+    const response = await fetch(`/api/financial-data?userId=${userId}${instanceId ? `&instanceId=${instanceId}` : ''}`);
     const userData = await response.json();
     
     if (!userData.success || !userData.data?.financial_data) {
