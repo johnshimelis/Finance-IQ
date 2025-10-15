@@ -653,6 +653,7 @@ export default function CreateDashboardModal({
                 onValueSelect={(value) =>
                   setDashboardData({ ...dashboardData, selectedValue: value })
                 }
+                useFinancialDataSource={true}
               />
             </div>
           ) : (

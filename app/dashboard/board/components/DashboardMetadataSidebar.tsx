@@ -657,6 +657,7 @@ export default function DashboardMetadataSidebar({
                     type={editingFilters?.type}
                     selectedValues={editingFilters?.selectedValues || []}
                     onValuesSelect={handleFilterValuesChange}
+                    useFinancialDataSource={true}
                   />
                   <div className="flex gap-2">
                     <Button

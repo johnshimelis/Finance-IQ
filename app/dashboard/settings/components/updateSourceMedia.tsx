@@ -296,7 +296,187 @@ export default function UpdateSourceData() {
     ).getDate();
     const endDate = `${monthNumber}/${lastDay}/${year}`;
 
-    return `SELECT CASE WHEN tal.accounttype IN ( 'Bank', 'Accounts Receivable', 'Other Asset', 'Other Current Asset', 'Fixed Asset', 'Deferred Expense', 'Accounts Payable', 'Other Current Liability', 'Deferred Revenue', 'Equity', 'Non Posting' ) THEN 'Balance Sheet' WHEN tal.accounttype IN ( 'Income', 'COGS', 'Expense', 'Other Expense', 'Other Income' ) THEN 'Income Statement' ELSE 'Balance Sheet' END AS statement, tal.accounttype AS account_type, CASE WHEN INSTR(a.acctname, ':') > 0 THEN SUBSTR(a.acctname, INSTR(a.acctname, ':') + 2) ELSE a.acctname END AS account_name, a.acctnumber AS account_number, SUM(CASE WHEN tal.accounttype IN ( 'Other Income', 'Accounts Payable', 'Credit Card', 'Other Current Liability', 'Long Term Liability', 'Deferred Revenue' ) THEN -1 * tal.amount * CASE WHEN s.currency = ps.currency THEN 1 ELSE cr.exchangerate END ELSE tal.amount * CASE WHEN s.currency = ps.currency THEN 1 ELSE cr.exchangerate END END) AS balance FROM transactionaccountingline tal JOIN account a ON tal.account = a.id JOIN transaction t ON tal.transaction = t.id JOIN accountingperiod ap ON t.postingperiod = ap.id JOIN subsidiary s ON s.id = t.subsidiary JOIN subsidiary ps ON ps.id = '1' JOIN currencyRate cr ON t.currency = cr.id AND baseCurrency = ps.currency WHERE tal.posting = 'T' AND tal.amount != 0 AND ( ( tal.accounttype IN ('Income', 'COGS', 'Expense', 'Other Expense', 'Other Income') AND ap.startdate >= TO_DATE('${startDate}', 'MM/DD/YYYY') AND ap.enddate <= TO_DATE('${endDate}', 'MM/DD/YYYY') ) OR ( tal.accounttype NOT IN ('Income', 'COGS', 'Expense', 'Other Expense', 'Other Income') AND ap.startdate <= TO_DATE('${endDate}', 'MM/DD/YYYY') ) ) GROUP BY a.acctnumber, tal.accounttype, CASE WHEN tal.accounttype IN ( 'Bank', 'Accounts Receivable', 'Other Asset', 'Other Current Asset', 'Fixed Asset', 'Deferred Expense', 'Accounts Payable', 'Other Current Liability', 'Deferred Revenue', 'Equity', 'Non Posting' ) THEN 'Balance Sheet' WHEN tal.accounttype IN ('Income', 'COGS', 'Expense', 'Other Expense', 'Other Income') THEN 'Income Statement' ELSE 'Balance Sheet' END, CASE WHEN INSTR(a.acctname, ':') > 0 THEN SUBSTR(a.acctname, INSTR(a.acctname, ':') + 2) ELSE a.acctname END UNION ALL SELECT 'Net Income' AS statement, NULL AS account_type, NULL AS account_name, NULL AS account_number, SUM( CASE WHEN tal.accounttype IN ( 'Other Income', 'Accounts Payable', 'Credit Card', 'Other Current Liability', 'Long Term Liability', 'Deferred Revenue' ) THEN -1 * tal.amount * CASE WHEN s.currency = ps.currency THEN 1 ELSE cr.exchangerate END ELSE tal.amount * CASE WHEN s.currency = ps.currency THEN 1 ELSE cr.exchangerate END END ) AS balance FROM transactionaccountingline tal JOIN transaction t ON tal.transaction = t.id JOIN accountingperiod ap ON t.postingperiod = ap.id JOIN subsidiary s ON s.id = t.subsidiary JOIN subsidiary ps ON ps.id = '1' JOIN currencyRate cr ON t.currency = cr.id AND baseCurrency = ps.currency WHERE tal.posting = 'T' AND tal.amount != 0 AND tal.accounttype IN ('Income', 'COGS', 'Expense', 'Other Expense', 'Other Income') AND ap.startdate >= TO_DATE('${startDate}', 'MM/DD/YYYY') AND ap.enddate <= TO_DATE('${endDate}', 'MM/DD/YYYY') UNION ALL SELECT 'Retained Earnings' AS statement, NULL AS account_type, NULL AS account_name, NULL AS account_number, -1 * ( ( SELECT SUM( CASE WHEN tal1.accounttype IN ( 'Other Income', 'Accounts Payable', 'Credit Card', 'Other Current Liability', 'Long Term Liability', 'Deferred Revenue' ) THEN -1 * tal1.amount * CASE WHEN s1.currency = ps1.currency THEN 1 ELSE cr1.exchangerate END ELSE tal1.amount * CASE WHEN s1.currency = ps1.currency THEN 1 ELSE cr1.exchangerate END END ) FROM transactionaccountingline tal1 JOIN transaction t1 ON tal1.transaction = t1.id JOIN accountingperiod ap1 ON t1.postingperiod = ap1.id JOIN subsidiary s1 ON s1.id = t1.subsidiary JOIN subsidiary ps1 ON ps1.id = '1' JOIN currencyRate cr1 ON t1.currency = cr1.id AND baseCurrency = ps1.currency WHERE tal1.posting = 'T' AND tal1.amount != 0 AND ( ( tal1.accounttype IN ('Income', 'COGS', 'Expense', 'Other Expense', 'Other Income') AND ap1.startdate >= TO_DATE('${startDate}', 'MM/DD/YYYY') AND ap1.enddate <= TO_DATE('${endDate}', 'MM/DD/YYYY') ) OR ( tal1.accounttype NOT IN ('Income', 'COGS', 'Expense', 'Other Expense', 'Other Income') AND ap1.startdate <= TO_DATE('${endDate}', 'MM/DD/YYYY') ) ) ) + ( SELECT SUM( CASE WHEN tal2.accounttype IN ( 'Other Income', 'Accounts Payable', 'Credit Card', 'Other Current Liability', 'Long Term Liability', 'Deferred Revenue' ) THEN -1 * tal2.amount * CASE WHEN s2.currency = ps2.currency THEN 1 ELSE cr2.exchangerate END ELSE tal2.amount * CASE WHEN s2.currency = ps2.currency THEN 1 ELSE cr2.exchangerate END END ) FROM transactionaccountingline tal2 JOIN transaction t2 ON tal2.transaction = t2.id JOIN accountingperiod ap2 ON t2.postingperiod = ap2.id JOIN subsidiary s2 ON s2.id = t2.subsidiary JOIN subsidiary ps2 ON ps2.id = '1' JOIN currencyRate cr2 ON t2.currency = cr2.id AND baseCurrency = ps2.currency WHERE tal2.posting = 'T' AND tal2.amount != 0 AND tal2.accounttype IN ('Income', 'COGS', 'Expense', 'Other Expense', 'Other Income') AND ap2.startdate >= TO_DATE('${startDate}', 'MM/DD/YYYY') AND ap2.enddate <= TO_DATE('${endDate}', 'MM/DD/YYYY') ) ) AS balance`;
+    return `-- Main Financials (Balance Sheet and Income Statement)
+SELECT
+        a.id AS account_id,
+        CASE
+                WHEN tal.accounttype IN (
+                        'Bank', 'Accounts Receivable', 'Other Asset', 'Other Current Asset', 'Fixed Asset',
+                        'Deferred Expense', 'Accounts Payable', 'Other Current Liability', 'Deferred Revenue',
+                        'Equity', 'Non Posting'
+                ) THEN 'Balance Sheet'
+                WHEN tal.accounttype IN (
+                        'Income', 'COGS', 'Expense', 'Other Expense', 'Other Income'
+                ) THEN 'Income Statement'
+                ELSE 'Balance Sheet'
+        END AS statement,
+        tal.accounttype AS account_type,
+        CASE
+                WHEN INSTR(a.acctname, ':') > 0 THEN SUBSTR(a.acctname, INSTR(a.acctname, ':') + 2)
+                ELSE a.acctname
+        END AS account_name,
+        a.acctnumber AS account_number,
+        SUM(
+                CASE
+                        WHEN tal.accounttype IN (
+                                'Other Income', 'Accounts Payable', 'Credit Card', 'Other Current Liability',
+                                'Long Term Liability', 'Deferred Revenue'
+                        ) THEN -1 * tal.amount * CASE WHEN s.currency = ps.currency THEN 1 ELSE cr.exchangerate END
+                        ELSE tal.amount * CASE WHEN s.currency = ps.currency THEN 1 ELSE cr.exchangerate END
+                END
+        ) AS balance,
+        cl.name AS class_name,
+        d.name AS department_name,
+        s.name AS subsidiary_name,
+        l.name AS location_name
+FROM
+        transactionaccountingline tal
+        JOIN transactionline tl ON tal.transactionline = tl.id AND tal.transaction = tl.transaction
+        LEFT JOIN classification cl ON tl.class = cl.id
+        LEFT JOIN department d ON tl.department = d.id
+        LEFT JOIN account a ON tal.account = a.id
+        LEFT JOIN location l ON tl.location = l.id
+        JOIN transaction t ON tal.transaction = t.id
+        JOIN accountingperiod ap ON t.postingperiod = ap.id
+        JOIN subsidiary s ON s.id = t.subsidiary
+        JOIN subsidiary ps ON ps.id = '1'
+        JOIN currencyRate cr ON t.currency = cr.id
+        AND baseCurrency = ps.currency
+WHERE
+        tal.posting = 'T'
+        AND tal.amount != 0
+        AND (
+                (
+                        tal.accounttype IN (
+                                'Income', 'COGS', 'Expense', 'Other Expense', 'Other Income'
+                        )
+                        AND ap.startdate >= TO_DATE('${startDate}', 'MM/DD/YYYY')
+                        AND ap.enddate <= TO_DATE('${endDate}', 'MM/DD/YYYY')
+                )
+                OR (
+                        tal.accounttype NOT IN (
+                                'Income', 'COGS', 'Expense', 'Other Expense', 'Other Income'
+                        )
+                        AND ap.startdate <= TO_DATE('${endDate}', 'MM/DD/YYYY')
+                )
+        )
+GROUP BY
+        a.id, a.acctnumber, tal.accounttype,
+        CASE
+                WHEN tal.accounttype IN (
+                        'Bank', 'Accounts Receivable', 'Other Asset', 'Other Current Asset', 'Fixed Asset',
+                        'Deferred Expense', 'Accounts Payable', 'Other Current Liability', 'Deferred Revenue',
+                        'Equity', 'Non Posting'
+                ) THEN 'Balance Sheet'
+                WHEN tal.accounttype IN (
+                        'Income', 'COGS', 'Expense', 'Other Expense', 'Other Income'
+                ) THEN 'Income Statement'
+                ELSE 'Balance Sheet'
+        END,
+        CASE
+                WHEN INSTR(a.acctname, ':') > 0 THEN SUBSTR(a.acctname, INSTR(a.acctname, ':') + 2)
+                ELSE a.acctname
+        END,
+        cl.name, d.name, s.name, l.name
+
+UNION ALL
+-- Net Income
+SELECT
+        NULL AS account_id,
+        'Net Income' AS statement,
+        NULL AS account_type,
+        NULL AS account_name,
+        NULL AS account_number,
+        SUM(
+                CASE
+                        WHEN tal.accounttype IN (
+                                'Other Income', 'Accounts Payable', 'Credit Card', 'Other Current Liability',
+                                'Long Term Liability', 'Deferred Revenue'
+                        ) THEN -1 * tal.amount * CASE WHEN s.currency = ps.currency THEN 1 ELSE cr.exchangerate END
+                        ELSE tal.amount * CASE WHEN s.currency = ps.currency THEN 1 ELSE cr.exchangerate END
+                END
+        ) AS balance,
+        COALESCE(cl.name, '(No Class)') AS class_name,
+        COALESCE(d.name, '(No Department)') AS department_name,
+        COALESCE(s.name, '(No Subsidiary)') AS subsidiary_name,
+        COALESCE(l.name, '(No Location)') AS location_name
+FROM
+        transactionaccountingline tal
+        JOIN transactionline tl ON tal.transactionline = tl.id AND tal.transaction = tl.transaction
+        LEFT JOIN classification cl ON tl.class = cl.id
+        LEFT JOIN department d ON tl.department = d.id
+        LEFT JOIN location l ON tl.location = l.id
+        LEFT JOIN subsidiary s ON s.id = tl.subsidiary
+        JOIN transaction t ON tal.transaction = t.id
+        JOIN accountingperiod ap ON t.postingperiod = ap.id
+        JOIN subsidiary ps ON ps.id = '1'
+        JOIN currencyRate cr ON t.currency = cr.id
+        AND baseCurrency = ps.currency
+WHERE
+        tal.posting = 'T'
+        AND tal.amount != 0
+        AND tal.accounttype IN (
+                'Income', 'COGS', 'Expense', 'Other Expense', 'Other Income'
+        )
+        AND ap.startdate >= TO_DATE('${startDate}', 'MM/DD/YYYY')
+        AND ap.enddate <= TO_DATE('${endDate}', 'MM/DD/YYYY')
+GROUP BY
+        COALESCE(cl.name, '(No Class)'), COALESCE(d.name, '(No Department)'),
+        COALESCE(s.name, '(No Subsidiary)'), COALESCE(l.name, '(No Location)')
+
+UNION ALL
+-- Retained Earnings
+SELECT
+        NULL AS account_id,
+        'Retained Earnings' AS statement,
+        NULL AS account_type,
+        NULL AS account_name,
+        NULL AS account_number,
+        -1 * SUM(
+                CASE
+                        WHEN tal.accounttype IN (
+                                'Other Income', 'Accounts Payable', 'Credit Card', 'Other Current Liability',
+                                'Long Term Liability', 'Deferred Revenue'
+                        ) THEN -1 * tal.amount * CASE WHEN s.currency = ps.currency THEN 1 ELSE cr.exchangerate END
+                        ELSE tal.amount * CASE WHEN s.currency = ps.currency THEN 1 ELSE cr.exchangerate END
+                END
+        ) AS balance,
+        COALESCE(cl.name, '(No Class)') AS class_name,
+        COALESCE(d.name, '(No Department)') AS department_name,
+        COALESCE(s.name, '(No Subsidiary)') AS subsidiary_name,
+        COALESCE(l.name, '(No Location)') AS location_name
+FROM
+        transactionaccountingline tal
+        JOIN transactionline tl ON tal.transactionline = tl.id AND tal.transaction = tl.transaction
+        LEFT JOIN classification cl ON tl.class = cl.id
+        LEFT JOIN department d ON tl.department = d.id
+        LEFT JOIN location l ON tl.location = l.id
+        LEFT JOIN subsidiary s ON s.id = tl.subsidiary
+        JOIN transaction t ON tal.transaction = t.id
+        JOIN accountingperiod ap ON t.postingperiod = ap.id
+        JOIN subsidiary ps ON ps.id = '1'
+        JOIN currencyRate cr ON t.currency = cr.id AND baseCurrency = ps.currency
+WHERE
+        tal.posting = 'T'
+        AND tal.amount <> 0
+        AND (
+                (
+                        tal.accounttype IN (
+                                'Income', 'COGS', 'Expense', 'Other Expense', 'Other Income'
+                        )
+                        AND ap.startdate >= TO_DATE('${startDate}', 'MM/DD/YYYY')
+                        AND ap.enddate <= TO_DATE('${endDate}', 'MM/DD/YYYY')
+                )
+                OR (
+                        tal.accounttype NOT IN (
+                                'Income', 'COGS', 'Expense', 'Other Expense', 'Other Income'
+                        )
+                        AND ap.startdate <= TO_DATE('${endDate}', 'MM/DD/YYYY')
+                )
+        )
+GROUP BY
+        COALESCE(cl.name, '(No Class)'), COALESCE(d.name, '(No Department)'),
+        COALESCE(s.name, '(No Subsidiary)'), COALESCE(l.name, '(No Location)')`;
   }, []);
 
   const generateMonthsInRange = useCallback(() => {

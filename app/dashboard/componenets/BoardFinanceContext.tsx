@@ -108,11 +108,11 @@ const applyDashboardFilters = (
   );
   const filterField = currentFilter.type; // e.g., "accounts", "classes", etc.
 
-  // console.log("🔍 BoardFinanceContext: Applying dashboard filters", {
-  //   filterType: filterField,
-  //   selectedIds: Array.from(selectedIds),
-  //   dataPeriods: Object.keys(data).length,
-  // });
+  console.log("🔍 BoardFinanceContext: Applying dashboard filters", {
+    filterType: filterField,
+    selectedIds: Array.from(selectedIds),
+    dataPeriods: Object.keys(data).length,
+  });
 
   const filteredData: { [key: string]: FinancialDataItem[] } = {};
 
@@ -126,19 +126,31 @@ const applyDashboardFilters = (
           itemValue = item.account_id || item.account;
           break;
         case "classes":
-          itemValue = item.class_id || item.class;
+          itemValue = item.class_name || item.class_id || item.class;
           break;
         case "departments":
-          itemValue = item.department_id || item.department;
+          itemValue =
+            item.department_name || item.department_id || item.department;
           break;
         case "locations":
-          itemValue = item.location_id || item.location;
+          itemValue = item.location_name || item.location_id || item.location;
           break;
         case "subsidiaries":
-          itemValue = item.subsidiary_id || item.subsidiary;
+          itemValue =
+            item.subsidiary_name || item.subsidiary_id || item.subsidiary;
           break;
         default:
           return true; // No filtering if unknown type
+      }
+
+      // Debug logging for first few items
+      if (periodData.indexOf(item) < 3) {
+        console.log(`🔍 Filter debug - Item ${periodData.indexOf(item)}:`, {
+          filterField,
+          itemValue,
+          selectedIds: Array.from(selectedIds),
+          matches: selectedIds.has(itemValue),
+        });
       }
 
       if (Array.isArray(itemValue)) {
@@ -152,18 +164,18 @@ const applyDashboardFilters = (
     }
   });
 
-  // console.log("🔍 BoardFinanceContext: Dashboard filtering applied", {
-  //   originalPeriods: Object.keys(data).length,
-  //   filteredPeriods: Object.keys(filteredData).length,
-  //   totalOriginalItems: Object.values(data).reduce(
-  //     (sum, arr) => sum + arr.length,
-  //     0
-  //   ),
-  //   totalFilteredItems: Object.values(filteredData).reduce(
-  //     (sum, arr) => sum + arr.length,
-  //     0
-  //   ),
-  // });
+  console.log("🔍 BoardFinanceContext: Dashboard filtering applied", {
+    originalPeriods: Object.keys(data).length,
+    filteredPeriods: Object.keys(filteredData).length,
+    totalOriginalItems: Object.values(data).reduce(
+      (sum, arr) => sum + arr.length,
+      0
+    ),
+    totalFilteredItems: Object.values(filteredData).reduce(
+      (sum, arr) => sum + arr.length,
+      0
+    ),
+  });
 
   return filteredData;
 };

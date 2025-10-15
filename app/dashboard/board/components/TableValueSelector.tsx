@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { useDataFetch } from "@/app/hooks/useDataFetch";
+import { createClient } from "@/utils/supabase/client";
 
 interface TableValueSelectorProps {
   type?: "accounts" | "classes" | "departments" | "locations" | "subsidiaries";
@@ -25,6 +26,7 @@ interface TableValueSelectorProps {
     name: string;
   };
   onValueSelect: (value: { id: string; name: string }) => void;
+  useFinancialDataSource?: boolean;
 }
 
 interface TableItem {
@@ -37,6 +39,8 @@ interface TableItem {
   parent_name?: string;
   isinactive?: boolean;
   issummary?: boolean;
+  displayName?: string;
+  secondaryInfo?: string | null;
 }
 
 const tableConfigs = {
@@ -100,6 +104,7 @@ export default function TableValueSelector({
   type,
   selectedValue,
   onValueSelect,
+  useFinancialDataSource = false,
 }: TableValueSelectorProps) {
   const [items, setItems] = useState<TableItem[]>([]);
   const [filteredItems, setFilteredItems] = useState<TableItem[]>([]);
@@ -107,6 +112,7 @@ export default function TableValueSelector({
   const [showDropdown, setShowDropdown] = useState(false);
 
   const { selectedInstance } = useNetSuiteInstance();
+  const [userId, setUserId] = useState<string | null>(null);
   const config = type ? tableConfigs[type] : null;
 
   // Use the same data fetching pattern as UnifiedDashboard
@@ -136,9 +142,21 @@ export default function TableValueSelector({
     },
   });
 
+  // Get user ID from session
+  useEffect(() => {
+    const fetchUser = async () => {
+      const supabase = createClient();
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        setUserId(data.session.user.id);
+      }
+    };
+    fetchUser();
+  }, []);
+
   // Fetch items using the same pattern as UnifiedDashboard
   const fetchItems = async () => {
-    if (!selectedInstance || !config) {
+    if (!selectedInstance || !config || !userId) {
       return;
     }
 
@@ -172,6 +190,33 @@ export default function TableValueSelector({
       return;
     }
 
+    // Handle financial data source
+    if (useFinancialDataSource) {
+      try {
+        const response = await fetch(
+          `/api/financial-data/dimensions?userId=${userId}&instanceId=${selectedInstance.id}&dimensionType=${type}`
+        );
+        const result = await response.json();
+
+        if (result.success && result.data) {
+          const items = result.data.map((item: any) => ({
+            id: item.id,
+            name: item.name,
+            displayName: item.name,
+            secondaryInfo: null,
+          }));
+
+          setItems(items);
+          setFilteredItems(items);
+        } else {
+          console.error("Error fetching financial dimensions:", result.error);
+        }
+      } catch (err) {
+        console.error("Error fetching financial dimensions:", err);
+      }
+      return;
+    }
+
     if (!selectedInstance.netsuite_company) {
       return;
     }
@@ -193,7 +238,7 @@ export default function TableValueSelector({
   // Fetch items on mount
   useEffect(() => {
     fetchItems();
-  }, [type, selectedInstance]);
+  }, [type, selectedInstance, userId, useFinancialDataSource]);
 
   // Filter items based on search term
   useEffect(() => {
