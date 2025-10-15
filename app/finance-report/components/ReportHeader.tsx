@@ -111,7 +111,7 @@ export default function ReportHeader({
       if (showSharePopup) {
         const currentUrl = window.location.href;
         const isTemplateUrl = currentUrl.includes('/new?templateId=');
-        
+
         if (!isTemplateUrl) {
           console.log('[Share] URL updated to actual report, refreshing share popup');
           // Force re-render of share popup to get new URL
@@ -123,7 +123,7 @@ export default function ReportHeader({
 
     // Listen for popstate events (URL changes)
     window.addEventListener('popstate', handleUrlChange);
-    
+
     // Also check for URL changes via history.replaceState
     const originalReplaceState = window.history.replaceState;
     window.history.replaceState = function(...args) {

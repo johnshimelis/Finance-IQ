@@ -174,11 +174,18 @@ export default function FinanceReportPage() {
 
         console.log("userData", userData);
 
+        // Wait for selectedInstance to be loaded before fetching financial data
+        if (!selectedInstance || !selectedInstance.id) {
+          console.log("Waiting for selectedInstance to load...", selectedInstance);
+          setIsLoading(false);
+          return;
+        }
+
         // Now fetch financial data
         try {
           let financeData: any;
 
-          if (selectedInstance?.id === "demo-instance") {
+          if (selectedInstance.id === "demo-instance") {
             // Use demo data for demo instance
             const demoData = getDemoFinancialData();
             financeData = {
@@ -194,9 +201,10 @@ export default function FinanceReportPage() {
               const currentUserId = sessionData.session.user.id;
               setUserId(currentUserId);
 
-              // Fetch financial data for this user
+              // Fetch financial data for this user with the selected instance
+              console.log("Fetching financial data for instance:", selectedInstance.id);
               const response = await fetch(
-                `/api/financial-data?userId=${currentUserId}`
+                `/api/financial-data?userId=${currentUserId}&instanceId=${selectedInstance.id}`
               );
               const responseData = await response.json();
               console.log("response", responseData);
@@ -344,7 +352,7 @@ export default function FinanceReportPage() {
     };
 
     checkProfileStatus();
-  }, [router]);
+  }, [router, selectedInstance]);
 
   // Monitor selectedInstance changes to update demo mode
   useEffect(() => {

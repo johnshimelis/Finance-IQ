@@ -9,6 +9,7 @@ import React, {
   Suspense,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import Navbar from "@/components/navbar2";
 import { LoadingScreen } from "@/components/ui/loading";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -269,6 +270,7 @@ function ForecastPageContent({
   activeOverlay: ForecastView | null;
   setActiveOverlay: (overlay: ForecastView | null) => void;
 }) {
+  const { selectedInstance } = useNetSuiteInstance();
   const [activeTab, setActiveTab] = useState<
     "profit-loss" | "balance-sheet" | "cash-flow"
   >("profit-loss");
@@ -1902,7 +1904,7 @@ function ForecastPageContent({
 
           try {
             const response = await fetch(
-              `/api/financial-data?userId=${currentUserId}`
+              `/api/financial-data?userId=${currentUserId}&instanceId=${selectedInstance?.id}`
             );
             const userData = await response.json();
             console.log("userdata", userData);
@@ -3819,7 +3821,7 @@ function ForecastPageContent({
         // }
         // Fallback: load historical data
         setIsLoadingFromSavedForecast(false);
-        const response = await fetch(`/api/financial-data?userId=${userId}`);
+        const response = await fetch(`/api/financial-data?userId=${userId}&instanceId=${selectedInstance?.id}`);
         const userData = await response.json();
         if (userData.success && userData.data && userData.data.financial_data) {
           setAllFinancialData(userData.data.financial_data);

@@ -39,7 +39,7 @@ export default function DebugPage() {
       setCurrentUser(user)
 
       // Fetch financial data
-      const financialResponse = await fetch(`/api/financial-data?userId=${user.id}`)
+      const financialResponse = await fetch(`/api/financial-data?userId=${user.id}&instanceId=${selectedInstance?.id}`)
       const financialResult = await financialResponse.json()
       
       if (financialResult.success && financialResult.data) {

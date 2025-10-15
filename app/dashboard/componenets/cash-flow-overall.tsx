@@ -990,7 +990,7 @@ const CashFlowOverall = () => {
     try {
       // Re-fetch data from API
       if (userId) {
-        const response = await fetch(`/api/financial-data?userId=${userId}`);
+        const response = await fetch(`/api/financial-data?userId=${userId}&instanceId=${selectedInstance?.id}`);
         const userData = await response.json();
 
         if (userData.success && userData.data && userData.data.financial_data) {
