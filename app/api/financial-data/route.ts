@@ -8,6 +8,7 @@ import { getDemoFinancialData } from "@/app/lib/demoData";
 
 // GET: Fetch financial data for a user
 export async function GET(request: NextRequest) {
+  console.log("🔥 FINANCIAL-DATA API ROUTE CALLED 🔥");
   try {
     const searchParams = request.nextUrl.searchParams;
     const userId = searchParams.get("userId");

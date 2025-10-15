@@ -5,6 +5,7 @@ import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { getDemoFinancialData } from "@/app/lib/demoData";
 // GET: Fetch comprehensive financial data similar to KPI dashboard
 export async function GET(request: NextRequest) {
+  console.log("🔥 FINANCIALS API ROUTE CALLED 🔥");
   try {
     const { selectedInstance } = useNetSuiteInstance();
 
@@ -45,50 +46,264 @@ export async function GET(request: NextRequest) {
     ).getDate()}/${currentYear}`;
 
     // Build comprehensive financial query similar to KPI dashboard
-    const query = `
-      SELECT 
-        CASE 
-          WHEN tal.accounttype IN ('Bank','Accounts Receivable','Other Asset','Other Current Asset','Fixed Asset','Deferred Expense','Accounts Payable','Other Current Liability','Deferred Revenue','Equity','Non Posting') 
-          THEN 'Balance Sheet' 
-          WHEN tal.accounttype IN ('Income','Cost of Goods Sold','Expense','Other Expense','Other Income') 
-          THEN 'Income Statement' 
-          ELSE 'Balance Sheet' 
-        END AS statement, 
-        tal.accounttype AS account_type, 
-        a.acctnumber AS account_number, 
-        CASE 
-          WHEN INSTR(a.acctname,':') > 0 
-          THEN SUBSTR(a.acctname,INSTR(a.acctname,':')+2) 
-          ELSE a.acctname 
-        END AS account_name, 
-        SUM(NVL(tal.debit,0)-NVL(tal.credit,0)) AS balance 
-      FROM transactionaccountingline tal 
-      JOIN account a ON tal.account=a.id 
-      JOIN transaction t ON tal.transaction=t.id 
-      JOIN accountingperiod ap ON t.postingperiod=ap.id 
-      WHERE tal.posting='T' 
-        AND ((tal.accounttype IN ('Income','Cost of Goods Sold','Expense','Other Expense','Other Income') 
-              AND ap.startdate>=TO_DATE('${startDate}','MM/DD/YYYY') 
-              AND ap.enddate<=TO_DATE('${endDate}','MM/DD/YYYY')) 
-             OR (tal.accounttype NOT IN ('Income','Cost of Goods Sold','Expense','Other Expense','Other Income') 
-                 AND ap.startdate<=TO_DATE('${endDate}','MM/DD/YYYY'))) 
-        AND tal.amount!=0 
-      GROUP BY 
-        CASE 
-          WHEN tal.accounttype IN ('Bank','Accounts Receivable','Other Asset','Other Current Asset','Fixed Asset','Deferred Expense','Accounts Payable','Other Current Liability','Deferred Revenue','Equity','Non Posting') 
-          THEN 'Balance Sheet' 
-          WHEN tal.accounttype IN ('Income','Cost of Goods Sold','Expense','Other Expense','Other Income') 
-          THEN 'Income Statement' 
-          ELSE 'Balance Sheet' 
-        END, 
-        tal.accounttype, 
-        a.acctnumber, 
-        CASE 
-          WHEN INSTR(a.acctname,':') > 0 
-          THEN SUBSTR(a.acctname,INSTR(a.acctname,':')+2) 
-          ELSE a.acctname 
-        END
-      ORDER BY statement, account_type, account_number
+    const query = `SELECT CASE WHEN tal.accounttype IN (
+                        'Bank',
+                        'Accounts Receivable',
+                        'Other Asset',
+                        'Other Current Asset',
+                        'Fixed Asset',
+                        'Deferred Expense',
+                        'Accounts Payable',
+                        'Other Current Liability',
+                        'Deferred Revenue',
+                        'Equity',
+                        'Non Posting'
+                ) THEN 'Balance Sheet'
+                WHEN tal.accounttype IN (
+                        'Income',
+                        'COGS',
+                        'Expense',
+                        'Other Expense',
+                        'Other Income'
+                ) THEN 'Income Statement'
+                ELSE 'Balance Sheet'
+        END AS statement,
+        tal.accounttype AS account_type,
+        CASE
+                WHEN INSTR(a.acctname, ':') > 0 THEN SUBSTR(a.acctname, INSTR(a.acctname, ':') + 2)
+                ELSE a.acctname
+        END AS account_name,
+        a.acctnumber AS account_number,
+        SUM(
+                CASE
+                        WHEN tal.accounttype IN (
+                                'Other Income',
+                                'Accounts Payable',
+                                'Credit Card',
+                                'Other Current Liability',
+                                'Long Term Liability',
+                                'Deferred Revenue'
+                        ) THEN -1 * tal.amount * CASE
+                                WHEN s.currency = ps.currency THEN 1
+                                ELSE cr.exchangerate
+                        END
+                        ELSE tal.amount * CASE
+                                WHEN s.currency = ps.currency THEN 1
+                                ELSE cr.exchangerate
+                        END
+                END
+        ) AS balance,
+        cl.name AS "Class",
+        d.name AS "Department",
+        s.name AS "Subsidiary",
+        l.name AS "Location"
+FROM
+        transactionaccountingline tal
+        JOIN transactionline tl ON tal.transactionline = tl.id AND tal.transaction = tl.transaction
+        LEFT JOIN classification cl ON tl.class = cl.id
+        LEFT JOIN department d ON tl.department = d.id
+        LEFT JOIN account a ON tal.account = a.id
+        LEFT JOIN location l ON tl.location = l.id
+        JOIN transaction t ON tal.transaction = t.id
+        JOIN accountingperiod ap ON t.postingperiod = ap.id
+        JOIN subsidiary s ON s.id = t.subsidiary
+        JOIN subsidiary ps ON ps.id = '1'
+        JOIN currencyRate cr ON t.currency = cr.id
+        AND baseCurrency = ps.currency
+WHERE
+        tal.posting = 'T'
+        AND tal.amount != 0
+        AND (
+                (
+                        tal.accounttype IN (
+                                'Income',
+                                'COGS',
+                                'Expense',
+                                'Other Expense',
+                                'Other Income'
+                        )
+                        AND ap.startdate >= TO_DATE('01/01/2025', 'MM/DD/YYYY')
+                        AND ap.enddate <= TO_DATE('01/31/2025', 'MM/DD/YYYY')
+                )
+                OR (
+                        tal.accounttype NOT IN (
+                                'Income',
+                                'COGS',
+                                'Expense',
+                                'Other Expense',
+                                'Other Income'
+                        )
+                        AND ap.startdate <= TO_DATE('01/31/2025', 'MM/DD/YYYY')
+                )
+        )
+GROUP BY
+        a.acctnumber,
+        tal.accounttype,
+        CASE
+                WHEN tal.accounttype IN (
+                        'Bank',
+                        'Accounts Receivable',
+                        'Other Asset',
+                        'Other Current Asset',
+                        'Fixed Asset',
+                        'Deferred Expense',
+                        'Accounts Payable',
+                        'Other Current Liability',
+                        'Deferred Revenue',
+                        'Equity',
+                        'Non Posting'
+                ) THEN 'Balance Sheet'
+                WHEN tal.accounttype IN (
+                        'Income',
+                        'COGS',
+                        'Expense',
+                        'Other Expense',
+                        'Other Income'
+                ) THEN 'Income Statement'
+                ELSE 'Balance Sheet'
+        END,
+        CASE
+                WHEN INSTR(a.acctname, ':') > 0 THEN SUBSTR(a.acctname, INSTR(a.acctname, ':') + 2)
+                ELSE a.acctname
+        END,
+        cl.name,
+        d.name,
+        s.name,
+        l.name
+UNION ALL
+-- Net Income
+SELECT
+        'Net Income' AS statement,
+        NULL AS account_type,
+        NULL AS account_name,
+        NULL AS account_number,
+        SUM(
+                CASE
+                        WHEN tal.accounttype IN (
+                                'Other Income',
+                                'Accounts Payable',
+                                'Credit Card',
+                                'Other Current Liability',
+                                'Long Term Liability',
+                                'Deferred Revenue'
+                        ) THEN -1 * tal.amount * CASE
+                                WHEN s.currency = ps.currency THEN 1
+                                ELSE cr.exchangerate
+                        END
+                        ELSE tal.amount * CASE
+                                WHEN s.currency = ps.currency THEN 1
+                                ELSE cr.exchangerate
+                        END
+                END
+        ) AS balance,
+        COALESCE(cl.name, '(No Class)') AS "Class",
+        COALESCE(d.name, '(No Department)') AS "Department",
+        COALESCE(s.name, '(No Subisidary)') AS "Subsidiary",
+        COALESCE(l.name, '(No Location)') AS "Location"
+FROM
+        transactionaccountingline tal
+        JOIN transactionline tl ON tal.transactionline = tl.id
+        AND tal.transaction = tl.transaction
+        LEFT JOIN classification cl ON tl.class = cl.id
+        LEFT JOIN department d ON tl.department = d.id
+        LEFT JOIN location l ON tl.location = l.id
+        LEFT JOIN subsidiary s ON s.id = tl.subsidiary
+        JOIN transaction t ON tal.transaction = t.id
+        JOIN accountingperiod ap ON t.postingperiod = ap.id
+        JOIN subsidiary ps ON ps.id = '1'
+        JOIN currencyRate cr ON t.currency = cr.id
+        AND baseCurrency = ps.currency
+WHERE
+        tal.posting = 'T'
+        AND tal.amount != 0
+        AND tal.accounttype IN (
+                'Income',
+                'COGS',
+                'Expense',
+                'Other Expense',
+                'Other Income'
+        )
+        AND ap.startdate >= TO_DATE('01/01/2025', 'MM/DD/YYYY')
+        AND ap.enddate <= TO_DATE('01/31/2025', 'MM/DD/YYYY')
+GROUP BY
+        COALESCE(cl.name, '(No Class)'),
+        COALESCE(d.name, '(No Department)'),
+        COALESCE(s.name, '(No Subisidary)'),
+        COALESCE(l.name, '(No Location)')
+
+UNION ALL
+-- Retained Earnings
+SELECT
+        'Retained Earnings' AS statement,
+        NULL AS account_type,
+        NULL AS account_name,
+        NULL AS account_number,
+        -1 * SUM(
+                CASE
+                        WHEN tal.accounttype IN (
+                                'Other Income',
+                                'Accounts Payable',
+                                'Credit Card',
+                                'Other Current Liability',
+                                'Long Term Liability',
+                                'Deferred Revenue'
+                        ) THEN -1 * tal.amount * CASE
+                                WHEN s.currency = ps.currency THEN 1
+                                ELSE cr.exchangerate
+                        END
+                        ELSE tal.amount * CASE
+                                WHEN s.currency = ps.currency THEN 1
+                                ELSE cr.exchangerate
+                        END
+                END
+        ) AS balance,
+        COALESCE(cl.name, '(No Class)') AS "Class",
+        COALESCE(d.name, '(No Department)') AS "Department",
+        COALESCE(s.name, '(No Subisidary)') AS "Subsidiary",
+        COALESCE(l.name, '(No Location)') AS "Location",
+FROM
+        transactionaccountingline tal
+        JOIN transactionline tl ON tal.transactionline = tl.id AND tal.transaction = tl.transaction
+        LEFT JOIN classification cl ON tl.class = cl.id
+        LEFT JOIN department d ON tl.department = d.id
+        LEFT JOIN location l ON tl.location = l.id
+        LEFT JOIN subsidiary s ON s.id = tl.subsidiary
+        JOIN transaction t ON tal.transaction = t.id
+        JOIN accountingperiod ap ON t.postingperiod = ap.id
+        JOIN subsidiary ps ON ps.id = '1'
+        JOIN currencyRate cr ON t.currency = cr.id AND baseCurrency = ps.currency
+WHERE
+        tal.posting = 'T'
+        AND tal.amount <> 0
+        AND (
+                (
+                        tal.accounttype IN (
+                                'Income',
+                                'COGS',
+                                'Expense',
+                                'Other Expense',
+                                'Other Income'
+                        )
+                        AND ap.startdate >= TO_DATE('01/01/2025', 'MM/DD/YYYY')
+                        AND ap.enddate <= TO_DATE('01/31/2025', 'MM/DD/YYYY')
+                )
+                OR (
+                        tal.accounttype NOT IN (
+                                'Income',
+                                'COGS',
+                                'Expense',
+                                'Other Expense',
+                                'Other Income'
+                        )
+                        AND ap.startdate <= TO_DATE('01/31/2025', 'MM/DD/YYYY')
+                )
+        )
+GROUP BY
+        COALESCE(cl.name, '(No Class)'),
+        COALESCE(d.name, '(No Department)'),
+        COALESCE(s.name, '(No Subisidary)'),
+        COALESCE(l.name, '(No Location)'
+)
     `;
 
     // Try to call NetSuite SuiteTalk API first (as used in other components)
@@ -100,6 +315,45 @@ export async function GET(request: NextRequest) {
         body: { q: query },
         instanceId: selectedInstance?.id,
       });
+
+      // After the NetSuite API call - Enhanced logging
+      console.log("=== FINANCIALS API - NETSUITE RESPONSE ===");
+      console.log("Success:", result?.data ? "YES" : "NO");
+      console.log("Error:", result?.error || "NONE");
+
+      if (result?.data?.items && result.data.items.length > 0) {
+        console.log("Items count:", result.data.items.length);
+        console.log(
+          "First item field names:",
+          Object.keys(result.data.items[0])
+        );
+
+        // Check specific dimension fields
+        const firstItem = result.data.items[0];
+        console.log("=== FIELD NAME ANALYSIS ===");
+        console.log("Has 'Class' field:", !!firstItem.Class);
+        console.log("Has 'class_name' field:", !!firstItem.class_name);
+        console.log("Has 'Department' field:", !!firstItem.Department);
+        console.log(
+          "Has 'department_name' field:",
+          !!firstItem.department_name
+        );
+        console.log("Has 'Subsidiary' field:", !!firstItem.Subsidiary);
+        console.log(
+          "Has 'subsidiary_name' field:",
+          !!firstItem.subsidiary_name
+        );
+        console.log("Has 'Location' field:", !!firstItem.Location);
+        console.log("Has 'location_name' field:", !!firstItem.location_name);
+        console.log("=== END FIELD NAME ANALYSIS ===");
+
+        // Show sample data
+        console.log("Sample first item:", JSON.stringify(firstItem, null, 2));
+      } else {
+        console.log("No items in response or error occurred");
+        console.log("Full result:", JSON.stringify(result, null, 2));
+      }
+      console.log("=== END FINANCIALS API - NETSUITE RESPONSE ===");
     } catch (suiteTalkError) {
       console.error(
         "SuiteTalk API failed, trying Restlets API:",
@@ -155,6 +409,42 @@ export async function GET(request: NextRequest) {
       ...item,
       balance: item.balance || generateRandomBalance(item.account_type),
     }));
+
+    // Log final transformed data before returning
+    console.log("=== FINAL TRANSFORMED DATA ===");
+    console.log("Data array length:", dataArray.length);
+    if (transformedData.length > 0) {
+      console.log(
+        "First transformed item keys:",
+        Object.keys(transformedData[0])
+      );
+      console.log(
+        "First transformed item:",
+        JSON.stringify(transformedData[0], null, 2)
+      );
+
+      // Check if dimension fields are present in final data
+      const firstItem = transformedData[0];
+      console.log("=== FINAL DATA DIMENSION CHECK ===");
+      console.log(
+        "Final Class field:",
+        firstItem.Class || firstItem.class_name || "NOT FOUND"
+      );
+      console.log(
+        "Final Department field:",
+        firstItem.Department || firstItem.department_name || "NOT FOUND"
+      );
+      console.log(
+        "Final Subsidiary field:",
+        firstItem.Subsidiary || firstItem.subsidiary_name || "NOT FOUND"
+      );
+      console.log(
+        "Final Location field:",
+        firstItem.Location || firstItem.location_name || "NOT FOUND"
+      );
+      console.log("=== END FINAL DATA DIMENSION CHECK ===");
+    }
+    console.log("=== END FINAL TRANSFORMED DATA ===");
 
     return NextResponse.json({
       success: true,

@@ -21,6 +21,7 @@ import {
   Square,
 } from "lucide-react";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
+import { createClient } from "@/utils/supabase/client";
 
 interface MultiSelectTableValueSelectorProps {
   type?: "accounts" | "classes" | "departments" | "locations" | "subsidiaries";
@@ -30,6 +31,7 @@ interface MultiSelectTableValueSelectorProps {
   }[];
   onValuesSelect: (values: { id: string; name: string }[]) => void;
   maxSelections?: number;
+  useFinancialDataSource?: boolean;
 }
 
 interface TableItem {
@@ -49,6 +51,8 @@ interface TableItem {
   parent?: string;
   parent_name?: string;
   links?: any[];
+  displayName?: string;
+  secondaryInfo?: string | null;
 }
 
 const tableConfigs = {
@@ -108,6 +112,7 @@ export default function MultiSelectTableValueSelector({
   selectedValues = [],
   onValuesSelect,
   maxSelections,
+  useFinancialDataSource = false,
 }: MultiSelectTableValueSelectorProps) {
   const [items, setItems] = useState<TableItem[]>([]);
   const [filteredItems, setFilteredItems] = useState<TableItem[]>([]);
@@ -118,6 +123,7 @@ export default function MultiSelectTableValueSelector({
   );
 
   const { selectedInstance } = useNetSuiteInstance();
+  const [userId, setUserId] = useState<string | null>(null);
   const config = type ? tableConfigs[type] : null;
 
   // Fetch data from database instead of NetSuite
@@ -130,9 +136,21 @@ export default function MultiSelectTableValueSelector({
     setSelectedItemIds(ids);
   }, [selectedValues]);
 
-  // Fetch items from database
+  // Get user ID from session
+  useEffect(() => {
+    const fetchUser = async () => {
+      const supabase = createClient();
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        setUserId(data.session.user.id);
+      }
+    };
+    fetchUser();
+  }, []);
+
+  // Fetch items from database or financial data
   const fetchItems = async () => {
-    if (!selectedInstance?.id || !type) {
+    if (!selectedInstance?.id || !type || !userId) {
       return;
     }
 
@@ -140,33 +158,56 @@ export default function MultiSelectTableValueSelector({
     setError(null);
 
     try {
-      const response = await fetch(
-        `/api/tables-data?instanceId=${selectedInstance.id}&dataType=${type}`
-      );
+      let response;
+
+      if (useFinancialDataSource) {
+        // Fetch from financial data dimensions API
+        response = await fetch(
+          `/api/financial-data/dimensions?userId=${userId}&instanceId=${selectedInstance.id}&dimensionType=${type}`
+        );
+      } else {
+        // Fetch from tables data API (existing behavior)
+        response = await fetch(
+          `/api/tables-data?instanceId=${selectedInstance.id}&dataType=${type}`
+        );
+      }
+
       const result = await response.json();
 
       if (result.success && result.data) {
-        // The database stores data in the same format as NetSuite API
-        // result.data should be an array of items
-        const itemList = result.data
-          .filter((item: TableItem) => item.isinactive !== "T") // Filter out inactive items (T = true, F = false)
-          .map((item: TableItem) => {
-            const displayName =
-              item[config.displayField as keyof TableItem] ||
-              item.name ||
-              "Unnamed";
-            const secondaryInfo =
-              item[config.secondaryField as keyof TableItem];
+        let itemList;
 
-            return {
-              ...item,
-              id: item.id,
-              name: displayName,
-              // Store additional info for display
-              displayName: displayName,
-              secondaryInfo: secondaryInfo,
-            };
-          });
+        if (useFinancialDataSource) {
+          // Financial data API returns simplified format
+          itemList = result.data.map((item: any) => ({
+            id: item.id,
+            name: item.name,
+            displayName: item.name,
+            secondaryInfo: null,
+          }));
+        } else {
+          // Tables data API returns full NetSuite format
+          itemList = result.data
+            .filter((item: TableItem) => item.isinactive !== "T") // Filter out inactive items (T = true, F = false)
+            .map((item: TableItem) => {
+              const displayName =
+                (config && item[config.displayField as keyof TableItem]) ||
+                item.name ||
+                "Unnamed";
+              const secondaryInfo = config
+                ? item[config.secondaryField as keyof TableItem]
+                : null;
+
+              return {
+                ...item,
+                id: item.id,
+                name: displayName,
+                // Store additional info for display
+                displayName: displayName,
+                secondaryInfo: secondaryInfo,
+              };
+            });
+        }
 
         setItems(itemList);
         setFilteredItems(itemList);
@@ -184,7 +225,7 @@ export default function MultiSelectTableValueSelector({
   // Fetch items on mount
   useEffect(() => {
     fetchItems();
-  }, [type, selectedInstance]);
+  }, [type, selectedInstance, userId, useFinancialDataSource]);
 
   // Filter items based on search term
   useEffect(() => {
@@ -458,9 +499,9 @@ export default function MultiSelectTableValueSelector({
                     const secondaryInfo = item.secondaryInfo;
                     const isSelected = selectedItemIds.has(item.id);
                     const isDisabled =
-                      maxSelections &&
+                      !!maxSelections &&
                       !isSelected &&
-                      selectedItemIds.size >= maxSelections;
+                      selectedItemIds.size >= (maxSelections || 0);
 
                     return (
                       <div

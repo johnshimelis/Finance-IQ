@@ -164,6 +164,53 @@ export async function getDataOAuth2<T>({
     };
 
     const response = await axios(config);
+
+    // Enhanced logging for debugging field names
+    console.log("=== GET DATA OAUTH2 - NETSUITE RESPONSE ===");
+    console.log("Status:", response.status);
+    console.log("Has data:", !!response.data);
+    console.log("Data type:", typeof response.data);
+    console.log("Request URL:", config.url);
+    console.log("Request method:", config.method);
+    console.log("Request body:", JSON.stringify(config.data, null, 2));
+
+    if (response.data?.items && response.data.items.length > 0) {
+      console.log("Number of items:", response.data.items.length);
+      console.log("First item keys:", Object.keys(response.data.items[0]));
+      console.log(
+        "First item sample:",
+        JSON.stringify(response.data.items[0], null, 2)
+      );
+
+      // Check for dimension fields specifically
+      const firstItem = response.data.items[0];
+      console.log("=== DIMENSION FIELDS CHECK ===");
+      console.log(
+        "Class field:",
+        firstItem.Class || firstItem.class_name || "NOT FOUND"
+      );
+      console.log(
+        "Department field:",
+        firstItem.Department || firstItem.department_name || "NOT FOUND"
+      );
+      console.log(
+        "Subsidiary field:",
+        firstItem.Subsidiary || firstItem.subsidiary_name || "NOT FOUND"
+      );
+      console.log(
+        "Location field:",
+        firstItem.Location || firstItem.location_name || "NOT FOUND"
+      );
+      console.log("=== END DIMENSION FIELDS CHECK ===");
+    } else {
+      console.log("No items found in response");
+      console.log(
+        "Full response data:",
+        JSON.stringify(response.data, null, 2)
+      );
+    }
+    console.log("=== END GET DATA OAUTH2 - NETSUITE RESPONSE ===");
+
     // Handle authorization errors
     if (response.status === 401) {
       return {

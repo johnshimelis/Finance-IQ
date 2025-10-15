@@ -719,6 +719,7 @@ export default function EnhancedCreateDashboardModal({
               onValuesSelect={(values) =>
                 setDashboardData({ ...dashboardData, selectedValues: values })
               }
+              useFinancialDataSource={true}
             />
           )}
 

@@ -54,7 +54,7 @@ export async function signup(formData: FormData) {
     options: {
       emailRedirectTo: `${
         process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
-      }/auth/callback?next=/dashboard`,
+      }/auth/callback?&next=/onboarding`,
     },
   });
 

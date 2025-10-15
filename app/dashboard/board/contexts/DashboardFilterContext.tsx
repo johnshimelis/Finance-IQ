@@ -69,13 +69,13 @@ export const DashboardFilterProvider: React.FC<
       case "accounts":
         return `account IN (${ids})`;
       case "classes":
-        return `class IN (${ids})`;
+        return `class_name IN (${ids})`;
       case "departments":
-        return `department IN (${ids})`;
+        return `department_name IN (${ids})`;
       case "locations":
-        return `location IN (${ids})`;
+        return `location_name IN (${ids})`;
       case "subsidiaries":
-        return `subsidiary IN (${ids})`;
+        return `subsidiary_name IN (${ids})`;
       default:
         return null;
     }

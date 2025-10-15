@@ -73,6 +73,9 @@ export async function getDataHybrid<T>({
   error: string | null;
   authMethod?: "oauth2";
 }> {
+  console.log("🚀 getDataHybrid called with URL:", url);
+  console.log("🚀 Method:", method);
+  console.log("🚀 Instance ID:", instanceId);
   try {
     // Get current user and their NetSuite tokens
     const supabase = await createClient();
@@ -139,8 +142,50 @@ export async function getDataHybrid<T>({
       data: jsonBody,
       validateStatus: (status: number) => true, // accept all responses
     };
-
     const response = await axios(config);
+
+    // Enhanced logging for debugging field names
+    console.log("=== NETSUITE QUERY RESPONSE DEBUG ===");
+    console.log("Status:", response.status);
+    console.log("Has data:", !!response.data);
+    console.log("Data type:", typeof response.data);
+
+    if (response.data?.items && response.data.items.length > 0) {
+      console.log("Number of items:", response.data.items.length);
+      console.log("First item keys:", Object.keys(response.data.items[0]));
+      console.log(
+        "First item sample:",
+        JSON.stringify(response.data.items[0], null, 2)
+      );
+
+      // Check for dimension fields specifically
+      const firstItem = response.data.items[0];
+      console.log("=== DIMENSION FIELDS CHECK ===");
+      console.log(
+        "Class field:",
+        firstItem.Class || firstItem.class_name || "NOT FOUND"
+      );
+      console.log(
+        "Department field:",
+        firstItem.Department || firstItem.department_name || "NOT FOUND"
+      );
+      console.log(
+        "Subsidiary field:",
+        firstItem.Subsidiary || firstItem.subsidiary_name || "NOT FOUND"
+      );
+      console.log(
+        "Location field:",
+        firstItem.Location || firstItem.location_name || "NOT FOUND"
+      );
+      console.log("=== END DIMENSION FIELDS CHECK ===");
+    } else {
+      console.log("No items found in response");
+      console.log(
+        "Full response data:",
+        JSON.stringify(response.data, null, 2)
+      );
+    }
+    console.log("=== END NETSUITE QUERY RESPONSE DEBUG ===");
 
     // Handle authorization errors
     if (response.status === 401) {
