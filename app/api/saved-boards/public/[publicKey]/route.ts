@@ -159,6 +159,40 @@ export async function GET(
       board.user_id
     );
 
+    // Get the board owner's information
+    let ownerInfo = null;
+    try {
+      // Use the same approach as the user API - query userdata table
+      const { data: profileData, error: profileError } = await supabase
+        .from("userdata")
+        .select("first_name, last_name, company_name, email")
+        .eq("id", board.user_id)
+        .single();
+
+      if (profileData && !profileError) {
+        const fullName = `${profileData.first_name || ""} ${
+          profileData.last_name || ""
+        }`.trim();
+        ownerInfo = {
+          name: fullName || profileData.email || "Unknown User",
+          email: profileData.email || "No email available",
+        };
+        console.log("👤 Owner info fetched from userdata:", ownerInfo);
+      } else {
+        console.log("⚠️ Could not fetch from userdata:", profileError?.message);
+        ownerInfo = {
+          name: "Dashboard Owner",
+          email: "Owner information unavailable",
+        };
+      }
+    } catch (error) {
+      console.error("❌ Error fetching owner info:", error);
+      ownerInfo = {
+        name: "Dashboard Owner",
+        email: "Owner information unavailable",
+      };
+    }
+
     // Get the board owner's financial data for the period specified in the board
     let financialData = {};
     let accountsData = null;
@@ -257,7 +291,7 @@ export async function GET(
     console.log("🔍 Final board data being returned:");
     console.log("financial_data_metadata:", financialDataRecord);
 
-    // Return the board data with financial data
+    // Return the board data with financial data and owner info
     return NextResponse.json({
       success: true,
       data: {
@@ -267,6 +301,8 @@ export async function GET(
           accounts: accountsData,
           // Include time frame information from financial_data table
           financial_data_metadata: financialDataRecord,
+          // Include owner information for public boards
+          owner_info: ownerInfo,
         },
       },
     });

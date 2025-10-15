@@ -337,6 +337,11 @@ export default function PublicBoardPage() {
 
   return (
     <div className="min-h-screen bg-muted">
+      <style jsx global>{`
+        :root {
+          --navbar-height: 80px; /* Dashboard public nav bar height */
+        }
+      `}</style>
       {/* Public Navigation Bar - Matching existing navbar theme */}
       <nav className="w-full bg-[#081D40] py-4 px-4">
         <div className="container mx-auto flex items-center">
@@ -369,7 +374,7 @@ export default function PublicBoardPage() {
 
       {/* Board Header */}
       <div className="max-w-full px-4 py-6">
-        <div className="mb-6">
+        <div className="mb-6 mr-20">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h1 className="text-3xl font-bold text-foreground mb-2">

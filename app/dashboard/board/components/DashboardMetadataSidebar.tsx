@@ -41,6 +41,10 @@ interface DashboardMetadataSidebarProps {
       date_range?: string;
       last_updated?: string;
     };
+    owner_info?: {
+      name: string;
+      email: string;
+    };
   };
   currentUser?: {
     id: string;
@@ -51,7 +55,6 @@ interface DashboardMetadataSidebarProps {
   onToggleCollapse?: () => void;
   className?: string;
   onDashboardUpdate?: () => void; // Callback to refresh dashboard data
-  boardStartTop?: number; // Top position of the board container
 }
 
 export default function DashboardMetadataSidebar({
@@ -61,7 +64,6 @@ export default function DashboardMetadataSidebar({
   onToggleCollapse,
   className = "",
   onDashboardUpdate,
-  boardStartTop = 0,
 }: DashboardMetadataSidebarProps) {
   const { currentFilter, getFilterDescription, setCurrentFilter } =
     useDashboardFilter();
@@ -182,6 +184,13 @@ export default function DashboardMetadataSidebar({
     const fetchOwnerInfo = async () => {
       // Only fetch owner info if current user is not the owner and we have a user_id
       if (!isCurrentUserOwner && dashboard.user_id) {
+        // Check if owner info is already available in the dashboard data (for public boards)
+        if (dashboard.owner_info) {
+          setOwnerInfo(dashboard.owner_info);
+          setIsLoadingOwner(false);
+          return;
+        }
+
         setIsLoadingOwner(true);
         try {
           const response = await fetch(`/api/user/${dashboard.user_id}`);
@@ -195,7 +204,7 @@ export default function DashboardMetadataSidebar({
             // User is not authenticated (public view) - show generic owner info
             setOwnerInfo({
               name: "Dashboard Owner",
-              email: "Public dashboard",
+              email: "Owner information unavailable",
             });
           } else {
             // Other API errors - show a generic message
@@ -222,7 +231,7 @@ export default function DashboardMetadataSidebar({
     };
 
     fetchOwnerInfo();
-  }, [isCurrentUserOwner, dashboard.user_id]);
+  }, [isCurrentUserOwner, dashboard.user_id, dashboard.owner_info]);
 
   // Format dashboard type for display
   const getDashboardTypeDisplay = (category: string) => {
@@ -1012,8 +1021,8 @@ export default function DashboardMetadataSidebar({
           className
         )}
         style={{
-          top: `${boardStartTop}px`,
-          height: `calc(100vh - ${boardStartTop}px)`,
+          top: "var(--navbar-height)",
+          height: "calc(100vh - var(--navbar-height))",
         }}
       >
         <SidebarContent />

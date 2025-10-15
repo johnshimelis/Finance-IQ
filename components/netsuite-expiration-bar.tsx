@@ -172,6 +172,36 @@ export default function NetSuiteExpirationBar() {
     return () => clearInterval(interval);
   }, [selectedInstance]);
 
+  // Update CSS custom property when NetSuite bar visibility changes
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isVisible && !isLoading && timeLeft && selectedInstance) {
+      // NetSuite bar is visible - update navbar height
+      root.style.setProperty("--navbar-height", "88px"); // 56px navbar + 32px NetSuite bar
+
+      // Update for mobile
+      const updateForMobile = () => {
+        if (window.innerWidth <= 768) {
+          root.style.setProperty("--navbar-height", "80px"); // 56px navbar + 24px NetSuite bar on mobile
+        } else {
+          root.style.setProperty("--navbar-height", "105px"); // 56px navbar + 32px NetSuite bar on desktop
+        }
+      };
+
+      updateForMobile();
+      window.addEventListener("resize", updateForMobile);
+
+      return () => {
+        window.removeEventListener("resize", updateForMobile);
+        // Reset to default when component unmounts or becomes invisible
+        root.style.setProperty("--navbar-height", "56px");
+      };
+    } else {
+      // NetSuite bar is not visible - reset to default
+      root.style.setProperty("--navbar-height", "56px");
+    }
+  }, [isVisible, isLoading, timeLeft, selectedInstance]);
+
   // Don't show anything while loading or if not visible
   if (isLoading || !isVisible || !timeLeft || !selectedInstance) {
     return null;

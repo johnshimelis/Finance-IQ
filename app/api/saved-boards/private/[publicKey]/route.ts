@@ -172,6 +172,40 @@ export async function GET(
       );
     }
 
+    // Get the board owner's information
+    let ownerInfo = null;
+    try {
+      // Use the same approach as the user API - query userdata table
+      const { data: profileData, error: profileError } = await supabase
+        .from("userdata")
+        .select("first_name, last_name, company_name, email")
+        .eq("id", board.user_id)
+        .single();
+
+      if (profileData && !profileError) {
+        const fullName = `${profileData.first_name || ""} ${
+          profileData.last_name || ""
+        }`.trim();
+        ownerInfo = {
+          name: fullName || profileData.email || "Unknown User",
+          email: profileData.email || "No email available",
+        };
+        console.log("👤 Owner info fetched from userdata:", ownerInfo);
+      } else {
+        console.log("⚠️ Could not fetch from userdata:", profileError?.message);
+        ownerInfo = {
+          name: "Dashboard Owner",
+          email: "Owner information unavailable",
+        };
+      }
+    } catch (error) {
+      console.error("❌ Error fetching owner info:", error);
+      ownerInfo = {
+        name: "Dashboard Owner",
+        email: "Owner information unavailable",
+      };
+    }
+
     console.log("✅ Returning board data successfully");
 
     return NextResponse.json({
@@ -181,6 +215,8 @@ export async function GET(
           ...board,
           financial_data: financialData,
           accounts: accountsData,
+          // Include owner information for private boards
+          owner_info: ownerInfo,
         },
       },
     });
