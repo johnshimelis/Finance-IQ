@@ -5,15 +5,24 @@ import {
   type SelectedPeriod,
 } from "@/app/components/blocks/utils/financialDataService";
 import { formatCurrency, cn } from "@/lib/utils";
-import { ChevronDownIcon, ChevronRightIcon, ArrowDownTrayIcon } from "@heroicons/react/24/outline";
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ArrowDownTrayIcon,
+} from "@heroicons/react/24/outline";
 import EditableContent from "../EditableContent";
 import { useFinanceData } from "@/app/finance-report/contexts/FinanceDataContext";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import {
+  calculateDimensionAmounts,
+  hasDimensionColumns,
+  type DimensionColumnConfig,
+} from "@/app/utils/financialColumnAggregator";
 
 interface IncomeStatementSectionProps {
   // Mode prop to switch between block and standalone
-  mode?: 'block' | 'standalone';
+  mode?: "block" | "standalone";
 
   // Block mode props (optional when mode='standalone')
   canEdit?: boolean;
@@ -32,6 +41,24 @@ interface IncomeStatementSectionProps {
     items: any[];
     previousMonthItems?: any[];
     accounts?: any[];
+    filterInfo?: {
+      filters: any;
+      columnSelections: any;
+      isFiltered: boolean;
+      dimensionColumns?: {
+        dimensionType:
+          | "accounts"
+          | "classes"
+          | "departments"
+          | "locations"
+          | "subsidiaries"
+          | null;
+        selectedValues: {
+          id: string;
+          name: string;
+        }[];
+      };
+    };
   };
   loading?: boolean;
   error?: string | null;
@@ -57,6 +84,8 @@ interface Row {
   parentId?: string;
   accountId?: string;
   parent_account?: string;
+  // Add dimension amounts for dynamic columns
+  dimensionAmounts?: Record<string, number>; // dimensionValueId -> amount
 }
 
 interface Account {
@@ -181,7 +210,7 @@ const getRowStyling = (row: Row) => {
 };
 
 export default function IncomeStatementSection({
-  mode = 'block',
+  mode = "block",
   canEdit,
   loggedIn = true,
   reportData = defaultReportData,
@@ -198,7 +227,10 @@ export default function IncomeStatementSection({
   description,
 }: IncomeStatementSectionProps) {
   // Get financial data from context for block mode
-  const contextData = mode === 'block' ? useFinanceData() : { financialData: null, accountsData: null, isPeriodPending: null };
+  const contextData =
+    mode === "block"
+      ? useFinanceData()
+      : { financialData: null, accountsData: null, isPeriodPending: null };
   const {
     financialData: contextFinancialData,
     accountsData,
@@ -258,7 +290,7 @@ export default function IncomeStatementSection({
   // Get current period data - dual mode support
   const getCurrentPeriodData = React.useMemo(() => {
     // Standalone mode: use data from props
-    if (mode === 'standalone') {
+    if (mode === "standalone") {
       if (!data?.items) return null;
       return data.items;
     }
@@ -304,18 +336,30 @@ export default function IncomeStatementSection({
     }
 
     // Use accounts data from props (standalone) or context (block)
-    const accountsToUse = mode === 'standalone' ? data?.accounts : accountsData;
+    const accountsToUse = mode === "standalone" ? data?.accounts : accountsData;
+
+    // Get dimension configuration for standalone mode
+    const dimensionConfig =
+      mode === "standalone" ? data?.filterInfo?.dimensionColumns : undefined;
 
     return buildCategorizedIncomeStatement(
       getCurrentPeriodData,
-      accountsToUse || undefined
+      accountsToUse || undefined,
+      dimensionConfig
     );
   }, [mode, getCurrentPeriodData, accountsData, data]);
+
+  // Check if dimension columns are active
+  const dimensionConfig =
+    mode === "standalone" ? data?.filterInfo?.dimensionColumns : undefined;
+  const hasDimensionColumnsActive = dimensionConfig
+    ? hasDimensionColumns(dimensionConfig)
+    : false;
 
   // Capture the calculated rows and save them to the block (block mode only)
   // This ensures the data is persisted when the report is saved
   React.useEffect(() => {
-    if (mode === 'block' && rows && rows.length > 0 && onDataUpdate) {
+    if (mode === "block" && rows && rows.length > 0 && onDataUpdate) {
       onDataUpdate(rows);
     }
   }, [mode, rows, onDataUpdate]);
@@ -323,7 +367,7 @@ export default function IncomeStatementSection({
   // Ensure data is saved to the block when it's first created and has no saved data (block mode only)
   React.useEffect(() => {
     if (
-      mode === 'block' &&
+      mode === "block" &&
       rows &&
       rows.length > 0 &&
       (!savedTableData || savedTableData.length === 0) &&
@@ -337,11 +381,11 @@ export default function IncomeStatementSection({
   // Block mode: prioritize saved data over calculated data (for shared reports)
   // Standalone mode: always use calculated rows
   const rowsToRender: Row[] =
-    mode === 'standalone'
+    mode === "standalone"
       ? rows
-      : (savedTableData && savedTableData.length > 0
-        ? savedTableData // Use saved data if it exists
-        : rows); // Fall back to calculated data
+      : savedTableData && savedTableData.length > 0
+      ? savedTableData // Use saved data if it exists
+      : rows; // Fall back to calculated data
 
   // Export functions (standalone mode only)
   const exportToCSV = () => {
@@ -373,7 +417,11 @@ export default function IncomeStatementSection({
     doc.text(`Generated: ${new Date().toLocaleDateString()}`, 14, 22);
     autoTable(doc, {
       head: [["Account", "Account Type", "Amount"]],
-      body: rowsToRender.map((r) => [r.label, r.accountType || "", r.formattedAmount || ""]),
+      body: rowsToRender.map((r) => [
+        r.label,
+        r.accountType || "",
+        r.formattedAmount || "",
+      ]),
       startY: 30,
     });
     doc.save(`income-statement_${new Date().toISOString().slice(0, 10)}.pdf`);
@@ -438,11 +486,13 @@ export default function IncomeStatementSection({
   };
 
   // Standalone mode: show loading/error states
-  if (mode === 'standalone') {
+  if (mode === "standalone") {
     if (loading) {
       return (
         <div className={className}>
-          <div className="py-12 text-center text-muted-foreground">Loading financial data...</div>
+          <div className="py-12 text-center text-muted-foreground">
+            Loading financial data...
+          </div>
         </div>
       );
     }
@@ -461,9 +511,11 @@ export default function IncomeStatementSection({
   return (
     <div className={`w-full ${className}`}>
       {/* Header - different for block vs standalone mode */}
-      {mode === 'standalone' && showExportButtons ? (
+      {mode === "standalone" && showExportButtons ? (
         <div className="flex justify-between items-center px-2 py-6 border-b">
-          <h1 className="text-2xl font-bold tracking-tight">INCOME STATEMENT</h1>
+          <h1 className="text-2xl font-bold tracking-tight">
+            INCOME STATEMENT
+          </h1>
           <div className="flex items-center space-x-3">
             <select
               className="border rounded-md px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
@@ -482,31 +534,37 @@ export default function IncomeStatementSection({
             </button>
           </div>
         </div>
-      ) : mode === 'standalone' ? (
+      ) : mode === "standalone" ? (
         <div className="pb-4">
           {canEdit ? (
             <EditableContent
               loggedIn={loggedIn}
               canEdit={canEdit}
               initialValue={title || "Income Statement"}
-              onSave={val => onContentChange?.('incomeStatementTitle', val)}
+              onSave={(val) => onContentChange?.("incomeStatementTitle", val)}
               className="text-2xl font-bold text-foreground"
               isTitle={true}
             />
           ) : (
-            <div className="text-2xl font-bold text-foreground">{title || "Income Statement"}</div>
+            <div className="text-2xl font-bold text-foreground">
+              {title || "Income Statement"}
+            </div>
           )}
           {canEdit ? (
             <EditableContent
               loggedIn={loggedIn}
               canEdit={canEdit}
               initialValue={description || ""}
-              onSave={val => onContentChange?.('incomeStatementDescription', val)}
+              onSave={(val) =>
+                onContentChange?.("incomeStatementDescription", val)
+              }
               className="text-sm text-muted-foreground mt-1"
               isTitle={false}
             />
           ) : description ? (
-            <div className="text-sm text-muted-foreground mt-1">{description}</div>
+            <div className="text-sm text-muted-foreground mt-1">
+              {description}
+            </div>
           ) : null}
         </div>
       ) : (
@@ -520,12 +578,27 @@ export default function IncomeStatementSection({
               <th className="px-4 py-3 text-left font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
                 Account
               </th>
-              <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
-                Account Type
-              </th>
-              <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
-                Amount
-              </th>
+              {/* Show standard columns only when dimension columns are not active */}
+              {!hasDimensionColumnsActive && (
+                <>
+                  <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                    Account Type
+                  </th>
+                  <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                    Amount
+                  </th>
+                </>
+              )}
+              {/* Show dimension columns when active */}
+              {hasDimensionColumnsActive &&
+                dimensionConfig?.selectedValues.map((item) => (
+                  <th
+                    key={item.id}
+                    className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
+                  >
+                    {item.name}
+                  </th>
+                ))}
             </tr>
           </thead>
           <tbody>
@@ -544,8 +617,8 @@ export default function IncomeStatementSection({
                       <button
                         onClick={() => r.section && toggleSection(r.section)}
                         onMouseDown={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
+                          e.stopPropagation();
+                          e.preventDefault();
                         }}
                         className="mr-3 inline-flex items-center text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground focus:outline-none transition-colors"
                       >
@@ -564,35 +637,32 @@ export default function IncomeStatementSection({
                           (r.label === "REVENUE"
                             ? reportData?.revenueTitle
                             : r.label === "COGS"
-                              ? reportData?.cogsTitle
-                              : r.label ===
-                                "GROSS PROFIT (Revenue − Cost of Goods Sold)"
-                                ? reportData?.grossProfitLabel
-                                : r.label === "OPEX"
-                                  ? reportData?.opexTitle
-                                  : r.label ===
-                                    "OPERATING INCOME (Gross Profit − Operating Expenses)"
-                                    ? reportData?.operatingIncomeLabel
-                                    : r.label === "OTHER INCOME"
-                                      ? reportData?.otherIncomeTitle
-                                      : r.label === "OTHER EXPENSES"
-                                        ? reportData?.otherExpensesTitle
-                                        : r.label ===
-                                          "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)"
-                                          ? reportData?.incomeBeforeTaxLabel
-                                          : r.label === "TAX"
-                                            ? reportData?.taxTitle
-                                            : r.label ===
-                                              "NET INCOME (Income Before Tax − Tax Expenses)"
-                                              ? reportData?.netIncomeLabel
-                                              : r.label) || r.label
+                            ? reportData?.cogsTitle
+                            : r.label ===
+                              "GROSS PROFIT (Revenue − Cost of Goods Sold)"
+                            ? reportData?.grossProfitLabel
+                            : r.label === "OPEX"
+                            ? reportData?.opexTitle
+                            : r.label ===
+                              "OPERATING INCOME (Gross Profit − Operating Expenses)"
+                            ? reportData?.operatingIncomeLabel
+                            : r.label === "OTHER INCOME"
+                            ? reportData?.otherIncomeTitle
+                            : r.label === "OTHER EXPENSES"
+                            ? reportData?.otherExpensesTitle
+                            : r.label ===
+                              "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)"
+                            ? reportData?.incomeBeforeTaxLabel
+                            : r.label === "TAX"
+                            ? reportData?.taxTitle
+                            : r.label ===
+                              "NET INCOME (Income Before Tax − Tax Expenses)"
+                            ? reportData?.netIncomeLabel
+                            : r.label) || r.label
                         }
                         onSave={(val: string) => {
                           if (!onContentChange) return;
-                          const propertyMap: Record<
-                            string,
-                            string
-                          > = {
+                          const propertyMap: Record<string, string> = {
                             REVENUE: "revenueTitle",
                             COGS: "cogsTitle",
                             "GROSS PROFIT (Revenue − Cost of Goods Sold)":
@@ -608,49 +678,78 @@ export default function IncomeStatementSection({
                             "NET INCOME (Income Before Tax − Tax Expenses)":
                               "netIncomeLabel",
                           };
-                          const property = propertyMap[r.label] as keyof typeof defaultReportData;
+                          const property = propertyMap[
+                            r.label
+                          ] as keyof typeof defaultReportData;
                           if (property) {
                             onContentChange(property, val);
                           }
                         }}
-                        className={`text-sm ${r.isTotal || r.isNetTotal
-                          ? "uppercase tracking-wide font-medium"
-                          : ""
-                          }`}
+                        className={`text-sm ${
+                          r.isTotal || r.isNetTotal
+                            ? "uppercase tracking-wide font-medium"
+                            : ""
+                        }`}
                         isTitle={true}
                       />
                     ) : (
                       <span
-                        className={`text-sm ${r.isTotal || r.isNetTotal
-                          ? "uppercase tracking-wide font-medium"
-                          : ""
-                          }`}
+                        className={`text-sm ${
+                          r.isTotal || r.isNetTotal
+                            ? "uppercase tracking-wide font-medium"
+                            : ""
+                        }`}
                       >
                         {r.label}
                       </span>
                     )}
                   </div>
                 </td>
-                <td className="px-4 py-2 text-right text-xs text-muted-foreground dark:text-muted-foreground">
-                  {/* Hide account type for section headers when expanded, just like amounts */}
-                  {r.isSubheader && r.section
-                    ? !expandedSections[r.section]
-                      ? r.accountType || ""
-                      : ""
-                    : r.accountType || ""}
-                </td>
-                <td className="px-4 py-2 text-right font-mono text-sm">
-                  <span
-                    className={r.isTotal || r.isNetTotal ? "font-semibold" : ""}
-                  >
-                    {/* Show amount for section headers only when collapsed, or always for other rows */}
-                    {r.isSubheader && r.section
-                      ? !expandedSections[r.section]
-                        ? r.formattedAmount || ""
-                        : ""
-                      : r.formattedAmount || ""}
-                  </span>
-                </td>
+                {/* Show standard columns only when dimension columns are not active */}
+                {!hasDimensionColumnsActive && (
+                  <>
+                    <td className="px-4 py-2 text-right text-xs text-muted-foreground dark:text-muted-foreground">
+                      {/* Hide account type for section headers when expanded, just like amounts */}
+                      {r.isSubheader && r.section
+                        ? !expandedSections[r.section]
+                          ? r.accountType || ""
+                          : ""
+                        : r.accountType || ""}
+                    </td>
+                    <td className="px-4 py-2 text-right font-mono text-sm">
+                      <span
+                        className={
+                          r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                        }
+                      >
+                        {/* Show amount for section headers only when collapsed, or always for other rows */}
+                        {r.isSubheader && r.section
+                          ? !expandedSections[r.section]
+                            ? r.formattedAmount || ""
+                            : ""
+                          : r.formattedAmount || ""}
+                      </span>
+                    </td>
+                  </>
+                )}
+                {/* Show dimension columns when active */}
+                {hasDimensionColumnsActive &&
+                  dimensionConfig?.selectedValues.map((item) => (
+                    <td
+                      key={item.id}
+                      className="px-4 py-2 text-right font-mono text-sm"
+                    >
+                      <span
+                        className={
+                          r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                        }
+                      >
+                        {r.dimensionAmounts?.[item.name] !== undefined
+                          ? formatCurrency(r.dimensionAmounts[item.name], "USD")
+                          : "$0"}
+                      </span>
+                    </td>
+                  ))}
               </tr>
             ))}
           </tbody>
@@ -663,14 +762,14 @@ export default function IncomeStatementSection({
 // Build categorized income statement - extracted from financials-table.tsx
 function buildCategorizedIncomeStatement(
   items: any[],
-  accounts?: any[]
+  accounts?: any[],
+  dimensionConfig?: DimensionColumnConfig
 ): Row[] {
   // Create a map of account names to their parent account info when accounts data is available
   const accountParentMap: Record<string, any> = {};
   const accountNameMap: Record<string, any> = {};
 
   if (accounts && accounts.length) {
-
     // Build the mapping of account names to parent account info
     accounts.forEach((account) => {
       const name = account.accountsearchdisplaynamecopy || "";
@@ -857,6 +956,14 @@ function buildCategorizedIncomeStatement(
             childItems
               .filter((i) => i.classCode === code)
               .forEach((item, idx) => {
+                const dimensionAmounts = dimensionConfig
+                  ? calculateDimensionAmounts(
+                      enriched,
+                      dimensionConfig,
+                      item.account_name
+                    )
+                  : {};
+
                 rows.push({
                   id: `${title}-${code}-parent-${parentId}-child-${idx}`,
                   label: item.account_name,
@@ -865,14 +972,16 @@ function buildCategorizedIncomeStatement(
                   formattedAmount: formatCurrency(item.signedValue, "USD"),
                   level: 2,
                   section: parentSectionId,
+                  dimensionAmounts,
                 });
               });
 
             // Add parent account total
             rows.push({
               id: `${title}-${code}-parent-${parentId}-total`,
-              label: `TOTAL ${parentAccount?.name || `Account Group ${parentIdx + 1}`
-                }`,
+              label: `TOTAL ${
+                parentAccount?.name || `Account Group ${parentIdx + 1}`
+              }`,
               amount: totalValue,
               formattedAmount: formatCurrency(totalValue, "USD"),
               isTotal: true,
@@ -885,6 +994,14 @@ function buildCategorizedIncomeStatement(
 
         // Add items without parent
         itemsWithoutParent.forEach((i, idx) => {
+          const dimensionAmounts = dimensionConfig
+            ? calculateDimensionAmounts(
+                enriched,
+                dimensionConfig,
+                i.account_name
+              )
+            : {};
+
           rows.push({
             id: `${title}-${code}-noparent-${idx}`,
             label: i.account_name,
@@ -893,6 +1010,7 @@ function buildCategorizedIncomeStatement(
             formattedAmount: formatCurrency(i.signedValue, "USD"),
             level: 1,
             section: title,
+            dimensionAmounts,
           });
         });
       } else {

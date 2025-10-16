@@ -17,12 +17,19 @@ import { FeedbackButton } from "@/components/ui/feedback-button";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { useDateContext } from "@/app/context/DateContext";
 import DateSyncIndicator from "@/app/components/DateSyncIndicator";
+import {
+  AnalysisFilterProvider,
+  useAnalysisFilter,
+} from "../board/contexts/AnalysisFilterContext";
+import ElegantFilterDropdown from "../board/components/ElegantFilterDropdown";
 
-const Financials = () => {
+// Main component that uses the filter context
+const FinancialsContent = () => {
   const [activeTab, setActiveTab] = useState<"income" | "balance" | "cashflow">(
     "income"
   );
   const { selectedInstance } = useNetSuiteInstance();
+  const { filters, getFilterQuery, columnSelections } = useAnalysisFilter();
 
   const onSuccess = useCallback((data: any) => {
     console.log("Successfully fetched accounts data:", data);
@@ -818,6 +825,61 @@ const Financials = () => {
     });
   };
 
+  // Apply filters to data
+  const applyFilters = useCallback(
+    (data: any[]) => {
+      const activeFilters = Object.values(filters).filter(
+        (filter) => filter.selectedValues.length > 0
+      );
+
+      if (activeFilters.length === 0) {
+        return data;
+      }
+
+      return data.filter((item) => {
+        // All active filters must match (AND logic)
+        return activeFilters.every((filter) => {
+          switch (filter.type) {
+            case "accounts":
+              return filter.selectedValues.some(
+                (filterValue) =>
+                  item.account_id === filterValue.id ||
+                  item.account === filterValue.id ||
+                  item.accountsearchdisplaynamecopy === filterValue.name
+              );
+            case "classes":
+              return filter.selectedValues.some(
+                (filterValue) =>
+                  item.class_name === filterValue.name ||
+                  item.class === filterValue.id
+              );
+            case "departments":
+              return filter.selectedValues.some(
+                (filterValue) =>
+                  item.department_name === filterValue.name ||
+                  item.department === filterValue.id
+              );
+            case "locations":
+              return filter.selectedValues.some(
+                (filterValue) =>
+                  item.location_name === filterValue.name ||
+                  item.location === filterValue.id
+              );
+            case "subsidiaries":
+              return filter.selectedValues.some(
+                (filterValue) =>
+                  item.subsidiary_name === filterValue.name ||
+                  item.subsidiary === filterValue.id
+              );
+            default:
+              return true;
+          }
+        });
+      });
+    },
+    [filters]
+  );
+
   // Use previous month/quarter data in the formatted data
   const formattedData = useMemo(() => {
     const previousData =
@@ -825,10 +887,31 @@ const Financials = () => {
         ? getPreviousQuarterData()
         : getPreviousMonthData();
 
+    // Apply filters to current and previous data
+    const filteredCurrentData = applyFilters(currentMonthData);
+    const filteredPreviousData = applyFilters(previousData);
+
     return {
-      items: currentMonthData,
-      previousMonthItems: previousData,
+      items: filteredCurrentData,
+      previousMonthItems: filteredPreviousData,
       accounts: data?.items || [],
+      // Add filter and column information for table components
+      filterInfo: {
+        filters,
+        columnSelections,
+        isFiltered: Object.values(filters).some(
+          (filter) => filter.selectedValues.length > 0
+        ),
+        // Add dimension column configuration
+        dimensionColumns:
+          columnSelections[
+            activeTab === "income"
+              ? "incomeStatement"
+              : activeTab === "balance"
+              ? "balanceSheet"
+              : "cashFlow"
+          ].dimensionColumns,
+      },
     };
   }, [
     currentMonthData,
@@ -836,6 +919,10 @@ const Financials = () => {
     getPreviousQuarterData,
     getPreviousMonthData,
     data,
+    applyFilters,
+    filters,
+    columnSelections,
+    activeTab,
   ]);
 
   return (
@@ -1165,6 +1252,9 @@ const Financials = () => {
                         exit={{ opacity: 0, x: -20 }}
                         transition={{ duration: 0.3 }}
                       >
+                        <div className="mb-4">
+                          <ElegantFilterDropdown tableType="incomeStatement" />
+                        </div>
                         <FinancialsTable
                           data={formattedData}
                           loading={isLoadingData}
@@ -1186,6 +1276,9 @@ const Financials = () => {
                         exit={{ opacity: 0, x: -20 }}
                         transition={{ duration: 0.3 }}
                       >
+                        <div className="mb-4">
+                          <ElegantFilterDropdown tableType="balanceSheet" />
+                        </div>
                         <BalanceSheetTable
                           data={formattedData}
                           loading={isLoadingData}
@@ -1207,6 +1300,9 @@ const Financials = () => {
                         exit={{ opacity: 0, x: -20 }}
                         transition={{ duration: 0.3 }}
                       >
+                        <div className="mb-4">
+                          <ElegantFilterDropdown tableType="cashFlow" />
+                        </div>
                         <CashFlowStatement
                           data={formattedData}
                           loading={isLoadingData}
@@ -1222,6 +1318,15 @@ const Financials = () => {
         </AnimatePresence>
       </div>
     </div>
+  );
+};
+
+// Main component wrapped with filter provider
+const Financials = () => {
+  return (
+    <AnalysisFilterProvider>
+      <FinancialsContent />
+    </AnalysisFilterProvider>
   );
 };
 

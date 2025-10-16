@@ -12,6 +12,7 @@ import CashFlowOverall from "./componenets/cash-flow-overall";
 import FinancialDashboard from "@/components/financial-dashboard";
 import CFOChatbot from "./componenets/cfo-chatbot";
 import { useDateContext } from "@/app/context/DateContext";
+import { AnalysisFilterProvider } from "./board/contexts/AnalysisFilterContext";
 import {
   BarChart3,
   ClipboardList,
@@ -106,15 +107,17 @@ export default function Dashboard() {
   ]);
 
   return (
-    <div className="flex h-screen flex-col">
-      {/* <NetSuiteExpirationBar />
-      <Navbar /> */}
-      <div className="flex flex-1 overflow-hidden">
-        <Sidebar onViewChange={handleViewChange} activeView={activeView} />
-        <main className="flex-1 overflow-auto bg-muted p-6">
-          {renderActiveComponent}
-        </main>
+    <AnalysisFilterProvider>
+      <div className="flex h-screen flex-col">
+        {/* <NetSuiteExpirationBar />
+        <Navbar /> */}
+        <div className="flex flex-1 overflow-hidden">
+          <Sidebar onViewChange={handleViewChange} activeView={activeView} />
+          <main className="flex-1 overflow-auto bg-muted p-6">
+            {renderActiveComponent}
+          </main>
+        </div>
       </div>
-    </div>
+    </AnalysisFilterProvider>
   );
 }
