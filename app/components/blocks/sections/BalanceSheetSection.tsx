@@ -11,6 +11,11 @@ import {
 import EditableContent from "../EditableContent";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import {
+  calculateDimensionAmounts,
+  hasDimensionColumns,
+  type DimensionColumnConfig,
+} from "@/app/utils/financialColumnAggregator";
 
 interface BalanceSheetSectionProps {
   // Mode prop to switch between block and standalone
@@ -40,6 +45,19 @@ interface BalanceSheetSectionProps {
       filters: any;
       columnSelections: any;
       isFiltered: boolean;
+      dimensionColumns?: {
+        dimensionType:
+          | "accounts"
+          | "classes"
+          | "departments"
+          | "locations"
+          | "subsidiaries"
+          | null;
+        selectedValues: {
+          id: string;
+          name: string;
+        }[];
+      };
     };
   };
   loading?: boolean;
@@ -60,6 +78,8 @@ interface Row {
   isNetTotal?: boolean;
   section?: string;
   parentId?: string | null;
+  // Add dimension amounts for dynamic columns
+  dimensionAmounts?: Record<string, number>; // dimensionValueId -> amount
 }
 
 // MAP, EXCLUDE_TYPES, and buildRows function are copied from the balance-sheet-table.tsx component
@@ -312,8 +332,20 @@ export default function BalanceSheetSection({
   // Build rows for the balance sheet
   const rows = React.useMemo(() => {
     if (!getCurrentPeriodData) return [];
-    return buildRows(getCurrentPeriodData, []);
-  }, [getCurrentPeriodData]);
+
+    // Get dimension configuration for standalone mode
+    const dimensionConfig =
+      mode === "standalone" ? data?.filterInfo?.dimensionColumns : undefined;
+
+    return buildRows(getCurrentPeriodData, [], dimensionConfig);
+  }, [getCurrentPeriodData, mode, data]);
+
+  // Check if dimension columns are active
+  const dimensionConfig =
+    mode === "standalone" ? data?.filterInfo?.dimensionColumns : undefined;
+  const hasDimensionColumnsActive = dimensionConfig
+    ? hasDimensionColumns(dimensionConfig)
+    : false;
 
   // Capture the calculated rows and save them to the block (block mode only)
   // This ensures the data is persisted when the report is saved
@@ -628,12 +660,27 @@ export default function BalanceSheetSection({
                 <th className="px-4 py-3 text-left font-semibold text-foreground text-xs uppercase tracking-wide">
                   Account
                 </th>
-                <th className="px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide">
-                  Type
-                </th>
-                <th className="px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide">
-                  Amount
-                </th>
+                {/* Show standard columns only when dimension columns are not active */}
+                {!hasDimensionColumnsActive && (
+                  <>
+                    <th className="px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide">
+                      Type
+                    </th>
+                    <th className="px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide">
+                      Amount
+                    </th>
+                  </>
+                )}
+                {/* Show dimension columns when active */}
+                {hasDimensionColumnsActive &&
+                  dimensionConfig?.selectedValues.map((item) => (
+                    <th
+                      key={item.id}
+                      className="px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide"
+                    >
+                      {item.name}
+                    </th>
+                  ))}
               </tr>
             </thead>
             <tbody>
@@ -794,14 +841,34 @@ export default function BalanceSheetSection({
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-2 text-right text-sm min-w-0">
-                      {/* Hide account type for section headers when expanded, just like amounts */}
-                      {canEdit ? (
-                        r.isSubheader ? (
-                          !expandedSections[
-                            r.level === 0 ? r.section! : r.id
-                          ] ? (
-                            r.accountType ? (
+                    {/* Show standard columns only when dimension columns are not active */}
+                    {!hasDimensionColumnsActive && (
+                      <>
+                        <td className="px-4 py-2 text-right text-sm min-w-0">
+                          {/* Hide account type for section headers when expanded, just like amounts */}
+                          {canEdit ? (
+                            r.isSubheader ? (
+                              !expandedSections[
+                                r.level === 0 ? r.section! : r.id
+                              ] ? (
+                                r.accountType ? (
+                                  <EditableContent
+                                    canEdit={canEdit}
+                                    loggedIn={loggedIn}
+                                    initialValue={r.accountType}
+                                    onSave={(val) =>
+                                      updateRow(r.id, "accountType", val)
+                                    }
+                                    className="text-xs"
+                                    isTitle={true}
+                                  />
+                                ) : (
+                                  ""
+                                )
+                              ) : (
+                                ""
+                              )
+                            ) : r.accountType ? (
                               <EditableContent
                                 canEdit={canEdit}
                                 loggedIn={loggedIn}
@@ -815,47 +882,57 @@ export default function BalanceSheetSection({
                             ) : (
                               ""
                             )
+                          ) : r.isSubheader ? (
+                            !expandedSections[
+                              r.level === 0 ? r.section! : r.id
+                            ] ? (
+                              <span>{r.accountType || ""}</span>
+                            ) : (
+                              ""
+                            )
                           ) : (
-                            ""
-                          )
-                        ) : r.accountType ? (
-                          <EditableContent
-                            canEdit={canEdit}
-                            loggedIn={loggedIn}
-                            initialValue={r.accountType}
-                            onSave={(val) =>
-                              updateRow(r.id, "accountType", val)
+                            <span>{r.accountType || ""}</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-2 text-right font-mono text-sm min-w-0">
+                          <span
+                            className={
+                              r.isTotal || r.isNetTotal ? "font-semibold" : ""
                             }
-                            className="text-xs"
-                            isTitle={true}
-                          />
-                        ) : (
-                          ""
-                        )
-                      ) : r.isSubheader ? (
-                        !expandedSections[r.level === 0 ? r.section! : r.id] ? (
-                          <span>{r.accountType || ""}</span>
-                        ) : (
-                          ""
-                        )
-                      ) : (
-                        <span>{r.accountType || ""}</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-2 text-right font-mono text-sm min-w-0">
-                      <span
-                        className={
-                          r.isTotal || r.isNetTotal ? "font-semibold" : ""
-                        }
-                      >
-                        {/* Show amount for section headers only when collapsed, or always for other rows */}
-                        {r.isSubheader
-                          ? !expandedSections[r.level === 0 ? r.section! : r.id]
-                            ? r.amount
-                            : ""
-                          : r.amount || ""}
-                      </span>
-                    </td>
+                          >
+                            {/* Show amount for section headers only when collapsed, or always for other rows */}
+                            {r.isSubheader
+                              ? !expandedSections[
+                                  r.level === 0 ? r.section! : r.id
+                                ]
+                                ? r.amount
+                                : ""
+                              : r.amount || ""}
+                          </span>
+                        </td>
+                      </>
+                    )}
+                    {/* Show dimension columns when active */}
+                    {hasDimensionColumnsActive &&
+                      dimensionConfig?.selectedValues.map((item) => (
+                        <td
+                          key={item.id}
+                          className="px-4 py-2 text-right font-mono text-sm min-w-0"
+                        >
+                          <span
+                            className={
+                              r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                            }
+                          >
+                            {r.dimensionAmounts?.[item.id] !== undefined
+                              ? formatCurrency(
+                                  r.dimensionAmounts[item.id],
+                                  "USD"
+                                )
+                              : "$0"}
+                          </span>
+                        </td>
+                      ))}
                   </tr>
                 ))
               )}
@@ -867,7 +944,11 @@ export default function BalanceSheetSection({
   );
 }
 
-function buildRows(items: any[], accounts?: any[]): Row[] {
+function buildRows(
+  items: any[],
+  accounts?: any[],
+  dimensionConfig?: DimensionColumnConfig
+): Row[] {
   // Filter to just balance sheet items
   const balanceSheetItems = items.filter(
     (i) =>
@@ -1048,6 +1129,14 @@ function buildRows(items: any[], accounts?: any[]): Row[] {
 
     // Add all individual accounts of this type
     accounts.forEach((account, idx) => {
+      const dimensionAmounts = dimensionConfig
+        ? calculateDimensionAmounts(
+            items,
+            dimensionConfig,
+            account.account_name
+          )
+        : {};
+
       rows.push({
         id: `${typeId}-account-${idx}`,
         label: account.account_name,
@@ -1056,6 +1145,7 @@ function buildRows(items: any[], accounts?: any[]): Row[] {
         level: 3,
         parentId: typeId,
         section: "sec-assets",
+        dimensionAmounts,
       });
     });
 
@@ -1137,6 +1227,14 @@ function buildRows(items: any[], accounts?: any[]): Row[] {
 
       // Add all individual accounts of this type
       accounts.forEach((account, idx) => {
+        const dimensionAmounts = dimensionConfig
+          ? calculateDimensionAmounts(
+              items,
+              dimensionConfig,
+              account.account_name
+            )
+          : {};
+
         rows.push({
           id: `${typeId}-account-${idx}`,
           label: account.account_name,
@@ -1145,6 +1243,7 @@ function buildRows(items: any[], accounts?: any[]): Row[] {
           level: 3,
           parentId: typeId,
           section: "sec-assets",
+          dimensionAmounts,
         });
       });
 
@@ -1264,6 +1363,14 @@ function buildRows(items: any[], accounts?: any[]): Row[] {
 
       // Add all individual accounts of this type
       accounts.forEach((account, idx) => {
+        const dimensionAmounts = dimensionConfig
+          ? calculateDimensionAmounts(
+              items,
+              dimensionConfig,
+              account.account_name
+            )
+          : {};
+
         rows.push({
           id: `${typeId}-account-${idx}`,
           label: account.account_name,
@@ -1272,6 +1379,7 @@ function buildRows(items: any[], accounts?: any[]): Row[] {
           level: 3,
           parentId: typeId,
           section: "sec-liabilities",
+          dimensionAmounts,
         });
       });
 
@@ -1354,6 +1462,14 @@ function buildRows(items: any[], accounts?: any[]): Row[] {
 
       // Add all individual accounts of this type
       accounts.forEach((account, idx) => {
+        const dimensionAmounts = dimensionConfig
+          ? calculateDimensionAmounts(
+              items,
+              dimensionConfig,
+              account.account_name
+            )
+          : {};
+
         rows.push({
           id: `${typeId}-account-${idx}`,
           label: account.account_name,
@@ -1362,6 +1478,7 @@ function buildRows(items: any[], accounts?: any[]): Row[] {
           level: 3,
           parentId: typeId,
           section: "sec-liabilities",
+          dimensionAmounts,
         });
       });
 
@@ -1478,6 +1595,14 @@ function buildRows(items: any[], accounts?: any[]): Row[] {
 
       // Add all individual accounts of this type
       accounts.forEach((account, idx) => {
+        const dimensionAmounts = dimensionConfig
+          ? calculateDimensionAmounts(
+              items,
+              dimensionConfig,
+              account.account_name
+            )
+          : {};
+
         rows.push({
           id: `${typeId}-account-${idx}`,
           label: account.account_name,
@@ -1486,6 +1611,7 @@ function buildRows(items: any[], accounts?: any[]): Row[] {
           level: 3,
           parentId: typeId,
           section: "sec-equity",
+          dimensionAmounts,
         });
       });
 

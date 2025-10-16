@@ -14,6 +14,11 @@ import EditableContent from "../EditableContent";
 import { useFinanceData } from "@/app/finance-report/contexts/FinanceDataContext";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import {
+  calculateDimensionAmounts,
+  hasDimensionColumns,
+  type DimensionColumnConfig,
+} from "@/app/utils/financialColumnAggregator";
 
 interface IncomeStatementSectionProps {
   // Mode prop to switch between block and standalone
@@ -40,6 +45,19 @@ interface IncomeStatementSectionProps {
       filters: any;
       columnSelections: any;
       isFiltered: boolean;
+      dimensionColumns?: {
+        dimensionType:
+          | "accounts"
+          | "classes"
+          | "departments"
+          | "locations"
+          | "subsidiaries"
+          | null;
+        selectedValues: {
+          id: string;
+          name: string;
+        }[];
+      };
     };
   };
   loading?: boolean;
@@ -66,6 +84,8 @@ interface Row {
   parentId?: string;
   accountId?: string;
   parent_account?: string;
+  // Add dimension amounts for dynamic columns
+  dimensionAmounts?: Record<string, number>; // dimensionValueId -> amount
 }
 
 interface Account {
@@ -318,11 +338,23 @@ export default function IncomeStatementSection({
     // Use accounts data from props (standalone) or context (block)
     const accountsToUse = mode === "standalone" ? data?.accounts : accountsData;
 
+    // Get dimension configuration for standalone mode
+    const dimensionConfig =
+      mode === "standalone" ? data?.filterInfo?.dimensionColumns : undefined;
+
     return buildCategorizedIncomeStatement(
       getCurrentPeriodData,
-      accountsToUse || undefined
+      accountsToUse || undefined,
+      dimensionConfig
     );
   }, [mode, getCurrentPeriodData, accountsData, data]);
+
+  // Check if dimension columns are active
+  const dimensionConfig =
+    mode === "standalone" ? data?.filterInfo?.dimensionColumns : undefined;
+  const hasDimensionColumnsActive = dimensionConfig
+    ? hasDimensionColumns(dimensionConfig)
+    : false;
 
   // Capture the calculated rows and save them to the block (block mode only)
   // This ensures the data is persisted when the report is saved
@@ -546,12 +578,27 @@ export default function IncomeStatementSection({
               <th className="px-4 py-3 text-left font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
                 Account
               </th>
-              <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
-                Account Type
-              </th>
-              <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
-                Amount
-              </th>
+              {/* Show standard columns only when dimension columns are not active */}
+              {!hasDimensionColumnsActive && (
+                <>
+                  <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                    Account Type
+                  </th>
+                  <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                    Amount
+                  </th>
+                </>
+              )}
+              {/* Show dimension columns when active */}
+              {hasDimensionColumnsActive &&
+                dimensionConfig?.selectedValues.map((item) => (
+                  <th
+                    key={item.id}
+                    className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
+                  >
+                    {item.name}
+                  </th>
+                ))}
             </tr>
           </thead>
           <tbody>
@@ -658,26 +705,51 @@ export default function IncomeStatementSection({
                     )}
                   </div>
                 </td>
-                <td className="px-4 py-2 text-right text-xs text-muted-foreground dark:text-muted-foreground">
-                  {/* Hide account type for section headers when expanded, just like amounts */}
-                  {r.isSubheader && r.section
-                    ? !expandedSections[r.section]
-                      ? r.accountType || ""
-                      : ""
-                    : r.accountType || ""}
-                </td>
-                <td className="px-4 py-2 text-right font-mono text-sm">
-                  <span
-                    className={r.isTotal || r.isNetTotal ? "font-semibold" : ""}
-                  >
-                    {/* Show amount for section headers only when collapsed, or always for other rows */}
-                    {r.isSubheader && r.section
-                      ? !expandedSections[r.section]
-                        ? r.formattedAmount || ""
-                        : ""
-                      : r.formattedAmount || ""}
-                  </span>
-                </td>
+                {/* Show standard columns only when dimension columns are not active */}
+                {!hasDimensionColumnsActive && (
+                  <>
+                    <td className="px-4 py-2 text-right text-xs text-muted-foreground dark:text-muted-foreground">
+                      {/* Hide account type for section headers when expanded, just like amounts */}
+                      {r.isSubheader && r.section
+                        ? !expandedSections[r.section]
+                          ? r.accountType || ""
+                          : ""
+                        : r.accountType || ""}
+                    </td>
+                    <td className="px-4 py-2 text-right font-mono text-sm">
+                      <span
+                        className={
+                          r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                        }
+                      >
+                        {/* Show amount for section headers only when collapsed, or always for other rows */}
+                        {r.isSubheader && r.section
+                          ? !expandedSections[r.section]
+                            ? r.formattedAmount || ""
+                            : ""
+                          : r.formattedAmount || ""}
+                      </span>
+                    </td>
+                  </>
+                )}
+                {/* Show dimension columns when active */}
+                {hasDimensionColumnsActive &&
+                  dimensionConfig?.selectedValues.map((item) => (
+                    <td
+                      key={item.id}
+                      className="px-4 py-2 text-right font-mono text-sm"
+                    >
+                      <span
+                        className={
+                          r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                        }
+                      >
+                        {r.dimensionAmounts?.[item.id] !== undefined
+                          ? formatCurrency(r.dimensionAmounts[item.id], "USD")
+                          : "$0"}
+                      </span>
+                    </td>
+                  ))}
               </tr>
             ))}
           </tbody>
@@ -690,7 +762,8 @@ export default function IncomeStatementSection({
 // Build categorized income statement - extracted from financials-table.tsx
 function buildCategorizedIncomeStatement(
   items: any[],
-  accounts?: any[]
+  accounts?: any[],
+  dimensionConfig?: DimensionColumnConfig
 ): Row[] {
   // Create a map of account names to their parent account info when accounts data is available
   const accountParentMap: Record<string, any> = {};
@@ -883,6 +956,14 @@ function buildCategorizedIncomeStatement(
             childItems
               .filter((i) => i.classCode === code)
               .forEach((item, idx) => {
+                const dimensionAmounts = dimensionConfig
+                  ? calculateDimensionAmounts(
+                      items,
+                      dimensionConfig,
+                      item.account_name
+                    )
+                  : {};
+
                 rows.push({
                   id: `${title}-${code}-parent-${parentId}-child-${idx}`,
                   label: item.account_name,
@@ -891,6 +972,7 @@ function buildCategorizedIncomeStatement(
                   formattedAmount: formatCurrency(item.signedValue, "USD"),
                   level: 2,
                   section: parentSectionId,
+                  dimensionAmounts,
                 });
               });
 
@@ -912,6 +994,10 @@ function buildCategorizedIncomeStatement(
 
         // Add items without parent
         itemsWithoutParent.forEach((i, idx) => {
+          const dimensionAmounts = dimensionConfig
+            ? calculateDimensionAmounts(items, dimensionConfig, i.account_name)
+            : {};
+
           rows.push({
             id: `${title}-${code}-noparent-${idx}`,
             label: i.account_name,
@@ -920,6 +1006,7 @@ function buildCategorizedIncomeStatement(
             formattedAmount: formatCurrency(i.signedValue, "USD"),
             level: 1,
             section: title,
+            dimensionAmounts,
           });
         });
       } else {

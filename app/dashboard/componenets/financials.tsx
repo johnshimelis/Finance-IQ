@@ -902,6 +902,15 @@ const FinancialsContent = () => {
         isFiltered: Object.values(filters).some(
           (filter) => filter.selectedValues.length > 0
         ),
+        // Add dimension column configuration
+        dimensionColumns:
+          columnSelections[
+            activeTab === "income"
+              ? "incomeStatement"
+              : activeTab === "balance"
+              ? "balanceSheet"
+              : "cashFlow"
+          ].dimensionColumns,
       },
     };
   }, [
@@ -913,6 +922,7 @@ const FinancialsContent = () => {
     applyFilters,
     filters,
     columnSelections,
+    activeTab,
   ]);
 
   return (

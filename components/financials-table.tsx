@@ -12,6 +12,19 @@ interface IncomeStatementTableProps {
       filters: any;
       columnSelections: any;
       isFiltered: boolean;
+      dimensionColumns?: {
+        dimensionType:
+          | "accounts"
+          | "classes"
+          | "departments"
+          | "locations"
+          | "subsidiaries"
+          | null;
+        selectedValues: {
+          id: string;
+          name: string;
+        }[];
+      };
     };
   };
   loading?: boolean;

@@ -13,6 +13,11 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { useFinanceData } from "@/app/finance-report/contexts/FinanceDataContext";
 import {
+  calculateDimensionAmounts,
+  hasDimensionColumns,
+  type DimensionColumnConfig,
+} from "@/app/utils/financialColumnAggregator";
+import {
   calculateTotalIncomeBalance,
   calculateTotalCOGSBalance,
   calculateTotalExpenseBalance,
@@ -69,6 +74,19 @@ interface CashFlowSectionProps {
       filters: any;
       columnSelections: any;
       isFiltered: boolean;
+      dimensionColumns?: {
+        dimensionType:
+          | "accounts"
+          | "classes"
+          | "departments"
+          | "locations"
+          | "subsidiaries"
+          | null;
+        selectedValues: {
+          id: string;
+          name: string;
+        }[];
+      };
     };
   };
   loading?: boolean;
@@ -88,6 +106,8 @@ interface Row {
   isTransaction?: boolean;
   transactionId?: string;
   isTotal?: boolean;
+  // Add dimension amounts for dynamic columns
+  dimensionAmounts?: Record<string, number>; // dimensionValueId -> amount
 }
 
 // Helper function to get font weight and styling based on row type

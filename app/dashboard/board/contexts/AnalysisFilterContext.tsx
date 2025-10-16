@@ -27,6 +27,25 @@ export interface ColumnSelection {
   [key: string]: boolean; // columnId: isVisible
 }
 
+export interface DimensionColumnConfig {
+  dimensionType:
+    | "accounts"
+    | "classes"
+    | "departments"
+    | "locations"
+    | "subsidiaries"
+    | null;
+  selectedValues: {
+    id: string;
+    name: string;
+  }[];
+}
+
+export interface TableColumnSelections {
+  baseColumns: ColumnSelection; // existing boolean columns
+  dimensionColumns: DimensionColumnConfig;
+}
+
 interface AnalysisFilterContextType {
   // Multiple filters support
   filters: FilterGroup;
@@ -47,9 +66,9 @@ interface AnalysisFilterContextType {
 
   // Column selection for each table type
   columnSelections: {
-    incomeStatement: ColumnSelection;
-    balanceSheet: ColumnSelection;
-    cashFlow: ColumnSelection;
+    incomeStatement: TableColumnSelections;
+    balanceSheet: TableColumnSelections;
+    cashFlow: TableColumnSelections;
   };
   setColumnSelection: (
     tableType: "incomeStatement" | "balanceSheet" | "cashFlow",
@@ -59,6 +78,28 @@ interface AnalysisFilterContextType {
   resetColumnSelections: (
     tableType?: "incomeStatement" | "balanceSheet" | "cashFlow"
   ) => void;
+
+  // Dimension column management
+  setDimensionColumnType: (
+    tableType: "incomeStatement" | "balanceSheet" | "cashFlow",
+    dimensionType:
+      | "accounts"
+      | "classes"
+      | "departments"
+      | "locations"
+      | "subsidiaries"
+      | null
+  ) => void;
+  setDimensionColumnValues: (
+    tableType: "incomeStatement" | "balanceSheet" | "cashFlow",
+    values: { id: string; name: string }[]
+  ) => void;
+  clearDimensionColumns: (
+    tableType: "incomeStatement" | "balanceSheet" | "cashFlow"
+  ) => void;
+  getDimensionColumns: (
+    tableType: "incomeStatement" | "balanceSheet" | "cashFlow"
+  ) => DimensionColumnConfig;
 
   // Filter synchronization
   syncFiltersAcrossTabs: () => void;
@@ -84,27 +125,49 @@ interface AnalysisFilterProviderProps {
 }
 
 // Default column selections for each table type
-const getDefaultColumnSelections = () => ({
+const getDefaultColumnSelections = (): {
+  incomeStatement: TableColumnSelections;
+  balanceSheet: TableColumnSelections;
+  cashFlow: TableColumnSelections;
+} => ({
   incomeStatement: {
-    account_name: true,
-    amount: true,
-    previous_amount: true,
-    variance: true,
-    variance_percent: true,
+    baseColumns: {
+      account_name: true,
+      amount: true,
+      previous_amount: true,
+      variance: true,
+      variance_percent: true,
+    },
+    dimensionColumns: {
+      dimensionType: null,
+      selectedValues: [],
+    },
   },
   balanceSheet: {
-    account_name: true,
-    amount: true,
-    previous_amount: true,
-    variance: true,
-    variance_percent: true,
+    baseColumns: {
+      account_name: true,
+      amount: true,
+      previous_amount: true,
+      variance: true,
+      variance_percent: true,
+    },
+    dimensionColumns: {
+      dimensionType: null,
+      selectedValues: [],
+    },
   },
   cashFlow: {
-    account_name: true,
-    amount: true,
-    previous_amount: true,
-    variance: true,
-    variance_percent: true,
+    baseColumns: {
+      account_name: true,
+      amount: true,
+      previous_amount: true,
+      variance: true,
+      variance_percent: true,
+    },
+    dimensionColumns: {
+      dimensionType: null,
+      selectedValues: [],
+    },
   },
 });
 
@@ -289,7 +352,10 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
         ...prev,
         [tableType]: {
           ...prev[tableType],
-          [columnId]: isVisible,
+          baseColumns: {
+            ...prev[tableType].baseColumns,
+            [columnId]: isVisible,
+          },
         },
       }));
     },
@@ -308,6 +374,112 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
       }
     },
     []
+  );
+
+  // Dimension column management functions
+  const setDimensionColumnType = useCallback(
+    (
+      tableType: "incomeStatement" | "balanceSheet" | "cashFlow",
+      dimensionType:
+        | "accounts"
+        | "classes"
+        | "departments"
+        | "locations"
+        | "subsidiaries"
+        | null
+    ) => {
+      console.log("setDimensionColumnType called:", {
+        tableType,
+        dimensionType,
+      });
+      setColumnSelections((prev) => {
+        const newSelections = { ...prev };
+
+        // Apply to all table types for synchronization
+        Object.keys(newSelections).forEach((key) => {
+          const tableKey = key as
+            | "incomeStatement"
+            | "balanceSheet"
+            | "cashFlow";
+          newSelections[tableKey] = {
+            ...newSelections[tableKey],
+            dimensionColumns: {
+              ...newSelections[tableKey].dimensionColumns,
+              dimensionType,
+              selectedValues: [], // Clear selected values when changing type
+            },
+          };
+        });
+
+        console.log("Updated column selections:", newSelections);
+        return newSelections;
+      });
+    },
+    []
+  );
+
+  const setDimensionColumnValues = useCallback(
+    (
+      tableType: "incomeStatement" | "balanceSheet" | "cashFlow",
+      values: { id: string; name: string }[]
+    ) => {
+      setColumnSelections((prev) => {
+        const newSelections = { ...prev };
+
+        // Apply to all table types for synchronization
+        Object.keys(newSelections).forEach((key) => {
+          const tableKey = key as
+            | "incomeStatement"
+            | "balanceSheet"
+            | "cashFlow";
+          newSelections[tableKey] = {
+            ...newSelections[tableKey],
+            dimensionColumns: {
+              ...newSelections[tableKey].dimensionColumns,
+              selectedValues: values,
+            },
+          };
+        });
+
+        return newSelections;
+      });
+    },
+    []
+  );
+
+  const clearDimensionColumns = useCallback(
+    (tableType: "incomeStatement" | "balanceSheet" | "cashFlow") => {
+      setColumnSelections((prev) => {
+        const newSelections = { ...prev };
+
+        // Apply to all table types for synchronization
+        Object.keys(newSelections).forEach((key) => {
+          const tableKey = key as
+            | "incomeStatement"
+            | "balanceSheet"
+            | "cashFlow";
+          newSelections[tableKey] = {
+            ...newSelections[tableKey],
+            dimensionColumns: {
+              dimensionType: null,
+              selectedValues: [],
+            },
+          };
+        });
+
+        return newSelections;
+      });
+    },
+    []
+  );
+
+  const getDimensionColumns = useCallback(
+    (
+      tableType: "incomeStatement" | "balanceSheet" | "cashFlow"
+    ): DimensionColumnConfig => {
+      return columnSelections[tableType].dimensionColumns;
+    },
+    [columnSelections]
   );
 
   const syncFiltersAcrossTabs = useCallback(() => {
@@ -342,6 +514,13 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
     columnSelections,
     setColumnSelection,
     resetColumnSelections,
+
+    // Dimension column management
+    setDimensionColumnType,
+    setDimensionColumnValues,
+    clearDimensionColumns,
+    getDimensionColumns,
+
     syncFiltersAcrossTabs,
   };
 
