@@ -8,6 +8,11 @@ interface IncomeStatementTableProps {
     items: any[];
     previousMonthItems?: any[];
     accounts?: any[];
+    filterInfo?: {
+      filters: any;
+      columnSelections: any;
+      isFiltered: boolean;
+    };
   };
   loading?: boolean;
   error?: string | null;

@@ -66,6 +66,7 @@ export async function GET(request: NextRequest) {
 
     // Map dimension types to field names
     const fieldMapping: Record<string, string> = {
+      accounts: "account_name",
       classes: "class_name",
       departments: "department_name",
       locations: "location_name",
@@ -110,9 +111,14 @@ export async function GET(request: NextRequest) {
       `Found ${result.length} unique values:`,
       result.map((r) => r.name)
     );
+    const firstPeriodData = Object.values(financialDataObj)[0];
     console.log(
       "Sample financial data item:",
-      JSON.stringify(Object.values(financialDataObj)[0]?.[0], null, 2)
+      JSON.stringify(
+        Array.isArray(firstPeriodData) ? firstPeriodData[0] : firstPeriodData,
+        null,
+        2
+      )
     );
     console.log("=== END EXTRACTED DIMENSIONS ===");
 

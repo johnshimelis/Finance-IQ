@@ -1,0 +1,353 @@
+"use client";
+
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+  useCallback,
+  useMemo,
+} from "react";
+
+export interface AnalysisFilter {
+  id: string;
+  type: "accounts" | "classes" | "departments" | "locations" | "subsidiaries";
+  selectedValues: {
+    id: string;
+    name: string;
+  }[];
+}
+
+export interface FilterGroup {
+  [key: string]: AnalysisFilter; // key is the filter id
+}
+
+export interface ColumnSelection {
+  [key: string]: boolean; // columnId: isVisible
+}
+
+interface AnalysisFilterContextType {
+  // Multiple filters support
+  filters: FilterGroup;
+  addFilter: (filter: AnalysisFilter) => void;
+  updateFilter: (filterId: string, filter: Partial<AnalysisFilter>) => void;
+  removeFilter: (filterId: string) => void;
+  clearAllFilters: () => void;
+
+  // Legacy single filter support (for backward compatibility)
+  currentFilter: AnalysisFilter | null;
+  setCurrentFilter: (filter: AnalysisFilter | null) => void;
+  clearFilter: () => void;
+
+  isFilterActive: boolean;
+  getFilterQuery: () => string | null;
+  getFilterDescription: () => string;
+  getActiveFiltersCount: () => number;
+
+  // Column selection for each table type
+  columnSelections: {
+    incomeStatement: ColumnSelection;
+    balanceSheet: ColumnSelection;
+    cashFlow: ColumnSelection;
+  };
+  setColumnSelection: (
+    tableType: "incomeStatement" | "balanceSheet" | "cashFlow",
+    columnId: string,
+    isVisible: boolean
+  ) => void;
+  resetColumnSelections: (
+    tableType?: "incomeStatement" | "balanceSheet" | "cashFlow"
+  ) => void;
+
+  // Filter synchronization
+  syncFiltersAcrossTabs: () => void;
+}
+
+const AnalysisFilterContext = createContext<
+  AnalysisFilterContextType | undefined
+>(undefined);
+
+export const useAnalysisFilter = () => {
+  const context = useContext(AnalysisFilterContext);
+  if (context === undefined) {
+    throw new Error(
+      "useAnalysisFilter must be used within an AnalysisFilterProvider"
+    );
+  }
+  return context;
+};
+
+interface AnalysisFilterProviderProps {
+  children: ReactNode;
+  initialFilter?: AnalysisFilter | null;
+}
+
+// Default column selections for each table type
+const getDefaultColumnSelections = () => ({
+  incomeStatement: {
+    account_name: true,
+    amount: true,
+    previous_amount: true,
+    variance: true,
+    variance_percent: true,
+  },
+  balanceSheet: {
+    account_name: true,
+    amount: true,
+    previous_amount: true,
+    variance: true,
+    variance_percent: true,
+  },
+  cashFlow: {
+    account_name: true,
+    amount: true,
+    previous_amount: true,
+    variance: true,
+    variance_percent: true,
+  },
+});
+
+export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
+  children,
+  initialFilter = null,
+}) => {
+  // Multiple filters state
+  const [filters, setFilters] = useState<FilterGroup>({});
+
+  // Legacy single filter state (for backward compatibility)
+  const [currentFilter, setCurrentFilter] = useState<AnalysisFilter | null>(
+    initialFilter
+  );
+
+  const [columnSelections, setColumnSelections] = useState(() =>
+    getDefaultColumnSelections()
+  );
+
+  // Multiple filters management
+  const addFilter = useCallback((filter: AnalysisFilter) => {
+    setFilters((prev) => ({
+      ...prev,
+      [filter.id]: filter,
+    }));
+  }, []);
+
+  const updateFilter = useCallback(
+    (filterId: string, filterUpdate: Partial<AnalysisFilter>) => {
+      setFilters((prev) => ({
+        ...prev,
+        [filterId]: {
+          ...prev[filterId],
+          ...filterUpdate,
+        },
+      }));
+    },
+    []
+  );
+
+  const removeFilter = useCallback((filterId: string) => {
+    setFilters((prev) => {
+      const newFilters = { ...prev };
+      delete newFilters[filterId];
+      return newFilters;
+    });
+  }, []);
+
+  const clearAllFilters = useCallback(() => {
+    setFilters({});
+  }, []);
+
+  const clearFilter = useCallback(() => {
+    setCurrentFilter(null);
+  }, []);
+
+  const isFilterActive = useMemo(() => {
+    const hasActiveFilters = Object.values(filters).some(
+      (filter) => filter.selectedValues.length > 0
+    );
+    const hasLegacyFilter =
+      currentFilter !== null && currentFilter.selectedValues.length > 0;
+    return hasActiveFilters || hasLegacyFilter;
+  }, [filters, currentFilter]);
+
+  const getActiveFiltersCount = useCallback(() => {
+    return Object.values(filters).filter(
+      (filter) => filter.selectedValues.length > 0
+    ).length;
+  }, [filters]);
+
+  const getFilterQuery = useCallback((): string | null => {
+    const activeFilters = Object.values(filters).filter(
+      (filter) => filter.selectedValues.length > 0
+    );
+
+    if (activeFilters.length === 0) {
+      // Fallback to legacy single filter
+      if (!currentFilter || currentFilter.selectedValues.length === 0) {
+        return null;
+      }
+      const ids = currentFilter.selectedValues.map((v) => v.id).join(",");
+      switch (currentFilter.type) {
+        case "accounts":
+          return `account IN (${ids})`;
+        case "classes":
+          return `class_name IN (${ids})`;
+        case "departments":
+          return `department_name IN (${ids})`;
+        case "locations":
+          return `location_name IN (${ids})`;
+        case "subsidiaries":
+          return `subsidiary_name IN (${ids})`;
+        default:
+          return null;
+      }
+    }
+
+    // Build query for multiple filters
+    const conditions = activeFilters
+      .map((filter) => {
+        const ids = filter.selectedValues.map((v) => v.id).join(",");
+        switch (filter.type) {
+          case "accounts":
+            return `account IN (${ids})`;
+          case "classes":
+            return `class_name IN (${ids})`;
+          case "departments":
+            return `department_name IN (${ids})`;
+          case "locations":
+            return `location_name IN (${ids})`;
+          case "subsidiaries":
+            return `subsidiary_name IN (${ids})`;
+          default:
+            return null;
+        }
+      })
+      .filter(Boolean);
+
+    return conditions.length > 0 ? conditions.join(" AND ") : null;
+  }, [filters, currentFilter]);
+
+  const getFilterDescription = useCallback((): string => {
+    const activeFilters = Object.values(filters).filter(
+      (filter) => filter.selectedValues.length > 0
+    );
+
+    if (activeFilters.length === 0) {
+      // Fallback to legacy single filter
+      if (!currentFilter || currentFilter.selectedValues.length === 0) {
+        return "No filters applied";
+      }
+      const typeName =
+        currentFilter.type.charAt(0).toUpperCase() +
+        currentFilter.type.slice(1, -1);
+      const count = currentFilter.selectedValues.length;
+
+      if (count === 1) {
+        return `Filtered by ${typeName}: ${currentFilter.selectedValues[0].name}`;
+      } else if (count <= 3) {
+        const names = currentFilter.selectedValues
+          .map((v) => v.name)
+          .join(", ");
+        return `Filtered by ${typeName}: ${names}`;
+      } else {
+        return `Filtered by ${typeName}: ${count} items selected`;
+      }
+    }
+
+    // Multiple filters description
+    if (activeFilters.length === 1) {
+      const filter = activeFilters[0];
+      const typeName =
+        filter.type.charAt(0).toUpperCase() + filter.type.slice(1, -1);
+      const count = filter.selectedValues.length;
+
+      if (count === 1) {
+        return `${typeName}: ${filter.selectedValues[0].name}`;
+      } else if (count <= 3) {
+        const names = filter.selectedValues.map((v) => v.name).join(", ");
+        return `${typeName}: ${names}`;
+      } else {
+        return `${typeName}: ${count} items`;
+      }
+    } else {
+      const filterTypes = activeFilters.map((filter) => {
+        const typeName =
+          filter.type.charAt(0).toUpperCase() + filter.type.slice(1, -1);
+        return `${typeName} (${filter.selectedValues.length})`;
+      });
+      return `${filterTypes.join(", ")}`;
+    }
+  }, [filters, currentFilter]);
+
+  const setColumnSelection = useCallback(
+    (
+      tableType: "incomeStatement" | "balanceSheet" | "cashFlow",
+      columnId: string,
+      isVisible: boolean
+    ) => {
+      setColumnSelections((prev) => ({
+        ...prev,
+        [tableType]: {
+          ...prev[tableType],
+          [columnId]: isVisible,
+        },
+      }));
+    },
+    []
+  );
+
+  const resetColumnSelections = useCallback(
+    (tableType?: "incomeStatement" | "balanceSheet" | "cashFlow") => {
+      if (tableType) {
+        setColumnSelections((prev) => ({
+          ...prev,
+          [tableType]: getDefaultColumnSelections()[tableType],
+        }));
+      } else {
+        setColumnSelections(getDefaultColumnSelections());
+      }
+    },
+    []
+  );
+
+  const syncFiltersAcrossTabs = useCallback(() => {
+    // This function can be used to trigger re-renders across all tabs
+    // when filter state changes
+    console.log("Syncing filters across tabs:", currentFilter);
+  }, [currentFilter]);
+
+  // Update filter when initialFilter changes
+  useEffect(() => {
+    setCurrentFilter(initialFilter);
+  }, [initialFilter]);
+
+  const value: AnalysisFilterContextType = {
+    // Multiple filters
+    filters,
+    addFilter,
+    updateFilter,
+    removeFilter,
+    clearAllFilters,
+
+    // Legacy single filter
+    currentFilter,
+    setCurrentFilter,
+    clearFilter,
+
+    // Common
+    isFilterActive,
+    getFilterQuery,
+    getFilterDescription,
+    getActiveFiltersCount,
+    columnSelections,
+    setColumnSelection,
+    resetColumnSelections,
+    syncFiltersAcrossTabs,
+  };
+
+  return (
+    <AnalysisFilterContext.Provider value={value}>
+      {children}
+    </AnalysisFilterContext.Provider>
+  );
+};
