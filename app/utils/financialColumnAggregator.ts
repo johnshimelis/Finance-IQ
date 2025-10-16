@@ -17,6 +17,7 @@ export interface FinancialDataItem {
   subsidiary?: string;
   balance?: number;
   amount?: number;
+  signedValue?: number; // For classified data with sign conversion applied
   [key: string]: any;
 }
 
@@ -75,6 +76,7 @@ export function matchesDimensionValue(
 /**
  * Aggregate data by dimension for a specific account
  * Returns the total amount for the given account and dimension value
+* Now works with classified data that has sign conversion already applied
  */
 export function aggregateDataByDimension(
   data: FinancialDataItem[],
@@ -87,23 +89,35 @@ export function aggregateDataByDimension(
   dimensionValue: string,
   accountName: string
 ): number {
-  return data
-    .filter((item) => {
-      // Match by account name (try multiple possible fields)
-      const accountMatch =
-        item.account_name === accountName ||
-        item.account_id === accountName ||
-        item.account === accountName;
+  const filteredItems = data.filter((item) => {
+    // First, match the account name (this is the row we're calculating for)
+    const accountMatch =
+      item.account_name === accountName ||
+      item.account_id === accountName ||
+      item.account === accountName;
 
-      if (!accountMatch) return false;
+    if (!accountMatch) return false;
 
-      // Match by dimension value
-      return matchesDimensionValue(item, dimensionType, dimensionValue);
-    })
-    .reduce((sum, item) => {
-      const amount = item.balance || item.amount || 0;
-      return sum + amount;
-    }, 0);
+    // For accounts dimension, we want to find items where the account_name matches the selected account
+    // This means we're looking for data where the account_name field equals the dimensionValue
+    if (dimensionType === "accounts") {
+      return item.account_name === dimensionValue;
+    }
+
+    // For other dimensions (classes, departments, locations, subsidiaries),
+    // we want to find items where the dimension field matches the selected dimension value
+    return matchesDimensionValue(item, dimensionType, dimensionValue);
+  });
+
+  const total = filteredItems.reduce((sum, item) => {
+    // Use signedValue if available (classified data), otherwise fall back to balance/amount
+    const amount = item.signedValue ?? item.balance ?? item.amount ?? 0;
+    const numericAmount =
+      typeof amount === "string" ? parseFloat(amount) : amount;
+    return sum + (isNaN(numericAmount) ? 0 : numericAmount);
+  }, 0);
+
+  return total;
 }
 
 /**
@@ -119,20 +133,20 @@ export function splitDataByDimension(
 
   // Initialize empty arrays for each dimension value
   dimensionValues.forEach((dv) => {
-    dimensionMap[dv.id] = [];
+    dimensionMap[dv.name] = [];
   });
 
   // Group items by dimension value
   items.forEach((item) => {
     const itemValue = getDimensionValue(item, dimensionType);
     if (itemValue) {
-      // Find matching dimension value (by ID or name)
+      // Find matching dimension value (by name)
       const matchingDimension = dimensionValues.find(
-        (dv) => dv.id === itemValue || dv.name === itemValue
+        (dv) => dv.name === itemValue
       );
 
       if (matchingDimension) {
-        dimensionMap[matchingDimension.id].push(item);
+        dimensionMap[matchingDimension.name].push(item);
       }
     }
   });
@@ -162,10 +176,10 @@ export function calculateDimensionAmounts(
     const amount = aggregateDataByDimension(
       data,
       dimensionConfig.dimensionType!,
-      dimensionValue.id,
+      dimensionValue.name, // Use name instead of id to match the data structure
       accountName
     );
-    dimensionAmounts[dimensionValue.id] = amount;
+    dimensionAmounts[dimensionValue.name] = amount; // Use name as key instead of id
   });
 
   return dimensionAmounts;

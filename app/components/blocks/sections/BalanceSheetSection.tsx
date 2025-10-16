@@ -924,9 +924,9 @@ export default function BalanceSheetSection({
                               r.isTotal || r.isNetTotal ? "font-semibold" : ""
                             }
                           >
-                            {r.dimensionAmounts?.[item.id] !== undefined
+                            {r.dimensionAmounts?.[item.name] !== undefined
                               ? formatCurrency(
-                                  r.dimensionAmounts[item.id],
+                                  r.dimensionAmounts[item.name],
                                   "USD"
                                 )
                               : "$0"}

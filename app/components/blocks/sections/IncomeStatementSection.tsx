@@ -744,8 +744,8 @@ export default function IncomeStatementSection({
                           r.isTotal || r.isNetTotal ? "font-semibold" : ""
                         }
                       >
-                        {r.dimensionAmounts?.[item.id] !== undefined
-                          ? formatCurrency(r.dimensionAmounts[item.id], "USD")
+                        {r.dimensionAmounts?.[item.name] !== undefined
+                          ? formatCurrency(r.dimensionAmounts[item.name], "USD")
                           : "$0"}
                       </span>
                     </td>
@@ -958,7 +958,7 @@ function buildCategorizedIncomeStatement(
               .forEach((item, idx) => {
                 const dimensionAmounts = dimensionConfig
                   ? calculateDimensionAmounts(
-                      items,
+                      enriched,
                       dimensionConfig,
                       item.account_name
                     )
@@ -995,7 +995,11 @@ function buildCategorizedIncomeStatement(
         // Add items without parent
         itemsWithoutParent.forEach((i, idx) => {
           const dimensionAmounts = dimensionConfig
-            ? calculateDimensionAmounts(items, dimensionConfig, i.account_name)
+            ? calculateDimensionAmounts(
+                enriched,
+                dimensionConfig,
+                i.account_name
+              )
             : {};
 
           rows.push({

@@ -408,7 +408,7 @@ export default function ElegantFilterDropdown({
                           type={selectedDimensionType as any}
                           selectedValues={dimensionColumns.selectedValues}
                           onValuesSelect={handleDimensionValuesChange}
-                          useFinancialDataSource={false}
+                          useFinancialDataSource={true}
                         />
                       </div>
                       {dimensionColumns.selectedValues.length > 0 && (
