@@ -76,7 +76,7 @@ export function matchesDimensionValue(
 /**
  * Aggregate data by dimension for a specific account
  * Returns the total amount for the given account and dimension value
-* Now works with classified data that has sign conversion already applied
+ * Now works with classified data that has sign conversion already applied
  */
 export function aggregateDataByDimension(
   data: FinancialDataItem[],

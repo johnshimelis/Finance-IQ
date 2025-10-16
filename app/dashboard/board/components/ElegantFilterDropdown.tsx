@@ -20,13 +20,13 @@ import MultiSelectTableValueSelector from "./MultiSelectTableValueSelector";
 import { cn } from "@/lib/utils";
 
 interface ElegantFilterDropdownProps {
-  tableType: "incomeStatement" | "balanceSheet" | "cashFlow";
+  tableType: "incomeStatement" | "balanceSheet" | "cashFlow" | "kpiDashboard";
   className?: string;
 }
 
 // Define available columns for each table type
 const getAvailableColumns = (
-  tableType: "incomeStatement" | "balanceSheet" | "cashFlow"
+  tableType: "incomeStatement" | "balanceSheet" | "cashFlow" | "kpiDashboard"
 ) => {
   const baseColumns = [
     { id: "account_name", label: "Account Name", defaultVisible: true },
@@ -49,12 +49,19 @@ const getAvailableColumns = (
       { id: "subsidiary", label: "Subsidiary", defaultVisible: false },
       { id: "current_assets", label: "Current Assets", defaultVisible: false },
     ];
-  } else {
-    // cashFlow
+  } else if (tableType === "cashFlow") {
     return [
       ...baseColumns,
       { id: "activity_type", label: "Activity Type", defaultVisible: false },
       { id: "subsidiary", label: "Subsidiary", defaultVisible: false },
+    ];
+  } else {
+    // kpiDashboard
+    return [
+      { id: "name", label: "KPI Name", defaultVisible: true },
+      { id: "result", label: "Result", defaultVisible: true },
+      { id: "status", label: "Status", defaultVisible: true },
+      { id: "direction", label: "Direction", defaultVisible: true },
     ];
   }
 };

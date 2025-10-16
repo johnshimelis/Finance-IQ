@@ -56,6 +56,13 @@ import {
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { useDateContext } from "@/app/context/DateContext";
 import DateSyncIndicator from "@/app/components/DateSyncIndicator";
+import {
+  useAnalysisFilter,
+  type AnalysisFilter,
+  type DimensionColumnConfig,
+} from "../board/contexts/AnalysisFilterContext";
+import ElegantFilterDropdown from "../board/components/ElegantFilterDropdown";
+import { calculateKPIsForMultipleDimensions } from "../utils/kpiDimensionAggregator";
 
 // Define KPI interface
 interface KPI {
@@ -511,6 +518,9 @@ export default function KPIDashboard() {
     ...kpiData,
   });
 
+  // State for dimension-specific KPIs
+  const [dimensionKPIs, setDimensionKPIs] = useState<Record<string, any>>({});
+
   // New filter state
   const [showingFilter, setShowingFilter] = useState(false);
   const [compareFilter, setCompareFilter] = useState(false);
@@ -528,7 +538,44 @@ export default function KPIDashboard() {
   const [comparisonKpis, setComparisonKpis] = useState<Record<string, KPI[]>>({
     ...kpiData,
   });
+
+  // Analysis filter context
+  const { filters, getDimensionColumns } = useAnalysisFilter();
+
+  const kpiFilters = filters; // Use global filters
+  const kpiDimensionColumns = getDimensionColumns("kpiDashboard");
   const [isComparing, setIsComparing] = useState(false);
+
+  // Helper function to apply filters to financial data
+  const applyFilters = useCallback(
+    (data: any[], filters: Record<string, AnalysisFilter>) => {
+      if (!data || Object.keys(filters).length === 0) return data;
+
+      return data.filter((item) => {
+        return Object.entries(filters).every(([dimensionType, filter]) => {
+          if (!filter.selectedValues || filter.selectedValues.length === 0)
+            return true;
+
+          const fieldMapping: Record<string, string> = {
+            accounts: "account_name",
+            classes: "class_name",
+            departments: "department_name",
+            locations: "location_name",
+            subsidiaries: "subsidiary_name",
+          };
+
+          const fieldName = fieldMapping[dimensionType];
+          if (!fieldName) return true;
+
+          return filter.selectedValues.some(
+            (filterValue: { id: string; name: string }) =>
+              item[fieldName] === filterValue.name
+          );
+        });
+      });
+    },
+    []
+  );
 
   // Get current date for default selections - only use current year
   const currentDate = new Date();
@@ -989,12 +1036,34 @@ export default function KPIDashboard() {
         previousPeriodData = monthlyData[prevPeriodKey] || [];
       }
 
-      // Calculate KPIs with the data
+      // Apply filters to the data before calculating KPIs
+      const filteredCurrentData = applyFilters(currentPeriodData, kpiFilters);
+      const filteredPreviousData = applyFilters(previousPeriodData, kpiFilters);
+
+      // Calculate KPIs with the filtered data
       const calculatedData = calculateKPIMetrics(
-        currentPeriodData,
-        previousPeriodData
+        filteredCurrentData,
+        filteredPreviousData
       );
       setCalculatedKpis(calculatedData);
+
+      // Calculate dimension-specific KPIs if dimension columns are active
+      if (
+        kpiDimensionColumns.dimensionType &&
+        kpiDimensionColumns.selectedValues.length > 0
+      ) {
+        const dimensionKPIsResult = calculateKPIsForMultipleDimensions(
+          filteredCurrentData,
+          kpiDimensionColumns.dimensionType,
+          kpiDimensionColumns.selectedValues
+        );
+
+        // Store dimension KPIs for use in section components
+        setDimensionKPIs(dimensionKPIsResult);
+      } else {
+        // Clear dimension KPIs if no dimension columns are active
+        setDimensionKPIs({});
+      }
 
       // Calculate comparison data if needed
       if (selectedCompare !== "Target") {
@@ -1046,9 +1115,19 @@ export default function KPIDashboard() {
 
         // Calculate KPIs for comparison period
         if (comparisonPeriodData.length > 0) {
-          const comparisonData = calculateKPIMetrics(
+          // Apply filters to comparison data
+          const filteredComparisonData = applyFilters(
             comparisonPeriodData,
-            comparisonPreviousPeriodData
+            kpiFilters
+          );
+          const filteredComparisonPreviousData = applyFilters(
+            comparisonPreviousPeriodData,
+            kpiFilters
+          );
+
+          const comparisonData = calculateKPIMetrics(
+            filteredComparisonData,
+            filteredComparisonPreviousData
           );
           setComparisonKpis(comparisonData);
           setIsComparing(true);
@@ -1072,6 +1151,9 @@ export default function KPIDashboard() {
     selectedCompare,
     getComparisonPeriod,
     getMonthYearKey,
+    kpiFilters,
+    applyFilters,
+    kpiDimensionColumns,
   ]);
 
   // Update available years when date range changes
@@ -1357,6 +1439,8 @@ export default function KPIDashboard() {
                   iconOnly
                   className="hidden md:inline-flex"
                 />
+                {/* Filter Dropdown */}
+                <ElegantFilterDropdown tableType="kpiDashboard" />
                 <div className="relative date-picker-container">
                   <div className="flex relative">
                     {/* Primary blue indicator bar */}
@@ -1719,6 +1803,8 @@ export default function KPIDashboard() {
                     onKpiClick={handleKpiClick}
                     isComparing={isComparing && selectedCompare !== "Target"}
                     comparisonPeriod={getComparisonPeriodName()}
+                    dimensionColumns={kpiDimensionColumns}
+                    dimensionKPIs={dimensionKPIs}
                   />
                 )}
 
@@ -1734,6 +1820,8 @@ export default function KPIDashboard() {
                     onKpiClick={handleKpiClick}
                     isComparing={isComparing && selectedCompare !== "Target"}
                     comparisonPeriod={getComparisonPeriodName()}
+                    dimensionColumns={kpiDimensionColumns}
+                    dimensionKPIs={dimensionKPIs}
                   />
                 )}
 
@@ -1749,6 +1837,8 @@ export default function KPIDashboard() {
                     onKpiClick={handleKpiClick}
                     isComparing={isComparing && selectedCompare !== "Target"}
                     comparisonPeriod={getComparisonPeriodName()}
+                    dimensionColumns={kpiDimensionColumns}
+                    dimensionKPIs={dimensionKPIs}
                   />
                 )}
 
@@ -1764,6 +1854,8 @@ export default function KPIDashboard() {
                     onKpiClick={handleKpiClick}
                     isComparing={isComparing && selectedCompare !== "Target"}
                     comparisonPeriod={getComparisonPeriodName()}
+                    dimensionColumns={kpiDimensionColumns}
+                    dimensionKPIs={dimensionKPIs}
                   />
                 )}
 
@@ -1779,6 +1871,8 @@ export default function KPIDashboard() {
                     onKpiClick={handleKpiClick}
                     isComparing={isComparing && selectedCompare !== "Target"}
                     comparisonPeriod={getComparisonPeriodName()}
+                    dimensionColumns={kpiDimensionColumns}
+                    dimensionKPIs={dimensionKPIs}
                   />
                 )}
 
@@ -1840,6 +1934,8 @@ export default function KPIDashboard() {
                           isComparing && selectedCompare !== "Target"
                         }
                         comparisonPeriod={getComparisonPeriodName()}
+                        dimensionColumns={kpiDimensionColumns}
+                        dimensionKPIs={dimensionKPIs}
                       />
                     );
                   })}
@@ -1920,6 +2016,8 @@ interface KpiSectionProps {
   onKpiClick: (kpi: KPI) => void;
   isComparing?: boolean;
   comparisonPeriod?: string;
+  dimensionColumns?: DimensionColumnConfig;
+  dimensionKPIs?: Record<string, any>;
 }
 
 function KpiSection({
@@ -1931,6 +2029,8 @@ function KpiSection({
   onKpiClick,
   isComparing = false,
   comparisonPeriod = "",
+  dimensionColumns,
+  dimensionKPIs = {},
 }: KpiSectionProps) {
   // Check if we're comparing with Target
   const isTargetComparison = comparisonPeriod === "Target";
@@ -1947,20 +2047,38 @@ function KpiSection({
           </div>
           <span className="font-medium text-foreground">{title}</span>
 
-          {/* Standard period display when not comparing */}
-          {period && !isComparing && (
-            <div className="ml-auto text-center text-xs font-medium">
-              <div>{period}</div>
+          {/* Show dimension columns headers */}
+          {dimensionColumns && dimensionColumns.selectedValues.length > 0 ? (
+            <div className="ml-auto flex gap-4">
+              {dimensionColumns.selectedValues.map(
+                (item: { id: string; name: string }) => (
+                  <div
+                    key={item.id}
+                    className="w-32 text-center text-xs font-medium"
+                  >
+                    {item.name}
+                  </div>
+                )
+              )}
             </div>
-          )}
+          ) : (
+            <>
+              {/* Standard period display when not comparing */}
+              {period && !isComparing && (
+                <div className="ml-auto text-center text-xs font-medium">
+                  <div>{period}</div>
+                </div>
+              )}
 
-          {/* Three-column header when comparing */}
-          {period && isComparing && (
-            <div className="ml-auto w-[450px] grid grid-cols-3 gap-4 text-center text-xs font-medium">
-              <div>{period}</div>
-              <div>{isTargetComparison ? "Target" : comparisonPeriod}</div>
-              <div>Difference</div>
-            </div>
+              {/* Three-column header when comparing */}
+              {period && isComparing && (
+                <div className="ml-auto w-[450px] grid grid-cols-3 gap-4 text-center text-xs font-medium">
+                  <div>{period}</div>
+                  <div>{isTargetComparison ? "Target" : comparisonPeriod}</div>
+                  <div>Difference</div>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -1985,81 +2103,115 @@ function KpiSection({
               <div className="font-medium">{item.name}</div>
             </div>
 
-            {/* Three-column layout for values when comparing */}
-            {isComparing && item.comparisonValue ? (
-              <div className="w-[450px] grid grid-cols-3 gap-4">
-                {/* Current month value */}
-                <div className="text-center">
-                  <span className="font-medium text-lg">{item.result}</span>
-                </div>
+            {/* Dimension column values */}
+            {dimensionColumns && dimensionColumns.selectedValues.length > 0 ? (
+              <div className="ml-auto flex gap-4">
+                {dimensionColumns.selectedValues.map(
+                  (dimValue: { id: string; name: string }) => {
+                    // For generic KpiSection, we need to find the right category
+                    const categoryData = dimensionKPIs[dimValue.name];
+                    if (!categoryData) return null;
 
-                {/* Comparison month value */}
-                <div className="text-center">
-                  <span className="font-medium text-lg text-muted-foreground">
-                    {isTargetComparison ? "—" : item.comparisonValue}
-                  </span>
-                </div>
+                    // Try to find the KPI in any of the categories
+                    let kpiData = null;
+                    for (const [category, kpis] of Object.entries(
+                      categoryData
+                    )) {
+                      kpiData = (kpis as any[]).find(
+                        (kpi: any) => kpi.name === item.name
+                      );
+                      if (kpiData) break;
+                    }
 
-                {/* Difference */}
-                <div className="text-center">
-                  {!isTargetComparison && item.difference && (
-                    <span
-                      className={`font-medium text-lg ${
-                        item.difference.startsWith("+")
-                          ? "text-[#0074C7]"
-                          : "text-red-500"
-                      }`}
-                    >
-                      {item.difference}
-                    </span>
-                  )}
-                  {isTargetComparison && (
-                    <span className="font-medium text-lg text-muted-foreground">
-                      —
-                    </span>
-                  )}
-                </div>
+                    return (
+                      <div key={dimValue.id} className="w-32 text-center">
+                        <span className="font-medium text-lg">
+                          {kpiData?.result || "—"}
+                        </span>
+                      </div>
+                    );
+                  }
+                )}
               </div>
             ) : (
-              /* Standard single-column layout when not comparing */
-              <div className="w-[300px] flex">
-                {/* Indicator column - fixed position */}
-                <div className="w-[60px] flex justify-center">
-                  <div
-                    className={cn(
-                      "flex items-center justify-center w-7 h-7 rounded-full",
-                      item.status === "positive"
-                        ? "bg-[#0074C7]/10"
-                        : "bg-red-100"
-                    )}
-                  >
-                    {item.direction === "up" ? (
-                      <ArrowUp
-                        className={cn(
-                          "h-3 w-3",
-                          item.status === "positive"
-                            ? "text-[#0074C7]"
-                            : "text-red-600 dark:text-red-400"
-                        )}
-                      />
-                    ) : (
-                      <ArrowDown
-                        className={cn(
-                          "h-3 w-3",
-                          item.status === "positive"
-                            ? "text-[#0074C7]"
-                            : "text-red-600 dark:text-red-400"
-                        )}
-                      />
-                    )}
-                  </div>
-                </div>
+              <>
+                {/* Three-column layout for values when comparing */}
+                {isComparing && item.comparisonValue ? (
+                  <div className="w-[450px] grid grid-cols-3 gap-4">
+                    {/* Current month value */}
+                    <div className="text-center">
+                      <span className="font-medium text-lg">{item.result}</span>
+                    </div>
 
-                {/* Value column */}
-                <div className="flex-1">
-                  <span className="font-medium text-lg">{item.result}</span>
-                </div>
-              </div>
+                    {/* Comparison month value */}
+                    <div className="text-center">
+                      <span className="font-medium text-lg text-muted-foreground">
+                        {isTargetComparison ? "—" : item.comparisonValue}
+                      </span>
+                    </div>
+
+                    {/* Difference */}
+                    <div className="text-center">
+                      {!isTargetComparison && item.difference && (
+                        <span
+                          className={`font-medium text-lg ${
+                            item.difference.startsWith("+")
+                              ? "text-[#0074C7]"
+                              : "text-red-500"
+                          }`}
+                        >
+                          {item.difference}
+                        </span>
+                      )}
+                      {isTargetComparison && (
+                        <span className="font-medium text-lg text-muted-foreground">
+                          —
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  /* Standard single-column layout when not comparing */
+                  <div className="w-[300px] flex">
+                    {/* Indicator column - fixed position */}
+                    <div className="w-[60px] flex justify-center">
+                      <div
+                        className={cn(
+                          "flex items-center justify-center w-7 h-7 rounded-full",
+                          item.status === "positive"
+                            ? "bg-[#0074C7]/10"
+                            : "bg-red-100"
+                        )}
+                      >
+                        {item.direction === "up" ? (
+                          <ArrowUp
+                            className={cn(
+                              "h-3 w-3",
+                              item.status === "positive"
+                                ? "text-[#0074C7]"
+                                : "text-red-600 dark:text-red-400"
+                            )}
+                          />
+                        ) : (
+                          <ArrowDown
+                            className={cn(
+                              "h-3 w-3",
+                              item.status === "positive"
+                                ? "text-[#0074C7]"
+                                : "text-red-600 dark:text-red-400"
+                            )}
+                          />
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Value column */}
+                    <div className="flex-1">
+                      <span className="font-medium text-lg">{item.result}</span>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
