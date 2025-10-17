@@ -443,7 +443,7 @@ export default function BalanceSheetSection({
         }
       >
         {!contextFinancialData &&
-          (!savedTableData || savedTableData.length === 0) ? (
+        (!savedTableData || savedTableData.length === 0) ? (
           <div className="py-4 text-center text-black dark:text-white">
             No financial data available. Please select a different period.
           </div>
@@ -510,10 +510,11 @@ export default function BalanceSheetSection({
                             </button>
                           )}
                           <span
-                            className={`text-sm ${r.isTotal || r.isNetTotal
+                            className={`text-sm ${
+                              r.isTotal || r.isNetTotal
                                 ? "uppercase tracking-wide font-medium"
                                 : ""
-                              }`}
+                            }`}
                           >
                             {/* Editable section headers */}
                             {r.isSubheader && r.level === 0 ? (
@@ -522,9 +523,9 @@ export default function BalanceSheetSection({
                                 loggedIn={loggedIn}
                                 initialValue={
                                   (reportData as any)[
-                                  `${r.id
-                                    .replace("sec-", "")
-                                    .toLowerCase()}SectionTitle`
+                                    `${r.id
+                                      .replace("sec-", "")
+                                      .toLowerCase()}SectionTitle`
                                   ] || r.label
                                 }
                                 onSave={(val) =>
@@ -544,7 +545,7 @@ export default function BalanceSheetSection({
                                 loggedIn={loggedIn}
                                 initialValue={
                                   (reportData as any)[
-                                  `${r.id.replace(/-/g, "")}Title`
+                                    `${r.id.replace(/-/g, "")}Title`
                                   ] || r.label
                                 }
                                 onSave={(val) =>
@@ -565,7 +566,7 @@ export default function BalanceSheetSection({
                                 loggedIn={loggedIn}
                                 initialValue={
                                   (reportData as any)[
-                                  `${r.id.replace(/-/g, "")}Title`
+                                    `${r.id.replace(/-/g, "")}Title`
                                   ] || r.label
                                 }
                                 onSave={(val) =>
@@ -586,7 +587,7 @@ export default function BalanceSheetSection({
                                 loggedIn={loggedIn}
                                 initialValue={
                                   (reportData as any)[
-                                  `${r.id.replace(/-/g, "")}Title`
+                                    `${r.id.replace(/-/g, "")}Title`
                                   ] || r.label
                                 }
                                 onSave={(val) =>
@@ -661,8 +662,8 @@ export default function BalanceSheetSection({
                           {/* Show amount for section headers only when collapsed, or always for other rows */}
                           {r.isSubheader
                             ? !expandedSections[
-                              r.level === 0 ? r.section! : r.id
-                            ]
+                                r.level === 0 ? r.section! : r.id
+                              ]
                               ? r.amount
                               : ""
                             : r.amount || ""}

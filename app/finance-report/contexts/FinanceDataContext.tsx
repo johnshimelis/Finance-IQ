@@ -6,6 +6,8 @@ import React, {
   useState,
   ReactNode,
   useEffect,
+  useMemo,
+  useCallback,
 } from "react";
 import { useDataFetch } from "@/app/hooks/useDataFetch";
 import { useNotificationSystem } from "@/app/hooks/useNotificationSystem";
@@ -30,11 +32,30 @@ interface FinancialDataItem {
   balance?: string;
   amount?: string;
   statement?: string;
+  class_name?: string;
+  department_name?: string;
+  location_name?: string;
+  subsidiary_name?: string;
   [key: string]: any;
+}
+
+// Filter types for report filtering
+export interface ReportFilter {
+  id: string;
+  type: "accounts" | "classes" | "departments" | "locations" | "subsidiaries";
+  selectedValues: {
+    id: string;
+    name: string;
+  }[];
+}
+
+export interface FilterGroup {
+  [filterId: string]: ReportFilter;
 }
 
 interface FinanceDataContextType {
   financialData: { [key: string]: FinancialDataItem[] } | null;
+  rawFinancialData: { [key: string]: FinancialDataItem[] } | null;
   isPeriodPending?: (periodKey: string) => boolean;
   accountsData: Account[] | null;
   setFinancialData: React.Dispatch<
@@ -47,11 +68,22 @@ interface FinanceDataContextType {
   refreshAccountsData: () => void;
   parentAccountMap: Record<string, Account[]>;
   accountsById: Record<string, Account>;
+
+  // Filter functionality
+  filters: FilterGroup;
+  addFilter: (filter: ReportFilter) => void;
+  updateFilter: (filterId: string, updates: Partial<ReportFilter>) => void;
+  removeFilter: (filterId: string) => void;
+  clearAllFilters: () => void;
+  setFilters: (filters: FilterGroup) => void;
+  getActiveFiltersCount: () => number;
+  isFilterActive: boolean;
 }
 
 // Create the context with default values
 const FinanceDataContext = createContext<FinanceDataContextType>({
   financialData: null,
+  rawFinancialData: null,
   isPeriodPending: undefined,
   accountsData: null,
   setFinancialData: () => {},
@@ -62,6 +94,14 @@ const FinanceDataContext = createContext<FinanceDataContextType>({
   refreshAccountsData: () => {},
   parentAccountMap: {},
   accountsById: {},
+  filters: {},
+  addFilter: () => {},
+  updateFilter: () => {},
+  removeFilter: () => {},
+  clearAllFilters: () => {},
+  setFilters: () => {},
+  getActiveFiltersCount: () => 0,
+  isFilterActive: false,
 });
 
 // Provider component
@@ -70,17 +110,20 @@ export function FinanceDataProvider({
   initialFinancialData = null,
   initialAccountsData = null,
   skipAccountsFetch = false,
+  initialFilters = {},
 }: {
   children: ReactNode;
   initialFinancialData?: { [key: string]: FinancialDataItem[] } | null;
   initialAccountsData?: Account[] | null;
   skipAccountsFetch?: boolean;
+  initialFilters?: FilterGroup;
 }) {
   const { selectedInstance } = useNetSuiteInstance();
   const [pendingPeriods, setPendingPeriods] = useState<Set<string>>(new Set());
   const { showNetSuiteError } = useNotificationSystem();
+
   // State for financial data (can be set by parent components)
-  const [financialData, setFinancialData] = useState<{
+  const [rawFinancialData, setRawFinancialData] = useState<{
     [key: string]: FinancialDataItem[];
   } | null>(() => {
     // If no initial data and we're in demo mode, use demo data
@@ -90,11 +133,58 @@ export function FinanceDataProvider({
     }
     return initialFinancialData;
   });
+
+  // Filter state
+  const [filters, setFilters] = useState<FilterGroup>(initialFilters);
   const [loadingFinancialData, setLoadingFinancialData] =
     useState<boolean>(false);
   const [errorFinancialData, setErrorFinancialData] = useState<string | null>(
     null
   );
+
+  // Filter application function
+  const applyFilters = useCallback(
+    (data: FinancialDataItem[], filters: FilterGroup): FinancialDataItem[] => {
+      const activeFilters = Object.values(filters).filter(
+        (f) => f.selectedValues.length > 0
+      );
+
+      if (activeFilters.length === 0) return data;
+
+      return data.filter((item) => {
+        return activeFilters.every((filter) => {
+          const fieldMapping: Record<string, string> = {
+            accounts: "account_name",
+            classes: "class_name",
+            departments: "department_name",
+            locations: "location_name",
+            subsidiaries: "subsidiary_name",
+          };
+
+          const fieldName = fieldMapping[filter.type];
+          if (!fieldName) return true;
+
+          return filter.selectedValues.some((v) => item[fieldName] === v.name);
+        });
+      });
+    },
+    []
+  );
+
+  // Apply filters to financial data
+  const financialData = useMemo(() => {
+    if (!rawFinancialData) return null;
+
+    const filteredData: { [key: string]: FinancialDataItem[] } = {};
+    Object.keys(rawFinancialData).forEach((periodKey) => {
+      filteredData[periodKey] = applyFilters(
+        rawFinancialData[periodKey],
+        filters
+      );
+    });
+
+    return filteredData;
+  }, [rawFinancialData, filters, applyFilters]);
 
   // Account mappings
   const [parentAccountMap, setParentAccountMap] = useState<
@@ -130,6 +220,63 @@ export function FinanceDataProvider({
   // Use either provided or fetched accounts data
   const accountsData = accountsDataState || fetchedAccountsData?.items || null;
 
+  // Filter management functions
+  const addFilter = useCallback((filter: ReportFilter) => {
+    setFilters((prev) => ({
+      ...prev,
+      [filter.id]: filter,
+    }));
+  }, []);
+
+  const updateFilter = useCallback(
+    (filterId: string, updates: Partial<ReportFilter>) => {
+      setFilters((prev) => ({
+        ...prev,
+        [filterId]: {
+          ...prev[filterId],
+          ...updates,
+        },
+      }));
+    },
+    []
+  );
+
+  const removeFilter = useCallback((filterId: string) => {
+    setFilters((prev) => {
+      const newFilters = { ...prev };
+      delete newFilters[filterId];
+      return newFilters;
+    });
+  }, []);
+
+  const clearAllFilters = useCallback(() => {
+    setFilters({});
+  }, []);
+
+  // Computed values
+  const getActiveFiltersCount = useCallback(() => {
+    return Object.values(filters).filter((f) => f.selectedValues.length > 0)
+      .length;
+  }, [filters]);
+
+  const isFilterActive = useMemo(() => {
+    return getActiveFiltersCount() > 0;
+  }, [getActiveFiltersCount]);
+
+  // Update setFinancialData to work with raw data
+  const setFinancialData = useCallback(
+    (
+      data: React.SetStateAction<{ [key: string]: FinancialDataItem[] } | null>
+    ) => {
+      if (typeof data === "function") {
+        setRawFinancialData(data);
+      } else {
+        setRawFinancialData(data);
+      }
+    },
+    []
+  );
+
   // Process accounts data to create parent-child mapping and by-id lookup
   const processAccountsData = (accounts: Account[]) => {
     const parentMap: Record<string, Account[]> = {};
@@ -156,10 +303,13 @@ export function FinanceDataProvider({
   useEffect(() => {
     if (selectedInstance?.id === "demo-instance" && !initialFinancialData) {
       const demoData = getDemoFinancialData();
-      setFinancialData(demoData.financial_data);
-    } else if (selectedInstance?.id !== "demo-instance" && !initialFinancialData) {
+      setRawFinancialData(demoData.financial_data);
+    } else if (
+      selectedInstance?.id !== "demo-instance" &&
+      !initialFinancialData
+    ) {
       // Clear demo data when switching away from demo instance
-      setFinancialData(null);
+      setRawFinancialData(null);
     }
   }, [selectedInstance, initialFinancialData]);
 
@@ -190,7 +340,7 @@ export function FinanceDataProvider({
       });
 
       // Update the financial data with the processed data
-      setFinancialData(processedData);
+      setRawFinancialData(processedData);
     }
   }, [initialFinancialData, accountsById]);
 
@@ -233,6 +383,7 @@ export function FinanceDataProvider({
     <FinanceDataContext.Provider
       value={{
         financialData,
+        rawFinancialData,
         isPeriodPending: (key: string) => pendingPeriods.has(key.toLowerCase()),
         accountsData: accountsData?.items || null,
         setFinancialData,
@@ -243,6 +394,14 @@ export function FinanceDataProvider({
         refreshAccountsData,
         parentAccountMap,
         accountsById,
+        filters,
+        addFilter,
+        updateFilter,
+        removeFilter,
+        clearAllFilters,
+        setFilters,
+        getActiveFiltersCount,
+        isFilterActive,
       }}
     >
       {children}

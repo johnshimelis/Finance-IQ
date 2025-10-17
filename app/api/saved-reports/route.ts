@@ -223,6 +223,7 @@ export async function POST(request: NextRequest) {
       tags = [],
       estimated_time = "5-10 minutes",
       color,
+      filters = {},
     } = body;
 
     // Validate required fields
@@ -263,6 +264,7 @@ export async function POST(request: NextRequest) {
       tags,
       estimated_time,
       color,
+      filters,
     };
 
     // Add public_key if making the report public
