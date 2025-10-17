@@ -19,7 +19,7 @@ import FiscalRangePicker from "./FiscalRangePicker";
 import RangeTypeDropdown from "./RangeTypeDropdown";
 import { type ViewMode } from "../DatePicker";
 import { Permissions } from "../../types/permissions";
-
+import { useFinanceData } from "../../contexts/FinanceDataContext";
 
 interface SelectedPeriod {
   viewMode: ViewMode;
@@ -61,9 +61,10 @@ export default function ReportTitleSection({
 
   // State for reporting settings drawer
   const [isReportingSettingsOpen, setIsReportingSettingsOpen] = useState(false);
-  const [availableYears, setAvailableYears] = useState<number[]>([])
+  const [availableYears, setAvailableYears] = useState<number[]>([]);
 
-
+  // Get filter data from context
+  const { filters, isFilterActive } = useFinanceData();
 
   // State for reporting settings
   const [reportingSettings, setReportingSettings] = useState({
@@ -92,9 +93,6 @@ export default function ReportTitleSection({
     allowComments: false,
     includeDisclaimer: false,
   });
-
-
-
 
   // Local state to track pending changes (before save)
   const [pendingPeriod, setPendingPeriod] =
@@ -136,13 +134,21 @@ export default function ReportTitleSection({
 
   // State for header customization
   const [headerSettings, setHeaderSettings] = useState({
-    background: (reportData as any).headerSettings?.background ?? "no-fill" as "no-fill" | "color-fill" | "image-fill",
-    backgroundColor: (reportData as any).headerSettings?.backgroundColor ?? "#ffffff",
-    backgroundImage: (reportData as any).headerSettings?.backgroundImage ?? (null as string | null),
-    textAlignment: (reportData as any).headerSettings?.textAlignment ?? ("center" as "left" | "center" | "right"),
+    background:
+      (reportData as any).headerSettings?.background ??
+      ("no-fill" as "no-fill" | "color-fill" | "image-fill"),
+    backgroundColor:
+      (reportData as any).headerSettings?.backgroundColor ?? "#ffffff",
+    backgroundImage:
+      (reportData as any).headerSettings?.backgroundImage ??
+      (null as string | null),
+    textAlignment:
+      (reportData as any).headerSettings?.textAlignment ??
+      ("center" as "left" | "center" | "right"),
     textColor: (reportData as any).headerSettings?.textColor ?? "#1f2937",
     selectedLogo: (reportData as any).headerSettings?.selectedLogo ?? "logo1",
-    showPublishingData: (reportData as any).headerSettings?.showPublishingData ?? true,
+    showPublishingData:
+      (reportData as any).headerSettings?.showPublishingData ?? true,
   });
 
   // Sync headerSettings when parent reportData.headerSettings changes (e.g., after loading a saved report)
@@ -334,8 +340,8 @@ export default function ReportTitleSection({
       2: "Q2 (Apr-Jun)",
       3: "Q3 (Jul-Sep)",
       4: "Q4 (Oct-Dec)",
-    }
-    return quarters[quarter as 1 | 2 | 3 | 4]
+    };
+    return quarters[quarter as 1 | 2 | 3 | 4];
   };
 
   // Get display text for the selected period
@@ -350,7 +356,7 @@ export default function ReportTitleSection({
       case "yearly":
         return `${selectedPeriod.year}`;
       default:
-        console.log("default", "line",353)
+        console.log("default", "line", 353);
         return `${getMonthName(selectedPeriod.month)} ${selectedPeriod.year}`;
     }
   };
@@ -393,7 +399,8 @@ export default function ReportTitleSection({
 
       // Don't allow future months
       if (yearNumber > currentYear) return false;
-      if (yearNumber === currentYear && monthNumber >= currentMonth) return false;
+      if (yearNumber === currentYear && monthNumber >= currentMonth)
+        return false;
 
       if (!dateRange.startDate || !dateRange.endDate) return true;
 
@@ -409,10 +416,7 @@ export default function ReportTitleSection({
       if (yearNumber < startYear || yearNumber > endYear) return false;
 
       // For start year, check if month >= start month
-      if (
-        yearNumber === startYear &&
-        monthNumber < parseInt(start.month)
-      ) {
+      if (yearNumber === startYear && monthNumber < parseInt(start.month)) {
         return false;
       }
 
@@ -486,28 +490,28 @@ export default function ReportTitleSection({
 
   // Calculate available years based on the provided date range
   const generateAvailableYears = useCallback(() => {
-    if (!dateRange.startDate || !dateRange.endDate) return [new Date().getFullYear()]
-    
-    const start = parseDateString(dateRange.startDate)
-    const end = parseDateString(dateRange.endDate)
-    console.log("start", start ,"line",470)
-    console.log("end", end ,"line",471)
-    
-    if (!start || !end) return [new Date().getFullYear()]
-    
-    const startYear = parseInt(start.year)
-    const endYear = parseInt(end.year)
-    console.log("startYear", startYear ,"endYear",endYear,"line",477)
+    if (!dateRange.startDate || !dateRange.endDate)
+      return [new Date().getFullYear()];
 
-    const years = []
+    const start = parseDateString(dateRange.startDate);
+    const end = parseDateString(dateRange.endDate);
+    console.log("start", start, "line", 470);
+    console.log("end", end, "line", 471);
+
+    if (!start || !end) return [new Date().getFullYear()];
+
+    const startYear = parseInt(start.year);
+    const endYear = parseInt(end.year);
+    console.log("startYear", startYear, "endYear", endYear, "line", 477);
+
+    const years = [];
     for (let year = startYear; year <= endYear; year++) {
-      years.push(year)
+      years.push(year);
     }
-    console.log("years", years ,"line",483)
+    console.log("years", years, "line", 483);
 
-    return years
-  }, [dateRange.startDate, dateRange.endDate, parseDateString])
-
+    return years;
+  }, [dateRange.startDate, dateRange.endDate, parseDateString]);
 
   // Update available years when date range changes
   useEffect(() => {
@@ -518,8 +522,6 @@ export default function ReportTitleSection({
     console.log("Setting availableYears to:", years);
     setAvailableYears(years);
   }, [dateRange.startDate, dateRange.endDate, generateAvailableYears]);
-
-
 
   // Initialize fiscal state based on selectedPeriod
   useEffect(() => {
@@ -821,7 +823,9 @@ export default function ReportTitleSection({
           }}
           className={cn(
             "py-1.5 text-center text-xs",
-            isSelectable ? "cursor-pointer hover:bg-muted" : "cursor-not-allowed opacity-40",
+            isSelectable
+              ? "cursor-pointer hover:bg-muted"
+              : "cursor-not-allowed opacity-40",
             pendingPeriod.month === m.num
               ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
               : ""
@@ -916,7 +920,7 @@ export default function ReportTitleSection({
           }}
         >
           {/* Semi-transparent overlay for background images to improve text readability */}
-          { getCurrentDisplaySettings().background === "image-fill" &&
+          {getCurrentDisplaySettings().background === "image-fill" &&
             getCurrentDisplaySettings().backgroundImage && (
               <div className="absolute inset-0 bg-black/20 pointer-events-none" />
             )}
@@ -983,15 +987,17 @@ export default function ReportTitleSection({
                   loggedIn
                     ? "cursor-pointer hover:bg-muted hover:border-blue-300 hover:border-solid"
                     : "cursor-default",
-                  getCurrentDisplaySettings().textColor === "#1f2937" && getCurrentDisplaySettings().background !== "image-fill"
+                  getCurrentDisplaySettings().textColor === "#1f2937" &&
+                    getCurrentDisplaySettings().background !== "image-fill"
                     ? "text-foreground"
                     : ""
                 )}
                 style={{
-                  color: getCurrentDisplaySettings().background === "image-fill" 
-                    ? getCurrentDisplaySettings().textColor
-                    : getCurrentDisplaySettings().textColor === "#1f2937" 
-                      ? undefined  // Use CSS classes for proper dark mode support
+                  color:
+                    getCurrentDisplaySettings().background === "image-fill"
+                      ? getCurrentDisplaySettings().textColor
+                      : getCurrentDisplaySettings().textColor === "#1f2937"
+                      ? undefined // Use CSS classes for proper dark mode support
                       : getCurrentDisplaySettings().textColor,
                   textShadow:
                     getCurrentDisplaySettings().background === "image-fill"
@@ -1018,23 +1024,23 @@ export default function ReportTitleSection({
               {/* Edit icon that appears on hover */}
               {loggedIn && (
                 <div className="absolute -top-2 -right-2 opacity-0 group-hover/title:opacity-100 transition-opacity duration-200">
-                <div className="w-6 h-6 bg-blue-500 dark:bg-blue-600 rounded-full flex items-center justify-center shadow-lg">
-                  <svg
-                    className="w-3 h-3 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                    />
-                  </svg>
+                  <div className="w-6 h-6 bg-blue-500 dark:bg-blue-600 rounded-full flex items-center justify-center shadow-lg">
+                    <svg
+                      className="w-3 h-3 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                      />
+                    </svg>
                   </div>
                 </div>
-              )}  
+              )}
             </div>
 
             {/* Subtitle with editable visual cues */}
@@ -1043,20 +1049,22 @@ export default function ReportTitleSection({
                 className={cn(
                   "text-lg rounded px-2 py-1 transition-all duration-200",
                   "border-2 border-dashed border-transparent",
-                  loggedIn  
+                  loggedIn
                     ? "cursor-pointer hover:bg-muted hover:border-blue-300 hover:border-solid"
                     : "cursor-default",
-                  getCurrentDisplaySettings().textColor === "#1f2937" && getCurrentDisplaySettings().background !== "image-fill"
+                  getCurrentDisplaySettings().textColor === "#1f2937" &&
+                    getCurrentDisplaySettings().background !== "image-fill"
                     ? "text-muted-foreground"
                     : ""
                 )}
                 style={{
-                  color: getCurrentDisplaySettings().background === "image-fill" 
-                    ? getCurrentDisplaySettings().textColor === "#1f2937"
+                  color:
+                    getCurrentDisplaySettings().background === "image-fill"
+                      ? getCurrentDisplaySettings().textColor === "#1f2937"
                         ? "#6b7280"
                         : getCurrentDisplaySettings().textColor
-                    : getCurrentDisplaySettings().textColor === "#1f2937" 
-                      ? undefined  // Use CSS classes for proper dark mode support
+                      : getCurrentDisplaySettings().textColor === "#1f2937"
+                      ? undefined // Use CSS classes for proper dark mode support
                       : getCurrentDisplaySettings().textColor,
                   textShadow:
                     getCurrentDisplaySettings().background === "image-fill"
@@ -1079,24 +1087,57 @@ export default function ReportTitleSection({
               {/* Edit icon that appears on hover */}
               {loggedIn && (
                 <div className="absolute -top-2 -right-2 opacity-0 group-hover/subtitle:opacity-100 transition-opacity duration-200">
-                <div className="w-6 h-6 bg-blue-500 dark:bg-blue-600 rounded-full flex items-center justify-center shadow-lg">
-                  <svg
-                    className="w-3 h-3 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                    />
-                  </svg>
+                  <div className="w-6 h-6 bg-blue-500 dark:bg-blue-600 rounded-full flex items-center justify-center shadow-lg">
+                    <svg
+                      className="w-3 h-3 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                      />
+                    </svg>
+                  </div>
                 </div>
-              </div>
               )}
             </div>
+
+            {/* Active Filters Display */}
+            {isFilterActive && (
+              <div className="mt-4 text-center">
+                <div className="text-sm text-muted-foreground mb-2">
+                  Filters Applied:
+                </div>
+                <div className="text-sm text-foreground space-y-1">
+                  {Object.values(filters)
+                    .filter((f) => f.selectedValues.length > 0)
+                    .map((filter) => {
+                      const dimensionLabels = {
+                        accounts: "Accounts",
+                        classes: "Classes",
+                        departments: "Departments",
+                        locations: "Locations",
+                        subsidiaries: "Subsidiaries",
+                      };
+                      const values = filter.selectedValues
+                        .map((v) => v.name)
+                        .join(", ");
+                      return (
+                        <div key={filter.id}>
+                          <span className="font-medium">
+                            {dimensionLabels[filter.type]}:
+                          </span>{" "}
+                          {values}
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Period Selection - Shows pending changes when reporting settings drawer is open */}
@@ -1117,16 +1158,18 @@ export default function ReportTitleSection({
                 <span
                   className={cn(
                     "text-sm font-medium",
-                    getCurrentDisplaySettings().textColor === "#1f2937" && getCurrentDisplaySettings().background !== "image-fill"
+                    getCurrentDisplaySettings().textColor === "#1f2937" &&
+                      getCurrentDisplaySettings().background !== "image-fill"
                       ? "text-foreground"
                       : ""
                   )}
-                  style={{ 
-                    color: getCurrentDisplaySettings().background === "image-fill" 
-                      ? getCurrentDisplaySettings().textColor
-                      : getCurrentDisplaySettings().textColor === "#1f2937" 
-                        ? undefined  // Use CSS classes for proper dark mode support
-                        : getCurrentDisplaySettings().textColor
+                  style={{
+                    color:
+                      getCurrentDisplaySettings().background === "image-fill"
+                        ? getCurrentDisplaySettings().textColor
+                        : getCurrentDisplaySettings().textColor === "#1f2937"
+                        ? undefined // Use CSS classes for proper dark mode support
+                        : getCurrentDisplaySettings().textColor,
                   }}
                 >
                   {/* Period: */}
@@ -1134,143 +1177,167 @@ export default function ReportTitleSection({
                 <span
                   className={cn(
                     "text-sm font-medium",
-                    getCurrentDisplaySettings().textColor === "#1f2937" && getCurrentDisplaySettings().background !== "image-fill"
+                    getCurrentDisplaySettings().textColor === "#1f2937" &&
+                      getCurrentDisplaySettings().background !== "image-fill"
                       ? "text-foreground"
                       : ""
                   )}
-                  style={{ 
-                    color: getCurrentDisplaySettings().background === "image-fill" 
-                      ? getCurrentDisplaySettings().textColor
-                      : getCurrentDisplaySettings().textColor === "#1f2937" 
-                        ? undefined  // Use CSS classes for proper dark mode support
-                        : getCurrentDisplaySettings().textColor
+                  style={{
+                    color:
+                      getCurrentDisplaySettings().background === "image-fill"
+                        ? getCurrentDisplaySettings().textColor
+                        : getCurrentDisplaySettings().textColor === "#1f2937"
+                        ? undefined // Use CSS classes for proper dark mode support
+                        : getCurrentDisplaySettings().textColor,
                   }}
                 >
                   Period:
                 </span>
 
                 <div className="relative date-picker-container">
-                <div
-                  className="text-lg font-semibold text-foreground border-b-2 border-dashed border-gray-400 hover:border-[#0074C7] cursor-pointer transition-colors duration-200 inline-block"
-                  onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
-                >
-                  {getSelectedPeriodText()}
-                </div>
-
-                {/* Date Picker dropdown */}
-                { isDatePickerOpen && loggedIn && permissions?.canEdit && (
-                  <div className="absolute top-full right-0 mt-1 bg-background border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
-                    {/* View toggle */}
-                    <div className="flex border-b border-border">
-                      <button
-                        className={cn(
-                          "flex-1 py-1.5 text-xs",
-                          pendingPeriod.viewMode === 'monthly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
-                        )}
-                        onClick={() => handleViewModeChange('monthly')}
-                      >
-                        Monthly View
-                      </button>
-                      <button
-                        className={cn(
-                          "flex-1 py-1.5 text-xs",
-                          pendingPeriod.viewMode === 'quarterly' ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : "hover:bg-muted"
-                        )}
-                        onClick={() => handleViewModeChange('quarterly')}
-                      >
-                        Quarterly View
-                      </button>
-                    </div>
-
-                    {/* Selection area */}
-                    <div className="flex">
-                      {/* Year selection (left column) */}
-                      <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
-                        {availableYears.map((yearVal) => (
-                          <div
-                            key={yearVal}
-                            onClick={() => handleYearChange(yearVal.toString())}
-                            className={cn(
-                              "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
-                              parseInt(pendingPeriod.year) === yearVal && "bg-[#0074C7]/10 relative"
-                            )}
-                          >
-                            {parseInt(pendingPeriod.year) === yearVal && (
-                              <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7]"></div>
-                            )}
-                            <span>{yearVal}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Month/Quarter selection (right column) */}
-                      <div className="w-[65%] py-1">
-                        {pendingPeriod.viewMode === 'monthly' ? (
-                          <div className="grid grid-cols-3 gap-0.5">
-                            {renderMonthOptions()}
-                          </div>
-                        ) : (
-                          <div className="grid grid-cols-2 gap-1 p-1">
-                            {[1, 2, 3, 4].map((q) => {
-                              // Check if quarter is in range
-                              const inRange = isQuarterInRange(q, pendingPeriod.year)
-
-                              // Check if data exists for this quarter (check first month of quarter)
-                              const quarterStartMonth = (q === 1 ? "01" : q === 2 ? "04" : q === 3 ? "07" : "10")
-                              const hasData = preloadedFinancialData
-                                ? !!preloadedFinancialData[getMonthYearKey(quarterStartMonth, pendingPeriod.year)]
-                                : true
-
-                              const isSelectable = inRange && hasData
-
-                              return (
-                                <div
-                                  key={q}
-                                  onClick={() => {
-                                    if (isSelectable) {
-                                      handleQuarterChange(q as 1 | 2 | 3 | 4)
-                                    }
-                                  }}
-                                  className={cn(
-                                    "py-2 px-2 text-center text-xs rounded",
-                                    isSelectable ? "cursor-pointer hover:bg-muted" : "cursor-not-allowed opacity-40",
-                                    pendingPeriod.activeQuarter === q ? "bg-[#0074C7]/10 text-[#0074C7] font-medium" : ""
-                                  )}
-                                >
-                                  {getQuarterName(q)}
-                                </div>
-                              )
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                  <div
+                    className="text-lg font-semibold text-foreground border-b-2 border-dashed border-gray-400 hover:border-[#0074C7] cursor-pointer transition-colors duration-200 inline-block"
+                    onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
+                  >
+                    {getSelectedPeriodText()}
                   </div>
-                )}
+
+                  {/* Date Picker dropdown */}
+                  {isDatePickerOpen && loggedIn && permissions?.canEdit && (
+                    <div className="absolute top-full right-0 mt-1 bg-background border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
+                      {/* View toggle */}
+                      <div className="flex border-b border-border">
+                        <button
+                          className={cn(
+                            "flex-1 py-1.5 text-xs",
+                            pendingPeriod.viewMode === "monthly"
+                              ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                              : "hover:bg-muted"
+                          )}
+                          onClick={() => handleViewModeChange("monthly")}
+                        >
+                          Monthly View
+                        </button>
+                        <button
+                          className={cn(
+                            "flex-1 py-1.5 text-xs",
+                            pendingPeriod.viewMode === "quarterly"
+                              ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                              : "hover:bg-muted"
+                          )}
+                          onClick={() => handleViewModeChange("quarterly")}
+                        >
+                          Quarterly View
+                        </button>
+                      </div>
+
+                      {/* Selection area */}
+                      <div className="flex">
+                        {/* Year selection (left column) */}
+                        <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
+                          {availableYears.map((yearVal) => (
+                            <div
+                              key={yearVal}
+                              onClick={() =>
+                                handleYearChange(yearVal.toString())
+                              }
+                              className={cn(
+                                "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
+                                parseInt(pendingPeriod.year) === yearVal &&
+                                  "bg-[#0074C7]/10 relative"
+                              )}
+                            >
+                              {parseInt(pendingPeriod.year) === yearVal && (
+                                <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7]"></div>
+                              )}
+                              <span>{yearVal}</span>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Month/Quarter selection (right column) */}
+                        <div className="w-[65%] py-1">
+                          {pendingPeriod.viewMode === "monthly" ? (
+                            <div className="grid grid-cols-3 gap-0.5">
+                              {renderMonthOptions()}
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-2 gap-1 p-1">
+                              {[1, 2, 3, 4].map((q) => {
+                                // Check if quarter is in range
+                                const inRange = isQuarterInRange(
+                                  q,
+                                  pendingPeriod.year
+                                );
+
+                                // Check if data exists for this quarter (check first month of quarter)
+                                const quarterStartMonth =
+                                  q === 1
+                                    ? "01"
+                                    : q === 2
+                                    ? "04"
+                                    : q === 3
+                                    ? "07"
+                                    : "10";
+                                const hasData = preloadedFinancialData
+                                  ? !!preloadedFinancialData[
+                                      getMonthYearKey(
+                                        quarterStartMonth,
+                                        pendingPeriod.year
+                                      )
+                                    ]
+                                  : true;
+
+                                const isSelectable = inRange && hasData;
+
+                                return (
+                                  <div
+                                    key={q}
+                                    onClick={() => {
+                                      if (isSelectable) {
+                                        handleQuarterChange(q as 1 | 2 | 3 | 4);
+                                      }
+                                    }}
+                                    className={cn(
+                                      "py-2 px-2 text-center text-xs rounded",
+                                      isSelectable
+                                        ? "cursor-pointer hover:bg-muted"
+                                        : "cursor-not-allowed opacity-40",
+                                      pendingPeriod.activeQuarter === q
+                                        ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                                        : ""
+                                    )}
+                                  >
+                                    {getQuarterName(q)}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
-
-
-              </div>
-
-
             </div>
           )}
 
           {/* Edit Header Button - appears on hover, positioned below period section */}
           {loggedIn && permissions?.canEdit && (
             <div className="flex justify-center mt-4 opacity-0 group-hover:opacity-100 transition-opacity">
-            <Button
-              size="sm"
-              variant="outline"
-              className="bg-background/90 backdrop-blur-sm border-blue-300 text-blue-700 hover:bg-blue-50 dark:bg-gray-800 dark:text-blue-300 dark:border-gray-600 dark:hover:bg-gray-700 dark:backdrop-blur-none"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsSheetOpen(true);
-              }}
-            >
-              Edit Header
-            </Button>
-          </div>
+              <Button
+                size="sm"
+                variant="outline"
+                className="bg-background/90 backdrop-blur-sm border-blue-300 text-blue-700 hover:bg-blue-50 dark:bg-gray-800 dark:text-blue-300 dark:border-gray-600 dark:hover:bg-gray-700 dark:backdrop-blur-none"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsSheetOpen(true);
+                }}
+              >
+                Edit Header
+              </Button>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -1326,7 +1393,9 @@ export default function ReportTitleSection({
                   <>
                     {/* Background Section */}
                     <div className="space-y-4">
-                      <h3 className="font-medium text-foreground">Background</h3>
+                      <h3 className="font-medium text-foreground">
+                        Background
+                      </h3>
                       <RadioGroup
                         value={pendingHeaderSettings.background}
                         onValueChange={(value) =>
@@ -1665,7 +1734,9 @@ export default function ReportTitleSection({
                     <h2 className="text-8xl font-bold text-yellow-600 dark:text-yellow-400 mb-4">
                       🚧
                     </h2>
-                    <p className="text-sm text-muted-foreground">under construction</p>
+                    <p className="text-sm text-muted-foreground">
+                      under construction
+                    </p>
                   </div>
                 )}
               </div>
@@ -1689,7 +1760,10 @@ export default function ReportTitleSection({
                   onClick={() => {
                     // Apply and persist the pending changes to header settings
                     setHeaderSettings(pendingHeaderSettings);
-                    onContentChange('headerSettings' as any, pendingHeaderSettings as any);
+                    onContentChange(
+                      "headerSettings" as any,
+                      pendingHeaderSettings as any
+                    );
                     setIsSheetOpen(false);
                   }}
                   className="px-4 py-2 border-blue-300"
@@ -1835,7 +1909,6 @@ export default function ReportTitleSection({
                     This appears below the main title as descriptive text
                   </p>
                 </div>
-
 
                 <Separator />
 

@@ -16,6 +16,8 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
+import ElegantFilterDropdown from "@/app/dashboard/board/components/ElegantFilterDropdown";
+import { FeedbackButton } from "@/components/ui/feedback-button";
 
 interface BalanceSheetSectionProps {
   // Mode prop to switch between block and standalone
@@ -581,9 +583,18 @@ export default function BalanceSheetSection({
   return (
     <div
       className={
-        mode === "standalone" ? `w-full ${className}` : "report-section h-full"
+        mode === "standalone"
+          ? `w-full relative group ${className}`
+          : "report-section h-full"
       }
     >
+      {/* Filter Dropdown and Feedback Button - positioned absolutely in top right, visible on hover */}
+      {mode === "standalone" && (
+        <div className="absolute top-20 right-16 z-10 max-w-[calc(100%-2rem)] flex items-center gap-3 opacity-0 hover:opacity-100 transition-opacity duration-200 group-hover:opacity-100">
+          <ElegantFilterDropdown tableType="balanceSheet" />
+          <FeedbackButton feedbackType="general" iconOnly={true} />
+        </div>
+      )}
       {/* Header - different for block vs standalone mode */}
       {mode === "standalone" && showExportButtons ? (
         <div className="flex justify-between items-center px-2 py-6 border-b">

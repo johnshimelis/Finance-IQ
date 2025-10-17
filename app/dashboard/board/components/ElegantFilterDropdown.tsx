@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Filter,
   Plus,
@@ -11,17 +12,39 @@ import {
   Settings,
   Eye,
   EyeOff,
+  Search,
+  Check,
 } from "lucide-react";
 import {
   useAnalysisFilter,
   type AnalysisFilter,
+  type DimensionColumnConfig,
 } from "../contexts/AnalysisFilterContext";
-import MultiSelectTableValueSelector from "./MultiSelectTableValueSelector";
+import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
+import { createClient } from "@/utils/supabase/client";
 import { cn } from "@/lib/utils";
 
 interface ElegantFilterDropdownProps {
   tableType: "incomeStatement" | "balanceSheet" | "cashFlow" | "kpiDashboard";
   className?: string;
+}
+
+interface DimensionRowProps {
+  dimensionType:
+    | "accounts"
+    | "classes"
+    | "departments"
+    | "locations"
+    | "subsidiaries";
+  label: string;
+  selectedValues: { id: string; name: string }[];
+  onValuesChange: (values: { id: string; name: string }[]) => void;
+  mode: "filter" | "column";
+}
+
+interface TableItem {
+  id: string;
+  name: string;
 }
 
 // Define available columns for each table type
@@ -74,6 +97,272 @@ const filterTypeOptions = [
   { value: "subsidiaries", label: "Subsidiary", icon: "🏛️" },
 ];
 
+const dimensionConfigs = {
+  accounts: {
+    icon: "🏦",
+    label: "Accounts",
+  },
+  classes: {
+    icon: "📊",
+    label: "Classes",
+  },
+  departments: {
+    icon: "🏢",
+    label: "Departments",
+  },
+  locations: {
+    icon: "📍",
+    label: "Locations",
+  },
+  subsidiaries: {
+    icon: "🏛️",
+    label: "Subsidiaries",
+  },
+};
+
+// DimensionRow Component
+function DimensionRow({
+  dimensionType,
+  label,
+  selectedValues,
+  onValuesChange,
+  mode,
+}: DimensionRowProps) {
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [items, setItems] = useState<TableItem[]>([]);
+  const [filteredItems, setFilteredItems] = useState<TableItem[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const { selectedInstance } = useNetSuiteInstance();
+  const [userId, setUserId] = useState<string | null>(null);
+  const config = dimensionConfigs[dimensionType];
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Get user ID from session
+  useEffect(() => {
+    const fetchUser = async () => {
+      const supabase = createClient();
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        setUserId(data.session.user.id);
+      }
+    };
+    fetchUser();
+  }, []);
+
+  // Fetch data when dropdown opens
+  useEffect(() => {
+    if (
+      isDropdownOpen &&
+      items.length === 0 &&
+      userId &&
+      selectedInstance?.id
+    ) {
+      fetchData();
+    }
+  }, [isDropdownOpen, userId, selectedInstance?.id]);
+
+  // Filter items based on search term
+  useEffect(() => {
+    if (!searchTerm) {
+      setFilteredItems(items);
+    } else {
+      const filtered = items.filter((item) => {
+        return item.name.toLowerCase().includes(searchTerm.toLowerCase());
+      });
+      setFilteredItems(filtered);
+    }
+  }, [searchTerm, items]);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const fetchData = async () => {
+    if (!userId || !selectedInstance?.id) return;
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const params = new URLSearchParams({
+        userId: userId,
+        instanceId: selectedInstance.id,
+        dimensionType: dimensionType,
+      });
+
+      const response = await fetch(`/api/financial-data/dimensions?${params}`);
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch data");
+      }
+
+      const result = await response.json();
+      if (result.success) {
+        setItems(result.data || []);
+      } else {
+        throw new Error(result.error || "Failed to fetch data");
+      }
+    } catch (err) {
+      console.error(`Error fetching ${dimensionType}:`, err);
+      setError("Failed to fetch data");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCheckboxChange = (item: TableItem, checked: boolean) => {
+    if (checked) {
+      const newValue = {
+        id: item.id,
+        name: item.name,
+      };
+      onValuesChange([...selectedValues, newValue]);
+    } else {
+      onValuesChange(selectedValues.filter((v) => v.id !== item.id));
+    }
+  };
+
+  const isSelected = (item: TableItem) => {
+    return selectedValues.some((v) => v.id === item.id);
+  };
+
+  const handleSelectAll = () => {
+    const allValues = filteredItems.map((item) => ({
+      id: item.id,
+      name: item.name,
+    }));
+    onValuesChange(allValues);
+  };
+
+  const handleClearAll = () => {
+    onValuesChange([]);
+  };
+
+  const isAllSelected =
+    filteredItems.length > 0 && filteredItems.every((item) => isSelected(item));
+  const hasSelections = selectedValues.length > 0;
+
+  return (
+    <div className="flex items-center gap-3">
+      <label className="text-sm font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap min-w-[100px]">
+        {config.icon} {config.label}
+      </label>
+
+      <div className="relative flex-1" ref={dropdownRef}>
+        <button
+          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+          className={cn(
+            "w-full flex items-center justify-between px-3 py-2 text-left border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 hover:border-gray-400 dark:hover:border-gray-500 transition-colors",
+            isDropdownOpen && "border-[#0074C7] ring-1 ring-[#0074C7]/20"
+          )}
+        >
+          <span className="text-sm">
+            {selectedValues.length > 0
+              ? `${selectedValues.length} selected`
+              : "Select..."}
+          </span>
+          <ChevronDown
+            className={cn(
+              "w-4 h-4 transition-transform",
+              isDropdownOpen && "rotate-180"
+            )}
+          />
+        </button>
+
+        {isDropdownOpen && (
+          <div className="absolute z-[100] w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg">
+            <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-2 space-y-2">
+              <div className="relative">
+                <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-8 pr-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 focus:outline-none focus:ring-1 focus:ring-[#0074C7] focus:border-[#0074C7]"
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleSelectAll}
+                  disabled={filteredItems.length === 0 || isAllSelected}
+                  className="h-7 px-2 text-xs"
+                >
+                  Select All
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleClearAll}
+                  disabled={!hasSelections}
+                  className="h-7 px-2 text-xs"
+                >
+                  Clear All
+                </Button>
+              </div>
+            </div>
+
+            <div className="max-h-60 overflow-y-auto">
+              {loading ? (
+                <div className="p-4 text-center text-sm text-gray-500">
+                  Loading...
+                </div>
+              ) : error ? (
+                <div className="p-4 text-center text-sm text-red-500">
+                  {error}
+                </div>
+              ) : filteredItems.length === 0 ? (
+                <div className="p-4 text-center text-sm text-gray-500">
+                  No items found
+                </div>
+              ) : (
+                <div className="p-2 space-y-1">
+                  {filteredItems.map((item) => {
+                    return (
+                      <label
+                        key={item.id}
+                        className="flex items-center gap-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer rounded-md transition-colors"
+                      >
+                        <Checkbox
+                          checked={isSelected(item)}
+                          onCheckedChange={(checked) =>
+                            handleCheckboxChange(item, checked as boolean)
+                          }
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                            {item.name}
+                          </div>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function ElegantFilterDropdown({
   tableType,
   className = "",
@@ -96,11 +385,15 @@ export default function ElegantFilterDropdown({
   } = useAnalysisFilter();
 
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedDimensionType, setSelectedDimensionType] = useState<
-    string | null
-  >(null);
-  const [newFilterType, setNewFilterType] =
-    useState<AnalysisFilter["type"]>("accounts");
+  const [activeTab, setActiveTab] = useState<"filters" | "columns">("filters");
+  const [stagedFilters, setStagedFilters] = useState<
+    Record<string, AnalysisFilter>
+  >({});
+  const [stagedDimensionColumns, setStagedDimensionColumns] =
+    useState<DimensionColumnConfig>({
+      dimensionType: null,
+      selectedValues: [],
+    });
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const dimensionColumns = columnSelections[tableType].dimensionColumns;
@@ -113,13 +406,13 @@ export default function ElegantFilterDropdown({
     dimensionColumns.dimensionType &&
     dimensionColumns.selectedValues.length > 0;
 
-  // Debug logging
-  console.log("ElegantFilterDropdown Debug:", {
-    tableType,
-    selectedDimensionType,
-    dimensionColumns,
-    hasDimensionColumns,
-  });
+  // Initialize staged state from context when dropdown opens
+  useEffect(() => {
+    if (isOpen) {
+      setStagedFilters(filters);
+      setStagedDimensionColumns(getDimensionColumns(tableType));
+    }
+  }, [isOpen, filters, getDimensionColumns, tableType]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -136,69 +429,63 @@ export default function ElegantFilterDropdown({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleAddFilter = () => {
-    const filterId = `filter-${Date.now()}-${Math.random()
-      .toString(36)
-      .substr(2, 9)}`;
-    const newFilter: AnalysisFilter = {
-      id: filterId,
-      type: newFilterType,
-      selectedValues: [],
-    };
-    addFilter(newFilter);
-  };
-
-  const handleFilterValuesChange = (
-    filterId: string,
+  // Staged change handlers
+  const handleStagedFilterChange = (
+    type: string,
     values: { id: string; name: string }[]
   ) => {
-    updateFilter(filterId, { selectedValues: values });
+    setStagedFilters((prev) => ({
+      ...prev,
+      [type]: {
+        id: type,
+        type: type as AnalysisFilter["type"],
+        selectedValues: values,
+      },
+    }));
   };
 
-  const handleFilterTypeChange = (
-    filterId: string,
-    type: AnalysisFilter["type"]
+  const handleStagedColumnChange = (
+    type: string,
+    values: { id: string; name: string }[]
   ) => {
-    updateFilter(filterId, { type, selectedValues: [] });
+    if (values.length > 0) {
+      setStagedDimensionColumns({
+        dimensionType: type as any,
+        selectedValues: values,
+      });
+    } else if (stagedDimensionColumns.dimensionType === type) {
+      setStagedDimensionColumns({ dimensionType: null, selectedValues: [] });
+    }
   };
 
-  const handleResetColumns = () => {
-    resetColumnSelections(tableType);
-  };
+  const handleApply = () => {
+    // Apply all staged filters to context
+    Object.values(stagedFilters).forEach((filter) => {
+      if (filter.selectedValues.length > 0) {
+        updateFilter(filter.id, filter);
+      } else {
+        removeFilter(filter.id);
+      }
+    });
 
-  const handleDimensionTypeChange = (dimensionType: string | null) => {
-    console.log("Dimension type changed to:", dimensionType);
-    setSelectedDimensionType(dimensionType);
-    if (dimensionType) {
-      setDimensionColumnType(tableType, dimensionType as any);
+    // Apply staged dimension columns
+    if (stagedDimensionColumns.dimensionType) {
+      setDimensionColumnType(tableType, stagedDimensionColumns.dimensionType);
+      setDimensionColumnValues(
+        tableType,
+        stagedDimensionColumns.selectedValues
+      );
     } else {
       clearDimensionColumns(tableType);
     }
+
+    setIsOpen(false);
   };
 
-  const handleDimensionValuesChange = (
-    values: { id: string; name: string }[]
-  ) => {
-    setDimensionColumnValues(tableType, values);
+  const handleCancel = () => {
+    setIsOpen(false);
+    // Staged changes are discarded
   };
-
-  const handleClearDimensionColumns = () => {
-    clearDimensionColumns(tableType);
-    setSelectedDimensionType(null);
-  };
-
-  // Sync local state with context state
-  React.useEffect(() => {
-    console.log("Syncing local state with context:", {
-      dimensionColumns,
-      hasDimensionColumns,
-    });
-    if (dimensionColumns.dimensionType) {
-      setSelectedDimensionType(dimensionColumns.dimensionType);
-    } else {
-      setSelectedDimensionType(null);
-    }
-  }, [dimensionColumns.dimensionType]);
 
   return (
     <div className={cn("relative", className)} ref={dropdownRef}>
@@ -212,9 +499,6 @@ export default function ElegantFilterDropdown({
         )}
       >
         <Filter className="w-4 h-4" />
-        <span className="text-sm font-medium">
-          {isFilterActive ? getFilterDescription() : "Add Filters"}
-        </span>
         {isFilterActive && (
           <Badge
             variant="secondary"
@@ -230,225 +514,200 @@ export default function ElegantFilterDropdown({
 
       {/* Dropdown Content */}
       {isOpen && (
-        <div className="absolute top-full left-0 mt-2 w-[800px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-50">
-          <div className="p-4">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                Filters & Dimension Columns
-              </h3>
-              <div className="flex items-center gap-2">
-                {isFilterActive && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={clearAllFilters}
-                    className="h-8 px-2 text-xs text-red-600 hover:text-red-700 hover:bg-red-50"
-                  >
-                    <X className="w-3 h-3 mr-1" />
-                    Clear All
-                  </Button>
-                )}
-              </div>
-            </div>
+        <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 w-[400px] max-w-[calc(100vw-2rem)] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-50 overflow-visible min-h-fit">
+          {/* Tabs */}
+          <div className="flex border-b border-gray-200 dark:border-gray-700">
+            <button
+              onClick={() => setActiveTab("filters")}
+              className={cn(
+                "flex-1 px-4 py-3 text-sm font-medium transition-colors",
+                activeTab === "filters"
+                  ? "text-[#0074C7] border-b-2 border-[#0074C7] bg-[#0074C7]/5"
+                  : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+              )}
+            >
+              Filters
+            </button>
+            <button
+              onClick={() => setActiveTab("columns")}
+              className={cn(
+                "flex-1 px-4 py-3 text-sm font-medium transition-colors",
+                activeTab === "columns"
+                  ? "text-[#0074C7] border-b-2 border-[#0074C7] bg-[#0074C7]/5"
+                  : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+              )}
+            >
+              Column Configuration
+            </button>
+          </div>
 
-            {/* Two Column Layout */}
-            <div className="grid grid-cols-2 gap-6">
-              {/* Left Column - Filters */}
-              <div className="space-y-4">
-                <h4 className="text-xs font-medium text-gray-700 dark:text-gray-300 uppercase tracking-wide">
-                  Filters
+          {/* Tab Content */}
+          <div className="p-3 pb-12">
+            {activeTab === "filters" && (
+              <div className="space-y-3">
+                <h4 className="text-sm font-medium text-gray-900 dark:text-white">
+                  Filter by Dimensions
                 </h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  Select values for each dimension to filter your data
+                </p>
 
-                {/* Active Filters - Simplified */}
-                {activeFilters.length > 0 && (
-                  <div className="space-y-2">
-                    <h5 className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                      Active Filters
-                    </h5>
-                    <div className="space-y-2">
-                      {activeFilters.map((filter) => {
-                        const typeName =
-                          filter.type.charAt(0).toUpperCase() +
-                          filter.type.slice(1, -1);
-                        const selectedNames = filter.selectedValues
-                          .map((v) => v.name)
-                          .join(", ");
-
-                        return (
-                          <div
-                            key={filter.id}
-                            className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded-md"
-                          >
-                            <div className="flex-1 min-w-0">
-                              <div className="text-sm font-medium text-gray-900 dark:text-white">
-                                {typeName}: {selectedNames}
-                              </div>
-                            </div>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => removeFilter(filter.id)}
-                              className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
-                            >
-                              <X className="w-3 h-3" />
-                            </Button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* Add New Filter */}
                 <div className="space-y-3">
-                  <h5 className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                    Add New Filter
-                  </h5>
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <select
-                        value={newFilterType}
-                        onChange={(e) =>
-                          setNewFilterType(
-                            e.target.value as AnalysisFilter["type"]
-                          )
-                        }
-                        className="text-xs px-2 py-1 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                      >
-                        {filterTypeOptions.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.icon} {option.label}
-                          </option>
-                        ))}
-                      </select>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleAddFilter}
-                        className="h-8 px-3 text-xs"
-                      >
-                        <Plus className="w-3 h-3 mr-1" />
-                        Add
-                      </Button>
-                    </div>
-
-                    {/* Show MultiSelectTableValueSelector for new filter type */}
-                    <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-3 bg-gray-50 dark:bg-gray-800/50">
-                      <div className="text-xs text-gray-600 dark:text-gray-400 mb-2">
-                        Preview available {newFilterType}:
-                      </div>
-                      <MultiSelectTableValueSelector
-                        type={newFilterType}
-                        selectedValues={[]}
-                        onValuesSelect={(values) => {
-                          // When values are selected, create a new filter
-                          if (values.length > 0) {
-                            const filterId = `filter-${Date.now()}-${Math.random()
-                              .toString(36)
-                              .substr(2, 9)}`;
-                            const newFilter: AnalysisFilter = {
-                              id: filterId,
-                              type: newFilterType,
-                              selectedValues: values,
-                            };
-                            addFilter(newFilter);
-                          }
-                        }}
-                        useFinancialDataSource={true}
-                      />
-                    </div>
-                  </div>
+                  <DimensionRow
+                    dimensionType="accounts"
+                    label="Accounts"
+                    selectedValues={
+                      stagedFilters["accounts"]?.selectedValues || []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedFilterChange("accounts", vals)
+                    }
+                    mode="filter"
+                  />
+                  <DimensionRow
+                    dimensionType="classes"
+                    label="Classes"
+                    selectedValues={
+                      stagedFilters["classes"]?.selectedValues || []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedFilterChange("classes", vals)
+                    }
+                    mode="filter"
+                  />
+                  <DimensionRow
+                    dimensionType="departments"
+                    label="Departments"
+                    selectedValues={
+                      stagedFilters["departments"]?.selectedValues || []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedFilterChange("departments", vals)
+                    }
+                    mode="filter"
+                  />
+                  <DimensionRow
+                    dimensionType="locations"
+                    label="Locations"
+                    selectedValues={
+                      stagedFilters["locations"]?.selectedValues || []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedFilterChange("locations", vals)
+                    }
+                    mode="filter"
+                  />
+                  <DimensionRow
+                    dimensionType="subsidiaries"
+                    label="Subsidiaries"
+                    selectedValues={
+                      stagedFilters["subsidiaries"]?.selectedValues || []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedFilterChange("subsidiaries", vals)
+                    }
+                    mode="filter"
+                  />
                 </div>
               </div>
+            )}
 
-              {/* Right Column - Column Configuration */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-medium text-gray-700 dark:text-gray-300 uppercase tracking-wide">
-                    Dimension Columns
-                  </h4>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleResetColumns}
-                    className="h-6 px-2 text-xs text-[#0074C7] hover:text-[#0074C7] hover:bg-[#0074C7]/10"
-                  >
-                    Reset
-                  </Button>
-                </div>
+            {activeTab === "columns" && (
+              <div className="space-y-3">
+                <h4 className="text-sm font-medium text-gray-900 dark:text-white">
+                  Configure Dimension Columns
+                </h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  Select a dimension type and values to add as columns. Only one
+                  dimension type can be active at a time.
+                </p>
 
-                {/* Dimension Column Selection */}
                 <div className="space-y-3">
-                  <div className="space-y-2">
-                    <label className="text-xs text-gray-600 dark:text-gray-400">
-                      Select dimension type:
-                    </label>
-                    <select
-                      value={selectedDimensionType || ""}
-                      onChange={(e) => {
-                        console.log("Dropdown changed to:", e.target.value);
-                        handleDimensionTypeChange(e.target.value || null);
-                      }}
-                      className="w-full text-xs px-2 py-1 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                    >
-                      <option value="">Choose dimension type...</option>
-                      {filterTypeOptions.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.icon} {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {selectedDimensionType && (
-                    <div className="space-y-2">
-                      <label className="text-xs text-gray-600 dark:text-gray-400">
-                        Select specific {selectedDimensionType} to show as
-                        columns:
-                      </label>
-                      <div className="border border-gray-200 dark:border-gray-700 rounded-md p-2">
-                        <div className="text-xs text-gray-500 mb-2">
-                          Debug: Type = {selectedDimensionType}
-                        </div>
-                        <MultiSelectTableValueSelector
-                          type={selectedDimensionType as any}
-                          selectedValues={dimensionColumns.selectedValues}
-                          onValuesSelect={handleDimensionValuesChange}
-                          useFinancialDataSource={true}
-                        />
-                      </div>
-                      {dimensionColumns.selectedValues.length > 0 && (
-                        <div className="text-xs text-gray-600 dark:text-gray-400">
-                          Columns will be:{" "}
-                          {dimensionColumns.selectedValues
-                            .map((v) => v.name)
-                            .join(" | ")}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {hasDimensionColumns && (
-                    <div className="flex items-center justify-between p-2 bg-blue-50 dark:bg-blue-900/20 rounded-md">
-                      <div className="text-xs text-blue-700 dark:text-blue-300">
-                        {dimensionColumns.selectedValues.length}{" "}
-                        {dimensionColumns.dimensionType} columns active
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={handleClearDimensionColumns}
-                        className="h-6 px-2 text-xs text-red-600 hover:text-red-700 hover:bg-red-50"
-                      >
-                        <X className="w-3 h-3 mr-1" />
-                        Clear
-                      </Button>
-                    </div>
-                  )}
+                  <DimensionRow
+                    dimensionType="accounts"
+                    label="Accounts"
+                    selectedValues={
+                      stagedDimensionColumns.dimensionType === "accounts"
+                        ? stagedDimensionColumns.selectedValues
+                        : []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedColumnChange("accounts", vals)
+                    }
+                    mode="column"
+                  />
+                  <DimensionRow
+                    dimensionType="classes"
+                    label="Classes"
+                    selectedValues={
+                      stagedDimensionColumns.dimensionType === "classes"
+                        ? stagedDimensionColumns.selectedValues
+                        : []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedColumnChange("classes", vals)
+                    }
+                    mode="column"
+                  />
+                  <DimensionRow
+                    dimensionType="departments"
+                    label="Departments"
+                    selectedValues={
+                      stagedDimensionColumns.dimensionType === "departments"
+                        ? stagedDimensionColumns.selectedValues
+                        : []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedColumnChange("departments", vals)
+                    }
+                    mode="column"
+                  />
+                  <DimensionRow
+                    dimensionType="locations"
+                    label="Locations"
+                    selectedValues={
+                      stagedDimensionColumns.dimensionType === "locations"
+                        ? stagedDimensionColumns.selectedValues
+                        : []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedColumnChange("locations", vals)
+                    }
+                    mode="column"
+                  />
+                  <DimensionRow
+                    dimensionType="subsidiaries"
+                    label="Subsidiaries"
+                    selectedValues={
+                      stagedDimensionColumns.dimensionType === "subsidiaries"
+                        ? stagedDimensionColumns.selectedValues
+                        : []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedColumnChange("subsidiaries", vals)
+                    }
+                    mode="column"
+                  />
                 </div>
               </div>
-            </div>
+            )}
+          </div>
+
+          {/* Apply and Cancel Buttons */}
+          <div className="flex justify-end gap-2 p-4 border-t border-gray-200 dark:border-gray-700">
+            <Button
+              variant="outline"
+              onClick={handleCancel}
+              className="h-9 px-4"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleApply}
+              className="h-9 px-4 bg-[#0074C7] hover:bg-[#005a9c] text-white"
+            >
+              Apply
+            </Button>
           </div>
         </div>
       )}
