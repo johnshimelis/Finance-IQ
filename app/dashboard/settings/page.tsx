@@ -3,6 +3,7 @@
 import TokenRefreshDebug from "@/app/components/TokenRefreshDebug";
 
 import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import UpdateSourceData from "./components/updateSourceMedia";
 import BlurryFeature from "@/app/components/blurryFeature";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
@@ -13,6 +14,7 @@ import { createClient } from "@/utils/supabase/client";
 import { Result } from "postcss";
 import NetSuiteExpirationBar from "@/components/netsuite-expiration-bar";
 import TokenRefreshDebugger from "@/app/components/TokenRefreshDebugger";
+import NetSuiteErrorModal from "@/app/components/DuplicateInstanceModal";
 
 export default function SettingsPage() {
   const [userId, setUserId] = useState("");
@@ -20,6 +22,10 @@ export default function SettingsPage() {
   const [autoSyncCurrentMonth, setAutoSyncCurrentMonth] = useState("");
   const [isAutoSyncing, setIsAutoSyncing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [showErrorModal, setShowErrorModal] = useState(false);
+  const [errorType, setErrorType] = useState<string>("");
+
+  const searchParams = useSearchParams();
 
   // Get NetSuite instance context
   const { selectedInstance, instances, selectInstance, fetchInstances } =
@@ -105,6 +111,34 @@ export default function SettingsPage() {
     // Get user ID when component mounts
     getUser();
   }, []);
+
+  // Handle URL parameters for NetSuite errors
+  useEffect(() => {
+    const error = searchParams.get("error");
+    
+    if (error) {
+      // List of critical errors that should show the modal
+      const criticalErrors = [
+        "duplicate_instance",
+        "netsuite_auth_failed",
+        "session_expired",
+        "invalid_session",
+        "token_exchange_failed",
+        "token_storage_failed"
+      ];
+
+      if (criticalErrors.includes(error)) {
+        setErrorType(error);
+        setShowErrorModal(true);
+        // Clean up URL immediately to prevent showing the modal again on refresh
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.delete("error");
+        newUrl.searchParams.delete("error_description");
+        newUrl.searchParams.delete("details");
+        window.history.replaceState({}, "", newUrl.toString());
+      }
+    }
+  }, [searchParams]);
 
   // Handle auto-selection of newly connected instance
   useEffect(() => {
@@ -207,6 +241,11 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col min-h-screen dark:text-foreground">
       {/* <NetSuiteExpirationBar /> */}
+      <NetSuiteErrorModal
+        isOpen={showErrorModal}
+        onClose={() => setShowErrorModal(false)}
+        errorType={errorType}
+      />
       <main className="flex-1 overflow-auto">
         {isLoading ? (
           <div className="flex items-center justify-center min-h-[400px]">

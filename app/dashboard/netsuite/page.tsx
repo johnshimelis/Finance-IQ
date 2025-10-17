@@ -23,6 +23,7 @@ import Navbar from "@/components/navbar2";
 import { toast } from "sonner";
 import { useDataFetch } from "@/app/hooks/useDataFetch";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
+import DuplicateInstanceModal from "@/app/components/DuplicateInstanceModal";
 interface NetSuiteConnection {
   id: string;
   netsuite_company: string;
@@ -47,6 +48,7 @@ export default function NetSuitePage() {
   const [syncedData, setSyncedData] = useState<SyncedData>({});
   const [lastSyncTime, setLastSyncTime] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [showDuplicateModal, setShowDuplicateModal] = useState(false);
   const { selectedInstance } = useNetSuiteInstance();
   const { fetchData } = useDataFetch<any>({
     onSuccess: (response) => {
@@ -76,6 +78,14 @@ export default function NetSuitePage() {
     }
 
     if (error) {
+      // Handle duplicate instance error with modal
+      if (error === "duplicate_instance") {
+        setShowDuplicateModal(true);
+        // Clean up URL immediately to prevent showing the modal again on refresh
+        window.history.replaceState({}, "", "/dashboard/netsuite");
+        return;
+      }
+
       let errorMessage = "NetSuite connection failed";
       switch (error) {
         case "netsuite_auth_failed":
@@ -406,7 +416,10 @@ export default function NetSuitePage() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar />
+      <DuplicateInstanceModal
+        isOpen={showDuplicateModal}
+        onClose={() => setShowDuplicateModal(false)}
+      />
       <main className="flex-1 p-8 bg-muted">
         <div className="max-w-6xl mx-auto space-y-8">
           <div className="flex justify-between items-center">
