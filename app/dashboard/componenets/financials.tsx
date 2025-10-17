@@ -21,7 +21,6 @@ import {
   AnalysisFilterProvider,
   useAnalysisFilter,
 } from "../board/contexts/AnalysisFilterContext";
-import ElegantFilterDropdown from "../board/components/ElegantFilterDropdown";
 
 // Main component that uses the filter context
 const FinancialsContent = () => {
@@ -1252,9 +1251,6 @@ const FinancialsContent = () => {
                         exit={{ opacity: 0, x: -20 }}
                         transition={{ duration: 0.3 }}
                       >
-                        <div className="mb-4">
-                          <ElegantFilterDropdown tableType="incomeStatement" />
-                        </div>
                         <FinancialsTable
                           data={formattedData}
                           loading={isLoadingData}
@@ -1276,9 +1272,6 @@ const FinancialsContent = () => {
                         exit={{ opacity: 0, x: -20 }}
                         transition={{ duration: 0.3 }}
                       >
-                        <div className="mb-4">
-                          <ElegantFilterDropdown tableType="balanceSheet" />
-                        </div>
                         <BalanceSheetTable
                           data={formattedData}
                           loading={isLoadingData}
@@ -1300,9 +1293,6 @@ const FinancialsContent = () => {
                         exit={{ opacity: 0, x: -20 }}
                         transition={{ duration: 0.3 }}
                       >
-                        <div className="mb-4">
-                          <ElegantFilterDropdown tableType="cashFlow" />
-                        </div>
                         <CashFlowStatement
                           data={formattedData}
                           loading={isLoadingData}
