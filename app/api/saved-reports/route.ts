@@ -224,6 +224,7 @@ export async function POST(request: NextRequest) {
       estimated_time = "5-10 minutes",
       color,
       filters = {},
+      columns = {},
     } = body;
 
     // Validate required fields
@@ -265,6 +266,7 @@ export async function POST(request: NextRequest) {
       estimated_time,
       color,
       filters,
+      columns,
     };
 
     // Add public_key if making the report public

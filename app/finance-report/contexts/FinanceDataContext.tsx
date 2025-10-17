@@ -53,6 +53,25 @@ export interface FilterGroup {
   [filterId: string]: ReportFilter;
 }
 
+// Column configuration types (similar to AnalysisFilterContext)
+export interface DimensionColumnConfig {
+  dimensionType:
+    | "accounts"
+    | "classes"
+    | "departments"
+    | "locations"
+    | "subsidiaries"
+    | null;
+  selectedValues: {
+    id: string;
+    name: string;
+  }[];
+}
+
+export interface TableColumnSelections {
+  dimensionColumns: DimensionColumnConfig;
+}
+
 interface FinanceDataContextType {
   financialData: { [key: string]: FinancialDataItem[] } | null;
   rawFinancialData: { [key: string]: FinancialDataItem[] } | null;
@@ -78,6 +97,26 @@ interface FinanceDataContextType {
   setFilters: (filters: FilterGroup) => void;
   getActiveFiltersCount: () => number;
   isFilterActive: boolean;
+
+  // Column configuration functionality
+  columnSelections: {
+    balanceSheet: TableColumnSelections;
+    incomeStatement: TableColumnSelections;
+  };
+  setDimensionColumnType: (
+    tableType: "balanceSheet" | "incomeStatement",
+    dimensionType: string | null
+  ) => void;
+  setDimensionColumnValues: (
+    tableType: "balanceSheet" | "incomeStatement",
+    values: { id: string; name: string }[]
+  ) => void;
+  clearDimensionColumns: (
+    tableType: "balanceSheet" | "incomeStatement"
+  ) => void;
+  getDimensionColumns: (
+    tableType: "balanceSheet" | "incomeStatement"
+  ) => DimensionColumnConfig;
 }
 
 // Create the context with default values
@@ -102,6 +141,24 @@ const FinanceDataContext = createContext<FinanceDataContextType>({
   setFilters: () => {},
   getActiveFiltersCount: () => 0,
   isFilterActive: false,
+  columnSelections: {
+    balanceSheet: {
+      dimensionColumns: {
+        dimensionType: null,
+        selectedValues: [],
+      },
+    },
+    incomeStatement: {
+      dimensionColumns: {
+        dimensionType: null,
+        selectedValues: [],
+      },
+    },
+  },
+  setDimensionColumnType: () => {},
+  setDimensionColumnValues: () => {},
+  clearDimensionColumns: () => {},
+  getDimensionColumns: () => ({ dimensionType: null, selectedValues: [] }),
 });
 
 // Provider component
@@ -111,12 +168,30 @@ export function FinanceDataProvider({
   initialAccountsData = null,
   skipAccountsFetch = false,
   initialFilters = {},
+  initialColumns = {
+    balanceSheet: {
+      dimensionColumns: {
+        dimensionType: null,
+        selectedValues: [],
+      },
+    },
+    incomeStatement: {
+      dimensionColumns: {
+        dimensionType: null,
+        selectedValues: [],
+      },
+    },
+  },
 }: {
   children: ReactNode;
   initialFinancialData?: { [key: string]: FinancialDataItem[] } | null;
   initialAccountsData?: Account[] | null;
   skipAccountsFetch?: boolean;
   initialFilters?: FilterGroup;
+  initialColumns?: {
+    balanceSheet: TableColumnSelections;
+    incomeStatement: TableColumnSelections;
+  };
 }) {
   const { selectedInstance } = useNetSuiteInstance();
   const [pendingPeriods, setPendingPeriods] = useState<Set<string>>(new Set());
@@ -136,6 +211,13 @@ export function FinanceDataProvider({
 
   // Filter state
   const [filters, setFilters] = useState<FilterGroup>(initialFilters);
+
+  // Column configuration state
+  const [columnSelections, setColumnSelections] = useState<{
+    balanceSheet: TableColumnSelections;
+    incomeStatement: TableColumnSelections;
+  }>(initialColumns);
+
   const [loadingFinancialData, setLoadingFinancialData] =
     useState<boolean>(false);
   const [errorFinancialData, setErrorFinancialData] = useState<string | null>(
@@ -262,6 +344,68 @@ export function FinanceDataProvider({
   const isFilterActive = useMemo(() => {
     return getActiveFiltersCount() > 0;
   }, [getActiveFiltersCount]);
+
+  // Column configuration functions
+  const setDimensionColumnType = useCallback(
+    (
+      tableType: "balanceSheet" | "incomeStatement",
+      dimensionType: string | null
+    ) => {
+      setColumnSelections((prev) => ({
+        ...prev,
+        [tableType]: {
+          ...prev[tableType],
+          dimensionColumns: {
+            ...prev[tableType].dimensionColumns,
+            dimensionType: dimensionType as any,
+          },
+        },
+      }));
+    },
+    []
+  );
+
+  const setDimensionColumnValues = useCallback(
+    (
+      tableType: "balanceSheet" | "incomeStatement",
+      values: { id: string; name: string }[]
+    ) => {
+      setColumnSelections((prev) => ({
+        ...prev,
+        [tableType]: {
+          ...prev[tableType],
+          dimensionColumns: {
+            ...prev[tableType].dimensionColumns,
+            selectedValues: values,
+          },
+        },
+      }));
+    },
+    []
+  );
+
+  const clearDimensionColumns = useCallback(
+    (tableType: "balanceSheet" | "incomeStatement") => {
+      setColumnSelections((prev) => ({
+        ...prev,
+        [tableType]: {
+          ...prev[tableType],
+          dimensionColumns: {
+            dimensionType: null,
+            selectedValues: [],
+          },
+        },
+      }));
+    },
+    []
+  );
+
+  const getDimensionColumns = useCallback(
+    (tableType: "balanceSheet" | "incomeStatement"): DimensionColumnConfig => {
+      return columnSelections[tableType].dimensionColumns;
+    },
+    [columnSelections]
+  );
 
   // Update setFinancialData to work with raw data
   const setFinancialData = useCallback(
@@ -402,6 +546,11 @@ export function FinanceDataProvider({
         setFilters,
         getActiveFiltersCount,
         isFilterActive,
+        columnSelections,
+        setDimensionColumnType,
+        setDimensionColumnValues,
+        clearDimensionColumns,
+        getDimensionColumns,
       }}
     >
       {children}

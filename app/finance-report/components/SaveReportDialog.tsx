@@ -112,8 +112,8 @@ export default function SaveReportDialog({
   currentTitle = "",
   currentDescription = "",
 }: SaveReportDialogProps) {
-  // Get filters from context
-  const { filters } = useFinanceData();
+  // Get filters and column configuration from context
+  const { filters, columnSelections } = useFinanceData();
   const [reportName, setReportName] = useState(
     reportConfig.title || existingReport?.report_name || ""
   );
@@ -264,6 +264,7 @@ export default function SaveReportDialog({
         tags: tags.length > 0 ? tags : [],
         color: getColorForCategory(category as Category),
         filters: filters,
+        columns: columnSelections,
       };
 
       // Log the outgoing payload so it is visible in the browser console

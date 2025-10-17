@@ -82,6 +82,23 @@ export default function EditReportPage() {
     null
   );
   const [initialFilters, setInitialFilters] = useState<FilterGroup>({});
+  const [initialColumns, setInitialColumns] = useState<{
+    balanceSheet: any;
+    incomeStatement: any;
+  }>({
+    balanceSheet: {
+      dimensionColumns: {
+        dimensionType: null,
+        selectedValues: [],
+      },
+    },
+    incomeStatement: {
+      dimensionColumns: {
+        dimensionType: null,
+        selectedValues: [],
+      },
+    },
+  });
 
   // New state for dropdown functionality
   const [savedReports, setSavedReports] = useState<SavedReport[]>([]);
@@ -231,6 +248,22 @@ export default function EditReportPage() {
           console.log("[Page] New public_key:", currentReport.public_key);
           setSavedReport(currentReport);
           setInitialFilters(currentReport.filters || {});
+          setInitialColumns(
+            currentReport.columns || {
+              balanceSheet: {
+                dimensionColumns: {
+                  dimensionType: null,
+                  selectedValues: [],
+                },
+              },
+              incomeStatement: {
+                dimensionColumns: {
+                  dimensionType: null,
+                  selectedValues: [],
+                },
+              },
+            }
+          );
         } else {
           console.log("[Page] Current report not found in updated data");
         }
@@ -485,6 +518,22 @@ export default function EditReportPage() {
                 setSavedReport(reportData);
                 setTemplateBlocks(reportData.blocks || []);
                 setInitialFilters(reportData.filters || {});
+                setInitialColumns(
+                  reportData.columns || {
+                    balanceSheet: {
+                      dimensionColumns: {
+                        dimensionType: null,
+                        selectedValues: [],
+                      },
+                    },
+                    incomeStatement: {
+                      dimensionColumns: {
+                        dimensionType: null,
+                        selectedValues: [],
+                      },
+                    },
+                  }
+                );
 
                 // Set period from saved report
                 if (reportData.period_config) {
@@ -863,6 +912,7 @@ export default function EditReportPage() {
         <FinanceDataProvider
           initialFinancialData={financialData}
           initialFilters={initialFilters}
+          initialColumns={initialColumns}
         >
           <div className="min-h-screen">
             {/* Header with ReportHeader integration - hidden in print mode */}

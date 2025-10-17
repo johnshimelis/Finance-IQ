@@ -8,6 +8,12 @@ import { formatCurrency, cn } from "@/lib/utils";
 import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import EditableContent from "../EditableContent";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
+import {
+  calculateDimensionAmounts,
+  hasDimensionColumns,
+  type DimensionColumnConfig,
+} from "@/app/utils/financialColumnAggregator";
+import ReportColumnDropdown from "../ReportColumnDropdown";
 
 interface IncomeStatementSectionProps {
   canEdit?: boolean;
@@ -38,6 +44,8 @@ interface Row {
   parentId?: string;
   accountId?: string;
   parent_account?: string;
+  // Add dimension amounts for dynamic columns
+  dimensionAmounts?: Record<string, number>; // dimensionValueId -> amount
 }
 
 interface Account {
@@ -170,12 +178,16 @@ export default function IncomeStatementSection({
   onDataUpdate,
   savedTableData,
 }: IncomeStatementSectionProps) {
-  // Get financial data from context instead of props - simpler approach
+  // Get financial data and column configuration from context
   const {
     financialData: contextFinancialData,
     accountsData,
     isPeriodPending,
+    getDimensionColumns,
   } = useFinanceData();
+
+  // Get column configuration
+  const dimensionConfig = getDimensionColumns("incomeStatement");
 
   // State for expanded sections - simplified to match financials-table.tsx
   const [expandedSections, setExpandedSections] = useState<
@@ -275,11 +287,33 @@ export default function IncomeStatementSection({
       return [];
     }
 
-    return buildCategorizedIncomeStatement(
+    const baseRows = buildCategorizedIncomeStatement(
       getCurrentPeriodData,
       accountsData || undefined
     );
-  }, [getCurrentPeriodData, accountsData]);
+
+    // Calculate dimension amounts for each row if dimension columns are configured
+    if (hasDimensionColumns(dimensionConfig)) {
+      return baseRows.map((row) => {
+        if (
+          row.accountType &&
+          !row.isSubheader &&
+          !row.isTotal &&
+          !row.isNetTotal
+        ) {
+          const dimensionAmounts = calculateDimensionAmounts(
+            getCurrentPeriodData,
+            row.accountType,
+            dimensionConfig
+          );
+          return { ...row, dimensionAmounts };
+        }
+        return row;
+      });
+    }
+
+    return baseRows;
+  }, [getCurrentPeriodData, accountsData, dimensionConfig]);
 
   // Capture the calculated rows and save them to the block
   // This ensures the data is persisted when the report is saved
@@ -377,7 +411,12 @@ export default function IncomeStatementSection({
   };
 
   return (
-    <div className="w-full">
+    <div className="w-full relative group">
+      {/* Column Configuration Dropdown */}
+      <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 opacity-0 hover:opacity-100 transition-opacity duration-200 group-hover:opacity-100">
+        <ReportColumnDropdown tableType="incomeStatement" />
+      </div>
+
       <div className="text-2xl font-bold pb-4">Income Statement</div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-foreground dark:text-foreground">
@@ -392,6 +431,16 @@ export default function IncomeStatementSection({
               <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
                 Amount
               </th>
+              {/* Dynamic dimension columns */}
+              {hasDimensionColumns(dimensionConfig) &&
+                dimensionConfig.selectedValues.map((dimValue) => (
+                  <th
+                    key={dimValue.id}
+                    className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
+                  >
+                    {dimValue.name}
+                  </th>
+                ))}
             </tr>
           </thead>
           <tbody>
@@ -506,6 +555,25 @@ export default function IncomeStatementSection({
                       : r.formattedAmount || ""}
                   </span>
                 </td>
+                {/* Dynamic dimension columns */}
+                {hasDimensionColumns(dimensionConfig) &&
+                  dimensionConfig.selectedValues.map((dimValue) => (
+                    <td
+                      key={dimValue.id}
+                      className="px-4 py-2 text-right font-mono text-sm min-w-0"
+                    >
+                      <span
+                        className={
+                          r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                        }
+                      >
+                        {r.dimensionAmounts &&
+                        r.dimensionAmounts[dimValue.id] !== undefined
+                          ? formatCurrency(r.dimensionAmounts[dimValue.id] || 0)
+                          : ""}
+                      </span>
+                    </td>
+                  ))}
               </tr>
             ))}
           </tbody>
