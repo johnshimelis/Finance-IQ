@@ -356,7 +356,7 @@ export async function GET(request: NextRequest) {
         if (dbError.message?.includes("user_netsuite_tokens_unique_instance")) {
           return NextResponse.redirect(
             new URL(
-              "/dashboard/settings?error=instance_already_registered",
+              "/dashboard/settings?error=duplicate_instance",
               request.url
             )
           );
