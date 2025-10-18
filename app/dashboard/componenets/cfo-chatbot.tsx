@@ -1588,13 +1588,13 @@ I have access to your synced financial data. Ask me anything about your finances
     try {
       // Get instance ID with fallback - use netsuite_company as the instance ID
       let instanceId = selectedInstance?.id;
-      
-    
-      
+
+
+
       console.log('🔍 CFO Chatbot - Final instanceId:', instanceId);
-      
-   
-      
+
+
+
       const response = await fetch("/api/cfo-chat", {
         method: "POST",
         headers: {
