@@ -22,21 +22,21 @@ import { copyToClipboard, getClipboardErrorMessage } from "@/utils/clipboard";
 import BlurryFeature from "@/app/components/blurryFeature";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { useMobileViewport } from "@/hooks/use-mobile-viewport";
-import {
-  ChartFactory,
-  extractChartRequests,
-  extractDashboardRequests,
-  detectChartsFromContent,
-  ChartRequest,
-  DashboardRequest,
-} from "./ChartFactory";
+// import {
+//   ChartFactory,
+//   extractChartRequests,
+//   extractDashboardRequests,
+//   detectChartsFromContent,
+//   ChartRequest,
+//   DashboardRequest,
+// } from "./ChartFactory";
 
 interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: Date | string;
-  functionCalls?: any[]; // Chart and dashboard function calls
+  // functionCalls?: any[]; // Chart and dashboard function calls - DISABLED
 }
 
 interface FinancialContext {
@@ -151,27 +151,30 @@ function TableWithFeedback({
 function FormattedMessage({
   content,
   messageId,
-  functionCalls,
+  // functionCalls, // DISABLED - Chart rendering
   isDemoMode,
-  renderCharts = true, // <-- NEW
-  userQuery,
-  availableMonths,
-  financialData, // <-- NEW: Add financial data parameter
+  // renderCharts = true, // DISABLED - Chart rendering
+  // userQuery, // DISABLED - Chart rendering
+  // availableMonths, // DISABLED - Chart rendering
+  // financialData, // DISABLED - Chart rendering
 }: {
   content: string;
   messageId?: string;
-  functionCalls?: any[];
+  // functionCalls?: any[]; // DISABLED - Chart rendering
   isDemoMode?: boolean;
-  renderCharts?: boolean; // <-- NEW
-  userQuery?: string;
-  availableMonths?: string[];
-  financialData?: any; // <-- NEW: Add financial data parameter
+  // renderCharts?: boolean; // DISABLED - Chart rendering
+  // userQuery?: string; // DISABLED - Chart rendering
+  // availableMonths?: string[]; // DISABLED - Chart rendering
+  // financialData?: any; // DISABLED - Chart rendering
 }) {
+  // CHART RENDERING LOGIC DISABLED - Simplified chatbot mode
+  // All chart detection and rendering code has been commented out
+  
   const parseMarkdown = (text: string): { html: string; tables: Array<{ headerCells: string[]; dataRows: string[][]; tableId: string }> } => {
     let html = text;
     const tables: Array<{ headerCells: string[]; dataRows: string[][]; tableId: string }> = [];
 
-    // Convert markdown tables to placeholders and extract table data
+    // Convert markdown tables to HTML tables
     html = html.replace(
       /(\|[^\n]*\|(?:\n\|[^\n]*\|)*)/gm,
       (match, table, offset) => {
@@ -206,11 +209,16 @@ function FormattedMessage({
         // Generate unique table ID
         const tableId = `table_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
         
-        // Store table data
+        // Store table data (for backwards compatibility)
         tables.push({ headerCells, dataRows, tableId });
 
-        // Return placeholder for table
-        return `__TABLE_PLACEHOLDER_${tables.length - 1}__`;
+        // Convert to HTML table
+        const headerRow = `<thead><tr>${headerCells.map(cell => `<th class="px-4 py-3 text-left text-sm font-semibold text-foreground bg-muted border-b border-border">${cell}</th>`).join('')}</tr></thead>`;
+        const bodyRows = dataRows.map(row => 
+          `<tr class="border-b border-border hover:bg-muted/50">${row.map(cell => `<td class="px-4 py-3 text-sm text-foreground">${cell}</td>`).join('')}</tr>`
+        ).join('');
+        
+        return `<div class="my-6 overflow-x-auto rounded-lg border border-border bg-background"><table class="w-full border-collapse">${headerRow}<tbody>${bodyRows}</tbody></table></div>`;
       }
     );
 
@@ -310,6 +318,11 @@ function FormattedMessage({
     return { html, tables };
   };
 
+  // CHART DETECTION LOGIC DISABLED - Simplified chatbot mode
+  // All chart detection and selection logic has been commented out
+  // The chatbot now only renders text and tables
+  
+  /*
   // ⛔ During streaming, we don't render any charts/dashboards at all.
   if (!renderCharts) {
     const { html, tables } = parseMarkdown(content);
@@ -553,50 +566,72 @@ function FormattedMessage({
   const demoMode = isDemoMode || false;
 
   // Legacy debug logging (keeping for compatibility)
-  console.log(
-    "CFO Chat Message - chartRequests:",
-    chartRequests.length,
-    chartRequests
-  );
-  console.log(
-    "CFO Chat Message - dashboardRequests:",
-    dashboardRequests.length,
-    dashboardRequests
-  );
-  console.log("CFO Chat Message - functionCalls:", functionCalls);
+  // console.log(
+  //   "CFO Chat Message - chartRequests:",
+  //   chartRequests.length,
+  //   chartRequests
+  // );
+  // console.log(
+  //   "CFO Chat Message - dashboardRequests:",
+  //   dashboardRequests.length,
+  //   dashboardRequests
+  // );
+  // console.log("CFO Chat Message - functionCalls:", functionCalls);
   console.log("CFO Chat Message - content length:", content.length);
 
-  // Function to render charts inline with content
+  // CHART RENDERING FUNCTION DISABLED - Simplified chatbot mode
+  // const renderContentWithCharts = () => {
+  //   console.group("🎨 Chart Rendering Logic");
+  //   console.log("📊 Chart requests to render:", chartRequests);
+  //   console.log("📈 Dashboard requests to render:", dashboardRequests);
+  //   console.log(
+  //     "📝 Total charts + dashboards:",
+  //     chartRequests.length + dashboardRequests.length
+  //   );
+
+  //   if (chartRequests.length === 0 && dashboardRequests.length === 0) {
+  //     console.log("⏭️ No charts/dashboards to render - showing text only");
+  //     console.groupEnd();
+  //     const { html, tables } = parseMarkdown(content);
+  //     return (
+  //       <div>
+  //         <div dangerouslySetInnerHTML={{ __html: html }} />
+  //         {tables.map((table, index) => (
+  //           <TableWithFeedback
+  //             key={index}
+  //             headerCells={table.headerCells}
+  //             dataRows={table.dataRows}
+  //             tableId={table.tableId}
+  //           />
+  //         ))}
+  //       </div>
+  //     );
+  //   }
+
+  //   console.log("✅ Proceeding with chart/dashboard rendering");
+  //   console.groupEnd();
+
+  // SIMPLIFIED RENDERING - Text only, no charts
   const renderContentWithCharts = () => {
-    console.group("🎨 Chart Rendering Logic");
-    console.log("📊 Chart requests to render:", chartRequests);
-    console.log("📈 Dashboard requests to render:", dashboardRequests);
-    console.log(
-      "📝 Total charts + dashboards:",
-      chartRequests.length + dashboardRequests.length
+    const { html, tables } = parseMarkdown(content);
+    return (
+      <div>
+        <div dangerouslySetInnerHTML={{ __html: html }} />
+        {tables.map((table, index) => (
+          <TableWithFeedback
+            key={index}
+            headerCells={table.headerCells}
+            dataRows={table.dataRows}
+            tableId={table.tableId}
+          />
+        ))}
+      </div>
     );
+  };
+  */
 
-    if (chartRequests.length === 0 && dashboardRequests.length === 0) {
-      console.log("⏭️ No charts/dashboards to render - showing text only");
-      console.groupEnd();
-      const { html, tables } = parseMarkdown(content);
-      return (
-        <div>
-          <div dangerouslySetInnerHTML={{ __html: html }} />
-          {tables.map((table, index) => (
-            <TableWithFeedback
-              key={index}
-              headerCells={table.headerCells}
-              dataRows={table.dataRows}
-              tableId={table.tableId}
-            />
-          ))}
-        </div>
-      );
-    }
-
-    console.log("✅ Proceeding with chart/dashboard rendering");
-    console.groupEnd();
+  // COMMENTED OUT - Original chart rendering logic
+  /*
 
     // 🚀 PLACEMENT INDICATOR APPROACH: Parse LLM placement markers for natural component flow
     const createContentSections = () => {
@@ -842,9 +877,20 @@ function FormattedMessage({
     );
   };
 
+  // return (
+  //   <div className="formatted-content w-full max-w-full overflow-hidden">
+  //     {renderContentWithCharts()}
+  //   </div>
+  // );
+  */
+  
+  // SIMPLIFIED RENDERING - Text only, no charts, natural markdown tables
+  const { html } = parseMarkdown(content);
+  
+  // Render all content naturally including markdown tables
   return (
     <div className="formatted-content w-full max-w-full overflow-hidden">
-      {renderContentWithCharts()}
+      <div dangerouslySetInnerHTML={{ __html: html }} />
     </div>
   );
 }
@@ -1420,7 +1466,7 @@ I have access to your synced financial data. Ask me anything about your finances
       role: "assistant",
       content: text, // Use original text with placement markers for parsing
       timestamp: new Date(),
-      functionCalls: functionCalls || undefined,
+      // functionCalls: functionCalls || undefined, // DISABLED - Chart rendering
     };
     setMessages((prev) => [...prev, assistantMessage]);
     setStreamingMessage("");
@@ -1441,7 +1487,7 @@ I have access to your synced financial data. Ask me anything about your finances
 
       if (sessionData.session) {
         const currentUserId = sessionData.session.user.id;
-        
+
         const instanceId = selectedInstance?.id;
 
         const response = await fetch(
@@ -1789,24 +1835,20 @@ I have access to your synced financial data. Ask me anything about your finances
                               <>
                                 {/* 🔍 TEMPORARY DEBUG: Check message object */}
                                 {console.log("🔍 Message object:", message)}
-                                {console.log(
-                                  "🔍 Message functionCalls:",
-                                  message.functionCalls
-                                )}
                                 <FormattedMessage
                                   content={message.content}
                                   messageId={message.id}
-                                  functionCalls={message.functionCalls}
+                                  // functionCalls={message.functionCalls} // DISABLED - Chart rendering
                                   isDemoMode={isDemoMode}
-                                  userQuery={userQuery}
-                                  availableMonths={
-                                    financialContext?.financialData
-                                      ? Object.keys(
-                                          financialContext.financialData
-                                        )
-                                      : []
-                                  }
-                                  financialData={financialContext?.financialData} // <-- NEW: Pass financial data
+                                  // userQuery={userQuery} // DISABLED - Chart rendering
+                                  // availableMonths={
+                                  //   financialContext?.financialData
+                                  //     ? Object.keys(
+                                  //         financialContext.financialData
+                                  //       )
+                                  //     : []
+                                  // } // DISABLED - Chart rendering
+                                  // financialData={financialContext?.financialData} // DISABLED - Chart rendering
                                 />
                               </>
                             ) : editingMessageId === message.id ? (
@@ -1991,8 +2033,8 @@ I have access to your synced financial data. Ask me anything about your finances
                           <FormattedMessage
                             content={streamingMessage}
                             isDemoMode={isDemoMode}
-                            renderCharts={false} // <-- NEW
-                            financialData={financialContext?.financialData} // <-- NEW: Pass financial data
+                            // renderCharts={false} // DISABLED - Chart rendering
+                            // financialData={financialContext?.financialData} // DISABLED - Chart rendering
                           />
                           <div className="inline-block w-2 h-4 bg-gray-600 animate-pulse ml-1"></div>
                         </div>

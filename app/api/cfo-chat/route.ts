@@ -307,24 +307,34 @@ CRITICAL - ACCOUNTING DATA INTERPRETATION (INTERNAL ONLY - DO NOT MENTION TO USE
 - Present all data naturally as if values were already positive - users should never know about sign conversion
 
 IMPORTANT RULES:
-- ALWAYS use extract_period_info tool FIRST to understand user's time request
-- ALWAYS use generate_chart tool for financial statements (income_statement, balance_sheet, cash_flow)
-- ALWAYS use generate_kpi_dashboard tool for financial summaries and overviews
-- NEVER say "I don't have data" - always generate charts with available data
+- Provide clear, factual text-based responses about financial data
+- Use calculate_income_statement, calculate_balance_sheet, and calculate_cash_flow tools to get financial data
+- When presenting financial statements (income statement, balance sheet, cash flow), ALWAYS format them as markdown tables
+- Format markdown tables like this:
+  | Account | Amount |
+  |---------|--------|
+  | Revenue Total | $1,234,567.89 |
+  | COGS Total | $567,890.12 |
+  | Gross Profit | $666,677.77 |
+- DO NOT use **bold** for table headers - use proper markdown table format with pipes (|)
+- NEVER output text like "__TABLE_PLACEHOLDER_" or any placeholder text - only output actual content
+- Include specific numbers and calculations in your responses
+- If user asks about a specific period, use extract_period_info tool FIRST to understand the time request
+- NEVER say "I don't have data" - always provide answers based on available data
 - Make ALL required function calls in a SINGLE response
 
 Available tools:
 - extract_period_info: Extract time periods from user requests
-- generate_chart: Create financial statement charts
-- generate_kpi_dashboard: Create comprehensive KPI dashboards
+- calculate_income_statement: Calculate income statement for a specific month
+- calculate_balance_sheet: Calculate balance sheet for a specific month
+- calculate_cash_flow: Calculate cash flow statement for a specific month
 
-You are ready to analyze financial data and create visualizations.`;
+You are ready to analyze financial data and provide detailed, accurate financial insights.`;
 
 }
 
 async function getComprehensiveCachedContext(userId: string, providedFinancialData?: any): Promise<string> {
   const now = Date.now();
-
   // Use provided financial data or fetch from Supabase
   let allFinancialData = providedFinancialData || {};
   
@@ -445,113 +455,114 @@ const tools: Tool[] = [
           required: []
         }
       },
-      {
-        name: "generate_chart",
-        description: "Generate interactive financial charts based on user queries and analysis needs. Use this when users ask for visual representations, trends, comparisons, or graphical analysis.",
-        parameters: {
-                type: SchemaType.OBJECT,
-                properties: {
-            chartType: {
-                    type: SchemaType.STRING,
-                    enum: [
-                      // Core KPI Charts
-                      "profitability", "liquidity", "efficiency", "revenue", "cogs", "expenses", 
-                      // Financial Statements
-                      "income_statement", "balance_sheet_statement", "cash_flow_statement",
-                      // Cash Flow & Balance
-                      "cashflow", "balance",
-                      // KPI Cards
-                      "total_revenue_card", "gross_profit_margin_card", "net_profit_margin_card", 
-                      "cash_on_hand_card", "accounts_receivable_days_card", "inventory_days_card", 
-                      "accounts_payable_days_card", "asset_turnover_card",
-                      // Advanced Analysis Charts
-                      "yearly_performance", "quarterly_table", "gl_account_chart", "gl_account_comparison",
-                      // KPI Tables
-                      "kpi_profitability_table", "kpi_liquidity_table", "kpi_efficiency_table",
-                      // Advanced Components
-                      "profitability_graph", "metrics_group", "future_outlook",
-                      // Advanced Charts
-                      "advanced_revenue_chart", "advanced_expenses_chart", "advanced_cogs_chart", 
-                      "advanced_gl_account_chart", "advanced_gl_account_comparison",
-                      // Special Blocks
-                      "performance_insights_block", "data_overview_block"
-                    ],
-              description: "Type of chart to generate based on the financial analysis requested",
-                    format: "enum"
-                  },
-                  metrics: {
-                    type: SchemaType.ARRAY,
-                    items: { type: SchemaType.STRING },
-              description: "Specific metrics to include in the chart (e.g., ['grossProfitMargin', 'netProfitMargin'] for profitability)"
-            },
-            timeRange: {
-              type: SchemaType.STRING,
-              description: "Time range for the chart (e.g., 'last 12 months', 'quarterly', 'yearly')"
-                  },
-                  chartConfig: {
-                    type: SchemaType.OBJECT,
-                    properties: {
-                      chartStyle: { 
-                        type: SchemaType.STRING, 
-                        enum: ["line", "bar", "area"],
-                        description: "Visual style of the chart",
-                        format: "enum"
-                      },
-                      showTrends: { 
-                        type: SchemaType.BOOLEAN,
-                  description: "Whether to show trend lines and growth indicators"
-                      },
-                      showComparisons: { 
-                        type: SchemaType.BOOLEAN,
-                  description: "Whether to show period-over-period comparisons"
-                      },
-                      customTitle: { 
-                        type: SchemaType.STRING,
-                  description: "Custom title for the chart"
-                }
-              }
-            },
-            context: {
-              type: SchemaType.STRING,
-              description: "Additional context or explanation for why this chart is being generated"
-            }
-          },
-          required: ["chartType", "metrics"]
-        }
-      },
-      {
-        name: "generate_kpi_dashboard",
-        description: "Generate a comprehensive KPI dashboard with multiple metrics when users ask for overall performance overview, executive summary, or comprehensive analysis.",
-        parameters: {
-              type: SchemaType.OBJECT,
-              properties: {
-                kpiGroups: {
-                  type: SchemaType.ARRAY,
-                  items: { 
-                    type: SchemaType.STRING,
-                    enum: ["profitability", "liquidity", "efficiency", "growth", "cashflow"],
-                    format: "enum"
-                  },
-              description: "Groups of KPIs to include in the dashboard"
-                },
-                layout: {
-                  type: SchemaType.STRING,
-                  enum: ["grid", "tabs", "accordion"],
-              description: "Layout style for the KPI dashboard",
-                  format: "enum"
-                },
-            timeframe: { 
-              type: SchemaType.STRING,
-              description: "Time period for the KPI analysis"
-                },
-                focus: {
-                  type: SchemaType.STRING,
-              description: "Specific focus area or business question this dashboard addresses"
-            }
-          },
-          required: ["kpiGroups"]
-        }
-      },
+      // CHART/DASHBOARD RENDERING DISABLED - Simplified chatbot mode
+      // {
+      //   name: "generate_chart",
+      //   description: "Generate interactive financial charts based on user queries and analysis needs. Use this when users ask for visual representations, trends, comparisons, or graphical analysis.",
+      //   parameters: {
+      //           type: SchemaType.OBJECT,
+      //           properties: {
+      //       chartType: {
+      //               type: SchemaType.STRING,
+      //               enum: [
+      //                 // Core KPI Charts
+      //                 "profitability", "liquidity", "efficiency", "revenue", "cogs", "expenses", 
+      //                 // Financial Statements
+      //                 "income_statement", "balance_sheet_statement", "cash_flow_statement",
+      //                 // Cash Flow & Balance
+      //                 "cashflow", "balance",
+      //                 // KPI Cards
+      //                 "total_revenue_card", "gross_profit_margin_card", "net_profit_margin_card", 
+      //                 "cash_on_hand_card", "accounts_receivable_days_card", "inventory_days_card", 
+      //                 "accounts_payable_days_card", "asset_turnover_card",
+      //                 // Advanced Analysis Charts
+      //                 "yearly_performance", "quarterly_table", "gl_account_chart", "gl_account_comparison",
+      //                 // KPI Tables
+      //                 "kpi_profitability_table", "kpi_liquidity_table", "kpi_efficiency_table",
+      //                 // Advanced Components
+      //                 "profitability_graph", "metrics_group", "future_outlook",
+      //                 // Advanced Charts
+      //                 "advanced_revenue_chart", "advanced_expenses_chart", "advanced_cogs_chart", 
+      //                 "advanced_gl_account_chart", "advanced_gl_account_comparison",
+      //                 // Special Blocks
+      //                 "performance_insights_block", "data_overview_block"
+      //               ],
+      //         description: "Type of chart to generate based on the financial analysis requested",
+      //               format: "enum"
+      //             },
+      //             metrics: {
+      //               type: SchemaType.ARRAY,
+      //               items: { type: SchemaType.STRING },
+      //         description: "Specific metrics to include in the chart (e.g., ['grossProfitMargin', 'netProfitMargin'] for profitability)"
+      //       },
+      //       timeRange: {
+      //         type: SchemaType.STRING,
+      //         description: "Time range for the chart (e.g., 'last 12 months', 'quarterly', 'yearly')"
+      //             },
+      //             chartConfig: {
+      //               type: SchemaType.OBJECT,
+      //               properties: {
+      //                 chartStyle: { 
+      //                   type: SchemaType.STRING, 
+      //                   enum: ["line", "bar", "area"],
+      //                   description: "Visual style of the chart",
+      //                   format: "enum"
+      //                 },
+      //                 showTrends: { 
+      //                   type: SchemaType.BOOLEAN,
+      //           description: "Whether to show trend lines and growth indicators"
+      //                 },
+      //                 showComparisons: { 
+      //                   type: SchemaType.BOOLEAN,
+      //           description: "Whether to show period-over-period comparisons"
+      //                 },
+      //                 customTitle: { 
+      //                   type: SchemaType.STRING,
+      //           description: "Custom title for the chart"
+      //       }
+      //     }
+      //   },
+      //   context: {
+      //     type: SchemaType.STRING,
+      //     description: "Additional context or explanation for why this chart is being generated"
+      //   }
+      // },
+      // required: ["chartType", "metrics"]
+      //   }
+      // },
+      // {
+      //   name: "generate_kpi_dashboard",
+      //   description: "Generate a comprehensive KPI dashboard with multiple metrics when users ask for overall performance overview, executive summary, or comprehensive analysis.",
+      //   parameters: {
+      //         type: SchemaType.OBJECT,
+      //         properties: {
+      //           kpiGroups: {
+      //             type: SchemaType.ARRAY,
+      //             items: { 
+      //               type: SchemaType.STRING,
+      //               enum: ["profitability", "liquidity", "efficiency", "growth", "cashflow"],
+      //               format: "enum"
+      //             },
+      //         description: "Groups of KPIs to include in the dashboard"
+      //           },
+      //           layout: {
+      //             type: SchemaType.STRING,
+      //             enum: ["grid", "tabs", "accordion"],
+      //         description: "Layout style for the KPI dashboard",
+      //             format: "enum"
+      //           },
+      //       timeframe: { 
+      //         type: SchemaType.STRING,
+      //         description: "Time period for the KPI analysis"
+      //           },
+      //           focus: {
+      //             type: SchemaType.STRING,
+      //         description: "Specific focus area or business question this dashboard addresses"
+      //       }
+      //     },
+      //     required: ["kpiGroups"]
+      //   }
+      // },
       {
         name: "extract_period_info",
         description: "Extract period information from user query to determine the appropriate time range for financial analysis. Use this when the user mentions specific dates, months, quarters, or time ranges.",
@@ -594,90 +605,91 @@ const tools: Tool[] = [
           required: ["viewMode", "month", "year", "endMonth", "activeQuarter", "startMonth", "confidence"]
         }
       },
-      {
-        name: "select_chart_components",
-        description: "Select which chart and dashboard components to display based on the user's query and analysis needs. Use this to determine the most relevant visual components for the user's request.",
-        parameters: {
-          type: SchemaType.OBJECT,
-          properties: {
-            charts: {
-              type: SchemaType.ARRAY,
-              items: {
-                type: SchemaType.OBJECT,
-                properties: {
-                  componentId: {
-                    type: SchemaType.STRING,
-                    enum: [
-                      // Core KPI Charts
-                      "profitability", "liquidity", "efficiency", "revenue", "cogs", "expenses", 
-                      // Financial Statements
-                      "income_statement", "balance_sheet_statement", "cash_flow_statement",
-                      // Cash Flow & Balance
-                      "cashflow", "balance",
-                      // KPI Cards
-                      "total_revenue_card", "gross_profit_margin_card", "net_profit_margin_card", 
-                      "cash_on_hand_card", "accounts_receivable_days_card", "inventory_days_card", 
-                      "accounts_payable_days_card", "asset_turnover_card",
-                      // Advanced Analysis Charts
-                      "yearly_performance", "quarterly_table", "gl_account_chart", "gl_account_comparison",
-                      // KPI Tables
-                      "kpi_profitability_table", "kpi_liquidity_table", "kpi_efficiency_table",
-                      // Advanced Components
-                      "profitability_graph", "metrics_group", "future_outlook",
-                      // Advanced Charts
-                      "advanced_revenue_chart", "advanced_expenses_chart", "advanced_cogs_chart", 
-                      "advanced_gl_account_chart", "advanced_gl_account_comparison",
-                      // Special Blocks
-                      "performance_insights_block", "data_overview_block"
-                    ],
-                    description: "ID of the chart component to display",
-                    format: "enum"
-                  },
-                  priority: {
-                    type: SchemaType.STRING,
-                    enum: ["high", "medium", "low"],
-                    description: "Priority level for this component (high = most relevant to user query)",
-                    format: "enum"
-                  },
-                  reasoning: {
-                    type: SchemaType.STRING,
-                    description: "Brief explanation of why this component was selected for the user's query"
-                  }
-                },
-                required: ["componentId", "priority", "reasoning"]
-              },
-              description: "Array of chart components to display, ordered by relevance to user query"
-            },
-            dashboards: {
-              type: SchemaType.ARRAY,
-              items: {
-                type: SchemaType.OBJECT,
-                properties: {
-                  componentId: {
-                    type: SchemaType.STRING,
-                    enum: ["financial_overview_dashboard", "kpi_dashboard", "trend_analysis_dashboard"],
-                    description: "ID of the dashboard component to display",
-                    format: "enum"
-                  },
-                  priority: {
-                    type: SchemaType.STRING,
-                    enum: ["high", "medium", "low"],
-                    description: "Priority level for this dashboard (high = most relevant to user query)",
-                    format: "enum"
-                  },
-                  reasoning: {
-                    type: SchemaType.STRING,
-                    description: "Brief explanation of why this dashboard was selected for the user's query"
-                  }
-                },
-                required: ["componentId", "priority", "reasoning"]
-              },
-              description: "Array of dashboard components to display, ordered by relevance to user query"
-            }
-          },
-          required: ["charts", "dashboards"]
-        }
-      }
+      // CHART COMPONENT SELECTION DISABLED - Simplified chatbot mode
+      // {
+      //   name: "select_chart_components",
+      //   description: "Select which chart and dashboard components to display based on the user's query and analysis needs. Use this to determine the most relevant visual components for the user's request.",
+      //   parameters: {
+      //     type: SchemaType.OBJECT,
+      //     properties: {
+      //       charts: {
+      //         type: SchemaType.ARRAY,
+      //         items: {
+      //           type: SchemaType.OBJECT,
+      //           properties: {
+      //             componentId: {
+      //               type: SchemaType.STRING,
+      //               enum: [
+      //                 // Core KPI Charts
+      //                 "profitability", "liquidity", "efficiency", "revenue", "cogs", "expenses", 
+      //                 // Financial Statements
+      //                 "income_statement", "balance_sheet_statement", "cash_flow_statement",
+      //                 // Cash Flow & Balance
+      //                 "cashflow", "balance",
+      //                 // KPI Cards
+      //                 "total_revenue_card", "gross_profit_margin_card", "net_profit_margin_card", 
+      //                 "cash_on_hand_card", "accounts_receivable_days_card", "inventory_days_card", 
+      //                 "accounts_payable_days_card", "asset_turnover_card",
+      //                 // Advanced Analysis Charts
+      //                 "yearly_performance", "quarterly_table", "gl_account_chart", "gl_account_comparison",
+      //                 // KPI Tables
+      //                 "kpi_profitability_table", "kpi_liquidity_table", "kpi_efficiency_table",
+      //                 // Advanced Components
+      //                 "profitability_graph", "metrics_group", "future_outlook",
+      //                 // Advanced Charts
+      //                 "advanced_revenue_chart", "advanced_expenses_chart", "advanced_cogs_chart", 
+      //                 "advanced_gl_account_chart", "advanced_gl_account_comparison",
+      //                 // Special Blocks
+      //                 "performance_insights_block", "data_overview_block"
+      //               ],
+      //               description: "ID of the chart component to display",
+      //               format: "enum"
+      //             },
+      //             priority: {
+      //               type: SchemaType.STRING,
+      //               enum: ["high", "medium", "low"],
+      //               description: "Priority level for this component (high = most relevant to user query)",
+      //               format: "enum"
+      //             },
+      //             reasoning: {
+      //               type: SchemaType.STRING,
+      //               description: "Brief explanation of why this component was selected for the user's query"
+      //             }
+      //           },
+      //           required: ["componentId", "priority", "reasoning"]
+      //         },
+      //         description: "Array of chart components to display, ordered by relevance to user query"
+      //       },
+      //       dashboards: {
+      //         type: SchemaType.ARRAY,
+      //         items: {
+      //           type: SchemaType.OBJECT,
+      //           properties: {
+      //             componentId: {
+      //               type: SchemaType.STRING,
+      //               enum: ["financial_overview_dashboard", "kpi_dashboard", "trend_analysis_dashboard"],
+      //               description: "ID of the dashboard component to display",
+      //               format: "enum"
+      //             },
+      //             priority: {
+      //               type: SchemaType.STRING,
+      //               enum: ["high", "medium", "low"],
+      //               description: "Priority level for this dashboard (high = most relevant to user query)",
+      //               format: "enum"
+      //             },
+      //             reasoning: {
+      //               type: SchemaType.STRING,
+      //               description: "Brief explanation of why this dashboard was selected for the user's query"
+      //             }
+      //           },
+      //           required: ["componentId", "priority", "reasoning"]
+      //         },
+      //         description: "Array of dashboard components to display, ordered by relevance to user query"
+      //       }
+      //     },
+      //     required: ["charts", "dashboards"]
+      //   }
+      // }
     ]
   }
 ];
@@ -838,7 +850,7 @@ export async function POST(request: NextRequest) {
           recordCount: monthlyData.length,
           hasData: monthlyData.length > 0
         });
-        
+
         let toolResult: any;
 
         if (name === "calculate_income_statement") {
@@ -901,62 +913,65 @@ export async function POST(request: NextRequest) {
                     response: toolResult
                 }
             });
-        } else if (name === "generate_chart") {
-          // Handle chart generation function call
-          const chartRequest = args as {
-            chartType: string;
-            metrics: string[];
-            timeRange?: string;
-            chartConfig?: any;
-            context?: string;
-          };
+        } 
+        // CHART/DASHBOARD FUNCTION CALL HANDLING DISABLED - Simplified chatbot mode
+        // else if (name === "generate_chart") {
+        //   // Handle chart generation function call
+        //   const chartRequest = args as {
+        //     chartType: string;
+        //     metrics: string[];
+        //     timeRange?: string;
+        //     chartConfig?: any;
+        //     context?: string;
+        //   };
 
-          const chartResult = {
-            chartType: chartRequest.chartType,
-            metrics: chartRequest.metrics || [],
-            timeRange: chartRequest.timeRange || "last 12 months",
-            chartConfig: chartRequest.chartConfig || {
-              chartStyle: "line",
-              showTrends: true,
-              showComparisons: false,
-              customTitle: `Financial ${chartRequest.chartType} Analysis`
-            },
-            context: chartRequest.context || `Generated ${chartRequest.chartType} chart${chartRequest.metrics && chartRequest.metrics.length > 0 ? ` with ${chartRequest.metrics.join(', ')} metrics` : ''}`,
-            chartId: `chart_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-            data: allFinancialData // Include financial data for chart rendering
-          };
+        //   const chartResult = {
+        //     chartType: chartRequest.chartType,
+        //     metrics: chartRequest.metrics || [],
+        //     timeRange: chartRequest.timeRange || "last 12 months",
+        //     chartConfig: chartRequest.chartConfig || {
+        //       chartStyle: "line",
+        //       showTrends: true,
+        //       showComparisons: false,
+        //       customTitle: `Financial ${chartRequest.chartType} Analysis`
+        //     },
+        //     context: chartRequest.context || `Generated ${chartRequest.chartType} chart${chartRequest.metrics && chartRequest.metrics.length > 0 ? ` with ${chartRequest.metrics.join(', ')} metrics` : ''}`,
+        //     chartId: `chart_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        //     data: allFinancialData // Include financial data for chart rendering
+        //   };
 
-          functionResponses.push({
-            functionResponse: {
-              name,
-              response: chartResult
-            }
-          });
-        } else if (name === "generate_kpi_dashboard") {
-          // Handle KPI dashboard generation function call
-          const dashboardRequest = args as {
-            kpiGroups: string[];
-            layout?: string;
-            timeframe?: string;
-            focus?: string;
-          };
+        //   functionResponses.push({
+        //     functionResponse: {
+        //       name,
+        //       response: chartResult
+        //     }
+        //   });
+        // } else if (name === "generate_kpi_dashboard") {
+        //   // Handle KPI dashboard generation function call
+        //   const dashboardRequest = args as {
+        //     kpiGroups: string[];
+        //     layout?: string;
+        //     timeframe?: string;
+        //     focus?: string;
+        //   };
 
-          const dashboardResult = {
-            kpiGroups: dashboardRequest.kpiGroups,
-            layout: dashboardRequest.layout || "grid",
-            timeframe: dashboardRequest.timeframe || "current period",
-            focus: dashboardRequest.focus || "comprehensive financial analysis",
-            dashboardId: `dashboard_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-            data: allFinancialData // Include financial data for dashboard rendering
-          };
+        //   const dashboardResult = {
+        //     kpiGroups: dashboardRequest.kpiGroups,
+        //     layout: dashboardRequest.layout || "grid",
+        //     timeframe: dashboardRequest.timeframe || "current period",
+        //     focus: dashboardRequest.focus || "comprehensive financial analysis",
+        //     dashboardId: `dashboard_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        //     data: allFinancialData // Include financial data for dashboard rendering
+        //   };
 
-          functionResponses.push({
-            functionResponse: {
-              name,
-              response: dashboardResult
-            }
-          });
-        } else if (name === "extract_period_info") {
+        //   functionResponses.push({
+        //     functionResponse: {
+        //       name,
+        //       response: dashboardResult
+        //     }
+        //   });
+        // } 
+        else if (name === "extract_period_info") {
           // Handle period extraction function call
           const periodRequest = args as {
             viewMode: string;
@@ -1033,8 +1048,8 @@ export async function POST(request: NextRequest) {
           }));
 
         // 🔍 DEBUG LOGGING - API Function Calls Analysis
-        
-       
+
+
 
         return NextResponse.json({
           success: true,
