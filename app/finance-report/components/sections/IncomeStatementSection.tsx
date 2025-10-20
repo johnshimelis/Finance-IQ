@@ -13,8 +13,6 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
-import FinanceReportColumnConfigDropdown from "@/app/dashboard/board/components/FinanceReportColumnConfigDropdown";
-import { FeedbackButton } from "@/components/ui/feedback-button";
 
 interface IncomeStatementSectionProps {
   canEdit?: boolean;
@@ -202,26 +200,6 @@ export default function IncomeStatementSection({
     }));
   };
 
-  // Auto-expand all sections when dimension columns are configured
-  useEffect(() => {
-    if (hasDimensionColumns(dimensionConfig)) {
-      // Get all unique section IDs from the rows
-      const allSections = new Set<string>();
-      rowsToRender.forEach((row) => {
-        if (row.section) {
-          allSections.add(row.section);
-        }
-      });
-
-      // Expand all sections
-      const expandedState: Record<string, boolean> = {};
-      allSections.forEach((sectionId) => {
-        expandedState[sectionId] = true;
-      });
-      setExpandedSections(expandedState);
-    }
-  }, [dimensionConfig, rowsToRender]);
-
   // Helper to get the current period key in the format stored in the data
   const getCurrentPeriodKey = (period: SelectedPeriod): string => {
     const monthNames = [
@@ -373,6 +351,26 @@ export default function IncomeStatementSection({
       ? savedTableData // Use saved data if it exists
       : rows; // Fall back to calculated data
 
+  // Auto-expand all sections when dimension columns are configured
+  useEffect(() => {
+    if (hasDimensionColumns(dimensionConfig)) {
+      // Get all unique section IDs from the rows
+      const allSections = new Set<string>();
+      rowsToRender.forEach((row) => {
+        if (row.section) {
+          allSections.add(row.section);
+        }
+      });
+
+      // Expand all sections
+      const expandedState: Record<string, boolean> = {};
+      allSections.forEach((sectionId) => {
+        expandedState[sectionId] = true;
+      });
+      setExpandedSections(expandedState);
+    }
+  }, [dimensionConfig, rowsToRender]);
+
   // Visibility logic matching financials-table.tsx
   const isRowVisible = (row: Row) => {
     // Always show main section headers and totals that are not part of collapsible sections
@@ -435,8 +433,6 @@ export default function IncomeStatementSection({
     <div className="w-full relative group">
       <div className="flex items-center gap-3 pb-4">
         <div className="text-2xl font-bold">Income Statement</div>
-        <FinanceReportColumnConfigDropdown tableType="incomeStatement" />
-        <FeedbackButton feedbackType="general" iconOnly={true} />
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-foreground dark:text-foreground">
