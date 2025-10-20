@@ -1162,21 +1162,44 @@ function buildRows(
       section: "sec-assets",
     });
 
-    // Add all individual accounts of this type
-    accounts.forEach((account, idx) => {
+    // Add all individual accounts of this type (DE-DUPED by account)
+    const accountsByKey: Record<
+      string,
+      { name: string; type: string; total: number }
+    > = {};
+    accounts.forEach((account) => {
+      const key = (
+        account.account_id ||
+        account.id ||
+        account.account_name ||
+        ""
+      )
+        .toString()
+        .toLowerCase();
+      const label = account.account_name;
+      const accType = account.account_type;
+      const amt = parseFloat(account.balance);
+      if (!accountsByKey[key]) {
+        accountsByKey[key] = { name: label, type: accType, total: 0 };
+      }
+      accountsByKey[key].total += amt;
+    });
+
+    const typeDimTotals: Record<string, number> = {};
+    Object.entries(accountsByKey).forEach(([accKey, info]) => {
       const dimensionAmounts = dimensionConfig
-        ? calculateDimensionAmounts(
-            items,
-            dimensionConfig,
-            account.account_name
-          )
-        : {};
+        ? calculateDimensionAmounts(items, dimensionConfig, info.name)
+        : ({} as Record<string, number>);
+
+      Object.entries(dimensionAmounts).forEach(([k, v]) => {
+        typeDimTotals[k] = (typeDimTotals[k] || 0) + (v || 0);
+      });
 
       rows.push({
-        id: `${typeId}-account-${idx}`,
-        label: account.account_name,
-        accountType: account.account_type,
-        amount: formatCurrency(parseFloat(account.balance), "USD"),
+        id: `${typeId}-account-${accKey}`,
+        label: info.name,
+        accountType: info.type,
+        amount: formatCurrency(info.total, "USD"),
         level: 3,
         parentId: typeId,
         section: "sec-assets",
@@ -1184,7 +1207,6 @@ function buildRows(
       });
     });
 
-    // Add total for this account type when expanded
     rows.push({
       id: `${typeId}-total`,
       label: `Total ${typeName}`,
@@ -1193,7 +1215,17 @@ function buildRows(
       level: 2,
       parentId: typeId,
       section: "sec-assets",
+      dimensionAmounts: typeDimTotals,
     });
+
+    // Attach dimension totals to the type header so it shows non-zero when collapsed
+    const typeHeaderIdx = rows.findIndex((r) => r.id === typeId);
+    if (typeHeaderIdx >= 0) {
+      rows[typeHeaderIdx] = {
+        ...(rows[typeHeaderIdx] as any),
+        dimensionAmounts: typeDimTotals,
+      } as Row;
+    }
   });
 
   // Current Assets Total - should be nested inside Current Assets section
@@ -1260,21 +1292,44 @@ function buildRows(
         section: "sec-assets",
       });
 
-      // Add all individual accounts of this type
-      accounts.forEach((account, idx) => {
+      // Add all individual accounts of this type (DE-DUPED by account)
+      const accountsByKey: Record<
+        string,
+        { name: string; type: string; total: number }
+      > = {};
+      accounts.forEach((account) => {
+        const key = (
+          account.account_id ||
+          account.id ||
+          account.account_name ||
+          ""
+        )
+          .toString()
+          .toLowerCase();
+        const label = account.account_name;
+        const accType = account.account_type;
+        const amt = parseFloat(account.balance);
+        if (!accountsByKey[key]) {
+          accountsByKey[key] = { name: label, type: accType, total: 0 };
+        }
+        accountsByKey[key].total += amt;
+      });
+
+      const typeDimTotals: Record<string, number> = {};
+      Object.entries(accountsByKey).forEach(([accKey, info]) => {
         const dimensionAmounts = dimensionConfig
-          ? calculateDimensionAmounts(
-              items,
-              dimensionConfig,
-              account.account_name
-            )
-          : {};
+          ? calculateDimensionAmounts(items, dimensionConfig, info.name)
+          : ({} as Record<string, number>);
+
+        Object.entries(dimensionAmounts).forEach(([k, v]) => {
+          typeDimTotals[k] = (typeDimTotals[k] || 0) + (v || 0);
+        });
 
         rows.push({
-          id: `${typeId}-account-${idx}`,
-          label: account.account_name,
-          accountType: account.account_type,
-          amount: formatCurrency(parseFloat(account.balance), "USD"),
+          id: `${typeId}-account-${accKey}`,
+          label: info.name,
+          accountType: info.type,
+          amount: formatCurrency(info.total, "USD"),
           level: 3,
           parentId: typeId,
           section: "sec-assets",
@@ -1282,7 +1337,6 @@ function buildRows(
         });
       });
 
-      // Add total for this account type when expanded
       rows.push({
         id: `${typeId}-total`,
         label: `Total ${typeName}`,
@@ -1291,7 +1345,16 @@ function buildRows(
         level: 2,
         parentId: typeId,
         section: "sec-assets",
+        dimensionAmounts: typeDimTotals,
       });
+
+      const typeHeaderIdx2 = rows.findIndex((r) => r.id === typeId);
+      if (typeHeaderIdx2 >= 0) {
+        rows[typeHeaderIdx2] = {
+          ...(rows[typeHeaderIdx2] as any),
+          dimensionAmounts: typeDimTotals,
+        } as Row;
+      }
     });
 
     // Non-Current Assets Total - should be nested inside Non-Current Assets section
@@ -1396,21 +1459,44 @@ function buildRows(
         section: "sec-liabilities",
       });
 
-      // Add all individual accounts of this type
-      accounts.forEach((account, idx) => {
+      // Add all individual accounts of this type (DE-DUPED by account)
+      const accountsByKey: Record<
+        string,
+        { name: string; type: string; total: number }
+      > = {};
+      accounts.forEach((account) => {
+        const key = (
+          account.account_id ||
+          account.id ||
+          account.account_name ||
+          ""
+        )
+          .toString()
+          .toLowerCase();
+        const label = account.account_name;
+        const accType = account.account_type;
+        const amt = parseFloat(account.balance);
+        if (!accountsByKey[key]) {
+          accountsByKey[key] = { name: label, type: accType, total: 0 };
+        }
+        accountsByKey[key].total += amt;
+      });
+
+      const typeDimTotals: Record<string, number> = {};
+      Object.entries(accountsByKey).forEach(([accKey, info]) => {
         const dimensionAmounts = dimensionConfig
-          ? calculateDimensionAmounts(
-              items,
-              dimensionConfig,
-              account.account_name
-            )
-          : {};
+          ? calculateDimensionAmounts(items, dimensionConfig, info.name)
+          : ({} as Record<string, number>);
+
+        Object.entries(dimensionAmounts).forEach(([k, v]) => {
+          typeDimTotals[k] = (typeDimTotals[k] || 0) + (v || 0);
+        });
 
         rows.push({
-          id: `${typeId}-account-${idx}`,
-          label: account.account_name,
-          accountType: account.account_type,
-          amount: formatCurrency(parseFloat(account.balance), "USD"),
+          id: `${typeId}-account-${accKey}`,
+          label: info.name,
+          accountType: info.type,
+          amount: formatCurrency(info.total, "USD"),
           level: 3,
           parentId: typeId,
           section: "sec-liabilities",
@@ -1418,7 +1504,6 @@ function buildRows(
         });
       });
 
-      // Add total for this account type when expanded
       rows.push({
         id: `${typeId}-total`,
         label: `Total ${typeName}`,
@@ -1427,7 +1512,16 @@ function buildRows(
         level: 2,
         parentId: typeId,
         section: "sec-liabilities",
+        dimensionAmounts: typeDimTotals,
       });
+
+      const typeHeaderIdx3 = rows.findIndex((r) => r.id === typeId);
+      if (typeHeaderIdx3 >= 0) {
+        rows[typeHeaderIdx3] = {
+          ...(rows[typeHeaderIdx3] as any),
+          dimensionAmounts: typeDimTotals,
+        } as Row;
+      }
     });
 
     // Current Liabilities Total - should be nested inside Current Liabilities section
@@ -1628,21 +1722,44 @@ function buildRows(
         section: "sec-equity",
       });
 
-      // Add all individual accounts of this type
-      accounts.forEach((account, idx) => {
+      // Add all individual accounts of this type (DE-DUPED by account)
+      const accountsByKey: Record<
+        string,
+        { name: string; type: string; total: number }
+      > = {};
+      accounts.forEach((account) => {
+        const key = (
+          account.account_id ||
+          account.id ||
+          account.account_name ||
+          ""
+        )
+          .toString()
+          .toLowerCase();
+        const label = account.account_name;
+        const accType = account.account_type;
+        const amt = parseFloat(account.balance);
+        if (!accountsByKey[key]) {
+          accountsByKey[key] = { name: label, type: accType, total: 0 };
+        }
+        accountsByKey[key].total += amt;
+      });
+
+      const typeDimTotals: Record<string, number> = {};
+      Object.entries(accountsByKey).forEach(([accKey, info]) => {
         const dimensionAmounts = dimensionConfig
-          ? calculateDimensionAmounts(
-              items,
-              dimensionConfig,
-              account.account_name
-            )
-          : {};
+          ? calculateDimensionAmounts(items, dimensionConfig, info.name)
+          : ({} as Record<string, number>);
+
+        Object.entries(dimensionAmounts).forEach(([k, v]) => {
+          typeDimTotals[k] = (typeDimTotals[k] || 0) + (v || 0);
+        });
 
         rows.push({
-          id: `${typeId}-account-${idx}`,
-          label: account.account_name,
-          accountType: account.account_type,
-          amount: formatCurrency(parseFloat(account.balance), "USD"),
+          id: `${typeId}-account-${accKey}`,
+          label: info.name,
+          accountType: info.type,
+          amount: formatCurrency(info.total, "USD"),
           level: 3,
           parentId: typeId,
           section: "sec-equity",
@@ -1650,7 +1767,6 @@ function buildRows(
         });
       });
 
-      // Add total for this account type when expanded
       rows.push({
         id: `${typeId}-total`,
         label: `Total ${typeName}`,
@@ -1659,7 +1775,16 @@ function buildRows(
         level: 2,
         parentId: typeId,
         section: "sec-equity",
+        dimensionAmounts: typeDimTotals,
       });
+
+      const typeHeaderIdx5 = rows.findIndex((r) => r.id === typeId);
+      if (typeHeaderIdx5 >= 0) {
+        rows[typeHeaderIdx5] = {
+          ...(rows[typeHeaderIdx5] as any),
+          dimensionAmounts: typeDimTotals,
+        } as Row;
+      }
     });
   }
 
