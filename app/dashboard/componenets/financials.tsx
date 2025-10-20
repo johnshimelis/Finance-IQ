@@ -21,6 +21,7 @@ import {
   AnalysisFilterProvider,
   useAnalysisFilter,
 } from "../board/contexts/AnalysisFilterContext";
+import DataFiltersDropdown from "../board/components/DataFiltersDropdown";
 
 // Main component that uses the filter context
 const FinancialsContent = () => {
@@ -941,6 +942,16 @@ const FinancialsContent = () => {
           />
         </div>
         <div className="flex items-center gap-2 ml-auto">
+          {/* Data Filters Dropdown */}
+          <DataFiltersDropdown
+            tableType={
+              activeTab === "income"
+                ? "incomeStatement"
+                : activeTab === "balance"
+                ? "balanceSheet"
+                : "cashFlow"
+            }
+          />
           <div className="relative date-picker-container mr-6">
             <div
               className="text-center mb-1 cursor-pointer"

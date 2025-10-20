@@ -19,7 +19,7 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
-import ElegantFilterDropdown from "@/app/dashboard/board/components/ElegantFilterDropdown";
+import ColumnConfigDropdown from "@/app/dashboard/board/components/ColumnConfigDropdown";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 
 interface IncomeStatementSectionProps {
@@ -512,19 +512,21 @@ export default function IncomeStatementSection({
 
   return (
     <div className={`w-full relative group ${className}`}>
-      {/* Filter Dropdown and Feedback Button - positioned absolutely in top right, visible on hover */}
+      {/* Feedback Button - positioned absolutely in top right, visible on hover */}
       {mode === "standalone" && (
         <div className="absolute top-4 right-16 z-10 max-w-[calc(100%-2rem)] flex items-center gap-3 opacity-0 hover:opacity-100 transition-opacity duration-200 group-hover:opacity-100">
-          <ElegantFilterDropdown tableType="incomeStatement" />
           <FeedbackButton feedbackType="general" iconOnly={true} />
         </div>
       )}
       {/* Header - different for block vs standalone mode */}
       {mode === "standalone" && showExportButtons ? (
         <div className="flex justify-between items-center px-2 py-6 border-b">
-          <h1 className="text-2xl font-bold tracking-tight">
-            INCOME STATEMENT
-          </h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-bold tracking-tight">
+              INCOME STATEMENT
+            </h1>
+            <ColumnConfigDropdown tableType="incomeStatement" />
+          </div>
           <div className="flex items-center space-x-3">
             <select
               className="border rounded-md px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
@@ -545,20 +547,23 @@ export default function IncomeStatementSection({
         </div>
       ) : mode === "standalone" ? (
         <div className="pb-4">
-          {canEdit ? (
-            <EditableContent
-              loggedIn={loggedIn}
-              canEdit={canEdit}
-              initialValue={title || "Income Statement"}
-              onSave={(val) => onContentChange?.("incomeStatementTitle", val)}
-              className="text-2xl font-bold text-foreground"
-              isTitle={true}
-            />
-          ) : (
-            <div className="text-2xl font-bold text-foreground">
-              {title || "Income Statement"}
-            </div>
-          )}
+          <div className="flex items-center gap-3">
+            {canEdit ? (
+              <EditableContent
+                loggedIn={loggedIn}
+                canEdit={canEdit}
+                initialValue={title || "Income Statement"}
+                onSave={(val) => onContentChange?.("incomeStatementTitle", val)}
+                className="text-2xl font-bold text-foreground"
+                isTitle={true}
+              />
+            ) : (
+              <div className="text-2xl font-bold text-foreground">
+                {title || "Income Statement"}
+              </div>
+            )}
+            <ColumnConfigDropdown tableType="incomeStatement" />
+          </div>
           {canEdit ? (
             <EditableContent
               loggedIn={loggedIn}

@@ -11,7 +11,7 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
-import ReportColumnDropdown from "../ReportColumnDropdown";
+import ColumnConfigDropdown from "@/app/dashboard/board/components/ColumnConfigDropdown";
 
 interface BalanceSheetSectionProps {
   canEdit?: boolean;
@@ -465,9 +465,9 @@ export default function BalanceSheetSection({
 
   return (
     <div className="report-section h-full relative group">
-      {/* Column Configuration Dropdown */}
-      <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 opacity-0 hover:opacity-100 transition-opacity duration-200 group-hover:opacity-100">
-        <ReportColumnDropdown tableType="balanceSheet" />
+      <div className="flex items-center gap-3 pb-4">
+        <div className="text-2xl font-bold">Balance Sheet</div>
+        <ColumnConfigDropdown tableType="balanceSheet" />
       </div>
 
       <EditableCard

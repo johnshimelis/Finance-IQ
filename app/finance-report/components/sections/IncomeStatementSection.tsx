@@ -13,7 +13,7 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
-import ReportColumnDropdown from "../ReportColumnDropdown";
+import ColumnConfigDropdown from "@/app/dashboard/board/components/ColumnConfigDropdown";
 
 interface IncomeStatementSectionProps {
   canEdit?: boolean;
@@ -412,12 +412,10 @@ export default function IncomeStatementSection({
 
   return (
     <div className="w-full relative group">
-      {/* Column Configuration Dropdown */}
-      <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 opacity-0 hover:opacity-100 transition-opacity duration-200 group-hover:opacity-100">
-        <ReportColumnDropdown tableType="incomeStatement" />
+      <div className="flex items-center gap-3 pb-4">
+        <div className="text-2xl font-bold">Income Statement</div>
+        <ColumnConfigDropdown tableType="incomeStatement" />
       </div>
-
-      <div className="text-2xl font-bold pb-4">Income Statement</div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-foreground dark:text-foreground">
           <thead>
