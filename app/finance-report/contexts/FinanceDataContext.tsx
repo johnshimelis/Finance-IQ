@@ -218,6 +218,23 @@ export function FinanceDataProvider({
     incomeStatement: TableColumnSelections;
   }>(initialColumns);
 
+  // Sync column selections when initialColumns prop changes
+  useEffect(() => {
+    console.log(
+      "FinanceDataContext: initialColumns prop changed:",
+      initialColumns
+    );
+    console.log(
+      "FinanceDataContext: Current columnSelections before update:",
+      columnSelections
+    );
+    setColumnSelections(initialColumns);
+    console.log(
+      "FinanceDataContext: columnSelections updated to:",
+      initialColumns
+    );
+  }, [initialColumns]);
+
   const [loadingFinancialData, setLoadingFinancialData] =
     useState<boolean>(false);
   const [errorFinancialData, setErrorFinancialData] = useState<string | null>(
@@ -370,6 +387,10 @@ export function FinanceDataProvider({
           "FinanceDataContext setDimensionColumnType new state:",
           newState
         );
+        console.log(
+          "FinanceDataContext setDimensionColumnType selectedValues count:",
+          newState[tableType].dimensionColumns.selectedValues.length
+        );
         return newState;
       });
     },
@@ -384,6 +405,7 @@ export function FinanceDataProvider({
       console.log("FinanceDataContext setDimensionColumnValues called:", {
         tableType,
         values,
+        valuesCount: values.length,
       });
       setColumnSelections((prev) => {
         const newState = {
@@ -399,6 +421,10 @@ export function FinanceDataProvider({
         console.log(
           "FinanceDataContext setDimensionColumnValues new state:",
           newState
+        );
+        console.log(
+          "FinanceDataContext setDimensionColumnValues selectedValues count:",
+          newState[tableType].dimensionColumns.selectedValues.length
         );
         return newState;
       });
@@ -429,7 +455,9 @@ export function FinanceDataProvider({
         "FinanceDataContext getDimensionColumns called for",
         tableType,
         "returning:",
-        result
+        result,
+        "selectedValues count:",
+        result.selectedValues.length
       );
       return result;
     },

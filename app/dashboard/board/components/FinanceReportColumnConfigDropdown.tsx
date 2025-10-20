@@ -7,7 +7,7 @@ import { Settings, ChevronDown, Check } from "lucide-react";
 import {
   useFinanceData,
   type DimensionColumnConfig,
-} from "@/app/dashboard/finance-report/contexts/FinanceDataContext";
+} from "@/app/finance-report/contexts/FinanceDataContext";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { createClient } from "@/utils/supabase/client";
 import { cn } from "@/lib/utils";

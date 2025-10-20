@@ -540,7 +540,11 @@ export default function FinanceReportView({
   const reportRef = useRef<HTMLDivElement>(null);
 
   // Get the context setter to update financial data
-  const { setFinancialData: setContextFinancialData } = useFinanceData();
+  const {
+    setFinancialData: setContextFinancialData,
+    filters,
+    columnSelections,
+  } = useFinanceData();
 
   console.log(
     "initialPeriod inside FinanceReportView",
@@ -723,6 +727,8 @@ export default function FinanceReportView({
           },
           blocks: reportData.blocks,
           period_config: selectedPeriod,
+          filters: filters,
+          columns: columnSelections,
           is_public: shareDetail?.shareMode === "public",
         };
 

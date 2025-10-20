@@ -16,7 +16,7 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
-import ColumnConfigDropdown from "@/app/dashboard/board/components/ColumnConfigDropdown";
+import FinanceReportColumnConfigDropdown from "@/app/dashboard/board/components/FinanceReportColumnConfigDropdown";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 
 interface BalanceSheetSectionProps {
@@ -616,7 +616,7 @@ export default function BalanceSheetSection({
         <div className="flex justify-between items-center px-2 py-6 border-b">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold tracking-tight">BALANCE SHEET</h1>
-            <ColumnConfigDropdown tableType="balanceSheet" />
+            <FinanceReportColumnConfigDropdown tableType="balanceSheet" />
             <FeedbackButton feedbackType="general" iconOnly={true} />
           </div>
           <div className="flex items-center space-x-3">
@@ -654,7 +654,7 @@ export default function BalanceSheetSection({
                 {title || "Balance Sheet"}
               </div>
             )}
-            <ColumnConfigDropdown tableType="balanceSheet" />
+            <FinanceReportColumnConfigDropdown tableType="balanceSheet" />
             <FeedbackButton feedbackType="general" iconOnly={true} />
           </div>
           {canEdit ? (

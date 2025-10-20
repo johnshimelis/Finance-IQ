@@ -11,8 +11,6 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
-import FinanceReportColumnConfigDropdown from "@/app/dashboard/board/components/FinanceReportColumnConfigDropdown";
-import { FeedbackButton } from "@/components/ui/feedback-button";
 
 interface BalanceSheetSectionProps {
   canEdit?: boolean;
@@ -492,8 +490,6 @@ export default function BalanceSheetSection({
     <div className="report-section h-full relative group">
       <div className="flex items-center gap-3 pb-4">
         <div className="text-2xl font-bold">Balance Sheet</div>
-        <FinanceReportColumnConfigDropdown tableType="balanceSheet" />
-        <FeedbackButton feedbackType="general" iconOnly={true} />
       </div>
 
       <EditableCard
