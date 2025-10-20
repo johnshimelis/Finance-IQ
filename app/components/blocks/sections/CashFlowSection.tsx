@@ -930,8 +930,8 @@ export default function CashFlowSection({
 
   const cashMovementsRows: Row[] =
     shouldUseSavedData &&
-      savedCashFlowData &&
-      Object.keys(savedCashFlowData).length > 0
+    savedCashFlowData &&
+    Object.keys(savedCashFlowData).length > 0
       ? createCompleteTableStructure(savedCashFlowData, expandedSections) // Use saved data if available
       : createCompleteTableStructure(finalCashFlowData, expandedSections); // Fall back to calculated data
 
@@ -948,8 +948,8 @@ export default function CashFlowSection({
   // This ensures that when we have saved data, we use it completely instead of falling back to calculated data
   const dataToUse =
     shouldUseSavedData &&
-      savedCashFlowData &&
-      Object.keys(savedCashFlowData).length > 0
+    savedCashFlowData &&
+    Object.keys(savedCashFlowData).length > 0
       ? savedCashFlowData // Use saved data if it exists
       : finalCashFlowData; // Fall back to calculated data
 
@@ -960,8 +960,8 @@ export default function CashFlowSection({
       // For invited users: save the saved data
       const dataToSave =
         shouldUseSavedData &&
-          savedCashFlowData &&
-          Object.keys(savedCashFlowData).length > 0
+        savedCashFlowData &&
+        Object.keys(savedCashFlowData).length > 0
           ? savedCashFlowData
           : finalCashFlowData;
 
@@ -992,8 +992,8 @@ export default function CashFlowSection({
     ) {
       const dataToSave =
         shouldUseSavedData &&
-          savedCashFlowData &&
-          Object.keys(savedCashFlowData).length > 0
+        savedCashFlowData &&
+        Object.keys(savedCashFlowData).length > 0
           ? savedCashFlowData
           : finalCashFlowData;
 
@@ -1128,7 +1128,7 @@ export default function CashFlowSection({
       {/* Check if we have saved data or can calculate from current data */}
       {mode === "block" &&
       (!savedCashFlowData || Object.keys(savedCashFlowData).length === 0) &&
-        previousPeriodData.length === 0 ? (
+      previousPeriodData.length === 0 ? (
         <div className="p-6 text-center text-yellow-600 dark:text-yellow-400">
           Cannot calculate cash flow for this period - No previous month data
           available.

@@ -202,6 +202,26 @@ export default function IncomeStatementSection({
     }));
   };
 
+  // Auto-expand all sections when dimension columns are configured
+  useEffect(() => {
+    if (hasDimensionColumns(dimensionConfig)) {
+      // Get all unique section IDs from the rows
+      const allSections = new Set<string>();
+      rowsToRender.forEach((row) => {
+        if (row.section) {
+          allSections.add(row.section);
+        }
+      });
+
+      // Expand all sections
+      const expandedState: Record<string, boolean> = {};
+      allSections.forEach((sectionId) => {
+        expandedState[sectionId] = true;
+      });
+      setExpandedSections(expandedState);
+    }
+  }, [dimensionConfig, rowsToRender]);
+
   // Helper to get the current period key in the format stored in the data
   const getCurrentPeriodKey = (period: SelectedPeriod): string => {
     const monthNames = [
