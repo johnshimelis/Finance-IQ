@@ -61,7 +61,8 @@ import {
   type AnalysisFilter,
   type DimensionColumnConfig,
 } from "../board/contexts/AnalysisFilterContext";
-import ElegantFilterDropdown from "../board/components/ElegantFilterDropdown";
+import DataFiltersDropdown from "../board/components/DataFiltersDropdown";
+import ColumnConfigDropdown from "../board/components/ColumnConfigDropdown";
 import { calculateKPIsForMultipleDimensions } from "../utils/kpiDimensionAggregator";
 
 // Define KPI interface
@@ -1439,8 +1440,8 @@ export default function KPIDashboard() {
                   iconOnly
                   className="hidden md:inline-flex"
                 />
-                {/* Filter Dropdown */}
-                <ElegantFilterDropdown tableType="kpiDashboard" />
+                {/* Data Filters Dropdown */}
+                <DataFiltersDropdown tableType="kpiDashboard" />
                 <div className="relative date-picker-container">
                   <div className="flex relative">
                     {/* Primary blue indicator bar */}
@@ -1700,6 +1701,8 @@ export default function KPIDashboard() {
                   iconOnly
                   className="hidden md:inline-flex"
                 />
+                {/* Column Configuration Dropdown */}
+                <ColumnConfigDropdown tableType="kpiDashboard" />
               </div>
 
               {/* Calculate total alerts */}

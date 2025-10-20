@@ -19,7 +19,7 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
-import ElegantFilterDropdown from "@/app/dashboard/board/components/ElegantFilterDropdown";
+import ColumnConfigDropdown from "@/app/dashboard/board/components/ColumnConfigDropdown";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 
 interface IncomeStatementSectionProps {
@@ -389,6 +389,26 @@ export default function IncomeStatementSection({
       ? savedTableData // Use saved data if it exists
       : rows; // Fall back to calculated data
 
+  // Auto-expand all sections when dimension columns are configured
+  useEffect(() => {
+    if (hasDimensionColumnsActive) {
+      // Get all unique section IDs from the rows
+      const allSections = new Set<string>();
+      rowsToRender.forEach((row) => {
+        if (row.section) {
+          allSections.add(row.section);
+        }
+      });
+
+      // Expand all sections
+      const expandedState: Record<string, boolean> = {};
+      allSections.forEach((sectionId) => {
+        expandedState[sectionId] = true;
+      });
+      setExpandedSections(expandedState);
+    }
+  }, [hasDimensionColumnsActive, rowsToRender]);
+
   // Export functions (standalone mode only)
   const exportToCSV = () => {
     if (!rowsToRender.length) return alert("No data to export");
@@ -512,19 +532,16 @@ export default function IncomeStatementSection({
 
   return (
     <div className={`w-full relative group ${className}`}>
-      {/* Filter Dropdown and Feedback Button - positioned absolutely in top right, visible on hover */}
-      {mode === "standalone" && (
-        <div className="absolute top-4 right-16 z-10 max-w-[calc(100%-2rem)] flex items-center gap-3 opacity-0 hover:opacity-100 transition-opacity duration-200 group-hover:opacity-100">
-          <ElegantFilterDropdown tableType="incomeStatement" />
-          <FeedbackButton feedbackType="general" iconOnly={true} />
-        </div>
-      )}
       {/* Header - different for block vs standalone mode */}
       {mode === "standalone" && showExportButtons ? (
         <div className="flex justify-between items-center px-2 py-6 border-b">
-          <h1 className="text-2xl font-bold tracking-tight">
-            INCOME STATEMENT
-          </h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-bold tracking-tight">
+              INCOME STATEMENT
+            </h1>
+            <ColumnConfigDropdown tableType="incomeStatement" />
+            <FeedbackButton feedbackType="feature" iconOnly={true} />
+          </div>
           <div className="flex items-center space-x-3">
             <select
               className="border rounded-md px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
@@ -545,20 +562,24 @@ export default function IncomeStatementSection({
         </div>
       ) : mode === "standalone" ? (
         <div className="pb-4">
-          {canEdit ? (
-            <EditableContent
-              loggedIn={loggedIn}
-              canEdit={canEdit}
-              initialValue={title || "Income Statement"}
-              onSave={(val) => onContentChange?.("incomeStatementTitle", val)}
-              className="text-2xl font-bold text-foreground"
-              isTitle={true}
-            />
-          ) : (
-            <div className="text-2xl font-bold text-foreground">
-              {title || "Income Statement"}
-            </div>
-          )}
+          <div className="flex items-center gap-3">
+            {canEdit ? (
+              <EditableContent
+                loggedIn={loggedIn}
+                canEdit={canEdit}
+                initialValue={title || "Income Statement"}
+                onSave={(val) => onContentChange?.("incomeStatementTitle", val)}
+                className="text-2xl font-bold text-foreground"
+                isTitle={true}
+              />
+            ) : (
+              <div className="text-2xl font-bold text-foreground">
+                {title || "Income Statement"}
+              </div>
+            )}
+            <ColumnConfigDropdown tableType="incomeStatement" />
+            <FeedbackButton feedbackType="feature" iconOnly={true} />
+          </div>
           {canEdit ? (
             <EditableContent
               loggedIn={loggedIn}
@@ -921,6 +942,7 @@ function buildCategorizedIncomeStatement(
     });
 
     // Then add all the detail rows
+    const sectionDimTotals: Record<string, number> = {};
     codes.forEach((code) => {
       const itemsForCode = enriched.filter((i) => i.classCode === code);
 
@@ -960,30 +982,82 @@ function buildCategorizedIncomeStatement(
               section: parentSectionId,
             });
 
-            // Add children accounts
-            const childItems = groupedByParent[parentId] || [];
-            childItems
-              .filter((i) => i.classCode === code)
-              .forEach((item, idx) => {
-                const dimensionAmounts = dimensionConfig
-                  ? calculateDimensionAmounts(
-                      enriched,
-                      dimensionConfig,
-                      item.account_name
-                    )
-                  : {};
+            // Add children accounts (DE-DUPED by account)
+            const childItems = (groupedByParent[parentId] || []).filter(
+              (i) => i.classCode === code
+            );
+            const childByAccount: Record<
+              string,
+              { name: string; type: string; total: number }
+            > = {};
+            childItems.forEach((item) => {
+              const key = (
+                item.account_id ||
+                item.accountId ||
+                item.account_name ||
+                ""
+              )
+                .toString()
+                .toLowerCase();
+              const label = item.account_name;
+              const accType = item.account_type;
+              if (!childByAccount[key]) {
+                childByAccount[key] = { name: label, type: accType, total: 0 };
+              }
+              childByAccount[key].total += item.signedValue;
+            });
 
-                rows.push({
-                  id: `${title}-${code}-parent-${parentId}-child-${idx}`,
-                  label: item.account_name,
-                  accountType: item.account_type,
-                  amount: item.signedValue,
-                  formattedAmount: formatCurrency(item.signedValue, "USD"),
-                  level: 2,
-                  section: parentSectionId,
-                  dimensionAmounts,
-                });
+            const parentDimTotals: Record<string, number> = {};
+            Object.entries(childByAccount).forEach(([accKey, info]) => {
+              const dimensionAmounts = dimensionConfig
+                ? calculateDimensionAmounts(
+                    enriched,
+                    dimensionConfig,
+                    info.name
+                  )
+                : ({} as Record<string, number>);
+
+              // accumulate for parent total row
+              Object.entries(dimensionAmounts).forEach(([k, v]) => {
+                parentDimTotals[k] = (parentDimTotals[k] || 0) + (v || 0);
+                sectionDimTotals[k] = (sectionDimTotals[k] || 0) + (v || 0);
               });
+
+              rows.push({
+                id: `${title}-${code}-parent-${parentId}-child-${accKey}`,
+                label: info.name,
+                accountType: info.type,
+                amount: info.total,
+                formattedAmount: formatCurrency(info.total, "USD"),
+                level: 2,
+                section: parentSectionId,
+                dimensionAmounts,
+              });
+            });
+
+            // Add or update parent subheader row to include dimension totals
+            const parentHeaderId = `${title}-${code}-parent-${parentIdx}`;
+            const parentHeaderIndex = rows.findIndex(
+              (r) => r.id === parentHeaderId
+            );
+            if (parentHeaderIndex >= 0) {
+              rows[parentHeaderIndex] = {
+                ...(rows[parentHeaderIndex] as any),
+                dimensionAmounts: parentDimTotals,
+              } as Row;
+            } else {
+              rows.push({
+                id: parentHeaderId,
+                label: parentAccount?.name || `Account Group ${parentIdx + 1}`,
+                accountType: parentAccount?.accountType || "",
+                amount: totalValue,
+                formattedAmount: formatCurrency(totalValue, "USD"),
+                isSubheader: true,
+                level: 1,
+                section: parentSectionId,
+                dimensionAmounts: parentDimTotals,
+              });
+            }
 
             // Add parent account total
             rows.push({
@@ -997,26 +1071,44 @@ function buildCategorizedIncomeStatement(
               level: 2,
               section: parentSectionId,
               accountType: "",
+              dimensionAmounts: parentDimTotals,
             });
           }
         );
 
-        // Add items without parent
-        itemsWithoutParent.forEach((i, idx) => {
+        // Add items without parent (DE-DUPED by account)
+        const orphanByAccount: Record<
+          string,
+          { name: string; type: string; total: number }
+        > = {};
+        itemsWithoutParent.forEach((i) => {
+          const key = (i.account_id || i.accountId || i.account_name || "")
+            .toString()
+            .toLowerCase();
+          const label = i.account_name;
+          const accType = i.account_type;
+          if (!orphanByAccount[key]) {
+            orphanByAccount[key] = { name: label, type: accType, total: 0 };
+          }
+          orphanByAccount[key].total += i.signedValue;
+        });
+
+        Object.entries(orphanByAccount).forEach(([accKey, info]) => {
           const dimensionAmounts = dimensionConfig
-            ? calculateDimensionAmounts(
-                enriched,
-                dimensionConfig,
-                i.account_name
-              )
-            : {};
+            ? calculateDimensionAmounts(enriched, dimensionConfig, info.name)
+            : ({} as Record<string, number>);
+
+          // accumulate for section total row
+          Object.entries(dimensionAmounts).forEach(([k, v]) => {
+            sectionDimTotals[k] = (sectionDimTotals[k] || 0) + (v || 0);
+          });
 
           rows.push({
-            id: `${title}-${code}-noparent-${idx}`,
-            label: i.account_name,
-            accountType: i.account_type,
-            amount: i.signedValue,
-            formattedAmount: formatCurrency(i.signedValue, "USD"),
+            id: `${title}-${code}-noparent-${accKey}`,
+            label: info.name,
+            accountType: info.type,
+            amount: info.total,
+            formattedAmount: formatCurrency(info.total, "USD"),
             level: 1,
             section: title,
             dimensionAmounts,
@@ -1036,7 +1128,7 @@ function buildCategorizedIncomeStatement(
       }
     });
 
-    // Add the section total row last with proper spacing
+    // Add the section total row last with proper spacing (include dimension totals)
     rows.push({
       id: `${title}-total`,
       label: `TOTAL ${title.replace(/_/g, " ")}`,
@@ -1046,7 +1138,17 @@ function buildCategorizedIncomeStatement(
       level: 1,
       section: title,
       accountType: "",
+      dimensionAmounts: sectionDimTotals,
     });
+
+    // Update the section header row with dimension totals so collapsed headers show correct per-dimension values
+    const headerIdx = rows.findIndex((r) => r.id === title);
+    if (headerIdx >= 0) {
+      rows[headerIdx] = {
+        ...(rows[headerIdx] as any),
+        dimensionAmounts: sectionDimTotals,
+      } as Row;
+    }
   };
 
   // Build in sequence with clean labels

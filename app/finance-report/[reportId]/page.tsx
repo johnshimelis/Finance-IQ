@@ -246,6 +246,7 @@ export default function EditReportPage() {
         if (currentReport) {
           console.log("[Page] Found updated report data:", currentReport);
           console.log("[Page] New public_key:", currentReport.public_key);
+          console.log("[Page] Updated columns:", currentReport.columns);
           setSavedReport(currentReport);
           setInitialFilters(currentReport.filters || {});
           setInitialColumns(
@@ -798,6 +799,24 @@ export default function EditReportPage() {
     }
   }, [userId]);
 
+  // Listen for save success events to refresh data
+  useEffect(() => {
+    const handleSaveSuccess = () => {
+      console.log("[Page] Save success event received, refreshing data...");
+      refreshSavedReportData();
+    };
+
+    window.addEventListener("saveDialogClosed", (event: any) => {
+      if (event.detail?.success) {
+        handleSaveSuccess();
+      }
+    });
+
+    return () => {
+      window.removeEventListener("saveDialogClosed", handleSaveSuccess);
+    };
+  }, []);
+
   // Handle outside click to close dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -825,6 +844,8 @@ export default function EditReportPage() {
     );
     console.log("🔍 [DEBUG] savedReport?.id:", savedReport?.id);
     console.log("🔍 [DEBUG] reportId:", reportId);
+    console.log("🔍 [DEBUG] initialColumns:", initialColumns);
+    console.log("🔍 [DEBUG] initialFilters:", initialFilters);
   }, [
     initialPeriod,
     financialData,
@@ -832,6 +853,8 @@ export default function EditReportPage() {
     savedReport?.period_config,
     savedReport?.id,
     reportId,
+    initialColumns,
+    initialFilters,
   ]);
 
   // 🔍 DEBUG: Monitor initialPeriod state changes specifically

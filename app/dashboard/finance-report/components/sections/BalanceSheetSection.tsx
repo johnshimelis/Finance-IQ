@@ -6,6 +6,13 @@ import { useFinanceData } from "../../contexts/FinanceDataContext";
 import { formatCurrency } from "@/lib/utils";
 import { ChevronRightIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import EditableContent from "../EditableContent";
+import {
+  calculateDimensionAmounts,
+  hasDimensionColumns,
+  type DimensionColumnConfig,
+} from "@/app/utils/financialColumnAggregator";
+import FinanceReportColumnConfigDropdown from "@/app/dashboard/board/components/FinanceReportColumnConfigDropdown";
+import { FeedbackButton } from "@/components/ui/feedback-button";
 
 interface BalanceSheetSectionProps {
   canEdit?: boolean;
@@ -201,9 +208,19 @@ export default function BalanceSheetSection({
   onDataUpdate,
   savedTableData,
 }: BalanceSheetSectionProps) {
-  // Get financial data from context
-  const { financialData: contextFinancialData, isPeriodPending } =
-    useFinanceData();
+  // Get financial data and column configuration from context
+  const {
+    financialData: contextFinancialData,
+    isPeriodPending,
+    getDimensionColumns,
+  } = useFinanceData();
+
+  // Get column configuration
+  const dimensionConfig = getDimensionColumns("balanceSheet");
+  console.log(
+    "Dashboard BalanceSheetSection dimensionConfig:",
+    dimensionConfig
+  );
 
   // Helper to get the current period key in the format stored in the data
   const getCurrentPeriodKey = (period: SelectedPeriod): string => {
@@ -269,8 +286,30 @@ export default function BalanceSheetSection({
   // Build rows for the balance sheet
   const rows = React.useMemo(() => {
     if (!getCurrentPeriodData) return [];
-    return buildRows(getCurrentPeriodData, []);
-  }, [getCurrentPeriodData]);
+    const baseRows = buildRows(getCurrentPeriodData, [], dimensionConfig);
+
+    // Calculate dimension amounts for each row if dimension columns are configured
+    if (hasDimensionColumns(dimensionConfig)) {
+      return baseRows.map((row) => {
+        if (
+          row.accountType &&
+          getCurrentPeriodData &&
+          !row.isTotal &&
+          !row.isNetTotal
+        ) {
+          const dimensionAmounts = calculateDimensionAmounts(
+            getCurrentPeriodData,
+            row.accountType,
+            dimensionConfig
+          );
+          return { ...row, dimensionAmounts };
+        }
+        return row;
+      });
+    }
+
+    return baseRows;
+  }, [getCurrentPeriodData, dimensionConfig]);
 
   // Capture the calculated rows and save them to the block
   // This ensures the data is persisted when the report is saved
@@ -438,7 +477,13 @@ export default function BalanceSheetSection({
   };
 
   return (
-    <div className="report-section">
+    <div className="report-section h-full relative group">
+      <div className="flex items-center gap-3 pb-4">
+        <div className="text-2xl font-bold">Balance Sheet</div>
+        <FinanceReportColumnConfigDropdown tableType="balanceSheet" />
+        <FeedbackButton feedbackType="general" iconOnly={true} />
+      </div>
+
       <EditableCard
         canEdit={canEdit}
         loggedIn={loggedIn}
@@ -471,13 +516,28 @@ export default function BalanceSheetSection({
                   <th className="px-4 py-3 text-right font-semibold text-black dark:text-white text-xs uppercase tracking-wide">
                     Amount
                   </th>
+                  {/* Dynamic dimension columns */}
+                  {hasDimensionColumns(dimensionConfig) &&
+                    dimensionConfig.selectedValues.map((dimValue) => (
+                      <th
+                        key={dimValue.id}
+                        className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide"
+                      >
+                        {dimValue.name}
+                      </th>
+                    ))}
                 </tr>
               </thead>
               <tbody>
                 {rowsToRender.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={3}
+                      colSpan={
+                        3 +
+                        (hasDimensionColumns(dimensionConfig)
+                          ? dimensionConfig.selectedValues.length
+                          : 0)
+                      }
                       className="py-12 text-center text-black dark:text-white"
                     >
                       No data available for the selected period
@@ -675,6 +735,16 @@ export default function BalanceSheetSection({
                             : r.amount || ""}
                         </span>
                       </td>
+                      {/* Dynamic dimension columns */}
+                      {hasDimensionColumns(dimensionConfig) &&
+                        dimensionConfig.selectedValues.map((dimValue) => (
+                          <td
+                            key={dimValue.id}
+                            className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0"
+                          >
+                            {r.dimensionAmounts?.[dimValue.id] || ""}
+                          </td>
+                        ))}
                     </tr>
                   ))
                 )}
@@ -687,7 +757,11 @@ export default function BalanceSheetSection({
   );
 }
 
-function buildRows(items: any[], accounts?: any[]): Row[] {
+function buildRows(
+  items: any[],
+  accounts?: any[],
+  dimensionConfig?: DimensionColumnConfig
+): Row[] {
   // Filter to just balance sheet items
   const balanceSheetItems = items.filter(
     (i) =>

@@ -11,7 +11,6 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
-import ReportColumnDropdown from "../ReportColumnDropdown";
 
 interface BalanceSheetSectionProps {
   canEdit?: boolean;
@@ -218,6 +217,7 @@ export default function BalanceSheetSection({
 
   // Get column configuration
   const dimensionConfig = getDimensionColumns("balanceSheet");
+  console.log("BalanceSheetSection dimensionConfig:", dimensionConfig);
 
   // Helper to get the current period key in the format stored in the data
   const getCurrentPeriodKey = (period: SelectedPeriod): string => {
@@ -411,6 +411,29 @@ export default function BalanceSheetSection({
     setExpandedSections(initialExpandedSections);
   }, [initialExpandedSections]);
 
+  // Auto-expand all sections when dimension columns are configured
+  useEffect(() => {
+    if (hasDimensionColumns(dimensionConfig)) {
+      // Get all unique section IDs from the rows
+      const allSections = new Set<string>();
+      rowsToRender.forEach((row) => {
+        if (row.section) {
+          allSections.add(row.section);
+        }
+        if (row.parentId) {
+          allSections.add(row.parentId);
+        }
+      });
+
+      // Expand all sections
+      const expandedState: Record<string, boolean> = {};
+      allSections.forEach((sectionId) => {
+        expandedState[sectionId] = true;
+      });
+      setExpandedSections(expandedState);
+    }
+  }, [dimensionConfig, rowsToRender]);
+
   const toggleSection = (sectionId: string) => {
     setExpandedSections((prev) => ({
       ...prev,
@@ -465,9 +488,8 @@ export default function BalanceSheetSection({
 
   return (
     <div className="report-section h-full relative group">
-      {/* Column Configuration Dropdown */}
-      <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 opacity-0 hover:opacity-100 transition-opacity duration-200 group-hover:opacity-100">
-        <ReportColumnDropdown tableType="balanceSheet" />
+      <div className="flex items-center gap-3 pb-4">
+        <div className="text-2xl font-bold">Balance Sheet</div>
       </div>
 
       <EditableCard

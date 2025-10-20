@@ -7,6 +7,7 @@ import { Permissions } from "./types/permissions";
 import { useReportLogic } from "@/app/hooks/useReportLogic";
 import { usePDFGenerator } from "@/app/hooks/usePDFGenerator";
 import { useFinanceData } from "./contexts/FinanceDataContext";
+import { AnalysisFilterProvider } from "../board/contexts/AnalysisFilterContext";
 
 // Components
 import ReportHeader from "./components/ReportHeader";
@@ -57,7 +58,6 @@ interface FinanceReportViewProps {
   loggedIn?: boolean;
 }
 
-
 export default function FinanceReportView({
   permissions,
   initialPeriod,
@@ -80,11 +80,19 @@ export default function FinanceReportView({
   // Get the context setter to update financial data
   const { setFinancialData: setContextFinancialData } = useFinanceData();
 
-  console.log("initialPeriod inside FinanceReportView", initialPeriod, "type:", typeof initialPeriod, "line",78)
+  console.log(
+    "initialPeriod inside FinanceReportView",
+    initialPeriod,
+    "type:",
+    typeof initialPeriod,
+    "line",
+    78
+  );
 
   // Period state - initialized with prop
-  const [selectedPeriod, setSelectedPeriod] =
-    useState<SelectedPeriod | null>(initialPeriod);
+  const [selectedPeriod, setSelectedPeriod] = useState<SelectedPeriod | null>(
+    initialPeriod
+  );
 
   // Financial data state
   const [financialData, setFinancialData] = useState<FinancialData | null>(
@@ -184,9 +192,12 @@ export default function FinanceReportView({
         "[AutoSave] Event detail:",
         (event as CustomEvent | undefined)?.detail
       );
-      
+
       // Debug: Log the current blocks before auto-save
-      console.log("🔍 [AutoSave] Current blocks before saving:", reportData.blocks);
+      console.log(
+        "🔍 [AutoSave] Current blocks before saving:",
+        reportData.blocks
+      );
       console.log("🔍 [AutoSave] Blocks length:", reportData.blocks.length);
       console.log("🔍 [AutoSave] First block:", reportData.blocks[0]);
 
@@ -274,7 +285,9 @@ export default function FinanceReportView({
             } else if (Array.isArray(shareDetail.invitedUsers)) {
               // For invited users, we don't need to call permissions API for public toggle
               // The report visibility is handled elsewhere
-              console.log("[AutoSave] Report set to private mode with invited users");
+              console.log(
+                "[AutoSave] Report set to private mode with invited users"
+              );
 
               // Upsert each invitee
               await Promise.all(
@@ -468,7 +481,9 @@ export default function FinanceReportView({
   const { handleGeneratePDF: generatePDF, isGenerating } = usePDFGenerator(
     reportRef,
     blocksForPDF,
-    `${selectedPeriod?.viewMode || 'monthly'}-${selectedPeriod?.year || '2024'}`,
+    `${selectedPeriod?.viewMode || "monthly"}-${
+      selectedPeriod?.year || "2024"
+    }`,
     {
       companyName: companyName,
       reportTitle: reportData.title || "Financial Report",
@@ -965,7 +980,10 @@ export default function FinanceReportView({
         console.log("initialFinancialData 952", initialFinancialData);
         console.log("newPeriod 952", newPeriod);
 
-        const updatedPeriod = { ...selectedPeriod, ...newPeriod } as SelectedPeriod;
+        const updatedPeriod = {
+          ...selectedPeriod,
+          ...newPeriod,
+        } as SelectedPeriod;
         console.log("updatedPeriod 952", updatedPeriod);
         const currentPeriodKey = getCurrentPeriodKey(updatedPeriod);
         console.log("currentPeriodKey 952", currentPeriodKey);
@@ -1096,163 +1114,193 @@ export default function FinanceReportView({
   }, [isSaveDialogOpen]);
 
   return (
-    <div className="h-full flex flex-col">
-      {/* Downloading Indicator */}
-      <DownloadingIndicator isVisible={isGenerating} />
+    <AnalysisFilterProvider>
+      <div className="h-full flex flex-col">
+        {/* Downloading Indicator */}
+        <DownloadingIndicator isVisible={isGenerating} />
 
-      {/* Fixed Sidebars */}
-      {/* Mini Sidebar - Dynamic Position */}
+        {/* Fixed Sidebars */}
+        {/* Mini Sidebar - Dynamic Position */}
 
-      {loggedIn && (
-        <div
-          className="fixed  mt-10 left-0 bottom-0 z-30 w-16 bg-muted border-r border-border transition-all duration-200"
-          style={{ top: isScrolled ? "0px" : "calc(100px + 80px)" }}
-        >
-          <MiniSidebar
-            onCategorySelect={handleCategorySelect}
-            isMainSidebarOpen={isSidebarVisible}
-            selectedCategory={selectedCategory}
-          />
-        </div>
-      )}
-
-      {/* Main Sidebar - Dynamic Position Overlay */}
-      {isSidebarVisible && (
-        <div
-          className="fixed left-16 bottom-0 z-50 w-80 bg-white border-r border-border shadow-lg transition-all duration-200"
-          style={{ top: isScrolled ? "0px" : "calc(100px + 80px)" }}
-        >
-          <ReportSidebar
-            onAddBlock={handleAddBlock}
-            isOpen={isSidebarVisible}
-            onClose={handleCloseSidebar}
-            selectedCategory={selectedCategory}
-          />
-        </div>
-      )}
-
-      {/* Content Area */}
-      <div
-        className="flex-1 overflow-auto relative"
-        style={{ marginLeft: "64px" }}
-      >
-        {/* Main Content - Full Width */}
-        <div className="flex-1 bg-secondary relative">
-          {  isSidebarVisible && (
-            <div
-              className="absolute inset-0 bg-black bg-opacity-15 z-40"
-              onClick={handleCloseSidebar}
+        {loggedIn && (
+          <div
+            className="fixed  mt-10 left-0 bottom-0 z-30 w-16 bg-muted border-r border-border transition-all duration-200"
+            style={{ top: isScrolled ? "0px" : "calc(100px + 80px)" }}
+          >
+            <MiniSidebar
+              onCategorySelect={handleCategorySelect}
+              isMainSidebarOpen={isSidebarVisible}
+              selectedCategory={selectedCategory}
             />
-          )}
+          </div>
+        )}
 
-          {/* Error State for Invalid Dates */}
-          {dateError && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 m-6 mb-0">
-              <div className="flex items-center">
-                <div className="w-4 h-4 text-red-500 mr-3">⚠</div>
-                <span className="text-red-700 font-medium">
-                  Invalid Date Selection
-                </span>
+        {/* Main Sidebar - Dynamic Position Overlay */}
+        {isSidebarVisible && (
+          <div
+            className="fixed left-16 bottom-0 z-50 w-80 bg-white border-r border-border shadow-lg transition-all duration-200"
+            style={{ top: isScrolled ? "0px" : "calc(100px + 80px)" }}
+          >
+            <ReportSidebar
+              onAddBlock={handleAddBlock}
+              isOpen={isSidebarVisible}
+              onClose={handleCloseSidebar}
+              selectedCategory={selectedCategory}
+            />
+          </div>
+        )}
+
+        {/* Content Area */}
+        <div
+          className="flex-1 overflow-auto relative"
+          style={{ marginLeft: "64px" }}
+        >
+          {/* Main Content - Full Width */}
+          <div className="flex-1 bg-secondary relative">
+            {isSidebarVisible && (
+              <div
+                className="absolute inset-0 bg-black bg-opacity-15 z-40"
+                onClick={handleCloseSidebar}
+              />
+            )}
+
+            {/* Error State for Invalid Dates */}
+            {dateError && (
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 m-6 mb-0">
+                <div className="flex items-center">
+                  <div className="w-4 h-4 text-red-500 mr-3">⚠</div>
+                  <span className="text-red-700 font-medium">
+                    Invalid Date Selection
+                  </span>
+                </div>
+                <p className="text-red-600 dark:text-red-400 mt-2">
+                  {dateError}
+                </p>
               </div>
-              <p className="text-red-600 dark:text-red-400 mt-2">{dateError}</p>
-            </div>
-          )}
+            )}
 
-          {/* Loading State for Financial Data */}
-          {isLoadingFinancialData && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 m-6 mb-0">
-              <div className="flex items-center">
-                <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mr-3"></div>
-                <span className="text-blue-700 font-medium">
-                  Loading financial data...
-                </span>
+            {/* Loading State for Financial Data */}
+            {isLoadingFinancialData && (
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 m-6 mb-0">
+                <div className="flex items-center">
+                  <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mr-3"></div>
+                  <span className="text-blue-700 font-medium">
+                    Loading financial data...
+                  </span>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Report Content - Full Width */}
-          <div className="p-6">
-            <div
-              ref={reportRef}
-              className="report-container bg-card rounded-lg shadow-lg border border-border space-y-8 w-full"
-              style={{
-                fontSize: "18px", // Base font size increase
-                padding: "20mm", // A4 document margins
-                minHeight: "calc(100vh - 200px)", // Ensure it takes good height
-              }}
-            >
-              <div ref={reportContainerRef}>
-                {/* Title Section - keeping this outside the editable canvas */}
-                <ReportTitleSection
-                  permissions={permissions}
-                  loggedIn={loggedIn}
-                  reportData={reportData}
-                  onContentChange={handleContentChange}
-                  selectedPeriod={selectedPeriod}
-                  onPeriodChange={handlePeriodChange}
-                  preloadedFinancialData={initialFinancialData}
-                  dateRange={dateRange}
-                />
+            {/* Report Content - Full Width */}
+            <div className="p-6">
+              <div
+                ref={reportRef}
+                className="report-container bg-card rounded-lg shadow-lg border border-border space-y-8 w-full"
+                style={{
+                  fontSize: "18px", // Base font size increase
+                  padding: "20mm", // A4 document margins
+                  minHeight: "calc(100vh - 200px)", // Ensure it takes good height
+                }}
+              >
+                <div ref={reportContainerRef}>
+                  {/* Title Section - keeping this outside the editable canvas */}
+                  <ReportTitleSection
+                    permissions={permissions}
+                    loggedIn={loggedIn}
+                    reportData={reportData}
+                    onContentChange={handleContentChange}
+                    selectedPeriod={selectedPeriod}
+                    onPeriodChange={handlePeriodChange}
+                    preloadedFinancialData={initialFinancialData}
+                    dateRange={dateRange}
+                  />
 
-                <Separator className="my-8" />
+                  <Separator className="my-8" />
 
-                {/* Freeform Block Editor - replaces all section components */}
-                <BlockEditor
-                  permissions={permissions}
-                  loggedIn={loggedIn}
-                  blocks={blocksToUse}
-                  onChange={handleBlockUpdate}
-                  reportData={reportData}
-                  onContentChange={
-                    handleContentChange as (
-                      field: string,
-                      value: string
-                    ) => void
-                  }
-                  onTableDataChange={handleTableDataChange}
-                  onTableHeaderChange={handleTableHeaderChange}
-                  financialData={financialData}
-                  chartData={chartData}
-                  selectedPeriod={selectedPeriod}
-                  onSetClickPosition={setLastClickPosition}
-                />
+                  {/* Freeform Block Editor - replaces all section components */}
+                  <BlockEditor
+                    permissions={permissions}
+                    loggedIn={loggedIn}
+                    blocks={blocksToUse}
+                    onChange={handleBlockUpdate}
+                    reportData={reportData}
+                    onContentChange={
+                      handleContentChange as (
+                        field: string,
+                        value: string
+                      ) => void
+                    }
+                    onTableDataChange={handleTableDataChange}
+                    onTableHeaderChange={handleTableHeaderChange}
+                    financialData={financialData}
+                    chartData={chartData}
+                    selectedPeriod={selectedPeriod}
+                    onSetClickPosition={setLastClickPosition}
+                  />
+                </div>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Save Report Dialog */}
+        <SaveReportDialog
+          isOpen={isSaveDialogOpen}
+          onClose={handleCloseSaveDialog}
+          onSaveSuccess={handleSaveSuccess}
+          blocks={reportData.blocks}
+          reportConfig={{
+            title: reportData.title,
+            subtitle: reportData.subtitle,
+            description: reportData.executiveSummary,
+            header: (reportData as any).headerSettings,
+          }}
+          periodConfig={selectedPeriod}
+          userId={userId}
+          existingReport={currentSavedReport}
+          isUpdating={!isNewReport && currentSavedReport !== null}
+        />
+
+        {/* Debug: Show what blocks are being passed to save dialog */}
+        {isSaveDialogOpen && (
+          <div className="fixed top-4 right-4 bg-yellow-100 border border-yellow-400 p-4 rounded-lg z-50 max-w-md">
+            <h3 className="font-bold text-yellow-800 dark:text-yellow-300">
+              Debug: Blocks being saved
+            </h3>
+            <p className="text-sm text-yellow-700">
+              Total blocks: {reportData.blocks.length}
+            </p>
+            <p className="text-sm text-yellow-700">
+              First block type: {reportData.blocks[0]?.type}
+            </p>
+            <p className="text-sm text-yellow-700">
+              Has executiveSummary items:{" "}
+              {reportData.blocks.find((b) => b.type === "executiveSummary")
+                ?.items?.length || 0}
+            </p>
+            <p className="text-sm text-yellow-700">
+              Has kpiResults items:{" "}
+              {reportData.blocks.find((b) => b.type === "kpiResults")?.items
+                ?.length || 0}
+            </p>
+            <p className="text-sm text-yellow-700">
+              Has incomeStatement financialData:{" "}
+              {reportData.blocks.find((b) => b.type === "incomeStatement")
+                ?.financialData?.length || 0}
+            </p>
+            <p className="text-sm text-yellow-700">
+              Has balanceSheet financialData:{" "}
+              {reportData.blocks.find((b) => b.type === "balanceSheet")
+                ?.financialData?.length || 0}
+            </p>
+            <p className="text-sm text-yellow-700">
+              Has cashFlow financialData:{" "}
+              {reportData.blocks.find((b) => b.type === "cashFlow")
+                ?.financialData?.length || 0}
+            </p>
+          </div>
+        )}
       </div>
-
-      {/* Save Report Dialog */}
-      <SaveReportDialog
-        isOpen={isSaveDialogOpen}
-        onClose={handleCloseSaveDialog}
-        onSaveSuccess={handleSaveSuccess}
-        blocks={reportData.blocks}
-        reportConfig={{
-          title: reportData.title,
-          subtitle: reportData.subtitle,
-          description: reportData.executiveSummary,
-          header: (reportData as any).headerSettings,
-        }}
-        periodConfig={selectedPeriod}
-        userId={userId}
-        existingReport={currentSavedReport}
-        isUpdating={!isNewReport && currentSavedReport !== null}
-      />
-
-      {/* Debug: Show what blocks are being passed to save dialog */}
-      {isSaveDialogOpen && (
-        <div className="fixed top-4 right-4 bg-yellow-100 border border-yellow-400 p-4 rounded-lg z-50 max-w-md">
-          <h3 className="font-bold text-yellow-800 dark:text-yellow-300">Debug: Blocks being saved</h3>
-          <p className="text-sm text-yellow-700">Total blocks: {reportData.blocks.length}</p>
-          <p className="text-sm text-yellow-700">First block type: {reportData.blocks[0]?.type}</p>
-          <p className="text-sm text-yellow-700">Has executiveSummary items: {reportData.blocks.find(b => b.type === 'executiveSummary')?.items?.length || 0}</p>
-          <p className="text-sm text-yellow-700">Has kpiResults items: {reportData.blocks.find(b => b.type === 'kpiResults')?.items?.length || 0}</p>
-          <p className="text-sm text-yellow-700">Has incomeStatement financialData: {reportData.blocks.find(b => b.type === 'incomeStatement')?.financialData?.length || 0}</p>
-          <p className="text-sm text-yellow-700">Has balanceSheet financialData: {reportData.blocks.find(b => b.type === 'balanceSheet')?.financialData?.length || 0}</p>
-          <p className="text-sm text-yellow-700">Has cashFlow financialData: {reportData.blocks.find(b => b.type === 'cashFlow')?.financialData?.length || 0}</p>
-        </div>
-      )}
-    </div>
+    </AnalysisFilterProvider>
   );
 }
