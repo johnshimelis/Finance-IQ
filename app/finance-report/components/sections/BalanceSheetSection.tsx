@@ -468,6 +468,7 @@ export default function BalanceSheetSection({
       <div className="flex items-center gap-3 pb-4">
         <div className="text-2xl font-bold">Balance Sheet</div>
         <ColumnConfigDropdown tableType="balanceSheet" />
+        <FeedbackButton feedbackType="general" iconOnly={true} />
       </div>
 
       <EditableCard

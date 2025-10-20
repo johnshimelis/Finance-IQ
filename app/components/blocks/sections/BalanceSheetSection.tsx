@@ -588,18 +588,13 @@ export default function BalanceSheetSection({
           : "report-section h-full"
       }
     >
-      {/* Feedback Button - positioned absolutely in top right, visible on hover */}
-      {mode === "standalone" && (
-        <div className="absolute top-20 right-16 z-10 max-w-[calc(100%-2rem)] flex items-center gap-3 opacity-0 hover:opacity-100 transition-opacity duration-200 group-hover:opacity-100">
-          <FeedbackButton feedbackType="general" iconOnly={true} />
-        </div>
-      )}
       {/* Header - different for block vs standalone mode */}
       {mode === "standalone" && showExportButtons ? (
         <div className="flex justify-between items-center px-2 py-6 border-b">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold tracking-tight">BALANCE SHEET</h1>
             <ColumnConfigDropdown tableType="balanceSheet" />
+            <FeedbackButton feedbackType="general" iconOnly={true} />
           </div>
           <div className="flex items-center space-x-3">
             <select
@@ -637,6 +632,7 @@ export default function BalanceSheetSection({
               </div>
             )}
             <ColumnConfigDropdown tableType="balanceSheet" />
+            <FeedbackButton feedbackType="general" iconOnly={true} />
           </div>
           {canEdit ? (
             <EditableContent

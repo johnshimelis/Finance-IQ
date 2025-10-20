@@ -415,6 +415,7 @@ export default function IncomeStatementSection({
       <div className="flex items-center gap-3 pb-4">
         <div className="text-2xl font-bold">Income Statement</div>
         <ColumnConfigDropdown tableType="incomeStatement" />
+        <FeedbackButton feedbackType="general" iconOnly={true} />
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-foreground dark:text-foreground">

@@ -512,12 +512,6 @@ export default function IncomeStatementSection({
 
   return (
     <div className={`w-full relative group ${className}`}>
-      {/* Feedback Button - positioned absolutely in top right, visible on hover */}
-      {mode === "standalone" && (
-        <div className="absolute top-4 right-16 z-10 max-w-[calc(100%-2rem)] flex items-center gap-3 opacity-0 hover:opacity-100 transition-opacity duration-200 group-hover:opacity-100">
-          <FeedbackButton feedbackType="general" iconOnly={true} />
-        </div>
-      )}
       {/* Header - different for block vs standalone mode */}
       {mode === "standalone" && showExportButtons ? (
         <div className="flex justify-between items-center px-2 py-6 border-b">
@@ -526,6 +520,7 @@ export default function IncomeStatementSection({
               INCOME STATEMENT
             </h1>
             <ColumnConfigDropdown tableType="incomeStatement" />
+            <FeedbackButton feedbackType="general" iconOnly={true} />
           </div>
           <div className="flex items-center space-x-3">
             <select
@@ -563,6 +558,7 @@ export default function IncomeStatementSection({
               </div>
             )}
             <ColumnConfigDropdown tableType="incomeStatement" />
+            <FeedbackButton feedbackType="general" iconOnly={true} />
           </div>
           {canEdit ? (
             <EditableContent
