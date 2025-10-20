@@ -20,6 +20,18 @@ interface Account {
   parent_account?: string;
 }
 
+// Column configuration types
+export interface DimensionColumnConfig {
+  dimensionType:
+    | "accounts"
+    | "classes"
+    | "departments"
+    | "locations"
+    | "subsidiaries"
+    | null;
+  selectedValues: { id: string; name: string }[];
+}
+
 interface FinancialDataItem {
   account_id?: string;
   account_name?: string;
@@ -46,6 +58,25 @@ interface FinanceDataContextType {
   refreshAccountsData: () => void;
   parentAccountMap: Record<string, Account[]>;
   accountsById: Record<string, Account>;
+  // Column configuration
+  columnSelections: {
+    balanceSheet: { dimensionColumns: DimensionColumnConfig };
+    incomeStatement: { dimensionColumns: DimensionColumnConfig };
+  };
+  setDimensionColumnType: (
+    tableType: "balanceSheet" | "incomeStatement",
+    dimensionType: string | null
+  ) => void;
+  setDimensionColumnValues: (
+    tableType: "balanceSheet" | "incomeStatement",
+    values: { id: string; name: string }[]
+  ) => void;
+  clearDimensionColumns: (
+    tableType: "balanceSheet" | "incomeStatement"
+  ) => void;
+  getDimensionColumns: (
+    tableType: "balanceSheet" | "incomeStatement"
+  ) => DimensionColumnConfig;
 }
 
 // Create the context with default values
@@ -61,6 +92,19 @@ const FinanceDataContext = createContext<FinanceDataContextType>({
   refreshAccountsData: () => {},
   parentAccountMap: {},
   accountsById: {},
+  // Column configuration defaults
+  columnSelections: {
+    balanceSheet: {
+      dimensionColumns: { dimensionType: null, selectedValues: [] },
+    },
+    incomeStatement: {
+      dimensionColumns: { dimensionType: null, selectedValues: [] },
+    },
+  },
+  setDimensionColumnType: () => {},
+  setDimensionColumnValues: () => {},
+  clearDimensionColumns: () => {},
+  getDimensionColumns: () => ({ dimensionType: null, selectedValues: [] }),
 });
 
 // Provider component
@@ -89,6 +133,22 @@ export function FinanceDataProvider({
     Record<string, Account[]>
   >({});
   const [accountsById, setAccountsById] = useState<Record<string, Account>>({});
+
+  // Column configuration state
+  const [columnSelections, setColumnSelections] = useState({
+    balanceSheet: {
+      dimensionColumns: {
+        dimensionType: null,
+        selectedValues: [],
+      } as DimensionColumnConfig,
+    },
+    incomeStatement: {
+      dimensionColumns: {
+        dimensionType: null,
+        selectedValues: [],
+      } as DimensionColumnConfig,
+    },
+  });
 
   // Use the data fetch hook for accounts data
   const {
@@ -176,7 +236,9 @@ export function FinanceDataProvider({
       console.log("Updated financial data with account information");
     } else if (initialFinancialData && Object.keys(accountsById).length === 0) {
       // Fallback: Set financial data directly if no accounts data available (for chatbot context)
-      console.log("Setting initial financial data directly (no accounts data available)");
+      console.log(
+        "Setting initial financial data directly (no accounts data available)"
+      );
       setFinancialData(initialFinancialData);
     }
   }, [initialFinancialData, accountsById]);
@@ -210,6 +272,90 @@ export function FinanceDataProvider({
     }
   }, [accountsData, selectedInstance]);
 
+  // Column configuration functions
+  const setDimensionColumnType = (
+    tableType: "balanceSheet" | "incomeStatement",
+    dimensionType: string | null
+  ) => {
+    console.log("Dashboard FinanceDataContext setDimensionColumnType called:", {
+      tableType,
+      dimensionType,
+    });
+    setColumnSelections((prev) => {
+      const newState = {
+        ...prev,
+        [tableType]: {
+          ...prev[tableType],
+          dimensionColumns: {
+            ...prev[tableType].dimensionColumns,
+            dimensionType: dimensionType as any,
+          },
+        },
+      };
+      console.log(
+        "Dashboard FinanceDataContext setDimensionColumnType new state:",
+        newState
+      );
+      return newState;
+    });
+  };
+
+  const setDimensionColumnValues = (
+    tableType: "balanceSheet" | "incomeStatement",
+    values: { id: string; name: string }[]
+  ) => {
+    console.log(
+      "Dashboard FinanceDataContext setDimensionColumnValues called:",
+      { tableType, values }
+    );
+    setColumnSelections((prev) => {
+      const newState = {
+        ...prev,
+        [tableType]: {
+          ...prev[tableType],
+          dimensionColumns: {
+            ...prev[tableType].dimensionColumns,
+            selectedValues: values,
+          },
+        },
+      };
+      console.log(
+        "Dashboard FinanceDataContext setDimensionColumnValues new state:",
+        newState
+      );
+      return newState;
+    });
+  };
+
+  const clearDimensionColumns = (
+    tableType: "balanceSheet" | "incomeStatement"
+  ) => {
+    console.log(
+      "Dashboard FinanceDataContext clearDimensionColumns called for",
+      tableType
+    );
+    setColumnSelections((prev) => ({
+      ...prev,
+      [tableType]: {
+        ...prev[tableType],
+        dimensionColumns: { dimensionType: null, selectedValues: [] },
+      },
+    }));
+  };
+
+  const getDimensionColumns = (
+    tableType: "balanceSheet" | "incomeStatement"
+  ): DimensionColumnConfig => {
+    const result = columnSelections[tableType].dimensionColumns;
+    console.log(
+      "Dashboard FinanceDataContext getDimensionColumns called for",
+      tableType,
+      "returning:",
+      result
+    );
+    return result;
+  };
+
   return (
     <FinanceDataContext.Provider
       value={{
@@ -224,6 +370,12 @@ export function FinanceDataProvider({
         refreshAccountsData,
         parentAccountMap,
         accountsById,
+        // Column configuration
+        columnSelections,
+        setDimensionColumnType,
+        setDimensionColumnValues,
+        clearDimensionColumns,
+        getDimensionColumns,
       }}
     >
       {children}

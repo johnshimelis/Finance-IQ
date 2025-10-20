@@ -351,16 +351,27 @@ export function FinanceDataProvider({
       tableType: "balanceSheet" | "incomeStatement",
       dimensionType: string | null
     ) => {
-      setColumnSelections((prev) => ({
-        ...prev,
-        [tableType]: {
-          ...prev[tableType],
-          dimensionColumns: {
-            ...prev[tableType].dimensionColumns,
-            dimensionType: dimensionType as any,
+      console.log("FinanceDataContext setDimensionColumnType called:", {
+        tableType,
+        dimensionType,
+      });
+      setColumnSelections((prev) => {
+        const newState = {
+          ...prev,
+          [tableType]: {
+            ...prev[tableType],
+            dimensionColumns: {
+              ...prev[tableType].dimensionColumns,
+              dimensionType: dimensionType as any,
+            },
           },
-        },
-      }));
+        };
+        console.log(
+          "FinanceDataContext setDimensionColumnType new state:",
+          newState
+        );
+        return newState;
+      });
     },
     []
   );
@@ -370,16 +381,27 @@ export function FinanceDataProvider({
       tableType: "balanceSheet" | "incomeStatement",
       values: { id: string; name: string }[]
     ) => {
-      setColumnSelections((prev) => ({
-        ...prev,
-        [tableType]: {
-          ...prev[tableType],
-          dimensionColumns: {
-            ...prev[tableType].dimensionColumns,
-            selectedValues: values,
+      console.log("FinanceDataContext setDimensionColumnValues called:", {
+        tableType,
+        values,
+      });
+      setColumnSelections((prev) => {
+        const newState = {
+          ...prev,
+          [tableType]: {
+            ...prev[tableType],
+            dimensionColumns: {
+              ...prev[tableType].dimensionColumns,
+              selectedValues: values,
+            },
           },
-        },
-      }));
+        };
+        console.log(
+          "FinanceDataContext setDimensionColumnValues new state:",
+          newState
+        );
+        return newState;
+      });
     },
     []
   );
@@ -402,7 +424,14 @@ export function FinanceDataProvider({
 
   const getDimensionColumns = useCallback(
     (tableType: "balanceSheet" | "incomeStatement"): DimensionColumnConfig => {
-      return columnSelections[tableType].dimensionColumns;
+      const result = columnSelections[tableType].dimensionColumns;
+      console.log(
+        "FinanceDataContext getDimensionColumns called for",
+        tableType,
+        "returning:",
+        result
+      );
+      return result;
     },
     [columnSelections]
   );

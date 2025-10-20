@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 interface ColumnConfigDropdownProps {
   tableType: "incomeStatement" | "balanceSheet" | "cashFlow" | "kpiDashboard";
   className?: string;
+  forceOpen?: boolean;
 }
 
 interface DimensionRowProps {
@@ -246,6 +247,7 @@ function DimensionRow({
 export default function ColumnConfigDropdown({
   tableType,
   className = "",
+  forceOpen = false,
 }: ColumnConfigDropdownProps) {
   const {
     columnSelections,
@@ -255,13 +257,18 @@ export default function ColumnConfigDropdown({
     getDimensionColumns,
   } = useAnalysisFilter();
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(forceOpen);
   const [stagedDimensionColumns, setStagedDimensionColumns] =
     useState<DimensionColumnConfig>({
       dimensionType: null,
       selectedValues: [],
     });
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Update isOpen when forceOpen changes
+  useEffect(() => {
+    setIsOpen(forceOpen);
+  }, [forceOpen]);
 
   const dimensionColumns = columnSelections[tableType].dimensionColumns;
 

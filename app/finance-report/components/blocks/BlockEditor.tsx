@@ -67,6 +67,9 @@ import GridFinancialAnalysisBlockComponent from "./GridFinancialAnalysisBlockCom
 import GridMediaBlockComponent from "./GridMediaBlockComponent";
 import { Button } from "@/components/ui/button";
 import { FeedbackButton } from "@/components/ui/feedback-button";
+import { Settings, X } from "lucide-react";
+import FinanceReportColumnConfigDropdown from "@/app/dashboard/board/components/FinanceReportColumnConfigDropdown";
+import { createPortal } from "react-dom";
 import ResizableBlockWrapper from "./ResizableBlockWrapper";
 import PageBreakBlockComponent from "./PageBreakBlockComponent";
 import MediaBlockComponent from "./MediaBlockComponent";
@@ -711,6 +714,9 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
       left: 0,
     });
     const [openEditSidebar, setOpenEditSidebar] = useState<string | null>(null);
+    const [openColumnConfigDrawer, setOpenColumnConfigDrawer] = useState<
+      string | null
+    >(null);
     const [showResizeTools, setShowResizeTools] = useState(true);
     const [deleteConfirmation, setDeleteConfirmation] = useState<{
       isOpen: boolean;
@@ -2650,6 +2656,72 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
       setOpenEditSidebar(isOpen ? blockId : null);
     };
 
+    // Handle column config drawer
+    const handleColumnConfigDrawerChange = (
+      blockId: string,
+      isOpen: boolean
+    ) => {
+      setOpenColumnConfigDrawer(isOpen ? blockId : null);
+    };
+
+    // Function to render column config drawer
+    const renderColumnConfigDrawer = () => {
+      if (!openColumnConfigDrawer) return null;
+
+      const block = blocks.find((b) => b.id === openColumnConfigDrawer);
+      if (
+        !block ||
+        (block.type !== "incomeStatement" && block.type !== "balanceSheet")
+      )
+        return null;
+
+      return createPortal(
+        <>
+          {/* Backdrop overlay */}
+          <div
+            className="fixed inset-0 bg-black bg-opacity-25 z-40"
+            onClick={() => handleColumnConfigDrawerChange(block.id, false)}
+          />
+
+          {/* Right Drawer - Full height of the page */}
+          <div
+            className="fixed top-0 right-0 h-full w-[400px] bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+              <h2 className="text-base font-semibold text-foreground">
+                Column Configuration
+              </h2>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleColumnConfigDrawerChange(block.id, false)}
+                className="h-8 w-8 p-0"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto p-6">
+              <FinanceReportColumnConfigDropdown
+                tableType={
+                  block.type === "incomeStatement"
+                    ? "incomeStatement"
+                    : "balanceSheet"
+                }
+                className="w-full"
+                forceOpen={true}
+                onApply={() => handleColumnConfigDrawerChange(block.id, false)}
+              />
+            </div>
+          </div>
+        </>,
+        document.body
+      );
+    };
+
     // Render individual block with proper grid wrapper
     // Pure block content renderer for grid layout
     const renderBlockContent = (block: Block) => {
@@ -3462,6 +3534,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                           />
                         </div>
                       </div>
+
                       {/* Edit and Delete Controls */}
                       {loggedIn && canEdit && (
                         <div className="flex items-center space-x-1 border-l border-border pl-1">
@@ -3508,6 +3581,33 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                             <Trash2 className="h-3 w-3" />
                           </Button>
                         </div>
+                      )}
+
+                      {/* Column Config for Income Statement and Balance Sheet */}
+                      {(block.type === "incomeStatement" ||
+                        block.type === "balanceSheet") && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            e.nativeEvent.stopImmediatePropagation();
+                            handleColumnConfigDrawerChange(
+                              block.id,
+                              !openColumnConfigDrawer ||
+                                openColumnConfigDrawer !== block.id
+                            );
+                          }}
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                          }}
+                          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                          title="Column Configuration"
+                        >
+                          <Settings className="h-3 w-3" />
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -3621,6 +3721,9 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             </div>
           </div>
         )}
+
+        {/* Column Config Drawer */}
+        {renderColumnConfigDrawer()}
       </div>
     );
   }

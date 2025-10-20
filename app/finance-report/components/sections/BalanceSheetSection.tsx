@@ -11,7 +11,8 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
-import ColumnConfigDropdown from "@/app/dashboard/board/components/ColumnConfigDropdown";
+import FinanceReportColumnConfigDropdown from "@/app/dashboard/board/components/FinanceReportColumnConfigDropdown";
+import { FeedbackButton } from "@/components/ui/feedback-button";
 
 interface BalanceSheetSectionProps {
   canEdit?: boolean;
@@ -218,6 +219,7 @@ export default function BalanceSheetSection({
 
   // Get column configuration
   const dimensionConfig = getDimensionColumns("balanceSheet");
+  console.log("BalanceSheetSection dimensionConfig:", dimensionConfig);
 
   // Helper to get the current period key in the format stored in the data
   const getCurrentPeriodKey = (period: SelectedPeriod): string => {
@@ -467,7 +469,7 @@ export default function BalanceSheetSection({
     <div className="report-section h-full relative group">
       <div className="flex items-center gap-3 pb-4">
         <div className="text-2xl font-bold">Balance Sheet</div>
-        <ColumnConfigDropdown tableType="balanceSheet" />
+        <FinanceReportColumnConfigDropdown tableType="balanceSheet" />
         <FeedbackButton feedbackType="general" iconOnly={true} />
       </div>
 

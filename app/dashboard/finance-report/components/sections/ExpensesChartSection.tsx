@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { useFinanceData } from "@/app/finance-report/contexts/FinanceDataContext";
+import { useFinanceData } from "../../contexts/FinanceDataContext";
 import ChartComponent from "@/components/chart-component";
 import { formatCurrency } from "@/lib/utils";
 import { type SelectedPeriod } from "../../utils/financialDataService";
@@ -463,9 +463,7 @@ export default function ExpensesChartSection({
               <div className="text-2xl font-bold text-orange-600">
                 {summaryStats.expensesPercentage.toFixed(1)}%
               </div>
-              <div className="text-sm text-muted-foreground">
-                % of Revenue
-              </div>
+              <div className="text-sm text-muted-foreground">% of Revenue</div>
             </div>
           </div>
         )}
@@ -494,9 +492,7 @@ export default function ExpensesChartSection({
                   className="w-3 h-3 rounded-full"
                   style={{ backgroundColor: metric.color }}
                 />
-                <span className="text-sm text-foreground">
-                  {metric.label}
-                </span>
+                <span className="text-sm text-foreground">{metric.label}</span>
               </div>
             ))}
           </div>

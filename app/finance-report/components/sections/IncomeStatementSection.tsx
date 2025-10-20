@@ -13,7 +13,8 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
-import ColumnConfigDropdown from "@/app/dashboard/board/components/ColumnConfigDropdown";
+import FinanceReportColumnConfigDropdown from "@/app/dashboard/board/components/FinanceReportColumnConfigDropdown";
+import { FeedbackButton } from "@/components/ui/feedback-button";
 
 interface IncomeStatementSectionProps {
   canEdit?: boolean;
@@ -414,7 +415,7 @@ export default function IncomeStatementSection({
     <div className="w-full relative group">
       <div className="flex items-center gap-3 pb-4">
         <div className="text-2xl font-bold">Income Statement</div>
-        <ColumnConfigDropdown tableType="incomeStatement" />
+        <FinanceReportColumnConfigDropdown tableType="incomeStatement" />
         <FeedbackButton feedbackType="general" iconOnly={true} />
       </div>
       <div className="overflow-x-auto">

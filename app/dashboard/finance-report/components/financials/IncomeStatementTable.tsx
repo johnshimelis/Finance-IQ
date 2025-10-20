@@ -9,7 +9,7 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
 } from "@heroicons/react/24/outline";
-import { useFinanceData } from "@/app/finance-report/contexts/FinanceDataContext";
+import { useFinanceData } from "../../contexts/FinanceDataContext";
 
 interface IncomeStatementTableProps {
   periodKey?: string; // The period key to use, e.g. "january-2023"
