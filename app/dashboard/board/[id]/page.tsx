@@ -25,6 +25,7 @@ import { SavedBoard } from "@/app/api/saved-boards/route";
 import { blockOptions } from "../../shared/blockOptions";
 import { dashboardTemplates } from "../../shared/dashboardTemplates";
 import { DashboardFilterProvider } from "../contexts/DashboardFilterContext";
+import { AnalysisFilterProvider } from "../contexts/AnalysisFilterContext";
 import DashboardMetadataSidebar from "../components/DashboardMetadataSidebar";
 import RequestEditAccessModal from "@/components/RequestEditAccessModal";
 import OwnerNotificationPanel from "@/components/OwnerNotificationPanel";
@@ -56,6 +57,65 @@ export default function IndividualDashboardPage() {
 
   // Check if current user is the board owner
   const isOwner = user && dashboard && user.id === dashboard.user_id;
+
+  // Transform dashboard.columns format for AnalysisFilterProvider
+  const transformColumnsForProvider = (columns: any) => {
+    if (!columns) return undefined;
+
+    return {
+      incomeStatement: {
+        baseColumns: {
+          account_name: true,
+          amount: true,
+          previous_amount: true,
+          variance: true,
+          variance_percent: true,
+        },
+        dimensionColumns: columns.incomeStatement?.dimensionColumns || {
+          dimensionType: null,
+          selectedValues: [],
+        },
+      },
+      balanceSheet: {
+        baseColumns: {
+          account_name: true,
+          amount: true,
+          previous_amount: true,
+          variance: true,
+          variance_percent: true,
+        },
+        dimensionColumns: columns.balanceSheet?.dimensionColumns || {
+          dimensionType: null,
+          selectedValues: [],
+        },
+      },
+      cashFlow: {
+        baseColumns: {
+          account_name: true,
+          amount: true,
+          previous_amount: true,
+          variance: true,
+          variance_percent: true,
+        },
+        dimensionColumns: columns.cashFlow?.dimensionColumns || {
+          dimensionType: null,
+          selectedValues: [],
+        },
+      },
+      kpiDashboard: {
+        baseColumns: {
+          name: true,
+          result: true,
+          status: true,
+          direction: true,
+        },
+        dimensionColumns: columns.kpiDashboard?.dimensionColumns || {
+          dimensionType: null,
+          selectedValues: [],
+        },
+      },
+    };
+  };
 
   const router = useRouter();
   const params = useParams();
@@ -1552,35 +1612,41 @@ export default function IndividualDashboardPage() {
                           boardInstanceId={dashboard.instance_id}
                           boardId={dashboard.id}
                         >
-                          <Board
-                            elements={dashboard.elements}
-                            periodConfig={dashboard.period_config}
-                            layoutConfig={dashboard.layout_config}
-                            isPublicView={isPublicView}
-                            onUnsavedChangesChange={setHasUnsavedChanges}
-                            isTemplate={isTemplate}
-                            templateData={templateData}
-                            dashboardData={dashboard}
-                            originalDashboardState={originalDashboardState}
-                            userPermissions={
-                              dashboard.user_permission
-                                ? {
-                                    can_edit:
-                                      dashboard.user_permission.can_edit,
-                                    can_view: true, // All users can view if they have access
-                                    can_duplicate:
-                                      dashboard.user_permission.can_duplicate,
-                                    can_share:
-                                      dashboard.user_permission.can_share,
-                                  }
-                                : {
-                                    can_edit: true, // Default to true if no permissions set
-                                    can_view: true,
-                                    can_duplicate: true,
-                                    can_share: true,
-                                  }
-                            }
-                          />
+                          <AnalysisFilterProvider
+                            initialColumns={transformColumnsForProvider(
+                              dashboard?.columns
+                            )}
+                          >
+                            <Board
+                              elements={dashboard.elements}
+                              periodConfig={dashboard.period_config}
+                              layoutConfig={dashboard.layout_config}
+                              isPublicView={isPublicView}
+                              onUnsavedChangesChange={setHasUnsavedChanges}
+                              isTemplate={isTemplate}
+                              templateData={templateData}
+                              dashboardData={dashboard}
+                              originalDashboardState={originalDashboardState}
+                              userPermissions={
+                                dashboard.user_permission
+                                  ? {
+                                      can_edit:
+                                        dashboard.user_permission.can_edit,
+                                      can_view: true, // All users can view if they have access
+                                      can_duplicate:
+                                        dashboard.user_permission.can_duplicate,
+                                      can_share:
+                                        dashboard.user_permission.can_share,
+                                    }
+                                  : {
+                                      can_edit: true, // Default to true if no permissions set
+                                      can_view: true,
+                                      can_duplicate: true,
+                                      can_share: true,
+                                    }
+                              }
+                            />
+                          </AnalysisFilterProvider>
                         </BoardFinanceProvider>
                       </div>
 

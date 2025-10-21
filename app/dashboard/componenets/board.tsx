@@ -75,6 +75,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useBoardFinanceContext } from "./BoardFinanceContext";
+import { useAnalysisFilter } from "../board/contexts/AnalysisFilterContext";
 import CommandPalette from "./CommandPalette";
 import { createClient } from "@/utils/supabase/client";
 import BoardBlockRenderer from "./BoardBlockRenderer";
@@ -775,6 +776,9 @@ export default function Board({
     selectedInstance,
   } = useBoardFinanceContext();
 
+  // Get column selections from AnalysisFilterContext
+  const { columnSelections } = useAnalysisFilter();
+
   const [elements, setElements] = useState<BoardElement[]>([]);
   const [selectedElement, setSelectedElement] = useState<string | null>(null);
   const [isAddingElement, setIsAddingElement] = useState(false);
@@ -1116,6 +1120,7 @@ export default function Board({
           resizeConfig,
         },
         instanceId: selectedInstance?.id || null,
+        columns: columnSelections,
       };
 
       // Handle demo mode - redirect to existing demo board instead of creating new one

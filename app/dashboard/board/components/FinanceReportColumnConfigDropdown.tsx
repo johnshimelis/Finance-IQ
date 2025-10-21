@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Settings, ChevronDown, Check } from "lucide-react";
 import {
-  useFinanceData,
+  useAnalysisFilter,
   type DimensionColumnConfig,
-} from "@/app/finance-report/contexts/FinanceDataContext";
+} from "@/app/dashboard/board/contexts/AnalysisFilterContext";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { createClient } from "@/utils/supabase/client";
 import { cn } from "@/lib/utils";
@@ -228,7 +228,7 @@ export default function FinanceReportColumnConfigDropdown({
     setDimensionColumnValues,
     clearDimensionColumns,
     getDimensionColumns,
-  } = useFinanceData();
+  } = useAnalysisFilter();
 
   const [isOpen, setIsOpen] = useState(forceOpen);
   const [stagedDimensionColumns, setStagedDimensionColumns] =
