@@ -287,8 +287,8 @@ export default function BalanceSheetSection({
         ) {
           const dimensionAmounts = calculateDimensionAmounts(
             getCurrentPeriodData,
-            row.accountType,
-            dimensionConfig
+            dimensionConfig,
+            row.label
           );
           return { ...row, dimensionAmounts };
         }

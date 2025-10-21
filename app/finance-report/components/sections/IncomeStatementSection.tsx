@@ -293,7 +293,8 @@ export default function IncomeStatementSection({
 
     // Calculate dimension amounts for each row if dimension columns are configured
     if (hasDimensionColumns(dimensionConfig)) {
-      return baseRows.map((row) => {
+      // First, calculate dimension amounts for detail rows
+      const rowsWithDimensions = baseRows.map((row) => {
         if (
           row.accountType &&
           !row.isSubheader &&
@@ -302,10 +303,53 @@ export default function IncomeStatementSection({
         ) {
           const dimensionAmounts = calculateDimensionAmounts(
             getCurrentPeriodData,
-            row.accountType,
-            dimensionConfig
+            dimensionConfig,
+            row.label
           );
           return { ...row, dimensionAmounts };
+        }
+        return row;
+      });
+
+      // Then, aggregate dimension amounts for section headers and totals
+      const sectionGroups: Record<string, Row[]> = {};
+      rowsWithDimensions.forEach((row) => {
+        if (row.section) {
+          if (!sectionGroups[row.section]) {
+            sectionGroups[row.section] = [];
+          }
+          sectionGroups[row.section].push(row);
+        }
+      });
+
+      // Calculate aggregated dimension amounts for each section
+      const sectionDimensionTotals: Record<string, Record<string, number>> = {};
+      Object.entries(sectionGroups).forEach(([sectionId, sectionRows]) => {
+        const sectionTotals: Record<string, number> = {};
+
+        // Sum dimension amounts from all detail rows in this section
+        sectionRows.forEach((row) => {
+          if (
+            row.dimensionAmounts &&
+            !row.isSubheader &&
+            !row.isTotal &&
+            !row.isNetTotal
+          ) {
+            Object.entries(row.dimensionAmounts).forEach(([dimId, amount]) => {
+              sectionTotals[dimId] =
+                (sectionTotals[dimId] || 0) + (amount || 0);
+            });
+          }
+        });
+
+        sectionDimensionTotals[sectionId] = sectionTotals;
+      });
+
+      // Update section headers and totals with aggregated dimension amounts
+      return rowsWithDimensions.map((row) => {
+        if (row.section && (row.isSubheader || row.isTotal)) {
+          const aggregatedAmounts = sectionDimensionTotals[row.section] || {};
+          return { ...row, dimensionAmounts: aggregatedAmounts };
         }
         return row;
       });
