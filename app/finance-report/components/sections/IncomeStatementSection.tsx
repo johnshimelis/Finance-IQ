@@ -351,26 +351,6 @@ export default function IncomeStatementSection({
       ? savedTableData // Use saved data if it exists
       : rows; // Fall back to calculated data
 
-  // Auto-expand all sections when dimension columns are configured
-  useEffect(() => {
-    if (hasDimensionColumns(dimensionConfig)) {
-      // Get all unique section IDs from the rows
-      const allSections = new Set<string>();
-      rowsToRender.forEach((row) => {
-        if (row.section) {
-          allSections.add(row.section);
-        }
-      });
-
-      // Expand all sections
-      const expandedState: Record<string, boolean> = {};
-      allSections.forEach((sectionId) => {
-        expandedState[sectionId] = true;
-      });
-      setExpandedSections(expandedState);
-    }
-  }, [dimensionConfig, rowsToRender]);
-
   // Visibility logic matching financials-table.tsx
   const isRowVisible = (row: Row) => {
     // Always show main section headers and totals that are not part of collapsible sections

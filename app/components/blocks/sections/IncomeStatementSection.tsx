@@ -389,26 +389,6 @@ export default function IncomeStatementSection({
       ? savedTableData // Use saved data if it exists
       : rows; // Fall back to calculated data
 
-  // Auto-expand all sections when dimension columns are configured
-  useEffect(() => {
-    if (hasDimensionColumnsActive) {
-      // Get all unique section IDs from the rows
-      const allSections = new Set<string>();
-      rowsToRender.forEach((row) => {
-        if (row.section) {
-          allSections.add(row.section);
-        }
-      });
-
-      // Expand all sections
-      const expandedState: Record<string, boolean> = {};
-      allSections.forEach((sectionId) => {
-        expandedState[sectionId] = true;
-      });
-      setExpandedSections(expandedState);
-    }
-  }, [hasDimensionColumnsActive, rowsToRender]);
-
   // Export functions (standalone mode only)
   const exportToCSV = () => {
     if (!rowsToRender.length) return alert("No data to export");

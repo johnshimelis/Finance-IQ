@@ -505,29 +505,6 @@ export default function BalanceSheetSection({
     setExpandedSections(initialExpandedSections);
   }, [initialExpandedSections]);
 
-  // Auto-expand all sections when dimension columns are configured
-  useEffect(() => {
-    if (hasDimensionColumnsActive) {
-      // Get all unique section IDs from the rows
-      const allSections = new Set<string>();
-      rowsToRender.forEach((row) => {
-        if (row.section) {
-          allSections.add(row.section);
-        }
-        if (row.parentId) {
-          allSections.add(row.parentId);
-        }
-      });
-
-      // Expand all sections
-      const expandedState: Record<string, boolean> = {};
-      allSections.forEach((sectionId) => {
-        expandedState[sectionId] = true;
-      });
-      setExpandedSections(expandedState);
-    }
-  }, [hasDimensionColumnsActive, rowsToRender]);
-
   const toggleSection = (sectionId: string) => {
     setExpandedSections((prev) => ({
       ...prev,
@@ -1811,6 +1788,53 @@ function buildRows(
     isNetTotal: true,
     level: 0,
   });
+
+  // Aggregate dimension amounts for top-level sections
+  if (dimensionConfig && hasDimensionColumns(dimensionConfig)) {
+    // Helper to aggregate dimension amounts for a section
+    const aggregateDimensionAmounts = (
+      sectionId: string
+    ): Record<string, number> => {
+      const aggregated: Record<string, number> = {};
+      rows.forEach((row) => {
+        if (row.section === sectionId && row.dimensionAmounts) {
+          Object.entries(row.dimensionAmounts).forEach(([dimId, amount]) => {
+            aggregated[dimId] = (aggregated[dimId] || 0) + (amount || 0);
+          });
+        }
+      });
+      return aggregated;
+    };
+
+    // Update top-level section headers and totals with aggregated amounts
+    const sectionsToAggregate = [
+      "sec-assets",
+      "current-assets-section",
+      "current-assets-total",
+      "non-current-assets-section",
+      "non-current-assets-total",
+      "assets-total",
+      "sec-liabilities",
+      "current-liabilities-section",
+      "current-liabilities-total",
+      "non-current-liabilities-section",
+      "non-current-liabilities-total",
+      "liabilities-total",
+      "sec-equity",
+      "equity-section",
+      "equity-total",
+    ];
+
+    sectionsToAggregate.forEach((sectionId) => {
+      const idx = rows.findIndex((r) => r.id === sectionId);
+      if (idx >= 0) {
+        const aggregated = aggregateDimensionAmounts(
+          rows[idx].section || sectionId
+        );
+        rows[idx] = { ...rows[idx], dimensionAmounts: aggregated };
+      }
+    });
+  }
 
   return rows;
 }
