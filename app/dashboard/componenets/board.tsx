@@ -71,6 +71,7 @@ import {
   AlertCircle,
   Command,
   Users,
+  Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useBoardFinanceContext } from "./BoardFinanceContext";
@@ -4357,6 +4358,39 @@ export default function Board({
                                     className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors mr-1"
                                   />
                                 </div>
+
+                                {/* Column config button - only show for income statement and balance sheet */}
+                                {(element.type === "incomeStatement" ||
+                                  element.type === "balanceSheet") && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      e.nativeEvent.stopImmediatePropagation();
+                                      // Open column config drawer
+                                      const event = new CustomEvent(
+                                        "open-column-config",
+                                        {
+                                          detail: {
+                                            elementId: element.id,
+                                            elementType: element.type,
+                                          },
+                                        }
+                                      );
+                                      window.dispatchEvent(event);
+                                    }}
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                    }}
+                                    className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+                                    title="Column Configuration"
+                                  >
+                                    <Settings className="h-3 w-3" />
+                                  </Button>
+                                )}
 
                                 {/* Edit and delete buttons - only show for users with edit access */}
                                 {canUserEdit && (

@@ -17,6 +17,7 @@ import {
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
 import FinanceReportColumnConfigDropdown from "@/app/dashboard/board/components/FinanceReportColumnConfigDropdown";
+import ColumnConfigDropdown from "@/app/dashboard/board/components/ColumnConfigDropdown";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 
 interface BalanceSheetSectionProps {
@@ -25,6 +26,7 @@ interface BalanceSheetSectionProps {
 
   // Show export buttons (for analysis page only)
   showExportButtons?: boolean;
+  showHeaderButtons?: boolean;
 
   // Block mode props (optional when mode='standalone')
   canEdit?: boolean;
@@ -246,6 +248,7 @@ const getRowStyling = (row: Row) => {
 export default function BalanceSheetSection({
   mode = "block",
   showExportButtons = false,
+  showHeaderButtons = true,
   canEdit,
   loggedIn = true,
   reportData = defaultReportData,
@@ -593,8 +596,12 @@ export default function BalanceSheetSection({
         <div className="flex justify-between items-center px-2 py-6 border-b">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold tracking-tight">BALANCE SHEET</h1>
-            <FinanceReportColumnConfigDropdown tableType="balanceSheet" />
-            <FeedbackButton feedbackType="general" iconOnly={true} />
+            {showHeaderButtons && (
+              <>
+                <FeedbackButton feedbackType="feature" iconOnly={true} />
+                <ColumnConfigDropdown tableType="balanceSheet" />
+              </>
+            )}
           </div>
           <div className="flex items-center space-x-3">
             <select
@@ -631,8 +638,13 @@ export default function BalanceSheetSection({
                 {title || "Balance Sheet"}
               </div>
             )}
-            <FinanceReportColumnConfigDropdown tableType="balanceSheet" />
-            <FeedbackButton feedbackType="general" iconOnly={true} />
+            {showHeaderButtons && (
+              <>
+                <FeedbackButton feedbackType="feature" iconOnly={true} />
+                <ColumnConfigDropdown tableType="balanceSheet" />
+              </>
+            )}
+            {/* <FeedbackButton feedbackType="general" iconOnly={true} /> */}
           </div>
           {canEdit ? (
             <EditableContent

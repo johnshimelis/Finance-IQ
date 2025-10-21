@@ -66,6 +66,7 @@ interface IncomeStatementSectionProps {
   error?: string | null;
   className?: string;
   showExportButtons?: boolean;
+  showHeaderButtons?: boolean;
   title?: string;
   description?: string;
 }
@@ -225,6 +226,7 @@ export default function IncomeStatementSection({
   error,
   className = "",
   showExportButtons = false,
+  showHeaderButtons = true,
   title,
   description,
 }: IncomeStatementSectionProps) {
@@ -519,8 +521,12 @@ export default function IncomeStatementSection({
             <h1 className="text-2xl font-bold tracking-tight">
               INCOME STATEMENT
             </h1>
-            <ColumnConfigDropdown tableType="incomeStatement" />
-            <FeedbackButton feedbackType="feature" iconOnly={true} />
+            {showHeaderButtons && (
+              <>
+                <FeedbackButton feedbackType="feature" iconOnly={true} />
+                <ColumnConfigDropdown tableType="incomeStatement" />
+              </>
+            )}
           </div>
           <div className="flex items-center space-x-3">
             <select
@@ -557,8 +563,12 @@ export default function IncomeStatementSection({
                 {title || "Income Statement"}
               </div>
             )}
-            <ColumnConfigDropdown tableType="incomeStatement" />
-            <FeedbackButton feedbackType="feature" iconOnly={true} />
+            {showHeaderButtons && (
+              <>
+                <FeedbackButton feedbackType="feature" iconOnly={true} />
+                <ColumnConfigDropdown tableType="incomeStatement" />
+              </>
+            )}
           </div>
           {canEdit ? (
             <EditableContent
