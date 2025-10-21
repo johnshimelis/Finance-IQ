@@ -548,12 +548,22 @@ export default function KPIDashboard() {
   const [isComparing, setIsComparing] = useState(false);
 
   // Helper function to apply filters to financial data
+  // excludeDimensionType: dimension type to exclude from filtering (used for column calculations)
   const applyFilters = useCallback(
-    (data: any[], filters: Record<string, AnalysisFilter>) => {
+    (
+      data: any[],
+      filters: Record<string, AnalysisFilter>,
+      excludeDimensionType?: string | null
+    ) => {
       if (!data || Object.keys(filters).length === 0) return data;
 
       return data.filter((item) => {
         return Object.entries(filters).every(([dimensionType, filter]) => {
+          // Skip filtering by this dimension if it's being used for columns
+          if (excludeDimensionType && dimensionType === excludeDimensionType) {
+            return true;
+          }
+
           if (!filter.selectedValues || filter.selectedValues.length === 0)
             return true;
 
@@ -1053,10 +1063,30 @@ export default function KPIDashboard() {
         kpiDimensionColumns.dimensionType &&
         kpiDimensionColumns.selectedValues.length > 0
       ) {
+        // For dimension columns, we need to exclude the column dimension from filtering
+        // so that each column can aggregate data for its specific dimension value
+        const dataForDimensionColumns = applyFilters(
+          currentPeriodData,
+          kpiFilters,
+          kpiDimensionColumns.dimensionType
+        );
+
+        console.log("KPI Dashboard - Dimension Columns Active:", {
+          dimensionType: kpiDimensionColumns.dimensionType,
+          selectedValues: kpiDimensionColumns.selectedValues,
+          totalDataCount: currentPeriodData.length,
+          filteredDataCount: dataForDimensionColumns.length,
+        });
+
         const dimensionKPIsResult = calculateKPIsForMultipleDimensions(
-          filteredCurrentData,
+          dataForDimensionColumns,
           kpiDimensionColumns.dimensionType,
           kpiDimensionColumns.selectedValues
+        );
+
+        console.log(
+          "KPI Dashboard - Dimension KPIs Result:",
+          dimensionKPIsResult
         );
 
         // Store dimension KPIs for use in section components
@@ -1779,183 +1809,185 @@ export default function KPIDashboard() {
 
             {/* KPI Table - Only show when not loading and no error */}
             {!isLoading && !error && (
-              <div className="overflow-hidden rounded-md border bg-white">
-                {/* Table Header */}
-                <div className="border-b py-3 text-center text-sm font-medium text-muted-foreground">
-                  <div className="text-left pl-8 flex justify-between pr-8">
-                    <span>
-                      {viewMode === "monthly"
-                        ? `${getMonthName(month)} ${year}`
-                        : `${getQuarterName(activeQuarter)} ${year}`}
-                    </span>
-                    {isComparing && selectedCompare !== "Target" && (
-                      <span>Comparing with: {getComparisonPeriodName()}</span>
-                    )}
+              <div className="overflow-x-auto rounded-md border bg-white">
+                <div className="min-w-max px-1">
+                  {/* Table Header */}
+                  <div className="border-b py-3 text-center text-sm font-medium text-muted-foreground">
+                    <div className="text-left pl-8 flex justify-between pr-8">
+                      <span>
+                        {viewMode === "monthly"
+                          ? `${getMonthName(month)} ${year}`
+                          : `${getQuarterName(activeQuarter)} ${year}`}
+                      </span>
+                      {isComparing && selectedCompare !== "Target" && (
+                        <span>Comparing with: {getComparisonPeriodName()}</span>
+                      )}
+                    </div>
                   </div>
+
+                  {/* Profitability Section - Only show if filter matches */}
+                  {shouldShowProfitability && profitabilityKPIs.length > 0 && (
+                    <ProfitabilitySection
+                      data={profitabilityKPIs}
+                      period={
+                        viewMode === "monthly"
+                          ? `${getMonthName(month)} ${year}`
+                          : `${getQuarterName(activeQuarter)} ${year}`
+                      }
+                      onKpiClick={handleKpiClick}
+                      isComparing={isComparing && selectedCompare !== "Target"}
+                      comparisonPeriod={getComparisonPeriodName()}
+                      dimensionColumns={kpiDimensionColumns}
+                      dimensionKPIs={dimensionKPIs}
+                    />
+                  )}
+
+                  {/* Liquidity Section - Only show if filter matches */}
+                  {shouldShowLiquidity && liquidityKPIs.length > 0 && (
+                    <LiquiditySection
+                      data={liquidityKPIs}
+                      period={
+                        viewMode === "monthly"
+                          ? `${getMonthName(month)} ${year}`
+                          : `${getQuarterName(activeQuarter)} ${year}`
+                      }
+                      onKpiClick={handleKpiClick}
+                      isComparing={isComparing && selectedCompare !== "Target"}
+                      comparisonPeriod={getComparisonPeriodName()}
+                      dimensionColumns={kpiDimensionColumns}
+                      dimensionKPIs={dimensionKPIs}
+                    />
+                  )}
+
+                  {/* Efficiency Section - Only show if filter matches */}
+                  {shouldShowEfficiency && efficiencyKPIs.length > 0 && (
+                    <EfficiencySection
+                      data={efficiencyKPIs}
+                      period={
+                        viewMode === "monthly"
+                          ? `${getMonthName(month)} ${year}`
+                          : `${getQuarterName(activeQuarter)} ${year}`
+                      }
+                      onKpiClick={handleKpiClick}
+                      isComparing={isComparing && selectedCompare !== "Target"}
+                      comparisonPeriod={getComparisonPeriodName()}
+                      dimensionColumns={kpiDimensionColumns}
+                      dimensionKPIs={dimensionKPIs}
+                    />
+                  )}
+
+                  {/* Cash Flow Section - Only show if filter matches */}
+                  {shouldShowCashFlow && cashFlowKPIs.length > 0 && (
+                    <CashFlowSection
+                      data={cashFlowKPIs}
+                      period={
+                        viewMode === "monthly"
+                          ? `${getMonthName(month)} ${year}`
+                          : `${getQuarterName(activeQuarter)} ${year}`
+                      }
+                      onKpiClick={handleKpiClick}
+                      isComparing={isComparing && selectedCompare !== "Target"}
+                      comparisonPeriod={getComparisonPeriodName()}
+                      dimensionColumns={kpiDimensionColumns}
+                      dimensionKPIs={dimensionKPIs}
+                    />
+                  )}
+
+                  {/* Growth Section - Only show if filter matches */}
+                  {shouldShowGrowth && growthKPIs.length > 0 && (
+                    <GrowthSection
+                      data={growthKPIs}
+                      period={
+                        viewMode === "monthly"
+                          ? `${getMonthName(month)} ${year}`
+                          : `${getQuarterName(activeQuarter)} ${year}`
+                      }
+                      onKpiClick={handleKpiClick}
+                      isComparing={isComparing && selectedCompare !== "Target"}
+                      comparisonPeriod={getComparisonPeriodName()}
+                      dimensionColumns={kpiDimensionColumns}
+                      dimensionKPIs={dimensionKPIs}
+                    />
+                  )}
+
+                  {/* Render Other KPI Sections - Only if "All KPIs" is selected */}
+                  {selectedShowing === "All KPIs" &&
+                    Object.entries(otherKPIs).map(([category, kpis], index) => {
+                      // Skip sections with no data
+                      if (kpis.length === 0) return null;
+
+                      // Determine section letter and color based on category
+                      let letter = "";
+                      let color = "";
+
+                      switch (category.toLowerCase()) {
+                        case "activity":
+                          letter = "C";
+                          color = "bg-purple-500";
+                          break;
+                        case "efficiency":
+                          letter = "D";
+                          color = "bg-blue-50 dark:bg-blue-900/200";
+                          break;
+                        case "cashflow":
+                        case "cash flow":
+                          letter = "E";
+                          color = "bg-pink-500";
+                          break;
+                        case "gearing":
+                          letter = "F";
+                          color = "bg-orange-500";
+                          break;
+                        case "growth":
+                          letter = "G";
+                          color = "bg-yellow-50 dark:bg-yellow-900/200";
+                          break;
+                        case "customer":
+                          letter = "H";
+                          color = "bg-blue-800";
+                          break;
+                        default:
+                          letter = String.fromCharCode(67 + index); // C, D, E, etc. (since A and B are used)
+                          color = "bg-muted0";
+                      }
+
+                      return (
+                        <KpiSection
+                          key={category}
+                          letter={letter}
+                          title={category.toUpperCase()}
+                          color={color}
+                          data={kpis}
+                          period={
+                            viewMode === "monthly"
+                              ? `${getMonthName(month)} ${year}`
+                              : `${getQuarterName(activeQuarter)} ${year}`
+                          }
+                          onKpiClick={handleKpiClick}
+                          isComparing={
+                            isComparing && selectedCompare !== "Target"
+                          }
+                          comparisonPeriod={getComparisonPeriodName()}
+                          dimensionColumns={kpiDimensionColumns}
+                          dimensionKPIs={dimensionKPIs}
+                        />
+                      );
+                    })}
+
+                  {/* Footer - only show if there are metrics with asterisks */}
+                  {(profitabilityKPIs.some((kpi) => kpi.name.includes("*")) ||
+                    liquidityKPIs.some((kpi) => kpi.name.includes("*")) ||
+                    efficiencyKPIs.some((kpi) => kpi.name.includes("*")) ||
+                    cashFlowKPIs.some((kpi) => kpi.name.includes("*")) ||
+                    growthKPIs.some((kpi) => kpi.name.includes("*")) ||
+                    Object.values(otherKPIs).some((section) =>
+                      section.some((kpi) => kpi.name.includes("*"))
+                    )) && (
+                    <div className="border-t p-3 text-xs text-muted-foreground">
+                      * For this metric, a result below target is favorable
+                    </div>
+                  )}
                 </div>
-
-                {/* Profitability Section - Only show if filter matches */}
-                {shouldShowProfitability && profitabilityKPIs.length > 0 && (
-                  <ProfitabilitySection
-                    data={profitabilityKPIs}
-                    period={
-                      viewMode === "monthly"
-                        ? `${getMonthName(month)} ${year}`
-                        : `${getQuarterName(activeQuarter)} ${year}`
-                    }
-                    onKpiClick={handleKpiClick}
-                    isComparing={isComparing && selectedCompare !== "Target"}
-                    comparisonPeriod={getComparisonPeriodName()}
-                    dimensionColumns={kpiDimensionColumns}
-                    dimensionKPIs={dimensionKPIs}
-                  />
-                )}
-
-                {/* Liquidity Section - Only show if filter matches */}
-                {shouldShowLiquidity && liquidityKPIs.length > 0 && (
-                  <LiquiditySection
-                    data={liquidityKPIs}
-                    period={
-                      viewMode === "monthly"
-                        ? `${getMonthName(month)} ${year}`
-                        : `${getQuarterName(activeQuarter)} ${year}`
-                    }
-                    onKpiClick={handleKpiClick}
-                    isComparing={isComparing && selectedCompare !== "Target"}
-                    comparisonPeriod={getComparisonPeriodName()}
-                    dimensionColumns={kpiDimensionColumns}
-                    dimensionKPIs={dimensionKPIs}
-                  />
-                )}
-
-                {/* Efficiency Section - Only show if filter matches */}
-                {shouldShowEfficiency && efficiencyKPIs.length > 0 && (
-                  <EfficiencySection
-                    data={efficiencyKPIs}
-                    period={
-                      viewMode === "monthly"
-                        ? `${getMonthName(month)} ${year}`
-                        : `${getQuarterName(activeQuarter)} ${year}`
-                    }
-                    onKpiClick={handleKpiClick}
-                    isComparing={isComparing && selectedCompare !== "Target"}
-                    comparisonPeriod={getComparisonPeriodName()}
-                    dimensionColumns={kpiDimensionColumns}
-                    dimensionKPIs={dimensionKPIs}
-                  />
-                )}
-
-                {/* Cash Flow Section - Only show if filter matches */}
-                {shouldShowCashFlow && cashFlowKPIs.length > 0 && (
-                  <CashFlowSection
-                    data={cashFlowKPIs}
-                    period={
-                      viewMode === "monthly"
-                        ? `${getMonthName(month)} ${year}`
-                        : `${getQuarterName(activeQuarter)} ${year}`
-                    }
-                    onKpiClick={handleKpiClick}
-                    isComparing={isComparing && selectedCompare !== "Target"}
-                    comparisonPeriod={getComparisonPeriodName()}
-                    dimensionColumns={kpiDimensionColumns}
-                    dimensionKPIs={dimensionKPIs}
-                  />
-                )}
-
-                {/* Growth Section - Only show if filter matches */}
-                {shouldShowGrowth && growthKPIs.length > 0 && (
-                  <GrowthSection
-                    data={growthKPIs}
-                    period={
-                      viewMode === "monthly"
-                        ? `${getMonthName(month)} ${year}`
-                        : `${getQuarterName(activeQuarter)} ${year}`
-                    }
-                    onKpiClick={handleKpiClick}
-                    isComparing={isComparing && selectedCompare !== "Target"}
-                    comparisonPeriod={getComparisonPeriodName()}
-                    dimensionColumns={kpiDimensionColumns}
-                    dimensionKPIs={dimensionKPIs}
-                  />
-                )}
-
-                {/* Render Other KPI Sections - Only if "All KPIs" is selected */}
-                {selectedShowing === "All KPIs" &&
-                  Object.entries(otherKPIs).map(([category, kpis], index) => {
-                    // Skip sections with no data
-                    if (kpis.length === 0) return null;
-
-                    // Determine section letter and color based on category
-                    let letter = "";
-                    let color = "";
-
-                    switch (category.toLowerCase()) {
-                      case "activity":
-                        letter = "C";
-                        color = "bg-purple-500";
-                        break;
-                      case "efficiency":
-                        letter = "D";
-                        color = "bg-blue-50 dark:bg-blue-900/200";
-                        break;
-                      case "cashflow":
-                      case "cash flow":
-                        letter = "E";
-                        color = "bg-pink-500";
-                        break;
-                      case "gearing":
-                        letter = "F";
-                        color = "bg-orange-500";
-                        break;
-                      case "growth":
-                        letter = "G";
-                        color = "bg-yellow-50 dark:bg-yellow-900/200";
-                        break;
-                      case "customer":
-                        letter = "H";
-                        color = "bg-blue-800";
-                        break;
-                      default:
-                        letter = String.fromCharCode(67 + index); // C, D, E, etc. (since A and B are used)
-                        color = "bg-muted0";
-                    }
-
-                    return (
-                      <KpiSection
-                        key={category}
-                        letter={letter}
-                        title={category.toUpperCase()}
-                        color={color}
-                        data={kpis}
-                        period={
-                          viewMode === "monthly"
-                            ? `${getMonthName(month)} ${year}`
-                            : `${getQuarterName(activeQuarter)} ${year}`
-                        }
-                        onKpiClick={handleKpiClick}
-                        isComparing={
-                          isComparing && selectedCompare !== "Target"
-                        }
-                        comparisonPeriod={getComparisonPeriodName()}
-                        dimensionColumns={kpiDimensionColumns}
-                        dimensionKPIs={dimensionKPIs}
-                      />
-                    );
-                  })}
-
-                {/* Footer - only show if there are metrics with asterisks */}
-                {(profitabilityKPIs.some((kpi) => kpi.name.includes("*")) ||
-                  liquidityKPIs.some((kpi) => kpi.name.includes("*")) ||
-                  efficiencyKPIs.some((kpi) => kpi.name.includes("*")) ||
-                  cashFlowKPIs.some((kpi) => kpi.name.includes("*")) ||
-                  growthKPIs.some((kpi) => kpi.name.includes("*")) ||
-                  Object.values(otherKPIs).some((section) =>
-                    section.some((kpi) => kpi.name.includes("*"))
-                  )) && (
-                  <div className="border-t p-3 text-xs text-muted-foreground">
-                    * For this metric, a result below target is favorable
-                  </div>
-                )}
               </div>
             )}
 
@@ -2108,7 +2140,7 @@ function KpiSection({
 
             {/* Dimension column values */}
             {dimensionColumns && dimensionColumns.selectedValues.length > 0 ? (
-              <div className="ml-auto flex gap-4">
+              <div className="ml-auto flex gap-4 min-w-0">
                 {dimensionColumns.selectedValues.map(
                   (dimValue: { id: string; name: string }) => {
                     // For generic KpiSection, we need to find the right category
@@ -2127,7 +2159,10 @@ function KpiSection({
                     }
 
                     return (
-                      <div key={dimValue.id} className="w-32 text-center">
+                      <div
+                        key={dimValue.id}
+                        className="w-32 text-center flex-shrink-0"
+                      >
                         <span className="font-medium text-lg">
                           {kpiData?.result || "—"}
                         </span>
