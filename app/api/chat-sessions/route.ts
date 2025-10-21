@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
       .order('last_message_at', { ascending: false })
 
     console.log("📦 [GET] sessions fetched:", { count: sessions?.length || 0, instance_id })
-    
+
     if (error) {
       console.error('Error fetching chat sessions:', error)
       return NextResponse.json({ error: 'Failed to fetch sessions' }, { status: 500 })
@@ -128,11 +128,11 @@ export async function PUT(request: NextRequest) {
     }
 
     return NextResponse.json({ session })
-  } catch (error) {
-    console.error('Unexpected error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    } catch (error) {
+      console.error('Unexpected error:', error)
+      return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    }
   }
-}
 
 export async function DELETE(request: NextRequest) {
   try {

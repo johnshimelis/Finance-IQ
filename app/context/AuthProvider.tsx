@@ -71,11 +71,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-          console.log(
-            `❌ [NETSUITE] Token refresh #${netsuiteRefreshCount} failed:`,
+          console.warn(
+            `⚠️ [NETSUITE] Token refresh #${netsuiteRefreshCount} failed:`,
             result.error
           );
-          throw new Error(result.error || "Token refresh failed");
+          // Don't throw error - just return false to indicate failure
+          return false;
         }
 
         setToken(result.data);
@@ -102,11 +103,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         return true;
       } catch (err: any) {
-        console.error(
-          `❌ [NETSUITE] Token refresh error #${netsuiteRefreshCount}:`,
-          err
+        console.warn(
+          `⚠️ [NETSUITE] Token refresh error #${netsuiteRefreshCount}:`,
+          err.message || err
         );
-        setError(err.message);
+        // Silently handle the error - don't set error state to avoid breaking the UI
         return false;
       } finally {
         setIsLoading(false);
@@ -160,11 +161,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       );
       setToken(result.data);
     } catch (err: any) {
-      console.error(
-        `❌ [NETSUITE] Get initial token error #${netsuiteRefreshCount}:`,
-        err
+      console.warn(
+        `⚠️ [NETSUITE] Get initial token error #${netsuiteRefreshCount}:`,
+        err.message || err
       );
-      setError(err.message);
+      // Silently handle the error - don't set error state to avoid breaking the UI
+      // The app will continue to work, just without fresh NetSuite token
       setToken(null);
     } finally {
       setIsLoading(false);

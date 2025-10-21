@@ -1,3 +1,7 @@
+// CHART FACTORY DISABLED - Simplified chatbot mode
+// This entire file is commented out to remove chart rendering capabilities
+
+/*
 "use client";
 
 
@@ -1432,6 +1436,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
       context: 'Advanced profitability analysis'
     });
   }
+  0914142835 
 
   // Dashboard Components detection
   const dashboardKeywords = ['metrics group', 'future outlook', 'outlook', 'projections', 'forecast'];
@@ -1572,3 +1577,5 @@ export const extractDashboardRequests = (functionCalls: any[]): DashboardRequest
       data: call.response?.data
     }));
 };
+
+*/
