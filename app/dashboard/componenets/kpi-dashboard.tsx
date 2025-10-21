@@ -86,6 +86,139 @@ const kpiData: Record<string, KPI[]> = {
   growth: [],
 };
 
+// Helper function to get quarter months
+function getQuarterMonths(quarter: number): string[] {
+  const quarterToMonths = {
+    1: ["01", "02", "03"], // Q1: Jan, Feb, Mar
+    2: ["04", "05", "06"], // Q2: Apr, May, Jun
+    3: ["07", "08", "09"], // Q3: Jul, Aug, Sep
+    4: ["10", "11", "12"], // Q4: Oct, Nov, Dec
+  };
+  return quarterToMonths[quarter as 1 | 2 | 3 | 4] || [];
+}
+
+// Helper function to get month-year key
+function getMonthYearKey(month: string, year: string): string {
+  const monthNames = [
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+  ];
+  const monthIndex = parseInt(month) - 1;
+  const monthName = monthNames[monthIndex];
+  return `${monthName}-${year}`;
+}
+
+// Function to aggregate data for a single quarter
+function aggregateQuarterData(quarterData: any[][]): any[] {
+  console.log(
+    "🔍 Aggregating quarter data:",
+    quarterData.map((arr) => arr.length)
+  );
+
+  if (!quarterData.length) return [];
+
+  // Check if we have any non-empty month data
+  const hasAnyData = quarterData.some(
+    (monthData) => Array.isArray(monthData) && monthData.length > 0
+  );
+  if (!hasAnyData) {
+    console.log("🔍 No data in any month, returning empty array");
+    return [];
+  }
+
+  const aggregatedData: any[] = [];
+  const itemMap: Record<string, any> = {};
+
+  // Process each month's data
+  quarterData.forEach((monthData, monthIndex) => {
+    if (!Array.isArray(monthData)) return;
+
+    monthData.forEach((item) => {
+      if (!item || typeof item !== "object") return;
+
+      // Create a unique key based on all relevant properties
+      const key = `${item.statement || ""}_${item.account_type || ""}_${
+        item.category || item.name || ""
+      }`;
+
+      if (!itemMap[key]) {
+        // First time seeing this item, initialize it
+        itemMap[key] = { ...item, originalValues: [] };
+
+        // Convert amount/balance to number for aggregation
+        if (item.amount !== undefined) {
+          itemMap[key].amount = 0;
+        }
+        if (item.balance !== undefined) {
+          itemMap[key].balance = 0;
+        }
+        if (item.value !== undefined) {
+          itemMap[key].value = 0;
+        }
+      }
+
+      // Store original value for reference
+      itemMap[key].originalValues.push({
+        month: monthIndex + 1,
+        amount: item.amount,
+        balance: item.balance,
+        value: item.value,
+      });
+
+      // Add to running totals
+      if (item.amount !== undefined) {
+        const amount = parseFloat(item.amount) || 0;
+        if (!isNaN(amount)) {
+          itemMap[key].amount += amount;
+        }
+      }
+
+      if (item.balance !== undefined) {
+        const balance = parseFloat(item.balance) || 0;
+        if (!isNaN(balance)) {
+          itemMap[key].balance += balance;
+        }
+      }
+
+      if (item.value !== undefined) {
+        const value = parseFloat(item.value) || 0;
+        if (!isNaN(value)) {
+          itemMap[key].value += value;
+        }
+      }
+    });
+  });
+
+  // Convert the map back to an array and format values
+  Object.values(itemMap).forEach((item) => {
+    // Convert numeric totals back to strings to match expected format
+    if (item.amount !== undefined) {
+      item.amount = item.amount.toString();
+    }
+    if (item.balance !== undefined) {
+      item.balance = item.balance.toString();
+    }
+    if (item.value !== undefined) {
+      item.value = item.value.toString();
+    }
+
+    aggregatedData.push(item);
+  });
+
+  console.log(`🔍 Aggregated ${aggregatedData.length} items for quarter`);
+  return aggregatedData;
+}
+
 // Define KPI calculation functions
 interface KPICalculationResult {
   name: string;
@@ -921,7 +1054,66 @@ export default function KPIDashboard() {
 
             // Store all financial data
             if (userData.data.financial_data) {
-              setMonthlyData(userData.data.financial_data);
+              // Aggregate quarterly data from monthly data
+              const monthlyData = userData.data.financial_data;
+              const aggregatedData = { ...monthlyData };
+
+              console.log("🔍 KPI Dashboard - Starting quarterly aggregation");
+              console.log(
+                "🔍 Available monthly keys:",
+                Object.keys(monthlyData)
+              );
+
+              // Process each year
+              const years = new Set<string>();
+              Object.keys(monthlyData).forEach((key) => {
+                const year = key.split("-")[1];
+                if (year) years.add(year);
+              });
+
+              years.forEach((year) => {
+                console.log(`🔍 Processing year: ${year}`);
+
+                // Process each quarter
+                for (let quarter = 1; quarter <= 4; quarter++) {
+                  const quarterKey = `Q${quarter}-${year}`;
+                  const quarterMonths = getQuarterMonths(quarter);
+
+                  console.log(
+                    `🔍 Processing ${quarterKey}, months:`,
+                    quarterMonths
+                  );
+
+                  const quarterData: any[][] = [];
+
+                  // Collect data for each month in the quarter
+                  quarterMonths.forEach((month) => {
+                    const monthYearKey = getMonthYearKey(month, year);
+                    const monthData = monthlyData[monthYearKey] || [];
+                    console.log(
+                      `🔍 Month ${month} (${monthYearKey}): ${monthData.length} items`
+                    );
+                    quarterData.push(monthData);
+                  });
+
+                  // Aggregate the quarter data
+                  const aggregatedQuarterData =
+                    aggregateQuarterData(quarterData);
+                  console.log(
+                    `🔍 Aggregated ${quarterKey}: ${aggregatedQuarterData.length} items`
+                  );
+
+                  if (aggregatedQuarterData.length > 0) {
+                    aggregatedData[quarterKey] = aggregatedQuarterData;
+                  }
+                }
+              });
+
+              console.log(
+                "🔍 Final aggregated data keys:",
+                Object.keys(aggregatedData)
+              );
+              setMonthlyData(aggregatedData);
             }
 
             // Update the previous instance ID reference
