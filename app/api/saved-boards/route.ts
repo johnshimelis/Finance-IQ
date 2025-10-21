@@ -19,6 +19,32 @@ export type SavedBoard = {
   is_template?: boolean;
   thumbnail_url?: string;
   tags?: string[];
+  columns?: {
+    incomeStatement: {
+      dimensionColumns: {
+        dimensionType: string | null;
+        selectedValues: { id: string; name: string }[];
+      };
+    };
+    balanceSheet: {
+      dimensionColumns: {
+        dimensionType: string | null;
+        selectedValues: { id: string; name: string }[];
+      };
+    };
+    cashFlow: {
+      dimensionColumns: {
+        dimensionType: string | null;
+        selectedValues: { id: string; name: string }[];
+      };
+    };
+    kpiDashboard: {
+      dimensionColumns: {
+        dimensionType: string | null;
+        selectedValues: { id: string; name: string }[];
+      };
+    };
+  };
   created_at?: string;
   updated_at?: string;
   last_accessed_at?: string;
@@ -558,6 +584,7 @@ export async function POST(request: NextRequest) {
       is_template = false,
       thumbnail_url,
       tags = [],
+      columns = {},
     } = body;
 
     // Validate required fields
@@ -599,6 +626,7 @@ export async function POST(request: NextRequest) {
       is_template,
       thumbnail_url,
       tags,
+      columns,
     };
 
     // Add public_key if making the board public
@@ -761,6 +789,8 @@ export async function PUT(request: NextRequest) {
     if (updateData.tags !== undefined) mappedUpdateData.tags = updateData.tags;
     if (updateData.public_key !== undefined)
       mappedUpdateData.public_key = updateData.public_key;
+    if (updateData.columns !== undefined)
+      mappedUpdateData.columns = updateData.columns;
 
     // Update the board
     const { data: board, error } = await supabase

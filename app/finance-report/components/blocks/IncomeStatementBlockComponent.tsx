@@ -40,14 +40,17 @@ export default function IncomeStatementBlockComponent({
   const canEdit = permissions?.canEdit;
 
   // Function to handle data updates from the section
-  const handleDataUpdate = React.useCallback((tableData: any[]) => {
-    const prev = block.tableData ?? []
-    try {
-      if (JSON.stringify(prev) === JSON.stringify(tableData)) return
-    } catch {}
-    // Always update the block when table data changes to ensure it is saved
-    onUpdate({ ...block, tableData })
-  }, [block, onUpdate])
+  const handleDataUpdate = React.useCallback(
+    (tableData: any[]) => {
+      const prev = block.tableData ?? [];
+      try {
+        if (JSON.stringify(prev) === JSON.stringify(tableData)) return;
+      } catch {}
+      // Always update the block when table data changes to ensure it is saved
+      onUpdate({ ...block, tableData });
+    },
+    [block, onUpdate]
+  );
 
   return (
     <IncomeStatementSection

@@ -25,6 +25,7 @@ import { SavedBoard } from "@/app/api/saved-boards/route";
 import { blockOptions } from "../../shared/blockOptions";
 import { dashboardTemplates } from "../../shared/dashboardTemplates";
 import { DashboardFilterProvider } from "../contexts/DashboardFilterContext";
+import { AnalysisFilterProvider } from "../contexts/AnalysisFilterContext";
 import DashboardMetadataSidebar from "../components/DashboardMetadataSidebar";
 import RequestEditAccessModal from "@/components/RequestEditAccessModal";
 import OwnerNotificationPanel from "@/components/OwnerNotificationPanel";
@@ -56,6 +57,65 @@ export default function IndividualDashboardPage() {
 
   // Check if current user is the board owner
   const isOwner = user && dashboard && user.id === dashboard.user_id;
+
+  // Transform dashboard.columns format for AnalysisFilterProvider
+  const transformColumnsForProvider = (columns: any) => {
+    if (!columns) return undefined;
+
+    return {
+      incomeStatement: {
+        baseColumns: {
+          account_name: true,
+          amount: true,
+          previous_amount: true,
+          variance: true,
+          variance_percent: true,
+        },
+        dimensionColumns: columns.incomeStatement?.dimensionColumns || {
+          dimensionType: null,
+          selectedValues: [],
+        },
+      },
+      balanceSheet: {
+        baseColumns: {
+          account_name: true,
+          amount: true,
+          previous_amount: true,
+          variance: true,
+          variance_percent: true,
+        },
+        dimensionColumns: columns.balanceSheet?.dimensionColumns || {
+          dimensionType: null,
+          selectedValues: [],
+        },
+      },
+      cashFlow: {
+        baseColumns: {
+          account_name: true,
+          amount: true,
+          previous_amount: true,
+          variance: true,
+          variance_percent: true,
+        },
+        dimensionColumns: columns.cashFlow?.dimensionColumns || {
+          dimensionType: null,
+          selectedValues: [],
+        },
+      },
+      kpiDashboard: {
+        baseColumns: {
+          name: true,
+          result: true,
+          status: true,
+          direction: true,
+        },
+        dimensionColumns: columns.kpiDashboard?.dimensionColumns || {
+          dimensionType: null,
+          selectedValues: [],
+        },
+      },
+    };
+  };
 
   const router = useRouter();
   const params = useParams();
@@ -369,184 +429,214 @@ export default function IndividualDashboardPage() {
   );
 
   // Load dashboard data with smart ID detection
-  const loadDashboard = useCallback(async () => {
-    if (!dashboardId) {
-      setError("Dashboard ID is required");
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      // First, check if this is a template ID
-      let foundTemplate = null;
-      let foundTemplateData = null;
-
-      // Check if ID starts with 'template-' prefix
-      if (dashboardId.startsWith("template-")) {
-        const templateId = dashboardId.replace("template-", "");
-
-        for (const templateType of dashboardTemplates) {
-          const template = templateType.templates.find(
-            (t) => t.id === templateId
-          );
-          if (template) {
-            foundTemplate = templateType;
-            foundTemplateData = template;
-            break;
-          }
-        }
+  const loadDashboard = useCallback(
+    async (retryCount = 0) => {
+      if (!dashboardId) {
+        setError("Dashboard ID is required");
+        setIsLoading(false);
+        return;
       }
 
-      if (foundTemplate && foundTemplateData) {
-        setIsTemplate(true);
-        setTemplateData({
-          template: foundTemplateData,
-          templateType: foundTemplate,
-        });
-        setPageName(foundTemplateData.name);
+      try {
+        // First, check if this is a template ID
+        let foundTemplate = null;
+        let foundTemplateData = null;
 
-        const templateDashboard: SavedBoard = {
-          user_id: user?.id || "",
-          board_name: foundTemplateData.name,
-          description: foundTemplateData.description,
-          category: foundTemplate.id,
-          elements: foundTemplateData.components.map(
-            (component: any, index: number) => ({
-              id: `${component.type}_${index}`,
-              type: component.type,
-              title: `${component.type
-                .replace(/([A-Z])/g, " $1")
-                .replace(/^./, (str: string) => str.toUpperCase())}`,
-              description: `${component.type} component`,
-              width: component.w,
-              height: component.h,
-              gridPosition: { x: component.x, y: component.y },
-              data: {},
-              category: foundTemplate.id,
-              isVisible: true,
-              layout: "comfortable" as const,
-            })
-          ),
-          board_config: {
-            selectedType: foundTemplate.id,
-            selectedValue: "",
-            selectedValueName: "Template Dashboard",
-          },
-          period_config: {},
-          layout_config: {},
-          tags: [foundTemplateData.name, foundTemplate.id, "template"],
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        };
+        // Check if ID starts with 'template-' prefix
+        if (dashboardId.startsWith("template-")) {
+          const templateId = dashboardId.replace("template-", "");
+
+          for (const templateType of dashboardTemplates) {
+            const template = templateType.templates.find(
+              (t) => t.id === templateId
+            );
+            if (template) {
+              foundTemplate = templateType;
+              foundTemplateData = template;
+              break;
+            }
+          }
+        }
+
+        if (foundTemplate && foundTemplateData) {
+          setIsTemplate(true);
+          setTemplateData({
+            template: foundTemplateData,
+            templateType: foundTemplate,
+          });
+          setPageName(foundTemplateData.name);
+
+          const templateDashboard: SavedBoard = {
+            user_id: user?.id || "",
+            board_name: foundTemplateData.name,
+            description: foundTemplateData.description,
+            category: foundTemplate.id,
+            elements: foundTemplateData.components.map(
+              (component: any, index: number) => ({
+                id: `${component.type}_${index}`,
+                type: component.type,
+                title: `${component.type
+                  .replace(/([A-Z])/g, " $1")
+                  .replace(/^./, (str: string) => str.toUpperCase())}`,
+                description: `${component.type} component`,
+                width: component.w,
+                height: component.h,
+                gridPosition: { x: component.x, y: component.y },
+                data: {},
+                category: foundTemplate.id,
+                isVisible: true,
+                layout: "comfortable" as const,
+              })
+            ),
+            board_config: {
+              selectedType: foundTemplate.id,
+              selectedValue: "",
+              selectedValueName: "Template Dashboard",
+            },
+            period_config: {},
+            layout_config: {},
+            tags: [foundTemplateData.name, foundTemplate.id, "template"],
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          };
+
+          // If user came from a public link, override permissions to view-only
+          if (isFromPublicLink) {
+            templateDashboard.user_permission = {
+              role: "viewer",
+              can_edit: false,
+              can_duplicate: false,
+              can_share: false,
+            };
+          }
+
+          setDashboard(templateDashboard);
+
+          // Capture original dashboard state for reset functionality (templates)
+          setOriginalDashboardState({
+            elements: JSON.parse(
+              JSON.stringify(templateDashboard.elements || [])
+            ),
+            periodConfig: JSON.parse(
+              JSON.stringify(templateDashboard.period_config || {})
+            ),
+            layoutConfig: JSON.parse(
+              JSON.stringify(templateDashboard.layout_config || {})
+            ),
+          });
+
+          setIsLoading(false);
+          return;
+        }
+
+        // Not a template ID, try to fetch from database with instance filter
+        const instanceId = selectedInstance?.id;
+        console.log(
+          "Loading dashboard with boardId:",
+          dashboardId,
+          "instanceId:",
+          instanceId
+        );
+        const response = await fetch(
+          `/api/saved-boards?boardId=${dashboardId}${
+            instanceId ? `&instanceId=${instanceId}` : ""
+          }`
+        );
+
+        // Log debug info from response headers
+        const debugHeader = response.headers.get("X-Debug-Permissions");
+        if (debugHeader) {
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+          // If we get a 404 and we haven't retried yet, and we don't have an instanceId, wait a bit and retry
+          if (
+            data.error === "Board not found" &&
+            retryCount === 0 &&
+            !instanceId &&
+            hasCheckedInstances
+          ) {
+            console.log("Board not found, retrying in 500ms...");
+            setTimeout(() => {
+              loadDashboard(1);
+            }, 500);
+            return;
+          }
+          throw new Error(data.error || "Failed to load dashboard");
+        }
+
+        // Process dashboard elements to apply current blockOptions dimensions
+        const processedDashboard = processDashboardElements(data.data);
+
+        // Log the permissions received from API
 
         // If user came from a public link, override permissions to view-only
-        if (isFromPublicLink) {
-          templateDashboard.user_permission = {
+        // UNLESS they have a board share (which gives them proper permissions)
+        if (isFromPublicLink && !processedDashboard.is_shared) {
+          processedDashboard.user_permission = {
             role: "viewer",
             can_edit: false,
             can_duplicate: false,
             can_share: false,
           };
+        } else if (isFromPublicLink && processedDashboard.is_shared) {
         }
 
-        setDashboard(templateDashboard);
+        setIsTemplate(false);
+        setTemplateData(null);
+        setDashboard(processedDashboard);
 
-        // Capture original dashboard state for reset functionality (templates)
+        // Capture original dashboard state for reset functionality
         setOriginalDashboardState({
           elements: JSON.parse(
-            JSON.stringify(templateDashboard.elements || [])
+            JSON.stringify(processedDashboard.elements || [])
           ),
           periodConfig: JSON.parse(
-            JSON.stringify(templateDashboard.period_config || {})
+            JSON.stringify(processedDashboard.period_config || {})
           ),
           layoutConfig: JSON.parse(
-            JSON.stringify(templateDashboard.layout_config || {})
+            JSON.stringify(processedDashboard.layout_config || {})
           ),
         });
 
+        // Set initial filter if dashboard has filter configuration
+        if (processedDashboard.board_config?.selectedValues) {
+          setInitialFilter({
+            type: processedDashboard.category,
+            selectedValues: processedDashboard.board_config.selectedValues,
+          });
+        } else if (processedDashboard.board_config?.selectedValue) {
+          // Convert single value to array for backward compatibility
+          setInitialFilter({
+            type: processedDashboard.category,
+            selectedValues: [
+              {
+                id: processedDashboard.board_config.selectedValue,
+                name:
+                  processedDashboard.board_config.selectedValueName ||
+                  "Unknown",
+              },
+            ],
+          });
+        }
+
+        setPageName(processedDashboard.board_name || "Untitled Board");
         setIsLoading(false);
-        return;
+      } catch (err: any) {
+        console.error("Error loading dashboard:", err);
+        setError(err.message || "Failed to load dashboard");
+        setIsLoading(false);
       }
-
-      // Not a template ID, try to fetch from database with instance filter
-      const instanceId = selectedInstance?.id;
-      const response = await fetch(
-        `/api/saved-boards?boardId=${dashboardId}${
-          instanceId ? `&instanceId=${instanceId}` : ""
-        }`
-      );
-
-      // Log debug info from response headers
-      const debugHeader = response.headers.get("X-Debug-Permissions");
-      if (debugHeader) {
-      }
-
-      const data = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || "Failed to load dashboard");
-      }
-
-      // Process dashboard elements to apply current blockOptions dimensions
-      const processedDashboard = processDashboardElements(data.data);
-
-      // Log the permissions received from API
-
-      // If user came from a public link, override permissions to view-only
-      // UNLESS they have a board share (which gives them proper permissions)
-      if (isFromPublicLink && !processedDashboard.is_shared) {
-        processedDashboard.user_permission = {
-          role: "viewer",
-          can_edit: false,
-          can_duplicate: false,
-          can_share: false,
-        };
-      } else if (isFromPublicLink && processedDashboard.is_shared) {
-      }
-
-      setIsTemplate(false);
-      setTemplateData(null);
-      setDashboard(processedDashboard);
-
-      // Capture original dashboard state for reset functionality
-      setOriginalDashboardState({
-        elements: JSON.parse(JSON.stringify(processedDashboard.elements || [])),
-        periodConfig: JSON.parse(
-          JSON.stringify(processedDashboard.period_config || {})
-        ),
-        layoutConfig: JSON.parse(
-          JSON.stringify(processedDashboard.layout_config || {})
-        ),
-      });
-
-      // Set initial filter if dashboard has filter configuration
-      if (processedDashboard.board_config?.selectedValues) {
-        setInitialFilter({
-          type: processedDashboard.category,
-          selectedValues: processedDashboard.board_config.selectedValues,
-        });
-      } else if (processedDashboard.board_config?.selectedValue) {
-        // Convert single value to array for backward compatibility
-        setInitialFilter({
-          type: processedDashboard.category,
-          selectedValues: [
-            {
-              id: processedDashboard.board_config.selectedValue,
-              name:
-                processedDashboard.board_config.selectedValueName || "Unknown",
-            },
-          ],
-        });
-      }
-
-      setPageName(processedDashboard.board_name || "Untitled Board");
-      setIsLoading(false);
-    } catch (err: any) {
-      console.error("Error loading dashboard:", err);
-      setError(err.message || "Failed to load dashboard");
-      setIsLoading(false);
-    }
-  }, [dashboardId, processDashboardElements, selectedInstance?.id]);
+    },
+    [
+      dashboardId,
+      processDashboardElements,
+      selectedInstance?.id,
+      hasCheckedInstances,
+    ]
+  );
 
   // Listen for public view toggle events
   useEffect(() => {
@@ -736,8 +826,10 @@ export default function IndividualDashboardPage() {
         const userData = await userResponse.json();
         setUser(userData.user);
 
-        // Load dashboard
-        await loadDashboard();
+        // Wait for instances to be loaded before loading dashboard
+        if (hasCheckedInstances) {
+          await loadDashboard();
+        }
       } catch (err) {
         console.error("Error checking profile status:", err);
         setError("Failed to load dashboard. Please try again.");
@@ -746,7 +838,15 @@ export default function IndividualDashboardPage() {
     };
 
     checkProfileStatusAndLoadDashboard();
-  }, [router, loadDashboard]);
+  }, [router, loadDashboard, hasCheckedInstances]);
+
+  // Load dashboard when instances become available
+  useEffect(() => {
+    if (hasCheckedInstances && user && !dashboard && !isLoading) {
+      console.log("Instances loaded, loading dashboard now");
+      loadDashboard();
+    }
+  }, [hasCheckedInstances, user, dashboard, isLoading, loadDashboard]);
 
   // Listen for save status updates from the board
   useEffect(() => {
@@ -1512,35 +1612,41 @@ export default function IndividualDashboardPage() {
                           boardInstanceId={dashboard.instance_id}
                           boardId={dashboard.id}
                         >
-                          <Board
-                            elements={dashboard.elements}
-                            periodConfig={dashboard.period_config}
-                            layoutConfig={dashboard.layout_config}
-                            isPublicView={isPublicView}
-                            onUnsavedChangesChange={setHasUnsavedChanges}
-                            isTemplate={isTemplate}
-                            templateData={templateData}
-                            dashboardData={dashboard}
-                            originalDashboardState={originalDashboardState}
-                            userPermissions={
-                              dashboard.user_permission
-                                ? {
-                                    can_edit:
-                                      dashboard.user_permission.can_edit,
-                                    can_view: true, // All users can view if they have access
-                                    can_duplicate:
-                                      dashboard.user_permission.can_duplicate,
-                                    can_share:
-                                      dashboard.user_permission.can_share,
-                                  }
-                                : {
-                                    can_edit: true, // Default to true if no permissions set
-                                    can_view: true,
-                                    can_duplicate: true,
-                                    can_share: true,
-                                  }
-                            }
-                          />
+                          <AnalysisFilterProvider
+                            initialColumns={transformColumnsForProvider(
+                              dashboard?.columns
+                            )}
+                          >
+                            <Board
+                              elements={dashboard.elements}
+                              periodConfig={dashboard.period_config}
+                              layoutConfig={dashboard.layout_config}
+                              isPublicView={isPublicView}
+                              onUnsavedChangesChange={setHasUnsavedChanges}
+                              isTemplate={isTemplate}
+                              templateData={templateData}
+                              dashboardData={dashboard}
+                              originalDashboardState={originalDashboardState}
+                              userPermissions={
+                                dashboard.user_permission
+                                  ? {
+                                      can_edit:
+                                        dashboard.user_permission.can_edit,
+                                      can_view: true, // All users can view if they have access
+                                      can_duplicate:
+                                        dashboard.user_permission.can_duplicate,
+                                      can_share:
+                                        dashboard.user_permission.can_share,
+                                    }
+                                  : {
+                                      can_edit: true, // Default to true if no permissions set
+                                      can_view: true,
+                                      can_duplicate: true,
+                                      can_share: true,
+                                    }
+                              }
+                            />
+                          </AnalysisFilterProvider>
                         </BoardFinanceProvider>
                       </div>
 

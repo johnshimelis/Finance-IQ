@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { useBoardFinanceContext } from "../../componenets/BoardFinanceContext";
 import CashFlowSection from "@/app/components/blocks/sections/CashFlowSection";
+import { AnalysisFilterProvider } from "../../board/contexts/AnalysisFilterContext";
 
 interface DashboardCashFlowProps {
   title?: string;
@@ -19,8 +20,18 @@ export default function DashboardCashFlow({
 
     // Get all available periods and sort chronologically
     const monthNames = [
-      "january", "february", "march", "april", "may", "june",
-      "july", "august", "september", "october", "november", "december",
+      "january",
+      "february",
+      "march",
+      "april",
+      "may",
+      "june",
+      "july",
+      "august",
+      "september",
+      "october",
+      "november",
+      "december",
     ];
 
     const sortedPeriods = Object.keys(financialData)
@@ -64,15 +75,17 @@ export default function DashboardCashFlow({
   }
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-lg shadow h-full p-5">
-      <CashFlowSection
-        mode="standalone"
-        data={cashFlowData}
-        showExportButtons={false}
-        title={title}
-        description={description}
-        canEdit={true}
-      />
-    </div>
+    <AnalysisFilterProvider>
+      <div className="bg-white dark:bg-gray-900 rounded-lg shadow h-full p-5 group relative">
+        <CashFlowSection
+          mode="standalone"
+          data={cashFlowData}
+          showExportButtons={false}
+          title={title}
+          description={description}
+          canEdit={true}
+        />
+      </div>
+    </AnalysisFilterProvider>
   );
 }

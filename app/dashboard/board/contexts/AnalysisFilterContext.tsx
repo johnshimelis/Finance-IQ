@@ -104,6 +104,14 @@ interface AnalysisFilterContextType {
 
   // Filter synchronization
   syncFiltersAcrossTabs: () => void;
+
+  // Column configuration management
+  setColumnSelections: (selections: {
+    incomeStatement: TableColumnSelections;
+    balanceSheet: TableColumnSelections;
+    cashFlow: TableColumnSelections;
+    kpiDashboard: TableColumnSelections;
+  }) => void;
 }
 
 const AnalysisFilterContext = createContext<
@@ -123,6 +131,12 @@ export const useAnalysisFilter = () => {
 interface AnalysisFilterProviderProps {
   children: ReactNode;
   initialFilter?: AnalysisFilter | null;
+  initialColumns?: {
+    incomeStatement: TableColumnSelections;
+    balanceSheet: TableColumnSelections;
+    cashFlow: TableColumnSelections;
+    kpiDashboard: TableColumnSelections;
+  };
 }
 
 // Default column selections for each table type
@@ -188,6 +202,7 @@ const getDefaultColumnSelections = (): {
 export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
   children,
   initialFilter = null,
+  initialColumns,
 }) => {
   // Multiple filters state
   const [filters, setFilters] = useState<FilterGroup>({});
@@ -197,8 +212,8 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
     initialFilter
   );
 
-  const [columnSelections, setColumnSelections] = useState(() =>
-    getDefaultColumnSelections()
+  const [columnSelections, setColumnSelections] = useState(
+    () => initialColumns || getDefaultColumnSelections()
   );
 
   // Multiple filters management
@@ -416,10 +431,6 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
         | "subsidiaries"
         | null
     ) => {
-      console.log("setDimensionColumnType called:", {
-        tableType,
-        dimensionType,
-      });
       setColumnSelections((prev) => {
         const newSelections = { ...prev };
 
@@ -439,7 +450,6 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
           };
         });
 
-        console.log("Updated column selections:", newSelections);
         return newSelections;
       });
     },
@@ -530,10 +540,31 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
     console.log("Syncing filters across tabs:", currentFilter);
   }, [currentFilter]);
 
+  // Method to update column selections from external data
+  const updateColumnSelections = useCallback(
+    (selections: {
+      incomeStatement: TableColumnSelections;
+      balanceSheet: TableColumnSelections;
+      cashFlow: TableColumnSelections;
+      kpiDashboard: TableColumnSelections;
+    }) => {
+      setColumnSelections(selections);
+    },
+    []
+  );
+
   // Update filter when initialFilter changes
   useEffect(() => {
     setCurrentFilter(initialFilter);
   }, [initialFilter]);
+
+  // Update column selections when initialColumns changes
+  useEffect(() => {
+    if (initialColumns) {
+      setColumnSelections(initialColumns);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Only run on mount
 
   const value: AnalysisFilterContextType = {
     // Multiple filters
@@ -562,6 +593,9 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
     setDimensionColumnValues,
     clearDimensionColumns,
     getDimensionColumns,
+
+    // Column configuration management
+    setColumnSelections: updateColumnSelections,
 
     syncFiltersAcrossTabs,
   };

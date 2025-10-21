@@ -218,6 +218,10 @@ export default function BalanceSheetSection({
   // Get column configuration
   const dimensionConfig = getDimensionColumns("balanceSheet");
   console.log("BalanceSheetSection dimensionConfig:", dimensionConfig);
+  console.log(
+    "BalanceSheetSection hasDimensionColumns:",
+    hasDimensionColumns(dimensionConfig)
+  );
 
   // Helper to get the current period key in the format stored in the data
   const getCurrentPeriodKey = (period: SelectedPeriod): string => {
@@ -277,7 +281,8 @@ export default function BalanceSheetSection({
 
     // Calculate dimension amounts for each row if dimension columns are configured
     if (hasDimensionColumns(dimensionConfig)) {
-      return baseRows.map((row) => {
+      // First, calculate dimension amounts for detail rows
+      const rowsWithDimensions = baseRows.map((row) => {
         if (
           row.accountType &&
           !row.isSubheader &&
@@ -286,10 +291,53 @@ export default function BalanceSheetSection({
         ) {
           const dimensionAmounts = calculateDimensionAmounts(
             getCurrentPeriodData,
-            row.accountType,
-            dimensionConfig
+            dimensionConfig,
+            row.label
           );
           return { ...row, dimensionAmounts };
+        }
+        return row;
+      });
+
+      // Then, aggregate dimension amounts for section headers and totals
+      const sectionGroups: Record<string, Row[]> = {};
+      rowsWithDimensions.forEach((row) => {
+        if (row.section) {
+          if (!sectionGroups[row.section]) {
+            sectionGroups[row.section] = [];
+          }
+          sectionGroups[row.section].push(row);
+        }
+      });
+
+      // Calculate aggregated dimension amounts for each section
+      const sectionDimensionTotals: Record<string, Record<string, number>> = {};
+      Object.entries(sectionGroups).forEach(([sectionId, sectionRows]) => {
+        const sectionTotals: Record<string, number> = {};
+
+        // Sum dimension amounts from all detail rows in this section
+        sectionRows.forEach((row) => {
+          if (
+            row.dimensionAmounts &&
+            !row.isSubheader &&
+            !row.isTotal &&
+            !row.isNetTotal
+          ) {
+            Object.entries(row.dimensionAmounts).forEach(([dimId, amount]) => {
+              sectionTotals[dimId] =
+                (sectionTotals[dimId] || 0) + (amount || 0);
+            });
+          }
+        });
+
+        sectionDimensionTotals[sectionId] = sectionTotals;
+      });
+
+      // Update section headers and totals with aggregated dimension amounts
+      return rowsWithDimensions.map((row) => {
+        if (row.section && (row.isSubheader || row.isTotal)) {
+          const aggregatedAmounts = sectionDimensionTotals[row.section] || {};
+          return { ...row, dimensionAmounts: aggregatedAmounts };
         }
         return row;
       });
@@ -410,29 +458,6 @@ export default function BalanceSheetSection({
   useEffect(() => {
     setExpandedSections(initialExpandedSections);
   }, [initialExpandedSections]);
-
-  // Auto-expand all sections when dimension columns are configured
-  useEffect(() => {
-    if (hasDimensionColumns(dimensionConfig)) {
-      // Get all unique section IDs from the rows
-      const allSections = new Set<string>();
-      rowsToRender.forEach((row) => {
-        if (row.section) {
-          allSections.add(row.section);
-        }
-        if (row.parentId) {
-          allSections.add(row.parentId);
-        }
-      });
-
-      // Expand all sections
-      const expandedState: Record<string, boolean> = {};
-      allSections.forEach((sectionId) => {
-        expandedState[sectionId] = true;
-      });
-      setExpandedSections(expandedState);
-    }
-  }, [dimensionConfig, rowsToRender]);
 
   const toggleSection = (sectionId: string) => {
     setExpandedSections((prev) => ({

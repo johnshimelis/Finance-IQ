@@ -253,8 +253,32 @@ const FinancialsContent = () => {
 
   // Aggregate financial data for quarterly view
   const aggregateQuarterlyData = useCallback((quarterData: any[][]) => {
+    console.log("🔍 AggregateQuarterlyData - Input:", quarterData);
+    console.log(
+      "🔍 AggregateQuarterlyData - Input length:",
+      quarterData.length
+    );
+
     // Return early if no data
-    if (!quarterData.length) return [];
+    if (!quarterData.length) {
+      console.log(
+        "🔍 AggregateQuarterlyData - No quarter data, returning empty array"
+      );
+      return [];
+    }
+
+    // Check if we have any non-empty month data
+    const hasAnyData = quarterData.some(
+      (monthData) => Array.isArray(monthData) && monthData.length > 0
+    );
+    console.log("🔍 AggregateQuarterlyData - Has any data:", hasAnyData);
+
+    if (!hasAnyData) {
+      console.log(
+        "🔍 AggregateQuarterlyData - All months empty, returning empty array"
+      );
+      return [];
+    }
 
     // The result will be an array of aggregated items
     const aggregatedData: any[] = [];
@@ -264,11 +288,22 @@ const FinancialsContent = () => {
 
     // Process each month's data
     quarterData.forEach((monthData, monthIndex) => {
-      if (!Array.isArray(monthData)) return;
+      console.log(
+        `🔍 Processing month ${monthIndex + 1}, data length:`,
+        monthData?.length || 0
+      );
+
+      if (!Array.isArray(monthData)) {
+        console.log(`🔍 Month ${monthIndex + 1} is not an array, skipping`);
+        return;
+      }
 
       // Process each item in the month
       monthData.forEach((item) => {
-        if (!item || typeof item !== "object") return;
+        if (!item || typeof item !== "object") {
+          console.log("🔍 Invalid item found, skipping:", item);
+          return;
+        }
 
         // Create a unique key based on all relevant properties to ensure proper grouping
         // This preserves the structure expected by the financial statement components
@@ -324,6 +359,11 @@ const FinancialsContent = () => {
       });
     });
 
+    console.log(
+      "🔍 AggregateQuarterlyData - Item map keys:",
+      Object.keys(itemMap)
+    );
+
     // Convert the map back to an array and format values
     Object.values(itemMap).forEach((item) => {
       // Convert numeric totals back to strings to match expected format
@@ -341,6 +381,10 @@ const FinancialsContent = () => {
       aggregatedData.push(item);
     });
 
+    console.log(
+      "🔍 AggregateQuarterlyData - Final result length:",
+      aggregatedData.length
+    );
     return aggregatedData;
   }, []);
 
@@ -396,19 +440,88 @@ const FinancialsContent = () => {
         const quarterMonths = getQuarterMonths(activeQuarter);
         const quarterData: any[][] = [];
 
+        console.log(
+          "🔍 Quarterly Debug - Starting aggregation for Q" +
+            activeQuarter +
+            " " +
+            year
+        );
+        console.log("🔍 Quarter months:", quarterMonths);
+        console.log("🔍 Available data keys:", Object.keys(allFinancialData));
+
         // Fetch data for each month in the quarter
         quarterMonths.forEach((month) => {
-          if (isMonthInRange(month, year)) {
-            const monthYearKey = getMonthYearKey(month, year);
-            const monthData = allFinancialData[monthYearKey] || [];
+          const isInRange = isMonthInRange(month, year);
+          console.log(`🔍 Month ${month} in range:`, isInRange);
+
+          // Always try to fetch data, even if not in range (for debugging)
+          const monthYearKey = getMonthYearKey(month, year);
+          console.log(`🔍 Generated key for month ${month}:`, monthYearKey);
+
+          const monthData = allFinancialData[monthYearKey] || [];
+          console.log(
+            `🔍 Data found for ${monthYearKey}:`,
+            monthData.length,
+            "items"
+          );
+
+          // Only add to quarter data if month is in range AND has data
+          if (isInRange) {
             quarterData.push(monthData);
+            console.log(
+              `🔍 Added month ${month} data to quarter (${monthData.length} items)`
+            );
           } else {
-            // Month is out of range
+            console.log(`🔍 Month ${month} is out of range, skipping`);
           }
         });
 
+        console.log("🔍 Quarter data before aggregation:", quarterData);
+        console.log(
+          "🔍 Quarter data lengths:",
+          quarterData.map((arr) => arr.length)
+        );
+
+        // If no data was collected due to range restrictions, try to collect any available data
+        if (
+          quarterData.length === 0 ||
+          quarterData.every((arr) => arr.length === 0)
+        ) {
+          console.log(
+            "🔍 No data collected due to range restrictions, trying fallback..."
+          );
+          const fallbackQuarterData: any[][] = [];
+
+          quarterMonths.forEach((month) => {
+            const monthYearKey = getMonthYearKey(month, year);
+            const monthData = allFinancialData[monthYearKey] || [];
+            console.log(
+              `🔍 Fallback - Data for ${monthYearKey}:`,
+              monthData.length,
+              "items"
+            );
+
+            if (monthData.length > 0) {
+              fallbackQuarterData.push(monthData);
+              console.log(
+                `🔍 Fallback - Added month ${month} data (${monthData.length} items)`
+              );
+            }
+          });
+
+          if (fallbackQuarterData.length > 0) {
+            console.log("🔍 Using fallback data:", fallbackQuarterData);
+            quarterData.push(...fallbackQuarterData);
+          }
+        }
+
         // Aggregate all quarter data
         const aggregatedData = aggregateQuarterlyData(quarterData);
+        console.log(
+          "🔍 Aggregated data result:",
+          aggregatedData.length,
+          "items"
+        );
         setCurrentMonthData(aggregatedData);
       } else {
         // Monthly view: use existing logic
@@ -558,6 +671,15 @@ const FinancialsContent = () => {
 
   // Filter data when month, year, or viewMode changes
   useEffect(() => {
+    console.log("🔍 useEffect triggered - filterFinancialData", {
+      month,
+      year,
+      viewMode,
+      activeQuarter,
+      allFinancialDataKeys: Object.keys(allFinancialData),
+      hasData: Object.keys(allFinancialData).length > 0,
+    });
+
     if (Object.keys(allFinancialData).length > 0) {
       filterFinancialData();
     }
@@ -710,6 +832,15 @@ const FinancialsContent = () => {
 
   // Check if we have valid data to display
   const hasFinancialData = Boolean(currentMonthData?.length);
+
+  // Debug logging for data availability
+  console.log("🔍 hasFinancialData check:", {
+    currentMonthDataLength: currentMonthData?.length || 0,
+    hasFinancialData,
+    viewMode,
+    activeQuarter,
+    year,
+  });
 
   // Handle tab change with month adjustment for cash flow
   const handleTabChange = (value: "income" | "balance" | "cashflow") => {

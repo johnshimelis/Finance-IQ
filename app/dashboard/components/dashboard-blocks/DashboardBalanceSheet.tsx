@@ -1,17 +1,49 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { useBoardFinanceContext } from "../../componenets/BoardFinanceContext";
 import BalanceSheetSection from "@/app/components/blocks/sections/BalanceSheetSection";
+import {
+  AnalysisFilterProvider,
+  useAnalysisFilter,
+} from "../../board/contexts/AnalysisFilterContext";
+import { Button } from "@/components/ui/button";
+import { Settings } from "lucide-react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import ColumnConfigDropdown from "../../board/components/ColumnConfigDropdown";
 
 interface DashboardBalanceSheetProps {
   title?: string;
   description?: string;
 }
 
-export default function DashboardBalanceSheet({
+// Inner component that uses the AnalysisFilterProvider context
+function DashboardBalanceSheetContent({
   title = "Balance Sheet",
   description = "Assets, liabilities and equity breakdown across the selected time period",
 }: DashboardBalanceSheetProps) {
   const { financialData } = useBoardFinanceContext();
+  const { columnSelections } = useAnalysisFilter();
+  const [openColumnConfigDrawer, setOpenColumnConfigDrawer] = useState(false);
+
+  // Listen for column config events
+  useEffect(() => {
+    const handleColumnConfigEvent = (event: CustomEvent) => {
+      if (event.detail?.elementType === "balanceSheet") {
+        setOpenColumnConfigDrawer(true);
+      }
+    };
+
+    window.addEventListener(
+      "open-column-config",
+      handleColumnConfigEvent as EventListener
+    );
+    return () => {
+      window.removeEventListener(
+        "open-column-config",
+        handleColumnConfigEvent as EventListener
+      );
+    };
+  }, []);
 
   // Aggregate data across all periods
   const aggregatedData = useMemo(() => {
@@ -21,7 +53,7 @@ export default function DashboardBalanceSheet({
     const accountMap: Record<string, any> = {};
 
     // Loop through all periods and aggregate
-    Object.keys(financialData).forEach(period => {
+    Object.keys(financialData).forEach((period) => {
       const periodData = financialData[period];
       if (!periodData) return;
 
@@ -42,13 +74,68 @@ export default function DashboardBalanceSheet({
     });
 
     // Convert map to array and format balances back to strings
-    const items = Object.values(accountMap).map(account => ({
+    const items = Object.values(accountMap).map((account) => ({
       ...account,
       balance: account.balance.toString(),
     }));
 
-    return { items };
-  }, [financialData]);
+    return {
+      items,
+      // Add filter info with dimension columns for standalone mode
+      filterInfo: {
+        filters: {},
+        columnSelections: columnSelections,
+        isFiltered: false,
+        dimensionColumns: columnSelections.balanceSheet?.dimensionColumns,
+      },
+    };
+  }, [financialData, columnSelections]);
+
+  // Function to render column config drawer
+  const renderColumnConfigDrawer = () => {
+    if (!openColumnConfigDrawer) return null;
+
+    return createPortal(
+      <>
+        {/* Backdrop overlay */}
+        <div
+          className="fixed inset-0 bg-black bg-opacity-25 z-40"
+          onClick={() => setOpenColumnConfigDrawer(false)}
+        />
+
+        {/* Right Drawer - Full height of the page */}
+        <div
+          className="fixed top-0 right-0 h-full w-[400px] bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100"
+          onMouseDown={(e) => e.stopPropagation()}
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+            <h2 className="text-base font-semibold text-foreground">
+              Column Configuration
+            </h2>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setOpenColumnConfigDrawer(false)}
+              className="h-8 w-8 p-0"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+
+          {/* Content */}
+          <div className="flex-1 overflow-y-auto p-6">
+            <ColumnConfigDropdown
+              tableType="balanceSheet"
+              className="w-full"
+              forceOpen={true}
+            />
+          </div>
+        </div>
+      </>,
+      document.body
+    );
+  };
 
   if (!financialData || !aggregatedData) {
     return (
@@ -59,14 +146,29 @@ export default function DashboardBalanceSheet({
   }
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-lg shadow h-full p-5">
+    <div className="bg-white dark:bg-gray-900 rounded-lg shadow h-full p-5 group relative">
       <BalanceSheetSection
         mode="standalone"
         data={aggregatedData}
         canEdit={true}
+        showHeaderButtons={false}
         title={title}
         description={description}
       />
+
+      {/* Column Config Drawer */}
+      {renderColumnConfigDrawer()}
     </div>
+  );
+}
+
+// Main component that provides the AnalysisFilterProvider context
+export default function DashboardBalanceSheet(
+  props: DashboardBalanceSheetProps
+) {
+  return (
+    <AnalysisFilterProvider>
+      <DashboardBalanceSheetContent {...props} />
+    </AnalysisFilterProvider>
   );
 }

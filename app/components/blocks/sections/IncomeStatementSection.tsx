@@ -66,6 +66,7 @@ interface IncomeStatementSectionProps {
   error?: string | null;
   className?: string;
   showExportButtons?: boolean;
+  showHeaderButtons?: boolean;
   title?: string;
   description?: string;
 }
@@ -225,6 +226,7 @@ export default function IncomeStatementSection({
   error,
   className = "",
   showExportButtons = false,
+  showHeaderButtons = true,
   title,
   description,
 }: IncomeStatementSectionProps) {
@@ -389,26 +391,6 @@ export default function IncomeStatementSection({
       ? savedTableData // Use saved data if it exists
       : rows; // Fall back to calculated data
 
-  // Auto-expand all sections when dimension columns are configured
-  useEffect(() => {
-    if (hasDimensionColumnsActive) {
-      // Get all unique section IDs from the rows
-      const allSections = new Set<string>();
-      rowsToRender.forEach((row) => {
-        if (row.section) {
-          allSections.add(row.section);
-        }
-      });
-
-      // Expand all sections
-      const expandedState: Record<string, boolean> = {};
-      allSections.forEach((sectionId) => {
-        expandedState[sectionId] = true;
-      });
-      setExpandedSections(expandedState);
-    }
-  }, [hasDimensionColumnsActive, rowsToRender]);
-
   // Export functions (standalone mode only)
   const exportToCSV = () => {
     if (!rowsToRender.length) return alert("No data to export");
@@ -539,8 +521,12 @@ export default function IncomeStatementSection({
             <h1 className="text-2xl font-bold tracking-tight">
               INCOME STATEMENT
             </h1>
-            <ColumnConfigDropdown tableType="incomeStatement" />
-            <FeedbackButton feedbackType="feature" iconOnly={true} />
+            {showHeaderButtons && (
+              <>
+                <FeedbackButton feedbackType="feature" iconOnly={true} />
+                <ColumnConfigDropdown tableType="incomeStatement" />
+              </>
+            )}
           </div>
           <div className="flex items-center space-x-3">
             <select
@@ -577,8 +563,12 @@ export default function IncomeStatementSection({
                 {title || "Income Statement"}
               </div>
             )}
-            <ColumnConfigDropdown tableType="incomeStatement" />
-            <FeedbackButton feedbackType="feature" iconOnly={true} />
+            {showHeaderButtons && (
+              <>
+                <FeedbackButton feedbackType="feature" iconOnly={true} />
+                <ColumnConfigDropdown tableType="incomeStatement" />
+              </>
+            )}
           </div>
           {canEdit ? (
             <EditableContent

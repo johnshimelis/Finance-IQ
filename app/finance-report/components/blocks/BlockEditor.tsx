@@ -68,7 +68,7 @@ import GridMediaBlockComponent from "./GridMediaBlockComponent";
 import { Button } from "@/components/ui/button";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 import { Settings, X } from "lucide-react";
-import FinanceReportColumnConfigDropdown from "@/app/dashboard/board/components/FinanceReportColumnConfigDropdown";
+import ReportColumnConfigDrawer from "../ReportColumnConfigDrawer";
 import { createPortal } from "react-dom";
 import ResizableBlockWrapper from "./ResizableBlockWrapper";
 import PageBreakBlockComponent from "./PageBreakBlockComponent";
@@ -2705,7 +2705,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
 
             {/* Content */}
             <div className="flex-1 overflow-y-auto p-6">
-              <FinanceReportColumnConfigDropdown
+              <ReportColumnConfigDrawer
                 tableType={
                   block.type === "incomeStatement"
                     ? "incomeStatement"

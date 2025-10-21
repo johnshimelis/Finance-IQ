@@ -50,12 +50,12 @@ export function LiquiditySection({
 
           {/* Dimension column headers */}
           {dimensionColumns && dimensionColumns.selectedValues.length > 0 ? (
-            <div className="ml-auto flex gap-4">
+            <div className="ml-auto flex gap-4 min-w-0">
               {dimensionColumns.selectedValues.map(
                 (item: { id: string; name: string }) => (
                   <div
                     key={item.id}
-                    className="w-32 text-center text-xs font-medium"
+                    className="w-32 text-center text-xs font-medium flex-shrink-0"
                   >
                     {item.name}
                   </div>
@@ -106,7 +106,7 @@ export function LiquiditySection({
 
             {/* Dimension column values */}
             {dimensionColumns && dimensionColumns.selectedValues.length > 0 ? (
-              <div className="ml-auto flex gap-4">
+              <div className="ml-auto flex gap-4 min-w-0">
                 {dimensionColumns.selectedValues.map(
                   (dimValue: { id: string; name: string }) => {
                     const dimensionData =
@@ -116,7 +116,10 @@ export function LiquiditySection({
                       : null;
 
                     return (
-                      <div key={dimValue.id} className="w-32 text-center">
+                      <div
+                        key={dimValue.id}
+                        className="w-32 text-center flex-shrink-0"
+                      >
                         <span className="font-medium text-lg">
                           {kpiData?.result || "—"}
                         </span>
