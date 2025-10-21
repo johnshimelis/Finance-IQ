@@ -218,6 +218,10 @@ export default function BalanceSheetSection({
   // Get column configuration
   const dimensionConfig = getDimensionColumns("balanceSheet");
   console.log("BalanceSheetSection dimensionConfig:", dimensionConfig);
+  console.log(
+    "BalanceSheetSection hasDimensionColumns:",
+    hasDimensionColumns(dimensionConfig)
+  );
 
   // Helper to get the current period key in the format stored in the data
   const getCurrentPeriodKey = (period: SelectedPeriod): string => {

@@ -187,6 +187,11 @@ export default function IncomeStatementSection({
 
   // Get column configuration
   const dimensionConfig = getDimensionColumns("incomeStatement");
+  console.log("IncomeStatementSection dimensionConfig:", dimensionConfig);
+  console.log(
+    "IncomeStatementSection hasDimensionColumns:",
+    hasDimensionColumns(dimensionConfig)
+  );
 
   // State for expanded sections - simplified to match financials-table.tsx
   const [expandedSections, setExpandedSections] = useState<
