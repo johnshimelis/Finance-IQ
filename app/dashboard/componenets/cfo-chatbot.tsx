@@ -936,6 +936,11 @@ export default function CFOChatbot() {
   // Get NetSuite instance context
   const { selectedInstance, loading: instanceLoading, instances } = useNetSuiteInstance();
   
+  // Note: Chatbot no longer uses UI filters from Analysis page
+  // Filters are detected from user query text instead
+  
+  // Chatbot now detects filters from query text, not from UI
+  
   // Debug: Log the actual selectedInstance object
   console.log('🔍 CFO Chatbot - selectedInstance object:', selectedInstance);
   console.log('🔍 CFO Chatbot - selectedInstance.id:', selectedInstance?.id);
@@ -1128,7 +1133,7 @@ I have access to your synced financial data. Ask me anything about your finances
         body: JSON.stringify({
           message: userMessage.content,
           conversationHistory: conversationHistory,
-          instanceId: selectedInstance?.id // Hardcoded fallback
+          instanceId: selectedInstance?.id
         }),
       });
 
@@ -1210,7 +1215,7 @@ I have access to your synced financial data. Ask me anything about your finances
           body: JSON.stringify({
             message: editingContent.trim(),
             conversationHistory: conversationHistory,
-            instanceId: selectedInstance?.id, // Include instance ID
+            instanceId: selectedInstance?.id
           }),
         });
 
@@ -1592,6 +1597,7 @@ I have access to your synced financial data. Ask me anything about your finances
 
 
       console.log('🔍 CFO Chatbot - Final instanceId:', instanceId);
+      console.log('🔍 CFO Chatbot - Sending message (no UI filters):', input.substring(0, 100));
 
 
 
@@ -1603,7 +1609,7 @@ I have access to your synced financial data. Ask me anything about your finances
         body: JSON.stringify({
           message: input,
           conversationHistory: messages,
-          instanceId: selectedInstance?.id,
+          instanceId: selectedInstance?.id
         }),
       });
 
