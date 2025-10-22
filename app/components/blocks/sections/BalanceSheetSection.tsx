@@ -1094,6 +1094,7 @@ function buildRows(
     (sum, item) => sum + parseFloat(item.balance),
     0
   );
+  const assetsUniqueTypes = new Set(assets.map((i) => i.account_type)).size;
   rows.push({
     id: "sec-assets",
     label: "ASSETS",
@@ -1101,6 +1102,7 @@ function buildRows(
     level: 0,
     section: "sec-assets",
     amount: formatCurrency(assetsTotalForHeader, "USD"),
+    accountType: `{${assetsUniqueTypes} types}`,
   });
 
   // Current Assets
@@ -1119,6 +1121,9 @@ function buildRows(
     (sum, item) => sum + parseFloat(item.balance),
     0
   );
+  const currentAssetsUniqueTypes = new Set(
+    currentAssets.map((i) => i.account_type)
+  ).size;
   rows.push({
     id: currentAssetsId,
     label: "Current Assets",
@@ -1126,6 +1131,7 @@ function buildRows(
     level: 1,
     section: "sec-assets",
     amount: formatCurrency(currentAssetsTotalForHeader, "USD"),
+    accountType: `{${currentAssetsUniqueTypes} types}`,
   });
 
   // Group current assets by type and add each group
@@ -1249,6 +1255,9 @@ function buildRows(
       (sum, item) => sum + parseFloat(item.balance),
       0
     );
+    const nonCurrentAssetsUniqueTypes = new Set(
+      nonCurrentAssets.map((i) => i.account_type)
+    ).size;
     rows.push({
       id: nonCurrentAssetsId,
       label: "Non-Current Assets",
@@ -1256,6 +1265,7 @@ function buildRows(
       level: 1,
       section: "sec-assets",
       amount: formatCurrency(nonCurrentAssetsTotalForHeader, "USD"),
+      accountType: `{${nonCurrentAssetsUniqueTypes} types}`,
     });
 
     // Group non-current assets by type and add each group
@@ -1390,6 +1400,8 @@ function buildRows(
     (sum, item) => sum + parseFloat(item.balance),
     0
   );
+  const liabilitiesUniqueTypes = new Set(liabilities.map((i) => i.account_type))
+    .size;
   rows.push({
     id: "sec-liabilities",
     label: "LIABILITIES",
@@ -1397,6 +1409,7 @@ function buildRows(
     level: 0,
     section: "sec-liabilities",
     amount: formatCurrency(liabilitiesTotalForHeader, "USD"),
+    accountType: `{${liabilitiesUniqueTypes} types}`,
   });
 
   // Current Liabilities
@@ -1416,6 +1429,9 @@ function buildRows(
       (sum, item) => sum + parseFloat(item.balance),
       0
     );
+    const currentLiabilitiesUniqueTypes = new Set(
+      currentLiabilities.map((i) => i.account_type)
+    ).size;
     rows.push({
       id: currentLiabilitiesId,
       label: "Current Liabilities",
@@ -1423,6 +1439,7 @@ function buildRows(
       level: 1,
       section: "sec-liabilities",
       amount: formatCurrency(currentLiabilitiesTotalForHeader, "USD"),
+      accountType: `{${currentLiabilitiesUniqueTypes} types}`,
     });
 
     // Group current liabilities by type and add each group
@@ -1647,6 +1664,7 @@ function buildRows(
     (sum, item) => sum + parseFloat(item.balance),
     0
   );
+  const equityUniqueTypes = new Set(equity.map((i) => i.account_type)).size;
   rows.push({
     id: "sec-equity",
     label: "EQUITY",
@@ -1654,6 +1672,7 @@ function buildRows(
     level: 0,
     section: "sec-equity",
     amount: formatCurrency(equityTotalForHeader, "USD"),
+    accountType: `{${equityUniqueTypes} types}`,
   });
 
   if (equity.length > 0) {
@@ -1662,6 +1681,8 @@ function buildRows(
       (sum, item) => sum + parseFloat(item.balance),
       0
     );
+    const equitySubUniqueTypes = new Set(equity.map((i) => i.account_type))
+      .size;
     rows.push({
       id: equityId,
       label: "Equity",
@@ -1669,6 +1690,7 @@ function buildRows(
       level: 1,
       section: "sec-equity",
       amount: formatCurrency(equitySubTotalForHeader, "USD"),
+      accountType: `{${equitySubUniqueTypes} types}`,
     });
 
     // Group equity by type and add each group
