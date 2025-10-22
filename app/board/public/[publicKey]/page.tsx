@@ -7,6 +7,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle, Eye, Lock, Home, LogIn, UserPlus } from "lucide-react";
 import Board from "../../../dashboard/componenets/board";
 import { BoardFinanceProvider } from "../../../dashboard/componenets/BoardFinanceContext";
+import { AnalysisFilterProvider } from "../../../dashboard/board/contexts/AnalysisFilterContext";
+import { useMemo } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { createClient } from "@/utils/supabase/client";
 import DashboardMetadataSidebar from "../../../dashboard/board/components/DashboardMetadataSidebar";
@@ -309,33 +311,35 @@ export default function PublicBoardPage() {
 
         {/* Public Board Content */}
         <div className="bg-card rounded-lg shadow-sm border border-border">
-          <div className="relative h-full">
-            {/* Board Content - Full Width */}
-            <div className="w-full h-full">
-              <BoardFinanceProvider
-                isPublicView={true}
-                publicBoardData={boardData}
-              >
-                <Board
+          <AnalysisFilterProvider>
+            <div className="relative h-full">
+              {/* Board Content - Full Width */}
+              <div className="w-full h-full">
+                <BoardFinanceProvider
                   isPublicView={true}
                   publicBoardData={boardData}
-                  elements={boardData.elements}
-                  periodConfig={boardData.period_config}
-                  layoutConfig={boardData.layout_config}
-                />
-              </BoardFinanceProvider>
-            </div>
+                >
+                  <Board
+                    isPublicView={true}
+                    publicBoardData={boardData}
+                    elements={boardData.elements}
+                    periodConfig={boardData.period_config}
+                    layoutConfig={boardData.layout_config}
+                  />
+                </BoardFinanceProvider>
+              </div>
 
-            {/* Dashboard Metadata Sidebar - Overlay */}
-            <DashboardMetadataSidebar
-              dashboard={boardData}
-              currentUser={null}
-              isCollapsed={isSidebarCollapsed}
-              onToggleCollapse={() =>
-                setIsSidebarCollapsed(!isSidebarCollapsed)
-              }
-            />
-          </div>
+              {/* Dashboard Metadata Sidebar - Overlay */}
+              <DashboardMetadataSidebar
+                dashboard={boardData}
+                currentUser={null}
+                isCollapsed={isSidebarCollapsed}
+                onToggleCollapse={() =>
+                  setIsSidebarCollapsed(!isSidebarCollapsed)
+                }
+              />
+            </div>
+          </AnalysisFilterProvider>
         </div>
       </div>
     </div>

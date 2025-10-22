@@ -19,6 +19,18 @@ export type SavedBoard = {
   is_template?: boolean;
   thumbnail_url?: string;
   tags?: string[];
+  filters?: {
+    [key: string]: {
+      id: string;
+      type:
+        | "accounts"
+        | "classes"
+        | "departments"
+        | "locations"
+        | "subsidiaries";
+      selectedValues: { id: string; name: string }[];
+    };
+  };
   columns?: {
     incomeStatement: {
       dimensionColumns: {
@@ -585,6 +597,7 @@ export async function POST(request: NextRequest) {
       thumbnail_url,
       tags = [],
       columns = {},
+      filters = {},
     } = body;
 
     // Validate required fields
@@ -610,6 +623,38 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Check for duplicate name within the same instance
+    const { data: existingBoard, error: duplicateError } = await supabase
+      .from("saved_boards")
+      .select("id, board_name")
+      .eq("user_id", user.id)
+      .eq("board_name", boardName.trim())
+      .eq("instance_id", instanceId || null)
+      .single();
+
+    if (duplicateError && duplicateError.code !== "PGRST116") {
+      // PGRST116 is "not found" error, which is expected for no duplicates
+      console.error(
+        "[API /api/saved-boards][POST] duplicate check error:",
+        duplicateError
+      );
+      return NextResponse.json(
+        { error: "Failed to check name availability" },
+        { status: 500 }
+      );
+    }
+
+    if (existingBoard) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "A dashboard with this name already exists. Please choose a different name.",
+        },
+        { status: 409 }
+      );
+    }
+
     // Prepare insert data with proper public_key handling
     const insertData: any = {
       user_id: user.id,
@@ -627,6 +672,7 @@ export async function POST(request: NextRequest) {
       thumbnail_url,
       tags,
       columns,
+      filters,
     };
 
     // Add public_key if making the board public
@@ -791,6 +837,8 @@ export async function PUT(request: NextRequest) {
       mappedUpdateData.public_key = updateData.public_key;
     if (updateData.columns !== undefined)
       mappedUpdateData.columns = updateData.columns;
+    if (updateData.filters !== undefined)
+      mappedUpdateData.filters = updateData.filters;
 
     // Update the board
     const { data: board, error } = await supabase

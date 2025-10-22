@@ -16,16 +16,27 @@ import {
 import { X, ArrowLeft, ArrowRight, Check, AlertCircle } from "lucide-react";
 import MultiSelectTableValueSelector from "./MultiSelectTableValueSelector";
 import ComponentSelector from "./ComponentSelector";
+import DashboardMultiFilterSelector from "./DashboardMultiFilterSelector";
 import { createClient } from "@/utils/supabase/client";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { blockOptions } from "../../shared/blockOptions";
 
 interface DashboardCreationData {
-  type?: "accounts" | "classes" | "departments" | "locations" | "subsidiaries";
-  selectedValues?: {
-    id: string;
-    name: string;
-  }[];
+  filters?: {
+    [key: string]: {
+      id: string;
+      type:
+        | "accounts"
+        | "classes"
+        | "departments"
+        | "locations"
+        | "subsidiaries";
+      selectedValues: {
+        id: string;
+        name: string;
+      }[];
+    };
+  };
   dashboardName: string;
   description: string;
   selectedComponents?: string[];
@@ -41,14 +52,14 @@ interface EnhancedCreateDashboardModalProps {
 }
 
 const stepTitles = {
-  1: "Dashboard Type & Information",
-  2: "Select Items",
+  1: "Dashboard Information",
+  2: "Configure Filters",
   3: "Add Elements",
 };
 
 const stepDescriptions = {
-  1: "Choose the dashboard type and provide basic information",
-  2: "Select which specific items to include in your dashboard",
+  1: "Provide basic information for your dashboard",
+  2: "Configure filters to focus on specific data (optional)",
   3: "Choose dashboard elements and components to display",
 };
 
@@ -62,11 +73,12 @@ export default function EnhancedCreateDashboardModal({
   const [dashboardData, setDashboardData] = useState<DashboardCreationData>({
     dashboardName: "",
     description: "",
-    selectedValues: [],
+    filters: {},
   });
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
+  const [isLoadingUser, setIsLoadingUser] = useState(true);
   const [nameValidation, setNameValidation] = useState<{
     isValidating: boolean;
     isDuplicate: boolean;
@@ -80,14 +92,24 @@ export default function EnhancedCreateDashboardModal({
   const router = useRouter();
   const { selectedInstance } = useNetSuiteInstance();
 
-  // Debounced name validation
+  // Name validation with duplicate checking
   useEffect(() => {
-    const validateName = async () => {
-      if (!dashboardData.dashboardName.trim() || !userId) {
+    const checkNameAvailability = async () => {
+      if (!dashboardData.dashboardName || !dashboardData.dashboardName.trim()) {
         setNameValidation({
           isValidating: false,
           isDuplicate: false,
           isValid: false,
+        });
+        return;
+      }
+
+      if (!userId || !selectedInstance?.id) {
+        // Can't check without user/instance info
+        setNameValidation({
+          isValidating: false,
+          isDuplicate: false,
+          isValid: true, // Allow creation, server will validate
         });
         return;
       }
@@ -102,45 +124,54 @@ export default function EnhancedCreateDashboardModal({
           },
           body: JSON.stringify({
             boardName: dashboardData.dashboardName.trim(),
-            excludeId: duplicateId, // Exclude current board when duplicating
+            instanceId: selectedInstance.id,
           }),
         });
 
         const result = await response.json();
 
-        if (response.ok) {
+        if (result.success) {
           setNameValidation({
             isValidating: false,
             isDuplicate: result.isDuplicate,
             isValid: !result.isDuplicate,
           });
         } else {
+          // If check fails, allow creation (server will validate)
           setNameValidation({
             isValidating: false,
             isDuplicate: false,
-            isValid: false,
+            isValid: true,
           });
         }
       } catch (error) {
-        console.error("Error validating name:", error);
+        console.error("Error checking name availability:", error);
+        // If check fails, allow creation (server will validate)
         setNameValidation({
           isValidating: false,
           isDuplicate: false,
-          isValid: false,
+          isValid: true,
         });
       }
     };
 
-    const timeoutId = setTimeout(validateName, 500); // 500ms debounce
+    // Debounce the check to avoid too many API calls
+    const timeoutId = setTimeout(checkNameAvailability, 500);
     return () => clearTimeout(timeoutId);
-  }, [dashboardData.dashboardName, userId, duplicateId]);
+  }, [dashboardData.dashboardName, userId, selectedInstance?.id]);
 
   useEffect(() => {
     const fetchUser = async () => {
-      const supabase = createClient();
-      const { data } = await supabase.auth.getSession();
-      if (data.session) {
-        setUserId(data.session.user.id);
+      try {
+        const supabase = createClient();
+        const { data } = await supabase.auth.getSession();
+        if (data.session) {
+          setUserId(data.session.user.id);
+        }
+      } catch (error) {
+        console.error("Error fetching user:", error);
+      } finally {
+        setIsLoadingUser(false);
       }
     };
     fetchUser();
@@ -155,21 +186,16 @@ export default function EnhancedCreateDashboardModal({
 
       if (duplicateId) {
         loadDuplicateData();
-      } else if (typeFromUrl) {
-        setDashboardData((prev) => ({
-          ...prev,
-          type: typeFromUrl as any,
-        }));
       } else {
         // Reset to empty state
         setDashboardData({
           dashboardName: "",
           description: "",
-          selectedValues: [],
+          filters: {},
         });
       }
     }
-  }, [isOpen, duplicateId, typeFromUrl]);
+  }, [isOpen, duplicateId]);
 
   const loadDuplicateData = async () => {
     if (!duplicateId) return;
@@ -180,13 +206,38 @@ export default function EnhancedCreateDashboardModal({
 
       if (data.success) {
         const board = data.data;
+        // Convert legacy filters to new format
+        let convertedFilters = {};
+        if (board.filters && Object.keys(board.filters).length > 0) {
+          // Already in new format
+          convertedFilters = board.filters;
+        } else if (board.board_config?.selectedValues) {
+          // Legacy multiple values format
+          convertedFilters = {
+            [`${board.category}-filter`]: {
+              id: `${board.category}-filter`,
+              type: board.category,
+              selectedValues: board.board_config.selectedValues,
+            },
+          };
+        } else if (board.board_config?.selectedValue) {
+          // Legacy single value format
+          convertedFilters = {
+            [`${board.category}-filter`]: {
+              id: `${board.category}-filter`,
+              type: board.category,
+              selectedValues: [
+                {
+                  id: board.board_config.selectedValue,
+                  name: board.board_config.selectedValueName || "Unknown",
+                },
+              ],
+            },
+          };
+        }
+
         setDashboardData({
-          type: board.category,
-          selectedValues:
-            board.board_config?.selectedValues ||
-            (board.board_config?.selectedValue
-              ? [board.board_config.selectedValue]
-              : []),
+          filters: convertedFilters,
           dashboardName: `Copy of ${board.board_name}`,
           description: board.description,
           selectedComponents: board.elements?.map((el: any) => el.type) || [],
@@ -210,34 +261,28 @@ export default function EnhancedCreateDashboardModal({
 
   const handleNext = () => {
     if (currentStep === 1) {
-      if (!dashboardData.type || !dashboardData.dashboardName) {
-        setError("Please complete all required fields");
+      if (!dashboardData.dashboardName || !dashboardData.dashboardName.trim()) {
+        setError("Please enter a dashboard name");
         return;
       }
       if (nameValidation.isDuplicate) {
         setError(
-          "Dashboard name already exists. Please choose a different name."
+          "A dashboard with this name already exists. Please choose a different name."
         );
         return;
       }
       if (nameValidation.isValidating) {
-        setError("Please wait while we validate the dashboard name.");
+        setError("Please wait while we check name availability");
         return;
       }
       if (!nameValidation.isValid) {
-        setError("Please enter a valid dashboard name.");
+        setError("Please enter a valid dashboard name");
         return;
       }
       setError(null);
       setCurrentStep(2);
     } else if (currentStep === 2) {
-      if (
-        !dashboardData.selectedValues ||
-        dashboardData.selectedValues.length === 0
-      ) {
-        setError("Please select at least one item");
-        return;
-      }
+      // Filters are optional, so no validation needed
       setError(null);
       setCurrentStep(3);
     }
@@ -251,36 +296,41 @@ export default function EnhancedCreateDashboardModal({
   };
 
   const handleCreateDashboard = async (withElements: boolean = false) => {
-    if (
-      !userId ||
-      !dashboardData.type ||
-      !dashboardData.selectedValues ||
-      dashboardData.selectedValues.length === 0 ||
-      !dashboardData.dashboardName
-    ) {
-      setError("Please complete all required fields");
+    if (isLoadingUser) {
+      setError("Please wait while we load your user information");
       return;
     }
 
-    // Skip validation checks in demo mode
-    if (selectedInstance?.id !== "demo-instance") {
-      if (nameValidation.isDuplicate) {
-        setError(
-          "Dashboard name already exists. Please choose a different name."
-        );
-        return;
-      }
-
-      if (nameValidation.isValidating) {
-        setError("Please wait while we validate the dashboard name.");
-        return;
-      }
-
-      if (!nameValidation.isValid) {
-        setError("Please enter a valid dashboard name.");
-        return;
-      }
+    if (!userId) {
+      setError(
+        "Unable to load user information. Please refresh the page and try again."
+      );
+      return;
     }
+
+    if (!dashboardData.dashboardName || !dashboardData.dashboardName.trim()) {
+      setError("Please enter a dashboard name");
+      return;
+    }
+
+    if (nameValidation.isDuplicate) {
+      setError(
+        "A dashboard with this name already exists. Please choose a different name."
+      );
+      return;
+    }
+
+    if (nameValidation.isValidating) {
+      setError("Please wait while we check name availability");
+      return;
+    }
+
+    if (!nameValidation.isValid) {
+      setError("Please enter a valid dashboard name");
+      return;
+    }
+
+    // Server-side validation will also check for duplicates as a final safeguard
 
     setIsCreating(true);
     setError(null);
@@ -299,17 +349,8 @@ export default function EnhancedCreateDashboardModal({
         // Select a demo board based on the dashboard type or default to first one
         let targetBoard = demoBoards[0]; // Default to Executive Dashboard
 
-        // Try to match dashboard type if possible
-        if (dashboardData.type && demoBoards.length > 1) {
-          const matchingBoard = demoBoards.find(
-            (board: any) =>
-              board.category === dashboardData.type ||
-              board.tags.includes(dashboardData.type)
-          );
-          if (matchingBoard) {
-            targetBoard = matchingBoard;
-          }
-        }
+        // Use the first available demo board
+        // (removed type-based matching since we no longer have a single type)
 
         if (targetBoard) {
           // Redirect to the existing demo board
@@ -339,14 +380,11 @@ export default function EnhancedCreateDashboardModal({
         body: JSON.stringify({
           boardName: dashboardData.dashboardName,
           description: dashboardData.description || "",
-          category: dashboardData.type,
+          category: "dashboard",
           elements: withElements ? generateElements() : [],
+          filters: dashboardData.filters || {},
           boardConfig: {
-            selectedValues: dashboardData.selectedValues,
-            type: dashboardData.type,
-            // For backward compatibility, also include the first selected value
-            selectedValue: dashboardData.selectedValues[0]?.id,
-            selectedValueName: dashboardData.selectedValues[0]?.name,
+            // Keep empty for now, filters are stored separately
           },
           layoutConfig: {
             breakpoints: { lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 },
@@ -480,16 +518,14 @@ export default function EnhancedCreateDashboardModal({
     switch (currentStep) {
       case 1:
         return (
-          dashboardData.type &&
           dashboardData.dashboardName &&
+          dashboardData.dashboardName.trim().length > 0 &&
           nameValidation.isValid &&
+          !nameValidation.isDuplicate &&
           !nameValidation.isValidating
         );
       case 2:
-        return (
-          dashboardData.selectedValues &&
-          dashboardData.selectedValues.length > 0
-        );
+        return true; // Filters are optional
       case 3:
         return true; // Elements are optional
       default:
@@ -599,93 +635,66 @@ export default function EnhancedCreateDashboardModal({
 
           {currentStep === 1 && (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label
-                    htmlFor="dashboardName"
-                    className="text-gray-700 dark:text-gray-300 font-medium"
-                  >
-                    Dashboard Name *
-                  </Label>
-                  <div className="relative mt-2">
-                    <Input
-                      id="dashboardName"
-                      type="text"
-                      value={dashboardData.dashboardName}
-                      onChange={(e) =>
-                        setDashboardData({
-                          ...dashboardData,
-                          dashboardName: e.target.value,
-                        })
-                      }
-                      placeholder="Enter dashboard name"
-                      className={`bg-white dark:bg-gray-800 pr-10 ${
-                        nameValidation.isValidating
-                          ? "border-yellow-300 dark:border-yellow-600"
-                          : nameValidation.isDuplicate
-                          ? "border-red-300 dark:border-red-600"
-                          : nameValidation.isValid
-                          ? "border-green-300 dark:border-green-600"
-                          : "border-gray-300 dark:border-gray-600"
-                      }`}
-                    />
-                    <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                      {nameValidation.isValidating ? (
-                        <div className="w-4 h-4 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
-                      ) : nameValidation.isDuplicate ? (
-                        <AlertCircle className="w-4 h-4 text-red-500" />
-                      ) : nameValidation.isValid ? (
-                        <Check className="w-4 h-4 text-green-500" />
-                      ) : null}
-                    </div>
-                  </div>
-                  {nameValidation.isValidating && (
-                    <p className="text-sm text-yellow-600 mt-1">
-                      Checking name availability...
-                    </p>
-                  )}
-                  {nameValidation.isDuplicate && (
-                    <p className="text-sm text-red-600 mt-1">
-                      This name is already taken. Please choose a different
-                      name.
-                    </p>
-                  )}
-                  {nameValidation.isValid && !nameValidation.isValidating && (
-                    <p className="text-sm text-green-600 mt-1">
-                      Name is available!
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <Label
-                    htmlFor="dashboardType"
-                    className="text-gray-700 dark:text-gray-300 font-medium"
-                  >
-                    Dashboard Type *
-                  </Label>
-                  <Select
-                    onValueChange={(value) =>
+              <div>
+                <Label
+                  htmlFor="dashboardName"
+                  className="text-gray-700 dark:text-gray-300 font-medium"
+                >
+                  Dashboard Name *
+                </Label>
+                <div className="relative mt-2">
+                  <Input
+                    id="dashboardName"
+                    type="text"
+                    value={dashboardData.dashboardName}
+                    onChange={(e) =>
                       setDashboardData({
                         ...dashboardData,
-                        type: value as any,
-                        selectedValues: [], // Reset selected values when type changes
+                        dashboardName: e.target.value,
                       })
                     }
-                    value={dashboardData.type}
-                  >
-                    <SelectTrigger className="mt-2 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600">
-                      <SelectValue placeholder="Select a dashboard type" />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-[200px] overflow-y-auto">
-                      <SelectItem value="accounts">Account</SelectItem>
-                      <SelectItem value="classes">Class</SelectItem>
-                      <SelectItem value="departments">Department</SelectItem>
-                      <SelectItem value="locations">Location</SelectItem>
-                      <SelectItem value="subsidiaries">Subsidiary</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    placeholder="Enter dashboard name"
+                    className={`bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 ${
+                      nameValidation.isDuplicate
+                        ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                        : nameValidation.isValid && !nameValidation.isValidating
+                        ? "border-green-500 focus:border-green-500 focus:ring-green-500"
+                        : ""
+                    }`}
+                  />
+                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                    {nameValidation.isValidating && (
+                      <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                    )}
+                    {!nameValidation.isValidating &&
+                      nameValidation.isDuplicate && (
+                        <AlertCircle className="w-4 h-4 text-red-500" />
+                      )}
+                    {!nameValidation.isValidating &&
+                      nameValidation.isValid &&
+                      !nameValidation.isDuplicate && (
+                        <Check className="w-4 h-4 text-green-500" />
+                      )}
+                  </div>
                 </div>
+                {nameValidation.isValidating && (
+                  <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
+                    Checking name availability...
+                  </p>
+                )}
+                {nameValidation.isDuplicate && (
+                  <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+                    A dashboard with this name already exists. Please choose a
+                    different name.
+                  </p>
+                )}
+                {nameValidation.isValid &&
+                  !nameValidation.isDuplicate &&
+                  !nameValidation.isValidating && (
+                    <p className="text-sm text-green-600 dark:text-green-400 mt-1">
+                      Name is available
+                    </p>
+                  )}
               </div>
 
               <div>
@@ -713,13 +722,11 @@ export default function EnhancedCreateDashboardModal({
           )}
 
           {currentStep === 2 && (
-            <MultiSelectTableValueSelector
-              type={dashboardData.type}
-              selectedValues={dashboardData.selectedValues || []}
-              onValuesSelect={(values) =>
-                setDashboardData({ ...dashboardData, selectedValues: values })
+            <DashboardMultiFilterSelector
+              selectedFilters={dashboardData.filters || {}}
+              onFiltersChange={(filters) =>
+                setDashboardData({ ...dashboardData, filters })
               }
-              useFinancialDataSource={true}
             />
           )}
 
@@ -784,14 +791,17 @@ export default function EnhancedCreateDashboardModal({
                 <Button
                   variant="outline"
                   onClick={() => handleCreateDashboard(false)}
-                  disabled={isCreating}
+                  disabled={isCreating || isLoadingUser || !userId}
                 >
-                  Create Empty Dashboard
+                  {isLoadingUser ? "Loading..." : "Create Empty Dashboard"}
                 </Button>
                 <Button
                   onClick={() => handleCreateDashboard(true)}
                   disabled={
-                    isCreating || !dashboardData.selectedComponents?.length
+                    isCreating ||
+                    isLoadingUser ||
+                    !userId ||
+                    !dashboardData.selectedComponents?.length
                   }
                   className="bg-blue-600 hover:bg-blue-700 text-white"
                 >

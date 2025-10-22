@@ -226,18 +226,34 @@ export default function IncomeStatementSection({
 
   // Get current period data from context based on selectedPeriod
   const getCurrentPeriodData = React.useMemo(() => {
-    console.log('📊 Income Statement Section - Context data available:', !!contextFinancialData);
-    console.log('📊 Income Statement Section - Selected period:', selectedPeriod);
-    console.log('📊 Income Statement Section - Available data keys:', contextFinancialData ? Object.keys(contextFinancialData) : 'No data');
-    
+    console.log(
+      "📊 Income Statement Section - Context data available:",
+      !!contextFinancialData
+    );
+    console.log(
+      "📊 Income Statement Section - Selected period:",
+      selectedPeriod
+    );
+    console.log(
+      "📊 Income Statement Section - Available data keys:",
+      contextFinancialData ? Object.keys(contextFinancialData) : "No data"
+    );
+
     if (!contextFinancialData) return null;
 
     // Get the data for the currently selected period
     const currentPeriodKey = getCurrentPeriodKey(selectedPeriod);
-    console.log('📊 Income Statement Section - Current period key:', currentPeriodKey);
-    
+    console.log(
+      "📊 Income Statement Section - Current period key:",
+      currentPeriodKey
+    );
+
     const currentPeriodData = contextFinancialData[currentPeriodKey];
-    console.log('📊 Income Statement Section - Current period data:', currentPeriodData ? currentPeriodData.length : 0, 'items');
+    console.log(
+      "📊 Income Statement Section - Current period data:",
+      currentPeriodData ? currentPeriodData.length : 0,
+      "items"
+    );
 
     if (!currentPeriodData || currentPeriodData.length === 0) {
       const pending = isPeriodPending?.(currentPeriodKey);
@@ -677,6 +693,10 @@ function buildCategorizedIncomeStatement(
   const rows: Row[] = [];
 
   const addSection = (title: string, codes: string[], total: number) => {
+    // Calculate unique account types for this section
+    const sectionItems = enriched.filter((i) => codes.includes(i.classCode));
+    const uniqueTypes = new Set(sectionItems.map((i) => i.account_type)).size;
+
     // Add section header first
     rows.push({
       id: title,
@@ -686,7 +706,7 @@ function buildCategorizedIncomeStatement(
       section: title,
       amount: total,
       formattedAmount: formatCurrency(total, "USD"), // Add total for when collapsed
-      accountType: "",
+      accountType: `{${uniqueTypes} types}`,
     });
 
     // Then add all the detail rows
@@ -717,20 +737,28 @@ function buildCategorizedIncomeStatement(
             const parentAccount = accountParentMap[parentId];
             const parentSectionId = `${title}-parent-${parentId}`;
 
+            // Add children accounts
+            const childItems = groupedByParent[parentId] || [];
+
+            // Calculate unique account types for this parent group
+            const parentGroupItems = childItems.filter(
+              (i) => i.classCode === code
+            );
+            const parentUniqueTypes = new Set(
+              parentGroupItems.map((i) => i.account_type)
+            ).size;
+
             // Add parent account as a subheader (collapsible)
             rows.push({
               id: `${title}-${code}-parent-${parentIdx}`,
               label: parentAccount?.name || `Account Group ${parentIdx + 1}`,
-              accountType: parentAccount?.accountType || "",
+              accountType: `{${parentUniqueTypes} types}`,
               amount: totalValue,
               formattedAmount: formatCurrency(totalValue, "USD"),
               isSubheader: true,
               level: 1,
               section: parentSectionId,
             });
-
-            // Add children accounts
-            const childItems = groupedByParent[parentId] || [];
             childItems
               .filter((i) => i.classCode === code)
               .forEach((item, idx) => {

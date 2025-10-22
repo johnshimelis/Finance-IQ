@@ -57,9 +57,7 @@ interface TableItem {
 
 const tableConfigs = {
   accounts: {
-    title: "Select Accounts",
     icon: <CreditCard className="w-6 h-6" />,
-    description: "Choose one or more accounts for your dashboard",
     color:
       "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800",
     displayField: "accountsearchdisplaynamecopy",
@@ -67,9 +65,7 @@ const tableConfigs = {
     additionalFields: ["accttype", "currency_name"],
   },
   classes: {
-    title: "Select Classes",
     icon: <Layers className="w-6 h-6" />,
-    description: "Choose one or more classes for your dashboard",
     color:
       "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800",
     displayField: "name",
@@ -77,9 +73,7 @@ const tableConfigs = {
     additionalFields: ["includechildren"],
   },
   departments: {
-    title: "Select Departments",
     icon: <Briefcase className="w-6 h-6" />,
-    description: "Choose one or more departments for your dashboard",
     color:
       "bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800",
     displayField: "name",
@@ -87,9 +81,7 @@ const tableConfigs = {
     additionalFields: ["includechildren"],
   },
   locations: {
-    title: "Select Locations",
     icon: <MapPin className="w-6 h-6" />,
-    description: "Choose one or more locations for your dashboard",
     color:
       "bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800",
     displayField: "name",
@@ -97,9 +89,7 @@ const tableConfigs = {
     additionalFields: ["includechildren"],
   },
   subsidiaries: {
-    title: "Select Subsidiaries",
     icon: <Building className="w-6 h-6" />,
-    description: "Choose one or more subsidiaries for your dashboard",
     color: "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800",
     displayField: "name",
     secondaryField: "legalname",
@@ -362,57 +352,7 @@ export default function MultiSelectTableValueSelector({
   );
 
   return (
-    <div className="space-y-6">
-      <div>
-        <div className="flex items-center gap-3 mb-2">
-          <div className={`p-2 rounded-lg ${config.color}`}>{config.icon}</div>
-          <div>
-            <h3 className="text-lg font-medium text-foreground">
-              {config.title}
-            </h3>
-            <p className="text-muted-foreground">{config.description}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Selected Items Display */}
-      {selectedValues.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h4 className="text-sm font-medium text-foreground">
-              Selected Items ({selectedValues.length})
-            </h4>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleClearAll}
-              className="text-red-600 hover:text-red-700 hover:bg-red-50"
-            >
-              Clear All
-            </Button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {selectedValues.map((value) => (
-              <Badge
-                key={value.id}
-                variant="secondary"
-                className="flex items-center gap-2 pr-2"
-              >
-                <span className="truncate max-w-[200px]">{value.name}</span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleRemoveItem(value.id)}
-                  className="h-4 w-4 p-0 hover:bg-red-100 hover:text-red-600"
-                >
-                  <X className="h-3 w-3" />
-                </Button>
-              </Badge>
-            ))}
-          </div>
-        </div>
-      )}
-
+    <div className="space-y-4">
       {/* Selection Area */}
       <div className="bg-white pb-10">
         <div className="p-0">

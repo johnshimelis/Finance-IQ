@@ -8,6 +8,8 @@ import { AlertTriangle, Eye, Lock, Home, LogIn, UserPlus } from "lucide-react";
 import Board from "../../../componenets/board";
 import { BoardFinanceProvider } from "../../../componenets/BoardFinanceContext";
 import { DashboardFilterProvider } from "../../contexts/DashboardFilterContext";
+import { AnalysisFilterProvider } from "../../contexts/AnalysisFilterContext";
+import { useMemo } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { createClient } from "@/utils/supabase/client";
 import DashboardMetadataSidebar from "../../components/DashboardMetadataSidebar";
@@ -61,6 +63,9 @@ export default function PublicBoardPage() {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [shouldLoadBoard, setShouldLoadBoard] = useState(false);
   const [initialFilter, setInitialFilter] = useState<any>(null);
+
+  // Memoize the initial filter to prevent unnecessary re-renders
+  const memoizedInitialFilter = useMemo(() => initialFilter, [initialFilter]);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   // Handle navigation to ensure proper provider context
@@ -395,36 +400,38 @@ export default function PublicBoardPage() {
 
         {/* Public Board Content */}
         <div className="bg-card rounded-lg shadow-sm border border-border">
-          <DashboardFilterProvider initialFilter={initialFilter}>
-            <div className="relative h-full">
-              {/* Board Content - Full Width */}
-              <div className="w-full h-full">
-                <BoardFinanceProvider
-                  isPublicView={true}
-                  publicBoardData={boardData}
-                  boardOwnerId={boardData.user_id}
-                  boardInstanceId={boardData.instance_id}
-                >
-                  <Board
+          <DashboardFilterProvider initialFilter={memoizedInitialFilter}>
+            <AnalysisFilterProvider>
+              <div className="relative h-full">
+                {/* Board Content - Full Width */}
+                <div className="w-full h-full">
+                  <BoardFinanceProvider
                     isPublicView={true}
                     publicBoardData={boardData}
-                    elements={boardData.elements}
-                    periodConfig={boardData.period_config}
-                    layoutConfig={boardData.layout_config}
-                  />
-                </BoardFinanceProvider>
-              </div>
+                    boardOwnerId={boardData.user_id}
+                    boardInstanceId={boardData.instance_id}
+                  >
+                    <Board
+                      isPublicView={true}
+                      publicBoardData={boardData}
+                      elements={boardData.elements}
+                      periodConfig={boardData.period_config}
+                      layoutConfig={boardData.layout_config}
+                    />
+                  </BoardFinanceProvider>
+                </div>
 
-              {/* Dashboard Metadata Sidebar - Overlay */}
-              <DashboardMetadataSidebar
-                dashboard={boardData}
-                currentUser={null}
-                isCollapsed={isSidebarCollapsed}
-                onToggleCollapse={() =>
-                  setIsSidebarCollapsed(!isSidebarCollapsed)
-                }
-              />
-            </div>
+                {/* Dashboard Metadata Sidebar - Overlay */}
+                <DashboardMetadataSidebar
+                  dashboard={boardData}
+                  currentUser={null}
+                  isCollapsed={isSidebarCollapsed}
+                  onToggleCollapse={() =>
+                    setIsSidebarCollapsed(!isSidebarCollapsed)
+                  }
+                />
+              </div>
+            </AnalysisFilterProvider>
           </DashboardFilterProvider>
         </div>
       </div>

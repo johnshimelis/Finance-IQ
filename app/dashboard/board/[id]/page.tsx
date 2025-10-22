@@ -45,8 +45,10 @@ export default function IndividualDashboardPage() {
     null
   );
   const [isTemplate, setIsTemplate] = useState(false);
+  const [isTemplatePreview, setIsTemplatePreview] = useState(false);
   const [templateData, setTemplateData] = useState<any>(null);
   const [initialFilter, setInitialFilter] = useState<any>(null);
+  const [initialFilters, setInitialFilters] = useState<any>({});
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [originalDashboardState, setOriginalDashboardState] = useState<{
     elements: any[];
@@ -62,53 +64,56 @@ export default function IndividualDashboardPage() {
   const transformColumnsForProvider = (columns: any) => {
     if (!columns) return undefined;
 
+    // Helper function to get default base columns for each table type
+    const getDefaultBaseColumns = (tableType: string) => {
+      if (tableType === "kpiDashboard") {
+        return {
+          name: true,
+          result: true,
+          status: true,
+          direction: true,
+        };
+      }
+      return {
+        account_name: true,
+        amount: true,
+        previous_amount: true,
+        variance: true,
+        variance_percent: true,
+      };
+    };
+
     return {
       incomeStatement: {
-        baseColumns: {
-          account_name: true,
-          amount: true,
-          previous_amount: true,
-          variance: true,
-          variance_percent: true,
-        },
+        baseColumns:
+          columns.incomeStatement?.baseColumns ||
+          getDefaultBaseColumns("incomeStatement"),
         dimensionColumns: columns.incomeStatement?.dimensionColumns || {
           dimensionType: null,
           selectedValues: [],
         },
       },
       balanceSheet: {
-        baseColumns: {
-          account_name: true,
-          amount: true,
-          previous_amount: true,
-          variance: true,
-          variance_percent: true,
-        },
+        baseColumns:
+          columns.balanceSheet?.baseColumns ||
+          getDefaultBaseColumns("balanceSheet"),
         dimensionColumns: columns.balanceSheet?.dimensionColumns || {
           dimensionType: null,
           selectedValues: [],
         },
       },
       cashFlow: {
-        baseColumns: {
-          account_name: true,
-          amount: true,
-          previous_amount: true,
-          variance: true,
-          variance_percent: true,
-        },
+        baseColumns:
+          columns.cashFlow?.baseColumns || getDefaultBaseColumns("cashFlow"),
         dimensionColumns: columns.cashFlow?.dimensionColumns || {
           dimensionType: null,
           selectedValues: [],
         },
       },
       kpiDashboard: {
-        baseColumns: {
-          name: true,
-          result: true,
-          status: true,
-          direction: true,
-        },
+        baseColumns:
+          columns.kpiDashboard?.baseColumns ||
+          getDefaultBaseColumns("kpiDashboard"),
         dimensionColumns: columns.kpiDashboard?.dimensionColumns || {
           dimensionType: null,
           selectedValues: [],
@@ -423,6 +428,7 @@ export default function IndividualDashboardPage() {
       return {
         ...dashboard,
         elements: processedElements,
+        columns: dashboard.columns, // Explicitly preserve columns field
       };
     },
     []
@@ -460,6 +466,7 @@ export default function IndividualDashboardPage() {
 
         if (foundTemplate && foundTemplateData) {
           setIsTemplate(true);
+          setIsTemplatePreview(true);
           setTemplateData({
             template: foundTemplateData,
             templateType: foundTemplate,
@@ -570,6 +577,8 @@ export default function IndividualDashboardPage() {
         // Process dashboard elements to apply current blockOptions dimensions
         const processedDashboard = processDashboardElements(data.data);
 
+        console.log("🔍 Loaded dashboard columns:", processedDashboard.columns);
+
         // Log the permissions received from API
 
         // If user came from a public link, override permissions to view-only
@@ -601,15 +610,32 @@ export default function IndividualDashboardPage() {
           ),
         });
 
-        // Set initial filter if dashboard has filter configuration
-        if (processedDashboard.board_config?.selectedValues) {
-          setInitialFilter({
+        // Set initial filters - prioritize new filters format, fallback to legacy
+        if (
+          processedDashboard.filters &&
+          Object.keys(processedDashboard.filters).length > 0
+        ) {
+          // New multiple filters format
+          setInitialFilters(processedDashboard.filters);
+          setInitialFilter(null); // Clear legacy filter
+        } else if (processedDashboard.board_config?.selectedValues) {
+          // Legacy format - convert to new format
+          const legacyFilter = {
             type: processedDashboard.category,
             selectedValues: processedDashboard.board_config.selectedValues,
-          });
+          };
+          const convertedFilters = {
+            [`${processedDashboard.category}-filter`]: {
+              id: `${processedDashboard.category}-filter`,
+              type: processedDashboard.category,
+              selectedValues: processedDashboard.board_config.selectedValues,
+            },
+          };
+          setInitialFilters(convertedFilters);
+          setInitialFilter(legacyFilter); // Keep for backward compatibility
         } else if (processedDashboard.board_config?.selectedValue) {
-          // Convert single value to array for backward compatibility
-          setInitialFilter({
+          // Legacy single value format - convert to new format
+          const legacyFilter = {
             type: processedDashboard.category,
             selectedValues: [
               {
@@ -619,7 +645,27 @@ export default function IndividualDashboardPage() {
                   "Unknown",
               },
             ],
-          });
+          };
+          const convertedFilters = {
+            [`${processedDashboard.category}-filter`]: {
+              id: `${processedDashboard.category}-filter`,
+              type: processedDashboard.category,
+              selectedValues: [
+                {
+                  id: processedDashboard.board_config.selectedValue,
+                  name:
+                    processedDashboard.board_config.selectedValueName ||
+                    "Unknown",
+                },
+              ],
+            },
+          };
+          setInitialFilters(convertedFilters);
+          setInitialFilter(legacyFilter); // Keep for backward compatibility
+        } else {
+          // No filters
+          setInitialFilters({});
+          setInitialFilter(null);
         }
 
         setPageName(processedDashboard.board_name || "Untitled Board");
@@ -978,7 +1024,10 @@ export default function IndividualDashboardPage() {
   };
 
   return (
-    <DashboardFilterProvider initialFilter={initialFilter}>
+    <DashboardFilterProvider
+      initialFilter={initialFilter}
+      initialFilters={initialFilters}
+    >
       <div className="flex h-screen flex-col">
         <div className="flex flex-1 overflow-hidden">
           <main className="flex-1 overflow-auto bg-muted dark:bg-gray-900">
@@ -1612,41 +1661,53 @@ export default function IndividualDashboardPage() {
                           boardInstanceId={dashboard.instance_id}
                           boardId={dashboard.id}
                         >
-                          <AnalysisFilterProvider
-                            initialColumns={transformColumnsForProvider(
-                              dashboard?.columns
-                            )}
-                          >
-                            <Board
-                              elements={dashboard.elements}
-                              periodConfig={dashboard.period_config}
-                              layoutConfig={dashboard.layout_config}
-                              isPublicView={isPublicView}
-                              onUnsavedChangesChange={setHasUnsavedChanges}
-                              isTemplate={isTemplate}
-                              templateData={templateData}
-                              dashboardData={dashboard}
-                              originalDashboardState={originalDashboardState}
-                              userPermissions={
-                                dashboard.user_permission
-                                  ? {
-                                      can_edit:
-                                        dashboard.user_permission.can_edit,
-                                      can_view: true, // All users can view if they have access
-                                      can_duplicate:
-                                        dashboard.user_permission.can_duplicate,
-                                      can_share:
-                                        dashboard.user_permission.can_share,
-                                    }
-                                  : {
-                                      can_edit: true, // Default to true if no permissions set
-                                      can_view: true,
-                                      can_duplicate: true,
-                                      can_share: true,
-                                    }
-                              }
-                            />
-                          </AnalysisFilterProvider>
+                          {(() => {
+                            const initialColumnsData =
+                              transformColumnsForProvider(dashboard?.columns);
+                            console.log(
+                              "🔍 Transformed columns for provider:",
+                              initialColumnsData
+                            );
+                            return (
+                              <AnalysisFilterProvider
+                                initialColumns={initialColumnsData}
+                              >
+                                <Board
+                                  elements={dashboard.elements}
+                                  periodConfig={dashboard.period_config}
+                                  layoutConfig={dashboard.layout_config}
+                                  isPublicView={isPublicView}
+                                  onUnsavedChangesChange={setHasUnsavedChanges}
+                                  isTemplate={isTemplate}
+                                  templateData={templateData}
+                                  dashboardData={dashboard}
+                                  originalDashboardState={
+                                    originalDashboardState
+                                  }
+                                  userPermissions={
+                                    dashboard.user_permission
+                                      ? {
+                                          can_edit:
+                                            dashboard.user_permission.can_edit,
+                                          can_view: true, // All users can view if they have access
+                                          can_duplicate:
+                                            dashboard.user_permission
+                                              .can_duplicate,
+                                          can_share:
+                                            dashboard.user_permission.can_share,
+                                        }
+                                      : {
+                                          can_edit: true, // Default to true if no permissions set
+                                          can_view: true,
+                                          can_duplicate: true,
+                                          can_share: true,
+                                        }
+                                  }
+                                  isTemplatePreview={isTemplatePreview}
+                                />
+                              </AnalysisFilterProvider>
+                            );
+                          })()}
                         </BoardFinanceProvider>
                       </div>
 

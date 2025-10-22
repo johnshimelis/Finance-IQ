@@ -2,7 +2,19 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Loader2, AlertCircle, FileText, FolderOpen, Layers, Clock, Calendar, Edit, Trash2, AlertTriangle } from "lucide-react";
+import {
+  Plus,
+  Loader2,
+  AlertCircle,
+  FileText,
+  FolderOpen,
+  Layers,
+  Clock,
+  Calendar,
+  Edit,
+  Trash2,
+  AlertTriangle,
+} from "lucide-react";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 import {
   Dialog,
@@ -17,7 +29,7 @@ import { useDataFetch } from "@/app/hooks/useDataFetch";
 import { useRouter } from "next/navigation";
 import { SavedBoard } from "@/app/api/saved-boards/route";
 import { createClient } from "@/utils/supabase/client";
-import CreateDashboardModal from "./CreateDashboardModal";
+import EnhancedCreateDashboardModal from "./EnhancedCreateDashboardModal";
 import DashboardCardSkeleton from "./DashboardCardSkeleton";
 import NoDataState from "./NoDataState";
 
@@ -46,7 +58,8 @@ interface TableItem {
 const tableConfigs = {
   accounts: {
     title: "Select Account",
-    query: "SELECT id, acctnumber, accountsearchdisplaynamecopy, issummary, isinactive FROM account",
+    query:
+      "SELECT id, acctnumber, accountsearchdisplaynamecopy, issummary, isinactive FROM account",
     displayField: "accountsearchdisplaynamecopy",
   },
   classes: {
@@ -78,11 +91,11 @@ export default function TypeItemSelector({
   selectedValue,
   preloadedDashboards = [],
   isDashboardsLoading = false,
-  onDashboardDeleted
+  onDashboardDeleted,
 }: TypeItemSelectorProps) {
   const [items, setItems] = useState<TableItem[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEnhancedModalOpen, setIsEnhancedModalOpen] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState<{
     isOpen: boolean;
     title: string;
@@ -101,7 +114,9 @@ export default function TypeItemSelector({
   const { selectedInstance } = useNetSuiteInstance();
   const config = tableConfigs[type];
 
-  const { data, loading, error, fetchData } = useDataFetch<{ items: TableItem[] }>({
+  const { data, loading, error, fetchData } = useDataFetch<{
+    items: TableItem[];
+  }>({
     initialData: { items: [] },
     onSuccess: (data) => {
       if (data?.items) {
@@ -109,7 +124,10 @@ export default function TypeItemSelector({
           .filter((item: TableItem) => !item.isinactive)
           .map((item: TableItem) => ({
             id: item.id,
-            name: item[config.displayField as keyof TableItem] || item.name || "Unnamed",
+            name:
+              item[config.displayField as keyof TableItem] ||
+              item.name ||
+              "Unnamed",
             ...item,
           }));
         setItems(itemList);
@@ -154,14 +172,17 @@ export default function TypeItemSelector({
   }, [type, selectedInstance]);
 
   const handleCreateDashboard = (item?: TableItem) => {
-    setIsCreateModalOpen(true);
+    setIsEnhancedModalOpen(true);
   };
 
   const handleLoadDashboard = (dashboard: SavedBoard) => {
     router.push(`/dashboard/board/${dashboard.id}`);
   };
 
-  const handleDeleteDashboard = async (dashboardId: string, dashboardName: string) => {
+  const handleDeleteDashboard = async (
+    dashboardId: string,
+    dashboardName: string
+  ) => {
     setConfirmDialog({
       isOpen: true,
       title: "Delete Dashboard",
@@ -170,9 +191,12 @@ export default function TypeItemSelector({
         setConfirmDialog((prev) => ({ ...prev, isLoading: true }));
 
         try {
-          const response = await fetch(`/api/saved-boards?boardId=${dashboardId}`, {
-            method: "DELETE",
-          });
+          const response = await fetch(
+            `/api/saved-boards?boardId=${dashboardId}`,
+            {
+              method: "DELETE",
+            }
+          );
 
           if (response.ok) {
             // Notify parent component to update the data
@@ -190,7 +214,8 @@ export default function TypeItemSelector({
             isOpen: true,
             title: "Delete Failed",
             description: "Failed to delete the dashboard. Please try again.",
-            onConfirm: () => setConfirmDialog((prev) => ({ ...prev, isOpen: false })),
+            onConfirm: () =>
+              setConfirmDialog((prev) => ({ ...prev, isOpen: false })),
             isLoading: false,
           });
         }
@@ -201,9 +226,10 @@ export default function TypeItemSelector({
 
   // Filter dashboards based on selected value
   const filteredDashboards = selectedValue
-    ? preloadedDashboards.filter(dashboard =>
-        dashboard.board_config?.selectedValue === selectedValue ||
-        dashboard.board_config?.selectedValueName === selectedValue
+    ? preloadedDashboards.filter(
+        (dashboard) =>
+          dashboard.board_config?.selectedValue === selectedValue ||
+          dashboard.board_config?.selectedValueName === selectedValue
       )
     : preloadedDashboards;
 
@@ -242,7 +268,12 @@ export default function TypeItemSelector({
               {typeof error === "string" ? error : "Failed to fetch data"}
             </p>
           </div>
-          <Button variant="outline" size="sm" onClick={fetchItems} className="mt-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={fetchItems}
+            className="mt-2"
+          >
             Try Again
           </Button>
         </div>
@@ -259,14 +290,12 @@ export default function TypeItemSelector({
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           {templateIcon}
-          <h2 className="text-2xl font-bold text-foreground">
-            {templateName}
-          </h2>
+          <h2 className="text-2xl font-bold text-foreground">{templateName}</h2>
         </div>
         {/* Show Add Account Type button on upper side only when there is data */}
         {hasData && (
           <Button
-            onClick={() => setIsCreateModalOpen(true)}
+            onClick={() => setIsEnhancedModalOpen(true)}
             variant="outline"
             size="sm"
             className="font-medium transition-colors flex items-center gap-2"
@@ -283,109 +312,123 @@ export default function TypeItemSelector({
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
           {/* Existing Dashboard Cards */}
           {filteredDashboards.map((dashboard) => (
-          <Card
-            key={dashboard.id}
-            className="relative group cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"
-            onClick={() => handleLoadDashboard(dashboard)}
-          >
-            <FeedbackButton
-              feedbackType="component"
-              targetId={`dashboard-${dashboard.id}`}
-              targetName={`${dashboard.board_name} Dashboard`}
-              variant="ghost"
-              size="sm"
-              iconOnly
-              className="absolute top-2 right-2 z-10 h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
-            />
-            <CardHeader className="pb-3 sm:pb-4">
-              <div className="space-y-2 sm:space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    <div className="p-2 bg-card rounded-lg shadow-sm">
-                      <FileText className="w-5 h-5 sm:w-6 sm:h-6" />
+            <Card
+              key={dashboard.id}
+              className="relative group cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"
+              onClick={() => handleLoadDashboard(dashboard)}
+            >
+              <FeedbackButton
+                feedbackType="component"
+                targetId={`dashboard-${dashboard.id}`}
+                targetName={`${dashboard.board_name} Dashboard`}
+                variant="ghost"
+                size="sm"
+                iconOnly
+                className="absolute top-2 right-2 z-10 h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+              />
+              <CardHeader className="pb-3 sm:pb-4">
+                <div className="space-y-2 sm:space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <div className="p-2 bg-card rounded-lg shadow-sm">
+                        <FileText className="w-5 h-5 sm:w-6 sm:h-6" />
+                      </div>
+                      <CardTitle className="text-base sm:text-lg font-semibold text-foreground truncate">
+                        {dashboard.board_name}
+                      </CardTitle>
                     </div>
-                    <CardTitle className="text-base sm:text-lg font-semibold text-foreground truncate">
-                      {dashboard.board_name}
-                    </CardTitle>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity text-red-600 hover:text-red-700 bg-transparent hover:bg-transparent h-8 w-8 sm:h-9 sm:w-9"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteDashboard(
+                          dashboard.id!,
+                          dashboard.board_name
+                        );
+                      }}
+                      title="Delete Dashboard"
+                    >
+                      <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                    </Button>
                   </div>
+                  <div className="flex gap-2">
+                    <Badge
+                      variant="outline"
+                      className="text-xs flex-1 justify-center"
+                    >
+                      {dashboard.board_config?.selectedValueName || "Dashboard"}
+                    </Badge>
+                    <Badge
+                      variant="secondary"
+                      className="text-xs flex-1 justify-center bg-green-50 dark:bg-green-900/20"
+                    >
+                      {dashboard.elements?.length || 0} components
+                    </Badge>
+                  </div>
+                </div>
+              </CardHeader>
+
+              <CardContent className="p-6 pt-0">
+                <p className="text-muted-foreground text-sm mb-3 sm:mb-4 line-clamp-2">
+                  {dashboard.description ||
+                    `Dashboard for ${
+                      dashboard.board_config?.selectedValueName ||
+                      type.slice(0, -1)
+                    }`}
+                </p>
+
+                <div className="space-y-3 sm:space-y-4">
+                  <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1">
+                      <Layers className="w-3 h-3 sm:w-4 sm:h-4" />
+                      <span>{dashboard.elements?.length || 0} components</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
+                      <span>
+                        {new Date(
+                          dashboard.updated_at || dashboard.created_at || ""
+                        ).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </div>
+
                   <Button
-                    variant="ghost"
-                    size="icon"
-                    className="opacity-0 group-hover:opacity-100 transition-opacity text-red-600 hover:text-red-700 bg-transparent hover:bg-transparent h-8 w-8 sm:h-9 sm:w-9"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteDashboard(dashboard.id!, dashboard.board_name);
-                    }}
-                    title="Delete Dashboard"
+                    className="w-full bg-card hover:bg-accent border-border text-card-foreground hover:text-accent-foreground text-sm transition-colors"
+                    variant="outline"
                   >
-                    <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                    <FolderOpen className="w-4 h-4 mr-2" />
+                    Open Dashboard
                   </Button>
                 </div>
-                <div className="flex gap-2">
-                  <Badge
-                    variant="outline"
-                    className="text-xs flex-1 justify-center"
-                  >
-                    {dashboard.board_config?.selectedValueName || "Dashboard"}
-                  </Badge>
-                  <Badge
-                    variant="secondary"
-                    className="text-xs flex-1 justify-center bg-green-50 dark:bg-green-900/20"
-                  >
-                    {dashboard.elements?.length || 0} components
-                  </Badge>
-                </div>
-              </div>
-            </CardHeader>
-
-            <CardContent className="p-6 pt-0">
-              <p className="text-muted-foreground text-sm mb-3 sm:mb-4 line-clamp-2">
-                {dashboard.description || `Dashboard for ${dashboard.board_config?.selectedValueName || type.slice(0, -1)}`}
-              </p>
-
-              <div className="space-y-3 sm:space-y-4">
-                <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
-                  <div className="flex items-center gap-1">
-                    <Layers className="w-3 h-3 sm:w-4 sm:h-4" />
-                    <span>{dashboard.elements?.length || 0} components</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
-                    <span>
-                      {new Date(dashboard.updated_at || dashboard.created_at || "").toLocaleDateString()}
-                    </span>
-                  </div>
-                </div>
-
-                <Button
-                  className="w-full bg-card hover:bg-accent border-border text-card-foreground hover:text-accent-foreground text-sm transition-colors"
-                  variant="outline"
-                >
-                  <FolderOpen className="w-4 h-4 mr-2" />
-                  Open Dashboard
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          ))}
         </div>
       ) : (
         /* No Data State */
         <NoDataState
-          accountType={templateName.replace(/s$/, '')} // Remove trailing 's' to make singular
-          onAddAccountType={() => setIsCreateModalOpen(true)}
+          accountType={templateName.replace(/s$/, "")} // Remove trailing 's' to make singular
+          onAddAccountType={() => setIsEnhancedModalOpen(true)}
         />
       )}
 
       {/* Create Dashboard Modal */}
-      <CreateDashboardModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
+      <EnhancedCreateDashboardModal
+        isOpen={isEnhancedModalOpen}
+        onClose={() => setIsEnhancedModalOpen(false)}
         typeFromUrl={type}
       />
 
       {/* Confirmation Dialog */}
-      <Dialog open={confirmDialog.isOpen} onOpenChange={() => setConfirmDialog(prev => ({ ...prev, isOpen: false }))}>
+      <Dialog
+        open={confirmDialog.isOpen}
+        onOpenChange={() =>
+          setConfirmDialog((prev) => ({ ...prev, isOpen: false }))
+        }
+      >
         <DialogContent className="sm:max-w-[425px] bg-background">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -399,7 +442,9 @@ export default function TypeItemSelector({
           <DialogFooter className="gap-2">
             <Button
               variant="outline"
-              onClick={() => setConfirmDialog(prev => ({ ...prev, isOpen: false }))}
+              onClick={() =>
+                setConfirmDialog((prev) => ({ ...prev, isOpen: false }))
+              }
               disabled={confirmDialog.isLoading}
               className="bg-card"
             >

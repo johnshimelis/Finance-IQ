@@ -5,6 +5,11 @@ import { ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import {
+  useAnalysisFilter,
+  type AnalysisFilter,
+} from "../board/contexts/AnalysisFilterContext";
+import DataFiltersDropdown from "../board/components/DataFiltersDropdown";
+import {
   calculateTotalIncomeBalance,
   getAllIncomeEntries,
   getCOGSEntries,
@@ -37,8 +42,61 @@ import {
 } from "../utils/cashFlowUtils";
 import CashMovementsSummary from "./cash-flow-table";
 
+// Helper function to get quarter months
+function getQuarterMonths(quarter: number): string[] {
+  const quarterToMonths = {
+    1: ["01", "02", "03"], // Q1: Jan, Feb, Mar
+    2: ["04", "05", "06"], // Q2: Apr, May, Jun
+    3: ["07", "08", "09"], // Q3: Jul, Aug, Sep
+    4: ["10", "11", "12"], // Q4: Oct, Nov, Dec
+  };
+  return quarterToMonths[quarter as 1 | 2 | 3 | 4] || [];
+}
+
+// Function to aggregate data for a single quarter
+function aggregateQuarterData(quarterData: any[][]): any[] {
+  if (!quarterData.length) return [];
+
+  const hasAnyData = quarterData.some(
+    (monthData) => Array.isArray(monthData) && monthData.length > 0
+  );
+  if (!hasAnyData) return [];
+
+  const aggregatedData: any[] = [];
+  const itemMap: Record<string, any> = {};
+
+  // Process each month's data
+  quarterData.forEach((monthData) => {
+    if (!Array.isArray(monthData)) return;
+
+    monthData.forEach((item) => {
+      if (!item || typeof item !== "object") return;
+
+      // Create unique key based on account properties
+      const key = `${item.statement || ""}_${item.account_type || ""}_${
+        item.account_name || ""
+      }_${item.account_id || ""}_${item.class_name || ""}_${
+        item.department_name || ""
+      }_${item.location_name || ""}_${item.subsidiary_name || ""}`;
+
+      if (!itemMap[key]) {
+        // First occurrence: clone the item
+        itemMap[key] = { ...item };
+      } else {
+        // Subsequent occurrences: sum the balance
+        if (typeof item.balance === "number") {
+          itemMap[key].balance = (itemMap[key].balance || 0) + item.balance;
+        }
+      }
+    });
+  });
+
+  return Object.values(itemMap);
+}
+
 const CashFlowOverall = () => {
   const { selectedInstance } = useNetSuiteInstance();
+  const { filters } = useAnalysisFilter();
   // Add date selector states
   const currentDate = new Date();
   const currentYear = currentDate.getFullYear();
@@ -56,6 +114,9 @@ const CashFlowOverall = () => {
   const [allFinancialData, setAllFinancialData] = useState<Record<string, any>>(
     {}
   );
+  const [aggregatedFinancialData, setAggregatedFinancialData] = useState<
+    Record<string, any>
+  >({});
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [dataError, setDataError] = useState<string | null>(null);
   const [userId, setUserId] = useState("");
@@ -304,6 +365,68 @@ const CashFlowOverall = () => {
     };
   };
 
+  // Apply filters to financial data
+  const applyFilters = useCallback(
+    (data: any[]) => {
+      if (!data) return data;
+
+      const activeFilters = Object.values(filters).filter(
+        (filter) => filter.selectedValues && filter.selectedValues.length > 0
+      );
+
+      if (activeFilters.length === 0) {
+        return data;
+      }
+
+      return data.filter((item) => {
+        // All active filters must match (AND logic)
+        return activeFilters.every((filter) => {
+          switch (filter.type) {
+            case "accounts":
+              return filter.selectedValues.some(
+                (filterValue) =>
+                  item.account_id === filterValue.id ||
+                  item.account === filterValue.id ||
+                  item.accountsearchdisplaynamecopy === filterValue.name ||
+                  item.account_name === filterValue.name
+              );
+            case "classes":
+              return filter.selectedValues.some(
+                (filterValue) =>
+                  item.class_name === filterValue.name ||
+                  item.class === filterValue.id ||
+                  item.class_id === filterValue.id
+              );
+            case "departments":
+              return filter.selectedValues.some(
+                (filterValue) =>
+                  item.department_name === filterValue.name ||
+                  item.department === filterValue.id ||
+                  item.department_id === filterValue.id
+              );
+            case "locations":
+              return filter.selectedValues.some(
+                (filterValue) =>
+                  item.location_name === filterValue.name ||
+                  item.location === filterValue.id ||
+                  item.location_id === filterValue.id
+              );
+            case "subsidiaries":
+              return filter.selectedValues.some(
+                (filterValue) =>
+                  item.subsidiary_name === filterValue.name ||
+                  item.subsidiary === filterValue.id ||
+                  item.subsidiary_id === filterValue.id
+              );
+            default:
+              return true;
+          }
+        });
+      });
+    },
+    [filters]
+  );
+
   const generateAvailableYears = useCallback(() => {
     if (!startDate || !endDate) return [currentYear];
 
@@ -466,37 +589,79 @@ const CashFlowOverall = () => {
     setIsLoadingData(true);
 
     try {
-      const {
-        month: currentMonth,
-        year: currentYear,
-        previousMonth,
-      } = getCurrentMonthYear();
-      const monthYearKey = getMonthYearKey(currentMonth, currentYear);
-      const previousMonthYearKey = getMonthYearKey(
-        previousMonth.month,
-        previousMonth.year.toString()
-      );
+      let monthYearKey: string;
+      let previousPeriodKey: string;
+
+      if (viewMode === "quarterly") {
+        // Use quarterly keys like "Q1-2024"
+        monthYearKey = `Q${activeQuarter}-${year}`;
+
+        // Previous quarter
+        let prevQuarter = activeQuarter - 1;
+        let prevYear = parseInt(year);
+        if (prevQuarter === 0) {
+          prevQuarter = 4;
+          prevYear -= 1;
+        }
+        previousPeriodKey = `Q${prevQuarter}-${prevYear}`;
+      } else {
+        // Use monthly keys
+        const {
+          month: currentMonth,
+          year: currentYear,
+          previousMonth,
+        } = getCurrentMonthYear();
+        monthYearKey = getMonthYearKey(currentMonth, currentYear);
+        previousPeriodKey = getMonthYearKey(
+          previousMonth.month,
+          previousMonth.year.toString()
+        );
+      }
 
       console.log(`Cash Flow Overall - Processing period: ${monthYearKey}`);
-      console.log(`Looking for previous month data: ${previousMonthYearKey}`);
+      console.log(`Looking for previous period data: ${previousPeriodKey}`);
 
-      // Check if we have data for this month/year and previous month/year
-      if (allFinancialData && allFinancialData[monthYearKey]) {
-        const currentData = allFinancialData[monthYearKey];
-        let previousData = allFinancialData[previousMonthYearKey] || {};
+      // Get data from aggregated data
+      const currentData = aggregatedFinancialData[monthYearKey];
+      let previousData = aggregatedFinancialData[previousPeriodKey] || {};
 
-        // Enhanced previous month detection for year transitions (like January 2025 -> December 2024)
+      // Check if we have data for this period
+      if (currentData) {
+        // For quarterly view, try previous quarters if no data
         if (
-          (!previousData || Object.keys(previousData).length === 0) &&
-          currentMonth === "01" &&
-          currentYear === "2025"
+          viewMode === "quarterly" &&
+          (!previousData || Object.keys(previousData).length === 0)
         ) {
-          console.log("January 2025 detected, trying december-2024 explicitly");
-          previousData = allFinancialData["december-2024"] || {};
+          console.log(
+            "No previous quarter data found, trying previous quarters..."
+          );
+
+          // Try up to 2 quarters back
+          for (let i = 2; i <= 3; i++) {
+            let testQuarter = activeQuarter - i;
+            let testYear = parseInt(year);
+
+            while (testQuarter <= 0) {
+              testQuarter += 4;
+              testYear -= 1;
+            }
+
+            const testKey = `Q${testQuarter}-${testYear}`;
+            console.log(`Trying fallback quarter: ${testKey}`);
+            previousData = aggregatedFinancialData[testKey] || {};
+
+            if (previousData && Object.keys(previousData).length > 0) {
+              console.log(`Found data in fallback quarter: ${testKey}`);
+              break;
+            }
+          }
         }
 
-        // If still no data, try a few more previous months
-        if (!previousData || Object.keys(previousData).length === 0) {
+        // For monthly view, keep existing fallback logic
+        if (
+          viewMode === "monthly" &&
+          (!previousData || Object.keys(previousData).length === 0)
+        ) {
           console.log(
             "No previous month data found, attempting smart fallback..."
           );
@@ -517,8 +682,8 @@ const CashFlowOverall = () => {
 
           // Try up to 3 months back
           for (let i = 2; i <= 4; i++) {
-            let testYear = parseInt(currentYear);
-            let testMonth = parseInt(currentMonth) - i;
+            let testYear = parseInt(year);
+            let testMonth = parseInt(month) - i;
 
             if (testMonth <= 0) {
               testMonth += 12;
@@ -537,9 +702,9 @@ const CashFlowOverall = () => {
         }
 
         console.log(
-          `Previous month data found: ${
+          `Previous period data found: ${
             Object.keys(previousData).length
-          } entries for key: ${previousMonthYearKey}`
+          } entries for key: ${previousPeriodKey}`
         );
 
         const filterAccounts = (data: any) => {
@@ -576,12 +741,28 @@ const CashFlowOverall = () => {
               )
         );
 
+        // Apply filters to both current and previous data
+        const filteredCurrentData = applyFilters(currentDataArr);
+        const filteredPreviousData = applyFilters(previousDataArr);
+
+        // Debug logging for filtering
+        console.log("🔍 Cash Flow Filtering Debug:", {
+          originalCurrentDataLength: currentDataArr.length,
+          originalPreviousDataLength: previousDataArr.length,
+          filteredCurrentDataLength: filteredCurrentData.length,
+          filteredPreviousDataLength: filteredPreviousData.length,
+          activeFilters: Object.values(filters).filter(
+            (f) => f.selectedValues.length > 0
+          ),
+          filtersObject: filters,
+        });
+
         // Calculate bank account change between periods
-        console.log("previousDataArr", previousDataArr);
-        console.log("currentDataArr", currentDataArr);
+        console.log("filteredPreviousData", filteredPreviousData);
+        console.log("filteredCurrentData", filteredCurrentData);
         const bankAccountChange = calculateBankAccountChange(
-          previousDataArr,
-          currentDataArr
+          filteredPreviousData,
+          filteredCurrentData
         );
 
         // Log the current month's bank account total
@@ -598,7 +779,7 @@ const CashFlowOverall = () => {
         setCashMovementsData((prev) => ({
           ...prev,
           openingBalance: {
-            date: previousMonthYearKey,
+            date: previousPeriodKey,
             value: bankAccountChange.previousMonthTotal,
           },
           closingBalance: {
@@ -607,7 +788,8 @@ const CashFlowOverall = () => {
           },
           items: prev.items.map((item) => {
             if (item.name === "Revenue") {
-              const totalBalance = calculateTotalIncomeBalance(currentDataArr);
+              const totalBalance =
+                calculateTotalIncomeBalance(filteredCurrentData);
               return {
                 ...item,
                 value: Math.abs(totalBalance),
@@ -616,7 +798,7 @@ const CashFlowOverall = () => {
               };
             }
             if (item.name === "Cost of Goods Sold") {
-              const totalCOGS = calculateTotalCOGSBalance(currentDataArr);
+              const totalCOGS = calculateTotalCOGSBalance(filteredCurrentData);
               return {
                 ...item,
                 value: -totalCOGS,
@@ -626,7 +808,7 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Operating Expenses") {
               const totalExpenses =
-                calculateTotalExpenseBalance(currentDataArr);
+                calculateTotalExpenseBalance(filteredCurrentData);
               return {
                 ...item,
                 value: -totalExpenses,
@@ -636,7 +818,7 @@ const CashFlowOverall = () => {
             }
             if (item.name === "COGS Depreciation") {
               const cogsDepreciation =
-                calculateTotalCOGSDepreciationBalance(currentDataArr);
+                calculateTotalCOGSDepreciationBalance(filteredCurrentData);
               return {
                 ...item,
                 value: cogsDepreciation,
@@ -646,7 +828,7 @@ const CashFlowOverall = () => {
             }
             if (item.name === "General Depreciation") {
               const generalDepreciation =
-                calculateTotalGeneralDepreciationBalance(currentDataArr);
+                calculateTotalGeneralDepreciationBalance(filteredCurrentData);
               return {
                 ...item,
                 value: generalDepreciation,
@@ -656,7 +838,7 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Amortization") {
               const amortization =
-                calculateTotalAmortizationBalance(currentDataArr);
+                calculateTotalAmortizationBalance(filteredCurrentData);
               return {
                 ...item,
                 value: amortization,
@@ -666,8 +848,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Accounts Receivable") {
               const arChange = calculateAccountsReceivableChange(
-                previousDataArr,
-                currentDataArr
+                filteredPreviousData,
+                filteredCurrentData
               );
               return {
                 ...item,
@@ -679,8 +861,8 @@ const CashFlowOverall = () => {
             if (item.name === "Unbilled Receivable") {
               const unbilledReceivableChange =
                 calculateUnbilledReceivableChange(
-                  previousDataArr,
-                  currentDataArr
+                  filteredPreviousData,
+                  filteredCurrentData
                 );
               return {
                 ...item,
@@ -691,8 +873,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Inventory") {
               const inventoryChange = calculateInventoryChange(
-                previousDataArr,
-                currentDataArr
+                filteredPreviousData,
+                filteredCurrentData
               );
               return {
                 ...item,
@@ -703,8 +885,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Work in Progress") {
               const workInProgressChange = calculateWorkInProgressChange(
-                previousDataArr,
-                currentDataArr
+                filteredPreviousData,
+                filteredCurrentData
               );
               return {
                 ...item,
@@ -715,8 +897,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Other Current Assets") {
               const assetChange = calculateOtherCurrentAssetChange(
-                previousDataArr,
-                currentDataArr
+                filteredPreviousData,
+                filteredCurrentData
               );
               return {
                 ...item,
@@ -727,8 +909,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Accounts Payable") {
               const apChange = calculateAccountsPayableChange(
-                currentDataArr,
-                previousDataArr
+                filteredCurrentData,
+                filteredPreviousData
               );
               return {
                 ...item,
@@ -739,8 +921,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Credit Card Liabilities") {
               const ccChange = calculateCreditCardChange(
-                currentDataArr,
-                previousDataArr
+                filteredCurrentData,
+                filteredPreviousData
               );
               return {
                 ...item,
@@ -751,8 +933,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Tax Liability") {
               const taxLiabilityChange = calculateTaxLiabilityChange(
-                previousDataArr,
-                currentDataArr
+                filteredPreviousData,
+                filteredCurrentData
               );
               return {
                 ...item,
@@ -763,8 +945,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Deferred Revenue") {
               const drChange = calculateDeferredRevenueChange(
-                currentDataArr,
-                previousDataArr
+                filteredCurrentData,
+                filteredPreviousData
               );
               return {
                 ...item,
@@ -775,8 +957,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Other Current Liabilities") {
               const liabChange = calculateOtherCurrentLiabilitiesChange(
-                currentDataArr,
-                previousDataArr
+                filteredCurrentData,
+                filteredPreviousData
               );
               return {
                 ...item,
@@ -787,8 +969,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Fixed Assets") {
               const fixedAssetsChange = calculateFixedAssetsChange(
-                previousDataArr,
-                currentDataArr
+                filteredPreviousData,
+                filteredCurrentData
               );
               return {
                 ...item,
@@ -799,8 +981,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Intangible Assets") {
               const intangibleAssetsChange = calculateIntangibleAssetsChange(
-                previousDataArr,
-                currentDataArr
+                filteredPreviousData,
+                filteredCurrentData
               );
               return {
                 ...item,
@@ -812,8 +994,8 @@ const CashFlowOverall = () => {
             if (item.name === "Other Non-Current Assets") {
               const otherNonCurrentAssetsChange =
                 calculateOtherNonCurrentAssetsChange(
-                  previousDataArr,
-                  currentDataArr
+                  filteredPreviousData,
+                  filteredCurrentData
                 );
               return {
                 ...item,
@@ -824,8 +1006,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Short Term Debt") {
               const shortTermDebtChange = calculateShortTermDebtChange(
-                previousDataArr,
-                currentDataArr
+                filteredPreviousData,
+                filteredCurrentData
               );
               return {
                 ...item,
@@ -836,8 +1018,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Long Term Debt") {
               const longTermDebtChange = calculateLongTermDebtChange(
-                previousDataArr,
-                currentDataArr
+                filteredPreviousData,
+                filteredCurrentData
               );
               return {
                 ...item,
@@ -848,8 +1030,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Dividends") {
               const equityChange = calculateEquityChange(
-                previousDataArr,
-                currentDataArr
+                filteredPreviousData,
+                filteredCurrentData
               );
               return {
                 ...item,
@@ -860,8 +1042,8 @@ const CashFlowOverall = () => {
             }
             if (item.name === "Included in Other Income") {
               const otherIncomeChange = calculateOtherIncomeChange(
-                previousDataArr,
-                currentDataArr
+                filteredPreviousData,
+                filteredCurrentData
               );
               return {
                 ...item,
@@ -903,11 +1085,21 @@ const CashFlowOverall = () => {
     } finally {
       setIsLoadingData(false);
     }
-  }, [allFinancialData, getCurrentMonthYear, getMonthYearKey]);
+  }, [
+    allFinancialData,
+    aggregatedFinancialData,
+    getCurrentMonthYear,
+    getMonthYearKey,
+    applyFilters,
+    filters,
+    viewMode,
+    activeQuarter,
+    year,
+  ]);
 
-  // Filter data when month, year, or viewMode changes
+  // Filter data when month, year, viewMode, or filters change
   useEffect(() => {
-    if (Object.keys(allFinancialData).length > 0) {
+    if (Object.keys(aggregatedFinancialData).length > 0) {
       filterFinancialData();
     }
   }, [
@@ -916,7 +1108,9 @@ const CashFlowOverall = () => {
     viewMode,
     activeQuarter,
     allFinancialData,
+    aggregatedFinancialData,
     filterFinancialData,
+    filters,
   ]);
 
   useEffect(() => {
@@ -955,6 +1149,42 @@ const CashFlowOverall = () => {
               }
               if (userData.data.financial_data) {
                 setAllFinancialData(userData.data.financial_data);
+
+                // Aggregate quarterly data
+                const monthlyData = userData.data.financial_data;
+                const aggregated = { ...monthlyData };
+
+                // Process each year
+                const years = new Set<string>();
+                Object.keys(monthlyData).forEach((key) => {
+                  const year = key.split("-")[1];
+                  if (year) years.add(year);
+                });
+
+                years.forEach((year) => {
+                  // Process each quarter
+                  for (let quarter = 1; quarter <= 4; quarter++) {
+                    const quarterKey = `Q${quarter}-${year}`;
+                    const quarterMonths = getQuarterMonths(quarter);
+                    const quarterData: any[][] = [];
+
+                    // Collect data for each month in the quarter
+                    quarterMonths.forEach((month) => {
+                      const monthYearKey = getMonthYearKey(month, year);
+                      const monthData = monthlyData[monthYearKey] || [];
+                      quarterData.push(monthData);
+                    });
+
+                    // Aggregate the quarter data
+                    const aggregatedQuarterData =
+                      aggregateQuarterData(quarterData);
+                    if (aggregatedQuarterData.length > 0) {
+                      aggregated[quarterKey] = aggregatedQuarterData;
+                    }
+                  }
+                });
+
+                setAggregatedFinancialData(aggregated);
               }
               setDataError(null);
             } else {
@@ -990,7 +1220,9 @@ const CashFlowOverall = () => {
     try {
       // Re-fetch data from API
       if (userId) {
-        const response = await fetch(`/api/financial-data?userId=${userId}&instanceId=${selectedInstance?.id}`);
+        const response = await fetch(
+          `/api/financial-data?userId=${userId}&instanceId=${selectedInstance?.id}`
+        );
         const userData = await response.json();
 
         if (userData.success && userData.data && userData.data.financial_data) {
@@ -1111,6 +1343,8 @@ const CashFlowOverall = () => {
           Cash Flow Statement
         </h1>
         <div className="flex items-center gap-2 ml-auto">
+          {/* Data Filters Dropdown */}
+          <DataFiltersDropdown tableType="cashFlow" />
           <div
             className={cn(
               "relative date-picker-container mr-6",
@@ -1183,17 +1417,17 @@ const CashFlowOverall = () => {
                     >
                       Monthly View
                     </button>
-                    {/* Quarterly view temporarily commented out
                     <button
                       className={cn(
                         "flex-1 py-1.5 text-xs",
-                        viewMode === 'quarterly' ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium" : "hover:bg-muted"
+                        viewMode === "quarterly"
+                          ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                          : "hover:bg-muted"
                       )}
-                      onClick={() => setViewMode('quarterly')}    
+                      onClick={() => setViewMode("quarterly")}
                     >
-                      Quarterly View     
+                      Quarterly View
                     </button>
-                    */}
                   </div>
 
                   <div className="flex">
@@ -1222,13 +1456,12 @@ const CashFlowOverall = () => {
                           {renderMonthOptions()}
                         </div>
                       ) : (
-                        /* Quarterly view options temporarily commented out
-                        <div className="grid grid-cols-2 gap-1 p-1">
+                        <div className="grid grid-cols-2 gap-1 p-2">
                           {[1, 2, 3, 4].map((q) => {
                             const inRange = isQuarterInRange(q, year);
-                            
+
                             return (
-                              <div 
+                              <div
                                 key={q}
                                 onClick={() => {
                                   if (inRange) {
@@ -1238,18 +1471,20 @@ const CashFlowOverall = () => {
                                 }}
                                 className={cn(
                                   "py-2 px-2 text-center text-xs rounded",
-                                  inRange ? "cursor-pointer" : "cursor-not-allowed opacity-40",
-                                  activeQuarter === q ? "bg-green-50 dark:bg-green-900/20" : inRange ? "hover:bg-muted" : ""
+                                  inRange
+                                    ? "cursor-pointer"
+                                    : "cursor-not-allowed opacity-40",
+                                  activeQuarter === q
+                                    ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                                    : inRange
+                                    ? "hover:bg-muted"
+                                    : ""
                                 )}
                               >
-                                {getQuarterName(q)}    
+                                {getQuarterName(q)}
                               </div>
                             );
-                          })}     
-                        </div>
-                        */
-                        <div className="grid grid-cols-3 gap-0.5">
-                          {renderMonthOptions()}
+                          })}
                         </div>
                       )}
                     </div>
@@ -1311,13 +1546,75 @@ const CashFlowOverall = () => {
         </div>
       </div>
 
-      {/* Existing content */}
+      {/* Loading State */}
       {isLoadingData ? (
-        <div className="absolute inset-0 flex items-center justify-center bg-white/80">
-          <Loader2 className="h-8 w-8 animate-spin text-[#0074C7]" />
+        <div className="min-h-[400px] flex items-center justify-center bg-background/95 backdrop-blur-sm">
+          <div className="flex flex-col items-center space-y-4">
+            {/* Circular Loading Spinner */}
+            <div className="relative">
+              <div className="w-12 h-12 border-4 border-muted rounded-full"></div>
+              <div className="absolute top-0 left-0 w-12 h-12 border-4 border-[#0074C7] border-t-transparent rounded-full animate-spin"></div>
+            </div>
+
+            {/* Loading Text */}
+            <div className="text-center space-y-2">
+              <h3 className="text-lg font-medium text-foreground">
+                Processing Cash Flow Data
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Applying filters and calculating metrics...
+              </p>
+            </div>
+
+            {/* Progress Dots */}
+            <div className="flex space-x-1">
+              <div
+                className="w-2 h-2 bg-[#0074C7] rounded-full animate-bounce"
+                style={{ animationDelay: "0ms" }}
+              ></div>
+              <div
+                className="w-2 h-2 bg-[#0074C7] rounded-full animate-bounce"
+                style={{ animationDelay: "150ms" }}
+              ></div>
+              <div
+                className="w-2 h-2 bg-[#0074C7] rounded-full animate-bounce"
+                style={{ animationDelay: "300ms" }}
+              ></div>
+            </div>
+          </div>
         </div>
       ) : dataError ? (
-        <div className="text-red-500 p-4 text-center">{dataError}</div>
+        <div className="min-h-[400px] flex items-center justify-center">
+          <div className="text-center space-y-4">
+            <div className="w-16 h-16 mx-auto bg-destructive/10 rounded-full flex items-center justify-center">
+              <svg
+                className="w-8 h-8 text-destructive"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold text-foreground">
+                Error Loading Data
+              </h3>
+              <p className="text-sm text-muted-foreground mt-1">{dataError}</p>
+            </div>
+            <button
+              onClick={handleRefresh}
+              className="px-4 py-2 bg-[#0074C7] text-white text-sm rounded-md hover:bg-[#081D40] transition-colors"
+            >
+              Try Again
+            </button>
+          </div>
+        </div>
       ) : (
         <>
           <CashMovementsSummary

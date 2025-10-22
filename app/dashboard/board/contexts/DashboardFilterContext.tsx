@@ -6,6 +6,8 @@ import React, {
   useState,
   useEffect,
   ReactNode,
+  useCallback,
+  useMemo,
 } from "react";
 
 export interface DashboardFilter {
@@ -16,13 +18,28 @@ export interface DashboardFilter {
   }[];
 }
 
+export interface FilterGroup {
+  [key: string]: DashboardFilter; // key is the filter id
+}
+
 interface DashboardFilterContextType {
+  // Multiple filters support
+  filters: FilterGroup;
+  addFilter: (filter: DashboardFilter) => void;
+  updateFilter: (filterId: string, filter: Partial<DashboardFilter>) => void;
+  removeFilter: (filterId: string) => void;
+  clearAllFilters: () => void;
+
+  // Legacy single filter support (for backward compatibility)
   currentFilter: DashboardFilter | null;
   setCurrentFilter: (filter: DashboardFilter | null) => void;
   clearFilter: () => void;
+
+  // Common properties
   isFilterActive: boolean;
   getFilterQuery: () => string | null;
   getFilterDescription: () => string;
+  getActiveFiltersCount: () => number;
 }
 
 const DashboardFilterContext = createContext<
@@ -42,77 +59,211 @@ export const useDashboardFilter = () => {
 interface DashboardFilterProviderProps {
   children: ReactNode;
   initialFilter?: DashboardFilter | null;
+  initialFilters?: FilterGroup;
 }
 
 export const DashboardFilterProvider: React.FC<
   DashboardFilterProviderProps
-> = ({ children, initialFilter = null }) => {
+> = ({ children, initialFilter = null, initialFilters = {} }) => {
+  // Multiple filters state
+  const [filters, setFilters] = useState<FilterGroup>(initialFilters);
+
+  // Legacy single filter state (for backward compatibility)
   const [currentFilter, setCurrentFilter] = useState<DashboardFilter | null>(
     initialFilter
   );
 
-  const clearFilter = () => {
+  // Multiple filters management
+  const addFilter = useCallback((filter: DashboardFilter) => {
+    setFilters((prev) => ({
+      ...prev,
+      [filter.type]: filter,
+    }));
+  }, []);
+
+  const updateFilter = useCallback(
+    (filterId: string, filterUpdate: Partial<DashboardFilter>) => {
+      setFilters((prev) => ({
+        ...prev,
+        [filterId]: {
+          ...prev[filterId],
+          ...filterUpdate,
+        },
+      }));
+    },
+    []
+  );
+
+  const removeFilter = useCallback((filterId: string) => {
+    setFilters((prev) => {
+      const newFilters = { ...prev };
+      delete newFilters[filterId];
+      return newFilters;
+    });
+  }, []);
+
+  const clearAllFilters = useCallback(() => {
+    setFilters({});
+  }, []);
+
+  const clearFilter = useCallback(() => {
     setCurrentFilter(null);
-  };
+  }, []);
 
-  const isFilterActive =
-    currentFilter !== null && currentFilter.selectedValues.length > 0;
+  const isFilterActive = useMemo(() => {
+    const hasActiveFilters = Object.values(filters).some(
+      (filter) => filter.selectedValues.length > 0
+    );
+    const hasLegacyFilter =
+      currentFilter !== null && currentFilter.selectedValues.length > 0;
+    return hasActiveFilters || hasLegacyFilter;
+  }, [filters, currentFilter]);
 
-  const getFilterQuery = (): string | null => {
-    if (!currentFilter || currentFilter.selectedValues.length === 0) {
-      return null;
-    }
+  const getActiveFiltersCount = useCallback(() => {
+    return Object.values(filters).filter(
+      (filter) => filter.selectedValues.length > 0
+    ).length;
+  }, [filters]);
 
-    const ids = currentFilter.selectedValues.map((v) => v.id).join(",");
+  const getFilterQuery = useCallback((): string | null => {
+    const activeFilters = Object.values(filters).filter(
+      (filter) => filter.selectedValues.length > 0
+    );
 
-    switch (currentFilter.type) {
-      case "accounts":
-        return `account IN (${ids})`;
-      case "classes":
-        return `class_name IN (${ids})`;
-      case "departments":
-        return `department_name IN (${ids})`;
-      case "locations":
-        return `location_name IN (${ids})`;
-      case "subsidiaries":
-        return `subsidiary_name IN (${ids})`;
-      default:
+    if (activeFilters.length === 0) {
+      // Fallback to legacy single filter
+      if (!currentFilter || currentFilter.selectedValues.length === 0) {
         return null;
+      }
+      const ids = currentFilter.selectedValues.map((v) => v.id).join(",");
+      switch (currentFilter.type) {
+        case "accounts":
+          return `account IN (${ids})`;
+        case "classes":
+          return `class_name IN (${ids})`;
+        case "departments":
+          return `department_name IN (${ids})`;
+        case "locations":
+          return `location_name IN (${ids})`;
+        case "subsidiaries":
+          return `subsidiary_name IN (${ids})`;
+        default:
+          return null;
+      }
     }
-  };
 
-  const getFilterDescription = (): string => {
-    if (!currentFilter || currentFilter.selectedValues.length === 0) {
-      return "No filters applied";
+    // Build query for multiple filters
+    const conditions = activeFilters
+      .map((filter) => {
+        const ids = filter.selectedValues.map((v) => v.id).join(",");
+        switch (filter.type) {
+          case "accounts":
+            return `account IN (${ids})`;
+          case "classes":
+            return `class_name IN (${ids})`;
+          case "departments":
+            return `department_name IN (${ids})`;
+          case "locations":
+            return `location_name IN (${ids})`;
+          case "subsidiaries":
+            return `subsidiary_name IN (${ids})`;
+          default:
+            return null;
+        }
+      })
+      .filter(Boolean);
+
+    return conditions.length > 0 ? conditions.join(" AND ") : null;
+  }, [filters, currentFilter]);
+
+  const getFilterDescription = useCallback((): string => {
+    const activeFilters = Object.values(filters).filter(
+      (filter) => filter.selectedValues.length > 0
+    );
+
+    if (activeFilters.length === 0) {
+      // Fallback to legacy single filter
+      if (!currentFilter || currentFilter.selectedValues.length === 0) {
+        return "No filters applied";
+      }
+      const typeName =
+        currentFilter.type.charAt(0).toUpperCase() +
+        currentFilter.type.slice(1, -1);
+      const count = currentFilter.selectedValues.length;
+
+      if (count === 1) {
+        return `Filtered by ${typeName}: ${currentFilter.selectedValues[0].name}`;
+      } else if (count <= 3) {
+        const names = currentFilter.selectedValues
+          .map((v) => v.name)
+          .join(", ");
+        return `Filtered by ${typeName}: ${names}`;
+      } else {
+        return `Filtered by ${typeName}: ${count} items selected`;
+      }
     }
 
-    const typeName =
-      currentFilter.type.charAt(0).toUpperCase() +
-      currentFilter.type.slice(1, -1);
-    const count = currentFilter.selectedValues.length;
+    // Multiple filters description
+    if (activeFilters.length === 1) {
+      const filter = activeFilters[0];
+      const typeName =
+        filter.type.charAt(0).toUpperCase() + filter.type.slice(1, -1);
+      const count = filter.selectedValues.length;
 
-    if (count === 1) {
-      return `Filtered by ${typeName}: ${currentFilter.selectedValues[0].name}`;
-    } else if (count <= 3) {
-      const names = currentFilter.selectedValues.map((v) => v.name).join(", ");
-      return `Filtered by ${typeName}: ${names}`;
+      if (count === 1) {
+        return `${typeName}: ${filter.selectedValues[0].name}`;
+      } else if (count <= 3) {
+        const names = filter.selectedValues.map((v) => v.name).join(", ");
+        return `${typeName}: ${names}`;
+      } else {
+        return `${typeName}: ${count} items`;
+      }
     } else {
-      return `Filtered by ${typeName}: ${count} items selected`;
+      const filterTypes = activeFilters.map((filter) => {
+        const typeName =
+          filter.type.charAt(0).toUpperCase() + filter.type.slice(1, -1);
+        return `${typeName} (${filter.selectedValues.length})`;
+      });
+      return `${filterTypes.join(", ")}`;
     }
-  };
+  }, [filters, currentFilter]);
 
   // Update filter when initialFilter changes
   useEffect(() => {
     setCurrentFilter(initialFilter);
   }, [initialFilter]);
 
+  // Update filters when initialFilters changes
+  // Only update if actually different to prevent infinite loops
+  useEffect(() => {
+    if (initialFilters && Object.keys(initialFilters).length > 0) {
+      // Only update if actually different
+      const isDifferent =
+        JSON.stringify(filters) !== JSON.stringify(initialFilters);
+      if (isDifferent) {
+        setFilters(initialFilters);
+      }
+    }
+  }, [initialFilters]); // Removed filters from dependencies to prevent loop
+
   const value: DashboardFilterContextType = {
+    // Multiple filters
+    filters,
+    addFilter,
+    updateFilter,
+    removeFilter,
+    clearAllFilters,
+
+    // Legacy single filter
     currentFilter,
     setCurrentFilter,
     clearFilter,
+
+    // Common
     isFilterActive,
     getFilterQuery,
     getFilterDescription,
+    getActiveFiltersCount,
   };
 
   return (
