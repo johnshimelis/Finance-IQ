@@ -563,8 +563,7 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
     if (initialColumns) {
       setColumnSelections(initialColumns);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Only run on mount
+  }, [initialColumns]);
 
   const value: AnalysisFilterContextType = {
     // Multiple filters

@@ -63,53 +63,56 @@ export default function IndividualDashboardPage() {
   const transformColumnsForProvider = (columns: any) => {
     if (!columns) return undefined;
 
+    // Helper function to get default base columns for each table type
+    const getDefaultBaseColumns = (tableType: string) => {
+      if (tableType === "kpiDashboard") {
+        return {
+          name: true,
+          result: true,
+          status: true,
+          direction: true,
+        };
+      }
+      return {
+        account_name: true,
+        amount: true,
+        previous_amount: true,
+        variance: true,
+        variance_percent: true,
+      };
+    };
+
     return {
       incomeStatement: {
-        baseColumns: {
-          account_name: true,
-          amount: true,
-          previous_amount: true,
-          variance: true,
-          variance_percent: true,
-        },
+        baseColumns:
+          columns.incomeStatement?.baseColumns ||
+          getDefaultBaseColumns("incomeStatement"),
         dimensionColumns: columns.incomeStatement?.dimensionColumns || {
           dimensionType: null,
           selectedValues: [],
         },
       },
       balanceSheet: {
-        baseColumns: {
-          account_name: true,
-          amount: true,
-          previous_amount: true,
-          variance: true,
-          variance_percent: true,
-        },
+        baseColumns:
+          columns.balanceSheet?.baseColumns ||
+          getDefaultBaseColumns("balanceSheet"),
         dimensionColumns: columns.balanceSheet?.dimensionColumns || {
           dimensionType: null,
           selectedValues: [],
         },
       },
       cashFlow: {
-        baseColumns: {
-          account_name: true,
-          amount: true,
-          previous_amount: true,
-          variance: true,
-          variance_percent: true,
-        },
+        baseColumns:
+          columns.cashFlow?.baseColumns || getDefaultBaseColumns("cashFlow"),
         dimensionColumns: columns.cashFlow?.dimensionColumns || {
           dimensionType: null,
           selectedValues: [],
         },
       },
       kpiDashboard: {
-        baseColumns: {
-          name: true,
-          result: true,
-          status: true,
-          direction: true,
-        },
+        baseColumns:
+          columns.kpiDashboard?.baseColumns ||
+          getDefaultBaseColumns("kpiDashboard"),
         dimensionColumns: columns.kpiDashboard?.dimensionColumns || {
           dimensionType: null,
           selectedValues: [],
@@ -424,6 +427,7 @@ export default function IndividualDashboardPage() {
       return {
         ...dashboard,
         elements: processedElements,
+        columns: dashboard.columns, // Explicitly preserve columns field
       };
     },
     []
@@ -570,6 +574,8 @@ export default function IndividualDashboardPage() {
 
         // Process dashboard elements to apply current blockOptions dimensions
         const processedDashboard = processDashboardElements(data.data);
+
+        console.log("🔍 Loaded dashboard columns:", processedDashboard.columns);
 
         // Log the permissions received from API
 
@@ -1653,41 +1659,52 @@ export default function IndividualDashboardPage() {
                           boardInstanceId={dashboard.instance_id}
                           boardId={dashboard.id}
                         >
-                          <AnalysisFilterProvider
-                            initialColumns={transformColumnsForProvider(
-                              dashboard?.columns
-                            )}
-                          >
-                            <Board
-                              elements={dashboard.elements}
-                              periodConfig={dashboard.period_config}
-                              layoutConfig={dashboard.layout_config}
-                              isPublicView={isPublicView}
-                              onUnsavedChangesChange={setHasUnsavedChanges}
-                              isTemplate={isTemplate}
-                              templateData={templateData}
-                              dashboardData={dashboard}
-                              originalDashboardState={originalDashboardState}
-                              userPermissions={
-                                dashboard.user_permission
-                                  ? {
-                                      can_edit:
-                                        dashboard.user_permission.can_edit,
-                                      can_view: true, // All users can view if they have access
-                                      can_duplicate:
-                                        dashboard.user_permission.can_duplicate,
-                                      can_share:
-                                        dashboard.user_permission.can_share,
-                                    }
-                                  : {
-                                      can_edit: true, // Default to true if no permissions set
-                                      can_view: true,
-                                      can_duplicate: true,
-                                      can_share: true,
-                                    }
-                              }
-                            />
-                          </AnalysisFilterProvider>
+                          {(() => {
+                            const initialColumnsData =
+                              transformColumnsForProvider(dashboard?.columns);
+                            console.log(
+                              "🔍 Transformed columns for provider:",
+                              initialColumnsData
+                            );
+                            return (
+                              <AnalysisFilterProvider
+                                initialColumns={initialColumnsData}
+                              >
+                                <Board
+                                  elements={dashboard.elements}
+                                  periodConfig={dashboard.period_config}
+                                  layoutConfig={dashboard.layout_config}
+                                  isPublicView={isPublicView}
+                                  onUnsavedChangesChange={setHasUnsavedChanges}
+                                  isTemplate={isTemplate}
+                                  templateData={templateData}
+                                  dashboardData={dashboard}
+                                  originalDashboardState={
+                                    originalDashboardState
+                                  }
+                                  userPermissions={
+                                    dashboard.user_permission
+                                      ? {
+                                          can_edit:
+                                            dashboard.user_permission.can_edit,
+                                          can_view: true, // All users can view if they have access
+                                          can_duplicate:
+                                            dashboard.user_permission
+                                              .can_duplicate,
+                                          can_share:
+                                            dashboard.user_permission.can_share,
+                                        }
+                                      : {
+                                          can_edit: true, // Default to true if no permissions set
+                                          can_view: true,
+                                          can_duplicate: true,
+                                          can_share: true,
+                                        }
+                                  }
+                                />
+                              </AnalysisFilterProvider>
+                            );
+                          })()}
                         </BoardFinanceProvider>
                       </div>
 

@@ -129,29 +129,26 @@ export default function DashboardMultiFilterSelector({
     selectedValues: { id: string; name: string }[]
   ) => {
     const filterId = `${dimensionType}-filter`;
+    let newFilters;
 
     if (selectedValues.length === 0) {
       // Remove filter if no values selected
-      setStagedFilters((prev) => {
-        const newFilters = { ...prev };
-        delete newFilters[filterId];
-        return newFilters;
-      });
+      newFilters = { ...stagedFilters };
+      delete newFilters[filterId];
     } else {
       // Add or update filter
-      setStagedFilters((prev) => ({
-        ...prev,
+      newFilters = {
+        ...stagedFilters,
         [filterId]: {
           id: filterId,
           type: dimensionType,
           selectedValues,
         },
-      }));
+      };
     }
-  };
 
-  const handleApply = () => {
-    onFiltersChange(stagedFilters);
+    setStagedFilters(newFilters);
+    onFiltersChange(newFilters); // Automatically apply changes
   };
 
   const handleClear = () => {
@@ -195,13 +192,6 @@ export default function DashboardMultiFilterSelector({
             disabled={getActiveFiltersCount() === 0}
           >
             Clear All
-          </Button>
-          <Button
-            size="sm"
-            onClick={handleApply}
-            disabled={getActiveFiltersCount() === 0}
-          >
-            Apply Filters
           </Button>
         </div>
       </div>
