@@ -45,6 +45,7 @@ export default function IndividualDashboardPage() {
     null
   );
   const [isTemplate, setIsTemplate] = useState(false);
+  const [isTemplatePreview, setIsTemplatePreview] = useState(false);
   const [templateData, setTemplateData] = useState<any>(null);
   const [initialFilter, setInitialFilter] = useState<any>(null);
   const [initialFilters, setInitialFilters] = useState<any>({});
@@ -465,6 +466,7 @@ export default function IndividualDashboardPage() {
 
         if (foundTemplate && foundTemplateData) {
           setIsTemplate(true);
+          setIsTemplatePreview(true);
           setTemplateData({
             template: foundTemplateData,
             templateType: foundTemplate,
@@ -1701,6 +1703,7 @@ export default function IndividualDashboardPage() {
                                           can_share: true,
                                         }
                                   }
+                                  isTemplatePreview={isTemplatePreview}
                                 />
                               </AnalysisFilterProvider>
                             );

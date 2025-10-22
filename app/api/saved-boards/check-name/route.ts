@@ -4,7 +4,7 @@ import { createClient } from "@/utils/supabase/server";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { boardName, instanceId } = body;
+    const { boardName, instanceId, excludeId } = body;
 
     if (!boardName || !boardName.trim()) {
       return NextResponse.json(
@@ -28,13 +28,19 @@ export async function POST(request: NextRequest) {
     }
 
     // Check for duplicate name within the same instance
-    const { data: existingBoard, error } = await supabase
+    let query = supabase
       .from("saved_boards")
       .select("id, board_name")
       .eq("user_id", user.id)
       .eq("board_name", boardName.trim())
-      .eq("instance_id", instanceId || null)
-      .single();
+      .eq("instance_id", instanceId || null);
+
+    // Exclude a specific board ID if provided (useful when updating existing board)
+    if (excludeId) {
+      query = query.neq("id", excludeId);
+    }
+
+    const { data: existingBoard, error } = await query.single();
 
     if (error && error.code !== "PGRST116") {
       // PGRST116 is "not found" error, which is expected for no duplicates
