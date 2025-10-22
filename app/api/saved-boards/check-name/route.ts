@@ -4,9 +4,9 @@ import { createClient } from "@/utils/supabase/server";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { boardName, excludeId } = body;
+    const { boardName, instanceId } = body;
 
-    if (!boardName) {
+    if (!boardName || !boardName.trim()) {
       return NextResponse.json(
         { error: "Board name is required" },
         { status: 400 }
@@ -27,44 +27,35 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check if a board with this name already exists for the user
-    let query = supabase
+    // Check for duplicate name within the same instance
+    const { data: existingBoard, error } = await supabase
       .from("saved_boards")
       .select("id, board_name")
       .eq("user_id", user.id)
-      .eq("board_name", boardName);
+      .eq("board_name", boardName.trim())
+      .eq("instance_id", instanceId || null)
+      .single();
 
-    // If excludeId is provided, exclude that board from the check (useful for updates)
-    if (excludeId) {
-      query = query.neq("id", excludeId);
-    }
-
-    const { data: existingBoards, error } = await query;
-
-    if (error) {
+    if (error && error.code !== "PGRST116") {
+      // PGRST116 is "not found" error, which is expected for no duplicates
       console.error("[API /api/saved-boards/check-name][POST] error:", error);
       return NextResponse.json(
-        { error: "Failed to check board name" },
+        { error: "Failed to check name availability" },
         { status: 500 }
       );
     }
 
-    const isDuplicate = existingBoards && existingBoards.length > 0;
+    const isDuplicate = !!existingBoard;
 
     return NextResponse.json({
+      success: true,
       isDuplicate,
       available: !isDuplicate,
-      existingBoards: existingBoards || [],
     });
   } catch (error: any) {
-    console.error(
-      "[API /api/saved-boards/check-name][POST] fatal error:",
-      error
-    );
+    console.error("[API /api/saved-boards/check-name][POST] error:", error);
     return NextResponse.json(
-      {
-        error: error.message || "Internal server error",
-      },
+      { error: "Internal server error" },
       { status: 500 }
     );
   }

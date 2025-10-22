@@ -47,6 +47,7 @@ export default function IndividualDashboardPage() {
   const [isTemplate, setIsTemplate] = useState(false);
   const [templateData, setTemplateData] = useState<any>(null);
   const [initialFilter, setInitialFilter] = useState<any>(null);
+  const [initialFilters, setInitialFilters] = useState<any>({});
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [originalDashboardState, setOriginalDashboardState] = useState<{
     elements: any[];
@@ -601,15 +602,32 @@ export default function IndividualDashboardPage() {
           ),
         });
 
-        // Set initial filter if dashboard has filter configuration
-        if (processedDashboard.board_config?.selectedValues) {
-          setInitialFilter({
+        // Set initial filters - prioritize new filters format, fallback to legacy
+        if (
+          processedDashboard.filters &&
+          Object.keys(processedDashboard.filters).length > 0
+        ) {
+          // New multiple filters format
+          setInitialFilters(processedDashboard.filters);
+          setInitialFilter(null); // Clear legacy filter
+        } else if (processedDashboard.board_config?.selectedValues) {
+          // Legacy format - convert to new format
+          const legacyFilter = {
             type: processedDashboard.category,
             selectedValues: processedDashboard.board_config.selectedValues,
-          });
+          };
+          const convertedFilters = {
+            [`${processedDashboard.category}-filter`]: {
+              id: `${processedDashboard.category}-filter`,
+              type: processedDashboard.category,
+              selectedValues: processedDashboard.board_config.selectedValues,
+            },
+          };
+          setInitialFilters(convertedFilters);
+          setInitialFilter(legacyFilter); // Keep for backward compatibility
         } else if (processedDashboard.board_config?.selectedValue) {
-          // Convert single value to array for backward compatibility
-          setInitialFilter({
+          // Legacy single value format - convert to new format
+          const legacyFilter = {
             type: processedDashboard.category,
             selectedValues: [
               {
@@ -619,7 +637,27 @@ export default function IndividualDashboardPage() {
                   "Unknown",
               },
             ],
-          });
+          };
+          const convertedFilters = {
+            [`${processedDashboard.category}-filter`]: {
+              id: `${processedDashboard.category}-filter`,
+              type: processedDashboard.category,
+              selectedValues: [
+                {
+                  id: processedDashboard.board_config.selectedValue,
+                  name:
+                    processedDashboard.board_config.selectedValueName ||
+                    "Unknown",
+                },
+              ],
+            },
+          };
+          setInitialFilters(convertedFilters);
+          setInitialFilter(legacyFilter); // Keep for backward compatibility
+        } else {
+          // No filters
+          setInitialFilters({});
+          setInitialFilter(null);
         }
 
         setPageName(processedDashboard.board_name || "Untitled Board");
@@ -978,7 +1016,10 @@ export default function IndividualDashboardPage() {
   };
 
   return (
-    <DashboardFilterProvider initialFilter={initialFilter}>
+    <DashboardFilterProvider
+      initialFilter={initialFilter}
+      initialFilters={initialFilters}
+    >
       <div className="flex h-screen flex-col">
         <div className="flex flex-1 overflow-hidden">
           <main className="flex-1 overflow-auto bg-muted dark:bg-gray-900">

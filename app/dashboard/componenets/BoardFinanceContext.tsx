@@ -89,28 +89,41 @@ const filterFinancialDataByTimeRange = (
   return filteredData;
 };
 
-// Apply dashboard filters to financial data
+// Apply dashboard filters to financial data (supports multiple filters with AND logic)
 const applyDashboardFilters = (
   data: { [key: string]: FinancialDataItem[] } | null,
-  currentFilter: any
+  filters: any, // NEW: FilterGroup object
+  currentFilter: any // Keep for backward compatibility
 ): { [key: string]: FinancialDataItem[] } | null => {
-  if (
-    !data ||
-    !currentFilter ||
-    !currentFilter.selectedValues ||
-    currentFilter.selectedValues.length === 0
-  ) {
+  if (!data) {
     return data;
   }
 
-  const selectedIds = new Set(
-    currentFilter.selectedValues.map((v: any) => v.id)
-  );
-  const filterField = currentFilter.type; // e.g., "accounts", "classes", etc.
+  // Get active filters from new multi-filter format
+  const activeFilters =
+    filters && typeof filters === "object"
+      ? Object.values(filters).filter(
+          (filter: any) =>
+            filter.selectedValues && filter.selectedValues.length > 0
+        )
+      : [];
+
+  // Fallback to legacy single filter if no new filters
+  if (activeFilters.length === 0) {
+    if (
+      !currentFilter ||
+      !currentFilter.selectedValues ||
+      currentFilter.selectedValues.length === 0
+    ) {
+      return data;
+    }
+    // Use legacy single filter logic
+    activeFilters.push(currentFilter);
+  }
 
   console.log("🔍 BoardFinanceContext: Applying dashboard filters", {
-    filterType: filterField,
-    selectedIds: Array.from(selectedIds),
+    filterCount: activeFilters.length,
+    filterTypes: activeFilters.map((f: any) => f.type),
     dataPeriods: Object.keys(data).length,
   });
 
@@ -118,45 +131,45 @@ const applyDashboardFilters = (
 
   Object.keys(data).forEach((period) => {
     const periodData = data[period];
+
+    // Apply ALL filters with AND logic
     const filteredPeriodData = periodData.filter((item) => {
-      // Map filter types to actual data fields
-      let itemValue;
-      switch (filterField) {
-        case "accounts":
-          itemValue = item.account_id || item.account;
-          break;
-        case "classes":
-          itemValue = item.class_name || item.class_id || item.class;
-          break;
-        case "departments":
-          itemValue =
-            item.department_name || item.department_id || item.department;
-          break;
-        case "locations":
-          itemValue = item.location_name || item.location_id || item.location;
-          break;
-        case "subsidiaries":
-          itemValue =
-            item.subsidiary_name || item.subsidiary_id || item.subsidiary;
-          break;
-        default:
-          return true; // No filtering if unknown type
-      }
+      // Item must match ALL active filters
+      return activeFilters.every((filter: any) => {
+        const selectedIds = new Set(
+          filter.selectedValues.map((v: any) => v.id)
+        );
+        const filterField = filter.type;
 
-      // Debug logging for first few items
-      if (periodData.indexOf(item) < 3) {
-        console.log(`🔍 Filter debug - Item ${periodData.indexOf(item)}:`, {
-          filterField,
-          itemValue,
-          selectedIds: Array.from(selectedIds),
-          matches: selectedIds.has(itemValue),
-        });
-      }
+        // Map filter types to actual data fields
+        let itemValue;
+        switch (filterField) {
+          case "accounts":
+            itemValue = item.account_id || item.account;
+            break;
+          case "classes":
+            itemValue = item.class_name || item.class_id || item.class;
+            break;
+          case "departments":
+            itemValue =
+              item.department_name || item.department_id || item.department;
+            break;
+          case "locations":
+            itemValue = item.location_name || item.location_id || item.location;
+            break;
+          case "subsidiaries":
+            itemValue =
+              item.subsidiary_name || item.subsidiary_id || item.subsidiary;
+            break;
+          default:
+            return true; // No filtering if unknown type
+        }
 
-      if (Array.isArray(itemValue)) {
-        return itemValue.some((val) => selectedIds.has(val));
-      }
-      return selectedIds.has(itemValue);
+        if (Array.isArray(itemValue)) {
+          return itemValue.some((val) => selectedIds.has(val));
+        }
+        return selectedIds.has(itemValue);
+      });
     });
 
     if (filteredPeriodData.length > 0) {
@@ -257,11 +270,13 @@ export function BoardFinanceProvider({
 
   // Get dashboard filter context (optional - might not be available in all contexts)
   let currentFilter = null;
+  let filters = {};
   let isFilterActive = false;
 
   try {
     const filterContext = useDashboardFilter();
     currentFilter = filterContext.currentFilter;
+    filters = filterContext.filters; // NEW: Get multiple filters
     isFilterActive = filterContext.isFilterActive;
   } catch (error) {
     // Dashboard filter context not available - this is fine for non-dashboard contexts
@@ -314,7 +329,8 @@ export function BoardFinanceProvider({
     // Then apply dashboard filters if active
     const dashboardFiltered = applyDashboardFilters(
       timeFiltered,
-      currentFilter
+      filters, // NEW: Pass multiple filters
+      currentFilter // Keep for backward compatibility
     );
 
     // Debug logging for filtering
@@ -341,6 +357,7 @@ export function BoardFinanceProvider({
     startDate,
     endDate,
     selectedPeriod,
+    filters, // NEW: Add filters dependency
     currentFilter,
     isFilterActive,
   ]);

@@ -13,17 +13,15 @@ import {
   CreditCard,
   Trash2,
   Users,
+  Calendar,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
-import TypeItemSelector from "./TypeItemSelector";
 import SharedDashboardsView from "./SharedDashboardsView";
-import CascadingFilter from "./CascadingFilter";
 import CurrentPeriod from "./CurrentPeriod";
-import CreateDashboardModal from "./CreateDashboardModal";
 import EnhancedCreateDashboardModal from "./EnhancedCreateDashboardModal";
 import DashboardCardSkeleton from "./DashboardCardSkeleton";
 import { dashboardTemplates } from "../../shared/dashboardTemplates";
@@ -57,6 +55,18 @@ const getSingularForm = (plural: string): string => {
   return plural; // No change if no common plural pattern
 };
 
+// Helper function to get category display name
+const getCategoryDisplay = (category: string): string => {
+  const categoryMap: { [key: string]: string } = {
+    accounts: "Accounts",
+    classes: "Classes",
+    departments: "Departments",
+    locations: "Locations",
+    subsidiaries: "Subsidiaries",
+  };
+  return categoryMap[category] || category;
+};
+
 export default function DashboardManagementView() {
   const router = useRouter();
   const { selectedInstance } = useNetSuiteInstance();
@@ -65,12 +75,7 @@ export default function DashboardManagementView() {
     "create"
   );
 
-  // Filter state
-  const [filterType, setFilterType] = useState<string>("");
-  const [filterValue, setFilterValue] = useState<string>("");
-
   // Modal state
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEnhancedModalOpen, setIsEnhancedModalOpen] = useState(false);
   const [modalDuplicateId, setModalDuplicateId] = useState<string>();
   const [modalTypeFromUrl, setModalTypeFromUrl] = useState<string>();
@@ -228,193 +233,240 @@ export default function DashboardManagementView() {
               </div>
             </button>
           </div>
-
-          {/* Cascading Filter */}
-          <div className="flex items-center gap-2">
-            <CascadingFilter
-              selectedType={filterType}
-              selectedValue={filterValue}
-              onTypeChange={setFilterType}
-              onValueChange={setFilterValue}
-              onClear={() => {
-                setFilterType("");
-                setFilterValue("");
-              }}
-            />
-          </div>
         </div>
 
         {/* Conditional Content Based on Active Tab */}
         {activeTab === "create" && (
-          <div className="space-y-8">
-            {dashboardTemplates
-              .filter((template) => !filterType || template.id === filterType)
-              .map((templateType) => (
-                <div key={templateType.id}>
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-3">
-                      {templateType.icon === "CreditCard" && (
-                        <CreditCard className="w-6 h-6" />
-                      )}
-                      {templateType.icon === "Layers" && (
-                        <Layers className="w-6 h-6" />
-                      )}
-                      {templateType.icon === "Briefcase" && (
-                        <Briefcase className="w-6 h-6" />
-                      )}
-                      {templateType.icon === "MapPin" && (
-                        <MapPin className="w-6 h-6" />
-                      )}
-                      {templateType.icon === "Building" && (
-                        <Building className="w-6 h-6" />
-                      )}
-                      <h2 className="text-2xl font-bold text-foreground">
-                        {templateType.name} Templates
-                      </h2>
-                    </div>
-                    <Button
-                      onClick={() => handleCreateDashboard(templateType.id)}
-                      variant="outline"
+          <div className="space-y-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold text-foreground">
+                Dashboard Templates
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+              {dashboardTemplates
+                .flatMap((templateType) =>
+                  templateType.templates.map((template) => ({
+                    ...template,
+                    categoryName: templateType.name,
+                    categoryIcon: templateType.icon,
+                    categoryColor: templateType.color,
+                    categoryId: templateType.id,
+                  }))
+                )
+                .map((template) => (
+                  <Card
+                    key={template.id}
+                    className="relative group cursor-pointer transition-all hover:shadow-lg hover:scale-[1.02]"
+                    onClick={() =>
+                      handleCreateFromTemplate(template.categoryId, template)
+                    }
+                  >
+                    <FeedbackButton
+                      feedbackType="component"
+                      targetId={`template-${template.id}`}
+                      targetName={`${template.name} Template`}
+                      variant="ghost"
                       size="sm"
-                      className="font-medium transition-colors flex items-center gap-2"
-                    >
-                      <Plus className="w-4 h-4" />
-                      Add {getSingularForm(templateType.name)} Dashboard
-                    </Button>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
-                    {templateType.templates.map((template) => (
-                      <Card
-                        key={template.id}
-                        className={`relative group cursor-pointer transition-all hover:shadow-lg hover:scale-[1.02] ${templateType.color}`}
-                        onClick={() =>
-                          handleCreateFromTemplate(templateType.id, template)
-                        }
-                      >
-                        <FeedbackButton
-                          feedbackType="component"
-                          targetId={`template-${template.id}`}
-                          targetName={`${template.name} Template`}
-                          variant="ghost"
-                          size="sm"
-                          iconOnly
-                          className="absolute top-2 right-2 z-10 h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
-                        />
-                        <CardHeader className="pb-4">
-                          <div className="space-y-3">
-                            <div className="flex items-start justify-between">
-                              <div className="flex items-start gap-3 flex-1 min-w-0">
-                                <div
-                                  className={`p-2 rounded-lg ${templateType.color} flex-shrink-0 mt-0.5`}
-                                >
-                                  {templateType.icon === "CreditCard" && (
-                                    <CreditCard className="w-6 h-6" />
-                                  )}
-                                  {templateType.icon === "Layers" && (
-                                    <Layers className="w-6 h-6" />
-                                  )}
-                                  {templateType.icon === "Briefcase" && (
-                                    <Briefcase className="w-6 h-6" />
-                                  )}
-                                  {templateType.icon === "MapPin" && (
-                                    <MapPin className="w-6 h-6" />
-                                  )}
-                                  {templateType.icon === "Building" && (
-                                    <Building className="w-6 h-6" />
-                                  )}
-                                </div>
-                                <CardTitle className="text-base sm:text-lg font-semibold text-foreground truncate">
-                                  {template.name}
-                                </CardTitle>
-                              </div>
-                            </div>
-                            <div className="flex gap-2">
-                              <Badge
-                                variant="outline"
-                                className="text-xs flex-1 justify-center"
-                              >
-                                {templateType.name}
-                              </Badge>
-                              <Badge
-                                variant="secondary"
-                                className={`text-xs flex-1 justify-center ${templateType.color}`}
-                              >
-                                {template.components.length} components
-                              </Badge>
-                            </div>
-                          </div>
-                        </CardHeader>
-
-                        <CardContent className="pt-0">
-                          <p className="text-muted-foreground text-sm mb-3 sm:mb-4 line-clamp-2">
-                            {template.description}
-                          </p>
-
-                          <div className="space-y-3 sm:space-y-4">
-                            <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
-                              <div className="flex items-center gap-1">
-                                <Layers className="w-3 h-3 sm:w-4 sm:h-4" />
-                                <span>
-                                  {template.components.length} components
-                                </span>
-                              </div>
-                            </div>
-
-                            <Button
-                              className="w-full bg-white hover:bg-gray-50 border border-gray-300 text-black dark:text-white text-sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleCreateFromTemplate(
-                                  templateType.id,
-                                  template
-                                );
-                              }}
+                      iconOnly
+                      className="absolute top-2 right-2 z-10 h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+                    />
+                    <CardHeader className="pb-4">
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-start gap-3 flex-1 min-w-0">
+                            <div
+                              className={`p-2 rounded-lg ${template.categoryColor} flex-shrink-0 mt-0.5`}
                             >
-                              <Plus className="w-4 h-4 mr-2" />
-                              Use Template
-                            </Button>
+                              {template.categoryIcon === "CreditCard" && (
+                                <CreditCard className="w-6 h-6" />
+                              )}
+                              {template.categoryIcon === "Layers" && (
+                                <Layers className="w-6 h-6" />
+                              )}
+                              {template.categoryIcon === "Briefcase" && (
+                                <Briefcase className="w-6 h-6" />
+                              )}
+                              {template.categoryIcon === "MapPin" && (
+                                <MapPin className="w-6 h-6" />
+                              )}
+                              {template.categoryIcon === "Building" && (
+                                <Building className="w-6 h-6" />
+                              )}
+                            </div>
+                            <CardTitle className="text-base sm:text-lg font-semibold text-foreground truncate">
+                              {template.name}
+                            </CardTitle>
                           </div>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                </div>
-              ))}
+                        </div>
+                        <div className="flex gap-2">
+                          <Badge
+                            variant="outline"
+                            className="text-xs flex-1 justify-center"
+                          >
+                            {template.categoryName}
+                          </Badge>
+                          <Badge
+                            variant="secondary"
+                            className={`text-xs flex-1 justify-center ${template.categoryColor}`}
+                          >
+                            {template.components.length} components
+                          </Badge>
+                        </div>
+                      </div>
+                    </CardHeader>
+
+                    <CardContent className="pt-0">
+                      <p className="text-muted-foreground text-sm mb-3 sm:mb-4 line-clamp-2">
+                        {template.description}
+                      </p>
+
+                      <div className="space-y-3 sm:space-y-4">
+                        <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
+                          <div className="flex items-center gap-1">
+                            <Layers className="w-3 h-3 sm:w-4 sm:h-4" />
+                            <span>{template.components.length} components</span>
+                          </div>
+                        </div>
+
+                        <Button
+                          className="w-full bg-white hover:bg-gray-50 border border-gray-300 text-black dark:text-white text-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCreateFromTemplate(
+                              template.categoryId,
+                              template
+                            );
+                          }}
+                        >
+                          <Plus className="w-4 h-4 mr-2" />
+                          Use Template
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+            </div>
           </div>
         )}
 
         {activeTab === "saved" && (
-          <div className="space-y-8">
-            {dashboardTemplates
-              .filter((template) => !filterType || template.id === filterType)
-              .map((template) => (
-                <div key={template.id}>
-                  <TypeItemSelector
-                    type={template.id as any}
-                    templateIcon={
-                      template.icon === "CreditCard" ? (
-                        <CreditCard className="w-6 h-6" />
-                      ) : template.icon === "Layers" ? (
-                        <Layers className="w-6 h-6" />
-                      ) : template.icon === "Briefcase" ? (
-                        <Briefcase className="w-6 h-6" />
-                      ) : template.icon === "MapPin" ? (
-                        <MapPin className="w-6 h-6" />
-                      ) : template.icon === "Building" ? (
-                        <Building className="w-6 h-6" />
-                      ) : null
+          <div className="space-y-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold text-foreground">
+                My Dashboards
+              </h2>
+            </div>
+
+            {isDashboardsLoading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+                {[...Array(6)].map((_, i) => (
+                  <DashboardCardSkeleton key={i} />
+                ))}
+              </div>
+            ) : ownedDashboards.length === 0 ? (
+              <div className="text-center py-12">
+                <p className="text-muted-foreground">No dashboards yet</p>
+                <Button
+                  onClick={() => setIsEnhancedModalOpen(true)}
+                  className="mt-4"
+                >
+                  Create Your First Dashboard
+                </Button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+                {ownedDashboards.map((dashboard) => (
+                  <Card
+                    key={dashboard.id}
+                    className="relative group cursor-pointer transition-all hover:shadow-lg hover:scale-105"
+                    onClick={() =>
+                      router.push(`/dashboard/board/${dashboard.id}`)
                     }
-                    templateName={template.name}
-                    selectedValue={filterValue}
-                    preloadedDashboards={ownedDashboards.filter(
-                      (d) => d.category === template.id
-                    )}
-                    isDashboardsLoading={isDashboardsLoading}
-                    onDashboardDeleted={handleDashboardDeleted}
-                  />
-                </div>
-              ))}
+                  >
+                    <FeedbackButton
+                      feedbackType="component"
+                      targetId={`dashboard-${dashboard.id}`}
+                      targetName={`${dashboard.board_name} Dashboard`}
+                      variant="ghost"
+                      size="sm"
+                      iconOnly
+                      className="absolute top-2 right-2 z-10 h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+                    />
+                    <CardHeader className="pb-4">
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-start gap-3 flex-1 min-w-0">
+                            <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/20 flex-shrink-0 mt-0.5">
+                              <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                            </div>
+                            <CardTitle className="text-base sm:text-lg font-semibold text-foreground truncate">
+                              {dashboard.board_name}
+                            </CardTitle>
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Badge
+                            variant="outline"
+                            className="text-xs flex-1 justify-center"
+                          >
+                            {getCategoryDisplay(dashboard.category)}
+                          </Badge>
+                          <Badge
+                            variant="secondary"
+                            className="text-xs flex-1 justify-center"
+                          >
+                            {dashboard.elements?.length || 0} components
+                          </Badge>
+                        </div>
+                      </div>
+                    </CardHeader>
+
+                    <CardContent className="pt-0">
+                      <p className="text-muted-foreground text-sm mb-3 sm:mb-4 line-clamp-2">
+                        {dashboard.description ||
+                          `Dashboard for ${getCategoryDisplay(
+                            dashboard.category
+                          )}`}
+                      </p>
+
+                      <div className="space-y-3 sm:space-y-4">
+                        <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
+                          <div className="flex items-center gap-1">
+                            <Layers className="w-3 h-3 sm:w-4 sm:h-4" />
+                            <span>
+                              {dashboard.elements?.length || 0} components
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
+                            <span>
+                              {new Date(
+                                dashboard.updated_at ||
+                                  dashboard.created_at ||
+                                  ""
+                              ).toLocaleDateString()}
+                            </span>
+                          </div>
+                        </div>
+
+                        <Button
+                          className="w-full bg-white hover:bg-gray-50 border border-gray-300 text-black dark:text-white text-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            router.push(`/dashboard/board/${dashboard.id}`);
+                          }}
+                        >
+                          <FileText className="w-4 h-4 mr-2" />
+                          Open Dashboard
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -425,18 +477,6 @@ export default function DashboardManagementView() {
           />
         )}
       </div>
-
-      {/* Create Dashboard Modal */}
-      <CreateDashboardModal
-        isOpen={isCreateModalOpen}
-        onClose={() => {
-          setIsCreateModalOpen(false);
-          setModalDuplicateId(undefined);
-          setModalTypeFromUrl(undefined);
-        }}
-        duplicateId={modalDuplicateId}
-        typeFromUrl={modalTypeFromUrl}
-      />
 
       {/* Enhanced Create Dashboard Modal */}
       <EnhancedCreateDashboardModal

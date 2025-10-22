@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { SavedBoard } from "@/app/api/saved-boards/route";
 import { useDashboardFilter } from "../contexts/DashboardFilterContext";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,7 @@ import {
 import { cn } from "@/lib/utils";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 import MultiSelectTableValueSelector from "./MultiSelectTableValueSelector";
+import DashboardMultiFilterSelector from "./DashboardMultiFilterSelector";
 
 interface DashboardMetadataSidebarProps {
   dashboard: SavedBoard & {
@@ -69,7 +70,8 @@ export default function DashboardMetadataSidebar({
     useDashboardFilter();
 
   // Fallback filter from board data if context doesn't have it
-  const getBoardFilter = () => {
+  // Memoized to prevent creating new object references on every render
+  const effectiveFilter = useMemo(() => {
     if (currentFilter) return currentFilter;
 
     // Try to get filter from board config
@@ -92,12 +94,11 @@ export default function DashboardMetadataSidebar({
       };
     }
     return null;
-  };
-
-  const effectiveFilter = getBoardFilter();
+  }, [currentFilter, dashboard.board_config, dashboard.category]);
 
   // Extract time frame from financial data
-  const getTimeFrameFromFinancialData = () => {
+  // Memoized to prevent re-computation on every render
+  const timeFrameInfo = useMemo(() => {
     // For public boards, time frame info is in financial_data_metadata
     // For private/dashboard boards, it might be in financial_data or need to be fetched from context
     const timeFrameSource =
@@ -138,9 +139,7 @@ export default function DashboardMetadataSidebar({
     }
 
     return null;
-  };
-
-  const timeFrameInfo = getTimeFrameFromFinancialData();
+  }, [dashboard.financial_data_metadata, dashboard.financial_data]);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [ownerInfo, setOwnerInfo] = useState<{
     name: string;
@@ -152,9 +151,17 @@ export default function DashboardMetadataSidebar({
   // Filter editing state
   const [isEditingFilters, setIsEditingFilters] = useState(false);
   const [editingFilters, setEditingFilters] = useState<{
-    type: "accounts" | "classes" | "departments" | "locations" | "subsidiaries";
-    selectedValues: { id: string; name: string }[];
-  } | null>(null);
+    [key: string]: {
+      id: string;
+      type:
+        | "accounts"
+        | "classes"
+        | "departments"
+        | "locations"
+        | "subsidiaries";
+      selectedValues: { id: string; name: string }[];
+    };
+  }>({});
   const [isSavingFilters, setIsSavingFilters] = useState(false);
   const [filterSaveError, setFilterSaveError] = useState<string | null>(null);
 
@@ -285,31 +292,20 @@ export default function DashboardMetadataSidebar({
 
   // Filter editing functions
   const handleEditFilters = () => {
-    const currentFilterData = getBoardFilter();
-    if (currentFilterData) {
-      setEditingFilters({
-        type: currentFilterData.type,
-        selectedValues: [...currentFilterData.selectedValues],
-      });
-    } else {
-      // If no current filter, start with the dashboard's category type
-      setEditingFilters({
-        type: dashboard.category as any,
-        selectedValues: [],
-      });
-    }
+    // Initialize editing filters from dashboard's filters
+    setEditingFilters(dashboard.filters || {});
     setIsEditingFilters(true);
     setFilterSaveError(null);
   };
 
   const handleCancelEditFilters = () => {
     setIsEditingFilters(false);
-    setEditingFilters(null);
+    setEditingFilters({});
     setFilterSaveError(null);
   };
 
   const handleSaveFilters = async () => {
-    if (!editingFilters || !dashboard.id) return;
+    if (!dashboard.id) return;
 
     setIsSavingFilters(true);
     setFilterSaveError(null);
@@ -322,14 +318,10 @@ export default function DashboardMetadataSidebar({
         },
         body: JSON.stringify({
           boardId: dashboard.id,
-          category: editingFilters.type, // Update the main category field
+          filters: editingFilters,
           boardConfig: {
             ...dashboard.board_config,
-            selectedValues: editingFilters.selectedValues,
-            type: editingFilters.type,
-            // For backward compatibility
-            selectedValue: editingFilters.selectedValues[0]?.id || "",
-            selectedValueName: editingFilters.selectedValues[0]?.name || "",
+            // Keep empty for now, filters are stored separately
           },
         }),
       });
@@ -338,17 +330,17 @@ export default function DashboardMetadataSidebar({
 
       if (result.success) {
         // Update the filter context
-        setCurrentFilter(editingFilters);
+        setCurrentFilter(null); // Clear legacy single filter
+        // TODO: Update to use multiple filters context
 
         // Exit edit mode
         setIsEditingFilters(false);
-        setEditingFilters(null);
+        setEditingFilters({});
 
-        // Trigger a custom event to refresh the dashboard data with updated category
+        // Trigger a custom event to refresh the dashboard data
         const refreshEvent = new CustomEvent("dashboard-filters-updated", {
           detail: {
             newFilters: editingFilters,
-            newCategory: editingFilters.type,
           },
         });
         window.dispatchEvent(refreshEvent);
@@ -363,13 +355,19 @@ export default function DashboardMetadataSidebar({
     }
   };
 
-  const handleFilterValuesChange = (values: { id: string; name: string }[]) => {
-    if (editingFilters) {
-      setEditingFilters({
-        ...editingFilters,
-        selectedValues: values,
-      });
-    }
+  const handleFiltersChange = (filters: {
+    [key: string]: {
+      id: string;
+      type:
+        | "accounts"
+        | "classes"
+        | "departments"
+        | "locations"
+        | "subsidiaries";
+      selectedValues: { id: string; name: string }[];
+    };
+  }) => {
+    setEditingFilters(filters);
   };
 
   // Fetch edit requests for board owners
@@ -629,35 +627,10 @@ export default function DashboardMetadataSidebar({
                       {filterSaveError}
                     </div>
                   )}
-                  <div className="space-y-2">
-                    <label className="text-xs font-medium text-foreground">
-                      Filter Type
-                    </label>
-                    <select
-                      value={editingFilters?.type || dashboard.category}
-                      onChange={(e) => {
-                        if (editingFilters) {
-                          setEditingFilters({
-                            ...editingFilters,
-                            type: e.target.value as any,
-                            selectedValues: [], // Clear selections when type changes
-                          });
-                        }
-                      }}
-                      className="w-full px-2 py-1 text-xs border border-border rounded bg-background text-foreground"
-                    >
-                      <option value="accounts">Account</option>
-                      <option value="classes">Class</option>
-                      <option value="departments">Department</option>
-                      <option value="locations">Location</option>
-                      <option value="subsidiaries">Subsidiary</option>
-                    </select>
-                  </div>
-                  <MultiSelectTableValueSelector
-                    type={editingFilters?.type}
-                    selectedValues={editingFilters?.selectedValues || []}
-                    onValuesSelect={handleFilterValuesChange}
-                    useFinancialDataSource={true}
+                  <DashboardMultiFilterSelector
+                    selectedFilters={editingFilters}
+                    onFiltersChange={handleFiltersChange}
+                    className="text-xs"
                   />
                   <div className="flex gap-2">
                     <Button
@@ -690,67 +663,41 @@ export default function DashboardMetadataSidebar({
                     </Button>
                   </div>
                 </div>
-              ) : effectiveFilter &&
-                effectiveFilter.selectedValues.length > 0 ? (
-                <div className="space-y-1">
+              ) : dashboard.filters &&
+                Object.keys(dashboard.filters).length > 0 ? (
+                <div className="space-y-2">
                   <p className="text-sm text-muted-foreground">
-                    {effectiveFilter.type.charAt(0).toUpperCase() +
-                      effectiveFilter.type.slice(1)}
-                    :{" "}
-                    {showAllFilters
-                      ? effectiveFilter.selectedValues
-                          .map((v: any) => v.name)
-                          .join(", ")
-                      : effectiveFilter.selectedValues
-                          .slice(0, 3)
-                          .map((v: any) => v.name)
-                          .join(", ") +
-                        (effectiveFilter.selectedValues.length > 3
-                          ? ` and ${
-                              effectiveFilter.selectedValues.length - 3
-                            } more`
-                          : "")}
+                    Active Filters:
                   </p>
-                  <div className="flex flex-wrap gap-1">
-                    {(showAllFilters
-                      ? effectiveFilter.selectedValues
-                      : effectiveFilter.selectedValues.slice(0, 3)
-                    ).map((value: any, index: number) => (
-                      <Badge
-                        key={index}
-                        variant="secondary"
-                        className="text-xs"
-                      >
-                        {value.name}
-                      </Badge>
+                  <div className="space-y-1">
+                    {Object.values(dashboard.filters).map((filter, index) => (
+                      <div key={index} className="space-y-1">
+                        <p className="text-xs font-medium text-foreground">
+                          {filter.type.charAt(0).toUpperCase() +
+                            filter.type.slice(1)}
+                          :
+                        </p>
+                        <div className="flex flex-wrap gap-1">
+                          {filter.selectedValues
+                            .slice(0, 3)
+                            .map((value, valueIndex) => (
+                              <Badge
+                                key={valueIndex}
+                                variant="secondary"
+                                className="text-xs"
+                              >
+                                {value.name}
+                              </Badge>
+                            ))}
+                          {filter.selectedValues.length > 3 && (
+                            <Badge variant="secondary" className="text-xs">
+                              +{filter.selectedValues.length - 3} more
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
                     ))}
-                    {!showAllFilters &&
-                      effectiveFilter.selectedValues.length > 3 && (
-                        <Badge variant="secondary" className="text-xs">
-                          +{effectiveFilter.selectedValues.length - 3} more
-                        </Badge>
-                      )}
                   </div>
-                  {effectiveFilter.selectedValues.length > 3 && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setShowAllFilters(!showAllFilters)}
-                      className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
-                    >
-                      {showAllFilters ? (
-                        <>
-                          <ChevronUp className="h-3 w-3 mr-1" />
-                          Show Less
-                        </>
-                      ) : (
-                        <>
-                          <ChevronDown className="h-3 w-3 mr-1" />
-                          Show All ({effectiveFilter.selectedValues.length})
-                        </>
-                      )}
-                    </Button>
-                  )}
                 </div>
               ) : (
                 <div className="text-sm text-muted-foreground">
@@ -1018,7 +965,7 @@ export default function DashboardMetadataSidebar({
       <div
         className={cn(
           "hidden lg:block bg-card border-l border-border transition-all duration-300 ease-in-out fixed right-0 overflow-y-auto z-50 shadow-lg",
-          isCollapsed ? "w-20" : "w-80",
+          isCollapsed ? "w-20" : "w-96",
           className
         )}
         style={{

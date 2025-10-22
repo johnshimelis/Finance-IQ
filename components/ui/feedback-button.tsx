@@ -66,7 +66,7 @@ interface FeedbackButtonProps {
   iconOnly?: boolean;
 }
 
-export function FeedbackButton({
+export const FeedbackButton = React.memo(function FeedbackButton({
   feedbackType,
   targetId,
   targetName,
@@ -346,4 +346,4 @@ export function FeedbackButton({
       </Dialog>
     </>
   );
-}
+});
