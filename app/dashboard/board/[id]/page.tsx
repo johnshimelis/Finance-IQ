@@ -15,7 +15,7 @@ import { usePageName } from "@/app/context/PageContext";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { cn } from "@/lib/utils";
 import Board from "../../componenets/board";
-import { Calendar, Share2, Save, Plus, ArrowLeft } from "lucide-react";
+import { Calendar, Share2, Save, Plus, ArrowLeft, Eye } from "lucide-react";
 import { BoardFinanceProvider } from "../../componenets/BoardFinanceContext";
 import { useUnsavedChangesGuard } from "../../componenets/hooks/useUnsavedChangesGuard";
 import { UnsavedChangesDialog } from "../../componenets/components/UnsavedChangesDialog";
@@ -29,6 +29,7 @@ import { AnalysisFilterProvider } from "../contexts/AnalysisFilterContext";
 import DashboardMetadataSidebar from "../components/DashboardMetadataSidebar";
 import RequestEditAccessModal from "@/components/RequestEditAccessModal";
 import OwnerNotificationPanel from "@/components/OwnerNotificationPanel";
+import CreateFromTemplateModal from "../components/CreateFromTemplateModal";
 
 export default function IndividualDashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
@@ -56,9 +57,17 @@ export default function IndividualDashboardPage() {
     layoutConfig: any;
   } | null>(null);
   const [showRequestModal, setShowRequestModal] = useState(false);
+  const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
 
   // Check if current user is the board owner
   const isOwner = user && dashboard && user.id === dashboard.user_id;
+
+  // Handle opening template modal
+  const handleOpenTemplateModal = () => {
+    if (templateData) {
+      setIsTemplateModalOpen(true);
+    }
+  };
 
   // Transform dashboard.columns format for AnalysisFilterProvider
   const transformColumnsForProvider = (columns: any) => {
@@ -1052,6 +1061,18 @@ export default function IndividualDashboardPage() {
                               <ArrowLeft className="h-4 w-4 mr-2" />
                               <span className="max-sm:hidden">Back</span>
                             </button>
+                            {isTemplatePreview && (
+                              <button
+                                onClick={handleOpenTemplateModal}
+                                className="inline-flex items-center px-3 py-2 border border-transparent shadow-sm text-sm leading-4 font-medium rounded-md text-white bg-[#0074C7] hover:bg-[#0056a3] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                                title="Use this template to create a dashboard"
+                              >
+                                <Plus className="h-4 w-4 mr-2" />
+                                <span className="max-sm:hidden">
+                                  Use Template
+                                </span>
+                              </button>
+                            )}
                             <div className="flex items-center gap-2">
                               <h1 className="text-md sm:text-3xl font-bold text-foreground">
                                 {dashboard?.board_name || "Untitled Board"}
@@ -1335,32 +1356,33 @@ export default function IndividualDashboardPage() {
                                     )}
 
                                     {/* Request Edit Access button for view-only users */}
-                                    {!dashboard.user_permission?.can_edit && (
-                                      <button
-                                        className="flex items-center w-full px-4 py-2 text-sm text-left text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20"
-                                        onClick={() => {
-                                          setShowRequestModal(true);
-                                          document
-                                            .getElementById("mobile-menu")
-                                            ?.classList.add("hidden");
-                                        }}
-                                      >
-                                        <svg
-                                          className="h-4 w-4 mr-3"
-                                          fill="none"
-                                          viewBox="0 0 24 24"
+                                    {!dashboard.user_permission?.can_edit &&
+                                      !isTemplatePreview && (
+                                        <button
+                                          className="flex items-center w-full px-4 py-2 text-sm text-left text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20"
+                                          onClick={() => {
+                                            setShowRequestModal(true);
+                                            document
+                                              .getElementById("mobile-menu")
+                                              ?.classList.add("hidden");
+                                          }}
                                         >
-                                          <path
-                                            stroke="currentColor"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            strokeWidth={2}
-                                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                                          />
-                                        </svg>
-                                        Request Edit Access
-                                      </button>
-                                    )}
+                                          <svg
+                                            className="h-4 w-4 mr-3"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                          >
+                                            <path
+                                              stroke="currentColor"
+                                              strokeLinecap="round"
+                                              strokeLinejoin="round"
+                                              strokeWidth={2}
+                                              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                                            />
+                                          </svg>
+                                          Request Edit Access
+                                        </button>
+                                      )}
 
                                     {/* Dashboard Details Button */}
                                     <button
@@ -1608,34 +1630,35 @@ export default function IndividualDashboardPage() {
                               )}
 
                               {/* Request Edit Access button for view-only users */}
-                              {!dashboard.user_permission?.can_edit && (
-                                <button
-                                  className="inline-flex items-center px-3 py-2 border border-amber-300 shadow-sm text-sm leading-4 font-medium rounded-md text-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500"
-                                  onClick={() => setShowRequestModal(true)}
-                                >
-                                  <svg
-                                    className="h-4 w-4 mr-2"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
+                              {!dashboard.user_permission?.can_edit &&
+                                !isTemplatePreview && (
+                                  <button
+                                    className="inline-flex items-center px-3 py-2 border border-amber-300 shadow-sm text-sm leading-4 font-medium rounded-md text-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500"
+                                    onClick={() => setShowRequestModal(true)}
                                   >
-                                    <path
-                                      stroke="currentColor"
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                                    />
-                                  </svg>
-                                  <span>
-                                    Request
-                                    <span className="max-lg:hidden">
-                                      {" "}
-                                      Edit{" "}
+                                    <svg
+                                      className="h-4 w-4 mr-2"
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <path
+                                        stroke="currentColor"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                                      />
+                                    </svg>
+                                    <span>
+                                      Request
+                                      <span className="max-lg:hidden">
+                                        {" "}
+                                        Edit{" "}
+                                      </span>
+                                      Access
                                     </span>
-                                    Access
-                                  </span>
-                                </button>
-                              )}
+                                  </button>
+                                )}
                             </div>
                           </div>
                         </div>
@@ -1757,6 +1780,22 @@ export default function IndividualDashboardPage() {
             userName={
               user?.user_metadata?.full_name || user?.user_metadata?.name
             }
+          />
+        )}
+
+        {/* Create From Template Modal */}
+        {isTemplatePreview && templateData && (
+          <CreateFromTemplateModal
+            isOpen={isTemplateModalOpen}
+            onClose={() => setIsTemplateModalOpen(false)}
+            templateData={{
+              id: templateData.template.id,
+              name: templateData.template.name,
+              description: templateData.template.description,
+              categoryId: templateData.templateType.id,
+              categoryName: templateData.templateType.name,
+              components: templateData.template.components,
+            }}
           />
         )}
       </div>

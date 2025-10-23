@@ -66,6 +66,7 @@ export interface DimensionColumnConfig {
     id: string;
     name: string;
   }[];
+  includeConsolidated: boolean;
 }
 
 export interface TableColumnSelections {
@@ -146,19 +147,25 @@ const FinanceDataContext = createContext<FinanceDataContextType>({
       dimensionColumns: {
         dimensionType: null,
         selectedValues: [],
+        includeConsolidated: false,
       },
     },
     incomeStatement: {
       dimensionColumns: {
         dimensionType: null,
         selectedValues: [],
+        includeConsolidated: false,
       },
     },
   },
   setDimensionColumnType: () => {},
   setDimensionColumnValues: () => {},
   clearDimensionColumns: () => {},
-  getDimensionColumns: () => ({ dimensionType: null, selectedValues: [] }),
+  getDimensionColumns: () => ({
+    dimensionType: null,
+    selectedValues: [],
+    includeConsolidated: false,
+  }),
 });
 
 // Provider component
@@ -173,12 +180,14 @@ export function FinanceDataProvider({
       dimensionColumns: {
         dimensionType: null,
         selectedValues: [],
+        includeConsolidated: false,
       },
     },
     incomeStatement: {
       dimensionColumns: {
         dimensionType: null,
         selectedValues: [],
+        includeConsolidated: false,
       },
     },
   },

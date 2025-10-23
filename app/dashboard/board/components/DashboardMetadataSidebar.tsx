@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  useCallback,
+} from "react";
 import { SavedBoard } from "@/app/api/saved-boards/route";
 import { useDashboardFilter } from "../contexts/DashboardFilterContext";
 import { Button } from "@/components/ui/button";
@@ -27,11 +33,243 @@ import {
   CheckCircle,
   XCircle,
   AlertCircle,
+  Check,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 import MultiSelectTableValueSelector from "./MultiSelectTableValueSelector";
 import DashboardMultiFilterSelector from "./DashboardMultiFilterSelector";
+import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
+import { createClient } from "@/utils/supabase/client";
+import { FilterEditDialog } from "./FilterEditDialog";
+
+// Types for DimensionRow component
+interface TableItem {
+  id: string;
+  name: string;
+}
+
+interface DimensionRowProps {
+  dimensionType:
+    | "accounts"
+    | "classes"
+    | "departments"
+    | "locations"
+    | "subsidiaries";
+  label: string;
+  selectedValues: { id: string; name: string }[];
+  onValuesChange: (values: { id: string; name: string }[]) => void;
+}
+
+const dimensionConfigs = {
+  accounts: {
+    icon: "🏦",
+    label: "Accounts",
+  },
+  classes: {
+    icon: "📊",
+    label: "Classes",
+  },
+  departments: {
+    icon: "🏢",
+    label: "Departments",
+  },
+  locations: {
+    icon: "📍",
+    label: "Locations",
+  },
+  subsidiaries: {
+    icon: "🏛️",
+    label: "Subsidiaries",
+  },
+};
+
+// Module-level constant - created once, never changes
+const EMPTY_ARRAY: { id: string; name: string }[] = [];
+
+// EXACT copy of the working DimensionRow from DataFiltersDropdown
+function DimensionRow({
+  dimensionType,
+  label,
+  selectedValues,
+  onValuesChange,
+}: DimensionRowProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [items, setItems] = useState<TableItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const { selectedInstance } = useNetSuiteInstance();
+  const [userId, setUserId] = useState<string | null>(null);
+
+  const config = dimensionConfigs[dimensionType];
+
+  // Get user ID from session
+  useEffect(() => {
+    const fetchUser = async () => {
+      const supabase = createClient();
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        setUserId(data.session.user.id);
+      }
+    };
+    fetchUser();
+  }, []);
+
+  // Fetch items when dropdown opens
+  useEffect(() => {
+    if (isOpen && items.length === 0 && userId && selectedInstance?.id) {
+      fetchItems();
+    }
+  }, [isOpen, userId, selectedInstance?.id]);
+
+  const fetchItems = async () => {
+    if (!userId || !selectedInstance?.id) return;
+
+    setIsLoading(true);
+    try {
+      const params = new URLSearchParams({
+        userId: userId,
+        instanceId: selectedInstance.id,
+        dimensionType: dimensionType,
+      });
+
+      const response = await fetch(`/api/financial-data/dimensions?${params}`);
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch data");
+      }
+
+      const result = await response.json();
+      if (result.success) {
+        setItems(result.data || []);
+      } else {
+        throw new Error(result.error || "Failed to fetch data");
+      }
+    } catch (error) {
+      console.error(`Error fetching ${dimensionType}:`, error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const filteredItems = items.filter((item) =>
+    item.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleItemToggle = (item: TableItem) => {
+    const isSelected = selectedValues.some((v) => v.id === item.id);
+    if (isSelected) {
+      onValuesChange(selectedValues.filter((v) => v.id !== item.id));
+    } else {
+      onValuesChange([...selectedValues, item]);
+    }
+  };
+
+  const handleSelectAll = () => {
+    if (selectedValues.length === filteredItems.length) {
+      onValuesChange([]);
+    } else {
+      onValuesChange(filteredItems);
+    }
+  };
+
+  const isAllSelected =
+    filteredItems.length > 0 && selectedValues.length === filteredItems.length;
+  const isPartiallySelected =
+    selectedValues.length > 0 && selectedValues.length < filteredItems.length;
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="text-lg">{config.icon}</span>
+          <span className="text-sm font-medium text-gray-900 dark:text-white">
+            {label}
+          </span>
+          {selectedValues.length > 0 && (
+            <Badge variant="secondary" className="h-5 px-1.5 text-xs">
+              {selectedValues.length}
+            </Badge>
+          )}
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setIsOpen(!isOpen)}
+          className="h-7 px-2 text-xs"
+        >
+          {isOpen ? "Hide" : "Select"}
+          <ChevronDown
+            className={cn(
+              "w-3 h-3 ml-1 transition-transform",
+              isOpen && "rotate-180"
+            )}
+          />
+        </Button>
+      </div>
+
+      {isOpen && (
+        <div className="border border-gray-200 dark:border-gray-700 rounded-md p-3 space-y-2">
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              placeholder={`Search ${label.toLowerCase()}...`}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="flex-1 px-2 py-1 text-xs border border-gray-200 dark:border-gray-600 rounded focus:outline-none focus:ring-1 focus:ring-[#0074C7] bg-white dark:bg-gray-800"
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleSelectAll}
+              className="h-7 px-2 text-xs"
+            >
+              {isAllSelected ? "None" : isPartiallySelected ? "All" : "All"}
+            </Button>
+          </div>
+
+          {isLoading ? (
+            <div className="text-xs text-gray-500 text-center py-2">
+              Loading...
+            </div>
+          ) : (
+            <div className="max-h-32 overflow-y-auto space-y-1">
+              {filteredItems.map((item) => {
+                const isSelected = selectedValues.some((v) => v.id === item.id);
+                return (
+                  <div
+                    key={item.id}
+                    className="flex items-center space-x-2 p-1 hover:bg-gray-50 dark:hover:bg-gray-700 rounded cursor-pointer"
+                    onClick={() => handleItemToggle(item)}
+                  >
+                    <div className="flex items-center space-x-2 flex-1">
+                      <div
+                        className={cn(
+                          "w-3 h-3 border border-gray-300 dark:border-gray-600 rounded flex items-center justify-center",
+                          isSelected && "bg-[#0074C7] border-[#0074C7]"
+                        )}
+                      >
+                        {isSelected && <Check className="w-2 h-2 text-white" />}
+                      </div>
+                      <span className="text-xs text-gray-900 dark:text-white">
+                        {item.name}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+              {filteredItems.length === 0 && (
+                <div className="text-xs text-gray-500 text-center py-2">
+                  No items found
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 interface DashboardMetadataSidebarProps {
   dashboard: SavedBoard & {
@@ -149,21 +387,7 @@ export default function DashboardMetadataSidebar({
   const [showAllFilters, setShowAllFilters] = useState(false);
 
   // Filter editing state
-  const [isEditingFilters, setIsEditingFilters] = useState(false);
-  const [editingFilters, setEditingFilters] = useState<{
-    [key: string]: {
-      id: string;
-      type:
-        | "accounts"
-        | "classes"
-        | "departments"
-        | "locations"
-        | "subsidiaries";
-      selectedValues: { id: string; name: string }[];
-    };
-  }>({});
-  const [isSavingFilters, setIsSavingFilters] = useState(false);
-  const [filterSaveError, setFilterSaveError] = useState<string | null>(null);
+  const [isFilterDialogOpen, setIsFilterDialogOpen] = useState(false);
 
   // Edit requests state
   const [editRequests, setEditRequests] = useState<any[]>([]);
@@ -292,23 +516,11 @@ export default function DashboardMetadataSidebar({
 
   // Filter editing functions
   const handleEditFilters = () => {
-    // Initialize editing filters from dashboard's filters
-    setEditingFilters(dashboard.filters || {});
-    setIsEditingFilters(true);
-    setFilterSaveError(null);
+    setIsFilterDialogOpen(true);
   };
 
-  const handleCancelEditFilters = () => {
-    setIsEditingFilters(false);
-    setEditingFilters({});
-    setFilterSaveError(null);
-  };
-
-  const handleSaveFilters = async () => {
+  const handleSaveFilters = async (filters: any) => {
     if (!dashboard.id) return;
-
-    setIsSavingFilters(true);
-    setFilterSaveError(null);
 
     try {
       const response = await fetch("/api/saved-boards", {
@@ -318,10 +530,9 @@ export default function DashboardMetadataSidebar({
         },
         body: JSON.stringify({
           boardId: dashboard.id,
-          filters: editingFilters,
+          filters: filters,
           boardConfig: {
             ...dashboard.board_config,
-            // Keep empty for now, filters are stored separately
           },
         }),
       });
@@ -329,45 +540,20 @@ export default function DashboardMetadataSidebar({
       const result = await response.json();
 
       if (result.success) {
-        // Update the filter context
-        setCurrentFilter(null); // Clear legacy single filter
-        // TODO: Update to use multiple filters context
-
-        // Exit edit mode
-        setIsEditingFilters(false);
-        setEditingFilters({});
-
         // Trigger a custom event to refresh the dashboard data
         const refreshEvent = new CustomEvent("dashboard-filters-updated", {
           detail: {
-            newFilters: editingFilters,
+            newFilters: filters,
           },
         });
         window.dispatchEvent(refreshEvent);
       } else {
-        setFilterSaveError(result.error || "Failed to save filters");
+        throw new Error(result.error || "Failed to save filters");
       }
     } catch (error) {
       console.error("Error saving filters:", error);
-      setFilterSaveError("Failed to save filters. Please try again.");
-    } finally {
-      setIsSavingFilters(false);
+      throw error;
     }
-  };
-
-  const handleFiltersChange = (filters: {
-    [key: string]: {
-      id: string;
-      type:
-        | "accounts"
-        | "classes"
-        | "departments"
-        | "locations"
-        | "subsidiaries";
-      selectedValues: { id: string; name: string }[];
-    };
-  }) => {
-    setEditingFilters(filters);
   };
 
   // Fetch edit requests for board owners
@@ -486,14 +672,6 @@ export default function DashboardMetadataSidebar({
         {isCollapsed ? (
           /* Collapsed State - Show key info vertically */
           <div className="space-y-6">
-            {/* Dashboard Type */}
-            <div className="flex flex-col items-center space-y-2">
-              <Info className="h-5 w-5 text-muted-foreground" />
-              <Badge variant="outline" className="text-xs text-center">
-                {getDashboardTypeDisplay(dashboard.category)}
-              </Badge>
-            </div>
-
             {/* Filters Count */}
             <div className="flex flex-col items-center space-y-2">
               <Filter className="h-5 w-5 text-muted-foreground" />
@@ -503,17 +681,6 @@ export default function DashboardMetadataSidebar({
                 </div>
                 <div className="text-xs text-muted-foreground">filters</div>
               </div>
-              {dashboard.user_permission?.can_edit && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleEditFilters}
-                  className="h-6 w-6 p-0 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                  title="Edit filters"
-                >
-                  <Edit3 className="h-3 w-3" />
-                </Button>
-              )}
             </div>
 
             {/* Time Frame */}
@@ -585,19 +752,6 @@ export default function DashboardMetadataSidebar({
         ) : (
           /* Expanded State - Show full details */
           <>
-            {/* Dashboard Type */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Info className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-medium text-foreground">
-                  Dashboard Type
-                </span>
-              </div>
-              <Badge variant="outline" className="text-xs">
-                {getDashboardTypeDisplay(dashboard.category)}
-              </Badge>
-            </div>
-
             {/* Filters/Subtypes */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
@@ -607,7 +761,7 @@ export default function DashboardMetadataSidebar({
                     Filters Applied
                   </span>
                 </div>
-                {dashboard.user_permission?.can_edit && !isEditingFilters && (
+                {dashboard.user_permission?.can_edit && (
                   <Button
                     variant="ghost"
                     size="sm"
@@ -620,51 +774,8 @@ export default function DashboardMetadataSidebar({
                 )}
               </div>
 
-              {isEditingFilters ? (
-                <div className="space-y-3">
-                  {filterSaveError && (
-                    <div className="p-2 bg-red-50 border border-red-200 rounded text-red-700 text-xs">
-                      {filterSaveError}
-                    </div>
-                  )}
-                  <DashboardMultiFilterSelector
-                    selectedFilters={editingFilters}
-                    onFiltersChange={handleFiltersChange}
-                    className="text-xs"
-                  />
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleSaveFilters}
-                      disabled={isSavingFilters}
-                      className="flex-1"
-                    >
-                      {isSavingFilters ? (
-                        <>
-                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                          Saving...
-                        </>
-                      ) : (
-                        <>
-                          <Save className="h-3 w-3 mr-1" />
-                          Save
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleCancelEditFilters}
-                      disabled={isSavingFilters}
-                      className="flex-1"
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </div>
-              ) : dashboard.filters &&
-                Object.keys(dashboard.filters).length > 0 ? (
+              {dashboard.filters &&
+              Object.keys(dashboard.filters).length > 0 ? (
                 <div className="space-y-2">
                   <p className="text-sm text-muted-foreground">
                     Active Filters:
@@ -975,6 +1086,14 @@ export default function DashboardMetadataSidebar({
       >
         <SidebarContent />
       </div>
+
+      {/* Filter Edit Dialog */}
+      <FilterEditDialog
+        isOpen={isFilterDialogOpen}
+        onClose={() => setIsFilterDialogOpen(false)}
+        currentFilters={dashboard.filters || {}}
+        onSave={handleSaveFilters}
+      />
     </>
   );
 }

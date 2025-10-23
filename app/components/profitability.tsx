@@ -18,6 +18,12 @@ import { FeedbackButton } from "@/components/ui/feedback-button";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { useDateContext } from "@/app/context/DateContext";
 import DateSyncIndicator from "@/app/components/DateSyncIndicator";
+import {
+  useAnalysisFilter,
+  type AnalysisFilter,
+  type FilterGroup,
+} from "../dashboard/board/contexts/AnalysisFilterContext";
+import DataFiltersDropdown from "../dashboard/board/components/DataFiltersDropdown";
 
 // Demo data for profitability metrics - will be replaced by calculated data
 const defaultProfitabilityData = {
@@ -46,6 +52,52 @@ export default function Profitability() {
   const [hoveredPoint, setHoveredPoint] = useState<HoveredPoint | null>(null);
   const [calculatedMetrics, setCalculatedMetrics] =
     useState<ProfitabilityMetricsType | null>(null);
+
+  // Analysis filter context
+  const { filters, getDimensionColumns } = useAnalysisFilter();
+  const profitabilityFilters = filters;
+  const profitabilityDimensionColumns = getDimensionColumns("profitability");
+
+  // Helper function to apply filters to financial data
+  const applyFiltersToData = useCallback(
+    (data: any[], filters: FilterGroup) => {
+      if (!data || data.length === 0) return data;
+
+      const activeFilters = Object.values(filters).filter(
+        (filter) => filter.selectedValues.length > 0
+      );
+
+      if (activeFilters.length === 0) return data;
+
+      return data.filter((item) => {
+        return activeFilters.every((filter) => {
+          const selectedIds = filter.selectedValues.map((v) => v.id);
+
+          switch (filter.type) {
+            case "accounts":
+              return selectedIds.includes(item.account_id || item.account);
+            case "classes":
+              return selectedIds.includes(item.class_id || item.class_name);
+            case "departments":
+              return selectedIds.includes(
+                item.department_id || item.department_name
+              );
+            case "locations":
+              return selectedIds.includes(
+                item.location_id || item.location_name
+              );
+            case "subsidiaries":
+              return selectedIds.includes(
+                item.subsidiary_id || item.subsidiary_name
+              );
+            default:
+              return true;
+          }
+        });
+      });
+    },
+    []
+  );
 
   // Use global date context instead of local state
   const {
@@ -370,6 +422,8 @@ export default function Profitability() {
     setIsLoadingData(true);
 
     try {
+      let rawData: any[] = [];
+
       if (viewMode === "quarterly") {
         // Quarterly view: aggregate data from all 3 months
         const quarterMonths = getQuarterMonths(activeQuarter);
@@ -385,16 +439,7 @@ export default function Profitability() {
         });
 
         // Aggregate all quarter data
-        const aggregatedData = aggregateQuarterlyData(quarterData);
-        setCurrentMonthData(aggregatedData);
-
-        // Calculate metrics from aggregated data
-        if (aggregatedData.length > 0) {
-          const metrics = calculateProfitabilityMetrics(aggregatedData);
-          setCalculatedMetrics(metrics);
-        } else {
-          setCalculatedMetrics(null);
-        }
+        rawData = aggregateQuarterlyData(quarterData);
       } else {
         // Monthly view: use existing logic
         const { month: currentMonth, year: currentYear } =
@@ -403,16 +448,23 @@ export default function Profitability() {
 
         // Check if we have data for this month/year
         if (allFinancialData && allFinancialData[monthYearKey]) {
-          const data = allFinancialData[monthYearKey];
-          setCurrentMonthData(data);
-
-          const metrics = calculateProfitabilityMetrics(data);
-          setCalculatedMetrics(metrics);
+          rawData = allFinancialData[monthYearKey];
         } else {
           // No data available for this month/year
-          setCurrentMonthData([]);
-          setCalculatedMetrics(null);
+          rawData = [];
         }
+      }
+
+      // Apply filters to the data
+      const filteredData = applyFiltersToData(rawData, profitabilityFilters);
+      setCurrentMonthData(filteredData);
+
+      // Calculate metrics from filtered data
+      if (filteredData.length > 0) {
+        const metrics = calculateProfitabilityMetrics(filteredData);
+        setCalculatedMetrics(metrics);
+      } else {
+        setCalculatedMetrics(null);
       }
 
       setDataError(null);
@@ -434,6 +486,8 @@ export default function Profitability() {
     allFinancialData,
     aggregateQuarterlyData,
     getCurrentMonthYear,
+    applyFiltersToData,
+    profitabilityFilters,
   ]);
 
   // Filter data when month, year, or viewMode changes
@@ -682,7 +736,9 @@ export default function Profitability() {
     try {
       // Re-fetch data from API
       if (userId) {
-        const response = await fetch(`/api/financial-data?userId=${userId}&instanceId=${selectedInstance?.id}`);
+        const response = await fetch(
+          `/api/financial-data?userId=${userId}&instanceId=${selectedInstance?.id}`
+        );
         const userData = await response.json();
 
         if (userData.success && userData.data && userData.data.financial_data) {
@@ -766,6 +822,8 @@ export default function Profitability() {
               />
             </div>
             <div className="flex items-center space-x-2">
+              {/* Data Filters Dropdown */}
+              <DataFiltersDropdown tableType="profitability" />
               <span className="text-sm text-muted-foreground">For the</span>
               <div className="relative date-picker-container">
                 <div

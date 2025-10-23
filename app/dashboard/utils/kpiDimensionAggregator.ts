@@ -177,27 +177,38 @@ function calculateCashFlowMetrics(
     const cashFlowKPIs = [
       {
         name: "Net Cash Flow",
-        result: `$${Math.abs(netCashFlow).toLocaleString()}`,
+        result: `$${Math.abs(netCashFlow).toLocaleString(undefined, {
+          maximumFractionDigits: 0,
+        })}`,
         ...getDirectionAndStatus(netCashFlow, prevNetCashFlow),
         percentile: null,
         alert: false,
         comparisonValue: previousData?.length
-          ? `$${Math.abs(prevNetCashFlow).toLocaleString()}`
+          ? `$${Math.abs(prevNetCashFlow).toLocaleString(undefined, {
+              maximumFractionDigits: 0,
+            })}`
           : undefined,
         difference: previousData?.length
-          ? `$${Math.abs(netCashFlow - prevNetCashFlow).toLocaleString()}`
+          ? `$${Math.abs(netCashFlow - prevNetCashFlow).toLocaleString(
+              undefined,
+              { maximumFractionDigits: 0 }
+            )}`
           : undefined,
       },
       {
         name: "Cash Balance",
-        result: `$${cashBalance.toLocaleString()}`,
+        result: `$${cashBalance.toLocaleString(undefined, {
+          maximumFractionDigits: 0,
+        })}`,
         ...getDirectionAndStatus(cashBalance, 0), // No previous comparison for balance
         percentile: null,
         alert: false,
       },
       {
         name: "Accounts Receivable",
-        result: `$${accountsReceivable.toLocaleString()}`,
+        result: `$${accountsReceivable.toLocaleString(undefined, {
+          maximumFractionDigits: 0,
+        })}`,
         ...getDirectionAndStatus(accountsReceivable, 0),
         percentile: null,
         alert: false,
@@ -233,6 +244,87 @@ export function calculateKPIsForMultipleDimensions(
 }
 
 /**
+ * Calculate consolidated KPIs across all selected dimension values
+ * Returns KPIs calculated from the sum of KPI values across all dimensions
+ */
+export function calculateConsolidatedKPIs(
+  allData: any[],
+  dimensionType: string,
+  selectedValues: Array<{ id: string; name: string }>
+): KPIDimensionResult {
+  // Calculate KPIs for each selected dimension value
+  const dimensionKPIs = calculateKPIsForMultipleDimensions(
+    allData,
+    dimensionType,
+    selectedValues
+  );
+
+  // Sum KPI values across all dimensions
+  const consolidatedResult: KPIDimensionResult = {
+    profitability: [],
+    liquidity: [],
+    efficiency: [],
+    growth: [],
+    cashFlow: [],
+  };
+
+  // For each KPI category, sum values from all dimensions
+  const categories = [
+    "profitability",
+    "liquidity",
+    "efficiency",
+    "growth",
+    "cashFlow",
+  ];
+
+  categories.forEach((category) => {
+    // Get all KPIs for this category across all dimensions
+    const allKPIs: any[] = [];
+    Object.values(dimensionKPIs).forEach((dimResult) => {
+      if (dimResult[category]) {
+        allKPIs.push(...dimResult[category]);
+      }
+    });
+
+    // Group by KPI name and sum
+    const kpiMap = new Map();
+    allKPIs.forEach((kpi) => {
+      if (!kpiMap.has(kpi.name)) {
+        kpiMap.set(kpi.name, { ...kpi, values: [] });
+      }
+      // Extract numeric value from result string
+      const match = kpi.result.match(/[\d,.]+/);
+      if (match) {
+        const value = parseFloat(match[0].replace(/,/g, ""));
+        kpiMap.get(kpi.name).values.push(value);
+      }
+    });
+
+    // Calculate consolidated values
+    consolidatedResult[category] = Array.from(kpiMap.values()).map((kpi) => {
+      const sum = kpi.values.reduce((a, b) => a + b, 0);
+      const isPercentage = kpi.result.includes("%");
+      const isCurrency = kpi.result.includes("$");
+
+      return {
+        ...kpi,
+        result: isPercentage
+          ? `${sum.toFixed(1)}%`
+          : isCurrency
+          ? `$${Math.abs(sum).toLocaleString(undefined, {
+              maximumFractionDigits: 0,
+            })}`
+          : sum.toFixed(1),
+        direction: sum >= 0 ? "up" : "down",
+        status: sum >= 0 ? "positive" : "negative",
+      };
+    });
+  });
+
+  return consolidatedResult;
+}
+
+/**
  * Convert profitability metrics to KPI format
  */
 function convertProfitabilityToKPIs(metrics: any): any[] {
@@ -241,14 +333,18 @@ function convertProfitabilityToKPIs(metrics: any): any[] {
   return [
     {
       name: "Revenue",
-      result: `$${Math.abs(metrics.revenue || 0).toLocaleString()}`,
+      result: `$${Math.abs(metrics.revenue || 0).toLocaleString(undefined, {
+        maximumFractionDigits: 0,
+      })}`,
       direction: "up",
       status: "positive",
       percentile: null,
     },
     {
       name: "Gross Profit",
-      result: `$${Math.abs(metrics.grossProfit || 0).toLocaleString()}`,
+      result: `$${Math.abs(metrics.grossProfit || 0).toLocaleString(undefined, {
+        maximumFractionDigits: 0,
+      })}`,
       direction: metrics.grossProfit >= 0 ? "up" : "down",
       status: metrics.grossProfit >= 0 ? "positive" : "negative",
       percentile: null,
@@ -262,7 +358,10 @@ function convertProfitabilityToKPIs(metrics: any): any[] {
     },
     {
       name: "Operating Income",
-      result: `$${Math.abs(metrics.operatingProfit || 0).toLocaleString()}`,
+      result: `$${Math.abs(metrics.operatingProfit || 0).toLocaleString(
+        undefined,
+        { maximumFractionDigits: 0 }
+      )}`,
       direction: metrics.operatingProfit >= 0 ? "up" : "down",
       status: metrics.operatingProfit >= 0 ? "positive" : "negative",
       percentile: null,
@@ -358,6 +457,47 @@ function convertGrowthToKPIs(metrics: any): any[] {
       result: `${(metrics.profitGrowth || 0).toFixed(1)}%`,
       direction: metrics.profitGrowth >= 0 ? "up" : "down",
       status: metrics.profitGrowth >= 0 ? "positive" : "negative",
+      percentile: null,
+    },
+  ];
+}
+
+/**
+ * Convert cash flow metrics to KPI format
+ */
+function convertCashFlowToKPIs(metrics: any): any[] {
+  if (!metrics) return [];
+
+  return [
+    {
+      name: "Operating Cash Flow",
+      result: `$${Math.abs(metrics.operatingCashFlow || 0).toLocaleString(
+        undefined,
+        {
+          maximumFractionDigits: 0,
+        }
+      )}`,
+      direction: metrics.operatingCashFlow >= 0 ? "up" : "down",
+      status: metrics.operatingCashFlow >= 0 ? "positive" : "negative",
+      percentile: null,
+    },
+    {
+      name: "Free Cash Flow",
+      result: `$${Math.abs(metrics.freeCashFlow || 0).toLocaleString(
+        undefined,
+        {
+          maximumFractionDigits: 0,
+        }
+      )}`,
+      direction: metrics.freeCashFlow >= 0 ? "up" : "down",
+      status: metrics.freeCashFlow >= 0 ? "positive" : "negative",
+      percentile: null,
+    },
+    {
+      name: "Cash Flow Margin (%)",
+      result: `${(metrics.cashFlowMargin || 0).toFixed(1)}%`,
+      direction: metrics.cashFlowMargin >= 0 ? "up" : "down",
+      status: metrics.cashFlowMargin >= 0 ? "positive" : "negative",
       percentile: null,
     },
   ];

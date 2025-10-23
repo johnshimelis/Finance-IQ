@@ -69,8 +69,8 @@ function DimensionRow({
         <div className="flex items-center space-x-3">
           <Checkbox
             checked={selectedValues.length > 0}
-            onChange={() => {
-              if (selectedValues.length > 0) {
+            onCheckedChange={(checked) => {
+              if (!checked && selectedValues.length > 0) {
                 onValuesChange([]);
               }
             }}

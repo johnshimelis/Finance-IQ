@@ -526,6 +526,13 @@ export default function BalanceSheetSection({
                         {dimValue.name}
                       </th>
                     ))}
+                  {/* Show consolidated column when enabled */}
+                  {hasDimensionColumns(dimensionConfig) &&
+                    dimensionConfig.includeConsolidated && (
+                      <th className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
+                        Consolidated
+                      </th>
+                    )}
                 </tr>
               </thead>
               <tbody>
@@ -745,6 +752,15 @@ export default function BalanceSheetSection({
                             {r.dimensionAmounts?.[dimValue.id] || ""}
                           </td>
                         ))}
+                      {/* Show consolidated column when enabled */}
+                      {hasDimensionColumns(dimensionConfig) &&
+                        dimensionConfig.includeConsolidated && (
+                          <td className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0">
+                            {r.consolidatedAmount !== undefined
+                              ? formatCurrency(r.consolidatedAmount, "USD")
+                              : "$0"}
+                          </td>
+                        )}
                     </tr>
                   ))
                 )}
