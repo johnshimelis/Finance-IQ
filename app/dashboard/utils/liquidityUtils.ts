@@ -1,10 +1,10 @@
 // Utility functions for liquidity metrics calculation
 
-import { formatCurrency } from '@/lib/utils';
-import { 
+import { formatCurrency } from "./profitabilityUtils";
+import {
   calculateTotalBankAccountBalance,
-  calculateTotalAccountsReceivableBalance
-} from './cashFlowUtils';
+  calculateTotalAccountsReceivableBalance,
+} from "./cashFlowUtils";
 
 /**
  * Calculate total bank account balance (Cash & Equivalents)
@@ -15,18 +15,20 @@ import {
 export function calculateTotalCashBalance(data: any[]): number {
   // Use the existing bank account balance calculation
   const bankBalance = calculateTotalBankAccountBalance(data);
-  
+
   // Also find any other cash accounts not categorized as 'Bank'
   const additionalCashAccounts = data
-    .filter(item => 
-      // Only include items that are not already categorized as 'Bank'
-      item.account_type !== 'Bank' && 
-      // But have 'cash' in their name and start with a 1 (asset)
-      item.account_number && 
-      item.account_number.toString().startsWith('1') && 
-      item.account_name?.toLowerCase().includes('cash'))
-    .reduce((sum, item) => sum + parseFloat(item.balance || '0'), 0);
-  
+    .filter(
+      (item) =>
+        // Only include items that are not already categorized as 'Bank'
+        item.account_type !== "Bank" &&
+        // But have 'cash' in their name and start with a 1 (asset)
+        item.account_number &&
+        item.account_number.toString().startsWith("1") &&
+        item.account_name?.toLowerCase().includes("cash")
+    )
+    .reduce((sum, item) => sum + parseFloat(item.balance || "0"), 0);
+
   return bankBalance + additionalCashAccounts;
 }
 
@@ -37,23 +39,30 @@ export function calculateTotalCashBalance(data: any[]): number {
  */
 export function calculateTotalCurrentAssets(data: any[]): number {
   return data
-    .filter(item => {
+    .filter((item) => {
       // Include all accounts that are current assets
-      const isBankAccount = item.account_type === 'Bank';
-      const isAccountsReceivable = item.account_type === 'AcctRec';
-      const isOtherCurrentAsset = item.account_type === 'OthCurrAsset';
-      const isInventory = item.account_type === 'INV';
-      const isWorkInProgress = item.account_type === 'WIP';
-      
+      const isBankAccount = item.account_type === "Bank";
+      const isAccountsReceivable = item.account_type === "AcctRec";
+      const isOtherCurrentAsset = item.account_type === "OthCurrAsset";
+      const isInventory = item.account_type === "INV";
+      const isWorkInProgress = item.account_type === "WIP";
+
       // Or accounts that start with 1 and are below 2000 (typical current asset numbering)
-      const isNumberedCurrentAsset = item.account_number && 
-                                    item.account_number.toString().startsWith('1') && 
-                                    parseInt(item.account_number) < 2000;
-                                    
-      return isBankAccount || isAccountsReceivable || isOtherCurrentAsset || 
-             isInventory || isWorkInProgress || isNumberedCurrentAsset;
+      const isNumberedCurrentAsset =
+        item.account_number &&
+        item.account_number.toString().startsWith("1") &&
+        parseInt(item.account_number) < 2000;
+
+      return (
+        isBankAccount ||
+        isAccountsReceivable ||
+        isOtherCurrentAsset ||
+        isInventory ||
+        isWorkInProgress ||
+        isNumberedCurrentAsset
+      );
     })
-    .reduce((sum, item) => sum + parseFloat(item.balance || '0'), 0);
+    .reduce((sum, item) => sum + parseFloat(item.balance || "0"), 0);
 }
 
 /**
@@ -63,23 +72,29 @@ export function calculateTotalCurrentAssets(data: any[]): number {
  */
 export function calculateTotalCurrentLiabilities(data: any[]): number {
   const liabilities = data
-    .filter(item => {
+    .filter((item) => {
       // Include all accounts that are current liabilities
-      const isAccountsPayable = item.account_type === 'AcctPay';
-      const isCreditCard = item.account_type === 'CC';
-      const isOtherCurrentLiability = item.account_type === 'OthCurrLiab';
-      const isDeferredRevenue = item.account_type === 'DeferRevenue';
-      
+      const isAccountsPayable = item.account_type === "AcctPay";
+      const isCreditCard = item.account_type === "CC";
+      const isOtherCurrentLiability = item.account_type === "OthCurrLiab";
+      const isDeferredRevenue = item.account_type === "DeferRevenue";
+
       // Or accounts that start with 2 and are below 3000 (typical current liability numbering)
-      const isNumberedCurrentLiability = item.account_number && 
-                                      item.account_number.toString().startsWith('2') && 
-                                      parseInt(item.account_number) < 3000;
-                                      
-      return isAccountsPayable || isCreditCard || isOtherCurrentLiability || 
-             isDeferredRevenue || isNumberedCurrentLiability;
+      const isNumberedCurrentLiability =
+        item.account_number &&
+        item.account_number.toString().startsWith("2") &&
+        parseInt(item.account_number) < 3000;
+
+      return (
+        isAccountsPayable ||
+        isCreditCard ||
+        isOtherCurrentLiability ||
+        isDeferredRevenue ||
+        isNumberedCurrentLiability
+      );
     })
-    .reduce((sum, item) => sum + parseFloat(item.balance || '0'), 0);
-    
+    .reduce((sum, item) => sum + parseFloat(item.balance || "0"), 0);
+
   // Return the absolute value to ensure positive values for ratio calculations
   return Math.abs(liabilities);
 }
@@ -98,33 +113,41 @@ export function calculateLiquidityMetrics(data: any[]): any {
 
   // Calculate inventory
   const inventory = data
-    .filter(item =>
-      item.account_type === 'INV' ||
-      item.account_type === 'WIP' ||
-      (item.account_type === 'OthCurrAsset' && item.account_name?.toLowerCase().includes('inventory'))
+    .filter(
+      (item) =>
+        item.account_type === "INV" ||
+        item.account_type === "WIP" ||
+        (item.account_type === "OthCurrAsset" &&
+          item.account_name?.toLowerCase().includes("inventory"))
     )
-    .reduce((sum, item) => sum + parseFloat(item.balance || '0'), 0);
+    .reduce((sum, item) => sum + parseFloat(item.balance || "0"), 0);
 
   // Calculate accounts payable
-  const accountsPayable = Math.abs(data
-    .filter(item => item.account_type === 'AcctPay')
-    .reduce((sum, item) => sum + parseFloat(item.balance || '0'), 0));
+  const accountsPayable = Math.abs(
+    data
+      .filter((item) => item.account_type === "AcctPay")
+      .reduce((sum, item) => sum + parseFloat(item.balance || "0"), 0)
+  );
 
   // Calculate revenue
-  const revenue = Math.abs(data
-    .filter(item => item.account_type === 'Income')
-    .reduce((sum, item) => sum + parseFloat(item.balance || '0'), 0));
+  const revenue = Math.abs(
+    data
+      .filter((item) => item.account_type === "Income")
+      .reduce((sum, item) => sum + parseFloat(item.balance || "0"), 0)
+  );
 
   // Ensure liabilities are positive values for ratio calculations
   const absoluteLiabilities = Math.abs(currentLiabilities);
 
   // Guard against division by zero
-  const safeCurrentLiabilities = absoluteLiabilities !== 0 ? absoluteLiabilities : 1;
+  const safeCurrentLiabilities =
+    absoluteLiabilities !== 0 ? absoluteLiabilities : 1;
   const safeRevenue = revenue !== 0 ? revenue : 1;
 
   // Calculate ratios
   const cashRatio = cashBalance / safeCurrentLiabilities;
-  const quickRatio = (cashBalance + accountsReceivable) / safeCurrentLiabilities;
+  const quickRatio =
+    (cashBalance + accountsReceivable) / safeCurrentLiabilities;
   const currentRatio = currentAssets / safeCurrentLiabilities;
 
   // Calculate additional metrics
@@ -167,4 +190,4 @@ export function calculateLiquidityMetrics(data: any[]): any {
  */
 export function formatPercentage(value: number): string {
   return `${value.toFixed(2)}%`;
-} 
+}

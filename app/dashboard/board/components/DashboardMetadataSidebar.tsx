@@ -486,14 +486,6 @@ export default function DashboardMetadataSidebar({
         {isCollapsed ? (
           /* Collapsed State - Show key info vertically */
           <div className="space-y-6">
-            {/* Dashboard Type */}
-            <div className="flex flex-col items-center space-y-2">
-              <Info className="h-5 w-5 text-muted-foreground" />
-              <Badge variant="outline" className="text-xs text-center">
-                {getDashboardTypeDisplay(dashboard.category)}
-              </Badge>
-            </div>
-
             {/* Filters Count */}
             <div className="flex flex-col items-center space-y-2">
               <Filter className="h-5 w-5 text-muted-foreground" />
@@ -585,19 +577,6 @@ export default function DashboardMetadataSidebar({
         ) : (
           /* Expanded State - Show full details */
           <>
-            {/* Dashboard Type */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Info className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-medium text-foreground">
-                  Dashboard Type
-                </span>
-              </div>
-              <Badge variant="outline" className="text-xs">
-                {getDashboardTypeDisplay(dashboard.category)}
-              </Badge>
-            </div>
-
             {/* Filters/Subtypes */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">

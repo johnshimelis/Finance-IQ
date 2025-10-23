@@ -1546,8 +1546,8 @@ export default function KPIDashboard() {
           ) {
             difference =
               diff >= 0
-                ? `+$${Math.abs(diff).toFixed(2)}`
-                : `-$${Math.abs(diff).toFixed(2)}`;
+                ? `+$${Math.abs(diff).toFixed(0)}`
+                : `-$${Math.abs(diff).toFixed(0)}`;
           }
           // Format as percentage if original value has % symbol
           else if (kpi.result.includes("%")) {
