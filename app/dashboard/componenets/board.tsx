@@ -125,6 +125,7 @@ interface BoardProps {
     can_duplicate: boolean;
     can_share: boolean;
   };
+  isTemplatePreview?: boolean;
 }
 
 // Extended block option interface to include disabled state and size constraints
@@ -764,6 +765,7 @@ export default function Board({
     can_duplicate: true,
     can_share: true,
   },
+  isTemplatePreview = false,
 }: BoardProps = {}) {
   const router = useRouter();
   const {
@@ -853,7 +855,10 @@ export default function Board({
 
   // Determine if user can edit based on permissions and view mode
   const canUserEdit =
-    userPermissions.can_edit && !localIsPublicView && !isTemplate;
+    userPermissions.can_edit &&
+    !localIsPublicView &&
+    !isTemplate &&
+    !isTemplatePreview;
 
   // Save modal state for templates
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -3844,6 +3849,24 @@ export default function Board({
         aria-hidden="true"
       />
 
+      {/* Template Preview Banner */}
+      {isTemplatePreview && (
+        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-md p-4 mb-4 mx-4">
+          <div className="flex items-center">
+            <Eye className="h-5 w-5 text-blue-600 dark:text-blue-400 mr-3" />
+            <div>
+              <h3 className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                Template Preview
+              </h3>
+              <p className="text-sm text-blue-700 dark:text-blue-300">
+                This is a read-only preview of the template. Use the "Use
+                Template" button to create your own dashboard.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={handleCommandPaletteClose}
@@ -5029,7 +5052,7 @@ export default function Board({
         )}
 
         {/* Template Save Modal */}
-        {showSaveModal && isTemplate && templateData && (
+        {showSaveModal && isTemplate && !isTemplatePreview && templateData && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
             <div className="bg-card rounded-lg p-6 max-w-md w-full mx-4">
               <div className="flex items-center justify-between mb-4">

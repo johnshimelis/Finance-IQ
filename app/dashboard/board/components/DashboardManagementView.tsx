@@ -14,6 +14,7 @@ import {
   Trash2,
   Users,
   Calendar,
+  Eye,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FeedbackButton } from "@/components/ui/feedback-button";
@@ -23,6 +24,7 @@ import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import SharedDashboardsView from "./SharedDashboardsView";
 import CurrentPeriod from "./CurrentPeriod";
 import EnhancedCreateDashboardModal from "./EnhancedCreateDashboardModal";
+import CreateFromTemplateModal from "./CreateFromTemplateModal";
 import DashboardCardSkeleton from "./DashboardCardSkeleton";
 import { dashboardTemplates } from "../../shared/dashboardTemplates";
 
@@ -79,6 +81,8 @@ export default function DashboardManagementView() {
   const [isEnhancedModalOpen, setIsEnhancedModalOpen] = useState(false);
   const [modalDuplicateId, setModalDuplicateId] = useState<string>();
   const [modalTypeFromUrl, setModalTypeFromUrl] = useState<string>();
+  const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
 
   // Centralized dashboard data
   const [allDashboards, setAllDashboards] = useState<SavedBoard[]>([]);
@@ -134,6 +138,17 @@ export default function DashboardManagementView() {
   // Handle creating dashboard from template
   const handleCreateFromTemplate = async (type: string, template: any) => {
     // Navigate directly to template URL using the new pattern
+    router.push(`/dashboard/board/template-${template.id}`);
+  };
+
+  // Handle using template (opens modal)
+  const handleUseTemplate = (template: any) => {
+    setSelectedTemplate(template);
+    setIsTemplateModalOpen(true);
+  };
+
+  // Handle previewing template (navigates to preview page)
+  const handlePreviewTemplate = (template: any) => {
     router.push(`/dashboard/board/template-${template.id}`);
   };
 
@@ -330,19 +345,29 @@ export default function DashboardManagementView() {
                           </div>
                         </div>
 
-                        <Button
-                          className="w-full bg-white hover:bg-gray-50 border border-gray-300 text-black dark:text-white text-sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleCreateFromTemplate(
-                              template.categoryId,
-                              template
-                            );
-                          }}
-                        >
-                          <Plus className="w-4 h-4 mr-2" />
-                          Use Template
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            className="flex-1 bg-white hover:bg-gray-50 border border-gray-300 text-black dark:text-white text-sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handlePreviewTemplate(template);
+                            }}
+                          >
+                            <Eye className="w-4 h-4 mr-2" />
+                            Preview
+                          </Button>
+                          <Button
+                            className="flex-1 bg-[#0074C7] hover:bg-[#0056a3] text-white text-sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleUseTemplate(template);
+                            }}
+                          >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Use Template
+                          </Button>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
@@ -488,6 +513,16 @@ export default function DashboardManagementView() {
         }}
         duplicateId={modalDuplicateId}
         typeFromUrl={modalTypeFromUrl}
+      />
+
+      {/* Create From Template Modal */}
+      <CreateFromTemplateModal
+        isOpen={isTemplateModalOpen}
+        onClose={() => {
+          setIsTemplateModalOpen(false);
+          setSelectedTemplate(null);
+        }}
+        templateData={selectedTemplate}
       />
     </div>
   );
