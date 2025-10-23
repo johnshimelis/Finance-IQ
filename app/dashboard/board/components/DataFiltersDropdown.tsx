@@ -13,7 +13,12 @@ import { createClient } from "@/utils/supabase/client";
 import { cn } from "@/lib/utils";
 
 interface DataFiltersDropdownProps {
-  tableType: "incomeStatement" | "balanceSheet" | "cashFlow" | "kpiDashboard";
+  tableType:
+    | "incomeStatement"
+    | "balanceSheet"
+    | "cashFlow"
+    | "kpiDashboard"
+    | "profitability";
   className?: string;
 }
 
