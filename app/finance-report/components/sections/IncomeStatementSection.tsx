@@ -311,7 +311,17 @@ export default function IncomeStatementSection({
             dimensionConfig,
             row.label
           );
-          return { ...row, dimensionAmounts };
+
+          // Calculate consolidated amount if enabled
+          const consolidatedAmount =
+            dimensionConfig.includeConsolidated && dimensionAmounts
+              ? Object.values(dimensionAmounts).reduce(
+                  (sum, amt) => sum + (amt || 0),
+                  0
+                )
+              : undefined;
+
+          return { ...row, dimensionAmounts, consolidatedAmount };
         }
         return row;
       });
@@ -329,8 +339,11 @@ export default function IncomeStatementSection({
 
       // Calculate aggregated dimension amounts for each section
       const sectionDimensionTotals: Record<string, Record<string, number>> = {};
+      const sectionConsolidatedTotals: Record<string, number> = {};
+
       Object.entries(sectionGroups).forEach(([sectionId, sectionRows]) => {
         const sectionTotals: Record<string, number> = {};
+        let consolidatedTotal = 0;
 
         // Sum dimension amounts from all detail rows in this section
         sectionRows.forEach((row) => {
@@ -345,16 +358,29 @@ export default function IncomeStatementSection({
                 (sectionTotals[dimId] || 0) + (amount || 0);
             });
           }
+
+          // Sum consolidated amounts
+          if (row.consolidatedAmount !== undefined) {
+            consolidatedTotal += row.consolidatedAmount;
+          }
         });
 
         sectionDimensionTotals[sectionId] = sectionTotals;
+        sectionConsolidatedTotals[sectionId] = consolidatedTotal;
       });
 
       // Update section headers and totals with aggregated dimension amounts
       return rowsWithDimensions.map((row) => {
         if (row.section && (row.isSubheader || row.isTotal)) {
           const aggregatedAmounts = sectionDimensionTotals[row.section] || {};
-          return { ...row, dimensionAmounts: aggregatedAmounts };
+          const consolidatedAmount = dimensionConfig.includeConsolidated
+            ? sectionConsolidatedTotals[row.section]
+            : undefined;
+          return {
+            ...row,
+            dimensionAmounts: aggregatedAmounts,
+            consolidatedAmount,
+          };
         }
         return row;
       });
@@ -486,6 +512,13 @@ export default function IncomeStatementSection({
                     {dimValue.name}
                   </th>
                 ))}
+              {/* Show consolidated column when enabled */}
+              {hasDimensionColumns(dimensionConfig) &&
+                dimensionConfig.includeConsolidated && (
+                  <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                    Consolidated
+                  </th>
+                )}
             </tr>
           </thead>
           <tbody>
@@ -619,6 +652,21 @@ export default function IncomeStatementSection({
                       </span>
                     </td>
                   ))}
+                {/* Show consolidated column when enabled */}
+                {hasDimensionColumns(dimensionConfig) &&
+                  dimensionConfig.includeConsolidated && (
+                    <td className="px-4 py-2 text-right font-mono text-sm min-w-0">
+                      <span
+                        className={
+                          r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                        }
+                      >
+                        {r.consolidatedAmount !== undefined
+                          ? formatCurrency(r.consolidatedAmount, "USD")
+                          : "$0"}
+                      </span>
+                    </td>
+                  )}
               </tr>
             ))}
           </tbody>

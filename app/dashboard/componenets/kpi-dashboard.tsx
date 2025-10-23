@@ -63,7 +63,10 @@ import {
 } from "../board/contexts/AnalysisFilterContext";
 import DataFiltersDropdown from "../board/components/DataFiltersDropdown";
 import ColumnConfigDropdown from "../board/components/ColumnConfigDropdown";
-import { calculateKPIsForMultipleDimensions } from "../utils/kpiDimensionAggregator";
+import {
+  calculateKPIsForMultipleDimensions,
+  calculateConsolidatedKPIs,
+} from "../utils/kpiDimensionAggregator";
 
 // Define KPI interface
 interface KPI {
@@ -654,6 +657,9 @@ export default function KPIDashboard() {
 
   // State for dimension-specific KPIs
   const [dimensionKPIs, setDimensionKPIs] = useState<Record<string, any>>({});
+
+  // State for consolidated KPIs
+  const [consolidatedKPIs, setConsolidatedKPIs] = useState<any>({});
 
   // New filter state
   const [showingFilter, setShowingFilter] = useState(false);
@@ -1276,16 +1282,33 @@ export default function KPIDashboard() {
           kpiDimensionColumns.selectedValues
         );
 
+        // Calculate consolidated KPIs if enabled
+        let consolidatedKPIs = {};
+        if (kpiDimensionColumns.includeConsolidated) {
+          consolidatedKPIs = calculateConsolidatedKPIs(
+            dataForDimensionColumns,
+            kpiDimensionColumns.dimensionType,
+            kpiDimensionColumns.selectedValues
+          );
+        }
+
         console.log(
           "KPI Dashboard - Dimension KPIs Result:",
           dimensionKPIsResult
         );
+        console.log(
+          "KPI Dashboard - Consolidated KPIs Result:",
+          consolidatedKPIs
+        );
 
         // Store dimension KPIs for use in section components
         setDimensionKPIs(dimensionKPIsResult);
+        // Store consolidated KPIs for use in section components
+        setConsolidatedKPIs(consolidatedKPIs);
       } else {
         // Clear dimension KPIs if no dimension columns are active
         setDimensionKPIs({});
+        setConsolidatedKPIs({});
       }
 
       // Calculate comparison data if needed
@@ -2031,6 +2054,7 @@ export default function KPIDashboard() {
                       comparisonPeriod={getComparisonPeriodName()}
                       dimensionColumns={kpiDimensionColumns}
                       dimensionKPIs={dimensionKPIs}
+                      consolidatedKPIs={consolidatedKPIs}
                     />
                   )}
 
@@ -2048,6 +2072,7 @@ export default function KPIDashboard() {
                       comparisonPeriod={getComparisonPeriodName()}
                       dimensionColumns={kpiDimensionColumns}
                       dimensionKPIs={dimensionKPIs}
+                      consolidatedKPIs={consolidatedKPIs}
                     />
                   )}
 
@@ -2065,6 +2090,7 @@ export default function KPIDashboard() {
                       comparisonPeriod={getComparisonPeriodName()}
                       dimensionColumns={kpiDimensionColumns}
                       dimensionKPIs={dimensionKPIs}
+                      consolidatedKPIs={consolidatedKPIs}
                     />
                   )}
 
@@ -2082,6 +2108,7 @@ export default function KPIDashboard() {
                       comparisonPeriod={getComparisonPeriodName()}
                       dimensionColumns={kpiDimensionColumns}
                       dimensionKPIs={dimensionKPIs}
+                      consolidatedKPIs={consolidatedKPIs}
                     />
                   )}
 
@@ -2099,6 +2126,7 @@ export default function KPIDashboard() {
                       comparisonPeriod={getComparisonPeriodName()}
                       dimensionColumns={kpiDimensionColumns}
                       dimensionKPIs={dimensionKPIs}
+                      consolidatedKPIs={consolidatedKPIs}
                     />
                   )}
 

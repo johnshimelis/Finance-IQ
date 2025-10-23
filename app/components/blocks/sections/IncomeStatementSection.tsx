@@ -89,6 +89,7 @@ interface Row {
   parent_account?: string;
   // Add dimension amounts for dynamic columns
   dimensionAmounts?: Record<string, number>; // dimensionValueId -> amount
+  consolidatedAmount?: number; // Sum of all dimension amounts
 }
 
 interface Account {
@@ -344,7 +345,17 @@ export default function IncomeStatementSection({
 
     // Get dimension configuration for standalone mode
     const dimensionConfig =
-      mode === "standalone" ? data?.filterInfo?.dimensionColumns : undefined;
+      mode === "standalone" && data?.filterInfo?.dimensionColumns
+        ? {
+            dimensionType:
+              data.filterInfo.dimensionColumns.dimensionType || null,
+            selectedValues:
+              data.filterInfo.dimensionColumns.selectedValues || [],
+            includeConsolidated:
+              (data.filterInfo.dimensionColumns as any)?.includeConsolidated ||
+              false,
+          }
+        : undefined;
 
     return buildCategorizedIncomeStatement(
       getCurrentPeriodData,
@@ -355,7 +366,15 @@ export default function IncomeStatementSection({
 
   // Check if dimension columns are active
   const dimensionConfig =
-    mode === "standalone" ? data?.filterInfo?.dimensionColumns : undefined;
+    mode === "standalone" && data?.filterInfo?.dimensionColumns
+      ? {
+          dimensionType: data.filterInfo.dimensionColumns.dimensionType || null,
+          selectedValues: data.filterInfo.dimensionColumns.selectedValues || [],
+          includeConsolidated:
+            (data.filterInfo.dimensionColumns as any)?.includeConsolidated ||
+            false,
+        }
+      : undefined;
   const hasDimensionColumnsActive = dimensionConfig
     ? hasDimensionColumns(dimensionConfig)
     : false;
@@ -611,7 +630,7 @@ export default function IncomeStatementSection({
               )}
               {/* Show dimension columns when active */}
               {hasDimensionColumnsActive &&
-                dimensionConfig?.selectedValues.map((item) => (
+                dimensionConfig?.selectedValues?.map((item) => (
                   <th
                     key={item.id}
                     className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
@@ -619,6 +638,13 @@ export default function IncomeStatementSection({
                     {item.name}
                   </th>
                 ))}
+              {/* Show consolidated column when enabled */}
+              {hasDimensionColumnsActive &&
+                dimensionConfig?.includeConsolidated && (
+                  <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                    Consolidated
+                  </th>
+                )}
             </tr>
           </thead>
           <tbody>
@@ -754,7 +780,7 @@ export default function IncomeStatementSection({
                 )}
                 {/* Show dimension columns when active */}
                 {hasDimensionColumnsActive &&
-                  dimensionConfig?.selectedValues.map((item) => (
+                  dimensionConfig?.selectedValues?.map((item) => (
                     <td
                       key={item.id}
                       className="px-4 py-2 text-right font-mono text-sm"
@@ -770,6 +796,21 @@ export default function IncomeStatementSection({
                       </span>
                     </td>
                   ))}
+                {/* Show consolidated column when enabled */}
+                {hasDimensionColumnsActive &&
+                  dimensionConfig?.includeConsolidated && (
+                    <td className="px-4 py-2 text-right font-mono text-sm">
+                      <span
+                        className={
+                          r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                        }
+                      >
+                        {r.consolidatedAmount !== undefined
+                          ? formatCurrency(r.consolidatedAmount, "USD")
+                          : "$0"}
+                      </span>
+                    </td>
+                  )}
               </tr>
             ))}
           </tbody>
@@ -1022,6 +1063,15 @@ function buildCategorizedIncomeStatement(
                 sectionDimTotals[k] = (sectionDimTotals[k] || 0) + (v || 0);
               });
 
+              // Calculate consolidated amount if enabled
+              const consolidatedAmount =
+                dimensionConfig?.includeConsolidated && dimensionAmounts
+                  ? Object.values(dimensionAmounts).reduce(
+                      (sum, amt) => sum + (amt || 0),
+                      0
+                    )
+                  : undefined;
+
               rows.push({
                 id: `${title}-${code}-parent-${parentId}-child-${accKey}`,
                 label: info.name,
@@ -1031,6 +1081,7 @@ function buildCategorizedIncomeStatement(
                 level: 2,
                 section: parentSectionId,
                 dimensionAmounts,
+                consolidatedAmount,
               });
             });
 
@@ -1039,10 +1090,20 @@ function buildCategorizedIncomeStatement(
             const parentHeaderIndex = rows.findIndex(
               (r) => r.id === parentHeaderId
             );
+            // Calculate consolidated amount for parent header
+            const parentHeaderConsolidatedAmount =
+              dimensionConfig?.includeConsolidated
+                ? Object.values(parentDimTotals).reduce(
+                    (sum, amt) => sum + (amt || 0),
+                    0
+                  )
+                : undefined;
+
             if (parentHeaderIndex >= 0) {
               rows[parentHeaderIndex] = {
                 ...(rows[parentHeaderIndex] as any),
                 dimensionAmounts: parentDimTotals,
+                consolidatedAmount: parentHeaderConsolidatedAmount,
               } as Row;
             } else {
               rows.push({
@@ -1055,8 +1116,18 @@ function buildCategorizedIncomeStatement(
                 level: 1,
                 section: parentSectionId,
                 dimensionAmounts: parentDimTotals,
+                consolidatedAmount: parentHeaderConsolidatedAmount,
               });
             }
+
+            // Calculate consolidated amount for parent total
+            const parentConsolidatedAmount =
+              dimensionConfig?.includeConsolidated
+                ? Object.values(parentDimTotals).reduce(
+                    (sum, amt) => sum + (amt || 0),
+                    0
+                  )
+                : undefined;
 
             // Add parent account total
             rows.push({
@@ -1071,6 +1142,7 @@ function buildCategorizedIncomeStatement(
               section: parentSectionId,
               accountType: "",
               dimensionAmounts: parentDimTotals,
+              consolidatedAmount: parentConsolidatedAmount,
             });
           }
         );
@@ -1102,6 +1174,15 @@ function buildCategorizedIncomeStatement(
             sectionDimTotals[k] = (sectionDimTotals[k] || 0) + (v || 0);
           });
 
+          // Calculate consolidated amount if enabled
+          const consolidatedAmount =
+            dimensionConfig?.includeConsolidated && dimensionAmounts
+              ? Object.values(dimensionAmounts).reduce(
+                  (sum, amt) => sum + (amt || 0),
+                  0
+                )
+              : undefined;
+
           rows.push({
             id: `${title}-${code}-noparent-${accKey}`,
             label: info.name,
@@ -1111,6 +1192,7 @@ function buildCategorizedIncomeStatement(
             level: 1,
             section: title,
             dimensionAmounts,
+            consolidatedAmount,
           });
         });
       } else {
@@ -1127,6 +1209,14 @@ function buildCategorizedIncomeStatement(
       }
     });
 
+    // Calculate consolidated amount for section total if enabled
+    const sectionConsolidatedAmount = dimensionConfig?.includeConsolidated
+      ? Object.values(sectionDimTotals).reduce(
+          (sum, amount) => sum + (amount || 0),
+          0
+        )
+      : undefined;
+
     // Add the section total row last with proper spacing (include dimension totals)
     rows.push({
       id: `${title}-total`,
@@ -1138,14 +1228,16 @@ function buildCategorizedIncomeStatement(
       section: title,
       accountType: "",
       dimensionAmounts: sectionDimTotals,
+      consolidatedAmount: sectionConsolidatedAmount,
     });
 
-    // Update the section header row with dimension totals so collapsed headers show correct per-dimension values
+    // Update the section header row with dimension totals and consolidated amount
     const headerIdx = rows.findIndex((r) => r.id === title);
     if (headerIdx >= 0) {
       rows[headerIdx] = {
         ...(rows[headerIdx] as any),
         dimensionAmounts: sectionDimTotals,
+        consolidatedAmount: sectionConsolidatedAmount,
       } as Row;
     }
   };
@@ -1153,6 +1245,18 @@ function buildCategorizedIncomeStatement(
   // Build in sequence with clean labels
   addSection("REVENUE", sectionMap.REVENUE, revenueTotal);
   addSection("COGS", sectionMap.COGS, cogsTotal);
+
+  // Calculate consolidated amount for gross profit (Revenue - COGS)
+  const grossProfitConsolidatedAmount = dimensionConfig?.includeConsolidated
+    ? (() => {
+        const revenueConsolidated =
+          rows.find((r) => r.id === "REVENUE-total")?.consolidatedAmount || 0;
+        const cogsConsolidated =
+          rows.find((r) => r.id === "COGS-total")?.consolidatedAmount || 0;
+        return revenueConsolidated - cogsConsolidated;
+      })()
+    : undefined;
+
   rows.push({
     id: "gross-profit",
     label: "GROSS PROFIT",
@@ -1161,8 +1265,21 @@ function buildCategorizedIncomeStatement(
     isTotal: true,
     level: 0,
     accountType: "",
+    consolidatedAmount: grossProfitConsolidatedAmount,
   });
   addSection("OPEX", sectionMap.OPEX, opexTotal);
+
+  // Calculate consolidated amount for operating income (Gross Profit - OPEX)
+  const operatingIncomeConsolidatedAmount = dimensionConfig?.includeConsolidated
+    ? (() => {
+        const grossProfitConsolidated =
+          rows.find((r) => r.id === "gross-profit")?.consolidatedAmount || 0;
+        const opexConsolidated =
+          rows.find((r) => r.id === "OPEX-total")?.consolidatedAmount || 0;
+        return grossProfitConsolidated - opexConsolidated;
+      })()
+    : undefined;
+
   rows.push({
     id: "operating-income",
     label: "OPERATING INCOME",
@@ -1171,9 +1288,31 @@ function buildCategorizedIncomeStatement(
     isTotal: true,
     level: 0,
     accountType: "",
+    consolidatedAmount: operatingIncomeConsolidatedAmount,
   });
   addSection("OTHER_INCOME", sectionMap.OTHER_INCOME, otherIncomeTotal);
   addSection("OTHER_EXPENSES", sectionMap.OTHER_EXPENSES, otherExpensesTotal);
+
+  // Calculate consolidated amount for income before tax (Operating Income + Other Income - Other Expenses)
+  const incomeBeforeTaxConsolidatedAmount = dimensionConfig?.includeConsolidated
+    ? (() => {
+        const operatingIncomeConsolidated =
+          rows.find((r) => r.id === "operating-income")?.consolidatedAmount ||
+          0;
+        const otherIncomeConsolidated =
+          rows.find((r) => r.id === "OTHER_INCOME-total")?.consolidatedAmount ||
+          0;
+        const otherExpensesConsolidated =
+          rows.find((r) => r.id === "OTHER_EXPENSES-total")
+            ?.consolidatedAmount || 0;
+        return (
+          operatingIncomeConsolidated +
+          otherIncomeConsolidated -
+          otherExpensesConsolidated
+        );
+      })()
+    : undefined;
+
   rows.push({
     id: "income-before-tax",
     label: "INCOME BEFORE TAX",
@@ -1182,8 +1321,22 @@ function buildCategorizedIncomeStatement(
     isTotal: true,
     level: 0,
     accountType: "",
+    consolidatedAmount: incomeBeforeTaxConsolidatedAmount,
   });
   addSection("TAX", sectionMap.TAX, taxTotal);
+
+  // Calculate consolidated amount for net income (Income Before Tax - Tax)
+  const netIncomeConsolidatedAmount = dimensionConfig?.includeConsolidated
+    ? (() => {
+        const incomeBeforeTaxConsolidated =
+          rows.find((r) => r.id === "income-before-tax")?.consolidatedAmount ||
+          0;
+        const taxConsolidated =
+          rows.find((r) => r.id === "TAX-total")?.consolidatedAmount || 0;
+        return incomeBeforeTaxConsolidated - taxConsolidated;
+      })()
+    : undefined;
+
   rows.push({
     id: "net-income",
     label: "NET INCOME",
@@ -1192,6 +1345,7 @@ function buildCategorizedIncomeStatement(
     isNetTotal: true,
     level: 0,
     accountType: "",
+    consolidatedAmount: netIncomeConsolidatedAmount,
   });
 
   return rows;

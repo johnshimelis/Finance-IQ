@@ -255,6 +255,7 @@ export default function ColumnConfigDropdown({
     setDimensionColumnValues,
     clearDimensionColumns,
     getDimensionColumns,
+    setDimensionColumns,
   } = useAnalysisFilter();
 
   const [isOpen, setIsOpen] = useState(forceOpen);
@@ -262,6 +263,7 @@ export default function ColumnConfigDropdown({
     useState<DimensionColumnConfig>({
       dimensionType: null,
       selectedValues: [],
+      includeConsolidated: false,
     });
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -322,6 +324,11 @@ export default function ColumnConfigDropdown({
         tableType,
         stagedDimensionColumns.selectedValues
       );
+      // Set consolidated flag
+      setDimensionColumns(tableType, {
+        ...stagedDimensionColumns,
+        includeConsolidated: stagedDimensionColumns.includeConsolidated,
+      });
     } else {
       clearDimensionColumns(tableType);
     }
@@ -373,6 +380,38 @@ export default function ColumnConfigDropdown({
               </p>
 
               <div className="space-y-3">
+                {/* Consolidated Column Toggle */}
+                <div className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-md bg-gray-50 dark:bg-gray-700/50">
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg">📊</span>
+                    <span className="text-sm font-medium text-gray-900 dark:text-white">
+                      Consolidated Col
+                    </span>
+                    <span className="text-xs text-gray-600 dark:text-gray-400">
+                      (Sum of all dimension values)
+                    </span>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      setStagedDimensionColumns((prev) => ({
+                        ...prev,
+                        includeConsolidated: !prev.includeConsolidated,
+                      }))
+                    }
+                    className={cn(
+                      "h-7 px-2 text-xs",
+                      stagedDimensionColumns.includeConsolidated &&
+                        "bg-[#0074C7] text-white hover:bg-[#005a9c]"
+                    )}
+                  >
+                    {stagedDimensionColumns.includeConsolidated
+                      ? "Enabled"
+                      : "Enable"}
+                  </Button>
+                </div>
+
                 <DimensionRow
                   dimensionType="accounts"
                   label="Accounts"

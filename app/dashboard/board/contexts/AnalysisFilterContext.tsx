@@ -39,6 +39,7 @@ export interface DimensionColumnConfig {
     id: string;
     name: string;
   }[];
+  includeConsolidated: boolean;
 }
 
 export interface TableColumnSelections {
@@ -132,6 +133,15 @@ interface AnalysisFilterContextType {
       | "kpiDashboard"
       | "profitability"
   ) => DimensionColumnConfig;
+  setDimensionColumns: (
+    tableType:
+      | "incomeStatement"
+      | "balanceSheet"
+      | "cashFlow"
+      | "kpiDashboard"
+      | "profitability",
+    config: DimensionColumnConfig
+  ) => void;
 
   // Filter synchronization
   syncFiltersAcrossTabs: () => void;
@@ -191,6 +201,7 @@ const getDefaultColumnSelections = (): {
     dimensionColumns: {
       dimensionType: null,
       selectedValues: [],
+      includeConsolidated: false,
     },
   },
   balanceSheet: {
@@ -204,6 +215,7 @@ const getDefaultColumnSelections = (): {
     dimensionColumns: {
       dimensionType: null,
       selectedValues: [],
+      includeConsolidated: false,
     },
   },
   cashFlow: {
@@ -217,6 +229,7 @@ const getDefaultColumnSelections = (): {
     dimensionColumns: {
       dimensionType: null,
       selectedValues: [],
+      includeConsolidated: false,
     },
   },
   kpiDashboard: {
@@ -229,6 +242,7 @@ const getDefaultColumnSelections = (): {
     dimensionColumns: {
       dimensionType: null,
       selectedValues: [],
+      includeConsolidated: false,
     },
   },
   profitability: {
@@ -241,6 +255,7 @@ const getDefaultColumnSelections = (): {
     dimensionColumns: {
       dimensionType: null,
       selectedValues: [],
+      includeConsolidated: false,
     },
   },
 });
@@ -568,6 +583,7 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
             dimensionColumns: {
               dimensionType: null,
               selectedValues: [],
+              includeConsolidated: false,
             },
           };
         });
@@ -590,6 +606,39 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
       return columnSelections[tableType].dimensionColumns;
     },
     [columnSelections]
+  );
+
+  const setDimensionColumns = useCallback(
+    (
+      tableType:
+        | "incomeStatement"
+        | "balanceSheet"
+        | "cashFlow"
+        | "kpiDashboard"
+        | "profitability",
+      config: DimensionColumnConfig
+    ) => {
+      setColumnSelections((prev) => {
+        const newSelections = { ...prev };
+
+        // Apply to all table types for synchronization
+        Object.keys(newSelections).forEach((key) => {
+          const tableKey = key as
+            | "incomeStatement"
+            | "balanceSheet"
+            | "cashFlow"
+            | "kpiDashboard"
+            | "profitability";
+          newSelections[tableKey] = {
+            ...newSelections[tableKey],
+            dimensionColumns: config,
+          };
+        });
+
+        return newSelections;
+      });
+    },
+    []
   );
 
   const syncFiltersAcrossTabs = useCallback(() => {
@@ -656,6 +705,7 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
     setDimensionColumnValues,
     clearDimensionColumns,
     getDimensionColumns,
+    setDimensionColumns,
 
     // Column configuration management
     setColumnSelections: updateColumnSelections,

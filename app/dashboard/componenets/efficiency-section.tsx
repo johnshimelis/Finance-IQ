@@ -24,6 +24,7 @@ interface EfficiencySectionProps {
   comparisonPeriod?: string;
   dimensionColumns?: DimensionColumnConfig;
   dimensionKPIs?: Record<string, any>;
+  consolidatedKPIs?: any;
 }
 
 export function EfficiencySection({
@@ -34,6 +35,7 @@ export function EfficiencySection({
   comparisonPeriod = "",
   dimensionColumns,
   dimensionKPIs = {},
+  consolidatedKPIs = {},
 }: EfficiencySectionProps) {
   // Check if we're comparing with Target
   const isTargetComparison = comparisonPeriod === "Target";
@@ -60,6 +62,12 @@ export function EfficiencySection({
                     {item.name}
                   </div>
                 )
+              )}
+              {/* Show consolidated column header when enabled */}
+              {dimensionColumns.includeConsolidated && (
+                <div className="w-32 text-center text-xs font-medium flex-shrink-0">
+                  Consolidated
+                </div>
               )}
             </div>
           ) : (
@@ -126,6 +134,16 @@ export function EfficiencySection({
                       </div>
                     );
                   }
+                )}
+                {/* Show consolidated column data when enabled */}
+                {dimensionColumns.includeConsolidated && (
+                  <div className="w-32 text-center flex-shrink-0">
+                    <span className="font-medium text-lg">
+                      {consolidatedKPIs?.efficiency?.find(
+                        (kpi: any) => kpi.name === item.name
+                      )?.result || "—"}
+                    </span>
+                  </div>
                 )}
               </div>
             ) : (

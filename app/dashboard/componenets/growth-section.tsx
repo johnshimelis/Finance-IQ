@@ -24,6 +24,7 @@ interface GrowthSectionProps {
   comparisonPeriod?: string;
   dimensionColumns?: DimensionColumnConfig;
   dimensionKPIs?: Record<string, any>;
+  consolidatedKPIs?: any;
 }
 
 export function GrowthSection({
@@ -34,6 +35,7 @@ export function GrowthSection({
   comparisonPeriod = "",
   dimensionColumns,
   dimensionKPIs = {},
+  consolidatedKPIs = {},
 }: GrowthSectionProps) {
   // Check if we're comparing with Target
   const isTargetComparison = comparisonPeriod === "Target";
@@ -60,6 +62,12 @@ export function GrowthSection({
                     {item.name}
                   </div>
                 )
+              )}
+              {/* Show consolidated column header when enabled */}
+              {dimensionColumns.includeConsolidated && (
+                <div className="w-32 text-center text-xs font-medium flex-shrink-0">
+                  Consolidated
+                </div>
               )}
             </div>
           ) : (
@@ -126,6 +134,16 @@ export function GrowthSection({
                       </div>
                     );
                   }
+                )}
+                {/* Show consolidated column data when enabled */}
+                {dimensionColumns.includeConsolidated && (
+                  <div className="w-32 text-center flex-shrink-0">
+                    <span className="font-medium text-lg">
+                      {consolidatedKPIs?.growth?.find(
+                        (kpi: any) => kpi.name === item.name
+                      )?.result || "—"}
+                    </span>
+                  </div>
                 )}
               </div>
             ) : (
