@@ -177,27 +177,38 @@ function calculateCashFlowMetrics(
     const cashFlowKPIs = [
       {
         name: "Net Cash Flow",
-        result: `$${Math.abs(netCashFlow).toLocaleString()}`,
+        result: `$${Math.abs(netCashFlow).toLocaleString(undefined, {
+          maximumFractionDigits: 0,
+        })}`,
         ...getDirectionAndStatus(netCashFlow, prevNetCashFlow),
         percentile: null,
         alert: false,
         comparisonValue: previousData?.length
-          ? `$${Math.abs(prevNetCashFlow).toLocaleString()}`
+          ? `$${Math.abs(prevNetCashFlow).toLocaleString(undefined, {
+              maximumFractionDigits: 0,
+            })}`
           : undefined,
         difference: previousData?.length
-          ? `$${Math.abs(netCashFlow - prevNetCashFlow).toLocaleString()}`
+          ? `$${Math.abs(netCashFlow - prevNetCashFlow).toLocaleString(
+              undefined,
+              { maximumFractionDigits: 0 }
+            )}`
           : undefined,
       },
       {
         name: "Cash Balance",
-        result: `$${cashBalance.toLocaleString()}`,
+        result: `$${cashBalance.toLocaleString(undefined, {
+          maximumFractionDigits: 0,
+        })}`,
         ...getDirectionAndStatus(cashBalance, 0), // No previous comparison for balance
         percentile: null,
         alert: false,
       },
       {
         name: "Accounts Receivable",
-        result: `$${accountsReceivable.toLocaleString()}`,
+        result: `$${accountsReceivable.toLocaleString(undefined, {
+          maximumFractionDigits: 0,
+        })}`,
         ...getDirectionAndStatus(accountsReceivable, 0),
         percentile: null,
         alert: false,
@@ -241,14 +252,18 @@ function convertProfitabilityToKPIs(metrics: any): any[] {
   return [
     {
       name: "Revenue",
-      result: `$${Math.abs(metrics.revenue || 0).toLocaleString()}`,
+      result: `$${Math.abs(metrics.revenue || 0).toLocaleString(undefined, {
+        maximumFractionDigits: 0,
+      })}`,
       direction: "up",
       status: "positive",
       percentile: null,
     },
     {
       name: "Gross Profit",
-      result: `$${Math.abs(metrics.grossProfit || 0).toLocaleString()}`,
+      result: `$${Math.abs(metrics.grossProfit || 0).toLocaleString(undefined, {
+        maximumFractionDigits: 0,
+      })}`,
       direction: metrics.grossProfit >= 0 ? "up" : "down",
       status: metrics.grossProfit >= 0 ? "positive" : "negative",
       percentile: null,
@@ -262,7 +277,10 @@ function convertProfitabilityToKPIs(metrics: any): any[] {
     },
     {
       name: "Operating Income",
-      result: `$${Math.abs(metrics.operatingProfit || 0).toLocaleString()}`,
+      result: `$${Math.abs(metrics.operatingProfit || 0).toLocaleString(
+        undefined,
+        { maximumFractionDigits: 0 }
+      )}`,
       direction: metrics.operatingProfit >= 0 ? "up" : "down",
       status: metrics.operatingProfit >= 0 ? "positive" : "negative",
       percentile: null,
