@@ -53,18 +53,20 @@ export function EfficiencySection({
           {/* Dimension column headers */}
           {dimensionColumns && dimensionColumns.selectedValues.length > 0 ? (
             <div className="ml-auto flex gap-4 min-w-0">
-              {dimensionColumns.selectedValues.map(
-                (item: { id: string; name: string }) => (
+              {dimensionColumns.selectedValues
+                .filter((item) => item.id !== "__consolidated__")
+                .map((item: { id: string; name: string }) => (
                   <div
                     key={item.id}
                     className="w-32 text-center text-xs font-medium flex-shrink-0"
                   >
                     {item.name}
                   </div>
-                )
-              )}
+                ))}
               {/* Show consolidated column header when enabled */}
-              {dimensionColumns.includeConsolidated && (
+              {dimensionColumns.selectedValues.some(
+                (v) => v.id === "__consolidated__"
+              ) && (
                 <div className="w-32 text-center text-xs font-medium flex-shrink-0">
                   Consolidated
                 </div>
@@ -115,8 +117,9 @@ export function EfficiencySection({
             {/* Dimension column values */}
             {dimensionColumns && dimensionColumns.selectedValues.length > 0 ? (
               <div className="ml-auto flex gap-4 min-w-0">
-                {dimensionColumns.selectedValues.map(
-                  (dimValue: { id: string; name: string }) => {
+                {dimensionColumns.selectedValues
+                  .filter((dimValue) => dimValue.id !== "__consolidated__")
+                  .map((dimValue: { id: string; name: string }) => {
                     const dimensionData =
                       dimensionKPIs[dimValue.name]?.efficiency || [];
                     const kpiData = Array.isArray(dimensionData)
@@ -133,10 +136,11 @@ export function EfficiencySection({
                         </span>
                       </div>
                     );
-                  }
-                )}
+                  })}
                 {/* Show consolidated column data when enabled */}
-                {dimensionColumns.includeConsolidated && (
+                {dimensionColumns.selectedValues.some(
+                  (v) => v.id === "__consolidated__"
+                ) && (
                   <div className="w-32 text-center flex-shrink-0">
                     <span className="font-medium text-lg">
                       {consolidatedKPIs?.efficiency?.find(

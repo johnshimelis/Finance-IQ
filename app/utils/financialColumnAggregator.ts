@@ -33,7 +33,6 @@ export interface DimensionColumnConfig {
     id: string;
     name: string;
   }[];
-  includeConsolidated: boolean;
 }
 
 /**

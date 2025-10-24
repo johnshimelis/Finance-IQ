@@ -66,6 +66,7 @@ import ColumnConfigDropdown from "../board/components/ColumnConfigDropdown";
 import {
   calculateKPIsForMultipleDimensions,
   calculateConsolidatedKPIs,
+  KPIDimensionResult,
 } from "../utils/kpiDimensionAggregator";
 
 // Define KPI interface
@@ -78,6 +79,90 @@ interface KPI {
   alert?: boolean;
   comparisonValue?: string; // Add comparison value for comparison mode
   difference?: string; // Add difference between current and comparison values
+}
+
+// Helper function to calculate consolidated KPIs by summing dimension values
+function calculateConsolidatedFromDimensions(
+  dimensionKPIs: Record<string, KPIDimensionResult>,
+  actualDimensionValues: Array<{ id: string; name: string }>
+): KPIDimensionResult {
+  const consolidatedResult: KPIDimensionResult = {
+    profitability: [],
+    liquidity: [],
+    efficiency: [],
+    growth: [],
+    cashFlow: [],
+  };
+
+  const categories = [
+    "profitability",
+    "liquidity",
+    "efficiency",
+    "growth",
+    "cashFlow",
+  ];
+
+  categories.forEach((category) => {
+    // Get KPIs from first dimension to know what KPIs exist
+    const firstDimension = actualDimensionValues[0];
+    const firstDimensionKPIs =
+      dimensionKPIs[firstDimension.name]?.[
+        category as keyof KPIDimensionResult
+      ] || [];
+
+    // For each KPI name, sum values across all dimensions
+    (consolidatedResult as any)[category] = firstDimensionKPIs.map(
+      (kpi: any) => {
+        let sum = 0;
+
+        actualDimensionValues.forEach((dim) => {
+          const dimKPIs =
+            dimensionKPIs[dim.name]?.[category as keyof KPIDimensionResult] ||
+            [];
+          const matchingKPI = dimKPIs.find((k: any) => k.name === kpi.name);
+
+          if (matchingKPI) {
+            // Extract numeric value from result string
+            const value = parseNumericValue(matchingKPI.result);
+            sum += value;
+          }
+        });
+
+        // Format based on original KPI format
+        return {
+          ...kpi,
+          result: formatKPIValue(sum, kpi.result),
+          direction: sum >= 0 ? "up" : "down",
+          status: sum >= 0 ? "positive" : "negative",
+        };
+      }
+    );
+  });
+
+  return consolidatedResult;
+}
+
+function parseNumericValue(result: string): number {
+  const match = result.match(/[-\d,.]+/);
+  if (match) {
+    return parseFloat(match[0].replace(/,/g, ""));
+  }
+  return 0;
+}
+
+function formatKPIValue(value: number, sampleFormat: string): string {
+  const isPercentage = sampleFormat.includes("%");
+  const isCurrency = sampleFormat.includes("$");
+
+  if (isPercentage) {
+    return `${value.toFixed(1)}%`;
+  } else if (isCurrency) {
+    return `$${Math.abs(value).toLocaleString(undefined, {
+      maximumFractionDigits: 0,
+    })}`;
+  } else {
+    return value.toFixed(1);
+  }
 }
 
 // Initial empty data structure for KPIs
@@ -1282,13 +1367,21 @@ export default function KPIDashboard() {
           kpiDimensionColumns.selectedValues
         );
 
-        // Calculate consolidated KPIs if enabled
+        // Calculate consolidated KPIs by summing dimension values
         let consolidatedKPIs = {};
-        if (kpiDimensionColumns.includeConsolidated) {
-          consolidatedKPIs = calculateConsolidatedKPIs(
-            dataForDimensionColumns,
-            kpiDimensionColumns.dimensionType,
-            kpiDimensionColumns.selectedValues
+        if (
+          kpiDimensionColumns.selectedValues.some(
+            (v) => v.id === "__consolidated__"
+          )
+        ) {
+          const actualDimensionValues =
+            kpiDimensionColumns.selectedValues.filter(
+              (v) => v.id !== "__consolidated__"
+            );
+
+          consolidatedKPIs = calculateConsolidatedFromDimensions(
+            dimensionKPIsResult,
+            actualDimensionValues
           );
         }
 

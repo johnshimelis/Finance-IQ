@@ -39,7 +39,6 @@ export interface DimensionColumnConfig {
     id: string;
     name: string;
   }[];
-  includeConsolidated: boolean;
 }
 
 export interface TableColumnSelections {
@@ -201,7 +200,6 @@ const getDefaultColumnSelections = (): {
     dimensionColumns: {
       dimensionType: null,
       selectedValues: [],
-      includeConsolidated: false,
     },
   },
   balanceSheet: {
@@ -215,7 +213,6 @@ const getDefaultColumnSelections = (): {
     dimensionColumns: {
       dimensionType: null,
       selectedValues: [],
-      includeConsolidated: false,
     },
   },
   cashFlow: {
@@ -229,7 +226,6 @@ const getDefaultColumnSelections = (): {
     dimensionColumns: {
       dimensionType: null,
       selectedValues: [],
-      includeConsolidated: false,
     },
   },
   kpiDashboard: {
@@ -242,7 +238,6 @@ const getDefaultColumnSelections = (): {
     dimensionColumns: {
       dimensionType: null,
       selectedValues: [],
-      includeConsolidated: false,
     },
   },
   profitability: {
@@ -255,7 +250,6 @@ const getDefaultColumnSelections = (): {
     dimensionColumns: {
       dimensionType: null,
       selectedValues: [],
-      includeConsolidated: false,
     },
   },
 });
@@ -583,7 +577,6 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
             dimensionColumns: {
               dimensionType: null,
               selectedValues: [],
-              includeConsolidated: false,
             },
           };
         });
