@@ -17,10 +17,7 @@ import { FeedbackButton } from "@/components/ui/feedback-button";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { useDateContext } from "@/app/context/DateContext";
 import DateSyncIndicator from "@/app/components/DateSyncIndicator";
-import {
-  AnalysisFilterProvider,
-  useAnalysisFilter,
-} from "../board/contexts/AnalysisFilterContext";
+import { useAnalysisFilter } from "../board/contexts/AnalysisFilterContext";
 import DataFiltersDropdown from "../board/components/DataFiltersDropdown";
 
 // Main component that uses the filter context
@@ -1453,13 +1450,4 @@ const FinancialsContent = () => {
   );
 };
 
-// Main component wrapped with filter provider
-const Financials = () => {
-  return (
-    <AnalysisFilterProvider>
-      <FinancialsContent />
-    </AnalysisFilterProvider>
-  );
-};
-
-export default Financials;
+export default FinancialsContent;
