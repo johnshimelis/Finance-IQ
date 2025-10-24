@@ -53,16 +53,20 @@ export function ProfitabilitySection({
           {/* Show dimension columns headers */}
           {dimensionColumns && dimensionColumns.selectedValues.length > 0 ? (
             <div className="ml-auto flex gap-4 min-w-0">
-              {dimensionColumns.selectedValues.map((item) => (
-                <div
-                  key={item.id}
-                  className="w-32 text-center text-xs font-medium flex-shrink-0"
-                >
-                  {item.name}
-                </div>
-              ))}
+              {dimensionColumns.selectedValues
+                .filter((item) => item.id !== "__consolidated__")
+                .map((item) => (
+                  <div
+                    key={item.id}
+                    className="w-32 text-center text-xs font-medium flex-shrink-0"
+                  >
+                    {item.name}
+                  </div>
+                ))}
               {/* Show consolidated column header when enabled */}
-              {dimensionColumns.includeConsolidated && (
+              {dimensionColumns.selectedValues.some(
+                (v) => v.id === "__consolidated__"
+              ) && (
                 <div className="w-32 text-center text-xs font-medium flex-shrink-0">
                   Consolidated
                 </div>
@@ -113,26 +117,30 @@ export function ProfitabilitySection({
             {/* Dimension column values */}
             {dimensionColumns && dimensionColumns.selectedValues.length > 0 ? (
               <div className="ml-auto flex gap-4 min-w-0">
-                {dimensionColumns.selectedValues.map((dimValue) => {
-                  const dimensionData =
-                    dimensionKPIs[dimValue.name]?.profitability;
-                  const kpiData = Array.isArray(dimensionData)
-                    ? dimensionData.find((kpi) => kpi.name === item.name)
-                    : null;
+                {dimensionColumns.selectedValues
+                  .filter((dimValue) => dimValue.id !== "__consolidated__")
+                  .map((dimValue) => {
+                    const dimensionData =
+                      dimensionKPIs[dimValue.name]?.profitability;
+                    const kpiData = Array.isArray(dimensionData)
+                      ? dimensionData.find((kpi) => kpi.name === item.name)
+                      : null;
 
-                  return (
-                    <div
-                      key={dimValue.id}
-                      className="w-32 text-center flex-shrink-0"
-                    >
-                      <span className="font-medium text-lg">
-                        {kpiData?.result || "—"}
-                      </span>
-                    </div>
-                  );
-                })}
+                    return (
+                      <div
+                        key={dimValue.id}
+                        className="w-32 text-center flex-shrink-0"
+                      >
+                        <span className="font-medium text-lg">
+                          {kpiData?.result || "—"}
+                        </span>
+                      </div>
+                    );
+                  })}
                 {/* Show consolidated column data when enabled */}
-                {dimensionColumns.includeConsolidated && (
+                {dimensionColumns.selectedValues.some(
+                  (v) => v.id === "__consolidated__"
+                ) && (
                   <div className="w-32 text-center flex-shrink-0">
                     <span className="font-medium text-lg">
                       {consolidatedKPIs?.profitability?.find(

@@ -347,9 +347,6 @@ export default function BalanceSheetSection({
               data.filterInfo.dimensionColumns.dimensionType || null,
             selectedValues:
               data.filterInfo.dimensionColumns.selectedValues || [],
-            includeConsolidated:
-              (data.filterInfo.dimensionColumns as any)?.includeConsolidated ||
-              false,
           }
         : undefined;
 
@@ -362,9 +359,6 @@ export default function BalanceSheetSection({
       ? {
           dimensionType: data.filterInfo.dimensionColumns.dimensionType || null,
           selectedValues: data.filterInfo.dimensionColumns.selectedValues || [],
-          includeConsolidated:
-            (data.filterInfo.dimensionColumns as any)?.includeConsolidated ||
-            false,
         }
       : undefined;
   const hasDimensionColumnsActive = dimensionConfig
@@ -716,17 +710,19 @@ export default function BalanceSheetSection({
                 )}
                 {/* Show dimension columns when active */}
                 {hasDimensionColumnsActive &&
-                  dimensionConfig?.selectedValues?.map((item) => (
-                    <th
-                      key={item.id}
-                      className="px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide"
-                    >
-                      {item.name}
-                    </th>
-                  ))}
+                  dimensionConfig?.selectedValues
+                    ?.filter((item) => item.id !== "__consolidated__")
+                    .map((item) => (
+                      <th
+                        key={item.id}
+                        className="px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide"
+                      >
+                        {item.name}
+                      </th>
+                    ))}
                 {/* Show consolidated column when enabled */}
                 {hasDimensionColumnsActive &&
-                  dimensionConfig?.includeConsolidated && (
+                  hasConsolidated(dimensionConfig) && (
                     <th className="px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide">
                       Consolidated
                     </th>
@@ -964,28 +960,30 @@ export default function BalanceSheetSection({
                     )}
                     {/* Show dimension columns when active */}
                     {hasDimensionColumnsActive &&
-                      dimensionConfig?.selectedValues?.map((item) => (
-                        <td
-                          key={item.id}
-                          className="px-4 py-2 text-right font-mono text-sm min-w-0"
-                        >
-                          <span
-                            className={
-                              r.isTotal || r.isNetTotal ? "font-semibold" : ""
-                            }
+                      dimensionConfig?.selectedValues
+                        ?.filter((item) => item.id !== "__consolidated__")
+                        .map((item) => (
+                          <td
+                            key={item.id}
+                            className="px-4 py-2 text-right font-mono text-sm min-w-0"
                           >
-                            {r.dimensionAmounts?.[item.name] !== undefined
-                              ? formatCurrency(
-                                  r.dimensionAmounts[item.name],
-                                  "USD"
-                                )
-                              : "$0"}
-                          </span>
-                        </td>
-                      ))}
+                            <span
+                              className={
+                                r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                              }
+                            >
+                              {r.dimensionAmounts?.[item.name] !== undefined
+                                ? formatCurrency(
+                                    r.dimensionAmounts[item.name],
+                                    "USD"
+                                  )
+                                : "$0"}
+                            </span>
+                          </td>
+                        ))}
                     {/* Show consolidated column when enabled */}
                     {hasDimensionColumnsActive &&
-                      dimensionConfig?.includeConsolidated && (
+                      hasConsolidated(dimensionConfig) && (
                         <td className="px-4 py-2 text-right font-mono text-sm min-w-0">
                           <span
                             className={
@@ -1008,6 +1006,13 @@ export default function BalanceSheetSection({
     </div>
   );
 }
+
+// Helper function to check if consolidated is selected
+const hasConsolidated = (config: any) => {
+  return config?.selectedValues?.some(
+    (val: any) => val.id === "__consolidated__"
+  );
+};
 
 function buildRows(
   items: any[],
@@ -1233,7 +1238,7 @@ function buildRows(
 
       // Calculate consolidated amount if enabled
       const consolidatedAmount =
-        dimensionConfig?.includeConsolidated && dimensionAmounts
+        hasConsolidated(dimensionConfig) && dimensionAmounts
           ? Object.values(dimensionAmounts).reduce(
               (sum, amt) => sum + (amt || 0),
               0
@@ -1377,7 +1382,7 @@ function buildRows(
 
         // Calculate consolidated amount if enabled
         const consolidatedAmount =
-          dimensionConfig?.includeConsolidated && dimensionAmounts
+          hasConsolidated(dimensionConfig) && dimensionAmounts
             ? Object.values(dimensionAmounts).reduce(
                 (sum, amt) => sum + (amt || 0),
                 0
@@ -1561,7 +1566,7 @@ function buildRows(
 
         // Calculate consolidated amount if enabled
         const consolidatedAmount =
-          dimensionConfig?.includeConsolidated && dimensionAmounts
+          hasConsolidated(dimensionConfig) && dimensionAmounts
             ? Object.values(dimensionAmounts).reduce(
                 (sum, amt) => sum + (amt || 0),
                 0
@@ -1678,7 +1683,7 @@ function buildRows(
 
         // Calculate consolidated amount if enabled
         const consolidatedAmount =
-          dimensionConfig?.includeConsolidated && dimensionAmounts
+          hasConsolidated(dimensionConfig) && dimensionAmounts
             ? Object.values(dimensionAmounts).reduce(
                 (sum, amt) => sum + (amt || 0),
                 0
@@ -1849,7 +1854,7 @@ function buildRows(
 
         // Calculate consolidated amount if enabled
         const consolidatedAmount =
-          dimensionConfig?.includeConsolidated && dimensionAmounts
+          hasConsolidated(dimensionConfig) && dimensionAmounts
             ? Object.values(dimensionAmounts).reduce(
                 (sum, amt) => sum + (amt || 0),
                 0
@@ -1967,16 +1972,37 @@ function buildRows(
         const aggregated = aggregateDimensionAmounts(
           rows[idx].section || sectionId
         );
-        const consolidatedAmount = dimensionConfig.includeConsolidated
-          ? aggregateConsolidatedAmounts(rows[idx].section || sectionId)
-          : undefined;
         rows[idx] = {
           ...rows[idx],
           dimensionAmounts: aggregated,
-          consolidatedAmount,
         };
       }
     });
+  }
+
+  // After all rows are built, calculate consolidated amounts
+  if (dimensionConfig && hasConsolidated(dimensionConfig)) {
+    const actualDimensionValues = dimensionConfig.selectedValues.filter(
+      (v) => v.id !== "__consolidated__"
+    );
+
+    const updatedRows = rows.map((row) => {
+      if (row.dimensionAmounts) {
+        // Sum all actual dimension column values for this row
+        const consolidatedAmount = actualDimensionValues.reduce((sum, dim) => {
+          const value = row.dimensionAmounts?.[dim.name] || 0;
+          return sum + value;
+        }, 0);
+
+        return {
+          ...row,
+          consolidatedAmount,
+        };
+      }
+      return row;
+    });
+
+    return updatedRows;
   }
 
   return rows;

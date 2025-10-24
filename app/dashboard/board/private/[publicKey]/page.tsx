@@ -61,6 +61,7 @@ export default function PublicBoardPage() {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [shouldLoadBoard, setShouldLoadBoard] = useState(false);
   const [initialFilter, setInitialFilter] = useState<any>(null);
+  const [initialFilters, setInitialFilters] = useState<any>({});
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   // Handle navigation to ensure proper provider context
@@ -239,15 +240,29 @@ export default function PublicBoardPage() {
         const board = result.data.board;
         setBoardData(board);
 
-        // Set initial filter if dashboard has filter configuration
-        if (board.board_config?.selectedValues) {
-          setInitialFilter({
+        // Set initial filters - prioritize new filters format, fallback to legacy
+        if (board.filters && Object.keys(board.filters).length > 0) {
+          // New multiple filters format
+          setInitialFilters(board.filters);
+          setInitialFilter(null); // Clear legacy filter
+        } else if (board.board_config?.selectedValues) {
+          // Legacy format - convert to new format
+          const legacyFilter = {
             type: board.category,
             selectedValues: board.board_config.selectedValues,
-          });
+          };
+          const convertedFilters = {
+            [`${board.category}-filter`]: {
+              id: `${board.category}-filter`,
+              type: board.category,
+              selectedValues: board.board_config.selectedValues,
+            },
+          };
+          setInitialFilters(convertedFilters);
+          setInitialFilter(legacyFilter); // Keep for backward compatibility
         } else if (board.board_config?.selectedValue) {
-          // Convert single value to array for backward compatibility
-          setInitialFilter({
+          // Legacy single value format - convert to new format
+          const legacyFilter = {
             type: board.category,
             selectedValues: [
               {
@@ -255,7 +270,25 @@ export default function PublicBoardPage() {
                 name: board.board_config.selectedValueName || "Unknown",
               },
             ],
-          });
+          };
+          const convertedFilters = {
+            [`${board.category}-filter`]: {
+              id: `${board.category}-filter`,
+              type: board.category,
+              selectedValues: [
+                {
+                  id: board.board_config.selectedValue,
+                  name: board.board_config.selectedValueName || "Unknown",
+                },
+              ],
+            },
+          };
+          setInitialFilters(convertedFilters);
+          setInitialFilter(legacyFilter); // Keep for backward compatibility
+        } else {
+          // No filters
+          setInitialFilters({});
+          setInitialFilter(null);
         }
       } catch (error) {
         console.error("Error loading public board:", error);
@@ -398,7 +431,10 @@ export default function PublicBoardPage() {
 
         {/* Private Board Content */}
         <div className="bg-card rounded-lg shadow-sm border border-border">
-          <DashboardFilterProvider initialFilter={initialFilter}>
+          <DashboardFilterProvider
+            initialFilter={initialFilter}
+            initialFilters={initialFilters}
+          >
             <div className="relative h-full">
               {/* Board Content - Full Width */}
               <div className="w-full h-full">
