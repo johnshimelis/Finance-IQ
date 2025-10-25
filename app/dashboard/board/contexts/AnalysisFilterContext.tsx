@@ -259,8 +259,19 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
   initialFilter = null,
   initialColumns,
 }) => {
-  // Multiple filters state
-  const [filters, setFilters] = useState<FilterGroup>({});
+  // Load filters from localStorage on mount
+  const [filters, setFilters] = useState<FilterGroup>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('analysisFilters');
+        return saved ? JSON.parse(saved) : {};
+      } catch (error) {
+        console.error('Error loading filters from localStorage:', error);
+        return {};
+      }
+    }
+    return {};
+  });
 
   // Legacy single filter state (for backward compatibility)
   const [currentFilter, setCurrentFilter] = useState<AnalysisFilter | null>(
@@ -270,6 +281,73 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
   const [columnSelections, setColumnSelections] = useState(
     () => initialColumns || getDefaultColumnSelections()
   );
+
+  // Save filters to localStorage whenever they change
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('analysisFilters', JSON.stringify(filters));
+        console.log('💾 Saved filters to localStorage:', filters);
+        
+        // Dispatch custom event to notify other components
+        window.dispatchEvent(new CustomEvent('analysisFiltersChanged', { detail: filters }));
+      } catch (error) {
+        console.error('Error saving filters to localStorage:', error);
+      }
+    }
+  }, [filters]);
+  
+  // Reload filters from localStorage when page becomes visible or on focus
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    
+    const reloadFilters = () => {
+      try {
+        const saved = localStorage.getItem('analysisFilters');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          // Only update if different from current state
+          if (JSON.stringify(parsed) !== JSON.stringify(filters)) {
+            console.log('🔄 Reloading filters from localStorage:', parsed);
+            setFilters(parsed);
+          }
+        }
+      } catch (error) {
+        console.error('Error reloading filters from localStorage:', error);
+      }
+    };
+    
+    // Reload on visibility change (when tab becomes visible)
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        console.log('👁️ Page visible, checking for filter updates...');
+        reloadFilters();
+      }
+    };
+    
+    // Reload on window focus
+    const handleFocus = () => {
+      console.log('🎯 Window focused, checking for filter updates...');
+      reloadFilters();
+    };
+    
+    // Listen for custom event from other components/pages
+    const handleCustomEvent = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      console.log('📡 Received filter change event:', customEvent.detail);
+      reloadFilters();
+    };
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleFocus);
+    window.addEventListener('analysisFiltersChanged', handleCustomEvent);
+    
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('analysisFiltersChanged', handleCustomEvent);
+    };
+  }, [filters]);
 
   // Multiple filters management
   const addFilter = useCallback((filter: AnalysisFilter) => {
@@ -302,6 +380,9 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
 
   const clearAllFilters = useCallback(() => {
     setFilters({});
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('analysisFilters');
+    }
   }, []);
 
   const clearFilter = useCallback(() => {

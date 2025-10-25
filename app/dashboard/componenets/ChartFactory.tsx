@@ -1150,7 +1150,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
       },
       context: 'Operational efficiency metrics'
     });
-  }
+  
 
   // Expenses analysis detection with confidence scoring
   const expensesKeywords = ['expenses', 'costs', 'operating expenses', 'expense ratio', 'cost analysis', 'expense breakdown'];
@@ -1436,7 +1436,7 @@ export const detectChartsFromContent = (content: string): ChartRequest[] => {
       context: 'Advanced profitability analysis'
     });
   }
-  0914142835 
+   
 
   // Dashboard Components detection
   const dashboardKeywords = ['metrics group', 'future outlook', 'outlook', 'projections', 'forecast'];
@@ -1578,4 +1578,4 @@ export const extractDashboardRequests = (functionCalls: any[]): DashboardRequest
     }));
 };
 
-*/
+

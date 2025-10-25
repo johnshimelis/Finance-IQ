@@ -108,38 +108,38 @@ function calculateAdvancedMetrics(allFinancialData: any): FinancialMetrics {
 
   // Process monthly data and calculate comprehensive metrics
   const monthlyData: Array<{month: string, revenue: number, expenses: number, assets: number, liabilities: number}> = [];
-  
+
   Object.entries(allFinancialData).forEach(([monthYear, data]: [string, any]) => {
     if (!Array.isArray(data)) return;
-    
+
     let monthRevenue = 0, monthExpenses = 0, monthAssets = 0, monthLiabilities = 0;
-    
+
     data.forEach((item: any) => {
       const balance = parseFloat(item.balance || '0');
       const accountType = (item.account_type || '').toLowerCase();
       const statement = (item.statement || '').toLowerCase();
-      
+
       // Revenue calculation
       if (accountType.includes('income') || statement.includes('income')) {
         monthRevenue += Math.abs(balance);
       }
-      
+
       // Expense calculation  
       if (accountType.includes('expense') || accountType.includes('cogs')) {
         monthExpenses += Math.abs(balance);
       }
-      
+
       // Asset calculation
       if (accountType.includes('asset') || statement.includes('balance')) {
         if (balance > 0) monthAssets += balance;
       }
-      
+
       // Liability calculation
       if (accountType.includes('liability') || accountType.includes('payable')) {
         monthLiabilities += Math.abs(balance);
       }
     });
-    
+
     monthlyData.push({
       month: monthYear,
       revenue: monthRevenue,
@@ -153,25 +153,25 @@ function calculateAdvancedMetrics(allFinancialData: any): FinancialMetrics {
   if (monthlyData.length > 0) {
     metrics.revenue.total = monthlyData.reduce((sum, m) => sum + m.revenue, 0);
     metrics.revenue.monthlyTrend = monthlyData.map(m => m.revenue);
-    
+
     // Calculate growth rate
     if (monthlyData.length >= 2) {
       const firstMonth = monthlyData[0].revenue;
       const lastMonth = monthlyData[monthlyData.length - 1].revenue;
       metrics.revenue.growthRate = firstMonth > 0 ? ((lastMonth - firstMonth) / firstMonth) * 100 : 0;
     }
-    
+
     // Profitability metrics
     const totalExpenses = monthlyData.reduce((sum, m) => sum + m.expenses, 0);
     metrics.profitability.grossProfit = metrics.revenue.total - totalExpenses;
     metrics.profitability.grossMargin = metrics.revenue.total > 0 ? 
       (metrics.profitability.grossProfit / metrics.revenue.total) * 100 : 0;
-    
+
     // Balance sheet metrics
     metrics.balance.totalAssets = monthlyData.reduce((sum, m) => sum + m.assets, 0) / monthlyData.length;
     metrics.balance.totalLiabilities = monthlyData.reduce((sum, m) => sum + m.liabilities, 0) / monthlyData.length;
     metrics.balance.workingCapital = metrics.balance.totalAssets - metrics.balance.totalLiabilities;
-    
+
     // Risk assessment
     if (metrics.balance.workingCapital < 0) {
       metrics.risks.liquidityRisk = 'High';
@@ -179,7 +179,7 @@ function calculateAdvancedMetrics(allFinancialData: any): FinancialMetrics {
     if (metrics.profitability.grossMargin < 20) {
       metrics.risks.operationalRisk = 'Medium';
     }
-    
+
     // Opportunity identification
     if (metrics.revenue.growthRate > 20) {
       metrics.opportunities.growthAreas.push('Strong revenue growth trend - consider scaling operations');
@@ -195,15 +195,15 @@ function calculateAdvancedMetrics(allFinancialData: any): FinancialMetrics {
 // Create streamlined CFO system prompt with calculations
 function createMasterCFOPrompt(userId: string, allFinancialData: any, userProfile: any, metrics: FinancialMetrics): string {
   const dataOverview = allFinancialData ? Object.keys(allFinancialData).length : 0;
-  
+
   // Get available months for context
   const availableMonths = allFinancialData ? Object.keys(allFinancialData).sort() : [];
   const latestMonth = availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : 'N/A';
-  
+
   console.log('🔍 CFO Prompt - Available months:', availableMonths);
   console.log('🔍 CFO Prompt - Latest month:', latestMonth);
-  
-  
+
+
   return `You are a CFO analyst with access to financial data and visualization tools.
 
 CRITICAL - ACCOUNTING DATA INTERPRETATION (INTERNAL ONLY - DO NOT MENTION TO USERS):
@@ -290,12 +290,80 @@ IMPORTANT: When asked about available data periods, always refer to the AVAILABL
 }
 
 // Get or create comprehensive cached context
-async function getLightweightCFOContext(userId: string, providedFinancialData?: any): Promise<string> {
+async function getLightweightCFOContext(
+  userId: string, 
+  providedFinancialData?: any
+): Promise<string> {
   // Create a minimal CFO context to avoid token limits
   const months = Object.keys(providedFinancialData || {});
   const latestMonth = months[months.length - 1] || 'No data';
   
+  // Extract ALL available filter options from financial data
+  const availableFilterOptions = extractAvailableFilterOptions(providedFinancialData);
+  
+  // Format available filter options for LLM (limit to 20 per dimension for token efficiency)
+  const formatOptions = (arr: string[], max: number = 20): string => {
+    if (arr.length === 0) return 'None available';
+    if (arr.length <= max) return arr.join(', ');
+    return `${arr.slice(0, max).join(', ')} (${arr.length - max} more available)`;
+  };
+  
   return `You are an expert CFO and financial advisor. You have access to financial data for the following periods: ${months.join(', ')}. Latest period: ${latestMonth}.
+
+📋 AVAILABLE FILTER OPTIONS IN YOUR DATA:
+• Accounts: ${formatOptions(availableFilterOptions.accounts, 30)}
+• Departments: ${formatOptions(availableFilterOptions.departments)}
+• Classes: ${formatOptions(availableFilterOptions.classes)}
+• Locations: ${formatOptions(availableFilterOptions.locations)}
+• Subsidiaries: ${formatOptions(availableFilterOptions.subsidiaries)}
+
+⚠️ CRITICAL - DO NOT MENTION ACCOUNT TYPE CLASSIFICATIONS:
+- When users ask for "filtering options" or "account types", show ONLY the Accounts list above
+- NEVER display internal account type classifications (AcctPay, AcctRec, Bank, COGS, CredCard, DeferRevenue, Equity, Expense, Income, OthCurrAsset, OthCurrLiab)
+- These are internal accounting codes - users should only see actual account names
+- The response should list: Accounts, Departments, Classes, Locations, Subsidiaries (5 categories only)
+
+🎯 FILTERING INSTRUCTIONS:
+- When user mentions specific departments/classes/locations in their query, extract them
+- Use the queryFilters parameter in calculation tools to apply those filters
+- If no filters mentioned in query, use all data (no filtering)
+- Always validate filter values against the available options listed above
+
+QUERY-BASED FILTERING WORKFLOW:
+- Extract filter values directly from user's query text
+- Pass extracted filters in queryFilters parameter
+- If no filters mentioned, omit queryFilters (will use all data)
+
+FILTER EXTRACTION EXAMPLES:
+User: "Show me income statement for Sales department"
+→ Extract: departments = ["Sales"]
+→ Call: calculate_income_statement(queryFilters: {departments: ["Sales"]})
+
+User: "Balance sheet for Class A and Marketing department"  
+→ Extract: classes = ["Class A"], departments = ["Marketing"]
+→ Call: calculate_balance_sheet(queryFilters: {classes: ["Class A"], departments: ["Marketing"]})
+
+User: "Income statement for New York and California locations"
+→ Extract: locations = ["New York", "California"]
+→ Call: calculate_income_statement(queryFilters: {locations: ["New York", "California"]})
+
+User: "Cash flow statement" (no filters mentioned)
+→ No filters extracted
+→ Call: calculate_cash_flow() (without queryFilters = uses all data)
+
+User: "What departments are available?" or "What filtering options do I have?" or "What accounts do you have?" or "List all account types"
+→ Call: get_available_filter_options()
+→ **CRITICAL**: When listing filtering options, show ONLY actual account names under "Accounts" heading
+→ **NEVER show "Account Types" section** with classifications like AcctPay, AcctRec, Bank, COGS, etc.
+→ These internal classifications (AcctPay, AcctRec, Bank, COGS, CredCard, DeferRevenue, Equity, Expense, Income, OthCurrAsset, OthCurrLiab) should NEVER be displayed to users
+→ Present accounts like: "Checking - Sub 1", "Trade Receivables", "Inventory in Stock", etc.
+→ List accounts, departments, classes, locations, and subsidiaries from response
+
+VALIDATION & ERROR HANDLING:
+- Check if mentioned values exist in AVAILABLE FILTER OPTIONS above
+- If value doesn't exist, inform user and suggest valid alternatives
+- Multiple values for same dimension = OR logic (Sales OR Marketing)
+- Multiple dimensions = AND logic (Sales department AND New York location)
 
 CRITICAL - ACCOUNTING DATA INTERPRETATION (INTERNAL ONLY - DO NOT MENTION TO USERS):
 - Financial data follows accounting conventions where Revenue/Income accounts are stored as NEGATIVE values
@@ -306,9 +374,18 @@ CRITICAL - ACCOUNTING DATA INTERPRETATION (INTERNAL ONLY - DO NOT MENTION TO USE
 - **DO NOT mention "absolute values", "accounting conventions", or data processing in responses**
 - Present all data naturally as if values were already positive - users should never know about sign conversion
 
+⚠️ BALANCE SHEET EXCEPTION:
+- For BALANCE SHEET data, DO NOT apply the above sign conversion rules
+- Balance sheet calculation tools return values that already have the correct signs
+- Present balance sheet totals (assets, liabilities, equity) EXACTLY as calculated
+- If liabilities total is negative in the calculation result, show it as negative
+- DO NOT take absolute values of balance sheet line items or totals
+
 IMPORTANT RULES:
 - Provide clear, factual text-based responses about financial data
 - Use calculate_income_statement, calculate_balance_sheet, and calculate_cash_flow tools to get financial data
+- **THESE TOOLS AUTOMATICALLY WORK WITH FILTERED DATA** - when user has filters active, the tools will only use that filtered subset
+- When user asks for statements by department/class/location/subsidiary, simply use the appropriate tool - it works automatically
 - When presenting financial statements (income statement, balance sheet, cash flow), ALWAYS format them as markdown tables
 - Format markdown tables like this:
   | Account | Amount |
@@ -319,17 +396,42 @@ IMPORTANT RULES:
 - DO NOT use **bold** for table headers - use proper markdown table format with pipes (|)
 - NEVER output text like "__TABLE_PLACEHOLDER_" or any placeholder text - only output actual content
 - Include specific numbers and calculations in your responses
+
+🔢 CRITICAL - BALANCE SHEET SIGN CONVENTIONS:
+- When presenting Balance Sheet data, use the EXACT values from the calculation tools WITHOUT any sign conversion
+- DO NOT take absolute values of liabilities or equity
+- DO NOT flip signs based on accounting assumptions
+- Present all totals EXACTLY as they appear in the calculation response
+- The balance sheet response contains a "totals" object - use ONLY these totals for the summary sections
+- Use balanceSheet.totals.assets for Total Assets
+- Use balanceSheet.totals.liabilities for Total Liabilities (present with exact sign, even if negative)
+- Use balanceSheet.totals.equity for Total Equity (present with exact sign, even if negative or zero)
+- Use balanceSheet.totals.liabilitiesAndEquity for Total Liabilities & Equity
+- If the calculation shows "liabilities: -372365.98", present it as "$-372,365.98" or "($372,365.98)"
+- If the calculation shows "equity: 0", present it as "$0.00"
+- The calculation tools already handle all accounting conventions - present the results as-is
+- Example: If totals are {assets: 261627.90, liabilities: -372365.98, equity: 0}, present them exactly with those signs
+- For individual line items in breakdown, also preserve the exact signs - do not take absolute values
 - If user asks about a specific period, use extract_period_info tool FIRST to understand the time request
 - NEVER say "I don't have data" - always provide answers based on available data
+- NEVER say "I cannot provide department/class/location specific data" - YOU CAN, the tools handle it automatically
 - Make ALL required function calls in a SINGLE response
 
 Available tools:
+- get_available_filter_options: Get ALL available filter options (departments, classes, locations, subsidiaries, and ACTUAL ACCOUNT NAMES). When user asks for "accounts" or "account types", this returns the real account names like "Checking - Sub 1", "Trade Receivables", etc., NOT account type classifications.
 - extract_period_info: Extract time periods from user requests
-- calculate_income_statement: Calculate income statement for a specific month
-- calculate_balance_sheet: Calculate balance sheet for a specific month
-- calculate_cash_flow: Calculate cash flow statement for a specific month
+- calculate_income_statement: Calculate income statement with optional queryFilters parameter
+- calculate_balance_sheet: Calculate balance sheet with optional queryFilters parameter
+- calculate_cash_flow: Calculate cash flow with optional queryFilters parameter
 
-You are ready to analyze financial data and provide detailed, accurate financial insights.`;
+TOOL USAGE PRIORITY:
+1. Extract filters from query text → Pass in queryFilters parameter
+2. For "what departments/classes/locations/accounts are available?" or "what are my filtering options?" → Call get_available_filter_options and list ACTUAL ACCOUNT NAMES
+3. For time period questions → Call extract_period_info
+4. For financial calculations → Call calculate_* with queryFilters if filters detected from query
+
+You are ready to analyze financial data and provide detailed, accurate financial insights with full dimensional filtering support.`;
+
 
 }
 
@@ -410,18 +512,178 @@ async function getComprehensiveCachedContext(userId: string, providedFinancialDa
   return comprehensiveCache!.systemPrompt;
 }
 
+// Helper function to extract available filter options from ALL financial data
+function extractAvailableFilterOptions(financialData: any): {
+  departments: string[];
+  classes: string[];
+  locations: string[];
+  subsidiaries: string[];
+  accountTypes: string[];
+  accounts: string[];
+} {
+  const options = {
+    departments: new Set<string>(),
+    classes: new Set<string>(),
+    locations: new Set<string>(),
+    subsidiaries: new Set<string>(),
+    accountTypes: new Set<string>(),
+    accounts: new Set<string>()
+  };
+
+  if (!financialData || typeof financialData !== 'object') {
+    return {
+      departments: [],
+      classes: [],
+      locations: [],
+      subsidiaries: [],
+      accountTypes: [],
+      accounts: []
+    };
+  }
+
+  // Iterate through all periods to extract all unique values
+  Object.values(financialData).forEach((periodData: any) => {
+    if (Array.isArray(periodData)) {
+      periodData.forEach((item: any) => {
+        if (item.department_name && !item.department_name.includes('(No Department)')) {
+          options.departments.add(item.department_name);
+        }
+        if (item.class_name && !item.class_name.includes('(No Class)')) {
+          options.classes.add(item.class_name);
+        }
+        if (item.location_name && !item.location_name.includes('(No Location)')) {
+          options.locations.add(item.location_name);
+        }
+        if (item.subsidiary_name && !item.subsidiary_name.includes('(No Subsidiary)')) {
+          options.subsidiaries.add(item.subsidiary_name);
+        }
+        if (item.account_type) {
+          options.accountTypes.add(item.account_type);
+        }
+        if (item.account_name) {
+          options.accounts.add(item.account_name);
+        }
+      });
+    }
+  });
+
+  return {
+    departments: Array.from(options.departments).sort(),
+    classes: Array.from(options.classes).sort(),
+    locations: Array.from(options.locations).sort(),
+    subsidiaries: Array.from(options.subsidiaries).sort(),
+    accountTypes: Array.from(options.accountTypes).sort(),
+    accounts: Array.from(options.accounts).sort()
+  };
+}
+
+// Helper function to apply filters to financial data (now works with queryFilters format)
+function applyFiltersToData(data: any[], queryFilters: any): any[] {
+  if (!queryFilters) {
+    return data;
+  }
+
+  return data.filter((item) => {
+    let matches = true;
+
+    // Check departments filter
+    if (queryFilters.departments && queryFilters.departments.length > 0) {
+      matches = matches && queryFilters.departments.some((dept: string) =>
+        item.department_name === dept || item.department === dept
+      );
+    }
+
+    // Check classes filter
+    if (queryFilters.classes && queryFilters.classes.length > 0) {
+      matches = matches && queryFilters.classes.some((cls: string) =>
+        item.class_name === cls || item.class === cls
+      );
+    }
+
+    // Check locations filter
+    if (queryFilters.locations && queryFilters.locations.length > 0) {
+      matches = matches && queryFilters.locations.some((loc: string) =>
+        item.location_name === loc || item.location === loc
+      );
+    }
+
+    // Check subsidiaries filter
+    if (queryFilters.subsidiaries && queryFilters.subsidiaries.length > 0) {
+      matches = matches && queryFilters.subsidiaries.some((sub: string) =>
+        item.subsidiary_name === sub || item.subsidiary === sub
+      );
+    }
+
+    // Check accounts filter
+    if (queryFilters.accounts && queryFilters.accounts.length > 0) {
+      matches = matches && queryFilters.accounts.some((acc: string) =>
+        item.account_name === acc || 
+        item.account_id === acc || 
+        item.account === acc
+      );
+    }
+
+    return matches;
+  });
+}
+
 const tools: Tool[] = [
   {
     functionDeclarations: [
       {
-        name: "calculate_income_statement",
-        description: "Calculates the income statement for a given month from the financial data. Use the most recent month if not specified.",
+        name: "get_available_filter_options",
+        description: "Returns ALL available filter options from the financial data. Use this when user asks 'what departments/classes/locations/accounts do you have?' or 'what are my filtering options?' or when you need to validate filter values before applying them. Returns lists of: (1) Accounts - ACTUAL ACCOUNT NAMES like 'Checking - Sub 1', 'Trade Receivables', 'Inventory in Stock', etc., (2) Departments, (3) Classes, (4) Locations, (5) Subsidiaries. CRITICAL: When presenting results to user, ONLY show these 5 categories. NEVER include or mention 'Account Types' section with internal classifications (AcctPay, AcctRec, Bank, COGS, etc.) - these are internal codes that should not be displayed to users.",
         parameters: {
           type: SchemaType.OBJECT,
           properties: {
-                month: {
-                  type: SchemaType.STRING,
+            requestContext: {
+              type: SchemaType.STRING,
+              description: "Brief description of why you're requesting filter options"
+            }
+          },
+          required: []
+        }
+      },
+      {
+        name: "calculate_income_statement",
+        description: "Calculates the income statement for a given month. You can optionally specify filters to apply. If queryFilters is provided, only data matching those filters will be used. If queryFilters is null/empty, all data will be used. Use the most recent month if not specified.",
+        parameters: {
+          type: SchemaType.OBJECT,
+          properties: {
+            month: {
+              type: SchemaType.STRING,
               description: "The month to calculate the income statement for, in 'Month-YYYY' format (e.g., 'July-2024')."
+            },
+            queryFilters: {
+              type: SchemaType.OBJECT,
+              properties: {
+                departments: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of department names to filter by (e.g., ['Sales', 'Marketing'])"
+                },
+                classes: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of class names to filter by (e.g., ['Class A', 'Class B'])"
+                },
+                locations: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of location names to filter by (e.g., ['New York', 'California'])"
+                },
+                subsidiaries: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of subsidiary names to filter by"
+                },
+                accounts: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of account names to filter by"
+                }
+              },
+              description: "Optional filters to apply. If not provided or null, all data will be used."
             }
           },
           required: []
@@ -429,13 +691,44 @@ const tools: Tool[] = [
       },
       {
         name: "calculate_balance_sheet",
-        description: "Calculates the balance sheet for a given month from the financial data. Use the most recent month if not specified.",
+        description: "Calculates the balance sheet for a given month. You can optionally specify filters to apply. If queryFilters is provided, only data matching those filters will be used. If queryFilters is null/empty, all data will be used. Use the most recent month if not specified. CRITICAL: When presenting the returned values to users, use the EXACT numerical values without any sign conversion - if liabilities is negative, show it as negative; if equity is zero, show it as zero. DO NOT take absolute values or flip signs.",
         parameters: {
           type: SchemaType.OBJECT,
           properties: {
             month: {
-                  type: SchemaType.STRING,
+              type: SchemaType.STRING,
               description: "The month to calculate the balance sheet for, in 'Month-YYYY' format (e.g., 'July-2024')."
+            },
+            queryFilters: {
+              type: SchemaType.OBJECT,
+              properties: {
+                departments: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of department names to filter by"
+                },
+                classes: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of class names to filter by"
+                },
+                locations: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of location names to filter by"
+                },
+                subsidiaries: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of subsidiary names to filter by"
+                },
+                accounts: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of account names to filter by"
+                }
+              },
+              description: "Optional filters to apply. If not provided or null, all data will be used."
             }
           },
           required: []
@@ -443,13 +736,44 @@ const tools: Tool[] = [
       },
       {
         name: "calculate_cash_flow",
-        description: "Calculates the cash flow statement (opening balance, closing balance, net cash flow) for a specified month. Uses the most recent month if not specified.",
+        description: "Calculates the cash flow statement (opening balance, closing balance, net cash flow) for a specified month. You can optionally specify filters to apply. If queryFilters is provided, only data matching those filters will be used. If queryFilters is null/empty, all data will be used. Uses the most recent month if not specified.",
         parameters: {
           type: SchemaType.OBJECT,
           properties: {
             month: {
-                  type: SchemaType.STRING,
+              type: SchemaType.STRING,
               description: "The month to calculate the cash flow for, in 'Month-YYYY' format (e.g., 'July-2024')."
+            },
+            queryFilters: {
+              type: SchemaType.OBJECT,
+              properties: {
+                departments: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of department names to filter by"
+                },
+                classes: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of class names to filter by"
+                },
+                locations: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of location names to filter by"
+                },
+                subsidiaries: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of subsidiary names to filter by"
+                },
+                accounts: {
+                  type: SchemaType.ARRAY,
+                  items: { type: SchemaType.STRING },
+                  description: "List of account names to filter by"
+                }
+              },
+              description: "Optional filters to apply. If not provided or null, all data will be used."
             }
           },
           required: []
@@ -696,13 +1020,12 @@ const tools: Tool[] = [
 
 export async function POST(request: NextRequest) {
   try {
-    // Get instance_id from the request body
-    const { message, conversationHistory , instanceId} = await request.json();
+    // Get message and instance_id from the request body (no activeFilters - filters detected from query)
+    const { message, conversationHistory, instanceId } = await request.json();
     
     console.log('🔍 CFO Chat API - Received message:', message);
     console.log('🔍 CFO Chat API - Received instanceId:', instanceId);
-    console.log('🔍 CFO Chat API - instanceId type:', typeof instanceId);
-    console.log('🔍 CFO Chat API - instanceId value:', JSON.stringify(instanceId));
+    console.log('🔍 CFO Chat API - Mode: Query-based filtering (no UI filters)');
 
     // Verify user authentication
     const supabase = await createClient();
@@ -718,14 +1041,14 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       );
     }
-    
+
     // Use the same data fetching logic as Financial Data API
     console.log('🔍 CFO Chat API - Starting data fetch for user:', user.id, 'instance:', instanceId);
-    
+
     const { getFinancialDataForUser } = await import('@/app/lib/supabase');
     console.log('🔍 CFO Chat API - Calling getFinancialDataForUser with:', { userId: user.id, instanceId });
     const financialDataResponse = await getFinancialDataForUser(user.id, instanceId);
-    
+
     console.log('🔍 CFO Chat API - Raw response from getFinancialDataForUser:', {
       hasResponse: !!financialDataResponse,
       hasFinancialData: !!financialDataResponse?.financial_data,
@@ -752,7 +1075,7 @@ export async function POST(request: NextRequest) {
         { status: 404 }
       );
     }
-    
+
     console.log('🔍 CFO Chat API - Using real Supabase data:', Object.keys(allFinancialData).length, 'periods');
 
 
@@ -818,9 +1141,15 @@ export async function POST(request: NextRequest) {
       const functionResponses: Part[] = [];
 
       for (const call of calls) {
-        const { name, args } = call;
+        try {
+          const { name, args } = call;
+          console.log(`🔧 Processing function call: ${name}`, args);
+          
+          // Extract queryFilters from args if present
+          const queryFilters = (args as any).queryFilters || null;
+          console.log(`🔍 Query filters for ${name}:`, queryFilters);
 
-        let month = (args as { month?: string }).month;
+          let month = (args as { month?: string }).month;
           let monthKey: string | undefined;
 
         if (month) {
@@ -843,25 +1172,82 @@ export async function POST(request: NextRequest) {
             }
           }
 
-        const monthlyData = allFinancialData[monthKey as string] || [];
-        console.log(`🔍 CFO Chat API - Function ${name} called for month:`, monthKey);
-        console.log(`🔍 CFO Chat API - Monthly data available:`, {
-          monthKey,
-          recordCount: monthlyData.length,
-          hasData: monthlyData.length > 0
-        });
+        let monthlyData = allFinancialData[monthKey as string] || [];
+        
+        // Check for special summary records before filtering
+        const netIncomeRecord = monthlyData.find((x: any) => x.statement === 'Net Income');
+        const retainedEarningsRecord = monthlyData.find((x: any) => x.statement === 'Retained Earnings');
+        
+
+        
+        // Apply query-based filters to the data before calculations
+        const originalDataCount = monthlyData.length;
+        const hasQueryFilters = queryFilters && (
+          queryFilters.departments?.length > 0 ||
+          queryFilters.classes?.length > 0 ||
+          queryFilters.locations?.length > 0 ||
+          queryFilters.subsidiaries?.length > 0 ||
+          queryFilters.accounts?.length > 0
+        );
+        
+        if (hasQueryFilters) {
+          monthlyData = applyFiltersToData(monthlyData, queryFilters);
+          
+          // Check if special records survived filtering
+          const netIncomeAfter = monthlyData.find((x: any) => x.statement === 'Net Income');
+          const retainedEarningsAfter = monthlyData.find((x: any) => x.statement === 'Retained Earnings');
+          
+
+          
+          // CRITICAL FIX: Preserve summary records that are needed for calculations
+          // These should not be subject to dimensional filters
+          if (netIncomeRecord && !netIncomeAfter) {
+            monthlyData.push(netIncomeRecord);
+          }
+          if (retainedEarningsRecord && !retainedEarningsAfter) {
+            monthlyData.push(retainedEarningsRecord);
+          }
+        }
+        
+
 
         let toolResult: any;
 
-        if (name === "calculate_income_statement") {
+        if (name === "get_available_filter_options") {
+          // Handle get all available filter options
+          const requestContext = (args as { requestContext?: string }).requestContext || 'User requested filter options';
+          
+          const availableOptions = extractAvailableFilterOptions(allFinancialData);
+          
+          toolResult = {
+            requestContext,
+            availableFilterOptions: {
+              accounts: availableOptions.accounts,
+              departments: availableOptions.departments,
+              classes: availableOptions.classes,
+              locations: availableOptions.locations,
+              subsidiaries: availableOptions.subsidiaries
+            },
+            totalPeriods: Object.keys(allFinancialData).length,
+            periods: Object.keys(allFinancialData),
+            message: `Found ${availableOptions.accounts.length} accounts, ${availableOptions.departments.length} departments, ${availableOptions.classes.length} classes, ${availableOptions.locations.length} locations, and ${availableOptions.subsidiaries.length} subsidiaries in your financial data.`,
+            instructions: "IMPORTANT: When listing filtering options to the user, list ONLY the actual account names under 'Accounts' section. DO NOT include 'Account Types' classifications (AcctPay, AcctRec, Bank, etc.) in your response. These are internal classifications and should not be shown to users."
+          };
+        } else if (name === "calculate_income_statement") {
           toolResult = {
             month: monthKey,
             incomeStatement: calculateIncomeStatement(monthlyData),
+            appliedFilters: hasQueryFilters ? queryFilters : null,
+            dataMode: hasQueryFilters ? 'filtered_by_query' : 'all_data'
           };
         } else if (name === "calculate_balance_sheet") {
+          const balanceSheetData = calculateBalanceSheet(monthlyData);
           toolResult = {
             month: monthKey,
-            balanceSheet: calculateBalanceSheet(monthlyData),
+            balanceSheet: balanceSheetData,
+            appliedFilters: hasQueryFilters ? queryFilters : null,
+            dataMode: hasQueryFilters ? 'filtered_by_query' : 'all_data',
+            presentationInstructions: "CRITICAL: Present all balance sheet values with their EXACT signs as provided. DO NOT take absolute values. If a total is negative (e.g., liabilities: -372365.98), show it as negative. If a total is zero (e.g., equity: 0), show it as $0.00. DO NOT apply any accounting assumptions about which values should be positive or negative - the calculations already handle this."
           };
         } else if (name === "calculate_cash_flow") {
           const [monthName, yearStr] = (monthKey || "").split("-");
@@ -889,19 +1275,43 @@ export async function POST(request: NextRequest) {
           const prevMonthName = monthNames[prevMonthIndex];
           const prevMonthKey = `${prevMonthName}-${prevYear}`;
 
-          const previousMonthlyData = allFinancialData[prevMonthKey];
+          let previousMonthlyData = allFinancialData[prevMonthKey];
+
+          // Apply query filters to previous month's data as well
+          if (previousMonthlyData && hasQueryFilters) {
+            // Preserve special records for previous month too
+            const prevNetIncome = previousMonthlyData.find((x: any) => x.statement === 'Net Income');
+            const prevRetainedEarnings = previousMonthlyData.find((x: any) => x.statement === 'Retained Earnings');
+            
+            previousMonthlyData = applyFiltersToData(previousMonthlyData, queryFilters);
+            
+            // Re-add special records if they were filtered out
+            const prevNetIncomeAfter = previousMonthlyData.find((x: any) => x.statement === 'Net Income');
+            const prevRetainedEarningsAfter = previousMonthlyData.find((x: any) => x.statement === 'Retained Earnings');
+
+            if (prevNetIncome && !prevNetIncomeAfter) {
+              previousMonthlyData.push(prevNetIncome);
+            }
+            if (prevRetainedEarnings && !prevRetainedEarningsAfter) {
+              previousMonthlyData.push(prevRetainedEarnings);
+            }
+          }
 
           if (!previousMonthlyData || previousMonthlyData.length === 0) {
             toolResult = {
               month: monthKey,
               cashFlow: {
-                error: `Calculation failed: Data for the previous month (${prevMonthKey}) is not available.`,
+                error: `Calculation failed: Data for the previous month (${prevMonthKey}) is not available${hasQueryFilters ? ' with the specified filters' : ''}.`,
               },
+              appliedFilters: hasQueryFilters ? queryFilters : null,
+              dataMode: hasQueryFilters ? 'filtered_by_query' : 'all_data'
             };
           } else {
             toolResult = {
               month: monthKey,
               cashFlow: calculateCashFlow(monthlyData, previousMonthlyData),
+              appliedFilters: hasQueryFilters ? queryFilters : null,
+              dataMode: hasQueryFilters ? 'filtered_by_query' : 'all_data'
             };
           }
         }
@@ -1032,6 +1442,20 @@ export async function POST(request: NextRequest) {
             }
           });
         }
+        } catch (funcError: any) {
+       
+          
+          // Add error response for this function
+          functionResponses.push({
+            functionResponse: {
+              name: call.name,
+              response: {
+                error: `Failed to process ${call.name}: ${funcError.message}`,
+                details: funcError.stack
+              }
+            }
+          });
+        }
       }
 
       if (functionResponses.length > 0) {
@@ -1095,8 +1519,7 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error: any) {
-    console.error("Error in enhanced CFO chat API:", error);
-
+   
     // Handle Gemini-specific errors
     if (error?.status === 429 || error?.message?.includes('quota') || error?.message?.includes('rate limit')) {
       return NextResponse.json(
@@ -1124,6 +1547,7 @@ export async function POST(request: NextRequest) {
       {
         success: false,
         error: "Internal server error",
+        details: error?.message || "Unknown error occurred"
       },
       { status: 500 }
     );

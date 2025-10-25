@@ -108,7 +108,6 @@ export default function PostOnboardingPage() {
         // User is authenticated and profile is complete, proceed to fetch instances
         setIsAuthChecking(false);
       } catch (err) {
-        console.error("Error checking authentication:", err);
         setIsAuthChecking(false);
       }
     };
@@ -129,17 +128,12 @@ export default function PostOnboardingPage() {
     const storedRedirect = localStorage.getItem("redirectAfterLogin");
 
     if (storedRedirect) {
-      console.log(
-        "Post-onboarding: Found stored redirect path from shared board login"
-      );
-      console.log("Original stored path:", storedRedirect);
-
+   
       // Clear the stored redirect path since we're handling it now
       localStorage.removeItem("redirectAfterLogin");
 
       // When coming from a shared board login, redirect to dashboard instead of the stored path
       // This ensures users land on the main dashboard after instance selection
-      console.log("Redirecting to dashboard after shared board login");
       router.push("/dashboard");
     } else {
       // No stored redirect, go to the selected URL as usual
@@ -175,16 +169,11 @@ export default function PostOnboardingPage() {
     const storedRedirect = localStorage.getItem("redirectAfterLogin");
 
     if (storedRedirect) {
-      console.log(
-        "Post-onboarding (Demo): Found stored redirect path from shared board login"
-      );
-      console.log("Original stored path:", storedRedirect);
-
+     
       // Clear the stored redirect path since we're handling it now
       localStorage.removeItem("redirectAfterLogin");
 
       // When coming from a shared board login, redirect to dashboard instead of the stored path
-      console.log("Redirecting to dashboard after shared board login (Demo)");
       router.push("/dashboard");
     } else {
       // No stored redirect, go to dashboard as usual
@@ -229,7 +218,6 @@ export default function PostOnboardingPage() {
         toast.error("Failed to delete NetSuite instance");
       }
     } catch (err) {
-      console.error("Delete error:", err);
       toast.error("Failed to delete NetSuite instance");
     } finally {
       setDeleting(false);

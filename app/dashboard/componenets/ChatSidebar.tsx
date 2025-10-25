@@ -144,6 +144,10 @@ export default function ChatSidebar({
     }
   };
 
+
+
+
+
   const updateSessionName = async (sessionId: string, newName: string) => {
     try {
       const supabase = createClient();

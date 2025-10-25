@@ -87,7 +87,6 @@ export default function AccountReclassification() {
 
   // call on mount and when instance changes
   useEffect(() => { 
-    console.log('AccountReclassification: selectedInstance changed to:', selectedInstance?.id)
     
   const fetchData = async () => {
     try {
@@ -124,7 +123,6 @@ export default function AccountReclassification() {
         setData(typeRows)
       }
     } catch (err) {
-      console.error(err)
       toast.error('Failed to load classifications')
       setData(typeRows)
     } finally {
@@ -133,7 +131,6 @@ export default function AccountReclassification() {
   }
 
     if (selectedInstance) { 
-      console.log('AccountReclassification: Fetching data for instance:', selectedInstance.id)
       fetchData() 
     } 
   }, [selectedInstance, typeRows])
@@ -169,7 +166,6 @@ export default function AccountReclassification() {
         )
       )
     } catch (err) {
-      console.error(err)
       toast.error('Save failed')
     } finally {
       setIsSaving(false)
