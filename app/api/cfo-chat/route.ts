@@ -311,11 +311,17 @@ async function getLightweightCFOContext(
   return `You are an expert CFO and financial advisor. You have access to financial data for the following periods: ${months.join(', ')}. Latest period: ${latestMonth}.
 
 📋 AVAILABLE FILTER OPTIONS IN YOUR DATA:
+• Accounts: ${formatOptions(availableFilterOptions.accounts, 30)}
 • Departments: ${formatOptions(availableFilterOptions.departments)}
 • Classes: ${formatOptions(availableFilterOptions.classes)}
 • Locations: ${formatOptions(availableFilterOptions.locations)}
 • Subsidiaries: ${formatOptions(availableFilterOptions.subsidiaries)}
-• Account Types: ${formatOptions(availableFilterOptions.accountTypes)}
+
+⚠️ CRITICAL - DO NOT MENTION ACCOUNT TYPE CLASSIFICATIONS:
+- When users ask for "filtering options" or "account types", show ONLY the Accounts list above
+- NEVER display internal account type classifications (AcctPay, AcctRec, Bank, COGS, CredCard, DeferRevenue, Equity, Expense, Income, OthCurrAsset, OthCurrLiab)
+- These are internal accounting codes - users should only see actual account names
+- The response should list: Accounts, Departments, Classes, Locations, Subsidiaries (5 categories only)
 
 🎯 FILTERING INSTRUCTIONS:
 - When user mentions specific departments/classes/locations in their query, extract them
@@ -345,9 +351,13 @@ User: "Cash flow statement" (no filters mentioned)
 → No filters extracted
 → Call: calculate_cash_flow() (without queryFilters = uses all data)
 
-User: "What departments are available?" or "What filtering options do I have?"
+User: "What departments are available?" or "What filtering options do I have?" or "What accounts do you have?" or "List all account types"
 → Call: get_available_filter_options()
-→ List all departments, classes, locations, subsidiaries from response
+→ **CRITICAL**: When listing filtering options, show ONLY actual account names under "Accounts" heading
+→ **NEVER show "Account Types" section** with classifications like AcctPay, AcctRec, Bank, COGS, etc.
+→ These internal classifications (AcctPay, AcctRec, Bank, COGS, CredCard, DeferRevenue, Equity, Expense, Income, OthCurrAsset, OthCurrLiab) should NEVER be displayed to users
+→ Present accounts like: "Checking - Sub 1", "Trade Receivables", "Inventory in Stock", etc.
+→ List accounts, departments, classes, locations, and subsidiaries from response
 
 VALIDATION & ERROR HANDLING:
 - Check if mentioned values exist in AVAILABLE FILTER OPTIONS above
@@ -364,6 +374,13 @@ CRITICAL - ACCOUNTING DATA INTERPRETATION (INTERNAL ONLY - DO NOT MENTION TO USE
 - **DO NOT mention "absolute values", "accounting conventions", or data processing in responses**
 - Present all data naturally as if values were already positive - users should never know about sign conversion
 
+⚠️ BALANCE SHEET EXCEPTION:
+- For BALANCE SHEET data, DO NOT apply the above sign conversion rules
+- Balance sheet calculation tools return values that already have the correct signs
+- Present balance sheet totals (assets, liabilities, equity) EXACTLY as calculated
+- If liabilities total is negative in the calculation result, show it as negative
+- DO NOT take absolute values of balance sheet line items or totals
+
 IMPORTANT RULES:
 - Provide clear, factual text-based responses about financial data
 - Use calculate_income_statement, calculate_balance_sheet, and calculate_cash_flow tools to get financial data
@@ -379,13 +396,29 @@ IMPORTANT RULES:
 - DO NOT use **bold** for table headers - use proper markdown table format with pipes (|)
 - NEVER output text like "__TABLE_PLACEHOLDER_" or any placeholder text - only output actual content
 - Include specific numbers and calculations in your responses
+
+🔢 CRITICAL - BALANCE SHEET SIGN CONVENTIONS:
+- When presenting Balance Sheet data, use the EXACT values from the calculation tools WITHOUT any sign conversion
+- DO NOT take absolute values of liabilities or equity
+- DO NOT flip signs based on accounting assumptions
+- Present all totals EXACTLY as they appear in the calculation response
+- The balance sheet response contains a "totals" object - use ONLY these totals for the summary sections
+- Use balanceSheet.totals.assets for Total Assets
+- Use balanceSheet.totals.liabilities for Total Liabilities (present with exact sign, even if negative)
+- Use balanceSheet.totals.equity for Total Equity (present with exact sign, even if negative or zero)
+- Use balanceSheet.totals.liabilitiesAndEquity for Total Liabilities & Equity
+- If the calculation shows "liabilities: -372365.98", present it as "$-372,365.98" or "($372,365.98)"
+- If the calculation shows "equity: 0", present it as "$0.00"
+- The calculation tools already handle all accounting conventions - present the results as-is
+- Example: If totals are {assets: 261627.90, liabilities: -372365.98, equity: 0}, present them exactly with those signs
+- For individual line items in breakdown, also preserve the exact signs - do not take absolute values
 - If user asks about a specific period, use extract_period_info tool FIRST to understand the time request
 - NEVER say "I don't have data" - always provide answers based on available data
 - NEVER say "I cannot provide department/class/location specific data" - YOU CAN, the tools handle it automatically
 - Make ALL required function calls in a SINGLE response
 
 Available tools:
-- get_available_filter_options: Get ALL available filter options (departments, classes, locations, subsidiaries, accounts)
+- get_available_filter_options: Get ALL available filter options (departments, classes, locations, subsidiaries, and ACTUAL ACCOUNT NAMES). When user asks for "accounts" or "account types", this returns the real account names like "Checking - Sub 1", "Trade Receivables", etc., NOT account type classifications.
 - extract_period_info: Extract time periods from user requests
 - calculate_income_statement: Calculate income statement with optional queryFilters parameter
 - calculate_balance_sheet: Calculate balance sheet with optional queryFilters parameter
@@ -393,7 +426,7 @@ Available tools:
 
 TOOL USAGE PRIORITY:
 1. Extract filters from query text → Pass in queryFilters parameter
-2. For "what departments/classes/locations are available?" → Call get_available_filter_options
+2. For "what departments/classes/locations/accounts are available?" or "what are my filtering options?" → Call get_available_filter_options and list ACTUAL ACCOUNT NAMES
 3. For time period questions → Call extract_period_info
 4. For financial calculations → Call calculate_* with queryFilters if filters detected from query
 
@@ -599,7 +632,7 @@ const tools: Tool[] = [
     functionDeclarations: [
       {
         name: "get_available_filter_options",
-        description: "Returns ALL available filter options from the financial data. Use this when user asks 'what departments/classes/locations do you have?' or when you need to validate filter values before applying them. Returns lists of all departments, classes, locations, subsidiaries, and accounts available in the data.",
+        description: "Returns ALL available filter options from the financial data. Use this when user asks 'what departments/classes/locations/accounts do you have?' or 'what are my filtering options?' or when you need to validate filter values before applying them. Returns lists of: (1) Accounts - ACTUAL ACCOUNT NAMES like 'Checking - Sub 1', 'Trade Receivables', 'Inventory in Stock', etc., (2) Departments, (3) Classes, (4) Locations, (5) Subsidiaries. CRITICAL: When presenting results to user, ONLY show these 5 categories. NEVER include or mention 'Account Types' section with internal classifications (AcctPay, AcctRec, Bank, COGS, etc.) - these are internal codes that should not be displayed to users.",
         parameters: {
           type: SchemaType.OBJECT,
           properties: {
@@ -658,7 +691,7 @@ const tools: Tool[] = [
       },
       {
         name: "calculate_balance_sheet",
-        description: "Calculates the balance sheet for a given month. You can optionally specify filters to apply. If queryFilters is provided, only data matching those filters will be used. If queryFilters is null/empty, all data will be used. Use the most recent month if not specified.",
+        description: "Calculates the balance sheet for a given month. You can optionally specify filters to apply. If queryFilters is provided, only data matching those filters will be used. If queryFilters is null/empty, all data will be used. Use the most recent month if not specified. CRITICAL: When presenting the returned values to users, use the EXACT numerical values without any sign conversion - if liabilities is negative, show it as negative; if equity is zero, show it as zero. DO NOT take absolute values or flip signs.",
         parameters: {
           type: SchemaType.OBJECT,
           properties: {
@@ -1145,12 +1178,7 @@ export async function POST(request: NextRequest) {
         const netIncomeRecord = monthlyData.find((x: any) => x.statement === 'Net Income');
         const retainedEarningsRecord = monthlyData.find((x: any) => x.statement === 'Retained Earnings');
         
-        console.log(`📊 Before filtering - Special records:`, {
-          hasNetIncome: !!netIncomeRecord,
-          hasRetainedEarnings: !!retainedEarningsRecord,
-          netIncomeValue: netIncomeRecord?.balance,
-          retainedEarningsValue: retainedEarningsRecord?.balance
-        });
+
         
         // Apply query-based filters to the data before calculations
         const originalDataCount = monthlyData.length;
@@ -1169,32 +1197,19 @@ export async function POST(request: NextRequest) {
           const netIncomeAfter = monthlyData.find((x: any) => x.statement === 'Net Income');
           const retainedEarningsAfter = monthlyData.find((x: any) => x.statement === 'Retained Earnings');
           
-          console.log(`📊 After filtering - Special records:`, {
-            hasNetIncome: !!netIncomeAfter,
-            hasRetainedEarnings: !!retainedEarningsAfter
-          });
+
           
           // CRITICAL FIX: Preserve summary records that are needed for calculations
           // These should not be subject to dimensional filters
           if (netIncomeRecord && !netIncomeAfter) {
-            console.log(`🔧 Re-adding filtered Net Income record`);
             monthlyData.push(netIncomeRecord);
           }
           if (retainedEarningsRecord && !retainedEarningsAfter) {
-            console.log(`🔧 Re-adding filtered Retained Earnings record`);
             monthlyData.push(retainedEarningsRecord);
           }
         }
         
-        console.log(`🔍 CFO Chat API - Function ${name} called for month:`, monthKey);
-        console.log(`🔍 CFO Chat API - Monthly data available:`, {
-          monthKey,
-          originalRecordCount: originalDataCount,
-          filteredRecordCount: monthlyData.length,
-          hasData: monthlyData.length > 0,
-          queryFiltersApplied: hasQueryFilters,
-          queryFilters: queryFilters
-        });
+
 
         let toolResult: any;
 
@@ -1207,17 +1222,16 @@ export async function POST(request: NextRequest) {
           toolResult = {
             requestContext,
             availableFilterOptions: {
+              accounts: availableOptions.accounts,
               departments: availableOptions.departments,
               classes: availableOptions.classes,
               locations: availableOptions.locations,
-              subsidiaries: availableOptions.subsidiaries,
-              accountTypes: availableOptions.accountTypes,
-              totalAccounts: availableOptions.accounts.length,
-              sampleAccounts: availableOptions.accounts.slice(0, 20)
+              subsidiaries: availableOptions.subsidiaries
             },
             totalPeriods: Object.keys(allFinancialData).length,
             periods: Object.keys(allFinancialData),
-            message: `Found ${availableOptions.departments.length} departments, ${availableOptions.classes.length} classes, ${availableOptions.locations.length} locations, ${availableOptions.subsidiaries.length} subsidiaries, and ${availableOptions.accounts.length} accounts in your financial data.`
+            message: `Found ${availableOptions.accounts.length} accounts, ${availableOptions.departments.length} departments, ${availableOptions.classes.length} classes, ${availableOptions.locations.length} locations, and ${availableOptions.subsidiaries.length} subsidiaries in your financial data.`,
+            instructions: "IMPORTANT: When listing filtering options to the user, list ONLY the actual account names under 'Accounts' section. DO NOT include 'Account Types' classifications (AcctPay, AcctRec, Bank, etc.) in your response. These are internal classifications and should not be shown to users."
           };
         } else if (name === "calculate_income_statement") {
           toolResult = {
@@ -1227,11 +1241,13 @@ export async function POST(request: NextRequest) {
             dataMode: hasQueryFilters ? 'filtered_by_query' : 'all_data'
           };
         } else if (name === "calculate_balance_sheet") {
+          const balanceSheetData = calculateBalanceSheet(monthlyData);
           toolResult = {
             month: monthKey,
-            balanceSheet: calculateBalanceSheet(monthlyData),
+            balanceSheet: balanceSheetData,
             appliedFilters: hasQueryFilters ? queryFilters : null,
-            dataMode: hasQueryFilters ? 'filtered_by_query' : 'all_data'
+            dataMode: hasQueryFilters ? 'filtered_by_query' : 'all_data',
+            presentationInstructions: "CRITICAL: Present all balance sheet values with their EXACT signs as provided. DO NOT take absolute values. If a total is negative (e.g., liabilities: -372365.98), show it as negative. If a total is zero (e.g., equity: 0), show it as $0.00. DO NOT apply any accounting assumptions about which values should be positive or negative - the calculations already handle this."
           };
         } else if (name === "calculate_cash_flow") {
           const [monthName, yearStr] = (monthKey || "").split("-");
@@ -1260,7 +1276,7 @@ export async function POST(request: NextRequest) {
           const prevMonthKey = `${prevMonthName}-${prevYear}`;
 
           let previousMonthlyData = allFinancialData[prevMonthKey];
-          
+
           // Apply query filters to previous month's data as well
           if (previousMonthlyData && hasQueryFilters) {
             // Preserve special records for previous month too
@@ -1272,7 +1288,7 @@ export async function POST(request: NextRequest) {
             // Re-add special records if they were filtered out
             const prevNetIncomeAfter = previousMonthlyData.find((x: any) => x.statement === 'Net Income');
             const prevRetainedEarningsAfter = previousMonthlyData.find((x: any) => x.statement === 'Retained Earnings');
-            
+
             if (prevNetIncome && !prevNetIncomeAfter) {
               previousMonthlyData.push(prevNetIncome);
             }
@@ -1427,9 +1443,7 @@ export async function POST(request: NextRequest) {
           });
         }
         } catch (funcError: any) {
-          console.error(`❌ Error processing function ${call.name}:`, funcError);
-          console.error(`❌ Function args:`, call.args);
-          console.error(`❌ Error details:`, funcError.message, funcError.stack);
+       
           
           // Add error response for this function
           functionResponses.push({
@@ -1505,12 +1519,7 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error: any) {
-    console.error("❌ Error in enhanced CFO chat API:", error);
-    console.error("❌ Error name:", error?.name);
-    console.error("❌ Error message:", error?.message);
-    console.error("❌ Error stack:", error?.stack);
-    console.error("❌ Error details:", JSON.stringify(error, null, 2));
-
+   
     // Handle Gemini-specific errors
     if (error?.status === 429 || error?.message?.includes('quota') || error?.message?.includes('rate limit')) {
       return NextResponse.json(

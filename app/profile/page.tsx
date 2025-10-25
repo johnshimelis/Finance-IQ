@@ -71,7 +71,6 @@ export default function ProfilePage() {
           throw new Error(data.error || "Failed to load profile");
         }
       } catch (error: any) {
-        console.error("Error in profile page:", error);
         toast({
           title: "Failed to load profile",
           description: error.message || "An unexpected error occurred",
@@ -127,7 +126,6 @@ export default function ProfilePage() {
         setIsNewProfile(false);
       }
     } catch (error: any) {
-      console.error("Error updating profile:", error);
       toast({
         title: "Failed to update profile",
         description: error.message || "An unexpected error occurred",

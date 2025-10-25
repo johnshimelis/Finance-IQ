@@ -125,7 +125,6 @@ export default function BalanceSheetPage() {
         }
       } catch (err: any) {
         setError(err.message || 'An error occurred while fetching balance sheet data');
-        console.error(err);
       } finally {
         setLoading(false);
       }

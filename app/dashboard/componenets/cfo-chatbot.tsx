@@ -1670,6 +1670,7 @@ I have access to your synced financial data. Ask me anything about your finances
     );
   }
 
+
   return (
     <div className="h-full flex">
       <BlurryFeature

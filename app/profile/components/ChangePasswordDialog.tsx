@@ -116,7 +116,6 @@ export function ChangePasswordDialog({
         }, 2000);
       }
     } catch (error: any) {
-      console.error("Error changing password:", error);
       setError("An unexpected error occurred. Please try again.");
     } finally {
       setIsSubmitting(false);

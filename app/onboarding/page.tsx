@@ -57,7 +57,6 @@ export default function OnboardingPage() {
         // Otherwise stay on onboarding page
         setIsLoading(false);
       } catch (err) {
-        console.error("Error checking profile status:", err);
         setError("Failed to check profile status. Please try again.");
         setIsLoading(false);
       }
