@@ -76,19 +76,38 @@ function DimensionRow({
     Object.values(rawFinancialData).forEach((periodData) => {
       periodData.forEach((item) => {
         const value = item[fieldName];
-        if (value && typeof value === "string" && value.trim()) {
+        if (
+          value &&
+          typeof value === "string" &&
+          value.trim() &&
+          value !== "(No Class)" &&
+          value !== "(No Department)" &&
+          value !== "(No Location)" &&
+          value !== "(No Subsidiary)"
+        ) {
           uniqueValues.add(value.trim());
         }
       });
     });
 
     // Convert to TableItem format
-    return Array.from(uniqueValues)
+    let items = Array.from(uniqueValues)
       .sort()
       .map((value, index) => ({
         id: `${dimensionType}-${index}`,
         name: value,
       }));
+
+    // Add -No [Dimension]- option for eligible dimensions
+    if (dimensionType === "classes") {
+      items = [{ id: "__no_class__", name: "-No Class-" }, ...items];
+    } else if (dimensionType === "departments") {
+      items = [{ id: "__no_department__", name: "-No Department-" }, ...items];
+    } else if (dimensionType === "locations") {
+      items = [{ id: "__no_location__", name: "-No Location-" }, ...items];
+    }
+
+    return items;
   }, [rawFinancialData, dimensionType]);
 
   // Update items when financial data changes

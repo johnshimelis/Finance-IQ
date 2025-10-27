@@ -165,6 +165,45 @@ const applyDashboardFilters = (
             return true; // No filtering if unknown type
         }
 
+        // Handle -No [Dimension]- special values
+        const selectedNames = new Set(
+          filter.selectedValues.map((v: any) => v.name)
+        );
+
+        if (filterField === "classes" && selectedNames.has("-No Class-")) {
+          // Check if any selected value is -No Class-
+          if (selectedNames.has("-No Class-")) {
+            const hasNoClass =
+              !item.class_name ||
+              item.class_name === "" ||
+              !("class_name" in item);
+            if (hasNoClass) return true;
+          }
+        }
+
+        if (
+          filterField === "departments" &&
+          selectedNames.has("-No Department-")
+        ) {
+          if (selectedNames.has("-No Department-")) {
+            const hasNoDepartment =
+              !item.department_name ||
+              item.department_name === "" ||
+              !("department_name" in item);
+            if (hasNoDepartment) return true;
+          }
+        }
+
+        if (filterField === "locations" && selectedNames.has("-No Location-")) {
+          if (selectedNames.has("-No Location-")) {
+            const hasNoLocation =
+              !item.location_name ||
+              item.location_name === "" ||
+              !("location_name" in item);
+            if (hasNoLocation) return true;
+          }
+        }
+
         if (Array.isArray(itemValue)) {
           return itemValue.some((val) => selectedIds.has(val));
         }

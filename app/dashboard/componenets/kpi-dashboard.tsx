@@ -65,7 +65,6 @@ import DataFiltersDropdown from "../board/components/DataFiltersDropdown";
 import ColumnConfigDropdown from "../board/components/ColumnConfigDropdown";
 import {
   calculateKPIsForMultipleDimensions,
-  calculateConsolidatedKPIs,
   KPIDimensionResult,
 } from "../utils/kpiDimensionAggregator";
 
@@ -716,8 +715,26 @@ export default function KPIDashboard() {
           if (!fieldName) return true;
 
           return filter.selectedValues.some(
-            (filterValue: { id: string; name: string }) =>
-              item[fieldName] === filterValue.name
+            (filterValue: { id: string; name: string }) => {
+              // Handle -No [Dimension]- special values
+              const isNoDimensionValue =
+                filterValue.name === "-No Class-" ||
+                filterValue.name === "-No Department-" ||
+                filterValue.name === "-No Location-";
+
+              if (isNoDimensionValue) {
+                const fieldValue = item[fieldName];
+                return (
+                  fieldValue === null ||
+                  fieldValue === undefined ||
+                  fieldValue === "" ||
+                  !(fieldName in item)
+                );
+              }
+
+              // Regular matching logic
+              return item[fieldName] === filterValue.name;
+            }
           );
         });
       });

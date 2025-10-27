@@ -169,12 +169,47 @@ export default function MultiSelectTableValueSelector({
 
         if (useFinancialDataSource) {
           // Financial data API returns simplified format
-          itemList = result.data.map((item: any) => ({
+          let fetchedItems = result.data.map((item: any) => ({
             id: item.id,
             name: item.name,
             displayName: item.name,
             secondaryInfo: null,
           }));
+
+          // Add -No [Dimension]- option for eligible dimensions
+          if (type === "classes") {
+            fetchedItems = [
+              {
+                id: "__no_class__",
+                name: "-No Class-",
+                displayName: "-No Class-",
+                secondaryInfo: null,
+              },
+              ...fetchedItems,
+            ];
+          } else if (type === "departments") {
+            fetchedItems = [
+              {
+                id: "__no_department__",
+                name: "-No Department-",
+                displayName: "-No Department-",
+                secondaryInfo: null,
+              },
+              ...fetchedItems,
+            ];
+          } else if (type === "locations") {
+            fetchedItems = [
+              {
+                id: "__no_location__",
+                name: "-No Location-",
+                displayName: "-No Location-",
+                secondaryInfo: null,
+              },
+              ...fetchedItems,
+            ];
+          }
+
+          itemList = fetchedItems;
         } else {
           // Tables data API returns full NetSuite format
           itemList = result.data

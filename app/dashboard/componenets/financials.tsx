@@ -976,23 +976,53 @@ const FinancialsContent = () => {
                   item.accountsearchdisplaynamecopy === filterValue.name
               );
             case "classes":
-              return filter.selectedValues.some(
-                (filterValue) =>
+              return filter.selectedValues.some((filterValue) => {
+                // Handle -No Class- special value
+                if (filterValue.name === "-No Class-") {
+                  return (
+                    item.class_name === null ||
+                    item.class_name === undefined ||
+                    item.class_name === "" ||
+                    !("class_name" in item)
+                  );
+                }
+                return (
                   item.class_name === filterValue.name ||
                   item.class === filterValue.id
-              );
+                );
+              });
             case "departments":
-              return filter.selectedValues.some(
-                (filterValue) =>
+              return filter.selectedValues.some((filterValue) => {
+                // Handle -No Department- special value
+                if (filterValue.name === "-No Department-") {
+                  return (
+                    item.department_name === null ||
+                    item.department_name === undefined ||
+                    item.department_name === "" ||
+                    !("department_name" in item)
+                  );
+                }
+                return (
                   item.department_name === filterValue.name ||
                   item.department === filterValue.id
-              );
+                );
+              });
             case "locations":
-              return filter.selectedValues.some(
-                (filterValue) =>
+              return filter.selectedValues.some((filterValue) => {
+                // Handle -No Location- special value
+                if (filterValue.name === "-No Location-") {
+                  return (
+                    item.location_name === null ||
+                    item.location_name === undefined ||
+                    item.location_name === "" ||
+                    !("location_name" in item)
+                  );
+                }
+                return (
                   item.location_name === filterValue.name ||
                   item.location === filterValue.id
-              );
+                );
+              });
             case "subsidiaries":
               return filter.selectedValues.some(
                 (filterValue) =>
