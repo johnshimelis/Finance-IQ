@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useState, useCallback, useMemo, useEffect, useRef } from "react";
+import React, {
+  useState,
+  useCallback,
+  useMemo,
+  useEffect,
+  useRef,
+} from "react";
 import { motion } from "framer-motion";
 import { Block } from "@/app/components/blocks/types/blocks";
 import { Button } from "@/components/ui/button";
@@ -18,7 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createPortal } from "react-dom";
-import { Permissions } from '@/app/components/blocks/types/permissions'
+import { Permissions } from "@/app/components/blocks/types/permissions";
 
 // Define type for hovered point
 interface HoveredPoint {
@@ -58,7 +64,7 @@ interface ProfitabilityGraphBlock {
 
 interface ProfitabilityGraphBlockComponentProps {
   // Mode selection
-  mode?: 'block' | 'standalone';
+  mode?: "block" | "standalone";
 
   // Block-specific props (optional in standalone mode)
   permissions?: Permissions | null;
@@ -84,7 +90,7 @@ interface ProfitabilityGraphBlockComponentProps {
 }
 
 export default function ProfitabilityGraphBlockComponent({
-  mode = 'block',
+  mode = "block",
   permissions,
   block,
   onUpdate,
@@ -117,15 +123,16 @@ export default function ProfitabilityGraphBlockComponent({
   const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false);
   const [showHelpTooltip, setShowHelpTooltip] = useState(false);
   const [previewData, setPreviewData] = useState({
-    title: mode === 'block' && block ? block.title : "Profitability Graph",
+    title: mode === "block" && block ? block.title : "Profitability Graph",
     description:
-      mode === 'block' && block
+      mode === "block" && block
         ? block.description
         : "Break-even analysis and profitability visualization",
-    showLegend: mode === 'block' && block ? (block.showLegend ?? true) : true,
-    showGrid: mode === 'block' && block ? (block.showGrid ?? true) : true,
-    lineThickness: mode === 'block' && block ? (block.lineThickness ?? 2) : 2,
-    colorScheme: mode === 'block' && block ? (block.colorScheme ?? "default") : "default",
+    showLegend: mode === "block" && block ? block.showLegend ?? true : true,
+    showGrid: mode === "block" && block ? block.showGrid ?? true : true,
+    lineThickness: mode === "block" && block ? block.lineThickness ?? 2 : 2,
+    colorScheme:
+      mode === "block" && block ? block.colorScheme ?? "default" : "default",
   });
 
   // Store period data in local state to break dependency cycle
@@ -206,7 +213,7 @@ export default function ProfitabilityGraphBlockComponent({
 
   // Update period data when period changes (only in block mode)
   useEffect(() => {
-    if (mode === 'block' && selectedPeriod && contextFinancialData) {
+    if (mode === "block" && selectedPeriod && contextFinancialData) {
       const periodKey = getCurrentPeriodKey(selectedPeriod);
       const data = contextFinancialData[periodKey] || [];
       setCurrentPeriodData(data);
@@ -305,9 +312,12 @@ export default function ProfitabilityGraphBlockComponent({
   // Generate chart data based on calculated metrics or use fallback
   const generateChartData = useCallback(() => {
     // Use calculatedMetrics prop in standalone mode, or calculate from context in block mode
-    const metricsToUse = mode === 'standalone'
-      ? calculatedMetrics
-      : (currentPeriodData.length > 0 ? calculateProfitabilityMetrics(currentPeriodData) : null);
+    const metricsToUse =
+      mode === "standalone"
+        ? calculatedMetrics
+        : currentPeriodData.length > 0
+        ? calculateProfitabilityMetrics(currentPeriodData)
+        : null;
 
     if (!metricsToUse) {
       // Fallback demo data when no real data is available
@@ -577,7 +587,7 @@ export default function ProfitabilityGraphBlockComponent({
     onSelect?.();
 
     // Call hover callback in standalone mode
-    if (mode === 'standalone' && onHoveredPointChange) {
+    if (mode === "standalone" && onHoveredPointChange) {
       onHoveredPointChange(point);
     }
 
@@ -603,7 +613,7 @@ export default function ProfitabilityGraphBlockComponent({
     setHoveredPoint(null);
 
     // Call hover callback in standalone mode
-    if (mode === 'standalone' && onHoveredPointChange) {
+    if (mode === "standalone" && onHoveredPointChange) {
       onHoveredPointChange(null);
     }
 
@@ -617,7 +627,9 @@ export default function ProfitabilityGraphBlockComponent({
 
   const handleMouseMove = (event: React.MouseEvent<SVGElement>) => {
     // Get the SVG element's bounding box (not the rect's)
-    const svg = event.currentTarget.ownerSVGElement || event.currentTarget as SVGSVGElement;
+    const svg =
+      event.currentTarget.ownerSVGElement ||
+      (event.currentTarget as SVGSVGElement);
     const rect = svg.getBoundingClientRect();
 
     // Convert screen coordinates to viewBox coordinates
@@ -651,7 +663,6 @@ export default function ProfitabilityGraphBlockComponent({
     const revenue = chartData.revenue[index];
     return formatCurrency(revenue);
   };
-
 
   const handleSaveEdit = () => {
     if (block && onUpdate) {
@@ -703,7 +714,7 @@ export default function ProfitabilityGraphBlockComponent({
 
   // Function to render sidebar outside of any wrapper elements (only in block mode)
   const renderSidebar = () => {
-    if (mode !== 'block' || !editSidebarOpen) return null;
+    if (mode !== "block" || !editSidebarOpen) return null;
 
     return createPortal(
       <>
@@ -714,7 +725,10 @@ export default function ProfitabilityGraphBlockComponent({
         />
 
         {/* Right Sidebar - Full height of the page */}
-        <div className="fixed top-0 right-0 h-full w-[400px] bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100" onMouseDown={(e) => e.stopPropagation()}>
+        <div
+          className="fixed top-0 right-0 h-full w-[400px] bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100"
+          onMouseDown={(e) => e.stopPropagation()}
+        >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <h2 className="text-base font-semibold text-foreground">
@@ -771,13 +785,17 @@ export default function ProfitabilityGraphBlockComponent({
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Legend</span>
+                    <span className="text-sm text-muted-foreground">
+                      Legend
+                    </span>
                     <button
                       onClick={() =>
                         updatePreviewData("showLegend", !previewData.showLegend)
                       }
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                        previewData.showLegend ? "bg-green-50 dark:bg-green-900/200" : "bg-gray-400"
+                        previewData.showLegend
+                          ? "bg-green-50 dark:bg-green-900/200"
+                          : "bg-gray-400"
                       }`}
                     >
                       <span
@@ -791,13 +809,17 @@ export default function ProfitabilityGraphBlockComponent({
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Grid lines</span>
+                    <span className="text-sm text-muted-foreground">
+                      Grid lines
+                    </span>
                     <button
                       onClick={() =>
                         updatePreviewData("showGrid", !previewData.showGrid)
                       }
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                        previewData.showGrid ? "bg-green-50 dark:bg-green-900/200" : "bg-gray-400"
+                        previewData.showGrid
+                          ? "bg-green-50 dark:bg-green-900/200"
+                          : "bg-gray-400"
                       }`}
                     >
                       <span
@@ -886,16 +908,14 @@ export default function ProfitabilityGraphBlockComponent({
     <>
       <div
         className={`group relative rounded-lg bg-white transition-all duration-200 ${
-          isSelected
-            ? "ring-2 ring-blue-500"
-            : ""
+          isSelected ? "ring-2 ring-blue-500" : ""
         } ${isDragging ? "opacity-50" : ""}`}
         onClick={onSelect}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
         {/* Header with controls - Only show in block mode */}
-        {mode === 'block' && (
+        {mode === "block" && (
           <div className="flex items-center justify-between border-b border-gray-100">
             <div className="flex items-center space-x-3">
               <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
@@ -911,13 +931,12 @@ export default function ProfitabilityGraphBlockComponent({
               </div>
             </div>
 
-            <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            </div>
+            <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity"></div>
           </div>
         )}
 
         {/* Data source indicator with help button - Only in standalone mode */}
-        {mode === 'standalone' && (
+        {mode === "standalone" && (
           <div className="m-4 mt-0 text-xs text-muted-foreground flex items-center">
             <span className="p-5 pl-0">
               {calculatedMetrics
@@ -961,47 +980,63 @@ export default function ProfitabilityGraphBlockComponent({
         )}
 
         {/* Block content */}
-        <div className={mode === 'standalone' ? 'p-4' : 'p-2'}>
+        <div className={mode === "standalone" ? "p-4" : "p-2"}>
           {/* Metrics summary card (matches original) */}
           <div className="rounded-md bg-white p-4 mb-4 ">
-            <div className={`grid gap-4 ${mode === 'standalone' && !showAllMetrics ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-2 md:grid-cols-4'}`}>
+            <div
+              className={`grid gap-4 ${
+                mode === "standalone" && !showAllMetrics
+                  ? "grid-cols-2 md:grid-cols-3"
+                  : "grid-cols-2 md:grid-cols-4"
+              }`}
+            >
               {/* Revenue */}
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
-                  <div className="mr-2 h-3 w-3 rounded-full" style={{ backgroundColor: currentColors.revenue }}></div>
+                  <div
+                    className="mr-2 h-3 w-3 rounded-full"
+                    style={{ backgroundColor: currentColors.revenue }}
+                  ></div>
                   <span className="text-xs font-medium uppercase text-muted-foreground">
                     Revenue
                   </span>
                 </div>
                 <span className="text-lg font-semibold text-foreground">
                   {hoveredPoint
-                    ? `$${hoveredPoint.revenueY.toLocaleString()}`
+                    ? `$${hoveredPoint.revenueY.toLocaleString("en-US", {
+                        maximumFractionDigits: 0,
+                      })}`
                     : `$${(chartData && chartData.revenue
                         ? chartData.revenue[chartData.revenue.length - 1]
                         : 0
-                      ).toLocaleString()}`}
+                      ).toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
                 </span>
               </div>
               {/* Total Costs */}
               <div className="flex flex-col items-start">
                 <div className="flex items-center mb-1">
-                  <div className="mr-2 h-3 w-3 rounded-full" style={{ backgroundColor: currentColors.variableCosts }}></div>
+                  <div
+                    className="mr-2 h-3 w-3 rounded-full"
+                    style={{ backgroundColor: currentColors.variableCosts }}
+                  ></div>
                   <span className="text-xs font-medium uppercase text-muted-foreground">
                     Total Costs
                   </span>
                 </div>
                 <span className="text-lg font-semibold text-foreground">
                   {hoveredPoint
-                    ? `$${hoveredPoint.costsY.toLocaleString()}`
+                    ? `$${hoveredPoint.costsY.toLocaleString("en-US", {
+                        maximumFractionDigits: 0,
+                      })}`
                     : `$${(chartData && chartData.totalCosts
                         ? chartData.totalCosts[chartData.totalCosts.length - 1]
                         : 0
-                      ).toLocaleString()}`}
+                      ).toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
                 </span>
               </div>
 
               {/* Gross Profit - Show in block mode or when showAllMetrics is true */}
-              {(mode === 'block' || showAllMetrics) && (
+              {(mode === "block" || showAllMetrics) && (
                 <div className="flex flex-col items-start">
                   <div className="flex items-center mb-1">
                     <div className="mr-2 h-3 w-3 rounded-full bg-indigo-500"></div>
@@ -1013,17 +1048,21 @@ export default function ProfitabilityGraphBlockComponent({
                     {hoveredPoint
                       ? `$${(
                           hoveredPoint.revenueY - hoveredPoint.costsY
-                        ).toLocaleString()}`
+                        ).toLocaleString("en-US", {
+                          maximumFractionDigits: 0,
+                        })}`
                       : `$${(chartData && chartData.actualGrossProfit
                           ? chartData.actualGrossProfit
                           : 0
-                        ).toLocaleString()}`}
+                        ).toLocaleString("en-US", {
+                          maximumFractionDigits: 0,
+                        })}`}
                   </span>
                 </div>
               )}
 
               {/* Operating Profit - Show in block mode or when showAllMetrics is true */}
-              {(mode === 'block' || showAllMetrics) && (
+              {(mode === "block" || showAllMetrics) && (
                 <div className="flex flex-col items-start">
                   <div className="flex items-center mb-1">
                     <div className="mr-2 h-3 w-3 rounded-full bg-yellow-50 dark:bg-yellow-900/200"></div>
@@ -1033,7 +1072,9 @@ export default function ProfitabilityGraphBlockComponent({
                   </div>
                   <span className="text-lg font-semibold text-foreground">
                     {chartData && chartData.operatingProfit !== undefined
-                      ? `$${chartData.operatingProfit.toLocaleString()}`
+                      ? `$${chartData.operatingProfit.toLocaleString("en-US", {
+                          maximumFractionDigits: 0,
+                        })}`
                       : "$0"}
                   </span>
                 </div>
@@ -1049,7 +1090,9 @@ export default function ProfitabilityGraphBlockComponent({
                 </div>
                 <span className="text-lg font-semibold text-foreground">
                   {chartData && chartData.breakEvenPoint
-                    ? `$${chartData.breakEvenPoint.y.toLocaleString()}`
+                    ? `$${chartData.breakEvenPoint.y.toLocaleString("en-US", {
+                        maximumFractionDigits: 0,
+                      })}`
                     : "$0"}
                 </span>
               </div>
@@ -1066,7 +1109,7 @@ export default function ProfitabilityGraphBlockComponent({
                     ? `$${(
                         chartData.revenue[chartData.revenue.length - 1] -
                         chartData.breakEvenPoint.y
-                      ).toLocaleString()}`
+                      ).toLocaleString("en-US", { maximumFractionDigits: 0 })}`
                     : "$0"}
                 </span>
               </div>
@@ -1098,7 +1141,9 @@ export default function ProfitabilityGraphBlockComponent({
                 </div>
                 <span className="text-lg font-semibold text-foreground">
                   {chartData && chartData.fixedCosts
-                    ? `$${chartData.fixedCosts[0].toLocaleString()}`
+                    ? `$${chartData.fixedCosts[0].toLocaleString("en-US", {
+                        maximumFractionDigits: 0,
+                      })}`
                     : "$0"}
                 </span>
               </div>
@@ -1142,13 +1187,19 @@ export default function ProfitabilityGraphBlockComponent({
                       x1={padding.left}
                       y1={yScale(
                         i *
-                          (Math.max(...chartData.revenue, ...chartData.totalCosts) /
+                          (Math.max(
+                            ...chartData.revenue,
+                            ...chartData.totalCosts
+                          ) /
                             5)
                       )}
                       x2={chartWidth - padding.right}
                       y2={yScale(
                         i *
-                          (Math.max(...chartData.revenue, ...chartData.totalCosts) /
+                          (Math.max(
+                            ...chartData.revenue,
+                            ...chartData.totalCosts
+                          ) /
                             5)
                       )}
                       stroke="#e5e7eb"
@@ -1632,16 +1683,10 @@ export default function ProfitabilityGraphBlockComponent({
                         Math.max(hoveredPoint.revenueY, hoveredPoint.costsY)
                       ) < 100
                         ? yScale(
-                            Math.min(
-                              hoveredPoint.revenueY,
-                              hoveredPoint.costsY
-                            )
+                            Math.min(hoveredPoint.revenueY, hoveredPoint.costsY)
                           ) + 10
                         : yScale(
-                            Math.max(
-                              hoveredPoint.revenueY,
-                              hoveredPoint.costsY
-                            )
+                            Math.max(hoveredPoint.revenueY, hoveredPoint.costsY)
                           ) - 80
                     }
                     width="150"
@@ -1665,16 +1710,10 @@ export default function ProfitabilityGraphBlockComponent({
                         Math.max(hoveredPoint.revenueY, hoveredPoint.costsY)
                       ) < 100
                         ? yScale(
-                            Math.min(
-                              hoveredPoint.revenueY,
-                              hoveredPoint.costsY
-                            )
+                            Math.min(hoveredPoint.revenueY, hoveredPoint.costsY)
                           ) + 30
                         : yScale(
-                            Math.max(
-                              hoveredPoint.revenueY,
-                              hoveredPoint.costsY
-                            )
+                            Math.max(hoveredPoint.revenueY, hoveredPoint.costsY)
                           ) - 60
                     }
                     fontSize="12"
@@ -1696,16 +1735,10 @@ export default function ProfitabilityGraphBlockComponent({
                         Math.max(hoveredPoint.revenueY, hoveredPoint.costsY)
                       ) < 100
                         ? yScale(
-                            Math.min(
-                              hoveredPoint.revenueY,
-                              hoveredPoint.costsY
-                            )
+                            Math.min(hoveredPoint.revenueY, hoveredPoint.costsY)
                           ) + 50
                         : yScale(
-                            Math.max(
-                              hoveredPoint.revenueY,
-                              hoveredPoint.costsY
-                            )
+                            Math.max(hoveredPoint.revenueY, hoveredPoint.costsY)
                           ) - 40
                     }
                     fontSize="12"
@@ -1727,16 +1760,10 @@ export default function ProfitabilityGraphBlockComponent({
                         Math.max(hoveredPoint.revenueY, hoveredPoint.costsY)
                       ) < 100
                         ? yScale(
-                            Math.min(
-                              hoveredPoint.revenueY,
-                              hoveredPoint.costsY
-                            )
+                            Math.min(hoveredPoint.revenueY, hoveredPoint.costsY)
                           ) + 70
                         : yScale(
-                            Math.max(
-                              hoveredPoint.revenueY,
-                              hoveredPoint.costsY
-                            )
+                            Math.max(hoveredPoint.revenueY, hoveredPoint.costsY)
                           ) - 20
                     }
                     fontSize="13"
@@ -1749,8 +1776,12 @@ export default function ProfitabilityGraphBlockComponent({
                     dominantBaseline="middle"
                   >
                     {(hoveredPoint.profit || 0) < 0
-                      ? `Loss: ${formatCurrency(Math.abs(hoveredPoint.profit || 0))}`
-                      : `Gross Profit: ${formatCurrency(hoveredPoint.profit || 0)}`}
+                      ? `Loss: ${formatCurrency(
+                          Math.abs(hoveredPoint.profit || 0)
+                        )}`
+                      : `Gross Profit: ${formatCurrency(
+                          hoveredPoint.profit || 0
+                        )}`}
                   </text>
                 </g>
               )}

@@ -1061,7 +1061,11 @@ export const DEMO_DATA_CONTRACTS = {
       showLegend: true,
       showGrid: true,
       showSummary: true,
-      metricsToShow: ["grossProfitMargin", "operatingProfitMargin", "netIncomeMargin"],
+      metricsToShow: [
+        "grossProfitMargin",
+        "operatingProfitMargin",
+        "netIncomeMargin",
+      ],
       metricsConfig: {
         grossProfitMargin: { chartType: "line" as const, color: "#22c55e" },
         operatingProfitMargin: { chartType: "line" as const, color: "#10b981" },
@@ -1162,7 +1166,8 @@ export const DEMO_DATA_CONTRACTS = {
       {
         period: "Nov 2024",
         grossProfitMargin: 25.3 + Math.sin(10 * 0.5) * 5 + Math.random() * 3,
-        operatingProfitMargin: 15.1 + Math.sin(10 * 0.3) * 4 + Math.random() * 2,
+        operatingProfitMargin:
+          15.1 + Math.sin(10 * 0.3) * 4 + Math.random() * 2,
         netIncomeMargin: 13.2 + Math.sin(10 * 0.7) * 3 + Math.random() * 2,
         revenue: 150000 + 10 * 5000 + Math.random() * 10000,
         grossProfit: 37000 + 10 * 1200 + Math.random() * 2000,
@@ -1171,7 +1176,8 @@ export const DEMO_DATA_CONTRACTS = {
       {
         period: "Dec 2024",
         grossProfitMargin: 24.9 + Math.sin(11 * 0.5) * 5 + Math.random() * 3,
-        operatingProfitMargin: 14.8 + Math.sin(11 * 0.3) * 4 + Math.random() * 2,
+        operatingProfitMargin:
+          14.8 + Math.sin(11 * 0.3) * 4 + Math.random() * 2,
         netIncomeMargin: 12.8 + Math.sin(11 * 0.7) * 3 + Math.random() * 2,
         revenue: 155000 + 11 * 5000 + Math.random() * 10000,
         grossProfit: 38200 + 11 * 1200 + Math.random() * 2000,
@@ -1964,11 +1970,11 @@ export function generateKPIItems(count: number = 6): KPIItem[] {
  */
 export function formatCurrency(value: number): string {
   if (value >= 1000000) {
-    return `$${(value / 1000000).toFixed(2)}M`;
+    return `$${(value / 1000000).toFixed(0)}M`;
   } else if (value >= 1000) {
     return `$${(value / 1000).toFixed(0)}K`;
   } else {
-    return `$${value.toLocaleString()}`;
+    return `$${Math.round(value).toLocaleString()}`;
   }
 }
 

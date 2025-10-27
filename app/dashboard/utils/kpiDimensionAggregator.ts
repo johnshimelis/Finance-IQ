@@ -32,6 +32,12 @@ export function calculateKPIsForDimension(
   dimensionType: string,
   dimensionValue: string
 ): KPIDimensionResult {
+  // Check if this is a "-No [Dimension]-" special value
+  const isNoDimensionValue =
+    dimensionValue === "-No Class-" ||
+    dimensionValue === "-No Department-" ||
+    dimensionValue === "-No Location-";
+
   // Filter data for this specific dimension value
   const fieldMapping: Record<string, string> = {
     accounts: "account_name",
@@ -61,6 +67,7 @@ export function calculateKPIsForDimension(
   console.log(`Calculating KPIs for dimension: ${dimensionType}`, {
     dimensionValue,
     fieldName,
+    isNoDimensionValue,
     totalDataCount: allData.length,
     sampleData: allData.slice(0, 3).map((item) => ({
       [fieldName]: item[fieldName],
@@ -68,14 +75,30 @@ export function calculateKPIsForDimension(
     })),
   });
 
-  const filteredData = allData.filter(
-    (item) => item[fieldName] === dimensionValue
-  );
+  // Filter data based on dimension type
+  let filteredData: any[];
+
+  if (isNoDimensionValue) {
+    // For "-No [Dimension]-", filter for items where dimension field is empty/null/missing
+    filteredData = allData.filter((item) => {
+      const value = item[fieldName];
+      return (
+        value === null ||
+        value === undefined ||
+        value === "" ||
+        !(fieldName in item)
+      );
+    });
+  } else {
+    // For regular dimension values, match exactly
+    filteredData = allData.filter((item) => item[fieldName] === dimensionValue);
+  }
 
   console.log(`Filtered data for ${dimensionValue}:`, {
     filteredCount: filteredData.length,
     dimensionValue,
     fieldName,
+    isNoDimensionValue,
     uniqueValues: [
       ...new Set(allData.map((item) => item[fieldName]).filter(Boolean)),
     ].slice(0, 10),
@@ -241,87 +264,6 @@ export function calculateKPIsForMultipleDimensions(
   });
 
   return results;
-}
-
-/**
- * Calculate consolidated KPIs across all selected dimension values
- * Returns KPIs calculated from the sum of KPI values across all dimensions
- */
-export function calculateConsolidatedKPIs(
-  allData: any[],
-  dimensionType: string,
-  selectedValues: Array<{ id: string; name: string }>
-): KPIDimensionResult {
-  // Calculate KPIs for each selected dimension value
-  const dimensionKPIs = calculateKPIsForMultipleDimensions(
-    allData,
-    dimensionType,
-    selectedValues
-  );
-
-  // Sum KPI values across all dimensions
-  const consolidatedResult: KPIDimensionResult = {
-    profitability: [],
-    liquidity: [],
-    efficiency: [],
-    growth: [],
-    cashFlow: [],
-  };
-
-  // For each KPI category, sum values from all dimensions
-  const categories = [
-    "profitability",
-    "liquidity",
-    "efficiency",
-    "growth",
-    "cashFlow",
-  ];
-
-  categories.forEach((category) => {
-    // Get all KPIs for this category across all dimensions
-    const allKPIs: any[] = [];
-    Object.values(dimensionKPIs).forEach((dimResult) => {
-      if (dimResult[category]) {
-        allKPIs.push(...dimResult[category]);
-      }
-    });
-
-    // Group by KPI name and sum
-    const kpiMap = new Map();
-    allKPIs.forEach((kpi) => {
-      if (!kpiMap.has(kpi.name)) {
-        kpiMap.set(kpi.name, { ...kpi, values: [] });
-      }
-      // Extract numeric value from result string
-      const match = kpi.result.match(/[\d,.]+/);
-      if (match) {
-        const value = parseFloat(match[0].replace(/,/g, ""));
-        kpiMap.get(kpi.name).values.push(value);
-      }
-    });
-
-    // Calculate consolidated values
-    consolidatedResult[category] = Array.from(kpiMap.values()).map((kpi) => {
-      const sum = kpi.values.reduce((a, b) => a + b, 0);
-      const isPercentage = kpi.result.includes("%");
-      const isCurrency = kpi.result.includes("$");
-
-      return {
-        ...kpi,
-        result: isPercentage
-          ? `${sum.toFixed(1)}%`
-          : isCurrency
-          ? `$${Math.abs(sum).toLocaleString(undefined, {
-              maximumFractionDigits: 0,
-            })}`
-          : sum.toFixed(1),
-        direction: sum >= 0 ? "up" : "down",
-        status: sum >= 0 ? "positive" : "negative",
-      };
-    });
-  });
-
-  return consolidatedResult;
 }
 
 /**

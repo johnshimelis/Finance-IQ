@@ -84,7 +84,6 @@ interface Row {
   parentId?: string | null;
   // Add dimension amounts for dynamic columns
   dimensionAmounts?: Record<string, number>; // dimensionValueId -> amount
-  consolidatedAmount?: number; // Sum of all dimension amounts
 }
 
 // MAP, EXCLUDE_TYPES, and buildRows function are copied from the balance-sheet-table.tsx component
@@ -710,23 +709,14 @@ export default function BalanceSheetSection({
                 )}
                 {/* Show dimension columns when active */}
                 {hasDimensionColumnsActive &&
-                  dimensionConfig?.selectedValues
-                    ?.filter((item) => item.id !== "__consolidated__")
-                    .map((item) => (
-                      <th
-                        key={item.id}
-                        className="px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide"
-                      >
-                        {item.name}
-                      </th>
-                    ))}
-                {/* Show consolidated column when enabled */}
-                {hasDimensionColumnsActive &&
-                  hasConsolidated(dimensionConfig) && (
-                    <th className="px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide">
-                      Consolidated
+                  dimensionConfig?.selectedValues?.map((item) => (
+                    <th
+                      key={item.id}
+                      className="px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide"
+                    >
+                      {item.name}
                     </th>
-                  )}
+                  ))}
               </tr>
             </thead>
             <tbody>
@@ -960,42 +950,25 @@ export default function BalanceSheetSection({
                     )}
                     {/* Show dimension columns when active */}
                     {hasDimensionColumnsActive &&
-                      dimensionConfig?.selectedValues
-                        ?.filter((item) => item.id !== "__consolidated__")
-                        .map((item) => (
-                          <td
-                            key={item.id}
-                            className="px-4 py-2 text-right font-mono text-sm min-w-0"
-                          >
-                            <span
-                              className={
-                                r.isTotal || r.isNetTotal ? "font-semibold" : ""
-                              }
-                            >
-                              {r.dimensionAmounts?.[item.name] !== undefined
-                                ? formatCurrency(
-                                    r.dimensionAmounts[item.name],
-                                    "USD"
-                                  )
-                                : "$0"}
-                            </span>
-                          </td>
-                        ))}
-                    {/* Show consolidated column when enabled */}
-                    {hasDimensionColumnsActive &&
-                      hasConsolidated(dimensionConfig) && (
-                        <td className="px-4 py-2 text-right font-mono text-sm min-w-0">
+                      dimensionConfig?.selectedValues?.map((item) => (
+                        <td
+                          key={item.id}
+                          className="px-4 py-2 text-right font-mono text-sm min-w-0"
+                        >
                           <span
                             className={
                               r.isTotal || r.isNetTotal ? "font-semibold" : ""
                             }
                           >
-                            {r.consolidatedAmount !== undefined
-                              ? formatCurrency(r.consolidatedAmount, "USD")
+                            {r.dimensionAmounts?.[item.name] !== undefined
+                              ? formatCurrency(
+                                  r.dimensionAmounts[item.name],
+                                  "USD"
+                                )
                               : "$0"}
                           </span>
                         </td>
-                      )}
+                      ))}
                   </tr>
                 ))
               )}
@@ -1006,13 +979,6 @@ export default function BalanceSheetSection({
     </div>
   );
 }
-
-// Helper function to check if consolidated is selected
-const hasConsolidated = (config: any) => {
-  return config?.selectedValues?.some(
-    (val: any) => val.id === "__consolidated__"
-  );
-};
 
 function buildRows(
   items: any[],
@@ -1236,15 +1202,6 @@ function buildRows(
         typeDimTotals[k] = (typeDimTotals[k] || 0) + (v || 0);
       });
 
-      // Calculate consolidated amount if enabled
-      const consolidatedAmount =
-        hasConsolidated(dimensionConfig) && dimensionAmounts
-          ? Object.values(dimensionAmounts).reduce(
-              (sum, amt) => sum + (amt || 0),
-              0
-            )
-          : undefined;
-
       rows.push({
         id: `${typeId}-account-${accKey}`,
         label: info.name,
@@ -1254,7 +1211,6 @@ function buildRows(
         parentId: typeId,
         section: "sec-assets",
         dimensionAmounts,
-        consolidatedAmount,
       });
     });
 
@@ -1379,15 +1335,6 @@ function buildRows(
         Object.entries(dimensionAmounts).forEach(([k, v]) => {
           typeDimTotals[k] = (typeDimTotals[k] || 0) + (v || 0);
         });
-
-        // Calculate consolidated amount if enabled
-        const consolidatedAmount =
-          hasConsolidated(dimensionConfig) && dimensionAmounts
-            ? Object.values(dimensionAmounts).reduce(
-                (sum, amt) => sum + (amt || 0),
-                0
-              )
-            : undefined;
 
         rows.push({
           id: `${typeId}-account-${accKey}`,
@@ -1564,15 +1511,6 @@ function buildRows(
           typeDimTotals[k] = (typeDimTotals[k] || 0) + (v || 0);
         });
 
-        // Calculate consolidated amount if enabled
-        const consolidatedAmount =
-          hasConsolidated(dimensionConfig) && dimensionAmounts
-            ? Object.values(dimensionAmounts).reduce(
-                (sum, amt) => sum + (amt || 0),
-                0
-              )
-            : undefined;
-
         rows.push({
           id: `${typeId}-account-${accKey}`,
           label: info.name,
@@ -1582,7 +1520,6 @@ function buildRows(
           parentId: typeId,
           section: "sec-liabilities",
           dimensionAmounts,
-          consolidatedAmount,
         });
       });
 
@@ -1681,15 +1618,6 @@ function buildRows(
             )
           : {};
 
-        // Calculate consolidated amount if enabled
-        const consolidatedAmount =
-          hasConsolidated(dimensionConfig) && dimensionAmounts
-            ? Object.values(dimensionAmounts).reduce(
-                (sum, amt) => sum + (amt || 0),
-                0
-              )
-            : undefined;
-
         rows.push({
           id: `${typeId}-account-${idx}`,
           label: account.account_name,
@@ -1699,7 +1627,6 @@ function buildRows(
           parentId: typeId,
           section: "sec-liabilities",
           dimensionAmounts,
-          consolidatedAmount,
         });
       });
 
@@ -1852,15 +1779,6 @@ function buildRows(
           typeDimTotals[k] = (typeDimTotals[k] || 0) + (v || 0);
         });
 
-        // Calculate consolidated amount if enabled
-        const consolidatedAmount =
-          hasConsolidated(dimensionConfig) && dimensionAmounts
-            ? Object.values(dimensionAmounts).reduce(
-                (sum, amt) => sum + (amt || 0),
-                0
-              )
-            : undefined;
-
         rows.push({
           id: `${typeId}-account-${accKey}`,
           label: info.name,
@@ -1870,7 +1788,6 @@ function buildRows(
           parentId: typeId,
           section: "sec-equity",
           dimensionAmounts,
-          consolidatedAmount,
         });
       });
 
@@ -1936,17 +1853,6 @@ function buildRows(
       return aggregated;
     };
 
-    // Helper to aggregate consolidated amounts for a section
-    const aggregateConsolidatedAmounts = (sectionId: string): number => {
-      let total = 0;
-      rows.forEach((row) => {
-        if (row.section === sectionId && row.consolidatedAmount !== undefined) {
-          total += row.consolidatedAmount;
-        }
-      });
-      return total;
-    };
-
     // Update top-level section headers and totals with aggregated amounts
     const sectionsToAggregate = [
       "sec-assets",
@@ -1978,31 +1884,6 @@ function buildRows(
         };
       }
     });
-  }
-
-  // After all rows are built, calculate consolidated amounts
-  if (dimensionConfig && hasConsolidated(dimensionConfig)) {
-    const actualDimensionValues = dimensionConfig.selectedValues.filter(
-      (v) => v.id !== "__consolidated__"
-    );
-
-    const updatedRows = rows.map((row) => {
-      if (row.dimensionAmounts) {
-        // Sum all actual dimension column values for this row
-        const consolidatedAmount = actualDimensionValues.reduce((sum, dim) => {
-          const value = row.dimensionAmounts?.[dim.name] || 0;
-          return sum + value;
-        }, 0);
-
-        return {
-          ...row,
-          consolidatedAmount,
-        };
-      }
-      return row;
-    });
-
-    return updatedRows;
   }
 
   return rows;

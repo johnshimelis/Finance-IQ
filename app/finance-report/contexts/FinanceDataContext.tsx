@@ -267,7 +267,26 @@ export function FinanceDataProvider({
           const fieldName = fieldMapping[filter.type];
           if (!fieldName) return true;
 
-          return filter.selectedValues.some((v) => item[fieldName] === v.name);
+          return filter.selectedValues.some((v) => {
+            // Handle -No [Dimension]- special values
+            const isNoDimensionValue =
+              v.name === "-No Class-" ||
+              v.name === "-No Department-" ||
+              v.name === "-No Location-";
+
+            if (isNoDimensionValue) {
+              const fieldValue = item[fieldName];
+              return (
+                fieldValue === null ||
+                fieldValue === undefined ||
+                fieldValue === "" ||
+                !(fieldName in item)
+              );
+            }
+
+            // Regular matching logic
+            return item[fieldName] === v.name;
+          });
         });
       });
     },

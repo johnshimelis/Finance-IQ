@@ -34,7 +34,9 @@ export default function CashMovementsSummary({
 }: CashMovementsSummaryProps) {
   // Format currency
   const formatCurrency = (value: number) => {
-    return `$${Math.abs(value).toLocaleString()}`;
+    return `$${Math.abs(value).toLocaleString("en-US", {
+      maximumFractionDigits: 0,
+    })}`;
   };
 
   // Calculate running totals and max value for scaling

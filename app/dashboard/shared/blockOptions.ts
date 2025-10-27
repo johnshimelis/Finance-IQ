@@ -145,7 +145,7 @@ export const blockOptions: BlockOption[] = [
     minWidth: 6,
     maxWidth: 12,
     minHeight: 4,
-    maxHeight: 6,
+    maxHeight: 12,
   },
 
   // GL Accounts
@@ -284,7 +284,8 @@ export const blockOptions: BlockOption[] = [
   {
     type: "monthlyPerformance",
     label: "Monthly Performance",
-    description: "Monthly breakdown of revenue, net income, and profitability metrics",
+    description:
+      "Monthly breakdown of revenue, net income, and profitability metrics",
     icon: "Table",
     category: "financial",
     defaultWidth: 8,

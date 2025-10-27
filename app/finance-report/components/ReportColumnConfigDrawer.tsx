@@ -111,7 +111,28 @@ const DimensionRow = ({
 
         const result = await response.json();
         if (result.success) {
-          setItems(result.data || []);
+          const fetchedItems = result.data || [];
+
+          // Add -No [Dimension]- option for eligible dimensions
+          let itemsWithNoOption = fetchedItems;
+          if (dimensionType === "classes") {
+            itemsWithNoOption = [
+              { id: "__no_class__", name: "-No Class-" },
+              ...fetchedItems,
+            ];
+          } else if (dimensionType === "departments") {
+            itemsWithNoOption = [
+              { id: "__no_department__", name: "-No Department-" },
+              ...fetchedItems,
+            ];
+          } else if (dimensionType === "locations") {
+            itemsWithNoOption = [
+              { id: "__no_location__", name: "-No Location-" },
+              ...fetchedItems,
+            ];
+          }
+
+          setItems(itemsWithNoOption);
         } else {
           throw new Error(result.error || "Failed to fetch data");
         }
