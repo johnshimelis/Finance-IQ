@@ -24,7 +24,6 @@ interface LiquiditySectionProps {
   comparisonPeriod?: string;
   dimensionColumns?: DimensionColumnConfig;
   dimensionKPIs?: Record<string, any>;
-  consolidatedKPIs?: any;
 }
 
 export function LiquiditySection({
@@ -35,7 +34,6 @@ export function LiquiditySection({
   comparisonPeriod = "",
   dimensionColumns,
   dimensionKPIs = {},
-  consolidatedKPIs = {},
 }: LiquiditySectionProps) {
   // Check if we're comparing with Target
   const isTargetComparison = comparisonPeriod === "Target";
@@ -53,24 +51,14 @@ export function LiquiditySection({
           {/* Dimension column headers */}
           {dimensionColumns && dimensionColumns.selectedValues.length > 0 ? (
             <div className="ml-auto flex gap-4 min-w-0">
-              {dimensionColumns.selectedValues
-                .filter((item) => item.id !== "__consolidated__")
-                .map((item: { id: string; name: string }) => (
-                  <div
-                    key={item.id}
-                    className="w-32 text-center text-xs font-medium flex-shrink-0"
-                  >
-                    {item.name}
-                  </div>
-                ))}
-              {/* Show consolidated column header when enabled */}
-              {dimensionColumns.selectedValues.some(
-                (v) => v.id === "__consolidated__"
-              ) && (
-                <div className="w-32 text-center text-xs font-medium flex-shrink-0">
-                  Consolidated
+              {dimensionColumns.selectedValues.map((item) => (
+                <div
+                  key={item.id}
+                  className="w-32 text-center text-xs font-medium flex-shrink-0"
+                >
+                  {item.name}
                 </div>
-              )}
+              ))}
             </div>
           ) : (
             <>
@@ -117,38 +105,24 @@ export function LiquiditySection({
             {/* Dimension column values */}
             {dimensionColumns && dimensionColumns.selectedValues.length > 0 ? (
               <div className="ml-auto flex gap-4 min-w-0">
-                {dimensionColumns.selectedValues
-                  .filter((dimValue) => dimValue.id !== "__consolidated__")
-                  .map((dimValue: { id: string; name: string }) => {
-                    const dimensionData =
-                      dimensionKPIs[dimValue.name]?.liquidity || [];
-                    const kpiData = Array.isArray(dimensionData)
-                      ? dimensionData.find((kpi: any) => kpi.name === item.name)
-                      : null;
+                {dimensionColumns.selectedValues.map((dimValue) => {
+                  const dimensionData =
+                    dimensionKPIs[dimValue.name]?.liquidity || [];
+                  const kpiData = Array.isArray(dimensionData)
+                    ? dimensionData.find((kpi: any) => kpi.name === item.name)
+                    : null;
 
-                    return (
-                      <div
-                        key={dimValue.id}
-                        className="w-32 text-center flex-shrink-0"
-                      >
-                        <span className="font-medium text-lg">
-                          {kpiData?.result || "—"}
-                        </span>
-                      </div>
-                    );
-                  })}
-                {/* Show consolidated column data when enabled */}
-                {dimensionColumns.selectedValues.some(
-                  (v) => v.id === "__consolidated__"
-                ) && (
-                  <div className="w-32 text-center flex-shrink-0">
-                    <span className="font-medium text-lg">
-                      {consolidatedKPIs?.liquidity?.find(
-                        (kpi: any) => kpi.name === item.name
-                      )?.result || "—"}
-                    </span>
-                  </div>
-                )}
+                  return (
+                    <div
+                      key={dimValue.id}
+                      className="w-32 text-center flex-shrink-0"
+                    >
+                      <span className="font-medium text-lg">
+                        {kpiData?.result || "—"}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             ) : (
               <>

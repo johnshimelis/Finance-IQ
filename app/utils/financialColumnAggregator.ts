@@ -89,6 +89,12 @@ export function aggregateDataByDimension(
   dimensionValue: string,
   accountName: string
 ): number {
+  // Check if this is a "-No [Dimension]-" special value
+  const isNoDimensionValue =
+    dimensionValue === "-No Class-" ||
+    dimensionValue === "-No Department-" ||
+    dimensionValue === "-No Location-";
+
   const filteredItems = data.filter((item) => {
     // First, match the account name (this is the row we're calculating for)
     const accountMatch =
@@ -104,9 +110,21 @@ export function aggregateDataByDimension(
       return item.account_name === dimensionValue;
     }
 
-    // For other dimensions (classes, departments, locations, subsidiaries),
-    // we want to find items where the dimension field matches the selected dimension value
-    return matchesDimensionValue(item, dimensionType, dimensionValue);
+    // For other dimensions (classes, departments, locations, subsidiaries)
+    if (isNoDimensionValue) {
+      // For "-No [Dimension]-", check if dimension field is empty/null/missing
+      const fieldName = getDimensionFieldName(dimensionType);
+      const itemValue = item[fieldName];
+      return (
+        itemValue === null ||
+        itemValue === undefined ||
+        itemValue === "" ||
+        !(fieldName in item)
+      );
+    } else {
+      // For regular dimension values, match exactly
+      return matchesDimensionValue(item, dimensionType, dimensionValue);
+    }
   });
 
   const total = filteredItems.reduce((sum, item) => {

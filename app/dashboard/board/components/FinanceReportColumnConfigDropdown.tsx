@@ -113,10 +113,20 @@ const DimensionRow = ({
         if (result.success) {
           const fetchedItems = result.data || [];
 
-          // Add Consolidated option for eligible dimensions
-          if (["classes", "departments", "locations"].includes(dimensionType)) {
+          // Add -No [Dimension]- option for eligible dimensions
+          if (dimensionType === "classes") {
             setItems([
-              { id: "__consolidated__", name: "Consolidated" },
+              { id: "__no_class__", name: "-No Class-" },
+              ...fetchedItems,
+            ]);
+          } else if (dimensionType === "departments") {
+            setItems([
+              { id: "__no_department__", name: "-No Department-" },
+              ...fetchedItems,
+            ]);
+          } else if (dimensionType === "locations") {
+            setItems([
+              { id: "__no_location__", name: "-No Location-" },
               ...fetchedItems,
             ]);
           } else {

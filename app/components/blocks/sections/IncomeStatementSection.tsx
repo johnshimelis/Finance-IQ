@@ -624,23 +624,14 @@ export default function IncomeStatementSection({
               )}
               {/* Show dimension columns when active */}
               {hasDimensionColumnsActive &&
-                dimensionConfig?.selectedValues
-                  ?.filter((item) => item.id !== "__consolidated__")
-                  .map((item) => (
-                    <th
-                      key={item.id}
-                      className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
-                    >
-                      {item.name}
-                    </th>
-                  ))}
-              {/* Show consolidated column when enabled */}
-              {hasDimensionColumnsActive &&
-                hasConsolidated(dimensionConfig) && (
-                  <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
-                    Consolidated
+                dimensionConfig?.selectedValues?.map((item) => (
+                  <th
+                    key={item.id}
+                    className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
+                  >
+                    {item.name}
                   </th>
-                )}
+                ))}
             </tr>
           </thead>
           <tbody>
@@ -776,42 +767,22 @@ export default function IncomeStatementSection({
                 )}
                 {/* Show dimension columns when active */}
                 {hasDimensionColumnsActive &&
-                  dimensionConfig?.selectedValues
-                    ?.filter((item) => item.id !== "__consolidated__")
-                    .map((item) => (
-                      <td
-                        key={item.id}
-                        className="px-4 py-2 text-right font-mono text-sm"
-                      >
-                        <span
-                          className={
-                            r.isTotal || r.isNetTotal ? "font-semibold" : ""
-                          }
-                        >
-                          {r.dimensionAmounts?.[item.name] !== undefined
-                            ? formatCurrency(
-                                r.dimensionAmounts[item.name],
-                                "USD"
-                              )
-                            : "$0"}
-                        </span>
-                      </td>
-                    ))}
-                {/* Show consolidated column when enabled */}
-                {hasDimensionColumnsActive &&
-                  hasConsolidated(dimensionConfig) && (
-                    <td className="px-4 py-2 text-right font-mono text-sm">
+                  dimensionConfig?.selectedValues?.map((item) => (
+                    <td
+                      key={item.id}
+                      className="px-4 py-2 text-right font-mono text-sm"
+                    >
                       <span
                         className={
                           r.isTotal || r.isNetTotal ? "font-semibold" : ""
                         }
                       >
-                        {r.consolidatedAmount !== undefined
-                          ? formatCurrency(r.consolidatedAmount, "USD")
+                        {r.dimensionAmounts?.[item.name] !== undefined
+                          ? formatCurrency(r.dimensionAmounts[item.name], "USD")
                           : "$0"}
                       </span>
                     </td>
-                  )}
+                  ))}
               </tr>
             ))}
           </tbody>
@@ -820,13 +791,6 @@ export default function IncomeStatementSection({
     </div>
   );
 }
-
-// Helper function to check if consolidated is selected
-const hasConsolidated = (config: any) => {
-  return config?.selectedValues?.some(
-    (val: any) => val.id === "__consolidated__"
-  );
-};
 
 // Build categorized income statement - extracted from financials-table.tsx
 function buildCategorizedIncomeStatement(
@@ -1256,31 +1220,6 @@ function buildCategorizedIncomeStatement(
     level: 0,
     accountType: "",
   });
-
-  // After all rows are built, calculate consolidated amounts
-  if (dimensionConfig && hasConsolidated(dimensionConfig)) {
-    const actualDimensionValues = dimensionConfig.selectedValues.filter(
-      (v) => v.id !== "__consolidated__"
-    );
-
-    const updatedRows = rows.map((row) => {
-      if (row.dimensionAmounts) {
-        // Sum all actual dimension column values for this row
-        const consolidatedAmount = actualDimensionValues.reduce((sum, dim) => {
-          const value = row.dimensionAmounts?.[dim.name] || 0;
-          return sum + value;
-        }, 0);
-
-        return {
-          ...row,
-          consolidatedAmount,
-        };
-      }
-      return row;
-    });
-
-    return updatedRows;
-  }
 
   return rows;
 }

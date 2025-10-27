@@ -564,25 +564,14 @@ export default function BalanceSheetSection({
                   </th>
                   {/* Dynamic dimension columns */}
                   {hasDimensionColumns(dimensionConfig) &&
-                    dimensionConfig.selectedValues
-                      .filter((dimValue) => dimValue.id !== "__consolidated__")
-                      .map((dimValue) => (
-                        <th
-                          key={dimValue.id}
-                          className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide"
-                        >
-                          {dimValue.name}
-                        </th>
-                      ))}
-                  {/* Show consolidated column when enabled */}
-                  {hasDimensionColumns(dimensionConfig) &&
-                    dimensionConfig.selectedValues.some(
-                      (v) => v.id === "__consolidated__"
-                    ) && (
-                      <th className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
-                        Consolidated
+                    dimensionConfig.selectedValues.map((dimValue) => (
+                      <th
+                        key={dimValue.id}
+                        className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide"
+                      >
+                        {dimValue.name}
                       </th>
-                    )}
+                    ))}
                 </tr>
               </thead>
               <tbody>
@@ -798,48 +787,25 @@ export default function BalanceSheetSection({
                       </td>
                       {/* Dynamic dimension columns */}
                       {hasDimensionColumns(dimensionConfig) &&
-                        dimensionConfig.selectedValues
-                          .filter(
-                            (dimValue) => dimValue.id !== "__consolidated__"
-                          )
-                          .map((dimValue) => (
-                            <td
-                              key={dimValue.id}
-                              className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0"
-                            >
-                              <span
-                                className={
-                                  r.isTotal || r.isNetTotal
-                                    ? "font-semibold"
-                                    : ""
-                                }
-                              >
-                                {r.dimensionAmounts &&
-                                r.dimensionAmounts[dimValue.id] !== undefined
-                                  ? formatCurrency(
-                                      r.dimensionAmounts[dimValue.id] || 0
-                                    )
-                                  : ""}
-                              </span>
-                            </td>
-                          ))}
-                      {/* Show consolidated column when enabled */}
-                      {hasDimensionColumns(dimensionConfig) &&
-                        dimensionConfig.selectedValues.some(
-                          (v) => v.id === "__consolidated__"
-                        ) && (
-                          <td className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0">
+                        dimensionConfig.selectedValues.map((dimValue) => (
+                          <td
+                            key={dimValue.id}
+                            className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0"
+                          >
                             <span
                               className={
                                 r.isTotal || r.isNetTotal ? "font-semibold" : ""
                               }
                             >
-                              {r.consolidatedAmount !== undefined
-                                ? formatCurrency(r.consolidatedAmount, "USD")
-                                : "$0"}
+                              {r.dimensionAmounts &&
+                              r.dimensionAmounts[dimValue.name] !== undefined
+                                ? formatCurrency(
+                                    r.dimensionAmounts[dimValue.name] || 0
+                                  )
+                                : ""}
                             </span>
                           </td>
-                        )}
+                        ))}
                     </tr>
                   ))
                 )}
@@ -1536,31 +1502,6 @@ function buildRows(
     isNetTotal: true,
     level: 0,
   });
-
-  // After all rows are built, calculate consolidated amounts
-  if (
-    dimensionConfig?.selectedValues?.some((v) => v.id === "__consolidated__")
-  ) {
-    const actualDimensionValues = dimensionConfig.selectedValues.filter(
-      (v) => v.id !== "__consolidated__"
-    );
-
-    rows = rows.map((row) => {
-      if (row.dimensionAmounts) {
-        // Sum all actual dimension column values for this row
-        const consolidatedAmount = actualDimensionValues.reduce((sum, dim) => {
-          const value = row.dimensionAmounts[dim.name] || 0;
-          return sum + value;
-        }, 0);
-
-        return {
-          ...row,
-          consolidatedAmount,
-        };
-      }
-      return row;
-    });
-  }
 
   return rows;
 }
