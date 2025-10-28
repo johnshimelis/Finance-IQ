@@ -598,15 +598,24 @@ export default function ReportTitleSection({
     // Update pending reporting settings with appropriate defaults
     setPendingReportingSettings((prev) => {
       const currentPeriod = prev.period;
+      console.log("Current period before change:", currentPeriod);
+      console.log("Selected period prop:", selectedPeriod);
       let updatedPeriod = { ...currentPeriod, viewMode: value };
 
       // Set appropriate defaults based on the new view mode
       if (value === "quarterly") {
-        // For quarterly, set to Q1 by default and calculate the first month
+        // Calculate which quarter contains the currently selected month
+        // Use selectedPeriod.month instead of currentPeriod.month to get the actual current selection
+        const monthInt = parseInt(selectedPeriod.month);
+        const quarter =
+          monthInt <= 3 ? 1 : monthInt <= 6 ? 2 : monthInt <= 9 ? 3 : 4;
+
+        console.log(`Month ${selectedPeriod.month} maps to quarter ${quarter}`);
+
         updatedPeriod = {
           ...updatedPeriod,
-          activeQuarter: 1,
-          month: "01", // January (Q1)
+          activeQuarter: quarter,
+          month: selectedPeriod.month, // Keep the current month from selectedPeriod
         };
       } else if (value === "yearly") {
         // For yearly, set to January by default
@@ -614,9 +623,18 @@ export default function ReportTitleSection({
           ...updatedPeriod,
           month: "01",
         };
-      }
-      // For monthly, keep the current month
+      } else if (value === "monthly") {
+        // When switching to monthly, set to first month of current quarter
+        const quarterToMonth = { 1: "01", 2: "04", 3: "07", 4: "10" };
+        const month = quarterToMonth[selectedPeriod.activeQuarter];
 
+        updatedPeriod = {
+          ...updatedPeriod,
+          month: month,
+        };
+      }
+
+      console.log("Updated period after change:", updatedPeriod);
       return {
         ...prev,
         period: updatedPeriod,
@@ -781,7 +799,23 @@ export default function ReportTitleSection({
   };
 
   const handleViewModeChange = (mode: ViewMode) => {
-    setPendingPeriod((prev) => ({ ...prev, viewMode: mode }));
+    setPendingPeriod((prev) => {
+      if (mode === "quarterly") {
+        // Calculate quarter from current month
+        const monthInt = parseInt(prev.month);
+        const quarter =
+          monthInt <= 3 ? 1 : monthInt <= 6 ? 2 : monthInt <= 9 ? 3 : 4;
+        return { ...prev, viewMode: mode, activeQuarter: quarter };
+      } else {
+        // Set month to first month of current quarter
+        const quarterToMonth = { 1: "01", 2: "04", 3: "07", 4: "10" };
+        return {
+          ...prev,
+          viewMode: mode,
+          month: quarterToMonth[prev.activeQuarter],
+        };
+      }
+    });
   };
 
   // Render month options
