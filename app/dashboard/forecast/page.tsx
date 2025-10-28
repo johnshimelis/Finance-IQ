@@ -51,7 +51,9 @@ import BalanceSheetTable from "./components/BalanceSheetTable";
 import CashFlowTable from "./components/CashFlowTable";
 import Sidebar from "./components/SidebarForcast";
 import RangeTypeDropdown from "./components/RangeTypeDropdown";
-import ScenariosDropdown, { SCENARIO_CONFIG } from "./components/ScenariosDropdown";
+import ScenariosDropdown, {
+  SCENARIO_CONFIG,
+} from "./components/ScenariosDropdown";
 import FiscalRangePicker from "./components/FiscalRangePicker";
 import DownloadModal from "./components/DownloadModal";
 import { ForecastView } from "./components/SidebarForcast";
@@ -64,7 +66,6 @@ import Roadmap from "./components/Roadmap";
 import BlurryFeature from "@/app/components/blurryFeature";
 import NetSuiteExpirationBar from "@/components/netsuite-expiration-bar";
 import BudgetFilters from "../budget/components/BudgetFilters";
-
 
 // Types for forecasting data
 interface ForecastEntry {
@@ -270,6 +271,10 @@ function ForecastPageContent({
   activeOverlay: ForecastView | null;
   setActiveOverlay: (overlay: ForecastView | null) => void;
 }) {
+  // Set to false when page is ready for production
+  const isUnderConstruction = true;
+  const fetchEnabled = !isUnderConstruction;
+
   const { selectedInstance } = useNetSuiteInstance();
   const [activeTab, setActiveTab] = useState<
     "profit-loss" | "balance-sheet" | "cash-flow"
@@ -1790,6 +1795,13 @@ function ForecastPageContent({
 
   // Fetch user financial data (exact pattern from financials component)
   useEffect(() => {
+    if (!fetchEnabled) {
+      console.warn("Forecast fetch skipped: page under construction");
+      setIsLoading(false);
+      setDataSource("none");
+      return;
+    }
+
     const fetchUserAndFinancialData = async () => {
       setIsLoading(true);
       setDataSource("loading");
@@ -1952,7 +1964,7 @@ function ForecastPageContent({
           setDataSource("none");
         }
       } catch (error) {
-        console.error('Error fetching user data:', error);
+        console.error("Error fetching user data:", error);
 
         // Handle specific authentication errors
         const errorMessage =
@@ -1978,7 +1990,7 @@ function ForecastPageContent({
     };
 
     fetchUserAndFinancialData();
-  }, []);
+  }, [fetchEnabled]);
 
   // Initialize forecast data from historical data (using same pattern as financials)
   const initializeForecastData = useCallback(() => {
@@ -1992,22 +2004,27 @@ function ForecastPageContent({
       return;
     }
 
-
-    const entries: ForecastEntry[] = []
+    const entries: ForecastEntry[] = [];
     // Use the correct period format that matches historical data
-    const { forecastPeriods: futurePeriods, historicalPeriods, allPeriods } = getDataPeriods()
-    const periods = futurePeriods
-
+    const {
+      forecastPeriods: futurePeriods,
+      historicalPeriods,
+      allPeriods,
+    } = getDataPeriods();
+    const periods = futurePeriods;
 
     // Get all unique accounts from historical data with proper classification
-    const accountMap = new Map<string, {
-      accountName: string
-      accountType: string
-      category: string
-      values: Record<string, number>
-      classCode: string
-      normalBalance: string
-    }>()
+    const accountMap = new Map<
+      string,
+      {
+        accountName: string;
+        accountType: string;
+        category: string;
+        values: Record<string, number>;
+        classCode: string;
+        normalBalance: string;
+      }
+    >();
 
     // Track data processing statistics
     let totalItems = 0;
@@ -3821,7 +3838,9 @@ function ForecastPageContent({
         // }
         // Fallback: load historical data
         setIsLoadingFromSavedForecast(false);
-        const response = await fetch(`/api/financial-data?userId=${userId}&instanceId=${selectedInstance?.id}`);
+        const response = await fetch(
+          `/api/financial-data?userId=${userId}&instanceId=${selectedInstance?.id}`
+        );
         const userData = await response.json();
         if (userData.success && userData.data && userData.data.financial_data) {
           setAllFinancialData(userData.data.financial_data);
@@ -4220,173 +4239,171 @@ function ForecastPageContent({
         subMessage="Forecast analysis feature is currently being developed"
         className={"hidden"}
       >
-
-      <div className="flex flex-1 overflow-hidden">
-        <Sidebar
-          userId={userId}
-          onForecastGenerated={handleForecastGenerated}
-          onForecastMethodChange={handleForecastMethodChange}
-          isLoading={isLoading}
-          activeView={activeSidebarView}
-          activeOverlay={activeOverlay}
-          previousView={previousView}
-          onViewChange={(view) => {
-            // If opening an overlay, save the current view and set overlay
-            if (view === "microforecast" || view === "generate-forecast") {
-              // If the same overlay is already active, close it
-              if (activeOverlay === view) {
-                // Don't immediately close - let the component handle its own animation
-                // The component will call onClose after animation completes
-                return;
+        <div className="flex flex-1 overflow-hidden">
+          <Sidebar
+            userId={userId}
+            onForecastGenerated={handleForecastGenerated}
+            onForecastMethodChange={handleForecastMethodChange}
+            isLoading={isLoading}
+            activeView={activeSidebarView}
+            activeOverlay={activeOverlay}
+            previousView={previousView}
+            onViewChange={(view) => {
+              // If opening an overlay, save the current view and set overlay
+              if (view === "microforecast" || view === "generate-forecast") {
+                // If the same overlay is already active, close it
+                if (activeOverlay === view) {
+                  // Don't immediately close - let the component handle its own animation
+                  // The component will call onClose after animation completes
+                  return;
+                } else {
+                  // Otherwise, open the new overlay
+                  setPreviousView(activeSidebarView);
+                  setActiveOverlay(view);
+                }
+              } else if (activeOverlay !== null) {
+                // If we have an active overlay and the view is not an overlay, just close the overlay
+                setActiveOverlay(null);
               } else {
-                // Otherwise, open the new overlay
-                setPreviousView(activeSidebarView);
-                setActiveOverlay(view);
+                // Only change main content if no overlay is active
+                setActiveSidebarView(view);
               }
-            } else if (activeOverlay !== null) {
-              // If we have an active overlay and the view is not an overlay, just close the overlay
-              setActiveOverlay(null);
-            } else {
-              // Only change main content if no overlay is active
-              setActiveSidebarView(view);
+            }}
+            hasFinancialData={Object.keys(allFinancialData).length > 0}
+            dataSource={dataSource}
+            onSidebarExpandedChange={setIsSidebarExpanded}
+          />
+
+          <main className="flex-1 flex flex-col overflow-hidden">
+            {activeSidebarView === "roadmap" ? (
+              <Roadmap />
+            ) : (
+              // Forecast content
+              <>
+                <ForecastHeader
+                  isLoading={isLoading}
+                  onRefresh={handleRefresh}
+                  onExport={() => setIsDownloadModalOpen(true)}
+                  onScenarioSelect={handleScenarioSelect}
+                  selectedScenario={selectedScenario}
+                  onReforecast={triggerReforecast}
+                  hasFinancialData={Object.keys(allFinancialData).length > 0}
+                  isReforecasting={isReforecasting}
+                />
+
+                <ForecastTabs
+                  activeTab={activeTab}
+                  setActiveTab={setActiveTab}
+                  rangeType={rangeType}
+                  setRangeType={setRangeType}
+                  handleRangeTypeChange={handleRangeTypeChange}
+                  isFiscalRangePickerOpen={isFiscalRangePickerOpen}
+                  setIsFiscalRangePickerOpen={setIsFiscalRangePickerOpen}
+                  selectedFiscalYear={selectedFiscalYear}
+                  selectedFiscalMonth={selectedFiscalMonth}
+                  handleFiscalDateSelect={handleFiscalDateSelect}
+                  buildIncomeStatementStructure={buildIncomeStatementStructure}
+                  buildBalanceSheetStructure={buildBalanceSheetStructure}
+                  allPeriods={allPeriods}
+                  historicalPeriods={historicalPeriods}
+                  filteredPeriods={getFilteredAndAggregatedPeriods()}
+                  isLoading={isLoading}
+                  dataError={dataError}
+                  hasFinancialData={hasFinancialData}
+                  updateForecastValue={updateForecastValue}
+                  handleCellDrawerOpen={handleCellDrawerOpen}
+                  accountsData={accountsData}
+                  allFinancialData={allFinancialData}
+                  forecastData={forecastData}
+                />
+              </>
+            )}
+          </main>
+
+          {/* Cell Drawer - Now part of flex layout */}
+          <ForecastDrawer
+            isOpen={isCellDrawerOpen}
+            onOpenChange={setIsCellDrawerOpen}
+            selectedCellData={selectedCellData}
+            chartData={
+              selectedCellData
+                ? generateChartData(
+                    selectedCellData.accountName,
+                    selectedCellData.accountType
+                  )
+                : []
             }
-          }}
-          hasFinancialData={Object.keys(allFinancialData).length > 0}
-          dataSource={dataSource}
-          onSidebarExpandedChange={setIsSidebarExpanded}
-        />
+            tabType={activeTab}
+            allPeriods={allPeriods}
+            historicalPeriods={historicalPeriods}
+          />
+        </div>
 
-        <main className="flex-1 flex flex-col overflow-hidden">
-          {activeSidebarView === "roadmap" ? (
-            <Roadmap />
-          ) : (
-            // Forecast content
-            <>
-              <ForecastHeader
-                isLoading={isLoading}
-                onRefresh={handleRefresh}
-                onExport={() => setIsDownloadModalOpen(true)}
-                onScenarioSelect={handleScenarioSelect}
-                selectedScenario={selectedScenario}
-                onReforecast={triggerReforecast}
-                hasFinancialData={Object.keys(allFinancialData).length > 0}
-                isReforecasting={isReforecasting}
-              />
+        {/* Forecast Sidebar */}
+        {showForecastSidebar && (
+          <ForecastSidebar
+            selectedAccount={selectedAccount || undefined}
+            onApplyGrowthRate={applyGrowthRate}
+            onApplyStatisticalForecast={applyStatisticalForecast}
+            onClose={() => setShowForecastSidebar(false)}
+            isSidebarExpanded={isSidebarExpanded}
+          />
+        )}
 
-              <ForecastTabs
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
-                rangeType={rangeType}
-                setRangeType={setRangeType}
-                handleRangeTypeChange={handleRangeTypeChange}
-                isFiscalRangePickerOpen={isFiscalRangePickerOpen}
-                setIsFiscalRangePickerOpen={setIsFiscalRangePickerOpen}
-                selectedFiscalYear={selectedFiscalYear}
-                selectedFiscalMonth={selectedFiscalMonth}
-                handleFiscalDateSelect={handleFiscalDateSelect}
-                buildIncomeStatementStructure={buildIncomeStatementStructure}
-                buildBalanceSheetStructure={buildBalanceSheetStructure}
-                allPeriods={allPeriods}
-                historicalPeriods={historicalPeriods}
-                filteredPeriods={getFilteredAndAggregatedPeriods()}
-                isLoading={isLoading}
-                dataError={dataError}
-                hasFinancialData={hasFinancialData}
-                updateForecastValue={updateForecastValue}
-                handleCellDrawerOpen={handleCellDrawerOpen}
-                accountsData={accountsData}
-                allFinancialData={allFinancialData}
-                forecastData={forecastData}
-              />
-            </>
-          )}
-        </main>
-
-        {/* Cell Drawer - Now part of flex layout */}
-        <ForecastDrawer
-          isOpen={isCellDrawerOpen}
-          onOpenChange={setIsCellDrawerOpen}
-          selectedCellData={selectedCellData}
-          chartData={
-            selectedCellData
-              ? generateChartData(
-                  selectedCellData.accountName,
-                  selectedCellData.accountType
-                )
-              : []
-          }
-          tabType={activeTab}
-          allPeriods={allPeriods}
-          historicalPeriods={historicalPeriods}
-        />
-      </div>
-
-      {/* Forecast Sidebar */}
-      {showForecastSidebar && (
-        <ForecastSidebar
-          selectedAccount={selectedAccount || undefined}
-          onApplyGrowthRate={applyGrowthRate}
-          onApplyStatisticalForecast={applyStatisticalForecast}
-          onClose={() => setShowForecastSidebar(false)}
-          isSidebarExpanded={isSidebarExpanded}
-        />
-      )}
-
-      {/* Download Modal */}
-      <DownloadModal
-        isOpen={isDownloadModalOpen}
-        onClose={() => setIsDownloadModalOpen(false)}
-        onDownload={handleDownload}
-        allPeriods={(() => {
-          // Extract all unique periods from forecast data
-          if (
-            !forecastData ||
-            !forecastData.entries ||
-            forecastData.entries.length === 0
-          ) {
-            return [];
-          }
-
-          const allPeriodsSet = new Set<string>();
-          forecastData.entries.forEach((entry) => {
-            Object.keys(entry.historical).forEach((period) =>
-              allPeriodsSet.add(period)
-            );
-            Object.keys(entry.forecasted).forEach((period) =>
-              allPeriodsSet.add(period)
-            );
-          });
-
-          // Sort chronologically
-          return Array.from(allPeriodsSet).sort((a, b) => {
-            const [monthA, yearA] = a.split("-");
-            const [monthB, yearB] = b.split("-");
-            const monthNames = [
-              "january",
-              "february",
-              "march",
-              "april",
-              "may",
-              "june",
-              "july",
-              "august",
-              "september",
-              "october",
-              "november",
-              "december",
-            ];
-            const indexA = monthNames.indexOf(monthA.toLowerCase());
-            const indexB = monthNames.indexOf(monthB.toLowerCase());
-
-            if (yearA !== yearB) {
-              return parseInt(yearA) - parseInt(yearB);
+        {/* Download Modal */}
+        <DownloadModal
+          isOpen={isDownloadModalOpen}
+          onClose={() => setIsDownloadModalOpen(false)}
+          onDownload={handleDownload}
+          allPeriods={(() => {
+            // Extract all unique periods from forecast data
+            if (
+              !forecastData ||
+              !forecastData.entries ||
+              forecastData.entries.length === 0
+            ) {
+              return [];
             }
-            return indexA - indexB;
-          });
-        })()}
-      />
+
+            const allPeriodsSet = new Set<string>();
+            forecastData.entries.forEach((entry) => {
+              Object.keys(entry.historical).forEach((period) =>
+                allPeriodsSet.add(period)
+              );
+              Object.keys(entry.forecasted).forEach((period) =>
+                allPeriodsSet.add(period)
+              );
+            });
+
+            // Sort chronologically
+            return Array.from(allPeriodsSet).sort((a, b) => {
+              const [monthA, yearA] = a.split("-");
+              const [monthB, yearB] = b.split("-");
+              const monthNames = [
+                "january",
+                "february",
+                "march",
+                "april",
+                "may",
+                "june",
+                "july",
+                "august",
+                "september",
+                "october",
+                "november",
+                "december",
+              ];
+              const indexA = monthNames.indexOf(monthA.toLowerCase());
+              const indexB = monthNames.indexOf(monthB.toLowerCase());
+
+              if (yearA !== yearB) {
+                return parseInt(yearA) - parseInt(yearB);
+              }
+              return indexA - indexB;
+            });
+          })()}
+        />
       </BlurryFeature>
-
     </div>
   );
 }
