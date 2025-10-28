@@ -564,6 +564,35 @@ const CashFlowOverall = () => {
     setHasUserSelectedMonth(true);
   };
 
+  // Helper function to get quarter from month
+  const getQuarterFromMonth = (monthNum: string): 1 | 2 | 3 | 4 => {
+    const month = parseInt(monthNum);
+    if (month >= 1 && month <= 3) return 1;
+    if (month >= 4 && month <= 6) return 2;
+    if (month >= 7 && month <= 9) return 3;
+    return 4;
+  };
+
+  // Handler for view mode changes with automatic synchronization
+  const handleViewModeChange = (newViewMode: "monthly" | "quarterly") => {
+    if (newViewMode === "quarterly") {
+      // Switching to quarterly: set the quarter based on current month
+      const quarter = getQuarterFromMonth(month);
+      setActiveQuarter(quarter);
+      setViewMode("quarterly");
+    } else {
+      // Switching to monthly: set the month to first month of current quarter
+      const quarterMonths = {
+        1: "01",
+        2: "04",
+        3: "07",
+        4: "10",
+      };
+      setMonth(quarterMonths[activeQuarter]);
+      setViewMode("monthly");
+    }
+  };
+
   // Update available years when date range changes
   useEffect(() => {
     setAvailableYears(generateAvailableYears());
@@ -1413,7 +1442,7 @@ const CashFlowOverall = () => {
                           ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
                           : "hover:bg-muted"
                       )}
-                      onClick={() => setViewMode("monthly")}
+                      onClick={() => handleViewModeChange("monthly")}
                     >
                       Monthly View
                     </button>
@@ -1424,7 +1453,7 @@ const CashFlowOverall = () => {
                           ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
                           : "hover:bg-muted"
                       )}
-                      onClick={() => setViewMode("quarterly")}
+                      onClick={() => handleViewModeChange("quarterly")}
                     >
                       Quarterly View
                     </button>
@@ -1456,7 +1485,7 @@ const CashFlowOverall = () => {
                           {renderMonthOptions()}
                         </div>
                       ) : (
-                        <div className="grid grid-cols-2 gap-1 p-2">
+                        <div className="grid grid-cols-2 gap-0.5">
                           {[1, 2, 3, 4].map((q) => {
                             const inRange = isQuarterInRange(q, year);
 
