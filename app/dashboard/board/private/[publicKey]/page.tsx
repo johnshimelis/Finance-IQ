@@ -62,7 +62,7 @@ export default function PublicBoardPage() {
   const [shouldLoadBoard, setShouldLoadBoard] = useState(false);
   const [initialFilter, setInitialFilter] = useState<any>(null);
   const [initialFilters, setInitialFilters] = useState<any>({});
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
 
   // Handle navigation to ensure proper provider context
   const handleLoginClick = (e: React.MouseEvent) => {
