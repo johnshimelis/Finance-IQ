@@ -1706,7 +1706,8 @@ export default function KPIDashboard() {
                 />
                 {/* Data Filters Dropdown */}
                 <DataFiltersDropdown tableType="kpiDashboard" />
-                <div className="relative date-picker-container">
+                {/* Date Picker - Desktop Only */}
+                <div className="relative date-picker-container hidden md:block">
                   <div className="flex relative">
                     {/* Primary blue indicator bar */}
                     <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7] rounded-l-sm"></div>
@@ -2277,6 +2278,139 @@ export default function KPIDashboard() {
       <MobileControlsDrawer
         isOpen={isMobileControlsOpen}
         onClose={() => setIsMobileControlsOpen(false)}
+        datePicker={
+          <div className="relative date-picker-container">
+            <div className="flex relative">
+              {/* Primary blue indicator bar */}
+              <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7] rounded-l-sm"></div>
+
+              {/* Date picker - single button */}
+              <button
+                className="py-1.5 px-4 flex items-center gap-2 border border-border rounded-md w-full justify-between"
+                onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
+              >
+                <div className="flex items-center">
+                  <span className="text-xs">
+                    {viewMode === "monthly"
+                      ? `${getMonthName(month)} ${year}`
+                      : `${getQuarterName(activeQuarter)} ${year}`}
+                  </span>
+                </div>
+                <svg
+                  width="8"
+                  height="8"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M2.5 4.5L6 8L9.5 4.5"
+                    stroke="#6B7280"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+
+              {/* Dropdown for year and month/quarter selection */}
+              {isDatePickerOpen && (
+                <div className="absolute top-full right-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
+                  {/* View toggle */}
+                  <div className="flex border-b border-border">
+                    <button
+                      className={cn(
+                        "flex-1 py-1.5 text-xs",
+                        viewMode === "monthly"
+                          ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                          : "hover:bg-muted"
+                      )}
+                      onClick={() => setViewMode("monthly", "kpi-dashboard")}
+                    >
+                      Monthly View
+                    </button>
+                    <button
+                      className={cn(
+                        "flex-1 py-1.5 text-xs",
+                        viewMode === "quarterly"
+                          ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                          : "hover:bg-muted"
+                      )}
+                      onClick={() => setViewMode("quarterly", "kpi-dashboard")}
+                    >
+                      Quarterly View
+                    </button>
+                  </div>
+
+                  {/* Selection area */}
+                  <div className="flex">
+                    {/* Year selection (left column) */}
+                    <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
+                      {availableYears.map((yearVal) => (
+                        <div
+                          key={yearVal}
+                          onClick={() => {
+                            handleYearChange(yearVal.toString());
+                          }}
+                          className={cn(
+                            "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
+                            parseInt(year) === yearVal &&
+                              "bg-[#0074C7]/10 relative"
+                          )}
+                        >
+                          {parseInt(year) === yearVal && (
+                            <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7]"></div>
+                          )}
+                          <span>{yearVal}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Month/Quarter selection (right column) */}
+                    <div className="w-[65%] py-1">
+                      {viewMode === "monthly" ? (
+                        <div className="grid grid-cols-3 gap-0.5">
+                          {renderMonthOptions()}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-1 p-1">
+                          {[1, 2, 3, 4].map((q) => {
+                            const inRange = isQuarterInRange(q, year);
+
+                            return (
+                              <div
+                                key={q}
+                                onClick={() => {
+                                  if (inRange) {
+                                    handleQuarterChange(q as 1 | 2 | 3 | 4);
+                                    setIsDatePickerOpen(false);
+                                  }
+                                }}
+                                className={cn(
+                                  "py-2 px-2 text-center text-xs rounded",
+                                  inRange
+                                    ? "cursor-pointer"
+                                    : "cursor-not-allowed opacity-40",
+                                  activeQuarter === q
+                                    ? "bg-[#0074C7]/10"
+                                    : inRange
+                                    ? "hover:bg-muted"
+                                    : ""
+                                )}
+                              >
+                                {getQuarterName(q)}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        }
       />
 
       {/* Mobile Filter Options Modal */}

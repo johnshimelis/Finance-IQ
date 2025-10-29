@@ -4,12 +4,12 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DataFiltersDropdown from "../board/components/DataFiltersDropdown";
 import { FeedbackButton } from "@/components/ui/feedback-button";
-import ColumnConfigDropdown from "../board/components/ColumnConfigDropdown";
 
 interface MobileControlsDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   children?: React.ReactNode;
+  datePicker?: React.ReactNode;
   tableType?: "incomeStatement" | "balanceSheet" | "cashFlow" | "kpiDashboard";
 }
 
@@ -17,6 +17,7 @@ export function MobileControlsDrawer({
   isOpen,
   onClose,
   children,
+  datePicker,
   tableType = "kpiDashboard",
 }: MobileControlsDrawerProps) {
   return (
@@ -51,6 +52,16 @@ export function MobileControlsDrawer({
 
           {/* Content */}
           <div className="flex-1 p-4 space-y-6 overflow-y-auto">
+            {/* Date Selection */}
+            {datePicker && (
+              <div className="space-y-3">
+                <h3 className="text-sm font-medium text-foreground">
+                  Date Selection
+                </h3>
+                {datePicker}
+              </div>
+            )}
+
             {/* Data Filters */}
             <div className="space-y-3">
               <h3 className="text-sm font-medium text-foreground">
@@ -59,13 +70,7 @@ export function MobileControlsDrawer({
               <DataFiltersDropdown tableType={tableType} />
             </div>
 
-            {/* Column Configuration */}
-            <div className="space-y-3">
-              <h3 className="text-sm font-medium text-foreground">
-                Column Configuration
-              </h3>
-              <ColumnConfigDropdown tableType={tableType} />
-            </div>
+            {/* Column Configuration removed for mobile drawer */}
 
             {/* Feedback Buttons */}
             <div className="space-y-3">

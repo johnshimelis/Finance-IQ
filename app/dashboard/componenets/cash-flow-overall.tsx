@@ -1380,7 +1380,7 @@ const CashFlowOverall = () => {
           <DataFiltersDropdown tableType="cashFlow" />
           <div
             className={cn(
-              "relative date-picker-container mr-6",
+              "relative date-picker-container mr-6 hidden md:block",
               isLoadingData && "opacity-50 pointer-events-none"
             )}
           >
@@ -1675,6 +1675,128 @@ const CashFlowOverall = () => {
         isOpen={isMobileControlsOpen}
         onClose={() => setIsMobileControlsOpen(false)}
         tableType="cashFlow"
+        datePicker={
+          <div className="relative date-picker-container">
+            <div className="flex relative">
+              <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7] rounded-l-sm"></div>
+              <button
+                className="py-2 md:py-1.5 px-4 flex items-center gap-2 border border-border rounded-md w-full justify-between min-h-[44px] md:min-h-auto"
+                onClick={() =>
+                  !isLoadingData && setIsDatePickerOpen(!isDatePickerOpen)
+                }
+                disabled={isLoadingData}
+              >
+                <div className="flex items-center">
+                  <span className="text-xs">
+                    {viewMode === "monthly"
+                      ? `${getMonthName(month)} ${year}`
+                      : `${getQuarterName(activeQuarter)} ${year}`}
+                  </span>
+                </div>
+                <svg
+                  width="8"
+                  height="8"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M2.5 4.5L6 8L9.5 4.5"
+                    stroke="#6B7280"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+              {isDatePickerOpen && !isLoadingData && (
+                <div className="absolute top-full left-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col min-w-[320px] md:min-w-[320px] max-w-[calc(100vw-2rem)] p-4">
+                  <div className="flex border-b border-border">
+                    <button
+                      className={cn(
+                        "flex-1 py-2 md:py-1.5 text-xs min-h-[44px] md:min-h-auto",
+                        viewMode === "monthly"
+                          ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                          : "hover:bg-muted"
+                      )}
+                      onClick={() => handleViewModeChange("monthly")}
+                    >
+                      Monthly View
+                    </button>
+                    <button
+                      className={cn(
+                        "flex-1 py-2 md:py-1.5 text-xs min-h-[44px] md:min-h-auto",
+                        viewMode === "quarterly"
+                          ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                          : "hover:bg-muted"
+                      )}
+                      onClick={() => handleViewModeChange("quarterly")}
+                    >
+                      Quarterly View
+                    </button>
+                  </div>
+                  <div className="flex">
+                    <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
+                      {availableYears.map((yearVal) => (
+                        <div
+                          key={yearVal}
+                          onClick={() => handleYearChange(yearVal.toString())}
+                          className={cn(
+                            "py-2 md:py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs min-h-[44px] md:min-h-auto",
+                            parseInt(year) === yearVal &&
+                              "bg-[#0074C7]/10 relative"
+                          )}
+                        >
+                          {parseInt(year) === yearVal && (
+                            <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7]"></div>
+                          )}
+                          <span>{yearVal}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="w-[65%] py-1">
+                      {viewMode === "monthly" ? (
+                        <div className="grid grid-cols-3 gap-0.5">
+                          {renderMonthOptions()}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-0.5">
+                          {[1, 2, 3, 4].map((q) => {
+                            const inRange = isQuarterInRange(q, year);
+                            return (
+                              <div
+                                key={q}
+                                onClick={() => {
+                                  if (inRange) {
+                                    handleQuarterChange(q as 1 | 2 | 3 | 4);
+                                    setIsDatePickerOpen(false);
+                                  }
+                                }}
+                                className={cn(
+                                  "py-2 px-2 text-center text-xs rounded min-h-[44px] md:min-h-auto",
+                                  inRange
+                                    ? "cursor-pointer"
+                                    : "cursor-not-allowed opacity-40",
+                                  activeQuarter === q
+                                    ? "bg-[#0074C7]/10"
+                                    : inRange
+                                    ? "hover:bg-muted"
+                                    : ""
+                                )}
+                              >
+                                {getQuarterName(q)}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        }
       />
       <FilterOptionsModal
         isOpen={isFilterModalOpen}
