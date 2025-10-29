@@ -42,6 +42,7 @@ import {
   KPIEfficiencyChartBlock,
   KPIEfficiencyTableBlock,
   KpiResultsBlock,
+  RevenueAnalysisBlock,
 } from "@/app/components/blocks/types/blocks";
 import { type SelectedPeriod } from "../../utils/financialDataService";
 import BlockSelector from "./BlockSelector";
@@ -84,6 +85,7 @@ import GLAccountChartBlockComponent from "./GLAccountChartBlockComponent";
 import ExpensesChartBlockComponent from "@/app/components/blocks/ExpensesChartBlockComponent";
 import COGSChartBlockComponent from "@/app/components/blocks/COGSChartBlockComponent";
 import RevenueChartBlockComponent from "@/app/components/blocks/RevenueChartBlockComponent";
+import RevenueAnalysisBlockComponent from "./RevenueAnalysisBlockComponent";
 import CashFlowBlockComponent from "./CashFlowBlockComponent";
 import BalanceSheetBlockComponent from "./BalanceSheetBlockComponent";
 import IncomeStatementBlockComponent from "./IncomeStatementBlockComponent";
@@ -319,6 +321,20 @@ const blockOptions = [
     minHeight: 4,
     maxHeight: 12,
     hasEditCapability: true, // Has chart settings sidebar
+  },
+  {
+    type: "revenueAnalysis",
+    label: "Revenue Analysis",
+    description: "Revenue analysis with KPIs, charts, and account breakdown",
+    icon: "TrendingUp",
+    category: "charts",
+    defaultWidth: 12,
+    defaultHeight: 10,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 6,
+    maxHeight: 15,
+    hasEditCapability: true, // Has edit sidebar
   },
   {
     type: "classificationChart",
@@ -1658,6 +1674,18 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             description: "Revenue vs costs analysis",
           } as ProfitabilityGraphBlock;
 
+        case "revenueAnalysis":
+          return {
+            ...baseBlock,
+            title: "Revenue Analysis",
+            description:
+              "Revenue analysis with KPIs, charts, and account breakdown",
+            chartTitle: "Last 6 months vs Budget",
+            listTitle: "Revenue Mix - Top 10 Accounts",
+            maxListItems: 10,
+            monthsToShow: 6,
+          } as RevenueAnalysisBlock;
+
         case "kpiProfitabilityChart":
           return {
             ...baseBlock,
@@ -2231,6 +2259,18 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             title: "Profitability Graph",
             description: "Revenue vs costs analysis",
           } as ProfitabilityGraphBlock;
+
+        case "revenueAnalysis":
+          return {
+            ...baseBlock,
+            title: "Revenue Analysis",
+            description:
+              "Revenue analysis with KPIs, charts, and account breakdown",
+            chartTitle: "Last 6 months vs Budget",
+            listTitle: "Revenue Mix - Top 10 Accounts",
+            maxListItems: 10,
+            monthsToShow: 6,
+          } as RevenueAnalysisBlock;
 
         case "kpiProfitabilityChart":
           return {
@@ -3070,6 +3110,28 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               onUpdate={(updatedBlock) =>
                 handleBlockUpdate(updatedBlock as Block)
               }
+              selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
+              {...commonProps}
+            />
+          );
+
+        case "revenueAnalysis":
+          return (
+            <RevenueAnalysisBlockComponent
+              permissions={permissions}
+              loggedIn={loggedIn}
+              key={block.id}
+              block={block as RevenueAnalysisBlock}
+              onUpdate={(updatedBlock) =>
+                handleBlockUpdate(updatedBlock as Block)
+              }
+              reportData={reportData}
+              onContentChange={onContentChange}
+              financialData={financialData}
               selectedPeriod={selectedPeriod}
               isEditSidebarOpen={openEditSidebar === block.id}
               onEditSidebarChange={(isOpen) =>

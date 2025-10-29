@@ -227,6 +227,13 @@ const blockCategories = {
         icon: TrendingUp,
         description: "Revenue vs costs breakeven analysis",
       },
+      {
+        type: "revenueAnalysis",
+        label: "Revenue Analysis",
+        icon: TrendingUp,
+        description:
+          "Revenue analysis with KPIs, charts, and account breakdown",
+      },
     ],
   },
   "gl-accounts": {
@@ -325,7 +332,6 @@ const blockCategories = {
       },
     ],
   },
-
 
   layout: {
     label: "Layout",
@@ -557,7 +563,7 @@ export default function ReportSidebar({
                                           ]);
                                         }
                                       } else {
-                                        onClose()
+                                        onClose();
                                         // Pass metricType if it exists on the block
                                         onAddBlock(
                                           block.type,

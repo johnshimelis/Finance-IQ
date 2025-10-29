@@ -147,6 +147,19 @@ export const blockOptions: BlockOption[] = [
     minHeight: 4,
     maxHeight: 12,
   },
+  {
+    type: "revenueAnalysis",
+    label: "Revenue Analysis",
+    description: "Revenue analysis with KPIs, charts, and account breakdown",
+    icon: "TrendingUp",
+    category: "analytics",
+    defaultWidth: 12,
+    defaultHeight: 10,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 6,
+    maxHeight: 15,
+  },
 
   // GL Accounts
   {

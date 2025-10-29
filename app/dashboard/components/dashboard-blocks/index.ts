@@ -1,5 +1,6 @@
 // Dashboard-specific components for financial data display
 export { default as DashboardRevenueChart } from "./DashboardRevenueChart";
+export { default as DashboardRevenueAnalysis } from "./DashboardRevenueAnalysis";
 export { default as DashboardCOGSChart } from "./DashboardCOGSChart";
 export { default as DashboardExpensesChart } from "./DashboardExpensesChart";
 export { default as DashboardIncomeStatement } from "./DashboardIncomeStatement";
