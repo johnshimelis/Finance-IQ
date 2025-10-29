@@ -20,7 +20,6 @@ import RangeTypeDropdown from "./RangeTypeDropdown";
 import { type ViewMode } from "../DatePicker";
 import { Permissions } from "../../types/permissions";
 
-
 interface SelectedPeriod {
   viewMode: ViewMode;
   month: string;
@@ -61,10 +60,16 @@ export default function ReportTitleSection({
 
   // State for reporting settings drawer
   const [isReportingSettingsOpen, setIsReportingSettingsOpen] = useState(false);
-  const [availableYears, setAvailableYears] = useState<number[]>([])
+  const [availableYears, setAvailableYears] = useState<number[]>([]);
 
-  console.log("dateRange", dateRange ,"line",66 , "selectedPeriod", selectedPeriod)
-  
+  console.log(
+    "dateRange",
+    dateRange,
+    "line",
+    66,
+    "selectedPeriod",
+    selectedPeriod
+  );
 
   // State for reporting settings
   const [reportingSettings, setReportingSettings] = useState({
@@ -93,9 +98,6 @@ export default function ReportTitleSection({
     allowComments: false,
     includeDisclaimer: false,
   });
-
-
-
 
   // Local state to track pending changes (before save)
   const [pendingPeriod, setPendingPeriod] =
@@ -137,13 +139,21 @@ export default function ReportTitleSection({
 
   // State for header customization
   const [headerSettings, setHeaderSettings] = useState({
-    background: (reportData as any).headerSettings?.background ?? "no-fill" as "no-fill" | "color-fill" | "image-fill",
-    backgroundColor: (reportData as any).headerSettings?.backgroundColor ?? "#ffffff",
-    backgroundImage: (reportData as any).headerSettings?.backgroundImage ?? (null as string | null),
-    textAlignment: (reportData as any).headerSettings?.textAlignment ?? ("center" as "left" | "center" | "right"),
+    background:
+      (reportData as any).headerSettings?.background ??
+      ("no-fill" as "no-fill" | "color-fill" | "image-fill"),
+    backgroundColor:
+      (reportData as any).headerSettings?.backgroundColor ?? "#ffffff",
+    backgroundImage:
+      (reportData as any).headerSettings?.backgroundImage ??
+      (null as string | null),
+    textAlignment:
+      (reportData as any).headerSettings?.textAlignment ??
+      ("center" as "left" | "center" | "right"),
     textColor: (reportData as any).headerSettings?.textColor ?? "#1f2937",
     selectedLogo: (reportData as any).headerSettings?.selectedLogo ?? "logo1",
-    showPublishingData: (reportData as any).headerSettings?.showPublishingData ?? true,
+    showPublishingData:
+      (reportData as any).headerSettings?.showPublishingData ?? true,
   });
 
   // Sync headerSettings when parent reportData.headerSettings changes (e.g., after loading a saved report)
@@ -335,8 +345,8 @@ export default function ReportTitleSection({
       2: "Q2 (Apr-Jun)",
       3: "Q3 (Jul-Sep)",
       4: "Q4 (Oct-Dec)",
-    }
-    return quarters[quarter as 1 | 2 | 3 | 4]
+    };
+    return quarters[quarter as 1 | 2 | 3 | 4];
   };
 
   // Get display text for the selected period
@@ -351,7 +361,7 @@ export default function ReportTitleSection({
       case "yearly":
         return `${selectedPeriod.year}`;
       default:
-        console.log("default", "line",353)
+        console.log("default", "line", 353);
         return `${getMonthName(selectedPeriod.month)} ${selectedPeriod.year}`;
     }
   };
@@ -463,28 +473,28 @@ export default function ReportTitleSection({
 
   // Calculate available years based on the provided date range
   const generateAvailableYears = useCallback(() => {
-    if (!dateRange.startDate || !dateRange.endDate) return [new Date().getFullYear()]
-    
-    const start = parseDateString(dateRange.startDate)
-    const end = parseDateString(dateRange.endDate)
-    console.log("start", start ,"line",470)
-    console.log("end", end ,"line",471)
-    
-    if (!start || !end) return [new Date().getFullYear()]
-    
-    const startYear = parseInt(start.year)
-    const endYear = parseInt(end.year)
-    console.log("startYear", startYear ,"endYear",endYear,"line",477)
+    if (!dateRange.startDate || !dateRange.endDate)
+      return [new Date().getFullYear()];
 
-    const years = []
+    const start = parseDateString(dateRange.startDate);
+    const end = parseDateString(dateRange.endDate);
+    console.log("start", start, "line", 470);
+    console.log("end", end, "line", 471);
+
+    if (!start || !end) return [new Date().getFullYear()];
+
+    const startYear = parseInt(start.year);
+    const endYear = parseInt(end.year);
+    console.log("startYear", startYear, "endYear", endYear, "line", 477);
+
+    const years = [];
     for (let year = startYear; year <= endYear; year++) {
-      years.push(year)
+      years.push(year);
     }
-    console.log("years", years ,"line",483)
+    console.log("years", years, "line", 483);
 
-    return years
-  }, [dateRange.startDate, dateRange.endDate, parseDateString])
-
+    return years;
+  }, [dateRange.startDate, dateRange.endDate, parseDateString]);
 
   // Update available years when date range changes
   useEffect(() => {
@@ -495,8 +505,6 @@ export default function ReportTitleSection({
     console.log("Setting availableYears to:", years);
     setAvailableYears(years);
   }, [dateRange.startDate, dateRange.endDate, generateAvailableYears]);
-
-
 
   // Initialize fiscal state based on selectedPeriod
   useEffect(() => {
@@ -577,11 +585,16 @@ export default function ReportTitleSection({
 
       // Set appropriate defaults based on the new view mode
       if (value === "quarterly") {
-        // For quarterly, set to Q1 by default and calculate the first month
+        // Calculate which quarter contains the currently selected month
+        // Use selectedPeriod.month instead of currentPeriod.month to get the actual current selection
+        const monthInt = parseInt(selectedPeriod.month);
+        const quarter =
+          monthInt <= 3 ? 1 : monthInt <= 6 ? 2 : monthInt <= 9 ? 3 : 4;
+
         updatedPeriod = {
           ...updatedPeriod,
-          activeQuarter: 1,
-          month: "01", // January (Q1)
+          activeQuarter: quarter,
+          month: selectedPeriod.month, // Keep the current month from selectedPeriod
         };
       } else if (value === "yearly") {
         // For yearly, set to January by default
@@ -589,8 +602,16 @@ export default function ReportTitleSection({
           ...updatedPeriod,
           month: "01",
         };
+      } else if (value === "monthly") {
+        // When switching to monthly, set to first month of current quarter
+        const quarterToMonth = { 1: "01", 2: "04", 3: "07", 4: "10" };
+        const month = quarterToMonth[selectedPeriod.activeQuarter];
+
+        updatedPeriod = {
+          ...updatedPeriod,
+          month: month,
+        };
       }
-      // For monthly, keep the current month
 
       return {
         ...prev,
@@ -756,7 +777,23 @@ export default function ReportTitleSection({
   };
 
   const handleViewModeChange = (mode: ViewMode) => {
-    setPendingPeriod((prev) => ({ ...prev, viewMode: mode }));
+    setPendingPeriod((prev) => {
+      if (mode === "quarterly") {
+        // Calculate quarter from current month
+        const monthInt = parseInt(prev.month);
+        const quarter =
+          monthInt <= 3 ? 1 : monthInt <= 6 ? 2 : monthInt <= 9 ? 3 : 4;
+        return { ...prev, viewMode: mode, activeQuarter: quarter };
+      } else {
+        // Set month to first month of current quarter
+        const quarterToMonth = { 1: "01", 2: "04", 3: "07", 4: "10" };
+        return {
+          ...prev,
+          viewMode: mode,
+          month: quarterToMonth[prev.activeQuarter],
+        };
+      }
+    });
   };
 
   // Render month options
@@ -806,7 +843,9 @@ export default function ReportTitleSection({
         >
           {m.name}
           {!hasData && inRange && (
-            <span className="block text-[8px] text-muted-foreground">no data</span>
+            <span className="block text-[8px] text-muted-foreground">
+              no data
+            </span>
           )}
         </div>
       );
@@ -896,7 +935,7 @@ export default function ReportTitleSection({
           }}
         >
           {/* Semi-transparent overlay for background images to improve text readability */}
-          { getCurrentDisplaySettings().background === "image-fill" &&
+          {getCurrentDisplaySettings().background === "image-fill" &&
             getCurrentDisplaySettings().backgroundImage && (
               <div className="absolute inset-0 bg-black/20 pointer-events-none" />
             )}
@@ -962,7 +1001,7 @@ export default function ReportTitleSection({
                   "border-2 border-dashed border-transparent",
                   loggedIn
                     ? "cursor-pointer hover:bg-muted hover:border-blue-300 hover:border-solid"
-                    : "cursor-default"
+                    : "cursor-default",
                 ].join(" ")}
                 style={{
                   color: getCurrentDisplaySettings().textColor,
@@ -991,23 +1030,23 @@ export default function ReportTitleSection({
               {/* Edit icon that appears on hover */}
               {loggedIn && (
                 <div className="absolute -top-2 -right-2 opacity-0 group-hover/title:opacity-100 transition-opacity duration-200">
-                <div className="w-6 h-6 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center shadow-lg">
-                  <svg
-                    className="w-3 h-3 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                    />
-                  </svg>
+                  <div className="w-6 h-6 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center shadow-lg">
+                    <svg
+                      className="w-3 h-3 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                      />
+                    </svg>
                   </div>
                 </div>
-              )}  
+              )}
             </div>
 
             {/* Subtitle with editable visual cues */}
@@ -1016,9 +1055,9 @@ export default function ReportTitleSection({
                 className={[
                   "text-lg rounded px-2 py-1 transition-all duration-200",
                   "border-2 border-dashed border-transparent",
-                  loggedIn  
+                  loggedIn
                     ? "cursor-pointer hover:bg-muted hover:border-blue-300 hover:border-solid"
-                    : "cursor-default"
+                    : "cursor-default",
                 ].join(" ")}
                 style={{
                   color:
@@ -1046,22 +1085,22 @@ export default function ReportTitleSection({
               {/* Edit icon that appears on hover */}
               {loggedIn && (
                 <div className="absolute -top-2 -right-2 opacity-0 group-hover/subtitle:opacity-100 transition-opacity duration-200">
-                <div className="w-6 h-6 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center shadow-lg">
-                  <svg
-                    className="w-3 h-3 text-white"
-                    fill="none"
-                    stroke="Color"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                    />
-                  </svg>
+                  <div className="w-6 h-6 bg-blue-50 dark:bg-blue-900/200 rounded-full flex items-center justify-center shadow-lg">
+                    <svg
+                      className="w-3 h-3 text-white"
+                      fill="none"
+                      stroke="Color"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                      />
+                    </svg>
+                  </div>
                 </div>
-              </div>
               )}
             </div>
           </div>
@@ -1093,7 +1132,7 @@ export default function ReportTitleSection({
                 >
                   Period:
                 </span>
-                
+
                 <div className="text-lg font-semibold text-foreground inline-block">
                   {getSelectedPeriodText()}
                 </div>
@@ -1104,18 +1143,18 @@ export default function ReportTitleSection({
           {/* Edit Header Button - appears on hover, positioned below period section */}
           {loggedIn && permissions?.canEdit && (
             <div className="flex justify-center mt-4 opacity-0 group-hover:opacity-100 transition-opacity">
-            <Button
-              size="sm"
-              variant="outline"
-              className="bg-white/90 backdrop-blur-sm border-blue-300 text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsSheetOpen(true);
-              }}
-            >
-              Edit Header
-            </Button>
-          </div>
+              <Button
+                size="sm"
+                variant="outline"
+                className="bg-white/90 backdrop-blur-sm border-blue-300 text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsSheetOpen(true);
+                }}
+              >
+                Edit Header
+              </Button>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -1171,7 +1210,9 @@ export default function ReportTitleSection({
                   <>
                     {/* Background Section */}
                     <div className="space-y-4">
-                      <h3 className="font-medium text-foreground">Background</h3>
+                      <h3 className="font-medium text-foreground">
+                        Background
+                      </h3>
                       <RadioGroup
                         value={pendingHeaderSettings.background}
                         onValueChange={(value) =>
@@ -1510,7 +1551,9 @@ export default function ReportTitleSection({
                     <h2 className="text-8xl font-bold text-yellow-600 dark:text-yellow-400 mb-4">
                       🚧
                     </h2>
-                    <p className="text-sm text-muted-foreground">under construction</p>
+                    <p className="text-sm text-muted-foreground">
+                      under construction
+                    </p>
                   </div>
                 )}
               </div>
@@ -1534,7 +1577,10 @@ export default function ReportTitleSection({
                   onClick={() => {
                     // Apply and persist the pending changes to header settings
                     setHeaderSettings(pendingHeaderSettings);
-                    onContentChange('headerSettings' as any, pendingHeaderSettings as any);
+                    onContentChange(
+                      "headerSettings" as any,
+                      pendingHeaderSettings as any
+                    );
                     setIsSheetOpen(false);
                   }}
                   className="px-4 py-2 border-blue-300"
@@ -1680,7 +1726,6 @@ export default function ReportTitleSection({
                     This appears below the main title as descriptive text
                   </p>
                 </div>
-
 
                 <Separator />
 

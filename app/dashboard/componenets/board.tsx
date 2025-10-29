@@ -3849,24 +3849,6 @@ export default function Board({
         aria-hidden="true"
       />
 
-      {/* Template Preview Banner */}
-      {isTemplatePreview && (
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-md p-4 mb-4 mx-4">
-          <div className="flex items-center">
-            <Eye className="h-5 w-5 text-blue-600 dark:text-blue-400 mr-3" />
-            <div>
-              <h3 className="text-sm font-medium text-blue-800 dark:text-blue-200">
-                Template Preview
-              </h3>
-              <p className="text-sm text-blue-700 dark:text-blue-300">
-                This is a read-only preview of the template. Use the "Use
-                Template" button to create your own dashboard.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={handleCommandPaletteClose}

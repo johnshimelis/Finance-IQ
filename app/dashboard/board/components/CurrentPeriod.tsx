@@ -15,7 +15,7 @@ export default function CurrentPeriod({ className }: CurrentPeriodProps) {
     if (!financialData || loadingFinancialData) {
       return {
         label: "Current Period",
-        period: "Loading..."
+        period: "Loading...",
       };
     }
 
@@ -34,8 +34,18 @@ export default function CurrentPeriod({ className }: CurrentPeriodProps) {
       .map((key) => {
         const [monthName, year] = key.split("-");
         const monthNames = [
-          "january", "february", "march", "april", "may", "june",
-          "july", "august", "september", "october", "november", "december"
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
         ];
         const monthIndex = monthNames.indexOf(monthName.toLowerCase());
         if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
@@ -50,7 +60,7 @@ export default function CurrentPeriod({ className }: CurrentPeriodProps) {
     if (availablePeriods.length === 0) {
       return {
         label: "Current Period",
-        period: "No Data Available"
+        period: "No Data Available",
       };
     }
 
@@ -59,7 +69,8 @@ export default function CurrentPeriod({ className }: CurrentPeriodProps) {
     const endPeriod = availablePeriods[availablePeriods.length - 1]!;
 
     const formatPeriod = (period: any) => {
-      const monthName = period.monthName.charAt(0).toUpperCase() + period.monthName.slice(1, 3);
+      const monthName =
+        period.monthName.charAt(0).toUpperCase() + period.monthName.slice(1, 3);
       return `${monthName} ${period.year}`;
     };
 
@@ -67,35 +78,35 @@ export default function CurrentPeriod({ className }: CurrentPeriodProps) {
       // Single month data
       return {
         label: "Data Period",
-        period: formatPeriod(startPeriod)
+        period: formatPeriod(startPeriod),
       };
     } else {
       // Range of data
       return {
         label: "Data Period",
-        period: `${formatPeriod(startPeriod)} - ${formatPeriod(endPeriod)}`
+        period: `${formatPeriod(startPeriod)} - ${formatPeriod(endPeriod)}`,
       };
     }
   }, [financialData, loadingFinancialData]);
 
   return (
-    <div className={cn("text-right", className)}>
-      <div className="flex items-center justify-end gap-2 mb-1">
-        <FeedbackButton
-          feedbackType="component"
-          targetId="current-period-header"
-          targetName="Current Period header section"
-          variant="ghost"
-          size="sm"
-          iconOnly
-          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
-        />
-        <div className="text-sm text-muted-foreground">
-          {dataPeriod.label}
-        </div>
-      </div>
-      <div className="text-lg font-semibold text-foreground">
-        {dataPeriod.period}
+    <div className={cn("flex items-center gap-2", className)}>
+      <FeedbackButton
+        feedbackType="component"
+        targetId="current-period-header"
+        targetName="Current Period header section"
+        variant="ghost"
+        size="sm"
+        iconOnly
+        className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+      />
+      <div className="flex items-center gap-2">
+        <span className="text-sm text-muted-foreground">
+          {dataPeriod.label}:
+        </span>
+        <span className="text-lg font-semibold text-foreground">
+          {dataPeriod.period}
+        </span>
       </div>
     </div>
   );

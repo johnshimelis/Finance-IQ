@@ -11,6 +11,9 @@ import { useBudgetData } from "./hooks/useBudgetData";
 import BlurryFeature from "@/app/components/blurryFeature";
 
 export default function BudgetAnalysisPage() {
+  // Set to false when page is ready for production
+  const isUnderConstruction = true;
+
   const {
     budgetData,
     loading,
@@ -28,7 +31,7 @@ export default function BudgetAnalysisPage() {
     setSelectedBudgetType,
     loadBudgetData,
     exportToCSV,
-  } = useBudgetData();
+  } = useBudgetData({ enabled: !isUnderConstruction });
 
   // Show loading screen on initial load
   if (loading && budgetData.length === 0) {
@@ -90,20 +93,17 @@ export default function BudgetAnalysisPage() {
         subMessage="Budget analysis feature is currently being developed"
         className="hidden"
       >
-
-
-
-      <div className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 max-w-none">
-        {/* Budget Filters */}
-        <BudgetFilters
-          availableYears={availableYears}
-          selectedYear={selectedYear}
-          selectedBudgetType={selectedBudgetType}
-          loading={loading}
-          onYearChange={setSelectedYear}
-          onBudgetTypeChange={setSelectedBudgetType}
-          onRefresh={loadBudgetData}
-        />
+        <div className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 max-w-none">
+          {/* Budget Filters */}
+          <BudgetFilters
+            availableYears={availableYears}
+            selectedYear={selectedYear}
+            selectedBudgetType={selectedBudgetType}
+            loading={loading}
+            onYearChange={setSelectedYear}
+            onBudgetTypeChange={setSelectedBudgetType}
+            onRefresh={loadBudgetData}
+          />
 
           {budgetData.length > 0 ? (
             <div className="space-y-4">

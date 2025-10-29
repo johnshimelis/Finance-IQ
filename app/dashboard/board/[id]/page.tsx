@@ -50,7 +50,7 @@ export default function IndividualDashboardPage() {
   const [templateData, setTemplateData] = useState<any>(null);
   const [initialFilter, setInitialFilter] = useState<any>(null);
   const [initialFilters, setInitialFilters] = useState<any>({});
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [originalDashboardState, setOriginalDashboardState] = useState<{
     elements: any[];
     periodConfig: any;

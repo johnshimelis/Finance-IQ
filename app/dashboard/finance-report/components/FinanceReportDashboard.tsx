@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -860,48 +860,134 @@ export default function FinanceReportDashboard({
     console.log("templatesByCategory", templatesByCategory);
   }, [templatesByCategory]);
 
+  // Calculate data period range from financial data
+  const getDataPeriodRange = useMemo(() => {
+    if (!preloadedFinancialData) {
+      return "Loading...";
+    }
+
+    // Get all available periods with actual data and sort them chronologically
+    const availablePeriods = Object.keys(preloadedFinancialData)
+      .filter((key) => {
+        const parts = key.split("-");
+        // Check if key format is valid
+        if (parts.length !== 2 || !parts[1] || isNaN(parseInt(parts[1]))) {
+          return false;
+        }
+        // Check if period actually has data
+        const periodData = preloadedFinancialData[key];
+        return Array.isArray(periodData) && periodData.length > 0;
+      })
+      .map((key) => {
+        const [monthName, year] = key.split("-");
+        const monthNames = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const monthIndex = monthNames.indexOf(monthName.toLowerCase());
+        if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
+          return null;
+        }
+        const date = new Date(parseInt(year), monthIndex);
+        return { key, date, monthIndex, year: parseInt(year), monthName };
+      })
+      .filter((item) => item !== null)
+      .sort((a, b) => a!.date.getTime() - b!.date.getTime());
+
+    if (availablePeriods.length === 0) {
+      return "No Data Available";
+    }
+
+    // Format start and end periods
+    const startPeriod = availablePeriods[0]!;
+    const endPeriod = availablePeriods[availablePeriods.length - 1]!;
+
+    const formatPeriod = (period: any) => {
+      const monthName =
+        period.monthName.charAt(0).toUpperCase() + period.monthName.slice(1, 3);
+      return `${monthName} ${period.year}`;
+    };
+
+    if (startPeriod.key === endPeriod.key) {
+      // Single month data
+      return formatPeriod(startPeriod);
+    } else {
+      // Range of data
+      return `${formatPeriod(startPeriod)} - ${formatPeriod(endPeriod)}`;
+    }
+  }, [preloadedFinancialData]);
+
   return (
     <div className="min-h-screen bg-muted">
       {/* Header */}
-      <div className="bg-card border-b border-border">
+      <div className="bg-background border-b border-border">
         <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="flex justify-between items-start">
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-3xl font-bold text-foreground mb-2">
-                  Financial Reports
-                </h1>
-                <FeedbackButton
-                  feedbackType="component"
-                  targetId="finance-report-builder"
-                  targetName="Finance Report Builder"
-                  variant="outline"
-                  size="sm"
-                  iconOnly
-                />
-              </div>
-              <p className="text-muted-foreground text-lg">
-                Choose a report template to get started with your financial
-                analysis
-              </p>
-            </div>
-            <div className="text-right">
-              <div className="flex items-center justify-end gap-2 mb-1">
-                <FeedbackButton
-                  feedbackType="component"
-                  targetId="current-period-header"
-                  targetName="Current Period header section"
-                  variant="ghost"
-                  size="sm"
-                  iconOnly
-                  className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
-                />
-                <div className="text-sm text-muted-foreground">
-                  Current Period
+          <div className="flex justify-between items-center">
+            {/* Navigation Tabs */}
+            <div className="flex w-auto space-x-1 bg-muted p-1 rounded-lg">
+              <button
+                onClick={() => setActiveTab("templates")}
+                className={cn(
+                  "flex-none px-6 py-2 rounded-md text-sm font-medium transition-colors",
+                  activeTab === "templates"
+                    ? "bg-background text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <div className="flex items-center justify-start gap-2">
+                  <FileText className="w-4 h-4" />
+                  <span className="truncate">Templates</span>
                 </div>
-              </div>
-              <div className="text-lg font-semibold text-foreground inline-block">
-                {getSelectedPeriodText()}
+              </button>
+              <button
+                onClick={() => setActiveTab("saved")}
+                className={cn(
+                  "flex-none px-6 py-2 rounded-md text-sm font-medium transition-colors",
+                  activeTab === "saved"
+                    ? "bg-background text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <div className="flex items-center justify-start gap-2">
+                  <BookOpen className="w-4 h-4" />
+                  <span className="truncate">Saved Reports</span>
+                  {savedReports.length > 0 && (
+                    <Badge variant="secondary" className="ml-1">
+                      {savedReports.length}
+                    </Badge>
+                  )}
+                </div>
+              </button>
+            </div>
+
+            {/* Current Period */}
+            <div className="flex items-center gap-2">
+              <FeedbackButton
+                feedbackType="component"
+                targetId="current-period-header"
+                targetName="Current Period header section"
+                variant="ghost"
+                size="sm"
+                iconOnly
+                className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+              />
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">
+                  Data Period:
+                </span>
+                <span className="text-lg font-semibold text-foreground">
+                  {getDataPeriodRange}
+                </span>
               </div>
             </div>
           </div>
@@ -910,52 +996,21 @@ export default function FinanceReportDashboard({
 
       {/* Dashboard Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-8">
-        {/* Navigation Tabs */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-8">
-          <div className="flex w-full sm:w-auto space-x-1 bg-muted p-1 rounded-lg">
-            <button
-              onClick={() => setActiveTab("templates")}
-              className={cn(
-                "flex-1 sm:flex-none px-3 sm:px-6 py-2 rounded-md text-sm font-medium transition-colors",
-                activeTab === "templates"
-                  ? "bg-card text-[#0074C7] shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <div className="flex items-center justify-center sm:justify-start gap-2">
-                <FileText className="w-4 h-4" />
-                <span className="truncate">Templates</span>
-              </div>
-            </button>
-            <button
-              onClick={() => setActiveTab("saved")}
-              className={cn(
-                "flex-1 sm:flex-none px-3 sm:px-6 py-2 rounded-md text-sm font-medium transition-colors",
-                activeTab === "templates"
-                  ? "text-muted-foreground hover:text-foreground"
-                  : "bg-card text-[#0074C7] shadow-sm"
-              )}
-            >
-              <div className="flex items-center justify-center sm:justify-start gap-2">
-                <BookOpen className="w-4 h-4" />
-                <span className="truncate">Saved Reports</span>
-                {savedReports.length > 0 && (
-                  <Badge variant="secondary" className="ml-1">
-                    {savedReports.length}
-                  </Badge>
-                )}
-              </div>
-            </button>
-          </div>
-        </div>
-
         {/* Quick Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
           <Card className="relative">
             <FeedbackButton
               feedbackType="component"
-              targetId={activeTab === "templates" ? "templates-available-stat" : "saved-reports-stat"}
-              targetName={activeTab === "templates" ? "Templates Available stat" : "Saved Reports stat"}
+              targetId={
+                activeTab === "templates"
+                  ? "templates-available-stat"
+                  : "saved-reports-stat"
+              }
+              targetName={
+                activeTab === "templates"
+                  ? "Templates Available stat"
+                  : "Saved Reports stat"
+              }
               variant="ghost"
               size="sm"
               iconOnly
@@ -1012,8 +1067,16 @@ export default function FinanceReportDashboard({
           <Card className="relative">
             <FeedbackButton
               feedbackType="component"
-              targetId={activeTab === "templates" ? "report-categories-stat" : "recent-activity-stat"}
-              targetName={activeTab === "templates" ? "Report Categories stat" : "Recent Activity stat"}
+              targetId={
+                activeTab === "templates"
+                  ? "report-categories-stat"
+                  : "recent-activity-stat"
+              }
+              targetName={
+                activeTab === "templates"
+                  ? "Report Categories stat"
+                  : "Recent Activity stat"
+              }
               variant="ghost"
               size="sm"
               iconOnly
@@ -1390,9 +1453,7 @@ export default function FinanceReportDashboard({
                       <div className="space-y-2 sm:space-y-3">
                         <div className="flex items-center justify-between truncate">
                           <div className="flex items-center gap-2 sm:gap-3">
-                            <div
-                              className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30"
-                            >
+                            <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30">
                               {categoryIcons[
                                 report.category as keyof typeof categoryIcons
                               ] || (

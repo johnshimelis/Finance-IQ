@@ -214,7 +214,7 @@ export async function syncAndStoreSubsidiariesData(
 
   try {
     const query =
-      "SELECT child.id, child.name, child.fullname, child.parent, parentSub.name AS parent_name, child.isinactive, child.includechildren FROM subsidiary AS child LEFT JOIN subsidiary AS parentSub ON child.parent = parentSub.id";
+      "SELECT child.id, child.name, child.legalname, child.parent, parentSub.name AS parent_name, child.iselimination, child.isinactive FROM subsidiary AS child LEFT JOIN subsidiary AS parentSub ON child.parent = parentSub.id";
 
     const response = await fetchData({
       url: `https://${selectedInstance.netsuite_company}.suitetalk.api.netsuite.com/services/rest/query/v1/suiteql`,
@@ -223,9 +223,17 @@ export async function syncAndStoreSubsidiariesData(
       instanceId: selectedInstance.id,
     });
 
+    console.log("THE RESPONSE FOR SUBSIDIARIES");
+
+    console.log(response);
+
     const subsidiariesData = response?.data?.items || [];
 
+    console.log("SUBSIDIARIES DATA TO STORE:", subsidiariesData);
+    console.log("SUBSIDIARIES DATA LENGTH:", subsidiariesData.length);
+
     if (subsidiariesData.length > 0) {
+      console.log("ATTEMPTING TO STORE SUBSIDIARIES DATA...");
       // Store in database
       const storeResult = await storeTablesData({
         instanceId: selectedInstance.id,
@@ -233,9 +241,15 @@ export async function syncAndStoreSubsidiariesData(
         data: subsidiariesData,
       });
 
+      console.log("STORE RESULT:", storeResult);
+
       if (!storeResult.success) {
         console.warn("Failed to store subsidiaries data:", storeResult.message);
+      } else {
+        console.log("Successfully stored subsidiaries data!");
       }
+    } else {
+      console.log("No subsidiaries data to store");
     }
 
     return { success: true, data: subsidiariesData };

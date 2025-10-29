@@ -121,11 +121,31 @@ export function DateProvider({ children }: { children: React.ReactNode }) {
   const setViewMode = useCallback(
     (newViewMode: "monthly" | "quarterly", source?: string) => {
       if (!overridePrevented.current || source) {
+        // Synchronize the period when switching views
+        if (newViewMode === "quarterly") {
+          // Switching to quarterly: set the quarter based on current month
+          const monthNum = parseInt(month);
+          let quarter: 1 | 2 | 3 | 4;
+          if (monthNum >= 1 && monthNum <= 3) quarter = 1;
+          else if (monthNum >= 4 && monthNum <= 6) quarter = 2;
+          else if (monthNum >= 7 && monthNum <= 9) quarter = 3;
+          else quarter = 4;
+          setActiveQuarterState(quarter);
+        } else {
+          // Switching to monthly: set the month to first month of current quarter
+          const quarterMonths: Record<1 | 2 | 3 | 4, string> = {
+            1: "01",
+            2: "04",
+            3: "07",
+            4: "10",
+          };
+          setMonthState(quarterMonths[activeQuarter]);
+        }
         setViewModeState(newViewMode);
         updateSyncState(source);
       }
     },
-    [updateSyncState]
+    [updateSyncState, month, activeQuarter]
   );
 
   const setActiveQuarter = useCallback(

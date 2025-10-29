@@ -162,35 +162,15 @@ export default function DashboardManagementView() {
       {/* Header */}
       <div className="bg-background border-b border-border">
         <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="flex justify-between items-end">
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-3xl font-bold text-foreground mb-2">
-                  Dashboard Management
-                </h1>
-                <FeedbackButton
-                  feedbackType="component"
-                  targetId="dashboard-management"
-                  targetName="Dashboard Management"
-                  variant="outline"
-                  size="sm"
-                  iconOnly
-                />
-              </div>
-              <p className="text-muted-foreground text-lg">
-                Create and manage dashboards for different business contexts
-              </p>
-            </div>
-            <div className="flex items-end gap-4">
-              <Button
-                onClick={() => setIsEnhancedModalOpen(true)}
-                className="bg-[#0074C7] hover:bg-[#0074C7]/90 text-white font-medium py-2 px-4 rounded-md transition-colors flex items-center gap-2"
-              >
-                <Plus className="w-4 h-4" />
-                Create Dashboard
-              </Button>
-              <CurrentPeriod />
-            </div>
+          <div className="flex justify-between items-center">
+            <Button
+              onClick={() => setIsEnhancedModalOpen(true)}
+              className="bg-[#0074C7] hover:bg-[#0074C7]/90 text-white font-medium py-2 px-4 rounded-md transition-colors flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Create Dashboard
+            </Button>
+            <CurrentPeriod />
           </div>
         </div>
       </div>
