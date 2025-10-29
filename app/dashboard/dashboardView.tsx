@@ -20,11 +20,14 @@ import {
   PieChart,
   Target,
   Wallet,
+  Menu,
 } from "lucide-react";
 import NetSuiteExpirationBar from "@/components/netsuite-expiration-bar";
 
 export default function Dashboard() {
   const [activeView, setActiveView] = useState<DashboardView>("kpi");
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const { year, month, viewMode, activeQuarter, isInitialized } =
     useDateContext();
 
@@ -32,6 +35,18 @@ export default function Dashboard() {
   const [componentStates, setComponentStates] = useState<Record<string, any>>(
     {}
   );
+
+  // Detect mobile screen size
+  useEffect(() => {
+    const checkIsMobile = () => {
+      setIsMobile(window.innerWidth < 1024);
+    };
+
+    checkIsMobile();
+    window.addEventListener("resize", checkIsMobile);
+
+    return () => window.removeEventListener("resize", checkIsMobile);
+  }, []);
 
   // Save component state when switching away
   const handleViewChange = (newView: DashboardView) => {
@@ -112,8 +127,28 @@ export default function Dashboard() {
         {/* <NetSuiteExpirationBar />
         <Navbar /> */}
         <div className="flex flex-1 overflow-hidden">
-          <Sidebar onViewChange={handleViewChange} activeView={activeView} />
-          <main className="flex-1 overflow-auto bg-muted p-6">
+          <Sidebar
+            onViewChange={handleViewChange}
+            activeView={activeView}
+            isMobileOpen={isMobileSidebarOpen}
+            onMobileClose={() => setIsMobileSidebarOpen(false)}
+          />
+          <main
+            className={`flex-1 overflow-auto bg-muted ${
+              isMobile ? "p-6" : "p-6"
+            } relative`}
+          >
+            {/* Floating menu button for mobile */}
+            {isMobile && (
+              <button
+                onClick={() => setIsMobileSidebarOpen(true)}
+                className="fixed left-4 z-30 p-3 bg-white dark:bg-gray-800 rounded-full shadow-lg border border-border hover:bg-muted transition-colors"
+                style={{ top: "calc(var(--navbar-height, 56px) + 1rem)" }}
+                aria-label="Open navigation menu"
+              >
+                <Menu className="h-5 w-5 text-muted-foreground" />
+              </button>
+            )}
             {renderActiveComponent}
           </main>
         </div>

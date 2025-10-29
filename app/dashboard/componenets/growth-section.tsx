@@ -41,12 +41,14 @@ export function GrowthSection({
   return (
     <div>
       {/* Section Header */}
-      <div className="border-b bg-muted px-4 py-2">
+      <div className="sticky top-0 border-b bg-muted px-2 md:px-4 py-2 z-10">
         <div className="flex items-center">
           <div className="mr-2 flex h-6 w-6 items-center justify-center rounded text-xs font-bold text-white bg-yellow-50 dark:bg-yellow-900/200">
             G
           </div>
-          <span className="font-medium text-foreground">GROWTH</span>
+          <span className="font-medium text-sm md:text-base text-foreground">
+            GROWTH
+          </span>
 
           {/* Dimension column headers */}
           {dimensionColumns && dimensionColumns.selectedValues.length > 0 ? (

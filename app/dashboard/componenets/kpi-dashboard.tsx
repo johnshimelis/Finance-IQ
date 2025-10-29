@@ -63,6 +63,9 @@ import {
 } from "../board/contexts/AnalysisFilterContext";
 import DataFiltersDropdown from "../board/components/DataFiltersDropdown";
 import ColumnConfigDropdown from "../board/components/ColumnConfigDropdown";
+import { MobileControlsDrawer } from "./mobile-controls-drawer";
+import { FilterOptionsModal } from "./filter-options-modal";
+import { DimensionColumnModal } from "./dimension-column-modal";
 import {
   calculateKPIsForMultipleDimensions,
   KPIDimensionResult,
@@ -663,6 +666,20 @@ export default function KPIDashboard() {
   const [compareFilter, setCompareFilter] = useState(false);
   const [benchmarkFilter, setBenchmarkFilter] = useState(false);
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+
+  // Mobile state
+  const [isMobileControlsOpen, setIsMobileControlsOpen] = useState(false);
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [isDimensionModalOpen, setIsDimensionModalOpen] = useState(false);
+  const [selectedDimensionKpi, setSelectedDimensionKpi] = useState<{
+    name: string;
+    dimensions: Array<{
+      name: string;
+      value: string;
+      direction: "up" | "down";
+      status: "positive" | "negative";
+    }>;
+  } | null>(null);
 
   // Selected filter values
   const [selectedShowing, setSelectedShowing] = useState("All KPIs");
@@ -1663,7 +1680,9 @@ export default function KPIDashboard() {
             {/* Header */}
             <div className="mb-6 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-semibold text-foreground">KPIs</h1>
+                <h1 className="text-xl md:text-2xl font-semibold text-foreground">
+                  KPIs
+                </h1>
                 <FeedbackButton
                   feedbackType="component"
                   targetId="kpi-feature"
@@ -1671,9 +1690,12 @@ export default function KPIDashboard() {
                   variant="outline"
                   size="sm"
                   iconOnly
+                  className="hidden md:inline-flex"
                 />
               </div>
-              <div className="flex items-center space-x-2">
+
+              {/* Desktop Controls */}
+              <div className="hidden md:flex items-center space-x-2">
                 <FeedbackButton
                   feedbackType="component"
                   targetId="date-selecting-component"
@@ -1681,7 +1703,6 @@ export default function KPIDashboard() {
                   variant="outline"
                   size="sm"
                   iconOnly
-                  className="hidden md:inline-flex"
                 />
                 {/* Data Filters Dropdown */}
                 <DataFiltersDropdown tableType="kpiDashboard" />
@@ -1825,6 +1846,15 @@ export default function KPIDashboard() {
                   </div>
                 </div>
               </div>
+
+              {/* Mobile Controls Button */}
+              <button
+                onClick={() => setIsMobileControlsOpen(true)}
+                className="md:hidden p-2 rounded-md border border-border hover:bg-muted transition-colors"
+                aria-label="Open controls"
+              >
+                <Settings className="h-5 w-5 text-muted-foreground" />
+              </button>
             </div>
 
             {/* Date Synchronization Indicator */}
@@ -1832,142 +1862,134 @@ export default function KPIDashboard() {
               <DateSyncIndicator />
             </div> */}
 
-            {/* Filters */}
-            <div className="mb-6 flex items-center justify-between rounded-md bg-white p-3 text-sm">
-              <div className="flex items-center space-x-2">
-                <span className="text-muted-foreground">Showing:</span>
-                <div className="relative">
-                  <span
-                    className="font-medium cursor-pointer flex items-center"
-                    onClick={() => setShowingFilter(!showingFilter)}
-                  >
-                    {selectedShowing} <ChevronDown className="ml-1 h-3 w-3" />
-                  </span>
+            {/* Desktop Filters */}
+            <div className="hidden md:block mb-6">
+              <div className="flex items-center justify-between rounded-md bg-white p-3 text-sm">
+                <div className="flex items-center space-x-2">
+                  <span className="text-muted-foreground">Showing:</span>
+                  <div className="relative">
+                    <span
+                      className="font-medium cursor-pointer flex items-center"
+                      onClick={() => setShowingFilter(!showingFilter)}
+                    >
+                      {selectedShowing} <ChevronDown className="ml-1 h-3 w-3" />
+                    </span>
 
-                  {/* Showing filter dropdown */}
-                  {showingFilter && (
-                    <div className="absolute top-full left-0 mt-1 w-40 rounded-md border bg-card shadow-lg z-10">
-                      {[
-                        "All KPIs",
-                        "Profitability",
-                        "Liquidity",
-                        "Efficiency",
-                        "Cash Flow",
-                        "Growth",
-                      ].map((option) => (
-                        <div
-                          key={option}
-                          className={`px-3 py-2 text-sm cursor-pointer hover:bg-secondary ${
-                            selectedShowing === option
-                              ? "bg-secondary font-medium"
-                              : ""
-                          }`}
-                          onClick={() => {
-                            setSelectedShowing(option);
-                            setShowingFilter(false);
-                          }}
-                        >
-                          {option}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <span className="text-muted-foreground">comparing with</span>
-                <div className="relative">
-                  <span
-                    className="font-medium cursor-pointer flex items-center"
-                    onClick={() => setCompareFilter(!compareFilter)}
-                  >
-                    {selectedCompare} <ChevronDown className="ml-1 h-3 w-3" />
-                  </span>
-
-                  {/* Compare filter dropdown */}
-                  {compareFilter && (
-                    <div className="absolute top-full left-0 mt-1 w-40 rounded-md border bg-card shadow-lg z-10">
-                      {["Target", "Previous Period", "Next Period"].map(
-                        (option) => (
+                    {/* Showing filter dropdown */}
+                    {showingFilter && (
+                      <div className="absolute top-full left-0 mt-1 w-40 rounded-md border bg-card shadow-lg z-10">
+                        {[
+                          "All KPIs",
+                          "Profitability",
+                          "Liquidity",
+                          "Efficiency",
+                          "Cash Flow",
+                          "Growth",
+                        ].map((option) => (
                           <div
                             key={option}
                             className={`px-3 py-2 text-sm cursor-pointer hover:bg-secondary ${
-                              selectedCompare === option
+                              selectedShowing === option
                                 ? "bg-secondary font-medium"
                                 : ""
                             }`}
                             onClick={() => {
-                              setSelectedCompare(option);
-                              setCompareFilter(false);
+                              setSelectedShowing(option);
+                              setShowingFilter(false);
                             }}
                           >
                             {option}
                           </div>
-                        )
-                      )}
-                    </div>
-                  )}
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <span className="text-muted-foreground">comparing with</span>
+                  <div className="relative">
+                    <span
+                      className="font-medium cursor-pointer flex items-center"
+                      onClick={() => setCompareFilter(!compareFilter)}
+                    >
+                      {selectedCompare} <ChevronDown className="ml-1 h-3 w-3" />
+                    </span>
+
+                    {/* Compare filter dropdown */}
+                    {compareFilter && (
+                      <div className="absolute top-full left-0 mt-1 w-40 rounded-md border bg-card shadow-lg z-10">
+                        {["Target", "Previous Period", "Next Period"].map(
+                          (option) => (
+                            <div
+                              key={option}
+                              className={`px-3 py-2 text-sm cursor-pointer hover:bg-secondary ${
+                                selectedCompare === option
+                                  ? "bg-secondary font-medium"
+                                  : ""
+                              }`}
+                              onClick={() => {
+                                setSelectedCompare(option);
+                                setCompareFilter(false);
+                              }}
+                            >
+                              {option}
+                            </div>
+                          )
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <FeedbackButton
+                    feedbackType="component"
+                    targetId="filter-selector-component"
+                    targetName="filter selector component"
+                    variant="outline"
+                    size="sm"
+                    iconOnly
+                  />
+                  {/* Column Configuration Dropdown */}
+                  <ColumnConfigDropdown tableType="kpiDashboard" />
                 </div>
 
-                {/* <span className="text-muted-foreground">and</span>
-                <div className="relative">
-                  <span 
-                    className="font-medium cursor-pointer flex items-center" 
-                    onClick={() => setBenchmarkFilter(!benchmarkFilter)}
-                  >
-                    {selectedBenchmark} <ChevronDown className="ml-1 h-3 w-3" />
-                  </span>
-                  
-                  {
-                  {benchmarkFilter && (
-                    <div className="absolute top-full left-0 mt-1 w-52 rounded-md border bg-card shadow-lg z-10">
-                      {["Segmented Benchmark Group", "Industry Average", "Top Performers", "None"].map((option) => (
-                        <div 
-                          key={option}
-                          className={`px-3 py-2 text-sm cursor-pointer hover:bg-secondary ${selectedBenchmark === option ? 'bg-secondary font-medium' : ''}`}
-                          onClick={() => {
-                            setSelectedBenchmark(option);
-                            setBenchmarkFilter(false);
-                          }}
-                        >
-                          {option}
-                        </div>
-                      ))}
+                {/* Calculate total alerts */}
+                {(() => {
+                  const totalAlerts = [
+                    ...profitabilityKPIs,
+                    ...liquidityKPIs,
+                    ...efficiencyKPIs,
+                    ...cashFlowKPIs,
+                    ...growthKPIs,
+                    ...Object.values(otherKPIs).flat(),
+                  ].filter((kpi) => kpi.alert).length;
+
+                  return totalAlerts > 0 ? (
+                    <div className="flex items-center space-x-2 text-red-500">
+                      <AlertCircle className="h-4 w-4" />
+                      <span className="font-medium">
+                        {totalAlerts} alert{totalAlerts !== 1 ? "s" : ""}
+                      </span>
                     </div>
-                  )}
-                </div> */}
-                <FeedbackButton
-                  feedbackType="component"
-                  targetId="filter-selector-component"
-                  targetName="filter selector component"
-                  variant="outline"
-                  size="sm"
-                  iconOnly
-                  className="hidden md:inline-flex"
-                />
-                {/* Column Configuration Dropdown */}
-                <ColumnConfigDropdown tableType="kpiDashboard" />
+                  ) : null;
+                })()}
               </div>
+            </div>
 
-              {/* Calculate total alerts */}
-              {(() => {
-                const totalAlerts = [
-                  ...profitabilityKPIs,
-                  ...liquidityKPIs,
-                  ...efficiencyKPIs,
-                  ...cashFlowKPIs,
-                  ...growthKPIs,
-                  ...Object.values(otherKPIs).flat(),
-                ].filter((kpi) => kpi.alert).length;
-
-                return totalAlerts > 0 ? (
-                  <div className="flex items-center space-x-2 text-red-500">
-                    <AlertCircle className="h-4 w-4" />
-                    <span className="font-medium">
-                      {totalAlerts} alert{totalAlerts !== 1 ? "s" : ""}
-                    </span>
-                  </div>
-                ) : null;
-              })()}
+            {/* Mobile Filter Button */}
+            <div className="md:hidden mb-6">
+              <button
+                onClick={() => setIsFilterModalOpen(true)}
+                className="w-full flex items-center justify-between p-3 rounded-md bg-white border border-border"
+              >
+                <div className="flex items-center space-x-2">
+                  <span className="text-sm text-muted-foreground">
+                    Filters:
+                  </span>
+                  <span className="text-sm font-medium">{selectedShowing}</span>
+                  <span className="text-sm text-muted-foreground">•</span>
+                  <span className="text-sm font-medium">{selectedCompare}</span>
+                </div>
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              </button>
             </div>
 
             {/* Loading State */}
@@ -2023,7 +2045,7 @@ export default function KPIDashboard() {
             {/* KPI Table - Only show when not loading and no error */}
             {!isLoading && !error && (
               <div className="overflow-x-auto rounded-md border bg-white">
-                <div className="min-w-max px-1">
+                <div className="min-w-[640px] md:min-w-max px-1">
                   {/* Table Header */}
                   <div className="border-b py-3 text-center text-sm font-medium text-muted-foreground">
                     <div className="text-left pl-8 flex justify-between pr-8">
@@ -2249,6 +2271,40 @@ export default function KPIDashboard() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         kpi={selectedKpi}
+      />
+
+      {/* Mobile Controls Drawer */}
+      <MobileControlsDrawer
+        isOpen={isMobileControlsOpen}
+        onClose={() => setIsMobileControlsOpen(false)}
+      />
+
+      {/* Mobile Filter Options Modal */}
+      <FilterOptionsModal
+        isOpen={isFilterModalOpen}
+        onClose={() => setIsFilterModalOpen(false)}
+        selectedShowing={selectedShowing}
+        onShowingChange={setSelectedShowing}
+        selectedCompare={selectedCompare}
+        onCompareChange={setSelectedCompare}
+        totalAlerts={
+          [
+            ...profitabilityKPIs,
+            ...liquidityKPIs,
+            ...efficiencyKPIs,
+            ...cashFlowKPIs,
+            ...growthKPIs,
+            ...Object.values(otherKPIs).flat(),
+          ].filter((kpi) => kpi.alert).length
+        }
+      />
+
+      {/* Mobile Dimension Column Modal */}
+      <DimensionColumnModal
+        isOpen={isDimensionModalOpen}
+        onClose={() => setIsDimensionModalOpen(false)}
+        kpiName={selectedDimensionKpi?.name || ""}
+        dimensions={selectedDimensionKpi?.dimensions || []}
       />
     </div>
   );

@@ -202,7 +202,7 @@ function DimensionRow({
       </div>
 
       {isOpen && (
-        <div className="border border-gray-200 dark:border-gray-700 rounded-md p-3 space-y-2">
+        <div className="border border-gray-200 dark:border-gray-700 rounded-md p-3 space-y-2 max-h-[200px] md:max-h-none overflow-y-auto md:overflow-visible">
           <div className="flex items-center gap-2">
             <input
               type="text"
@@ -385,104 +385,113 @@ export default function ColumnConfigDropdown({
 
       {/* Dropdown Content */}
       {isOpen && (
-        <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 w-[400px] max-w-[calc(100vw-2rem)] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-50 overflow-visible min-h-fit">
-          <div className="p-3 pb-12">
-            <div className="space-y-3">
-              <h4 className="text-sm font-medium text-gray-900 dark:text-white">
-                Configure Dimension Columns
-              </h4>
-              <p className="text-xs text-gray-600 dark:text-gray-400">
-                Select a dimension type and values to add as columns. Only one
-                dimension type can be active at a time.
-              </p>
+        <>
+          {/* Mobile Backdrop */}
+          <div
+            className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
+            onClick={() => setIsOpen(false)}
+          />
 
+          {/* Dropdown Content */}
+          <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-[400px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-50 overflow-visible min-h-fit md:absolute md:top-full md:left-1/2 md:transform md:-translate-x-1/2 md:translate-y-0 md:mt-2 md:w-[400px] md:max-w-[calc(100vw-2rem)]">
+            <div className="p-3 pb-12 md:pb-12">
               <div className="space-y-3">
-                <DimensionRow
-                  dimensionType="accounts"
-                  label="Accounts"
-                  selectedValues={
-                    stagedDimensionColumns.dimensionType === "accounts"
-                      ? stagedDimensionColumns.selectedValues
-                      : []
-                  }
-                  onValuesChange={(vals) =>
-                    handleStagedColumnChange("accounts", vals)
-                  }
-                  mode="column"
-                />
-                <DimensionRow
-                  dimensionType="classes"
-                  label="Classes"
-                  selectedValues={
-                    stagedDimensionColumns.dimensionType === "classes"
-                      ? stagedDimensionColumns.selectedValues
-                      : []
-                  }
-                  onValuesChange={(vals) =>
-                    handleStagedColumnChange("classes", vals)
-                  }
-                  mode="column"
-                />
-                <DimensionRow
-                  dimensionType="departments"
-                  label="Departments"
-                  selectedValues={
-                    stagedDimensionColumns.dimensionType === "departments"
-                      ? stagedDimensionColumns.selectedValues
-                      : []
-                  }
-                  onValuesChange={(vals) =>
-                    handleStagedColumnChange("departments", vals)
-                  }
-                  mode="column"
-                />
-                <DimensionRow
-                  dimensionType="locations"
-                  label="Locations"
-                  selectedValues={
-                    stagedDimensionColumns.dimensionType === "locations"
-                      ? stagedDimensionColumns.selectedValues
-                      : []
-                  }
-                  onValuesChange={(vals) =>
-                    handleStagedColumnChange("locations", vals)
-                  }
-                  mode="column"
-                />
-                <DimensionRow
-                  dimensionType="subsidiaries"
-                  label="Subsidiaries"
-                  selectedValues={
-                    stagedDimensionColumns.dimensionType === "subsidiaries"
-                      ? stagedDimensionColumns.selectedValues
-                      : []
-                  }
-                  onValuesChange={(vals) =>
-                    handleStagedColumnChange("subsidiaries", vals)
-                  }
-                  mode="column"
-                />
+                <h4 className="text-sm font-medium text-gray-900 dark:text-white">
+                  Configure Dimension Columns
+                </h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  Select a dimension type and values to add as columns. Only one
+                  dimension type can be active at a time.
+                </p>
+
+                <div className="space-y-3">
+                  <DimensionRow
+                    dimensionType="accounts"
+                    label="Accounts"
+                    selectedValues={
+                      stagedDimensionColumns.dimensionType === "accounts"
+                        ? stagedDimensionColumns.selectedValues
+                        : []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedColumnChange("accounts", vals)
+                    }
+                    mode="column"
+                  />
+                  <DimensionRow
+                    dimensionType="classes"
+                    label="Classes"
+                    selectedValues={
+                      stagedDimensionColumns.dimensionType === "classes"
+                        ? stagedDimensionColumns.selectedValues
+                        : []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedColumnChange("classes", vals)
+                    }
+                    mode="column"
+                  />
+                  <DimensionRow
+                    dimensionType="departments"
+                    label="Departments"
+                    selectedValues={
+                      stagedDimensionColumns.dimensionType === "departments"
+                        ? stagedDimensionColumns.selectedValues
+                        : []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedColumnChange("departments", vals)
+                    }
+                    mode="column"
+                  />
+                  <DimensionRow
+                    dimensionType="locations"
+                    label="Locations"
+                    selectedValues={
+                      stagedDimensionColumns.dimensionType === "locations"
+                        ? stagedDimensionColumns.selectedValues
+                        : []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedColumnChange("locations", vals)
+                    }
+                    mode="column"
+                  />
+                  <DimensionRow
+                    dimensionType="subsidiaries"
+                    label="Subsidiaries"
+                    selectedValues={
+                      stagedDimensionColumns.dimensionType === "subsidiaries"
+                        ? stagedDimensionColumns.selectedValues
+                        : []
+                    }
+                    onValuesChange={(vals) =>
+                      handleStagedColumnChange("subsidiaries", vals)
+                    }
+                    mode="column"
+                  />
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Apply and Cancel Buttons */}
-          <div className="flex justify-end gap-2 p-4 border-t border-gray-200 dark:border-gray-700">
-            <Button
-              variant="outline"
-              onClick={handleCancel}
-              className="h-9 px-4"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleApply}
-              className="h-9 px-4 bg-[#0074C7] hover:bg-[#005a9c] text-white"
-            >
-              Apply
-            </Button>
+            {/* Apply and Cancel Buttons */}
+            <div className="flex justify-end gap-2 p-4 border-t border-gray-200 dark:border-gray-700">
+              <Button
+                variant="outline"
+                onClick={handleCancel}
+                className="h-9 px-4"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleApply}
+                className="h-9 px-4 bg-[#0074C7] hover:bg-[#005a9c] text-white"
+              >
+                Apply
+              </Button>
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

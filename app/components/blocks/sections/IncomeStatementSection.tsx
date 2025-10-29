@@ -604,189 +604,198 @@ export default function IncomeStatementSection({
         <div className="text-2xl font-bold pb-4">Income Statement</div>
       )}
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm text-foreground dark:text-foreground">
-          <thead>
-            <tr className="border-t-2 border-b-2 border-border dark:border-border">
-              <th className="px-4 py-3 text-left font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
-                Account
-              </th>
-              {/* Show standard columns only when dimension columns are not active */}
-              {!hasDimensionColumnsActive && (
-                <>
-                  <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
-                    Account Type
-                  </th>
-                  <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
-                    Amount
-                  </th>
-                </>
-              )}
-              {/* Show dimension columns when active */}
-              {hasDimensionColumnsActive &&
-                dimensionConfig?.selectedValues?.map((item) => (
-                  <th
-                    key={item.id}
-                    className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
-                  >
-                    {item.name}
-                  </th>
-                ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rowsToRender.filter(isRowVisible).map((r, index) => (
-              <tr
-                key={r.id}
-                className={`
-                  ${getRowStyling(r)}
-                  ${index % 2 === 0 ? "" : ""}
-                  hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors
-                `}
-              >
-                <td className={`${getIndentationClass(r.level)} py-2 pr-4`}>
-                  <div className="flex items-center">
-                    {r.isSubheader && r.section && (
-                      <button
-                        onClick={() => r.section && toggleSection(r.section)}
-                        onMouseDown={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                        }}
-                        className="mr-3 inline-flex items-center text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground focus:outline-none transition-colors"
-                      >
-                        {expandedSections[r.section || ""] ? (
-                          <ChevronDownIcon className="h-3 w-3" />
-                        ) : (
-                          <ChevronRightIcon className="h-3 w-3" />
-                        )}
-                      </button>
-                    )}
-                    {canEdit ? (
-                      <EditableContent
-                        loggedIn={loggedIn}
-                        canEdit={canEdit}
-                        initialValue={
-                          (r.label === "REVENUE"
-                            ? reportData?.revenueTitle
-                            : r.label === "COGS"
-                            ? reportData?.cogsTitle
-                            : r.label ===
-                              "GROSS PROFIT (Revenue − Cost of Goods Sold)"
-                            ? reportData?.grossProfitLabel
-                            : r.label === "OPEX"
-                            ? reportData?.opexTitle
-                            : r.label ===
-                              "OPERATING INCOME (Gross Profit − Operating Expenses)"
-                            ? reportData?.operatingIncomeLabel
-                            : r.label === "OTHER INCOME"
-                            ? reportData?.otherIncomeTitle
-                            : r.label === "OTHER EXPENSES"
-                            ? reportData?.otherExpensesTitle
-                            : r.label ===
-                              "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)"
-                            ? reportData?.incomeBeforeTaxLabel
-                            : r.label === "TAX"
-                            ? reportData?.taxTitle
-                            : r.label ===
-                              "NET INCOME (Income Before Tax − Tax Expenses)"
-                            ? reportData?.netIncomeLabel
-                            : r.label) || r.label
-                        }
-                        onSave={(val: string) => {
-                          if (!onContentChange) return;
-                          const propertyMap: Record<string, string> = {
-                            REVENUE: "revenueTitle",
-                            COGS: "cogsTitle",
-                            "GROSS PROFIT (Revenue − Cost of Goods Sold)":
-                              "grossProfitLabel",
-                            OPEX: "opexTitle",
-                            "OPERATING INCOME (Gross Profit − Operating Expenses)":
-                              "operatingIncomeLabel",
-                            "OTHER INCOME": "otherIncomeTitle",
-                            "OTHER EXPENSES": "otherExpensesTitle",
-                            "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)":
-                              "incomeBeforeTaxLabel",
-                            TAX: "taxTitle",
-                            "NET INCOME (Income Before Tax − Tax Expenses)":
-                              "netIncomeLabel",
-                          };
-                          const property = propertyMap[
-                            r.label
-                          ] as keyof typeof defaultReportData;
-                          if (property) {
-                            onContentChange(property, val);
-                          }
-                        }}
-                        className={`text-sm ${
-                          r.isTotal || r.isNetTotal
-                            ? "uppercase tracking-wide font-medium"
-                            : ""
-                        }`}
-                        isTitle={true}
-                      />
-                    ) : (
-                      <span
-                        className={`text-sm ${
-                          r.isTotal || r.isNetTotal
-                            ? "uppercase tracking-wide font-medium"
-                            : ""
-                        }`}
-                      >
-                        {r.label}
-                      </span>
-                    )}
-                  </div>
-                </td>
+      <div className="overflow-x-auto rounded-md border bg-white">
+        <div className="min-w-[640px] md:min-w-max">
+          <table className="w-full text-sm text-foreground dark:text-foreground">
+            <thead className="sticky top-0 bg-white z-10">
+              <tr className="border-t-2 border-b-2 border-border dark:border-border">
+                <th className="px-2 md:px-4 py-3 text-left font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                  Account
+                </th>
                 {/* Show standard columns only when dimension columns are not active */}
                 {!hasDimensionColumnsActive && (
                   <>
-                    <td className="px-4 py-2 text-right text-xs text-muted-foreground dark:text-muted-foreground">
-                      {/* Hide account type for section headers when expanded, just like amounts */}
-                      {r.isSubheader && r.section
-                        ? !expandedSections[r.section]
-                          ? r.accountType || ""
-                          : ""
-                        : r.accountType || ""}
-                    </td>
-                    <td className="px-4 py-2 text-right font-mono text-sm">
-                      <span
-                        className={
-                          r.isTotal || r.isNetTotal ? "font-semibold" : ""
-                        }
-                      >
-                        {/* Show amount for section headers only when collapsed, or always for other rows */}
-                        {r.isSubheader && r.section
-                          ? !expandedSections[r.section]
-                            ? r.formattedAmount || ""
-                            : ""
-                          : r.formattedAmount || ""}
-                      </span>
-                    </td>
+                    <th className="px-2 md:px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                      Account Type
+                    </th>
+                    <th className="px-2 md:px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                      Amount
+                    </th>
                   </>
                 )}
                 {/* Show dimension columns when active */}
                 {hasDimensionColumnsActive &&
                   dimensionConfig?.selectedValues?.map((item) => (
-                    <td
+                    <th
                       key={item.id}
-                      className="px-4 py-2 text-right font-mono text-sm"
+                      className="px-2 md:px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
                     >
-                      <span
-                        className={
-                          r.isTotal || r.isNetTotal ? "font-semibold" : ""
-                        }
-                      >
-                        {r.dimensionAmounts?.[item.name] !== undefined
-                          ? formatCurrency(r.dimensionAmounts[item.name], "USD")
-                          : "$0"}
-                      </span>
-                    </td>
+                      {item.name}
+                    </th>
                   ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rowsToRender.filter(isRowVisible).map((r, index) => (
+                <tr
+                  key={r.id}
+                  className={`
+                  ${getRowStyling(r)}
+                  ${index % 2 === 0 ? "" : ""}
+                  hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors
+                `}
+                >
+                  <td
+                    className={`${getIndentationClass(
+                      r.level
+                    )} py-1.5 md:py-2 pr-2 md:pr-4`}
+                  >
+                    <div className="flex items-center">
+                      {r.isSubheader && r.section && (
+                        <button
+                          onClick={() => r.section && toggleSection(r.section)}
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                          }}
+                          className="mr-3 inline-flex items-center text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground focus:outline-none transition-colors"
+                        >
+                          {expandedSections[r.section || ""] ? (
+                            <ChevronDownIcon className="h-3 w-3" />
+                          ) : (
+                            <ChevronRightIcon className="h-3 w-3" />
+                          )}
+                        </button>
+                      )}
+                      {canEdit ? (
+                        <EditableContent
+                          loggedIn={loggedIn}
+                          canEdit={canEdit}
+                          initialValue={
+                            (r.label === "REVENUE"
+                              ? reportData?.revenueTitle
+                              : r.label === "COGS"
+                              ? reportData?.cogsTitle
+                              : r.label ===
+                                "GROSS PROFIT (Revenue − Cost of Goods Sold)"
+                              ? reportData?.grossProfitLabel
+                              : r.label === "OPEX"
+                              ? reportData?.opexTitle
+                              : r.label ===
+                                "OPERATING INCOME (Gross Profit − Operating Expenses)"
+                              ? reportData?.operatingIncomeLabel
+                              : r.label === "OTHER INCOME"
+                              ? reportData?.otherIncomeTitle
+                              : r.label === "OTHER EXPENSES"
+                              ? reportData?.otherExpensesTitle
+                              : r.label ===
+                                "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)"
+                              ? reportData?.incomeBeforeTaxLabel
+                              : r.label === "TAX"
+                              ? reportData?.taxTitle
+                              : r.label ===
+                                "NET INCOME (Income Before Tax − Tax Expenses)"
+                              ? reportData?.netIncomeLabel
+                              : r.label) || r.label
+                          }
+                          onSave={(val: string) => {
+                            if (!onContentChange) return;
+                            const propertyMap: Record<string, string> = {
+                              REVENUE: "revenueTitle",
+                              COGS: "cogsTitle",
+                              "GROSS PROFIT (Revenue − Cost of Goods Sold)":
+                                "grossProfitLabel",
+                              OPEX: "opexTitle",
+                              "OPERATING INCOME (Gross Profit − Operating Expenses)":
+                                "operatingIncomeLabel",
+                              "OTHER INCOME": "otherIncomeTitle",
+                              "OTHER EXPENSES": "otherExpensesTitle",
+                              "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)":
+                                "incomeBeforeTaxLabel",
+                              TAX: "taxTitle",
+                              "NET INCOME (Income Before Tax − Tax Expenses)":
+                                "netIncomeLabel",
+                            };
+                            const property = propertyMap[
+                              r.label
+                            ] as keyof typeof defaultReportData;
+                            if (property) {
+                              onContentChange(property, val);
+                            }
+                          }}
+                          className={`text-sm ${
+                            r.isTotal || r.isNetTotal
+                              ? "uppercase tracking-wide font-medium"
+                              : ""
+                          }`}
+                          isTitle={true}
+                        />
+                      ) : (
+                        <span
+                          className={`text-sm ${
+                            r.isTotal || r.isNetTotal
+                              ? "uppercase tracking-wide font-medium"
+                              : ""
+                          }`}
+                        >
+                          {r.label}
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  {/* Show standard columns only when dimension columns are not active */}
+                  {!hasDimensionColumnsActive && (
+                    <>
+                      <td className="px-2 md:px-4 py-1.5 md:py-2 text-right text-xs text-muted-foreground dark:text-muted-foreground">
+                        {/* Hide account type for section headers when expanded, just like amounts */}
+                        {r.isSubheader && r.section
+                          ? !expandedSections[r.section]
+                            ? r.accountType || ""
+                            : ""
+                          : r.accountType || ""}
+                      </td>
+                      <td className="px-2 md:px-4 py-1.5 md:py-2 text-right font-mono text-sm">
+                        <span
+                          className={
+                            r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                          }
+                        >
+                          {/* Show amount for section headers only when collapsed, or always for other rows */}
+                          {r.isSubheader && r.section
+                            ? !expandedSections[r.section]
+                              ? r.formattedAmount || ""
+                              : ""
+                            : r.formattedAmount || ""}
+                        </span>
+                      </td>
+                    </>
+                  )}
+                  {/* Show dimension columns when active */}
+                  {hasDimensionColumnsActive &&
+                    dimensionConfig?.selectedValues?.map((item) => (
+                      <td
+                        key={item.id}
+                        className="px-2 md:px-4 py-1.5 md:py-2 text-right font-mono text-sm"
+                      >
+                        <span
+                          className={
+                            r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                          }
+                        >
+                          {r.dimensionAmounts?.[item.name] !== undefined
+                            ? formatCurrency(
+                                r.dimensionAmounts[item.name],
+                                "USD"
+                              )
+                            : "$0"}
+                        </span>
+                      </td>
+                    ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

@@ -19,6 +19,9 @@ import { useDateContext } from "@/app/context/DateContext";
 import DateSyncIndicator from "@/app/components/DateSyncIndicator";
 import { useAnalysisFilter } from "../board/contexts/AnalysisFilterContext";
 import DataFiltersDropdown from "../board/components/DataFiltersDropdown";
+import { MobileControlsDrawer } from "./mobile-controls-drawer";
+import { FilterOptionsModal } from "./filter-options-modal";
+import { Settings } from "lucide-react";
 
 // Main component that uses the filter context
 const FinancialsContent = () => {
@@ -62,6 +65,8 @@ const FinancialsContent = () => {
 
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [userId, setUserId] = useState("");
+  const [isMobileControlsOpen, setIsMobileControlsOpen] = useState(false);
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
 
   // State for Supabase financial data
   const [allFinancialData, setAllFinancialData] = useState<Record<string, any>>(
@@ -1087,7 +1092,7 @@ const FinancialsContent = () => {
     <div className="mx-auto max-w-7xl">
       <div className="mb-6 flex justify-between items-center">
         <div className="flex items-center gap-2">
-          <h1 className="text-3xl font-medium text-foreground">
+          <h1 className="text-xl md:text-3xl font-medium text-foreground">
             Financial Statements
           </h1>
           <FeedbackButton
@@ -1097,9 +1102,12 @@ const FinancialsContent = () => {
             variant="outline"
             size="sm"
             iconOnly
+            className="hidden md:inline-flex"
           />
         </div>
-        <div className="flex items-center gap-2 ml-auto">
+
+        {/* Desktop Controls */}
+        <div className="hidden md:flex items-center gap-2 ml-auto">
           {/* Data Filters Dropdown */}
           <DataFiltersDropdown
             tableType={
@@ -1312,6 +1320,15 @@ const FinancialsContent = () => {
             )}
           </button>
         </div>
+
+        {/* Mobile Controls Button */}
+        <button
+          onClick={() => setIsMobileControlsOpen(true)}
+          className="md:hidden p-2 rounded-md border border-border hover:bg-muted transition-colors"
+          aria-label="Open controls"
+        >
+          <Settings className="h-5 w-5 text-muted-foreground" />
+        </button>
       </div>
 
       {/* Date Synchronization Indicator */}
@@ -1371,11 +1388,11 @@ const FinancialsContent = () => {
                   handleTabChange(value as "income" | "balance" | "cashflow")
                 }
               >
-                <TabsList className="mb-4 bg-secondary">
+                <TabsList className="mb-4 bg-secondary overflow-x-auto md:overflow-visible snap-x [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   <TabsTrigger
                     value="income"
                     className={cn(
-                      "transition-all duration-300 ease-in-out",
+                      "transition-all duration-300 ease-in-out snap-start px-3 py-1.5 text-sm md:text-base",
                       activeTab === "income"
                         ? "bg-[#0074C7] text-white font-medium shadow-md"
                         : "hover:bg-secondary"
@@ -1386,7 +1403,7 @@ const FinancialsContent = () => {
                   <TabsTrigger
                     value="balance"
                     className={cn(
-                      "transition-all duration-300 ease-in-out",
+                      "transition-all duration-300 ease-in-out snap-start px-3 py-1.5 text-sm md:text-base",
                       activeTab === "balance"
                         ? "bg-[#0074C7] text-white font-medium shadow-md"
                         : "hover:bg-secondary"
@@ -1397,7 +1414,7 @@ const FinancialsContent = () => {
                   <TabsTrigger
                     value="cashflow"
                     className={cn(
-                      "transition-all duration-300 ease-in-out",
+                      "transition-all duration-300 ease-in-out snap-start px-3 py-1.5 text-sm md:text-base",
                       activeTab === "cashflow"
                         ? "bg-[#0074C7] text-white font-medium shadow-md"
                         : "hover:bg-secondary"
@@ -1476,6 +1493,28 @@ const FinancialsContent = () => {
           )}
         </AnimatePresence>
       </div>
+
+      {/* Mobile Modals */}
+      <MobileControlsDrawer
+        isOpen={isMobileControlsOpen}
+        onClose={() => setIsMobileControlsOpen(false)}
+        tableType={
+          activeTab === "income"
+            ? "incomeStatement"
+            : activeTab === "balance"
+            ? "balanceSheet"
+            : "cashFlow"
+        }
+      />
+      <FilterOptionsModal
+        isOpen={isFilterModalOpen}
+        onClose={() => setIsFilterModalOpen(false)}
+        selectedShowing="All Data"
+        onShowingChange={() => {}}
+        selectedCompare="Previous Period"
+        onCompareChange={() => {}}
+        totalAlerts={0}
+      />
     </div>
   );
 };
