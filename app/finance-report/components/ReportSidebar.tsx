@@ -242,6 +242,18 @@ const blockCategories = {
     color: "text-amber-600",
     blocks: [
       {
+        type: "topRevenueAccounts",
+        label: "Top Revenue Accounts",
+        icon: BarChart3,
+        description: "Ranked list of revenue accounts",
+      },
+      {
+        type: "topExpenseAccounts",
+        label: "Top Expense Accounts",
+        icon: Receipt,
+        description: "Ranked list of expense accounts",
+      },
+      {
         type: "glAccountChart",
         label: "GL Account Chart",
         icon: Folder,

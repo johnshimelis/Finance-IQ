@@ -79,6 +79,13 @@ import ColumnWrapperComponent from "@/app/finance-report/components/blocks/Colum
 import PageBreakBlockComponent from "@/app/finance-report/components/blocks/PageBreakBlockComponent";
 import IndividualMetricBlockComponent from "@/app/finance-report/components/blocks/IndividualMetricBlockComponent";
 import GroupedMetricsBlockComponent from "@/app/finance-report/components/blocks/GroupedMetricsBlockComponent";
+import TopRevenueAccounts from "@/app/components/analytics/TopRevenueAccounts";
+import TopExpenseAccounts from "@/app/components/analytics/TopExpenseAccounts";
+import TopAccountsEditDrawer from "@/app/finance-report/components/blocks/TopAccountsEditDrawer";
+import {
+  processRevenueMix,
+  processExpenseMix,
+} from "@/app/components/blocks/sections/utils/revenueAnalysisUtils";
 
 // Import types
 import {
@@ -137,6 +144,9 @@ export default function BoardBlockRenderer({
     onContentChange,
     accountsData,
   } = useBoardFinanceContext();
+  const [openTopAccountsEditId, setOpenTopAccountsEditId] = React.useState<
+    string | null
+  >(null);
 
   // Render sparkline function - defined at the top for reuse across all cases
   const renderSparkline = (values: number[] = []) => {
@@ -1997,6 +2007,228 @@ export default function BoardBlockRenderer({
             }}
             onUpdate={onUpdate}
           />
+        );
+      }
+
+      case "topRevenueAccounts": {
+        const periodKeys = Object.keys((financialData as any) || {});
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        const currentPeriod =
+          (element as any).periodKey ||
+          periodKeys
+            .sort((a, b) => toDate(a).getTime() - toDate(b).getTime())
+            .at(-1);
+        const listMode = (element as any).listMode || "top";
+        const dimensionType = (element as any).dimensionType || "accounts";
+        const maxItems = (element as any).maxItems || 10;
+
+        const mix = processRevenueMix(
+          { periodData: financialData as any, currentPeriod },
+          maxItems,
+          dimensionType as any
+        );
+        const mixMap = new Map<string, number>();
+        mix.forEach((i) => mixMap.set(i.accountName || i.name, i.value));
+        const periodEntries: any[] =
+          (financialData as any)?.[currentPeriod || ""] || [];
+        const fieldMap: Record<string, string[]> = {
+          accounts: ["account_name", "name"],
+          subsidiaries: ["subsidiary_name"],
+          locations: ["location_name"],
+          departments: ["department_name"],
+          classes: ["class_name"],
+        };
+        const fields = fieldMap[dimensionType] || fieldMap.accounts;
+        const pickName = (e: any) => {
+          for (const f of fields) {
+            const v = e?.[f];
+            if (typeof v === "string" && v.trim()) return v;
+          }
+          return undefined;
+        };
+        const allNames = Array.from(
+          new Set(periodEntries.map(pickName).filter(Boolean))
+        ) as string[];
+        let merged = allNames.map((name) => ({
+          id: name,
+          name,
+          value: mixMap.get(name) || 0,
+        }));
+        merged = merged.sort((a, b) => b.value - a.value);
+        if (listMode === "bottom") merged = [...merged].reverse();
+        const items = merged.slice(0, maxItems);
+
+        return (
+          <div className="group relative">
+            <div className="absolute top-2 right-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              <div className="flex items-center space-x-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setOpenTopAccountsEditId(element.id);
+                  }}
+                  className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 rounded"
+                  title="Edit"
+                >
+                  ✎
+                </button>
+              </div>
+            </div>
+            <TopRevenueAccounts items={items} />
+            {openTopAccountsEditId === element.id && (
+              <TopAccountsEditDrawer
+                isOpen={true}
+                onClose={() => setOpenTopAccountsEditId(null)}
+                value={{
+                  periodKey: currentPeriod,
+                  comparisonEnabled: !!(element as any).comparisonPeriodKey,
+                  comparisonPeriodKey:
+                    (element as any).comparisonPeriodKey || null,
+                  listMode,
+                  dimensionType,
+                }}
+                onApply={(next) => {
+                  const updated = {
+                    ...(element as any),
+                    periodKey: next.periodKey || currentPeriod,
+                    comparisonPeriodKey: next.comparisonEnabled
+                      ? next.comparisonPeriodKey || null
+                      : null,
+                    listMode: next.listMode || listMode,
+                    dimensionType: next.dimensionType || dimensionType,
+                  } as any;
+                  onUpdate ? onUpdate(updated) : mockOnUpdate(updated);
+                }}
+              />
+            )}
+          </div>
+        );
+      }
+
+      case "topExpenseAccounts": {
+        const periodKeys = Object.keys((financialData as any) || {});
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        const currentPeriod =
+          (element as any).periodKey ||
+          periodKeys
+            .sort((a, b) => toDate(a).getTime() - toDate(b).getTime())
+            .at(-1);
+        const listMode = (element as any).listMode || "top";
+        const dimensionType = (element as any).dimensionType || "accounts";
+        const maxItems = (element as any).maxItems || 10;
+
+        const mix = processExpenseMix(
+          { periodData: financialData as any, currentPeriod },
+          maxItems,
+          dimensionType as any
+        );
+        const mixMap = new Map<string, number>();
+        mix.forEach((i) => mixMap.set(i.accountName || i.name, i.value));
+        const periodEntries: any[] =
+          (financialData as any)?.[currentPeriod || ""] || [];
+        const fieldMap: Record<string, string[]> = {
+          accounts: ["account_name", "name"],
+          subsidiaries: ["subsidiary_name"],
+          locations: ["location_name"],
+          departments: ["department_name"],
+          classes: ["class_name"],
+        };
+        const fields = fieldMap[dimensionType] || fieldMap.accounts;
+        const pickName = (e: any) => {
+          for (const f of fields) {
+            const v = e?.[f];
+            if (typeof v === "string" && v.trim()) return v;
+          }
+          return undefined;
+        };
+        const allNames = Array.from(
+          new Set(periodEntries.map(pickName).filter(Boolean))
+        ) as string[];
+        let merged = allNames.map((name) => ({
+          id: name,
+          name,
+          value: mixMap.get(name) || 0,
+        }));
+        merged = merged.sort((a, b) => b.value - a.value);
+        if (listMode === "bottom") merged = [...merged].reverse();
+        const items = merged.slice(0, maxItems);
+
+        return (
+          <div className="group relative">
+            <div className="absolute top-2 right-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              <div className="flex items-center space-x-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setOpenTopAccountsEditId(element.id);
+                  }}
+                  className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 rounded"
+                  title="Edit"
+                >
+                  ✎
+                </button>
+              </div>
+            </div>
+            <TopExpenseAccounts items={items} />
+            {openTopAccountsEditId === element.id && (
+              <TopAccountsEditDrawer
+                isOpen={true}
+                onClose={() => setOpenTopAccountsEditId(null)}
+                value={{
+                  periodKey: currentPeriod,
+                  comparisonEnabled: !!(element as any).comparisonPeriodKey,
+                  comparisonPeriodKey:
+                    (element as any).comparisonPeriodKey || null,
+                  listMode,
+                  dimensionType,
+                }}
+                onApply={(next) => {
+                  const updated = {
+                    ...(element as any),
+                    periodKey: next.periodKey || currentPeriod,
+                    comparisonPeriodKey: next.comparisonPeriodKey || null,
+                    listMode: next.listMode || listMode,
+                    dimensionType: next.dimensionType || dimensionType,
+                  } as any;
+                  onUpdate ? onUpdate(updated) : mockOnUpdate(updated);
+                }}
+              />
+            )}
+          </div>
         );
       }
 

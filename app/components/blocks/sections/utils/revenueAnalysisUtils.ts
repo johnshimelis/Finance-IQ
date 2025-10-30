@@ -469,6 +469,96 @@ export function processRevenueMix(
 }
 
 /**
+ * Mirror of processRevenueMix but constrained to expense-side accounts.
+ * Groups by account_name (or selected dimension when grouping "all"),
+ * aggregates absolute balances, sorts desc, and returns top N.
+ */
+export function processExpenseMix(
+  rawData: {
+    financialData?: IncomeEntry[];
+    periodData?: Record<string, IncomeEntry[]>;
+    currentPeriod?: string;
+  },
+  maxItems: number | undefined = 10,
+  dimensionType?: DimensionType | null,
+  dimensionValue?: string | null
+): RevenueMixItem[] {
+  if (!rawData.financialData && !rawData.periodData) return [];
+
+  const currentData =
+    rawData.periodData?.[rawData.currentPeriod || ""] ||
+    rawData.financialData ||
+    [];
+
+  // Start from all income entries, then filter to expense-side accounts by account_type
+  let incomeEntries = getAllIncomeEntries(currentData).filter((e) =>
+    (e.account_type || "").toLowerCase().includes("expense")
+  );
+
+  if (dimensionType && dimensionValue) {
+    const filterField = dimensionFieldMapping[
+      dimensionType
+    ] as keyof IncomeEntry;
+    incomeEntries = incomeEntries.filter((entry) => {
+      const entryValue = entry[filterField] as string | undefined;
+      if (
+        dimensionValue === "-No Class-" ||
+        dimensionValue === "-No Department-" ||
+        dimensionValue === "-No Location-"
+      ) {
+        return (
+          entryValue === null ||
+          entryValue === undefined ||
+          entryValue === "" ||
+          !(filterField in entry)
+        );
+      }
+      return entryValue === dimensionValue;
+    });
+  }
+
+  const groupByField: keyof IncomeEntry =
+    dimensionType && dimensionValue
+      ? "account_name"
+      : dimensionType
+      ? (dimensionFieldMapping[dimensionType] as keyof IncomeEntry)
+      : "account_name";
+
+  const totals = new Map<
+    string,
+    { value: number; accountName: string; accountType: string }
+  >();
+  for (const entry of incomeEntries) {
+    let key =
+      (entry[groupByField] as string | undefined) ||
+      entry.account_name ||
+      entry.name ||
+      "Unknown";
+    if (!key && groupByField !== "account_name") continue;
+    const balance = parseFloat(entry.balance?.toString() || "0");
+    const acc = totals.get(key) || {
+      value: 0,
+      accountName: key,
+      accountType: entry.account_type || "",
+    };
+    acc.value += balance;
+    totals.set(key, acc);
+  }
+
+  const items: RevenueMixItem[] = Array.from(totals.values())
+    .map((d) => ({
+      name: d.accountName,
+      value: Math.abs(d.value),
+      isNegative: d.value < 0,
+      accountType: d.accountType,
+      accountName: d.accountName,
+    }))
+    .sort((a, b) => b.value - a.value);
+
+  return maxItems !== undefined ? items.slice(0, maxItems) : items;
+}
+
+/**
  * Get last N period keys from periodData sorted by date ascending
  */
 function getLastNPeriodKeys(

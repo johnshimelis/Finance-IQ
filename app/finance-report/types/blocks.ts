@@ -528,7 +528,34 @@ export type Block =
   | KPILiquidityTableBlock
   | KPIEfficiencyChartBlock
   | KPIEfficiencyTableBlock
-  | KpiResultsBlock;
+  | KpiResultsBlock
+  | TopRevenueAccountsBlock
+  | TopExpenseAccountsBlock;
+
+type TopAccountsListMode = "top" | "bottom";
+type TopAccountsDimension =
+  | "accounts"
+  | "subsidiaries"
+  | "locations"
+  | "departments"
+  | "classes";
+
+interface TopAccountsCommon {
+  title?: string;
+  maxItems?: number;
+  listMode?: TopAccountsListMode;
+  dimensionType?: TopAccountsDimension;
+  periodKey?: string; // base period to compute list
+  comparisonPeriodKey?: string | null; // optional comparison period
+}
+
+export interface TopRevenueAccountsBlock extends BaseBlock, TopAccountsCommon {
+  type: "topRevenueAccounts";
+}
+
+export interface TopExpenseAccountsBlock extends BaseBlock, TopAccountsCommon {
+  type: "topExpenseAccounts";
+}
 
 export interface KPIEfficiencyChartBlock extends BaseBlock {
   type: "kpiEfficiencyChart";

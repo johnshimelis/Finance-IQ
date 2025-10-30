@@ -1,0 +1,209 @@
+"use client";
+
+import React from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { useFinanceData } from "../../contexts/FinanceDataContext";
+
+export type DimensionType =
+  | "accounts"
+  | "subsidiaries"
+  | "locations"
+  | "departments"
+  | "classes";
+
+export interface TopAccountsEditState {
+  periodKey?: string;
+  comparisonEnabled?: boolean;
+  comparisonPeriodKey?: string | null;
+  listMode?: "top" | "bottom";
+  dimensionType?: DimensionType;
+}
+
+interface Props {
+  isOpen: boolean;
+  onClose: () => void;
+  value: TopAccountsEditState;
+  onApply: (next: TopAccountsEditState) => void;
+}
+
+export default function TopAccountsEditDrawer({
+  isOpen,
+  onClose,
+  value,
+  onApply,
+}: Props) {
+  const { financialData } = useFinanceData();
+
+  const [state, setState] = React.useState<TopAccountsEditState>(value);
+  React.useEffect(() => setState(value), [value]);
+
+  const periodKeys = React.useMemo(() => {
+    if (!financialData) return [] as string[];
+    return Object.keys(financialData)
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          const months = [
+            "january",
+            "february",
+            "march",
+            "april",
+            "may",
+            "june",
+            "july",
+            "august",
+            "september",
+            "october",
+            "november",
+            "december",
+          ];
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      })
+      .reverse();
+  }, [financialData]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex">
+      <div className="flex-1 bg-black/30" onClick={onClose} />
+      <div className="w-[400px] max-w-[90vw] bg-card border-l border-border p-4 overflow-y-auto">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-base font-semibold">Configure List</h3>
+        </div>
+
+        <div className="space-y-5">
+          <div>
+            <Label className="mb-1 block">Base period</Label>
+            <Select
+              value={state.periodKey || periodKeys[0]}
+              onValueChange={(v) => setState((s) => ({ ...s, periodKey: v }))}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select period" />
+              </SelectTrigger>
+              <SelectContent>
+                {periodKeys.map((k) => (
+                  <SelectItem key={k} value={k}>
+                    {k}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <Label htmlFor="cmp" className="mr-3">
+              Compare with another period
+            </Label>
+            <Switch
+              id="cmp"
+              checked={!!state.comparisonEnabled}
+              onCheckedChange={(v) =>
+                setState((s) => ({
+                  ...s,
+                  comparisonEnabled: v,
+                  comparisonPeriodKey: v
+                    ? s.comparisonPeriodKey || periodKeys[1] || null
+                    : null,
+                }))
+              }
+            />
+          </div>
+          {state.comparisonEnabled ? (
+            <div>
+              <Label className="mb-1 block">Comparison period</Label>
+              <Select
+                value={state.comparisonPeriodKey || ""}
+                onValueChange={(v) =>
+                  setState((s) => ({ ...s, comparisonPeriodKey: v }))
+                }
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select period" />
+                </SelectTrigger>
+                <SelectContent>
+                  {periodKeys
+                    .filter((k) => k !== state.periodKey)
+                    .map((k) => (
+                      <SelectItem key={k} value={k}>
+                        {k}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
+
+          <div>
+            <Label className="mb-1 block">Listing</Label>
+            <RadioGroup
+              value={state.listMode || "top"}
+              onValueChange={(v) =>
+                setState((s) => ({ ...s, listMode: v as "top" | "bottom" }))
+              }
+              className="grid grid-cols-2 gap-2"
+            >
+              <div className="flex items-center space-x-2 p-2 border rounded-md">
+                <RadioGroupItem id="top10" value="top" />
+                <Label htmlFor="top10">Top 10</Label>
+              </div>
+              <div className="flex items-center space-x-2 p-2 border rounded-md">
+                <RadioGroupItem id="bottom10" value="bottom" />
+                <Label htmlFor="bottom10">Bottom 10</Label>
+              </div>
+            </RadioGroup>
+          </div>
+
+          <div>
+            <Label className="mb-1 block">Dimension</Label>
+            <Select
+              value={state.dimensionType || "accounts"}
+              onValueChange={(v) =>
+                setState((s) => ({ ...s, dimensionType: v as DimensionType }))
+              }
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select dimension" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="accounts">Accounts</SelectItem>
+                <SelectItem value="subsidiaries">Subsidiary</SelectItem>
+                <SelectItem value="locations">Location</SelectItem>
+                <SelectItem value="departments">Department</SelectItem>
+                <SelectItem value="classes">Class</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div className="mt-6 flex justify-end gap-2">
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            onClick={() => {
+              onApply(state);
+              onClose();
+            }}
+          >
+            Save
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
