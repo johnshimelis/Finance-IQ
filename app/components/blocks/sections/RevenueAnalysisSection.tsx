@@ -27,9 +27,12 @@ import {
   processKPIData,
   processChartData,
   processRevenueMix,
+  processRevenueMixAcrossPeriods,
+  processRevenueMixAcrossPeriodsWithBudget,
   DimensionType,
   formatValue,
   formatCurrencyValue,
+  computeYTDTotals,
 } from "./utils/revenueAnalysisUtils";
 
 interface RevenueAnalysisSectionProps {
@@ -84,6 +87,14 @@ interface RevenueAnalysisSectionProps {
   canEdit?: boolean;
   loggedIn?: boolean;
   onContentChange?: (field: string, value: string) => void;
+
+  // Period window configuration
+  monthsToShow?: number;
+
+  // Optional override for list view mode
+  listViewMode?: "revenue" | "budget" | "both";
+  // Optional override for chart view mode
+  chartViewMode?: "revenue" | "budget" | "both";
 }
 
 export default function RevenueAnalysisSection({
@@ -98,7 +109,16 @@ export default function RevenueAnalysisSection({
   canEdit,
   loggedIn,
   onContentChange,
+  monthsToShow = 6,
+  listViewMode,
+  chartViewMode,
 }: RevenueAnalysisSectionProps) {
+  // Normalize monthsToShow to a safe window size (3–12)
+  const windowSize = useMemo(() => {
+    const n = Number(monthsToShow);
+    if (!Number.isFinite(n)) return 6;
+    return Math.min(12, Math.max(3, n));
+  }, [monthsToShow]);
   // State for switching between revenue and budget view
   const [chartView, setChartView] = useState<"revenue" | "budget" | "both">(
     "both"
@@ -236,19 +256,6 @@ export default function RevenueAnalysisSection({
     fetchDimensionValues();
   }, [selectedInstance?.id, dimensionType]);
 
-  // Process KPIs from raw data if not provided
-  const processedKpis = useMemo(() => {
-    if (providedKpis && providedKpis.length > 0) {
-      return providedKpis;
-    }
-
-    if (rawData) {
-      return processKPIData(rawData);
-    }
-
-    return [];
-  }, [providedKpis, rawData]);
-
   // Process chart data from raw data if not provided
   // Chart should also respect dimension filters
   const processedChartData = useMemo(() => {
@@ -259,7 +266,7 @@ export default function RevenueAnalysisSection({
     if (rawData) {
       return processChartData(
         rawData,
-        6,
+        windowSize,
         dimensionType,
         selectedDimensionValue !== "all" ? selectedDimensionValue : null
       );
@@ -271,9 +278,91 @@ export default function RevenueAnalysisSection({
     rawData,
     dimensionType,
     selectedDimensionValue,
+    windowSize,
   ]);
 
-  // Process revenue mix from raw data if not provided
+  // Process KPIs for top row based on current view and months shown in chart
+  const processedKpis = useMemo(() => {
+    if (providedKpis && providedKpis.length > 0) return providedKpis;
+
+    const view: "revenue" | "budget" | "both" = (listViewMode ||
+      chartView) as any;
+    const data = processedChartData || [];
+    if (!data || data.length === 0) return [];
+
+    const sum = (arr: number[]) =>
+      arr.reduce((s, v) => s + (Number.isFinite(v) ? v : 0), 0);
+    const totalRevenue = sum(data.map((d) => d.revenue || 0));
+    const totalBudget = sum(data.map((d) => d.budget || 0));
+    const last = data[data.length - 1];
+    const lastMonthLabel = last?.month || "";
+    const lastRevenue = last?.revenue || 0;
+    const lastBudget = last?.budget || 0;
+
+    if (view === "revenue") {
+      return [
+        {
+          label: "TOTAL REVENUE",
+          value: formatCurrency(totalRevenue),
+          format: "currency" as const,
+        },
+        {
+          label: "TARGET",
+          value: formatCurrency(totalBudget),
+          format: "currency" as const,
+        },
+        {
+          label: `LAST MONTH (${lastMonthLabel})`,
+          value: formatCurrency(lastRevenue),
+          format: "currency" as const,
+        },
+      ];
+    }
+
+    if (view === "budget") {
+      return [
+        {
+          label: "TOTAL BUDGET",
+          value: formatCurrency(totalBudget),
+          format: "currency" as const,
+        },
+        {
+          label: "TARGET",
+          value: formatCurrency(totalBudget),
+          format: "currency" as const,
+        },
+        {
+          label: `LAST MONTH (${lastMonthLabel})`,
+          value: formatCurrency(lastBudget),
+          format: "currency" as const,
+        },
+      ];
+    }
+
+    return [
+      {
+        label: "TOTAL",
+        value: `${formatCurrency(totalRevenue)} • ${formatCurrency(
+          totalBudget
+        )}`,
+        format: "currency" as const,
+      },
+      {
+        label: "TARGET",
+        value: `${formatCurrency(totalBudget)} • ${formatCurrency(
+          totalBudget
+        )}`,
+        format: "currency" as const,
+      },
+      {
+        label: `LAST MONTH (${lastMonthLabel})`,
+        value: `${formatCurrency(lastRevenue)} • ${formatCurrency(lastBudget)}`,
+        format: "currency" as const,
+      },
+    ];
+  }, [providedKpis, listViewMode, chartView, processedChartData]);
+
+  // Process revenue mix across last N months with percentages (Top 10)
   const processedRevenueMix = useMemo(() => {
     if (providedListConfig?.items && providedListConfig.items.length > 0) {
       // If items are provided and filtering is active, filter them
@@ -287,27 +376,66 @@ export default function RevenueAnalysisSection({
     }
 
     if (rawData) {
-      // When showing "all" for a dimension type, don't limit items so user can see everything
-      // Otherwise use the configured maxItems
-      const maxItems =
-        selectedDimensionValue === "all" && dimensionType
-          ? undefined // No limit when showing all
-          : providedListConfig?.maxItems || 10;
-      return processRevenueMix(
-        rawData,
-        maxItems,
-        dimensionType,
-        selectedDimensionValue !== "all" ? selectedDimensionValue : null
+      const topN = 10;
+      // Decide rankingMode based on chart/list view
+      const effectiveView: "revenue" | "budget" | "both" =
+        listViewMode || chartView;
+
+      const items = processRevenueMixAcrossPeriodsWithBudget(
+        rawData as any,
+        windowSize,
+        dimensionType || undefined,
+        selectedDimensionValue !== "all" ? selectedDimensionValue : null,
+        dimensionType && selectedDimensionValue === "all"
+          ? availableDimensionValues
+          : [],
+        topN,
+        effectiveView
       );
+
+      // Map to display shape based on view
+      if (effectiveView === "revenue") {
+        return items.map((it) => ({
+          name: it.name,
+          value: it.actual,
+          percent: it.actualPercent,
+          isNegative: false,
+          accountName: it.name,
+        }));
+      }
+      if (effectiveView === "budget") {
+        return items.map((it) => ({
+          name: it.name,
+          value: it.budget,
+          percent: it.budgetPercent,
+          isNegative: false,
+          accountName: it.name,
+        }));
+      }
+      // both: attach combined metadata for rendering (we'll use value as actual for formatting and include budget alongside)
+      return items.map((it) => ({
+        name: it.name,
+        value: it.actual,
+        percent: it.actualPercent,
+        isNegative: false,
+        accountName: it.name,
+        // @ts-ignore enrich for render
+        _budget: it.budget,
+        // @ts-ignore
+        _budgetPercent: it.budgetPercent,
+      }));
     }
 
     return [];
   }, [
     providedListConfig?.items,
     rawData,
-    providedListConfig?.maxItems,
     dimensionType,
     selectedDimensionValue,
+    availableDimensionValues,
+    windowSize,
+    listViewMode,
+    chartView,
   ]);
 
   // Merge chart config with defaults
@@ -423,7 +551,7 @@ export default function RevenueAnalysisSection({
                     onClick={() => setChartView("revenue")}
                     className={cn(
                       "px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
-                      chartView === "revenue"
+                      (chartViewMode || chartView) === "revenue"
                         ? "bg-background text-foreground shadow-sm"
                         : "text-muted-foreground hover:text-foreground"
                     )}
@@ -434,7 +562,7 @@ export default function RevenueAnalysisSection({
                     onClick={() => setChartView("budget")}
                     className={cn(
                       "px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
-                      chartView === "budget"
+                      (chartViewMode || chartView) === "budget"
                         ? "bg-background text-foreground shadow-sm"
                         : "text-muted-foreground hover:text-foreground"
                     )}
@@ -445,7 +573,7 @@ export default function RevenueAnalysisSection({
                     onClick={() => setChartView("both")}
                     className={cn(
                       "px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
-                      chartView === "both"
+                      (chartViewMode || chartView) === "both"
                         ? "bg-background text-foreground shadow-sm"
                         : "text-muted-foreground hover:text-foreground"
                     )}
@@ -459,7 +587,7 @@ export default function RevenueAnalysisSection({
             {/* Legend */}
             {chartConfig.legend && (
               <div className="flex items-center justify-end gap-6 flex-wrap">
-                {chartView !== "budget" && (
+                {(chartViewMode || chartView) !== "budget" && (
                   <div className="flex items-center gap-2">
                     <div
                       className="w-3 h-3 rounded"
@@ -470,7 +598,7 @@ export default function RevenueAnalysisSection({
                     </span>
                   </div>
                 )}
-                {chartView !== "revenue" && (
+                {(chartViewMode || chartView) !== "revenue" && (
                   <div className="flex items-center gap-2">
                     <div
                       className="w-3 h-3 rounded"
@@ -502,14 +630,14 @@ export default function RevenueAnalysisSection({
                     stroke="#9ca3af"
                   />
                   <Tooltip content={<CustomTooltip />} />
-                  {chartView !== "budget" && (
+                  {(chartViewMode || chartView) !== "budget" && (
                     <Bar
                       dataKey="revenue"
                       fill={chartConfig.colors.primary}
                       radius={[4, 4, 0, 0]}
                     />
                   )}
-                  {chartView !== "revenue" &&
+                  {(chartViewMode || chartView) !== "revenue" &&
                     chartConfig.data.some((d) => d.budget !== undefined) && (
                       <Bar
                         dataKey="budget"
@@ -645,9 +773,39 @@ export default function RevenueAnalysisSection({
                             : "text-foreground"
                         )}
                       >
-                        {isNegative
-                          ? formatCurrencyValue(item.value, true)
-                          : listConfig.formatValue(item.value)}
+                        {(() => {
+                          const effectiveView: "revenue" | "budget" | "both" =
+                            (listViewMode || chartView) as any;
+                          if (
+                            effectiveView === "both" &&
+                            (item as any)._budget !== undefined
+                          ) {
+                            const actualMon = isNegative
+                              ? formatCurrencyValue(item.value, true)
+                              : listConfig.formatValue(item.value);
+                            const actualPct =
+                              typeof item.percent === "number"
+                                ? ` (${item.percent.toFixed(1)}%)`
+                                : "";
+                            const budgetVal = (item as any)._budget as number;
+                            const budgetPctVal = (item as any)
+                              ._budgetPercent as number | undefined;
+                            const budgetMon = listConfig.formatValue(budgetVal);
+                            const budgetPct =
+                              typeof budgetPctVal === "number"
+                                ? ` (${budgetPctVal.toFixed(1)}%)`
+                                : "";
+                            return `${actualMon}${actualPct} • ${budgetMon}${budgetPct}`;
+                          }
+                          const monetary = isNegative
+                            ? formatCurrencyValue(item.value, true)
+                            : listConfig.formatValue(item.value);
+                          const pct =
+                            typeof item.percent === "number"
+                              ? ` (${item.percent.toFixed(1)}%)`
+                              : "";
+                          return `${monetary}${pct}`;
+                        })()}
                       </span>
                     </div>
                   );
@@ -661,6 +819,55 @@ export default function RevenueAnalysisSection({
           </div>
         )}
       </div>
+
+      {/* YTD Row */}
+      {rawData?.periodData && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+          {(() => {
+            const { ytdActual, ytdBudget, ytdLastYear, currentYear } =
+              computeYTDTotals(
+                { periodData: rawData.periodData },
+                dimensionType || undefined,
+                selectedDimensionValue !== "all" ? selectedDimensionValue : null
+              );
+            const lastYear = currentYear - 1;
+            return (
+              <>
+                <div>
+                  <div className="text-sm text-muted-foreground mb-1">
+                    {`YTD ACTUAL (${currentYear} YTD)`}
+                  </div>
+                  <div className="border-t border-border pt-2">
+                    <div className="text-xl md:text-2xl font-semibold text-foreground">
+                      {formatCurrency(ytdActual)}
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div className="text-sm text-muted-foreground mb-1">
+                    {`YTD BUDGET (${currentYear} YTD)`}
+                  </div>
+                  <div className="border-t border-border pt-2">
+                    <div className="text-xl md:text-2xl font-semibold text-foreground">
+                      {formatCurrency(ytdBudget)}
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div className="text-sm text-muted-foreground mb-1">
+                    {`YTD LAST YEAR (${lastYear} YTD)`}
+                  </div>
+                  <div className="border-t border-border pt-2">
+                    <div className="text-xl md:text-2xl font-semibold text-foreground">
+                      {formatCurrency(ytdLastYear)}
+                    </div>
+                  </div>
+                </div>
+              </>
+            );
+          })()}
+        </div>
+      )}
     </div>
   );
 }

@@ -353,6 +353,19 @@ const blockOptions = [
     maxHeight: 6,
   },
   {
+    type: "revenueAnalysis",
+    label: "Revenue Analysis",
+    description: "KPIs, chart, and revenue mix",
+    icon: "BarChart3",
+    category: "analytics",
+    defaultWidth: 9,
+    defaultHeight: 9,
+    minWidth: 9,
+    maxWidth: 12,
+    minHeight: 9,
+    maxHeight: 12,
+  },
+  {
     type: "profitabilityGraph",
     label: "Profitability Graph",
     description: "Revenue vs costs breakeven analysis",
@@ -1049,12 +1062,22 @@ export default function Board({
       const maxH =
         element.maxHeight || blockOption?.maxHeight || resizeConfig.maxH;
 
+      // Fallbacks for missing gridPosition/size to avoid runtime crashes
+      const fallbackX = 0;
+      const fallbackY = Infinity as unknown as number;
+      const gp =
+        element.gridPosition || ({ x: fallbackX, y: fallbackY } as any);
+      const width =
+        element.width || blockOption?.defaultWidth || resizeConfig.minW;
+      const height =
+        element.height || blockOption?.defaultHeight || resizeConfig.minH;
+
       return {
         i: element.id,
-        x: element.gridPosition.x,
-        y: element.gridPosition.y,
-        w: element.width,
-        h: element.height,
+        x: typeof gp.x === "number" ? gp.x : fallbackX,
+        y: typeof gp.y === "number" ? gp.y : (fallbackY as number),
+        w: width,
+        h: height,
         minW,
         minH,
         maxW,
@@ -4399,6 +4422,36 @@ export default function Board({
                                     title="Column Configuration"
                                   >
                                     <Settings className="h-3 w-3" />
+                                  </Button>
+                                )}
+
+                                {/* Edit drawer button for Revenue Analysis */}
+                                {element.type === "revenueAnalysis" && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      e.nativeEvent.stopImmediatePropagation();
+                                      const event = new CustomEvent(
+                                        "open-revenue-analysis-edit",
+                                        {
+                                          detail: {
+                                            elementId: element.id,
+                                          },
+                                        }
+                                      );
+                                      window.dispatchEvent(event);
+                                    }}
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                    }}
+                                    className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+                                    title="Edit"
+                                  >
+                                    <Edit3 className="h-3 w-3" />
                                   </Button>
                                 )}
 

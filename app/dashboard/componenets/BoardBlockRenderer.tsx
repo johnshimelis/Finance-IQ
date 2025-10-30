@@ -333,8 +333,8 @@ export default function BoardBlockRenderer({
         const updatedElement: BoardElement = {
           ...element,
           // Update element properties based on the updated block
-          title: updatedBlock.title || element.title,
-          description: updatedBlock.description || element.description,
+          title: updatedBlock.title ?? element.title,
+          description: updatedBlock.description ?? element.description,
           data: { ...element.data, ...updatedBlock },
         };
         onUpdate(updatedElement);
@@ -1968,24 +1968,37 @@ export default function BoardBlockRenderer({
           />
         );
 
-      case "revenueAnalysis":
-        const revenueAnalysisBlock = block as any;
+      case "revenueAnalysis": {
+        // Prefer fields saved on the element; fall back to element.data
+        const getField = (key: string) =>
+          (element as any)[key] ?? (element as any).data?.[key];
+        const title = (element as any).title || "Revenue Analysis";
+        const description = (element as any).description;
+        const chartTitle = getField("chartTitle") || "Last 6 months vs Budget";
+        const listTitle =
+          getField("listTitle") || "Revenue Mix - Top 10 Accounts";
+        const monthsToShow = Number(getField("monthsToShow")) || 6;
+        const maxListItems = Number(getField("maxListItems")) || 10;
+        const listViewMode = getField("listViewMode");
+        const chartViewMode = getField("chartViewMode");
+
         return (
           <DashboardRevenueAnalysis
-            block={revenueAnalysisBlock}
-            title={revenueAnalysisBlock.title || "Revenue Analysis"}
-            description={revenueAnalysisBlock.description}
+            block={element as any}
+            title={title}
+            description={description}
             config={{
-              chartTitle:
-                revenueAnalysisBlock.chartTitle || "Last 6 months vs Budget",
-              listTitle:
-                revenueAnalysisBlock.listTitle ||
-                "Revenue Mix - Top 10 Accounts",
-              maxListItems: revenueAnalysisBlock.maxListItems || 10,
-              monthsToShow: revenueAnalysisBlock.monthsToShow || 6,
+              chartTitle,
+              listTitle,
+              maxListItems,
+              monthsToShow,
+              listViewMode,
+              chartViewMode,
             }}
+            onUpdate={onUpdate}
           />
         );
+      }
 
       case "glAccountComparison":
         // For board view, render the dashboard GL account comparison component

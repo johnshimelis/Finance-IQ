@@ -23,6 +23,15 @@ export interface RevenueMixItem {
   isNegative?: boolean;
   accountType?: string;
   accountName?: string;
+  percent?: number;
+}
+
+export interface RevenueMixItemWithBudget {
+  name: string;
+  actual: number;
+  budget: number;
+  actualPercent: number;
+  budgetPercent: number;
 }
 
 interface IncomeEntry {
@@ -457,6 +466,492 @@ export function processRevenueMix(
   }
 
   return items;
+}
+
+/**
+ * Get last N period keys from periodData sorted by date ascending
+ */
+function getLastNPeriodKeys(
+  periodData: Record<string, IncomeEntry[]>,
+  n: number
+): string[] {
+  const monthNames = [
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+  ];
+
+  const periods = Object.keys(periodData)
+    .filter((key) => {
+      const parts = key.split("-");
+      return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]));
+    })
+    .map((key) => {
+      const [month, year] = key.split("-");
+      const monthIndex = monthNames.indexOf(month.toLowerCase());
+      return {
+        key,
+        monthIndex,
+        date: new Date(parseInt(year), monthIndex >= 0 ? monthIndex : 0),
+      };
+    })
+    .filter((p) => p.monthIndex !== -1)
+    .sort((a, b) => a.date.getTime() - b.date.getTime());
+
+  return periods.slice(-n).map((p) => p.key);
+}
+
+/**
+ * Aggregate revenue mix across the last N months and include percentage.
+ * When grouping by a dimension type (All selected), include zero-valued entries for
+ * all availableValues provided (from tables_data).
+ * When filtering to a specific dimensionValue, group by account_name.
+ */
+export function processRevenueMixAcrossPeriods(
+  rawData: {
+    financialData?: IncomeEntry[];
+    periodData?: Record<string, IncomeEntry[]>;
+    currentPeriod?: string;
+  },
+  monthsToShow: number = 6,
+  dimensionType?: DimensionType | null,
+  dimensionValue?: string | null,
+  availableValues: string[] = [],
+  topN: number = 10
+): RevenueMixItem[] {
+  if (!rawData.periodData && !rawData.financialData) {
+    return [];
+  }
+
+  // Determine periods to include
+  const periodKeys = rawData.periodData
+    ? getLastNPeriodKeys(rawData.periodData, monthsToShow)
+    : [];
+
+  // Determine grouping
+  const groupingByDimension = Boolean(dimensionType) && !dimensionValue; // All values of a dimension
+  const groupByField: keyof IncomeEntry = groupingByDimension
+    ? (dimensionFieldMapping[
+        dimensionType as DimensionType
+      ] as unknown as keyof IncomeEntry)
+    : ("account_name" as keyof IncomeEntry);
+
+  // Initialize map; include zeros for available values when grouping by dimension
+  const totals = new Map<string, number>();
+  if (groupingByDimension) {
+    for (const val of availableValues) {
+      totals.set(val, 0);
+    }
+  }
+
+  // Helper to test special "-No [Dimension]-" filter values
+  const isNoSpecial = (val: string | null | undefined) =>
+    val === "-No Class-" ||
+    val === "-No Department-" ||
+    val === "-No Location-";
+
+  // Iterate over selected periods
+  for (const key of periodKeys) {
+    let entries = (rawData.periodData?.[key] || []) as IncomeEntry[];
+
+    // Apply filter when a specific dimension value is selected
+    if (dimensionType && dimensionValue) {
+      const filterField = dimensionFieldMapping[
+        dimensionType
+      ] as keyof IncomeEntry;
+      entries = entries.filter((entry) => {
+        const entryValue = entry[filterField] as string | undefined;
+        if (isNoSpecial(dimensionValue)) {
+          return (
+            entryValue === null ||
+            entryValue === undefined ||
+            entryValue === "" ||
+            !(filterField in entry)
+          );
+        }
+        return entryValue === dimensionValue;
+      });
+    }
+
+    // Accumulate by groupByField
+    for (const entry of getAllIncomeEntries(entries)) {
+      let keyName =
+        (entry[groupByField] as string | undefined) ||
+        entry.account_name ||
+        entry.name ||
+        "Unknown";
+
+      // If grouping by dimension and value is missing for dimension fields, map to special labels if provided in availableValues
+      if (groupingByDimension && !entry[groupByField]) {
+        // Try to map to a special "-No X-" if it exists in availableValues; otherwise keep "Unknown"
+        if (
+          dimensionType === "classes" &&
+          availableValues.includes("-No Class-")
+        ) {
+          keyName = "-No Class-";
+        } else if (
+          dimensionType === "departments" &&
+          availableValues.includes("-No Department-")
+        ) {
+          keyName = "-No Department-";
+        } else if (
+          dimensionType === "locations" &&
+          availableValues.includes("-No Location-")
+        ) {
+          keyName = "-No Location-";
+        }
+      }
+
+      const amount = Math.abs(parseFloat(entry.balance?.toString() || "0"));
+      totals.set(keyName, (totals.get(keyName) || 0) + amount);
+    }
+  }
+
+  // Compute overall total for percentages
+  const overallTotal = Array.from(totals.values()).reduce((s, v) => s + v, 0);
+
+  // Build items including zeros (if no totals entry exists after accumulation and groupingByDimension)
+  let items: RevenueMixItem[] = [];
+  if (groupingByDimension) {
+    const names = new Set<string>([...availableValues, ...totals.keys()]);
+    items = Array.from(names).map((name) => {
+      const value = Math.abs(totals.get(name) || 0);
+      const percent = overallTotal > 0 ? (value / overallTotal) * 100 : 0;
+      return { name, value, percent, isNegative: false, accountName: name };
+    });
+  } else {
+    items = Array.from(totals.entries()).map(([name, value]) => {
+      const v = Math.abs(value);
+      const percent = overallTotal > 0 ? (v / overallTotal) * 100 : 0;
+      return { name, value: v, percent, isNegative: false, accountName: name };
+    });
+  }
+
+  // Sort by value desc and take Top N
+  items.sort((a, b) => b.value - a.value);
+  return items.slice(0, topN);
+}
+
+/**
+ * Aggregate revenue mix across last N months computing both actual and budget.
+ * Budget for period i is approximated as previous period's group total * 1.1.
+ */
+export function processRevenueMixAcrossPeriodsWithBudget(
+  rawData: {
+    financialData?: IncomeEntry[];
+    periodData?: Record<string, IncomeEntry[]>;
+    currentPeriod?: string;
+  },
+  monthsToShow: number = 6,
+  dimensionType?: DimensionType | null,
+  dimensionValue?: string | null,
+  availableValues: string[] = [],
+  topN: number = 10,
+  rankingMode: "revenue" | "budget" | "both" = "revenue"
+): RevenueMixItemWithBudget[] {
+  if (!rawData.periodData && !rawData.financialData) {
+    return [];
+  }
+
+  const periodKeys = rawData.periodData
+    ? getLastNPeriodKeys(rawData.periodData, monthsToShow)
+    : [];
+
+  const groupingByDimension = Boolean(dimensionType) && !dimensionValue;
+  const groupByField: keyof IncomeEntry = groupingByDimension
+    ? (dimensionFieldMapping[
+        dimensionType as DimensionType
+      ] as unknown as keyof IncomeEntry)
+    : ("account_name" as keyof IncomeEntry);
+
+  const actualTotals = new Map<string, number>();
+  const budgetTotals = new Map<string, number>();
+
+  // Initialize zeros for dimension values
+  if (groupingByDimension) {
+    for (const v of availableValues) {
+      actualTotals.set(v, 0);
+      budgetTotals.set(v, 0);
+    }
+  }
+
+  const isNoSpecial = (val: string | null | undefined) =>
+    val === "-No Class-" ||
+    val === "-No Department-" ||
+    val === "-No Location-";
+
+  // Keep track of previous period group totals to build budget
+  let prevGroupTotals = new Map<string, number>();
+
+  periodKeys.forEach((key, idx) => {
+    let entries = (rawData.periodData?.[key] || []) as IncomeEntry[];
+
+    if (dimensionType && dimensionValue) {
+      const filterField = dimensionFieldMapping[
+        dimensionType
+      ] as keyof IncomeEntry;
+      entries = entries.filter((entry) => {
+        const entryValue = entry[filterField] as string | undefined;
+        if (isNoSpecial(dimensionValue)) {
+          return (
+            entryValue === null ||
+            entryValue === undefined ||
+            entryValue === "" ||
+            !(filterField in entry)
+          );
+        }
+        return entryValue === dimensionValue;
+      });
+    }
+
+    // Compute this period's group totals (actual)
+    const thisGroupTotals = new Map<string, number>();
+    for (const entry of getAllIncomeEntries(entries)) {
+      let keyName =
+        (entry[groupByField] as string | undefined) ||
+        entry.account_name ||
+        entry.name ||
+        "Unknown";
+
+      if (groupingByDimension && !entry[groupByField]) {
+        if (
+          dimensionType === "classes" &&
+          availableValues.includes("-No Class-")
+        ) {
+          keyName = "-No Class-";
+        } else if (
+          dimensionType === "departments" &&
+          availableValues.includes("-No Department-")
+        ) {
+          keyName = "-No Department-";
+        } else if (
+          dimensionType === "locations" &&
+          availableValues.includes("-No Location-")
+        ) {
+          keyName = "-No Location-";
+        }
+      }
+
+      const amount = Math.abs(parseFloat(entry.balance?.toString() || "0"));
+      thisGroupTotals.set(
+        keyName,
+        (thisGroupTotals.get(keyName) || 0) + amount
+      );
+    }
+
+    // Apply to cumulative actual totals (include zeros for missing keys when groupingByDimension)
+    const names = new Set<string>([
+      ...thisGroupTotals.keys(),
+      ...(groupingByDimension ? availableValues : []),
+    ]);
+    names.forEach((name) => {
+      actualTotals.set(
+        name,
+        (actualTotals.get(name) || 0) + (thisGroupTotals.get(name) || 0)
+      );
+    });
+
+    // Build budget using previous period totals * 1.1
+    if (idx > 0) {
+      const allNames = new Set<string>([
+        ...prevGroupTotals.keys(),
+        ...thisGroupTotals.keys(),
+        ...(groupingByDimension ? availableValues : []),
+      ]);
+      allNames.forEach((name) => {
+        const prevVal = prevGroupTotals.get(name) || 0;
+        const budgetAdd = prevVal * 1.1;
+        budgetTotals.set(name, (budgetTotals.get(name) || 0) + budgetAdd);
+      });
+    } else {
+      // first period, no prior budget contribution
+      if (groupingByDimension) {
+        for (const name of availableValues) {
+          budgetTotals.set(name, (budgetTotals.get(name) || 0) + 0);
+        }
+      }
+    }
+
+    // Set prev for next iteration
+    prevGroupTotals = thisGroupTotals;
+  });
+
+  const overallActual = Array.from(actualTotals.values()).reduce(
+    (s, v) => s + v,
+    0
+  );
+  const overallBudget = Array.from(budgetTotals.values()).reduce(
+    (s, v) => s + v,
+    0
+  );
+
+  let items: RevenueMixItemWithBudget[] = [];
+  const namesAll = new Set<string>([
+    ...actualTotals.keys(),
+    ...budgetTotals.keys(),
+    ...(groupingByDimension ? availableValues : []),
+  ]);
+  namesAll.forEach((name) => {
+    const actual = Math.abs(actualTotals.get(name) || 0);
+    const budget = Math.abs(budgetTotals.get(name) || 0);
+    const actualPercent =
+      overallActual > 0 ? (actual / overallActual) * 100 : 0;
+    const budgetPercent =
+      overallBudget > 0 ? (budget / overallBudget) * 100 : 0;
+    items.push({ name, actual, budget, actualPercent, budgetPercent });
+  });
+
+  // Ranking
+  items.sort((a, b) => {
+    const aRank =
+      rankingMode === "revenue"
+        ? a.actual
+        : rankingMode === "budget"
+        ? a.budget
+        : (a.actual + a.budget) / 2;
+    const bRank =
+      rankingMode === "revenue"
+        ? b.actual
+        : rankingMode === "budget"
+        ? b.budget
+        : (b.actual + b.budget) / 2;
+    return bRank - aRank;
+  });
+
+  return items.slice(0, topN);
+}
+
+/**
+ * Compute YTD totals (calendar year) for Actual, Budget (heuristic), and Last Year Actual.
+ * Respects optional dimension filter (dimensionType + dimensionValue).
+ */
+export function computeYTDTotals(
+  rawData: {
+    periodData?: Record<string, IncomeEntry[]>;
+  },
+  dimensionType?: DimensionType | null,
+  dimensionValue?: string | null
+): {
+  ytdActual: number;
+  ytdBudget: number;
+  ytdLastYear: number;
+  currentYear: number;
+} {
+  if (!rawData.periodData) {
+    return {
+      ytdActual: 0,
+      ytdBudget: 0,
+      ytdLastYear: 0,
+      currentYear: new Date().getFullYear(),
+    };
+  }
+
+  const monthNames = [
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+  ];
+
+  // Build sorted periods with year/month
+  const periods = Object.keys(rawData.periodData)
+    .filter((key) => {
+      const parts = key.split("-");
+      return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]));
+    })
+    .map((key) => {
+      const [month, yearStr] = key.split("-");
+      const year = parseInt(yearStr);
+      const monthIndex = monthNames.indexOf(month.toLowerCase());
+      return {
+        key,
+        year,
+        monthIndex,
+        date: new Date(year, monthIndex >= 0 ? monthIndex : 0),
+      };
+    })
+    .filter((p) => p.monthIndex !== -1 && !isNaN(p.year))
+    .sort((a, b) => a.date.getTime() - b.date.getTime());
+
+  if (periods.length === 0) {
+    return {
+      ytdActual: 0,
+      ytdBudget: 0,
+      ytdLastYear: 0,
+      currentYear: new Date().getFullYear(),
+    };
+  }
+
+  const latest = periods[periods.length - 1];
+  const currentYear = latest.year;
+  const latestMonthIndex = latest.monthIndex;
+  const lastYear = currentYear - 1;
+
+  // Helper to filter dimension value
+  const isNoSpecial = (val: string | null | undefined) =>
+    val === "-No Class-" ||
+    val === "-No Department-" ||
+    val === "-No Location-";
+
+  const applyDimensionFilter = (entries: IncomeEntry[]): IncomeEntry[] => {
+    if (!dimensionType || !dimensionValue) return entries;
+    const filterField = dimensionFieldMapping[
+      dimensionType
+    ] as keyof IncomeEntry;
+    return entries.filter((e) => {
+      const v = e[filterField] as string | undefined;
+      if (isNoSpecial(dimensionValue)) {
+        return v === null || v === undefined || v === "" || !(filterField in e);
+      }
+      return v === dimensionValue;
+    });
+  };
+
+  // Compute YTD Actual (current year Jan..latest month)
+  let ytdActual = 0;
+  let ytdBudget = 0;
+  let ytdLastYear = 0;
+
+  // For budget heuristic we need previous period totals as we iterate
+  let prevTotalForBudget: number | undefined = undefined;
+
+  periods.forEach((p) => {
+    const entries = applyDimensionFilter(rawData.periodData![p.key] || []);
+    const incomeEntries = getAllIncomeEntries(entries);
+    const actual = Math.abs(calculateTotalIncomeBalance(incomeEntries));
+
+    if (p.year === currentYear && p.monthIndex <= latestMonthIndex) {
+      ytdActual += actual;
+      const budgetToAdd =
+        prevTotalForBudget !== undefined ? prevTotalForBudget * 1.1 : 0;
+      ytdBudget += budgetToAdd;
+    }
+    if (p.year === lastYear && p.monthIndex <= latestMonthIndex) {
+      ytdLastYear += actual;
+    }
+
+    // Update previous period total for heuristic (independent of year window)
+    prevTotalForBudget = actual;
+  });
+
+  return { ytdActual, ytdBudget, ytdLastYear, currentYear };
 }
 
 /**

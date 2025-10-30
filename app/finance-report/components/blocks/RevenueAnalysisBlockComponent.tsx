@@ -73,6 +73,8 @@ export default function RevenueAnalysisBlockComponent({
       listTitle: block.listTitle || "Revenue Mix - Top 10 Accounts",
       maxListItems: block.maxListItems || 10,
       monthsToShow: block.monthsToShow || 6,
+      listViewMode: (block as any).listViewMode || "both",
+      chartViewMode: (block as any).chartViewMode || "both",
     })
   );
 
@@ -84,6 +86,9 @@ export default function RevenueAnalysisBlockComponent({
       listTitle: block.listTitle || "Revenue Mix - Top 10 Accounts",
       maxListItems: block.maxListItems || 10,
       monthsToShow: block.monthsToShow || 6,
+      listViewMode: (block as any).listViewMode || prev.listViewMode || "both",
+      chartViewMode:
+        (block as any).chartViewMode || prev.chartViewMode || "both",
     }));
   }, [block]);
 
@@ -296,6 +301,63 @@ export default function RevenueAnalysisBlockComponent({
                 }
               />
             </div>
+
+            <div className="space-y-2">
+              <Label>View Mode (applies to chart and list)</Label>
+              <div className="flex gap-2">
+                <Button
+                  variant={
+                    (previewData as any).chartViewMode === "revenue"
+                      ? "default"
+                      : "outline"
+                  }
+                  size="sm"
+                  onClick={() =>
+                    setPreviewData((prev) => ({
+                      ...prev,
+                      chartViewMode: "revenue",
+                      listViewMode: "revenue",
+                    }))
+                  }
+                >
+                  Revenue
+                </Button>
+                <Button
+                  variant={
+                    (previewData as any).chartViewMode === "budget"
+                      ? "default"
+                      : "outline"
+                  }
+                  size="sm"
+                  onClick={() =>
+                    setPreviewData((prev) => ({
+                      ...prev,
+                      chartViewMode: "budget",
+                      listViewMode: "budget",
+                    }))
+                  }
+                >
+                  Budget
+                </Button>
+                <Button
+                  variant={
+                    (previewData as any).chartViewMode === "both"
+                      ? "default"
+                      : "outline"
+                  }
+                  size="sm"
+                  onClick={() =>
+                    setPreviewData((prev) => ({
+                      ...prev,
+                      chartViewMode: "both",
+                      listViewMode: "both",
+                    }))
+                  }
+                >
+                  Both
+                </Button>
+              </div>
+            </div>
           </div>
 
           {/* Footer */}
@@ -371,6 +433,9 @@ export default function RevenueAnalysisBlockComponent({
         <RevenueAnalysisSection
           title={previewData.title}
           rawData={processedData}
+          monthsToShow={previewData.monthsToShow || 6}
+          listViewMode={(previewData as any).listViewMode}
+          chartViewMode={(previewData as any).chartViewMode}
           chartConfig={{
             title: previewData.chartTitle,
             legend: true,
