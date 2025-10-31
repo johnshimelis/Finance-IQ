@@ -646,22 +646,18 @@ export default function DashboardMetadataSidebar({
     <div className="flex flex-col h-full">
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-border">
-        {!isCollapsed && (
-          <h3 className="text-sm font-semibold text-foreground">
-            Dashboard Details
-          </h3>
-        )}
+        <h3 className="text-sm font-semibold text-foreground">
+          Dashboard Details
+        </h3>
         <div className="flex items-center gap-2">
-          {!isCollapsed && (
-            <FeedbackButton
-              feedbackType="component"
-              targetId={`dashboard-sidebar-${dashboard.id}`}
-              targetName="Dashboard Sidebar"
-              variant="outline"
-              size="sm"
-              iconOnly
-            />
-          )}
+          <FeedbackButton
+            feedbackType="component"
+            targetId={`dashboard-sidebar-${dashboard.id}`}
+            targetName="Dashboard Sidebar"
+            variant="outline"
+            size="sm"
+            iconOnly
+          />
           {/* Mobile close button */}
           <Button
             variant="ghost"
@@ -678,11 +674,7 @@ export default function DashboardMetadataSidebar({
               onClick={onToggleCollapse}
               className="h-6 w-6 p-0 hidden lg:flex"
             >
-              {isCollapsed ? (
-                <ChevronLeft className="h-4 w-4" />
-              ) : (
-                <ChevronRight className="h-4 w-4" />
-              )}
+              <ChevronRight className="h-4 w-4" />
             </Button>
           )}
         </div>
@@ -690,374 +682,281 @@ export default function DashboardMetadataSidebar({
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {isCollapsed ? (
-          /* Collapsed State - Show key info vertically */
-          <div className="space-y-6">
-            {/* Filters Count */}
-            <div className="flex flex-col items-center space-y-2">
-              <Filter className="h-5 w-5 text-muted-foreground" />
-              <div className="text-center">
-                <div className="text-xs font-medium text-foreground">
-                  {effectiveFilter ? effectiveFilter.selectedValues.length : 0}
-                </div>
-                <div className="text-xs text-muted-foreground">filters</div>
-              </div>
+        {/* Filters/Subtypes */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Filter className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium text-foreground">
+                Filters Applied
+              </span>
             </div>
-
-            {/* Time Frame */}
-            {timeFrameInfo && (
-              <div className="flex flex-col items-center space-y-2">
-                <Clock className="h-5 w-5 text-muted-foreground" />
-                <div className="text-center">
-                  <div className="text-xs text-muted-foreground">
-                    {timeFrameInfo.displayText.length > 12
-                      ? `${timeFrameInfo.displayText.substring(0, 12)}...`
-                      : timeFrameInfo.displayText}
-                  </div>
-                </div>
-              </div>
+            {dashboard.user_permission?.can_edit && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleEditFilters}
+                className="h-6 px-2 text-xs text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+              >
+                <Edit3 className="h-3 w-3 mr-1" />
+                Edit
+              </Button>
             )}
+          </div>
 
-            {/* Elements Count */}
-            <div className="flex flex-col items-center space-y-2">
-              <div className="h-5 w-5 rounded-full bg-blue-100 dark:bg-blue-900/20 flex items-center justify-center">
-                <span className="text-xs font-bold text-blue-600 dark:text-blue-400">
-                  {dashboard.elements?.length || 0}
-                </span>
-              </div>
-              <div className="text-xs text-muted-foreground text-center">
-                elements
+          {dashboard.filters && Object.keys(dashboard.filters).length > 0 ? (
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">Active Filters:</p>
+              <div className="space-y-1">
+                {Object.values(dashboard.filters).map((filter, index) => (
+                  <div key={index} className="space-y-1">
+                    <p className="text-xs font-medium text-foreground">
+                      {filter.type.charAt(0).toUpperCase() +
+                        filter.type.slice(1)}
+                      :
+                    </p>
+                    <div className="flex flex-wrap gap-1">
+                      {filter.selectedValues
+                        .slice(0, 3)
+                        .map((value, valueIndex) => (
+                          <Badge
+                            key={valueIndex}
+                            variant="secondary"
+                            className="text-xs"
+                          >
+                            {value.name}
+                          </Badge>
+                        ))}
+                      {filter.selectedValues.length > 3 && (
+                        <Badge variant="secondary" className="text-xs">
+                          +{filter.selectedValues.length - 3} more
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
-
-            {/* Ownership Status */}
-            <div className="flex flex-col items-center space-y-2">
-              <ownership.icon className="h-5 w-5 text-muted-foreground" />
-              <div className="w-2 h-2 rounded-full bg-green-500"></div>
-              {!isCurrentUserOwner && ownerInfo && (
-                <div className="text-center">
-                  <div className="text-xs text-muted-foreground">by</div>
-                  <div className="text-xs font-medium text-foreground truncate max-w-[60px]">
-                    {ownerInfo.name}
-                  </div>
-                </div>
-              )}
+          ) : (
+            <div className="text-sm text-muted-foreground">
+              No filters applied
             </div>
+          )}
+        </div>
 
-            {/* Edit Requests Count - Only for owners */}
-            {isCurrentUserOwner && (
-              <div className="flex flex-col items-center space-y-2">
-                <UserPlus className="h-5 w-5 text-muted-foreground" />
-                <div className="text-center">
-                  <div className="text-xs font-medium text-foreground">
-                    {editRequests.filter((r) => r.status === "pending").length}
-                  </div>
-                  <div className="text-xs text-muted-foreground">requests</div>
-                </div>
-              </div>
-            )}
-
-            {/* Last Updated */}
-            <div className="flex flex-col items-center space-y-2">
-              <Calendar className="h-5 w-5 text-muted-foreground" />
-              <div className="text-xs text-muted-foreground text-center">
-                {dashboard.updated_at
-                  ? new Date(dashboard.updated_at).toLocaleDateString("en-US", {
+        {/* Time Frame */}
+        {timeFrameInfo && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Clock className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium text-foreground">
+                Data Time Frame
+              </span>
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm text-muted-foreground">
+                {timeFrameInfo.displayText}
+              </p>
+              {timeFrameInfo.lastUpdated && (
+                <p className="text-xs text-muted-foreground">
+                  Last updated:{" "}
+                  {new Date(timeFrameInfo.lastUpdated).toLocaleDateString(
+                    "en-US",
+                    {
+                      year: "numeric",
                       month: "short",
                       day: "numeric",
-                    })
-                  : "N/A"}
-              </div>
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }
+                  )}
+                </p>
+              )}
             </div>
           </div>
-        ) : (
-          /* Expanded State - Show full details */
-          <>
-            {/* Filters/Subtypes */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Filter className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm font-medium text-foreground">
-                    Filters Applied
-                  </span>
-                </div>
-                {dashboard.user_permission?.can_edit && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleEditFilters}
-                    className="h-6 px-2 text-xs text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                  >
-                    <Edit3 className="h-3 w-3 mr-1" />
-                    Edit
-                  </Button>
-                )}
-              </div>
+        )}
 
-              {dashboard.filters &&
-              Object.keys(dashboard.filters).length > 0 ? (
-                <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">
-                    Active Filters:
-                  </p>
-                  <div className="space-y-1">
-                    {Object.values(dashboard.filters).map((filter, index) => (
-                      <div key={index} className="space-y-1">
-                        <p className="text-xs font-medium text-foreground">
-                          {filter.type.charAt(0).toUpperCase() +
-                            filter.type.slice(1)}
-                          :
-                        </p>
-                        <div className="flex flex-wrap gap-1">
-                          {filter.selectedValues
-                            .slice(0, 3)
-                            .map((value, valueIndex) => (
-                              <Badge
-                                key={valueIndex}
-                                variant="secondary"
-                                className="text-xs"
-                              >
-                                {value.name}
-                              </Badge>
-                            ))}
-                          {filter.selectedValues.length > 3 && (
-                            <Badge variant="secondary" className="text-xs">
-                              +{filter.selectedValues.length - 3} more
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-                    ))}
+        {/* Description */}
+        {dashboard.description && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Info className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium text-foreground">
+                Description
+              </span>
+            </div>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {dashboard.description}
+            </p>
+          </div>
+        )}
+
+        {/* Dates */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm font-medium text-foreground">
+              Timeline
+            </span>
+          </div>
+          <div className="space-y-1 text-sm text-muted-foreground">
+            <div className="flex justify-between">
+              <span>Created:</span>
+              <span>{formatDate(dashboard.created_at)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Updated:</span>
+              <span>{formatDate(dashboard.updated_at)}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Ownership */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <ownership.icon className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm font-medium text-foreground">Access</span>
+          </div>
+          <Badge variant={ownership.variant} className="text-xs">
+            {ownership.label}
+          </Badge>
+          {dashboard.user_permission && (
+            <div className="text-xs text-muted-foreground">
+              Role: {dashboard.user_permission.role}
+            </div>
+          )}
+
+          {/* Owner Information - Show when current user is not the owner */}
+          {!isCurrentUserOwner && (
+            <div className="space-y-1 pt-2 border-t border-border">
+              <div className="flex items-center gap-2">
+                <Crown className="h-3 w-3 text-amber-500" />
+                <span className="text-xs font-medium text-foreground">
+                  Owner
+                </span>
+              </div>
+              {isLoadingOwner ? (
+                <div className="text-xs text-muted-foreground">
+                  Loading owner info...
+                </div>
+              ) : ownerInfo ? (
+                <div className="space-y-1">
+                  <div className="text-xs font-medium text-foreground">
+                    {ownerInfo.name}
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {ownerInfo.email}
                   </div>
                 </div>
               ) : (
-                <div className="text-sm text-muted-foreground">
-                  No filters applied
-                </div>
-              )}
-            </div>
-
-            {/* Time Frame */}
-            {timeFrameInfo && (
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm font-medium text-foreground">
-                    Data Time Frame
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">
-                    {timeFrameInfo.displayText}
-                  </p>
-                  {timeFrameInfo.lastUpdated && (
-                    <p className="text-xs text-muted-foreground">
-                      Last updated:{" "}
-                      {new Date(timeFrameInfo.lastUpdated).toLocaleDateString(
-                        "en-US",
-                        {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        }
-                      )}
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Description */}
-            {dashboard.description && (
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <Info className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm font-medium text-foreground">
-                    Description
-                  </span>
-                </div>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {dashboard.description}
-                </p>
-              </div>
-            )}
-
-            {/* Dates */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-medium text-foreground">
-                  Timeline
-                </span>
-              </div>
-              <div className="space-y-1 text-sm text-muted-foreground">
-                <div className="flex justify-between">
-                  <span>Created:</span>
-                  <span>{formatDate(dashboard.created_at)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Updated:</span>
-                  <span>{formatDate(dashboard.updated_at)}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Ownership */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <ownership.icon className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-medium text-foreground">
-                  Access
-                </span>
-              </div>
-              <Badge variant={ownership.variant} className="text-xs">
-                {ownership.label}
-              </Badge>
-              {dashboard.user_permission && (
                 <div className="text-xs text-muted-foreground">
-                  Role: {dashboard.user_permission.role}
-                </div>
-              )}
-
-              {/* Owner Information - Show when current user is not the owner */}
-              {!isCurrentUserOwner && (
-                <div className="space-y-1 pt-2 border-t border-border">
-                  <div className="flex items-center gap-2">
-                    <Crown className="h-3 w-3 text-amber-500" />
-                    <span className="text-xs font-medium text-foreground">
-                      Owner
-                    </span>
-                  </div>
-                  {isLoadingOwner ? (
-                    <div className="text-xs text-muted-foreground">
-                      Loading owner info...
-                    </div>
-                  ) : ownerInfo ? (
-                    <div className="space-y-1">
-                      <div className="text-xs font-medium text-foreground">
-                        {ownerInfo.name}
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        {ownerInfo.email}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-xs text-muted-foreground">
-                      Owner information unavailable
-                    </div>
-                  )}
+                  Owner information unavailable
                 </div>
               )}
             </div>
+          )}
+        </div>
 
-            {/* Edit Access Requests - Only show for board owners */}
-            {isCurrentUserOwner && (
+        {/* Edit Access Requests - Only show for board owners */}
+        {isCurrentUserOwner && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <UserPlus className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium text-foreground">
+                Edit Access Requests
+              </span>
+            </div>
+
+            {isLoadingRequests ? (
+              <div className="text-sm text-muted-foreground">
+                Loading requests...
+              </div>
+            ) : requestsError ? (
+              <div className="text-sm text-red-600">{requestsError}</div>
+            ) : editRequests.length === 0 ? (
+              <div className="text-sm text-muted-foreground">
+                No pending requests
+              </div>
+            ) : (
               <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <UserPlus className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm font-medium text-foreground">
-                    Edit Access Requests
-                  </span>
-                </div>
-
-                {isLoadingRequests ? (
-                  <div className="text-sm text-muted-foreground">
-                    Loading requests...
-                  </div>
-                ) : requestsError ? (
-                  <div className="text-sm text-red-600">{requestsError}</div>
-                ) : editRequests.length === 0 ? (
-                  <div className="text-sm text-muted-foreground">
-                    No pending requests
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {editRequests.map((request) => (
-                      <Card key={request.id} className="p-3">
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between">
-                            <div className="text-sm font-medium text-foreground">
-                              {request.requester_name ||
-                                request.requester_email}
-                            </div>
-                            <Badge
-                              variant={
-                                request.status === "pending"
-                                  ? "secondary"
-                                  : request.status === "approved"
-                                  ? "default"
-                                  : "destructive"
-                              }
-                              className="text-xs"
-                            >
-                              {request.status}
-                            </Badge>
-                          </div>
-
-                          {request.request_message && (
-                            <p className="text-xs text-muted-foreground">
-                              {request.request_message}
-                            </p>
-                          )}
-
-                          <div className="text-xs text-muted-foreground">
-                            Requested:{" "}
-                            {new Date(
-                              request.requested_at
-                            ).toLocaleDateString()}
-                          </div>
-
-                          {request.status === "pending" && (
-                            <div className="flex gap-2">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() =>
-                                  handleRequestAction(request.id, "approve")
-                                }
-                                className="h-6 px-2 text-xs text-green-600 hover:text-green-700 hover:bg-green-50"
-                              >
-                                <CheckCircle className="h-3 w-3 mr-1" />
-                                Approve
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() =>
-                                  handleRequestAction(request.id, "reject")
-                                }
-                                className="h-6 px-2 text-xs text-red-600 hover:text-red-700 hover:bg-red-50"
-                              >
-                                <XCircle className="h-3 w-3 mr-1" />
-                                Reject
-                              </Button>
-                            </div>
-                          )}
+                {editRequests.map((request) => (
+                  <Card key={request.id} className="p-3">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="text-sm font-medium text-foreground">
+                          {request.requester_name || request.requester_email}
                         </div>
-                      </Card>
-                    ))}
-                  </div>
-                )}
+                        <Badge
+                          variant={
+                            request.status === "pending"
+                              ? "secondary"
+                              : request.status === "approved"
+                              ? "default"
+                              : "destructive"
+                          }
+                          className="text-xs"
+                        >
+                          {request.status}
+                        </Badge>
+                      </div>
+
+                      {request.request_message && (
+                        <p className="text-xs text-muted-foreground">
+                          {request.request_message}
+                        </p>
+                      )}
+
+                      <div className="text-xs text-muted-foreground">
+                        Requested:{" "}
+                        {new Date(request.requested_at).toLocaleDateString()}
+                      </div>
+
+                      {request.status === "pending" && (
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              handleRequestAction(request.id, "approve")
+                            }
+                            className="h-6 px-2 text-xs text-green-600 hover:text-green-700 hover:bg-green-50"
+                          >
+                            <CheckCircle className="h-3 w-3 mr-1" />
+                            Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              handleRequestAction(request.id, "reject")
+                            }
+                            className="h-6 px-2 text-xs text-red-600 hover:text-red-700 hover:bg-red-50"
+                          >
+                            <XCircle className="h-3 w-3 mr-1" />
+                            Reject
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </Card>
+                ))}
               </div>
             )}
-
-            {/* Additional Info */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Info className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-medium text-foreground">
-                  Elements
-                </span>
-              </div>
-              <div className="text-sm text-muted-foreground">
-                {dashboard.elements?.length || 0} components
-              </div>
-            </div>
-          </>
+          </div>
         )}
+
+        {/* Additional Info */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <Info className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm font-medium text-foreground">
+              Elements
+            </span>
+          </div>
+          <div className="text-sm text-muted-foreground">
+            {dashboard.elements?.length || 0} components
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -1079,7 +978,7 @@ export default function DashboardMetadataSidebar({
         className={cn(
           "fixed right-0 top-0 h-full bg-card border-l border-border z-50 transform transition-transform duration-300 ease-in-out lg:hidden",
           isMobileOpen ? "translate-x-0" : "translate-x-full",
-          isCollapsed ? "w-20" : "w-80"
+          isCollapsed ? "w-12" : "w-80"
         )}
       >
         <SidebarContent />
@@ -1093,20 +992,38 @@ export default function DashboardMetadataSidebar({
         />
       )}
 
-      {/* Desktop Sidebar - Overlay */}
-      <div
-        className={cn(
-          "hidden lg:block bg-card border-l border-border transition-all duration-300 ease-in-out fixed right-0 overflow-y-auto z-50 shadow-lg",
-          isCollapsed ? "w-20" : "w-96",
-          className
-        )}
-        style={{
-          top: "var(--navbar-height)",
-          height: "calc(100vh - var(--navbar-height))",
-        }}
-      >
-        <SidebarContent />
-      </div>
+      {/* Desktop - Collapsed: Show floating icon button */}
+      {isCollapsed && onToggleCollapse && (
+        <Button
+          variant="default"
+          size="icon"
+          onClick={onToggleCollapse}
+          className="hidden lg:flex fixed z-50 rounded-full shadow-lg hover:shadow-xl transition-all duration-200"
+          style={{
+            top: "calc(var(--navbar-height) + 1rem)",
+            right: "1rem",
+          }}
+          aria-label="Expand dashboard details"
+        >
+          <Info className="h-4 w-4" />
+        </Button>
+      )}
+
+      {/* Desktop Sidebar - Overlay (only when expanded) */}
+      {!isCollapsed && (
+        <div
+          className={cn(
+            "hidden lg:block bg-card border-l border-border transition-all duration-300 ease-in-out fixed right-0 overflow-y-auto z-50 shadow-lg w-96",
+            className
+          )}
+          style={{
+            top: "var(--navbar-height)",
+            height: "calc(100vh - var(--navbar-height))",
+          }}
+        >
+          <SidebarContent />
+        </div>
+      )}
 
       {/* Filter Edit Dialog */}
       <FilterEditDialog
