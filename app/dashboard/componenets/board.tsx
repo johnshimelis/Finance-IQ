@@ -351,6 +351,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 9,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "cogsChart",
@@ -364,6 +365,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 6,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "expensesChart",
@@ -377,6 +379,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 6,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "revenueAnalysis",
@@ -390,6 +393,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 9,
     maxHeight: 12,
+    hasEditCapability: true, // Has edit sidebar
   },
   {
     type: "profitabilityGraph",
@@ -403,6 +407,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 6,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   // {
   //   type: "futureOutlook",
@@ -431,6 +436,7 @@ const blockOptions = [
     maxWidth: 10,
     minHeight: 3,
     maxHeight: 6,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   // {
   //   type: "glAccountComparison",
@@ -458,6 +464,7 @@ const blockOptions = [
     maxWidth: 10,
     minHeight: 3,
     maxHeight: 6,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "kpiProfitabilityTable",
@@ -471,6 +478,7 @@ const blockOptions = [
     maxWidth: 10,
     minHeight: 4,
     maxHeight: 8,
+    hasEditCapability: true, // Has table settings sidebar
   },
   {
     type: "kpiLiquidityChart",
@@ -484,6 +492,7 @@ const blockOptions = [
     maxWidth: 10,
     minHeight: 3,
     maxHeight: 6,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "kpiLiquidityTable",
@@ -497,6 +506,7 @@ const blockOptions = [
     maxWidth: 10,
     minHeight: 4,
     maxHeight: 8,
+    hasEditCapability: true, // Has table settings sidebar
   },
   {
     type: "kpiEfficiencyChart",
@@ -510,6 +520,7 @@ const blockOptions = [
     maxWidth: 10,
     minHeight: 3,
     maxHeight: 6,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "kpiEfficiencyTable",
@@ -523,6 +534,7 @@ const blockOptions = [
     maxWidth: 10,
     minHeight: 4,
     maxHeight: 8,
+    hasEditCapability: true, // Has table settings sidebar
   },
   {
     type: "quarterlyTable",
@@ -743,6 +755,12 @@ const iconComponents = {
 
 // Find the best available position for a new element
 
+// Check if a block type has edit capability
+const hasBlockEditCapability = (blockType: string): boolean => {
+  const blockOption = blockOptions.find((opt) => opt.type === blockType);
+  return blockOption?.hasEditCapability || false;
+};
+
 // Default layout configuration constants
 const defaultBreakpoints = { lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 };
 const defaultCols = { lg: 12, md: 10, sm: 6, xs: 4, xxs: 2 };
@@ -861,6 +879,27 @@ export default function Board({
     elementId: null,
     elementTitle: null,
   });
+  const [openEditSidebar, setOpenEditSidebar] = useState<string | null>(null);
+
+  // Handle opening/closing edit sidebars - only one can be open at a time
+  const handleEditSidebarChange = useCallback(
+    (elementId: string, isOpen: boolean) => {
+      console.log("[Board] handleEditSidebarChange called:", {
+        elementId,
+        isOpen,
+        currentOpen: openEditSidebar,
+      });
+      setOpenEditSidebar((current) => {
+        if (isOpen) {
+          return elementId;
+        } else if (current === elementId) {
+          return null;
+        }
+        return current;
+      });
+    },
+    [] // Remove openEditSidebar from deps to avoid stale closures
+  );
 
   const [savedLayout, setSavedLayout] = useState<BoardElement[]>([]);
   const [boardData, setBoardData] = useState<any>(null);
@@ -3621,6 +3660,10 @@ export default function Board({
               )
             );
           }}
+          isEditSidebarOpen={openEditSidebar === element.id}
+          onEditSidebarChange={(isOpen) =>
+            handleEditSidebarChange(element.id, isOpen)
+          }
           onDelete={(elementId) => handleDeleteElement(elementId)}
         />
       </Suspense>
@@ -4451,8 +4494,8 @@ export default function Board({
                                   </Button>
                                 )}
 
-                                {/* Edit drawer button for Revenue Analysis */}
-                                {element.type === "revenueAnalysis" && (
+                                {/* Edit button for elements with edit capability */}
+                                {hasBlockEditCapability(element.type) && (
                                   <Button
                                     variant="ghost"
                                     size="sm"
@@ -4460,15 +4503,21 @@ export default function Board({
                                       e.preventDefault();
                                       e.stopPropagation();
                                       e.nativeEvent.stopImmediatePropagation();
-                                      const event = new CustomEvent(
-                                        "open-revenue-analysis-edit",
+                                      const shouldOpen =
+                                        openEditSidebar !== element.id;
+                                      console.log(
+                                        "[Board] Edit button clicked:",
                                         {
-                                          detail: {
-                                            elementId: element.id,
-                                          },
+                                          elementId: element.id,
+                                          currentOpenSidebar: openEditSidebar,
+                                          shouldOpen,
+                                          elementType: element.type,
                                         }
                                       );
-                                      window.dispatchEvent(event);
+                                      handleEditSidebarChange(
+                                        element.id,
+                                        shouldOpen
+                                      );
                                     }}
                                     onMouseDown={(e) => {
                                       e.preventDefault();

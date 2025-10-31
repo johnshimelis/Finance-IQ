@@ -128,6 +128,8 @@ interface BoardBlockRendererProps {
   element: BoardElement;
   onUpdate?: (element: BoardElement) => void;
   onDelete?: (elementId: string) => void;
+  isEditSidebarOpen?: boolean;
+  onEditSidebarChange?: (isOpen: boolean) => void;
 }
 
 // Default functions for board context
@@ -138,6 +140,8 @@ export default function BoardBlockRenderer({
   element,
   onUpdate,
   onDelete,
+  isEditSidebarOpen = false,
+  onEditSidebarChange,
 }: BoardBlockRendererProps) {
   const drawerPortal = useDrawerPortal();
   const {
@@ -1969,52 +1973,158 @@ export default function BoardBlockRenderer({
 
       case "revenueChart":
         // For board view, render the revenue chart in standalone mode
-        const revenueChartBlock = block as RevenueChartBlock;
+        const revenueChartBlock = {
+          ...(block as RevenueChartBlock),
+          title:
+            element.title ||
+            (block as RevenueChartBlock).title ||
+            "Revenue Chart",
+          description:
+            element.description ||
+            (block as RevenueChartBlock).description ||
+            "Revenue growth trends across the selected time period",
+          chartConfig:
+            element.data?.chartConfig ||
+            (block as RevenueChartBlock).chartConfig ||
+            {},
+        } as RevenueChartBlock;
         return (
           <RevenueChartBlockComponent
             mode="standalone"
             financialData={financialData}
-            title={revenueChartBlock.title || "Revenue Chart"}
-            description={
-              revenueChartBlock.description ||
-              "Revenue growth trends across the selected time period"
-            }
+            title={revenueChartBlock.title}
+            description={revenueChartBlock.description}
             chartConfig={revenueChartBlock.chartConfig}
             loggedIn={true}
+            isEditSidebarOpen={isEditSidebarOpen}
+            onEditSidebarChange={onEditSidebarChange}
+            block={revenueChartBlock}
+            onUpdate={(updatedBlock) => {
+              if (onUpdate) {
+                const updatedElement = {
+                  ...element,
+                  title: updatedBlock.title,
+                  description: updatedBlock.description,
+                  data: {
+                    ...element.data,
+                    chartConfig: updatedBlock.chartConfig,
+                  },
+                };
+                onUpdate(updatedElement);
+              }
+            }}
+            permissions={{
+              canEdit: true,
+              canView: true,
+              canDelete: true,
+              canShare: true,
+              canDownload: true,
+              canManageSettings: true,
+            }}
           />
         );
 
       case "cogsChart":
         // For board view, render the COGS chart in standalone mode
-        const cogsChartBlock = block as COGSChartBlock;
+        const cogsChartBlock = {
+          ...(block as COGSChartBlock),
+          title:
+            element.title || (block as COGSChartBlock).title || "COGS Chart",
+          description:
+            element.description ||
+            (block as COGSChartBlock).description ||
+            "Cost of goods sold trends and analysis across the selected time period",
+          chartConfig:
+            element.data?.chartConfig ||
+            (block as COGSChartBlock).chartConfig ||
+            {},
+        } as COGSChartBlock;
         return (
           <COGSChartBlockComponent
             mode="standalone"
             financialData={financialData}
-            title={cogsChartBlock.title || "COGS Chart"}
-            description={
-              cogsChartBlock.description ||
-              "Cost of goods sold trends and analysis across the selected time period"
-            }
+            title={cogsChartBlock.title}
+            description={cogsChartBlock.description}
             chartConfig={cogsChartBlock.chartConfig}
             loggedIn={true}
+            isEditSidebarOpen={isEditSidebarOpen}
+            onEditSidebarChange={onEditSidebarChange}
+            block={cogsChartBlock}
+            onUpdate={(updatedBlock) => {
+              if (onUpdate) {
+                const updatedElement = {
+                  ...element,
+                  title: updatedBlock.title,
+                  description: updatedBlock.description,
+                  data: {
+                    ...element.data,
+                    chartConfig: updatedBlock.chartConfig,
+                  },
+                };
+                onUpdate(updatedElement);
+              }
+            }}
+            permissions={{
+              canEdit: true,
+              canView: true,
+              canDelete: true,
+              canShare: true,
+              canDownload: true,
+              canManageSettings: true,
+            }}
           />
         );
 
       case "expensesChart":
         // For board view, render the expenses chart in standalone mode
-        const expensesChartBlock = block as ExpensesChartBlock;
+        const expensesChartBlock = {
+          ...(block as ExpensesChartBlock),
+          title:
+            element.title ||
+            (block as ExpensesChartBlock).title ||
+            "Expenses Chart",
+          description:
+            element.description ||
+            (block as ExpensesChartBlock).description ||
+            "Operating expenses trends and analysis across the selected time period",
+          chartConfig:
+            element.data?.chartConfig ||
+            (block as ExpensesChartBlock).chartConfig ||
+            {},
+        } as ExpensesChartBlock;
         return (
           <ExpensesChartBlockComponent
             mode="standalone"
             financialData={financialData}
-            title={expensesChartBlock.title || "Expenses Chart"}
-            description={
-              expensesChartBlock.description ||
-              "Operating expenses trends and analysis across the selected time period"
-            }
+            title={expensesChartBlock.title}
+            description={expensesChartBlock.description}
             chartConfig={expensesChartBlock.chartConfig}
             loggedIn={true}
+            isEditSidebarOpen={isEditSidebarOpen}
+            onEditSidebarChange={onEditSidebarChange}
+            block={expensesChartBlock}
+            onUpdate={(updatedBlock) => {
+              if (onUpdate) {
+                const updatedElement = {
+                  ...element,
+                  title: updatedBlock.title,
+                  description: updatedBlock.description,
+                  data: {
+                    ...element.data,
+                    chartConfig: updatedBlock.chartConfig,
+                  },
+                };
+                onUpdate(updatedElement);
+              }
+            }}
+            permissions={{
+              canEdit: true,
+              canView: true,
+              canDelete: true,
+              canShare: true,
+              canDownload: true,
+              canManageSettings: true,
+            }}
           />
         );
 
@@ -3723,10 +3833,13 @@ export default function BoardBlockRenderer({
               "Strategic projections and business outlook"
             }
             onUpdate={(updated) => {
-              const updatedElements = elements.map((el) =>
-                el.id === element.id ? { ...el, ...updated } : el
-              );
-              onElementsChange?.(updatedElements);
+              if (onUpdate) {
+                const updatedElement = {
+                  ...element,
+                  ...updated,
+                };
+                onUpdate(updatedElement);
+              }
             }}
           />
         );
