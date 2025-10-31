@@ -652,7 +652,7 @@ export default function RevenueAnalysisSection({
         )}
 
         {/* Revenue Mix List */}
-        {processedRevenueMix && processedRevenueMix.length > 0 && (
+        {processedRevenueMix !== null && processedRevenueMix !== undefined && (
           <div className="space-y-4">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -812,7 +812,7 @@ export default function RevenueAnalysisSection({
                 })
               ) : (
                 <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-                  No data available
+                  No revenue data for selected filter (value is zero)
                 </div>
               )}
             </div>
