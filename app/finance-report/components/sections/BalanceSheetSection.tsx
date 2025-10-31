@@ -213,6 +213,7 @@ export default function BalanceSheetSection({
     financialData: contextFinancialData,
     isPeriodPending,
     getDimensionColumns,
+    getDetailLevel,
   } = useFinanceData();
 
   // Get column configuration
@@ -359,6 +360,19 @@ export default function BalanceSheetSection({
     return baseRows;
   }, [getCurrentPeriodData, dimensionConfig]);
 
+  // Detail level filtering
+  const detailLevel = getDetailLevel("balanceSheet");
+  const getMaxLevel = (level: "summary" | "moderate" | "detailed") => {
+    switch (level) {
+      case "summary":
+        return 0;
+      case "moderate":
+        return 1;
+      case "detailed":
+        return Infinity;
+    }
+  };
+
   // Capture the calculated rows and save them to the block
   // This ensures the data is persisted when the report is saved
   React.useEffect(() => {
@@ -480,6 +494,24 @@ export default function BalanceSheetSection({
   };
 
   const isRowVisible = (row: Row) => {
+    const maxLevel = getMaxLevel(detailLevel);
+
+    // Enforce detail level depth first (allow level 0 headers/totals regardless)
+    if (row.level !== undefined && row.level > maxLevel) {
+      if (
+        (row.isSubheader || row.isTotal || row.isNetTotal) &&
+        row.level === 0
+      ) {
+        // continue
+      } else {
+        return false;
+      }
+    }
+
+    // In detailed view, show all rows regardless of expand/collapse
+    if (maxLevel === Infinity) {
+      return true;
+    }
     // Always show main section headers (ASSETS, LIABILITIES, EQUITY) - they are collapsible
     if (row.isSubheader && row.level === 0) return true;
 

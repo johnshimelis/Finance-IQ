@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import EditableCard from "../EditableCard";
 import EditableContent from "../EditableContent";
 import { defaultReportData } from "@/app/components/blocks/constants/reportTemplate";
@@ -17,6 +17,10 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
+import {
+  useAnalysisFilter,
+  type DetailLevel,
+} from "@/app/dashboard/board/contexts/AnalysisFilterContext";
 import {
   calculateTotalIncomeBalance,
   calculateTotalCOGSBalance,
@@ -141,6 +145,30 @@ export default function CashFlowSection({
   const contextData =
     mode === "block" ? useFinanceData() : { financialData: null };
   const { financialData: contextFinancialData } = contextData;
+
+  // Get detail level from context - read directly from columnSelections to ensure reactivity
+  const { columnSelections } = useAnalysisFilter();
+  const detailLevel = columnSelections.cashFlow.detailLevel || "detailed";
+
+  // Debug: Log when detail level changes
+  useEffect(() => {
+    console.log(
+      `[CashFlowSection] Detail level changed to: ${detailLevel}`,
+      columnSelections.cashFlow
+    );
+  }, [detailLevel, columnSelections.cashFlow]);
+
+  // Helper function to get max level based on detail level
+  const getMaxLevel = (level: DetailLevel): number => {
+    switch (level) {
+      case "summary":
+        return 0;
+      case "moderate":
+        return 1;
+      case "detailed":
+        return Infinity;
+    }
+  };
 
   // State for export format (standalone mode only)
   const [exportFormat, setExportFormat] = useState<"csv" | "pdf">("csv");
@@ -928,17 +956,29 @@ export default function CashFlowSection({
   const isOwner = permissions?.canEdit;
   const shouldUseSavedData = !isOwner || !contextFinancialData;
 
-  const cashMovementsRows: Row[] =
+  const allCashMovementsRows: Row[] =
     shouldUseSavedData &&
     savedCashFlowData &&
     Object.keys(savedCashFlowData).length > 0
       ? createCompleteTableStructure(savedCashFlowData, expandedSections) // Use saved data if available
       : createCompleteTableStructure(finalCashFlowData, expandedSections); // Fall back to calculated data
 
+  // Filter rows based on detail level
+  const maxLevel = getMaxLevel(detailLevel);
+  const cashMovementsRows: Row[] = allCashMovementsRows.filter((row) => {
+    // Always show level 0 rows (main sections)
+    if (row.level === 0) return true;
+    // Show rows within detail level limit
+    if (row.level !== undefined && row.level <= maxLevel) return true;
+    // Hide rows beyond detail level
+    return false;
+  });
+
   // Determine which data to render - prioritize saved data over calculated data
   // This ensures shared reports show the correct saved data
   // For owners: shows new period data when available, falls back to saved data
   // For invited users: always shows saved data
+  // rowsToRender combines the first 5 static rows with filtered cash movements rows
   const rowsToRender: Row[] =
     shouldUseSavedData && savedTableData && savedTableData.length > 0
       ? savedTableData // Use saved data if it exists

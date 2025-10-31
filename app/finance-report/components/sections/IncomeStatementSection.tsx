@@ -183,6 +183,7 @@ export default function IncomeStatementSection({
     accountsData,
     isPeriodPending,
     getDimensionColumns,
+    getDetailLevel,
   } = useFinanceData();
 
   // Get column configuration
@@ -413,8 +414,40 @@ export default function IncomeStatementSection({
       ? savedTableData // Use saved data if it exists
       : rows; // Fall back to calculated data
 
-  // Visibility logic matching financials-table.tsx
+  // Detail level filtering
+  const detailLevel = getDetailLevel("incomeStatement");
+  const getMaxLevel = (level: "summary" | "moderate" | "detailed") => {
+    switch (level) {
+      case "summary":
+        return 0;
+      case "moderate":
+        return 1;
+      case "detailed":
+        return Infinity;
+    }
+  };
+
+  // Visibility logic matching financials-table.tsx with detail level support
   const isRowVisible = (row: Row) => {
+    const maxLevel = getMaxLevel(detailLevel);
+
+    // Enforce detail level depth first (allow level 0 headers/totals regardless)
+    if (row.level !== undefined && row.level > maxLevel) {
+      if (
+        (row.isSubheader || row.isTotal || row.isNetTotal) &&
+        row.level === 0
+      ) {
+        // continue
+      } else {
+        return false;
+      }
+    }
+
+    // In detailed view, show all rows regardless of expand/collapse
+    if (maxLevel === Infinity) {
+      return true;
+    }
+
     // Always show main section headers and totals that are not part of collapsible sections
     if (
       (row.isSubheader || row.isTotal || row.isNetTotal) &&

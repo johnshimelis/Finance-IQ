@@ -68,8 +68,11 @@ export interface DimensionColumnConfig {
   }[];
 }
 
+export type DetailLevel = "summary" | "moderate" | "detailed";
+
 export interface TableColumnSelections {
   dimensionColumns: DimensionColumnConfig;
+  detailLevel?: DetailLevel;
 }
 
 interface FinanceDataContextType {
@@ -117,6 +120,13 @@ interface FinanceDataContextType {
   getDimensionColumns: (
     tableType: "balanceSheet" | "incomeStatement"
   ) => DimensionColumnConfig;
+  setDetailLevel: (
+    tableType: "balanceSheet" | "incomeStatement",
+    level: DetailLevel
+  ) => void;
+  getDetailLevel: (
+    tableType: "balanceSheet" | "incomeStatement"
+  ) => DetailLevel;
 }
 
 // Create the context with default values
@@ -147,12 +157,14 @@ const FinanceDataContext = createContext<FinanceDataContextType>({
         dimensionType: null,
         selectedValues: [],
       },
+      detailLevel: "detailed",
     },
     incomeStatement: {
       dimensionColumns: {
         dimensionType: null,
         selectedValues: [],
       },
+      detailLevel: "detailed",
     },
   },
   setDimensionColumnType: () => {},
@@ -163,6 +175,8 @@ const FinanceDataContext = createContext<FinanceDataContextType>({
     selectedValues: [],
     includeConsolidated: false,
   }),
+  setDetailLevel: () => {},
+  getDetailLevel: () => "detailed",
 });
 
 // Provider component
@@ -178,12 +192,14 @@ export function FinanceDataProvider({
         dimensionType: null,
         selectedValues: [],
       },
+      detailLevel: "detailed",
     },
     incomeStatement: {
       dimensionColumns: {
         dimensionType: null,
         selectedValues: [],
       },
+      detailLevel: "detailed",
     },
   },
 }: {
@@ -487,6 +503,34 @@ export function FinanceDataProvider({
     [columnSelections]
   );
 
+  const setDetailLevel = useCallback(
+    (tableType: "balanceSheet" | "incomeStatement", level: DetailLevel) => {
+      console.log("FinanceDataContext setDetailLevel called:", {
+        tableType,
+        level,
+      });
+      setColumnSelections((prev) => {
+        const newState = {
+          ...prev,
+          [tableType]: {
+            ...prev[tableType],
+            detailLevel: level,
+          },
+        };
+        console.log("FinanceDataContext setDetailLevel new state:", newState);
+        return newState;
+      });
+    },
+    []
+  );
+
+  const getDetailLevel = useCallback(
+    (tableType: "balanceSheet" | "incomeStatement"): DetailLevel => {
+      return columnSelections[tableType].detailLevel || "detailed";
+    },
+    [columnSelections]
+  );
+
   // Update setFinancialData to work with raw data
   const setFinancialData = useCallback(
     (
@@ -631,6 +675,8 @@ export function FinanceDataProvider({
         setDimensionColumnValues,
         clearDimensionColumns,
         getDimensionColumns,
+        setDetailLevel,
+        getDetailLevel,
       }}
     >
       {children}

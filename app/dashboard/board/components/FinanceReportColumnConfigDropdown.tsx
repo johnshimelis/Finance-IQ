@@ -7,6 +7,7 @@ import { Settings, ChevronDown, Check } from "lucide-react";
 import {
   useAnalysisFilter,
   type DimensionColumnConfig,
+  type DetailLevel,
 } from "@/app/dashboard/board/contexts/AnalysisFilterContext";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { createClient } from "@/utils/supabase/client";
@@ -249,6 +250,8 @@ export default function FinanceReportColumnConfigDropdown({
     clearDimensionColumns,
     getDimensionColumns,
     setDimensionColumns,
+    getDetailLevel,
+    setDetailLevel,
   } = useAnalysisFilter();
 
   const [isOpen, setIsOpen] = useState(forceOpen);
@@ -258,6 +261,8 @@ export default function FinanceReportColumnConfigDropdown({
       selectedValues: [],
       includeConsolidated: false,
     });
+  const [stagedDetailLevel, setStagedDetailLevel] =
+    useState<DetailLevel>("detailed");
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Update isOpen when forceOpen changes
@@ -276,8 +281,9 @@ export default function FinanceReportColumnConfigDropdown({
   useEffect(() => {
     if (isOpen) {
       setStagedDimensionColumns(dimensionColumns);
+      setStagedDetailLevel(getDetailLevel(tableType));
     }
-  }, [isOpen, dimensionColumns]);
+  }, [isOpen, dimensionColumns, getDetailLevel, tableType]);
 
   // Handle clicks outside the dropdown
   useEffect(() => {
@@ -336,6 +342,10 @@ export default function FinanceReportColumnConfigDropdown({
       console.log("Clearing dimension columns for", tableType);
       clearDimensionColumns(tableType);
     }
+
+    // Apply staged detail level
+    setDetailLevel(tableType, stagedDetailLevel);
+
     setIsOpen(false);
     // Call the onApply callback to close the drawer
     onApply?.();
@@ -343,6 +353,7 @@ export default function FinanceReportColumnConfigDropdown({
 
   const handleCancel = () => {
     setStagedDimensionColumns(dimensionColumns);
+    setStagedDetailLevel(getDetailLevel(tableType));
     setIsOpen(false);
   };
 
@@ -372,7 +383,67 @@ export default function FinanceReportColumnConfigDropdown({
                 Configure Columns
               </div>
 
-              <div className="space-y-3">
+              {/* Detail Level Selector */}
+              <div className="space-y-2 pt-2 border-t border-border">
+                <label className="text-sm font-medium text-foreground">
+                  Detail Level
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Control how expanded the table rows are displayed.
+                </p>
+                <div className="space-y-2">
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="detailLevel"
+                      value="summary"
+                      checked={stagedDetailLevel === "summary"}
+                      onChange={(e) =>
+                        setStagedDetailLevel(e.target.value as DetailLevel)
+                      }
+                      className="w-4 h-4 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm text-foreground">Summary</span>
+                    <span className="text-xs text-muted-foreground ml-1">
+                      - Main sections only (level 0)
+                    </span>
+                  </label>
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="detailLevel"
+                      value="moderate"
+                      checked={stagedDetailLevel === "moderate"}
+                      onChange={(e) =>
+                        setStagedDetailLevel(e.target.value as DetailLevel)
+                      }
+                      className="w-4 h-4 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm text-foreground">Moderate</span>
+                    <span className="text-xs text-muted-foreground ml-1">
+                      - Main sections + first level details (level 0-1)
+                    </span>
+                  </label>
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="detailLevel"
+                      value="detailed"
+                      checked={stagedDetailLevel === "detailed"}
+                      onChange={(e) =>
+                        setStagedDetailLevel(e.target.value as DetailLevel)
+                      }
+                      className="w-4 h-4 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm text-foreground">Detailed</span>
+                    <span className="text-xs text-muted-foreground ml-1">
+                      - All levels (0, 1, 2, 3+)
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-3 pt-2 border-t border-border">
                 {Object.entries(dimensionConfigs).map(([key, config]) => {
                   const dimensionType = key as keyof typeof dimensionConfigs;
                   const isSelected =

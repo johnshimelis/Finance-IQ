@@ -8,6 +8,7 @@ import {
   useAnalysisFilter,
   type AnalysisFilter,
   type DimensionColumnConfig,
+  type DetailLevel,
 } from "../contexts/AnalysisFilterContext";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { createClient } from "@/utils/supabase/client";
@@ -276,6 +277,8 @@ export default function ColumnConfigDropdown({
     clearDimensionColumns,
     getDimensionColumns,
     setDimensionColumns,
+    getDetailLevel,
+    setDetailLevel,
   } = useAnalysisFilter();
 
   const [isOpen, setIsOpen] = useState(forceOpen);
@@ -285,6 +288,8 @@ export default function ColumnConfigDropdown({
       selectedValues: [],
       includeConsolidated: false,
     });
+  const [stagedDetailLevel, setStagedDetailLevel] =
+    useState<DetailLevel>("detailed");
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Update isOpen when forceOpen changes
@@ -303,8 +308,9 @@ export default function ColumnConfigDropdown({
   useEffect(() => {
     if (isOpen) {
       setStagedDimensionColumns(getDimensionColumns(tableType));
+      setStagedDetailLevel(getDetailLevel(tableType));
     }
-  }, [isOpen, getDimensionColumns, tableType]);
+  }, [isOpen, getDimensionColumns, getDetailLevel, tableType]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -337,7 +343,12 @@ export default function ColumnConfigDropdown({
   };
 
   const handleApply = () => {
-    // Apply staged dimension columns
+    console.log(`[ColumnConfigDropdown] Applying changes for ${tableType}`, {
+      stagedDetailLevel,
+      stagedDimensionColumns,
+    });
+
+    // Apply staged dimension columns first
     if (stagedDimensionColumns.dimensionType) {
       setDimensionColumnType(tableType, stagedDimensionColumns.dimensionType);
       setDimensionColumnValues(
@@ -350,12 +361,20 @@ export default function ColumnConfigDropdown({
       clearDimensionColumns(tableType);
     }
 
+    // Apply staged detail level - this should trigger a re-render
+    console.log(
+      `[ColumnConfigDropdown] Calling setDetailLevel(${tableType}, ${stagedDetailLevel})`
+    );
+    setDetailLevel(tableType, stagedDetailLevel);
+
     setIsOpen(false);
   };
 
   const handleCancel = () => {
     setIsOpen(false);
-    // Staged changes are discarded
+    // Reset staged changes
+    setStagedDimensionColumns(getDimensionColumns(tableType));
+    setStagedDetailLevel(getDetailLevel(tableType));
   };
 
   return (
@@ -404,7 +423,73 @@ export default function ColumnConfigDropdown({
                   dimension type can be active at a time.
                 </p>
 
-                <div className="space-y-3">
+                {/* Detail Level Selector */}
+                <div className="space-y-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+                  <label className="text-sm font-medium text-gray-900 dark:text-white">
+                    Detail Level
+                  </label>
+                  <p className="text-xs text-gray-600 dark:text-gray-400">
+                    Control how expanded the table rows are displayed.
+                  </p>
+                  <div className="space-y-2">
+                    <label className="flex items-center space-x-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="detailLevel"
+                        value="summary"
+                        checked={stagedDetailLevel === "summary"}
+                        onChange={(e) =>
+                          setStagedDetailLevel(e.target.value as DetailLevel)
+                        }
+                        className="w-4 h-4 text-[#0074C7] focus:ring-[#0074C7]"
+                      />
+                      <span className="text-sm text-gray-900 dark:text-white">
+                        Summary
+                      </span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
+                        - Main sections only (level 0)
+                      </span>
+                    </label>
+                    <label className="flex items-center space-x-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="detailLevel"
+                        value="moderate"
+                        checked={stagedDetailLevel === "moderate"}
+                        onChange={(e) =>
+                          setStagedDetailLevel(e.target.value as DetailLevel)
+                        }
+                        className="w-4 h-4 text-[#0074C7] focus:ring-[#0074C7]"
+                      />
+                      <span className="text-sm text-gray-900 dark:text-white">
+                        Moderate
+                      </span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
+                        - Main sections + first level details (level 0-1)
+                      </span>
+                    </label>
+                    <label className="flex items-center space-x-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="detailLevel"
+                        value="detailed"
+                        checked={stagedDetailLevel === "detailed"}
+                        onChange={(e) =>
+                          setStagedDetailLevel(e.target.value as DetailLevel)
+                        }
+                        className="w-4 h-4 text-[#0074C7] focus:ring-[#0074C7]"
+                      />
+                      <span className="text-sm text-gray-900 dark:text-white">
+                        Detailed
+                      </span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
+                        - All levels (0, 1, 2, 3+)
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <div className="space-y-3 pt-2 border-t border-gray-200 dark:border-gray-700">
                   <DimensionRow
                     dimensionType="accounts"
                     label="Accounts"

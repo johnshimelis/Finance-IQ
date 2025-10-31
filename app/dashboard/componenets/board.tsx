@@ -836,7 +836,8 @@ export default function Board({
   } = useBoardFinanceContext();
 
   // Get column selections from AnalysisFilterContext
-  const { columnSelections } = useAnalysisFilter();
+  const { columnSelections, setColumnSelections: updateColumnSelections } =
+    useAnalysisFilter();
 
   const [elements, setElements] = useState<BoardElement[]>([]);
   const [selectedElement, setSelectedElement] = useState<string | null>(null);
@@ -2414,6 +2415,55 @@ export default function Board({
             if (savedBoard.board_config.selectedCategory) {
               setSelectedCategory(savedBoard.board_config.selectedCategory);
             }
+          }
+
+          // Load saved column selections (including detail levels)
+          if (savedBoard.columns) {
+            // Restore column selections with detail levels
+            const restoredColumns = {
+              incomeStatement: {
+                baseColumns: columnSelections.incomeStatement.baseColumns,
+                dimensionColumns: savedBoard.columns.incomeStatement
+                  ?.dimensionColumns || {
+                  dimensionType: null,
+                  selectedValues: [],
+                },
+                detailLevel:
+                  savedBoard.columns.incomeStatement?.detailLevel || "detailed",
+              },
+              balanceSheet: {
+                baseColumns: columnSelections.balanceSheet.baseColumns,
+                dimensionColumns: savedBoard.columns.balanceSheet
+                  ?.dimensionColumns || {
+                  dimensionType: null,
+                  selectedValues: [],
+                },
+                detailLevel:
+                  savedBoard.columns.balanceSheet?.detailLevel || "detailed",
+              },
+              cashFlow: {
+                baseColumns: columnSelections.cashFlow.baseColumns,
+                dimensionColumns: savedBoard.columns.cashFlow
+                  ?.dimensionColumns || {
+                  dimensionType: null,
+                  selectedValues: [],
+                },
+                detailLevel:
+                  savedBoard.columns.cashFlow?.detailLevel || "detailed",
+              },
+              kpiDashboard: {
+                baseColumns: columnSelections.kpiDashboard.baseColumns,
+                dimensionColumns: savedBoard.columns.kpiDashboard
+                  ?.dimensionColumns || {
+                  dimensionType: null,
+                  selectedValues: [],
+                },
+                detailLevel:
+                  savedBoard.columns.kpiDashboard?.detailLevel || "detailed",
+              },
+              profitability: columnSelections.profitability,
+            };
+            updateColumnSelections(restoredColumns);
           }
 
           // Set board data for future saves

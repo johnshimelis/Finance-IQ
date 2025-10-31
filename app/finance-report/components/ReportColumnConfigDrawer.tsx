@@ -7,6 +7,7 @@ import { Settings, ChevronDown, Check } from "lucide-react";
 import {
   useFinanceData,
   type DimensionColumnConfig,
+  type DetailLevel,
 } from "../contexts/FinanceDataContext";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { createClient } from "@/utils/supabase/client";
@@ -249,6 +250,8 @@ export default function ReportColumnConfigDrawer({
     setDimensionColumnValues,
     clearDimensionColumns,
     getDimensionColumns,
+    setDetailLevel,
+    getDetailLevel,
   } = useFinanceData();
 
   const [isOpen, setIsOpen] = useState(forceOpen);
@@ -257,6 +260,8 @@ export default function ReportColumnConfigDrawer({
       dimensionType: null,
       selectedValues: [],
     });
+  const [stagedDetailLevel, setStagedDetailLevel] =
+    useState<DetailLevel>("detailed");
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Update isOpen when forceOpen changes
@@ -275,8 +280,9 @@ export default function ReportColumnConfigDrawer({
   useEffect(() => {
     if (isOpen) {
       setStagedDimensionColumns(dimensionColumns);
+      setStagedDetailLevel(getDetailLevel(tableType));
     }
-  }, [isOpen, dimensionColumns]);
+  }, [isOpen, dimensionColumns, getDetailLevel, tableType]);
 
   // Handle clicks outside the dropdown
   useEffect(() => {
@@ -311,7 +317,12 @@ export default function ReportColumnConfigDrawer({
   const handleApply = () => {
     console.log("ReportColumnConfigDrawer handleApply called for", tableType);
     console.log("stagedDimensionColumns:", stagedDimensionColumns);
+    console.log("stagedDetailLevel:", stagedDetailLevel);
 
+    // Apply detail level
+    setDetailLevel(tableType, stagedDetailLevel);
+
+    // Apply dimension columns
     if (
       stagedDimensionColumns.dimensionType &&
       stagedDimensionColumns.selectedValues.length > 0
@@ -337,6 +348,7 @@ export default function ReportColumnConfigDrawer({
 
   const handleCancel = () => {
     setStagedDimensionColumns(dimensionColumns);
+    setStagedDetailLevel(getDetailLevel(tableType));
     setIsOpen(false);
   };
 
@@ -366,7 +378,73 @@ export default function ReportColumnConfigDrawer({
                 Configure Columns
               </div>
 
-              <div className="space-y-3">
+              {/* Detail Level Selector */}
+              <div className="space-y-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+                <label className="text-sm font-medium text-gray-900 dark:text-white">
+                  Detail Level
+                </label>
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  Control how expanded the table rows are displayed.
+                </p>
+                <div className="space-y-2">
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="detailLevel"
+                      value="summary"
+                      checked={stagedDetailLevel === "summary"}
+                      onChange={(e) =>
+                        setStagedDetailLevel(e.target.value as DetailLevel)
+                      }
+                      className="w-4 h-4 text-[#0074C7] focus:ring-[#0074C7]"
+                    />
+                    <span className="text-sm text-gray-900 dark:text-white">
+                      Summary
+                    </span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
+                      - Main sections only (level 0)
+                    </span>
+                  </label>
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="detailLevel"
+                      value="moderate"
+                      checked={stagedDetailLevel === "moderate"}
+                      onChange={(e) =>
+                        setStagedDetailLevel(e.target.value as DetailLevel)
+                      }
+                      className="w-4 h-4 text-[#0074C7] focus:ring-[#0074C7]"
+                    />
+                    <span className="text-sm text-gray-900 dark:text-white">
+                      Moderate
+                    </span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
+                      - Main sections + first level details (level 0-1)
+                    </span>
+                  </label>
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="detailLevel"
+                      value="detailed"
+                      checked={stagedDetailLevel === "detailed"}
+                      onChange={(e) =>
+                        setStagedDetailLevel(e.target.value as DetailLevel)
+                      }
+                      className="w-4 h-4 text-[#0074C7] focus:ring-[#0074C7]"
+                    />
+                    <span className="text-sm text-gray-900 dark:text-white">
+                      Detailed
+                    </span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
+                      - All levels (0, 1, 2, 3+)
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-3 pt-2 border-t border-gray-200 dark:border-gray-700">
                 {Object.entries(dimensionConfigs).map(([key, config]) => {
                   const dimensionType = key as keyof typeof dimensionConfigs;
                   const isSelected =
