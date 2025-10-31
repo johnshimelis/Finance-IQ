@@ -34,6 +34,7 @@ interface Props {
   onClose: () => void;
   value: TopAccountsEditState;
   onApply: (next: TopAccountsEditState) => void;
+  periodKeys?: string[];
 }
 
 export default function DashboardTopAccountsEditDrawer({
@@ -41,6 +42,7 @@ export default function DashboardTopAccountsEditDrawer({
   onClose,
   value,
   onApply,
+  periodKeys: propPeriodKeys,
 }: Props) {
   const { rawFinancialData } = useBoardFinanceContext();
 
@@ -48,6 +50,10 @@ export default function DashboardTopAccountsEditDrawer({
   React.useEffect(() => setState(value), [value]);
 
   const periodKeys = React.useMemo(() => {
+    // Use prop if provided, otherwise fall back to context
+    if (propPeriodKeys && propPeriodKeys.length > 0) {
+      return propPeriodKeys;
+    }
     if (!rawFinancialData) return [] as string[];
     return Object.keys(rawFinancialData)
       .filter((k) => /-\d{4}$/.test(k))
@@ -73,7 +79,7 @@ export default function DashboardTopAccountsEditDrawer({
         return toDate(a).getTime() - toDate(b).getTime();
       })
       .reverse();
-  }, [rawFinancialData]);
+  }, [propPeriodKeys, rawFinancialData]);
 
   if (!isOpen) return null;
 

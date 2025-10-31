@@ -1,4 +1,5 @@
 import React from "react";
+import { useDrawerPortal } from "@/app/components/portal/DrawerPortalHost";
 import { createPortal } from "react-dom";
 import { useBoardFinanceContext } from "./BoardFinanceContext";
 import { DEMO_DATA_CONTRACTS, getDemoDataForElement } from "../demoData";
@@ -138,8 +139,10 @@ export default function BoardBlockRenderer({
   onUpdate,
   onDelete,
 }: BoardBlockRendererProps) {
+  const drawerPortal = useDrawerPortal();
   const {
     financialData,
+    rawFinancialData,
     selectedPeriod,
     reportData,
     onContentChange,
@@ -2059,7 +2062,6 @@ export default function BoardBlockRenderer({
       }
 
       case "topRevenueAccounts": {
-        const periodKeys = Object.keys((financialData as any) || {});
         const months = [
           "january",
           "february",
@@ -2078,11 +2080,18 @@ export default function BoardBlockRenderer({
           const [m, y] = key.split("-");
           return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
         };
+        // Calculate periodKeys from rawFinancialData (all periods, not filtered)
+        const availablePeriodKeys = React.useMemo(() => {
+          const dataToUse = rawFinancialData || financialData;
+          if (!dataToUse) return [] as string[];
+          return Object.keys(dataToUse)
+            .filter((k) => /-\d{4}$/.test(k))
+            .sort((a, b) => toDate(a).getTime() - toDate(b).getTime())
+            .reverse();
+        }, [rawFinancialData, financialData]);
         const currentPeriod =
           (element as any).periodKey ||
-          periodKeys
-            .sort((a, b) => toDate(a).getTime() - toDate(b).getTime())
-            .at(-1);
+          availablePeriodKeys[availablePeriodKeys.length - 1];
         const comparisonPeriod = (element as any).comparisonPeriodKey || null;
         const listMode = (element as any).listMode || "top";
         const dimensionType = (element as any).dimensionType || "accounts";
@@ -2176,13 +2185,17 @@ export default function BoardBlockRenderer({
           [comparisonPeriod, deltaMap]
         );
 
-        return (
-          <>
-            <TopRevenueAccounts items={items} valueAdornment={adornment} />
-            {openTopAccountsEditId === element.id && (
+        React.useEffect(() => {
+          if (openTopAccountsEditId === element.id) {
+            const drawerId = `top-accounts-${element.id}`;
+            const node = (
               <DashboardTopAccountsEditDrawer
                 isOpen={true}
-                onClose={() => setOpenTopAccountsEditId(null)}
+                periodKeys={availablePeriodKeys}
+                onClose={() => {
+                  drawerPortal.closeDrawer(drawerId);
+                  setOpenTopAccountsEditId(null);
+                }}
                 value={{
                   periodKey: currentPeriod,
                   comparisonEnabled: !!(element as any).comparisonPeriodKey,
@@ -2205,13 +2218,23 @@ export default function BoardBlockRenderer({
                   onUpdate ? onUpdate(updated) : mockOnUpdate(updated);
                 }}
               />
-            )}
-          </>
-        );
+            );
+            drawerPortal.openDrawer(drawerId, node);
+          }
+        }, [
+          openTopAccountsEditId,
+          element.id,
+          currentPeriod,
+          listMode,
+          dimensionType,
+          drawerPortal,
+          availablePeriodKeys,
+        ]);
+
+        return <TopRevenueAccounts items={items} valueAdornment={adornment} />;
       }
 
       case "topExpenseAccounts": {
-        const periodKeys = Object.keys((financialData as any) || {});
         const months = [
           "january",
           "february",
@@ -2230,11 +2253,18 @@ export default function BoardBlockRenderer({
           const [m, y] = key.split("-");
           return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
         };
+        // Calculate periodKeys from rawFinancialData (all periods, not filtered)
+        const availablePeriodKeys = React.useMemo(() => {
+          const dataToUse = rawFinancialData || financialData;
+          if (!dataToUse) return [] as string[];
+          return Object.keys(dataToUse)
+            .filter((k) => /-\d{4}$/.test(k))
+            .sort((a, b) => toDate(a).getTime() - toDate(b).getTime())
+            .reverse();
+        }, [rawFinancialData, financialData]);
         const currentPeriod =
           (element as any).periodKey ||
-          periodKeys
-            .sort((a, b) => toDate(a).getTime() - toDate(b).getTime())
-            .at(-1);
+          availablePeriodKeys[availablePeriodKeys.length - 1];
         const comparisonPeriod = (element as any).comparisonPeriodKey || null;
         const listMode = (element as any).listMode || "top";
         const dimensionType = (element as any).dimensionType || "accounts";
@@ -2328,13 +2358,17 @@ export default function BoardBlockRenderer({
           [comparisonPeriod, deltaMap]
         );
 
-        return (
-          <>
-            <TopExpenseAccounts items={items} valueAdornment={adornment} />
-            {openTopAccountsEditId === element.id && (
+        React.useEffect(() => {
+          if (openTopAccountsEditId === element.id) {
+            const drawerId = `top-accounts-${element.id}`;
+            const node = (
               <DashboardTopAccountsEditDrawer
                 isOpen={true}
-                onClose={() => setOpenTopAccountsEditId(null)}
+                periodKeys={availablePeriodKeys}
+                onClose={() => {
+                  drawerPortal.closeDrawer(drawerId);
+                  setOpenTopAccountsEditId(null);
+                }}
                 value={{
                   periodKey: currentPeriod,
                   comparisonEnabled: !!(element as any).comparisonPeriodKey,
@@ -2357,9 +2391,20 @@ export default function BoardBlockRenderer({
                   onUpdate ? onUpdate(updated) : mockOnUpdate(updated);
                 }}
               />
-            )}
-          </>
-        );
+            );
+            drawerPortal.openDrawer(drawerId, node);
+          }
+        }, [
+          openTopAccountsEditId,
+          element.id,
+          currentPeriod,
+          listMode,
+          dimensionType,
+          drawerPortal,
+          availablePeriodKeys,
+        ]);
+
+        return <TopExpenseAccounts items={items} valueAdornment={adornment} />;
       }
 
       case "glAccountComparison":

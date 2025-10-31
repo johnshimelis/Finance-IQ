@@ -4,6 +4,7 @@ import RevenueAnalysisSection from "@/app/components/blocks/sections/RevenueAnal
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { useDrawerPortal } from "@/app/components/portal/DrawerPortalHost";
 
 interface DashboardRevenueAnalysisProps {
   block?: any; // Block data with title/description (for editing support)
@@ -33,6 +34,7 @@ export default function DashboardRevenueAnalysis({
   onUpdate,
 }: DashboardRevenueAnalysisProps) {
   const { financialData } = useBoardFinanceContext();
+  const drawerPortal = useDrawerPortal();
 
   const [localEditOpen, setLocalEditOpen] = useState(false);
   const editOpen = onEditSidebarChange ? !!isEditSidebarOpen : localEditOpen;
@@ -164,12 +166,23 @@ export default function DashboardRevenueAnalysis({
     );
   }
 
-  return (
-    <div className="bg-white dark:bg-gray-900 rounded-lg shadow h-full p-5">
-      {/* Edit Drawer */}
-      {editOpen && (
+  // Open/close drawer via portal host instead of inline
+  useEffect(() => {
+    const id = `revenue-analysis-${block?.id || "standalone"}`;
+    if (!editOpen) {
+      drawerPortal.closeDrawer(id);
+      return;
+    }
+    const node = (
+      <>
+        {/* Backdrop */}
         <div
-          className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100"
+          className="fixed inset-0 bg-black bg-opacity-25 z-40"
+          onClick={() => setEditOpen(false)}
+        />
+        {/* Right Drawer */}
+        <div
+          className="fixed top-0 right-0 h-full w-[400px] bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100"
           onMouseDown={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
@@ -223,7 +236,7 @@ export default function DashboardRevenueAnalysis({
                 type="number"
                 min={3}
                 max={12}
-                value={preview.monthsToShow}
+                value={preview.monthsToShow as any}
                 onChange={(e) => {
                   const v = Math.min(
                     12,
@@ -283,7 +296,14 @@ export default function DashboardRevenueAnalysis({
             </Button>
           </div>
         </div>
-      )}
+      </>
+    );
+    drawerPortal.openDrawer(id, node);
+    return () => drawerPortal.closeDrawer(id);
+  }, [editOpen, block?.id, preview, drawerPortal]);
+
+  return (
+    <div className="bg-white dark:bg-gray-900 rounded-lg shadow h-full p-5">
       <RevenueAnalysisSection
         title={editOpen ? preview.title : title}
         rawData={processedData}
