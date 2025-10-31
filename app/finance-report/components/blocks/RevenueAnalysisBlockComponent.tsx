@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { X, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -180,11 +181,11 @@ export default function RevenueAnalysisBlockComponent({
     }
   };
 
-  // Render the edit sidebar
+  // Render the edit sidebar via portal for consistent full-page overlay
   const renderSidebar = () => {
     if (!editSidebarOpen || !canEdit) return null;
 
-    return (
+    return createPortal(
       <>
         {/* Backdrop overlay */}
         <div
@@ -192,9 +193,9 @@ export default function RevenueAnalysisBlockComponent({
           onClick={handleCancelEdit}
         />
 
-        {/* Right Sidebar */}
+        {/* Right Drawer - Full height of the page */}
         <div
-          className="fixed top-0 right-0 h-full w-80 bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100"
+          className="fixed top-0 right-0 h-full w-[400px] bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100"
           onMouseDown={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -381,7 +382,8 @@ export default function RevenueAnalysisBlockComponent({
             </Button>
           </div>
         </div>
-      </>
+      </>,
+      document.body
     );
   };
 
