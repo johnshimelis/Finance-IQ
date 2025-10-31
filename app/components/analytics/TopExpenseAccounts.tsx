@@ -10,6 +10,7 @@ export type TopExpenseAccountsProps = {
   className?: string;
   loading?: boolean;
   emptyText?: string;
+  valueAdornment?: (item: RankedBarItem) => React.ReactNode;
 };
 
 export default function TopExpenseAccounts(props: TopExpenseAccountsProps) {

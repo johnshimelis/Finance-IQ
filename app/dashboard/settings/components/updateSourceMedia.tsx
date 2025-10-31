@@ -53,6 +53,7 @@ import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { storeFinancialData } from "@/app/lib/actions/financial-data";
 import { deleteFinancialDataForUser } from "@/app/lib/supabase";
 import { useBackgroundSync } from "@/app/context/BackgroundSyncContext";
+import { useDateContext } from "@/app/context/DateContext";
 
 interface LoadingOverlayProps {
   message: string;
@@ -129,6 +130,7 @@ export default function UpdateSourceData() {
     instances,
     loading: contextLoading,
   } = useNetSuiteInstance();
+  const { setDateRange: setDateContextRange } = useDateContext();
 
   const generateDefaultStartDate = () => {
     return `january-2021`;
@@ -904,6 +906,39 @@ GROUP BY
     return `${month.charAt(0).toUpperCase() + month.slice(1)} ${year}`;
   };
 
+  // Convert "january-2025" format to ISO date string (YYYY-MM-DD)
+  // For start date: first day of month, for end date: last day of month
+  const convertToISODate = (
+    dateValue: string,
+    isEndDate: boolean = false
+  ): string => {
+    const [month, year] = dateValue.split("-");
+    const monthNames = [
+      "january",
+      "february",
+      "march",
+      "april",
+      "may",
+      "june",
+      "july",
+      "august",
+      "september",
+      "october",
+      "november",
+      "december",
+    ];
+    const monthIndex = monthNames.indexOf(month.toLowerCase());
+    if (isEndDate) {
+      // Last day of the month
+      const date = new Date(parseInt(year), monthIndex + 1, 0);
+      return date.toISOString().split("T")[0];
+    } else {
+      // First day of the month
+      const date = new Date(parseInt(year), monthIndex, 1);
+      return date.toISOString().split("T")[0];
+    }
+  };
+
   const updateDateRange = () => {
     if (!hasDateRange) {
       setHasDateRange(true);
@@ -912,6 +947,12 @@ GROUP BY
     const formattedStartDate = formatDateString(startDate);
     const formattedEndDate = formatDateString(endDate);
     setDateRange(`${formattedStartDate} - ${formattedEndDate}`);
+
+    // Update DateContext so BoardFinanceContext can use the correct date range
+    const isoStartDate = convertToISODate(startDate, false);
+    const isoEndDate = convertToISODate(endDate, true);
+    setDateContextRange(isoStartDate, isoEndDate, "settings");
+
     setShouldFetch(true);
 
     const now = new Date();
@@ -1327,6 +1368,17 @@ GROUP BY
                 );
                 setDateRange(`${formattedStartDate} - ${formattedEndDate}`);
 
+                // Update DateContext with dates from API
+                const isoStartDate = convertToISODate(
+                  financialData.data.start_date,
+                  false
+                );
+                const isoEndDate = convertToISODate(
+                  financialData.data.end_date,
+                  true
+                );
+                setDateContextRange(isoStartDate, isoEndDate, "settings-api");
+
                 setHasDateRange(true);
 
                 if (financialData.data.last_updated) {
@@ -1376,13 +1428,19 @@ GROUP BY
       setSwitchToBackground(false);
 
       // Reset date range to defaults for new instance
-      setStartDate(generateDefaultStartDate());
-      setEndDate(generateDefaultEndDate());
+      const defaultStart = generateDefaultStartDate();
+      const defaultEnd = generateDefaultEndDate();
+      setStartDate(defaultStart);
+      setEndDate(defaultEnd);
       setDateRange(
         `January 2021 - ${new Date().toLocaleString("default", {
           month: "long",
         })} ${currentYear}`
       );
+      // Update DateContext with default dates
+      const isoStartDate = convertToISODate(defaultStart, false);
+      const isoEndDate = convertToISODate(defaultEnd, true);
+      setDateContextRange(isoStartDate, isoEndDate, "settings-default");
       setHasDateRange(false);
       setLastUpdated("Never");
       setLastUpdatedFull("Never");
@@ -1407,6 +1465,21 @@ GROUP BY
                 financialData.data.end_date
               );
               setDateRange(`${formattedStartDate} - ${formattedEndDate}`);
+
+              // Update DateContext with dates from API
+              const isoStartDate = convertToISODate(
+                financialData.data.start_date,
+                false
+              );
+              const isoEndDate = convertToISODate(
+                financialData.data.end_date,
+                true
+              );
+              setDateContextRange(
+                isoStartDate,
+                isoEndDate,
+                "settings-api-instance"
+              );
 
               setHasDateRange(true);
 
@@ -2247,7 +2320,16 @@ GROUP BY
                   <label className="block text-sm font-medium text-foreground">
                     Start Period
                   </label>
-                  <Select value={startDate} onValueChange={setStartDate}>
+                  <Select
+                    value={startDate}
+                    onValueChange={(value) => {
+                      setStartDate(value);
+                      // Update DateContext when start date changes
+                      const isoStartDate = convertToISODate(value, false);
+                      const isoEndDate = convertToISODate(endDate, true);
+                      setDateContextRange(isoStartDate, isoEndDate, "settings");
+                    }}
+                  >
                     <SelectTrigger className="w-full sm:w-40 h-10 bg-white border-border">
                       <SelectValue />
                     </SelectTrigger>
@@ -2269,7 +2351,16 @@ GROUP BY
                   <label className="block text-sm font-medium text-foreground">
                     End Period
                   </label>
-                  <Select value={endDate} onValueChange={setEndDate}>
+                  <Select
+                    value={endDate}
+                    onValueChange={(value) => {
+                      setEndDate(value);
+                      // Update DateContext when end date changes
+                      const isoStartDate = convertToISODate(startDate, false);
+                      const isoEndDate = convertToISODate(value, true);
+                      setDateContextRange(isoStartDate, isoEndDate, "settings");
+                    }}
+                  >
                     <SelectTrigger className="w-full sm:w-40 h-10 bg-white border-border">
                       <SelectValue />
                     </SelectTrigger>

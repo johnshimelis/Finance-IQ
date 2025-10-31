@@ -10,6 +10,7 @@ export type TopRevenueAccountsProps = {
   className?: string;
   loading?: boolean;
   emptyText?: string;
+  valueAdornment?: (item: RankedBarItem) => React.ReactNode;
 };
 
 export default function TopRevenueAccounts(props: TopRevenueAccountsProps) {

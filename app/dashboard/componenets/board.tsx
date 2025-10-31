@@ -4481,6 +4481,66 @@ export default function Board({
                                   </Button>
                                 )}
 
+                                {/* Edit drawer button for Top Revenue Accounts */}
+                                {element.type === "topRevenueAccounts" && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      e.nativeEvent.stopImmediatePropagation();
+                                      const event = new CustomEvent(
+                                        "open-top-accounts-edit",
+                                        {
+                                          detail: {
+                                            elementId: element.id,
+                                          },
+                                        }
+                                      );
+                                      window.dispatchEvent(event);
+                                    }}
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                    }}
+                                    className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+                                    title="Edit"
+                                  >
+                                    <Edit3 className="h-3 w-3" />
+                                  </Button>
+                                )}
+
+                                {/* Edit drawer button for Top Expense Accounts */}
+                                {element.type === "topExpenseAccounts" && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      e.nativeEvent.stopImmediatePropagation();
+                                      const event = new CustomEvent(
+                                        "open-top-accounts-edit",
+                                        {
+                                          detail: {
+                                            elementId: element.id,
+                                          },
+                                        }
+                                      );
+                                      window.dispatchEvent(event);
+                                    }}
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                    }}
+                                    className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+                                    title="Edit"
+                                  >
+                                    <Edit3 className="h-3 w-3" />
+                                  </Button>
+                                )}
+
                                 {/* Edit and delete buttons - only show for users with edit access */}
                                 {canUserEdit && (
                                   <Button

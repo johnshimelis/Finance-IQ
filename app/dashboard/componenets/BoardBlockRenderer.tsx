@@ -1,4 +1,5 @@
 import React from "react";
+import { createPortal } from "react-dom";
 import { useBoardFinanceContext } from "./BoardFinanceContext";
 import { DEMO_DATA_CONTRACTS, getDemoDataForElement } from "../demoData";
 
@@ -120,7 +121,7 @@ import {
 } from "@/app/finance-report/types/blocks";
 
 // Import the real FinanceDataProvider to use with our mock data
-import { FinanceDataProvider } from "@/app/finance-report/contexts/FinanceDataContext";
+import DashboardTopAccountsEditDrawer from "./DashboardTopAccountsEditDrawer";
 
 interface BoardBlockRendererProps {
   element: BoardElement;
@@ -147,6 +148,25 @@ export default function BoardBlockRenderer({
   const [openTopAccountsEditId, setOpenTopAccountsEditId] = React.useState<
     string | null
   >(null);
+
+  // Listen for custom edit events from board.tsx hover controls for Top Accounts blocks
+  React.useEffect(() => {
+    if (
+      element.type !== "topRevenueAccounts" &&
+      element.type !== "topExpenseAccounts"
+    ) {
+      return;
+    }
+    const handler = (e: any) => {
+      const targetId = e?.detail?.elementId;
+      if (targetId === element.id) {
+        setOpenTopAccountsEditId(element.id);
+      }
+    };
+    window.addEventListener("open-top-accounts-edit", handler as any);
+    return () =>
+      window.removeEventListener("open-top-accounts-edit", handler as any);
+  }, [element.id, element.type]);
 
   // Render sparkline function - defined at the top for reuse across all cases
   const renderSparkline = (values: number[] = []) => {
@@ -179,6 +199,9 @@ export default function BoardBlockRenderer({
       </svg>
     );
   };
+
+  // Wrapper to provide FinanceDataContext for report drawer in dashboard
+  // DashboardTopAccountsEditDrawer is imported (bridges BoardFinanceContext)
 
   // Convert board element to appropriate block type
   const createBlockFromElement = (element: BoardElement) => {
@@ -340,9 +363,34 @@ export default function BoardBlockRenderer({
     // Create wrapper functions that convert block types to BoardElement for the board context
     const wrapOnUpdate = (updatedBlock: any) => {
       if (onUpdate) {
+        // For Top Accounts blocks, persist config fields at the element root
+        const isTopAccounts =
+          element.type === "topRevenueAccounts" ||
+          element.type === "topExpenseAccounts";
+
+        const rootConfig = isTopAccounts
+          ? {
+              periodKey:
+                updatedBlock.periodKey ??
+                (element as any).periodKey ??
+                undefined,
+              comparisonPeriodKey:
+                updatedBlock.comparisonPeriodKey ??
+                (element as any).comparisonPeriodKey ??
+                undefined,
+              listMode:
+                updatedBlock.listMode ?? (element as any).listMode ?? undefined,
+              dimensionType:
+                updatedBlock.dimensionType ??
+                (element as any).dimensionType ??
+                undefined,
+            }
+          : {};
+
         const updatedElement: BoardElement = {
           ...element,
-          // Update element properties based on the updated block
+          ...rootConfig,
+          // Update general element fields
           title: updatedBlock.title ?? element.title,
           description: updatedBlock.description ?? element.description,
           data: { ...element.data, ...updatedBlock },
@@ -2035,15 +2083,39 @@ export default function BoardBlockRenderer({
           periodKeys
             .sort((a, b) => toDate(a).getTime() - toDate(b).getTime())
             .at(-1);
+        const comparisonPeriod = (element as any).comparisonPeriodKey || null;
         const listMode = (element as any).listMode || "top";
         const dimensionType = (element as any).dimensionType || "accounts";
         const maxItems = (element as any).maxItems || 10;
 
-        const mix = processRevenueMix(
-          { periodData: financialData as any, currentPeriod },
-          maxItems,
-          dimensionType as any
-        );
+        const mix = React.useMemo(() => {
+          if (!currentPeriod || !financialData) return [] as any[];
+          return processRevenueMix(
+            { periodData: financialData as any, currentPeriod },
+            undefined, // No maxItems here, we want all for sorting
+            dimensionType as any
+          );
+        }, [financialData, currentPeriod, dimensionType]);
+
+        // Build delta map if comparison requested
+        const deltaMap = React.useMemo(() => {
+          if (!comparisonPeriod || !financialData)
+            return new Map<string, number>();
+          const cmp = processRevenueMix(
+            {
+              periodData: financialData as any,
+              currentPeriod: comparisonPeriod,
+            },
+            undefined, // No maxItems here
+            dimensionType as any
+          );
+          const map = new Map<string, number>();
+          cmp.forEach((i) => {
+            map.set(i.accountName || i.name, i.value);
+          });
+          return map;
+        }, [comparisonPeriod, financialData, dimensionType]);
+
         const mixMap = new Map<string, number>();
         mix.forEach((i) => mixMap.set(i.accountName || i.name, i.value));
         const periodEntries: any[] =
@@ -2075,25 +2147,40 @@ export default function BoardBlockRenderer({
         if (listMode === "bottom") merged = [...merged].reverse();
         const items = merged.slice(0, maxItems);
 
+        // Build adornment for comparison deltas
+        const adornment = React.useCallback(
+          (row: { id: string; name: string; value: number }) => {
+            if (!comparisonPeriod) return null;
+            const prev = deltaMap.get(row.name) || 0;
+            const delta = row.value - prev;
+            if (!isFinite(delta)) return null;
+            const sign = delta === 0 ? "" : delta > 0 ? "+" : "";
+            const format = new Intl.NumberFormat("en-US", {
+              style: "currency",
+              currency: "USD",
+              maximumFractionDigits: 0,
+            });
+            const cls =
+              delta > 0
+                ? "text-emerald-600"
+                : delta < 0
+                ? "text-rose-600"
+                : "text-gray-500";
+            return (
+              <span className={cls} style={{ marginLeft: 6 }}>
+                {sign}
+                {format.format(Math.abs(delta))}
+              </span>
+            );
+          },
+          [comparisonPeriod, deltaMap]
+        );
+
         return (
-          <div className="group relative">
-            <div className="absolute top-2 right-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-              <div className="flex items-center space-x-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setOpenTopAccountsEditId(element.id);
-                  }}
-                  className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 rounded"
-                  title="Edit"
-                >
-                  ✎
-                </button>
-              </div>
-            </div>
-            <TopRevenueAccounts items={items} />
+          <>
+            <TopRevenueAccounts items={items} valueAdornment={adornment} />
             {openTopAccountsEditId === element.id && (
-              <TopAccountsEditDrawer
+              <DashboardTopAccountsEditDrawer
                 isOpen={true}
                 onClose={() => setOpenTopAccountsEditId(null)}
                 value={{
@@ -2107,18 +2194,19 @@ export default function BoardBlockRenderer({
                 onApply={(next) => {
                   const updated = {
                     ...(element as any),
-                    periodKey: next.periodKey || currentPeriod,
+                    periodKey: next.periodKey ?? currentPeriod,
                     comparisonPeriodKey: next.comparisonEnabled
                       ? next.comparisonPeriodKey || null
                       : null,
-                    listMode: next.listMode || listMode,
-                    dimensionType: next.dimensionType || dimensionType,
+                    listMode: next.listMode ?? listMode ?? "top",
+                    dimensionType:
+                      next.dimensionType ?? dimensionType ?? "accounts",
                   } as any;
                   onUpdate ? onUpdate(updated) : mockOnUpdate(updated);
                 }}
               />
             )}
-          </div>
+          </>
         );
       }
 
@@ -2147,15 +2235,39 @@ export default function BoardBlockRenderer({
           periodKeys
             .sort((a, b) => toDate(a).getTime() - toDate(b).getTime())
             .at(-1);
+        const comparisonPeriod = (element as any).comparisonPeriodKey || null;
         const listMode = (element as any).listMode || "top";
         const dimensionType = (element as any).dimensionType || "accounts";
         const maxItems = (element as any).maxItems || 10;
 
-        const mix = processExpenseMix(
-          { periodData: financialData as any, currentPeriod },
-          maxItems,
-          dimensionType as any
-        );
+        const mix = React.useMemo(() => {
+          if (!currentPeriod || !financialData) return [] as any[];
+          return processExpenseMix(
+            { periodData: financialData as any, currentPeriod },
+            undefined, // No maxItems here, we want all for sorting
+            dimensionType as any
+          );
+        }, [financialData, currentPeriod, dimensionType]);
+
+        // Build delta map if comparison requested
+        const deltaMap = React.useMemo(() => {
+          if (!comparisonPeriod || !financialData)
+            return new Map<string, number>();
+          const cmp = processExpenseMix(
+            {
+              periodData: financialData as any,
+              currentPeriod: comparisonPeriod,
+            },
+            undefined, // No maxItems here
+            dimensionType as any
+          );
+          const map = new Map<string, number>();
+          cmp.forEach((i) => {
+            map.set(i.accountName || i.name, i.value);
+          });
+          return map;
+        }, [comparisonPeriod, financialData, dimensionType]);
+
         const mixMap = new Map<string, number>();
         mix.forEach((i) => mixMap.set(i.accountName || i.name, i.value));
         const periodEntries: any[] =
@@ -2187,25 +2299,40 @@ export default function BoardBlockRenderer({
         if (listMode === "bottom") merged = [...merged].reverse();
         const items = merged.slice(0, maxItems);
 
+        // Build adornment for comparison deltas
+        const adornment = React.useCallback(
+          (row: { id: string; name: string; value: number }) => {
+            if (!comparisonPeriod) return null;
+            const prev = deltaMap.get(row.name) || 0;
+            const delta = row.value - prev;
+            if (!isFinite(delta)) return null;
+            const sign = delta === 0 ? "" : delta > 0 ? "+" : "";
+            const format = new Intl.NumberFormat("en-US", {
+              style: "currency",
+              currency: "USD",
+              maximumFractionDigits: 0,
+            });
+            const cls =
+              delta > 0
+                ? "text-emerald-600"
+                : delta < 0
+                ? "text-rose-600"
+                : "text-gray-500";
+            return (
+              <span className={cls} style={{ marginLeft: 6 }}>
+                {sign}
+                {format.format(Math.abs(delta))}
+              </span>
+            );
+          },
+          [comparisonPeriod, deltaMap]
+        );
+
         return (
-          <div className="group relative">
-            <div className="absolute top-2 right-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-              <div className="flex items-center space-x-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-1 shadow-sm border">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setOpenTopAccountsEditId(element.id);
-                  }}
-                  className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 rounded"
-                  title="Edit"
-                >
-                  ✎
-                </button>
-              </div>
-            </div>
-            <TopExpenseAccounts items={items} />
+          <>
+            <TopExpenseAccounts items={items} valueAdornment={adornment} />
             {openTopAccountsEditId === element.id && (
-              <TopAccountsEditDrawer
+              <DashboardTopAccountsEditDrawer
                 isOpen={true}
                 onClose={() => setOpenTopAccountsEditId(null)}
                 value={{
@@ -2219,16 +2346,19 @@ export default function BoardBlockRenderer({
                 onApply={(next) => {
                   const updated = {
                     ...(element as any),
-                    periodKey: next.periodKey || currentPeriod,
-                    comparisonPeriodKey: next.comparisonPeriodKey || null,
-                    listMode: next.listMode || listMode,
-                    dimensionType: next.dimensionType || dimensionType,
+                    periodKey: next.periodKey ?? currentPeriod,
+                    comparisonPeriodKey: next.comparisonEnabled
+                      ? next.comparisonPeriodKey || null
+                      : null,
+                    listMode: next.listMode ?? listMode ?? "top",
+                    dimensionType:
+                      next.dimensionType ?? dimensionType ?? "accounts",
                   } as any;
                   onUpdate ? onUpdate(updated) : mockOnUpdate(updated);
                 }}
               />
             )}
-          </div>
+          </>
         );
       }
 
