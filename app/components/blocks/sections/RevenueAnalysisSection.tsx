@@ -4,6 +4,10 @@ import React, { useMemo, useState, useEffect } from "react";
 import {
   BarChart,
   Bar,
+  LineChart,
+  Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -95,6 +99,8 @@ interface RevenueAnalysisSectionProps {
   listViewMode?: "revenue" | "budget" | "both";
   // Optional override for chart view mode
   chartViewMode?: "revenue" | "budget" | "both";
+  // Layout orientation
+  layoutOrientation?: "horizontal" | "vertical";
 }
 
 export default function RevenueAnalysisSection({
@@ -112,6 +118,7 @@ export default function RevenueAnalysisSection({
   monthsToShow = 6,
   listViewMode,
   chartViewMode,
+  layoutOrientation = "horizontal",
 }: RevenueAnalysisSectionProps) {
   // Normalize monthsToShow to a safe window size (3–12)
   const windowSize = useMemo(() => {
@@ -535,7 +542,14 @@ export default function RevenueAnalysisSection({
       )}
 
       {/* Chart and List Container */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div
+        className={cn(
+          "grid gap-6",
+          layoutOrientation === "vertical"
+            ? "grid-cols-1"
+            : "grid-cols-1 lg:grid-cols-2"
+        )}
+      >
         {/* Bar Chart */}
         {chartConfig.data && chartConfig.data.length > 0 && (
           <div className="space-y-4">
@@ -615,37 +629,114 @@ export default function RevenueAnalysisSection({
             {/* Chart */}
             <div className="bg-white dark:bg-gray-900 rounded-lg border border-border p-4">
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={chartConfig.data}>
-                  {chartConfig.grid && (
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  )}
-                  <XAxis
-                    dataKey="month"
-                    tick={{ fontSize: 12, fill: "#6b7280" }}
-                    stroke="#9ca3af"
-                  />
-                  <YAxis
-                    tickFormatter={formatYAxisCurrency}
-                    tick={{ fontSize: 12, fill: "#6b7280" }}
-                    stroke="#9ca3af"
-                  />
-                  <Tooltip content={<CustomTooltip />} />
-                  {(chartViewMode || chartView) !== "budget" && (
-                    <Bar
-                      dataKey="revenue"
-                      fill={chartConfig.colors.primary}
-                      radius={[4, 4, 0, 0]}
+                {chartConfig.type === "line" ? (
+                  <LineChart data={chartConfig.data}>
+                    {chartConfig.grid && (
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                    )}
+                    <XAxis
+                      dataKey="month"
+                      tick={{ fontSize: 12, fill: "#6b7280" }}
+                      stroke="#9ca3af"
                     />
-                  )}
-                  {(chartViewMode || chartView) !== "revenue" &&
-                    chartConfig.data.some((d) => d.budget !== undefined) && (
+                    <YAxis
+                      tickFormatter={formatYAxisCurrency}
+                      tick={{ fontSize: 12, fill: "#6b7280" }}
+                      stroke="#9ca3af"
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    {(chartViewMode || chartView) !== "budget" && (
+                      <Line
+                        type="monotone"
+                        dataKey="revenue"
+                        stroke={chartConfig.colors.primary}
+                        strokeWidth={2}
+                        dot={{ fill: chartConfig.colors.primary, r: 4 }}
+                        activeDot={{ r: 6 }}
+                      />
+                    )}
+                    {(chartViewMode || chartView) !== "revenue" &&
+                      chartConfig.data.some((d) => d.budget !== undefined) && (
+                        <Line
+                          type="monotone"
+                          dataKey="budget"
+                          stroke={chartConfig.colors.secondary}
+                          strokeWidth={2}
+                          dot={{ fill: chartConfig.colors.secondary, r: 4 }}
+                          activeDot={{ r: 6 }}
+                          strokeDasharray="5 5"
+                        />
+                      )}
+                  </LineChart>
+                ) : chartConfig.type === "area" ? (
+                  <AreaChart data={chartConfig.data}>
+                    {chartConfig.grid && (
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                    )}
+                    <XAxis
+                      dataKey="month"
+                      tick={{ fontSize: 12, fill: "#6b7280" }}
+                      stroke="#9ca3af"
+                    />
+                    <YAxis
+                      tickFormatter={formatYAxisCurrency}
+                      tick={{ fontSize: 12, fill: "#6b7280" }}
+                      stroke="#9ca3af"
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    {(chartViewMode || chartView) !== "budget" && (
+                      <Area
+                        type="monotone"
+                        dataKey="revenue"
+                        fill={chartConfig.colors.primary}
+                        stroke={chartConfig.colors.primary}
+                        fillOpacity={0.6}
+                      />
+                    )}
+                    {(chartViewMode || chartView) !== "revenue" &&
+                      chartConfig.data.some((d) => d.budget !== undefined) && (
+                        <Area
+                          type="monotone"
+                          dataKey="budget"
+                          fill={chartConfig.colors.secondary}
+                          stroke={chartConfig.colors.secondary}
+                          fillOpacity={0.6}
+                        />
+                      )}
+                  </AreaChart>
+                ) : (
+                  <BarChart data={chartConfig.data}>
+                    {chartConfig.grid && (
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                    )}
+                    <XAxis
+                      dataKey="month"
+                      tick={{ fontSize: 12, fill: "#6b7280" }}
+                      stroke="#9ca3af"
+                    />
+                    <YAxis
+                      tickFormatter={formatYAxisCurrency}
+                      tick={{ fontSize: 12, fill: "#6b7280" }}
+                      stroke="#9ca3af"
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    {(chartViewMode || chartView) !== "budget" && (
                       <Bar
-                        dataKey="budget"
-                        fill={chartConfig.colors.secondary}
+                        dataKey="revenue"
+                        fill={chartConfig.colors.primary}
                         radius={[4, 4, 0, 0]}
                       />
                     )}
-                </BarChart>
+                    {(chartViewMode || chartView) !== "revenue" &&
+                      chartConfig.data.some((d) => d.budget !== undefined) && (
+                        <Bar
+                          dataKey="budget"
+                          fill={chartConfig.colors.secondary}
+                          radius={[4, 4, 0, 0]}
+                        />
+                      )}
+                  </BarChart>
+                )}
               </ResponsiveContainer>
             </div>
           </div>

@@ -1,9 +1,16 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { X, BarChart3 } from "lucide-react";
+import { X, BarChart3, TrendingUp, AreaChart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import RevenueAnalysisSection from "@/app/components/blocks/sections/RevenueAnalysisSection";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
 import { Permissions } from "../../types/permissions";
@@ -31,6 +38,13 @@ interface RevenueAnalysisBlockComponentProps {
   isDropTarget?: boolean;
   loggedIn?: boolean;
 }
+
+// Chart type options with icons
+const chartTypeOptions = [
+  { value: "line", label: "Line", icon: TrendingUp },
+  { value: "bar", label: "Bar", icon: BarChart3 },
+  { value: "area", label: "Area", icon: AreaChart },
+];
 
 export default function RevenueAnalysisBlockComponent({
   permissions,
@@ -76,6 +90,11 @@ export default function RevenueAnalysisBlockComponent({
       monthsToShow: block.monthsToShow || 6,
       listViewMode: (block as any).listViewMode || "both",
       chartViewMode: (block as any).chartViewMode || "both",
+      layoutOrientation:
+        (block as any).layoutOrientation ||
+        block.layoutOrientation ||
+        "horizontal",
+      chartType: (block as any).chartType || block.chartType || "bar",
     })
   );
 
@@ -90,6 +109,13 @@ export default function RevenueAnalysisBlockComponent({
       listViewMode: (block as any).listViewMode || prev.listViewMode || "both",
       chartViewMode:
         (block as any).chartViewMode || prev.chartViewMode || "both",
+      layoutOrientation:
+        (block as any).layoutOrientation ||
+        block.layoutOrientation ||
+        prev.layoutOrientation ||
+        "horizontal",
+      chartType:
+        (block as any).chartType || block.chartType || prev.chartType || "bar",
     }));
   }, [block]);
 
@@ -359,6 +385,76 @@ export default function RevenueAnalysisBlockComponent({
                 </Button>
               </div>
             </div>
+            <div className="space-y-2">
+              <Label>Layout Orientation</Label>
+              <div className="flex gap-2">
+                <Button
+                  variant={
+                    (previewData as any).layoutOrientation === "horizontal"
+                      ? "default"
+                      : "outline"
+                  }
+                  size="sm"
+                  onClick={() =>
+                    setPreviewData((prev) => ({
+                      ...prev,
+                      layoutOrientation: "horizontal",
+                    }))
+                  }
+                >
+                  Horizontal
+                </Button>
+                <Button
+                  variant={
+                    (previewData as any).layoutOrientation === "vertical"
+                      ? "default"
+                      : "outline"
+                  }
+                  size="sm"
+                  onClick={() =>
+                    setPreviewData((prev) => ({
+                      ...prev,
+                      layoutOrientation: "vertical",
+                    }))
+                  }
+                >
+                  Vertical
+                </Button>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Chart Type</Label>
+              <Select
+                value={
+                  (previewData as any).chartType ||
+                  previewData.chartType ||
+                  "bar"
+                }
+                onValueChange={(value) =>
+                  setPreviewData((prev) => ({
+                    ...prev,
+                    chartType: value as "line" | "bar" | "area",
+                  }))
+                }
+              >
+                <SelectTrigger className="h-9 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-popover border border-border shadow-lg">
+                  {chartTypeOptions.map((option) => {
+                    const IconComponent = option.icon;
+                    return (
+                      <SelectItem key={option.value} value={option.value}>
+                        <div className="flex items-center space-x-2">
+                          <IconComponent className="w-3 h-3" />
+                          <span>{option.label}</span>
+                        </div>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           {/* Footer */}
@@ -438,8 +534,15 @@ export default function RevenueAnalysisBlockComponent({
           monthsToShow={previewData.monthsToShow || 6}
           listViewMode={(previewData as any).listViewMode}
           chartViewMode={(previewData as any).chartViewMode}
+          layoutOrientation={
+            (previewData as any).layoutOrientation ||
+            previewData.layoutOrientation ||
+            "horizontal"
+          }
           chartConfig={{
             title: previewData.chartTitle,
+            type:
+              (previewData as any).chartType || previewData.chartType || "bar",
             legend: true,
             grid: true,
           }}

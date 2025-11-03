@@ -2159,6 +2159,8 @@ export default function BoardBlockRenderer({
         const maxListItems = Number(getField("maxListItems")) || 10;
         const listViewMode = getField("listViewMode");
         const chartViewMode = getField("chartViewMode");
+        const layoutOrientation = getField("layoutOrientation") || "horizontal";
+        const chartType = getField("chartType") || "bar";
 
         return (
           <DashboardRevenueAnalysis
@@ -2172,6 +2174,8 @@ export default function BoardBlockRenderer({
               monthsToShow,
               listViewMode,
               chartViewMode,
+              layoutOrientation,
+              chartType,
             }}
             onUpdate={onUpdate}
           />
