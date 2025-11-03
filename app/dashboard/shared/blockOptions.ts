@@ -147,6 +147,19 @@ export const blockOptions: BlockOption[] = [
     minHeight: 4,
     maxHeight: 12,
   },
+  {
+    type: "revenueAnalysis",
+    label: "Revenue Analysis",
+    description: "Revenue analysis with KPIs, charts, and account breakdown",
+    icon: "TrendingUp",
+    category: "analytics",
+    defaultWidth: 12,
+    defaultHeight: 10,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 6,
+    maxHeight: 15,
+  },
 
   // GL Accounts
   {
@@ -161,6 +174,32 @@ export const blockOptions: BlockOption[] = [
     maxWidth: 10,
     minHeight: 3,
     maxHeight: 6,
+  },
+  {
+    type: "topRevenueAccounts",
+    label: "Top Revenue Accounts",
+    description: "Ranked list of revenue accounts",
+    icon: "BarChart3",
+    category: "gl-accounts",
+    defaultWidth: 6,
+    defaultHeight: 6,
+    minWidth: 4,
+    maxWidth: 10,
+    minHeight: 3,
+    maxHeight: 10,
+  },
+  {
+    type: "topExpenseAccounts",
+    label: "Top Expense Accounts",
+    description: "Ranked list of expense accounts",
+    icon: "Receipt",
+    category: "gl-accounts",
+    defaultWidth: 6,
+    defaultHeight: 6,
+    minWidth: 4,
+    maxWidth: 10,
+    minHeight: 3,
+    maxHeight: 10,
   },
 
   // KPI Blocks

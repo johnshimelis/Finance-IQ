@@ -1,29 +1,57 @@
-import React, { useState, useEffect, useMemo } from 'react'
-import { createPortal } from 'react-dom'
-import { ExpensesChartBlock } from '@/app/components/blocks/types/blocks'
-import { Button } from '@/components/ui/button'
-import { Trash2, GripVertical, X, Calendar, TrendingUp, BarChart3, AreaChart, Receipt, DollarSign } from 'lucide-react'
-import ExpensesChartSection from '@/app/components/blocks/sections/ExpensesChartSection'
-import { type SelectedPeriod } from '@/app/components/blocks/utils/financialDataService'
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import React, { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
+import { ExpensesChartBlock } from "@/app/components/blocks/types/blocks";
+import { Button } from "@/components/ui/button";
+import {
+  Trash2,
+  GripVertical,
+  X,
+  Calendar,
+  TrendingUp,
+  BarChart3,
+  AreaChart,
+  Receipt,
+  DollarSign,
+} from "lucide-react";
+import ExpensesChartSection from "@/app/components/blocks/sections/ExpensesChartSection";
+import { type SelectedPeriod } from "@/app/components/blocks/utils/financialDataService";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { format } from "date-fns"
-import { useFinanceData } from '@/app/finance-report/contexts/FinanceDataContext'
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
-import { Permissions } from '@/app/components/blocks/types/permissions'
-import ChartComponent from "@/components/chart-component"
-import { formatCurrency } from "@/lib/utils"
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { format } from "date-fns";
+import { useFinanceData } from "@/app/finance-report/contexts/FinanceDataContext";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import { Permissions } from "@/app/components/blocks/types/permissions";
+import ChartComponent from "@/components/chart-component";
+import { formatCurrency } from "@/lib/utils";
 
 // Chart configuration interface for standalone mode
 interface ChartConfig {
@@ -38,26 +66,26 @@ interface ChartConfig {
 
 interface ExpensesChartBlockComponentProps {
   // Mode selection
-  mode?: 'block' | 'standalone';
+  mode?: "block" | "standalone";
 
   // Block-specific props (optional in standalone mode)
   permissions?: Permissions | null;
-  block?: ExpensesChartBlock
-  onUpdate?: (block: ExpensesChartBlock) => void
-  onDelete?: (blockId: string) => void
-  isSelected?: boolean
-  onSelect?: () => void
-  onDragStart?: (e: React.DragEvent) => void
-  onDragOver?: (e: React.DragEvent) => void
-  onDrop?: (e: React.DragEvent) => void
-  isDragging?: boolean
-  reportData?: any
-  onContentChange?: (field: string, value: string) => void
-  financialData?: any
-  selectedPeriod?: SelectedPeriod
-  isEditSidebarOpen?: boolean
-  onEditSidebarChange?: (isOpen: boolean) => void
-  loggedIn?: boolean
+  block?: ExpensesChartBlock;
+  onUpdate?: (block: ExpensesChartBlock) => void;
+  onDelete?: (blockId: string) => void;
+  isSelected?: boolean;
+  onSelect?: () => void;
+  onDragStart?: (e: React.DragEvent) => void;
+  onDragOver?: (e: React.DragEvent) => void;
+  onDrop?: (e: React.DragEvent) => void;
+  isDragging?: boolean;
+  reportData?: any;
+  onContentChange?: (field: string, value: string) => void;
+  financialData?: any;
+  selectedPeriod?: SelectedPeriod;
+  isEditSidebarOpen?: boolean;
+  onEditSidebarChange?: (isOpen: boolean) => void;
+  loggedIn?: boolean;
 
   // Standalone-specific props
   title?: string;
@@ -67,38 +95,38 @@ interface ExpensesChartBlockComponentProps {
 
 // Enhanced metrics with individual settings for Expenses
 interface MetricConfig {
-  id: string
-  label: string
-  enabled: boolean
-  chartType: 'line' | 'bar' | 'area'
-  color: string
+  id: string;
+  label: string;
+  enabled: boolean;
+  chartType: "line" | "bar" | "area";
+  color: string;
 }
 
 // Available chart colors - Amber/Yellow theme for Expenses
 const chartColors = [
-  { value: '#f59e0b', label: 'Amber 500', color: '#f59e0b' },
-  { value: '#d97706', label: 'Amber 600', color: '#d97706' },
-  { value: '#f97316', label: 'Orange 500', color: '#f97316' },
-  { value: '#ea580c', label: 'Orange 600', color: '#ea580c' },
-  { value: '#fb923c', label: 'Orange 400', color: '#fb923c' },
-  { value: '#fed7aa', label: 'Orange 200', color: '#fed7aa' },
-  { value: '#fbbf24', label: 'Amber 400', color: '#fbbf24' },
-  { value: '#92400e', label: 'Amber 800', color: '#92400e' },
-  { value: '#c2410c', label: 'Orange 700', color: '#c2410c' },
-  { value: '#9a3412', label: 'Orange 800', color: '#9a3412' },
-  { value: '#eab308', label: 'Yellow 500', color: '#eab308' },
-  { value: '#ca8a04', label: 'Yellow 600', color: '#ca8a04' },
-]
+  { value: "#f59e0b", label: "Amber 500", color: "#f59e0b" },
+  { value: "#d97706", label: "Amber 600", color: "#d97706" },
+  { value: "#f97316", label: "Orange 500", color: "#f97316" },
+  { value: "#ea580c", label: "Orange 600", color: "#ea580c" },
+  { value: "#fb923c", label: "Orange 400", color: "#fb923c" },
+  { value: "#fed7aa", label: "Orange 200", color: "#fed7aa" },
+  { value: "#fbbf24", label: "Amber 400", color: "#fbbf24" },
+  { value: "#92400e", label: "Amber 800", color: "#92400e" },
+  { value: "#c2410c", label: "Orange 700", color: "#c2410c" },
+  { value: "#9a3412", label: "Orange 800", color: "#9a3412" },
+  { value: "#eab308", label: "Yellow 500", color: "#eab308" },
+  { value: "#ca8a04", label: "Yellow 600", color: "#ca8a04" },
+];
 
 // Chart type options with icons
 const chartTypeOptions = [
-  { value: 'line', label: 'Line', icon: TrendingUp },
-  { value: 'bar', label: 'Bar', icon: BarChart3 },
-  { value: 'area', label: 'Area', icon: AreaChart },
-]
+  { value: "line", label: "Line", icon: TrendingUp },
+  { value: "bar", label: "Bar", icon: BarChart3 },
+  { value: "area", label: "Area", icon: AreaChart },
+];
 
 export default function ExpensesChartBlockComponent({
-  mode = 'block',
+  mode = "block",
   permissions,
   block,
   onUpdate,
@@ -118,266 +146,369 @@ export default function ExpensesChartBlockComponent({
   loggedIn = true,
   title: standaloneTitle,
   description: standaloneDescription,
-  chartConfig: standaloneChartConfig
+  chartConfig: standaloneChartConfig,
 }: ExpensesChartBlockComponentProps) {
-  const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false)
+  const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false);
   const canEdit = permissions?.canEdit;
 
   // Get financial data context at the top level
-  const { financialData: contextFinancialData } = useFinanceData()
+  const { financialData: contextFinancialData } = useFinanceData();
 
   // Use prop data in standalone mode, context data in block mode
-  const financialData = mode === 'standalone' ? propFinancialData : contextFinancialData;
+  const financialData =
+    mode === "standalone" ? propFinancialData : contextFinancialData;
 
   // Initialize with default Expenses metrics - all 2 metrics enabled with different colors and line charts
   const getDefaultMetrics = () => [
     {
-      id: 'expenses',
-      label: 'Total Expenses',
-      enabled: block?.chartConfig?.metricsToShow?.includes('expenses') !== false,
-      chartType: (block?.chartConfig?.metricsConfig?.expenses?.chartType || 'line') as 'line' | 'bar' | 'area',
-      color: block?.chartConfig?.metricsConfig?.expenses?.color || '#f59e0b'
+      id: "expenses",
+      label: "Total Expenses",
+      enabled:
+        block?.chartConfig?.metricsToShow?.includes("expenses") !== false,
+      chartType: (block?.chartConfig?.metricsConfig?.expenses?.chartType ||
+        "line") as "line" | "bar" | "area",
+      color: block?.chartConfig?.metricsConfig?.expenses?.color || "#f59e0b",
     },
     {
-      id: 'expensesPercentage',
-      label: 'Expenses % of Revenue',
-      enabled: block?.chartConfig?.metricsToShow?.includes('expensesPercentage') !== false,
-      chartType: (block?.chartConfig?.metricsConfig?.expensesPercentage?.chartType || 'line') as 'line' | 'bar' | 'area',
-      color: block?.chartConfig?.metricsConfig?.expensesPercentage?.color || '#f97316'
-    }
-  ]
+      id: "expensesPercentage",
+      label: "Expenses % of Revenue",
+      enabled:
+        block?.chartConfig?.metricsToShow?.includes("expensesPercentage") !==
+        false,
+      chartType: (block?.chartConfig?.metricsConfig?.expensesPercentage
+        ?.chartType || "line") as "line" | "bar" | "area",
+      color:
+        block?.chartConfig?.metricsConfig?.expensesPercentage?.color ||
+        "#f97316",
+    },
+  ];
 
   const [previewData, setPreviewData] = useState(() => {
     // Get chronologically sorted months for proper date range
     const getChronologicalMonths = () => {
-      if (!contextFinancialData) return []
+      if (!contextFinancialData) return [];
 
       return Object.keys(contextFinancialData)
-        .filter(key => {
-          const parts = key.split('-')
-          return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]))
+        .filter((key) => {
+          const parts = key.split("-");
+          return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]));
         })
-        .map(key => {
-          const [monthName, year] = key.split('-')
-          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
-            'july', 'august', 'september', 'october', 'november', 'december']
-          const monthIndex = monthNames.indexOf(monthName.toLowerCase())
+        .map((key) => {
+          const [monthName, year] = key.split("-");
+          const monthNames = [
+            "january",
+            "february",
+            "march",
+            "april",
+            "may",
+            "june",
+            "july",
+            "august",
+            "september",
+            "october",
+            "november",
+            "december",
+          ];
+          const monthIndex = monthNames.indexOf(monthName.toLowerCase());
 
           if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
-            return null
+            return null;
           }
 
-          const date = new Date(parseInt(year), monthIndex)
-          return { key, date }
+          const date = new Date(parseInt(year), monthIndex);
+          return { key, date };
         })
-        .filter(item => item !== null)
+        .filter((item) => item !== null)
         .sort((a, b) => a!.date.getTime() - b!.date.getTime())
-        .map(item => item!.key)
-    }
+        .map((item) => item!.key);
+    };
 
-    const availableMonths = getChronologicalMonths()
+    const availableMonths = getChronologicalMonths();
 
     return {
-      title: block?.title || 'Expenses Analysis',
-      description: block?.description || 'Track operating expenses, cost management, and spending efficiency over time',
+      title: block?.title || "Expenses Analysis",
+      description:
+        block?.description ||
+        "Track operating expenses, cost management, and spending efficiency over time",
       showLegend: block?.chartConfig?.showLegend !== false,
       showGrid: block?.chartConfig?.showGrid !== false,
       showSummary: block?.chartConfig?.showSummary !== false,
       dateRange: {
         // Always default to full range unless specifically set by user
-        startMonth: block?.chartConfig?.dateRange?.startMonth && block?.chartConfig.dateRange.startMonth !== '' ? block?.chartConfig.dateRange.startMonth : (availableMonths.length > 0 ? availableMonths[0] : ''),
-        endMonth: block?.chartConfig?.dateRange?.endMonth && block?.chartConfig.dateRange.endMonth !== '' ? block?.chartConfig.dateRange.endMonth : (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
+        startMonth:
+          block?.chartConfig?.dateRange?.startMonth &&
+          block?.chartConfig.dateRange.startMonth !== ""
+            ? block?.chartConfig.dateRange.startMonth
+            : availableMonths.length > 0
+            ? availableMonths[0]
+            : "",
+        endMonth:
+          block?.chartConfig?.dateRange?.endMonth &&
+          block?.chartConfig.dateRange.endMonth !== ""
+            ? block?.chartConfig.dateRange.endMonth
+            : availableMonths.length > 0
+            ? availableMonths[availableMonths.length - 1]
+            : "",
       },
-      frequency: 'month',
-      metrics: getDefaultMetrics()
-    }
-  })
+      frequency: "month",
+      metrics: getDefaultMetrics(),
+    };
+  });
 
   // Use external sidebar state if provided, otherwise use local state
-  const editSidebarOpen = onEditSidebarChange ? isEditSidebarOpen : localEditSidebarOpen
-  const setEditSidebarOpen = onEditSidebarChange ? onEditSidebarChange : setLocalEditSidebarOpen
+  const editSidebarOpen = onEditSidebarChange
+    ? isEditSidebarOpen
+    : localEditSidebarOpen;
+  const setEditSidebarOpen = onEditSidebarChange
+    ? onEditSidebarChange
+    : setLocalEditSidebarOpen;
 
   // Update preview data when block changes or when contextFinancialData changes
   useEffect(() => {
     if (editSidebarOpen) return;
     // Get chronologically sorted months for proper date range
     const getChronologicalMonths = () => {
-      if (!contextFinancialData) return []
+      if (!contextFinancialData) return [];
 
       return Object.keys(contextFinancialData)
-        .filter(key => {
-          const parts = key.split('-')
-          return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]))
+        .filter((key) => {
+          const parts = key.split("-");
+          return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]));
         })
-        .map(key => {
-          const [monthName, year] = key.split('-')
-          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
-            'july', 'august', 'september', 'october', 'november', 'december']
-          const monthIndex = monthNames.indexOf(monthName.toLowerCase())
+        .map((key) => {
+          const [monthName, year] = key.split("-");
+          const monthNames = [
+            "january",
+            "february",
+            "march",
+            "april",
+            "may",
+            "june",
+            "july",
+            "august",
+            "september",
+            "october",
+            "november",
+            "december",
+          ];
+          const monthIndex = monthNames.indexOf(monthName.toLowerCase());
 
           if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
-            return null
+            return null;
           }
 
-          const date = new Date(parseInt(year), monthIndex)
-          return { key, date }
+          const date = new Date(parseInt(year), monthIndex);
+          return { key, date };
         })
-        .filter(item => item !== null)
+        .filter((item) => item !== null)
         .sort((a, b) => a!.date.getTime() - b!.date.getTime())
-        .map(item => item!.key)
-    }
+        .map((item) => item!.key);
+    };
 
-    const availableMonths = getChronologicalMonths()
+    const availableMonths = getChronologicalMonths();
 
     setPreviewData({
-      title: block?.title || 'Expenses Analysis',
-      description: block?.description || 'Track operating expenses, cost management, and spending efficiency over time',
+      title: block?.title || "Expenses Analysis",
+      description:
+        block?.description ||
+        "Track operating expenses, cost management, and spending efficiency over time",
       showLegend: block?.chartConfig?.showLegend !== false,
       showGrid: block?.chartConfig?.showGrid !== false,
       showSummary: block?.chartConfig?.showSummary !== false,
       dateRange: {
         // Always default to full range unless specifically set by user
-        startMonth: block?.chartConfig?.dateRange?.startMonth && block?.chartConfig.dateRange.startMonth !== '' ? block?.chartConfig.dateRange.startMonth : (availableMonths.length > 0 ? availableMonths[0] : ''),
-        endMonth: block?.chartConfig?.dateRange?.endMonth && block?.chartConfig.dateRange.endMonth !== '' ? block?.chartConfig.dateRange.endMonth : (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
+        startMonth:
+          block?.chartConfig?.dateRange?.startMonth &&
+          block?.chartConfig.dateRange.startMonth !== ""
+            ? block?.chartConfig.dateRange.startMonth
+            : availableMonths.length > 0
+            ? availableMonths[0]
+            : "",
+        endMonth:
+          block?.chartConfig?.dateRange?.endMonth &&
+          block?.chartConfig.dateRange.endMonth !== ""
+            ? block?.chartConfig.dateRange.endMonth
+            : availableMonths.length > 0
+            ? availableMonths[availableMonths.length - 1]
+            : "",
       },
-      frequency: 'month',
-      metrics: getDefaultMetrics()
-    })
-  }, [block, contextFinancialData, editSidebarOpen])
-
+      frequency: "month",
+      metrics: getDefaultMetrics(),
+    });
+  }, [block, contextFinancialData, editSidebarOpen]);
 
   const handleSaveEdit = () => {
     if (!block || !onUpdate) return;
 
-    const enabledMetrics = previewData.metrics.filter(m => m.enabled).map(m => m.id)
+    const enabledMetrics = previewData.metrics
+      .filter((m) => m.enabled)
+      .map((m) => m.id);
     const metricsConfig = previewData.metrics.reduce((acc, metric) => {
       acc[metric.id] = {
         chartType: metric.chartType,
-        color: metric.color
-      }
-      return acc
-    }, {} as Record<string, { chartType: 'line' | 'bar' | 'area'; color: string }>)
+        color: metric.color,
+      };
+      return acc;
+    }, {} as Record<string, { chartType: "line" | "bar" | "area"; color: string }>);
 
     const updatedBlock: ExpensesChartBlock = {
       ...block,
       title: previewData.title,
       description: previewData.description,
       chartConfig: {
-        chartType: previewData.metrics[0]?.chartType || 'line', // Default chart type
+        chartType: previewData.metrics[0]?.chartType || "line", // Default chart type
         showLegend: previewData.showLegend,
         showGrid: previewData.showGrid,
         showSummary: previewData.showSummary,
         metricsToShow: enabledMetrics,
         dateRange: previewData.dateRange,
-        metricsConfig: metricsConfig
-      }
-    }
+        metricsConfig: metricsConfig,
+      },
+    };
 
-    onUpdate(updatedBlock)
-    setEditSidebarOpen(false)
-  }
+    onUpdate(updatedBlock);
+    setEditSidebarOpen(false);
+  };
 
   const handleCancelEdit = () => {
     // Reset preview data to match current block state
     const getChronologicalMonths = () => {
-      if (!contextFinancialData) return []
+      if (!contextFinancialData) return [];
 
       return Object.keys(contextFinancialData)
-        .filter(key => {
-          const parts = key.split('-')
-          return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]))
+        .filter((key) => {
+          const parts = key.split("-");
+          return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]));
         })
-        .map(key => {
-          const [monthName, year] = key.split('-')
-          const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
-            'july', 'august', 'september', 'october', 'november', 'december']
-          const monthIndex = monthNames.indexOf(monthName.toLowerCase())
+        .map((key) => {
+          const [monthName, year] = key.split("-");
+          const monthNames = [
+            "january",
+            "february",
+            "march",
+            "april",
+            "may",
+            "june",
+            "july",
+            "august",
+            "september",
+            "october",
+            "november",
+            "december",
+          ];
+          const monthIndex = monthNames.indexOf(monthName.toLowerCase());
 
           if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
-            return null
+            return null;
           }
 
-          const date = new Date(parseInt(year), monthIndex)
-          return { key, date }
+          const date = new Date(parseInt(year), monthIndex);
+          return { key, date };
         })
-        .filter(item => item !== null)
+        .filter((item) => item !== null)
         .sort((a, b) => a!.date.getTime() - b!.date.getTime())
-        .map(item => item!.key)
-    }
+        .map((item) => item!.key);
+    };
 
-    const availableMonths = getChronologicalMonths()
+    const availableMonths = getChronologicalMonths();
 
     setPreviewData({
-      title: block?.title || 'Expenses Analysis',
-      description: block?.description || 'Track operating expenses, cost management, and spending efficiency over time',
+      title: block?.title || "Expenses Analysis",
+      description:
+        block?.description ||
+        "Track operating expenses, cost management, and spending efficiency over time",
       showLegend: block?.chartConfig?.showLegend !== false,
       showGrid: block?.chartConfig?.showGrid !== false,
       showSummary: block?.chartConfig?.showSummary !== false,
       dateRange: {
-        startMonth: block?.chartConfig?.dateRange?.startMonth && block?.chartConfig.dateRange.startMonth !== '' ? block?.chartConfig.dateRange.startMonth : (availableMonths.length > 0 ? availableMonths[0] : ''),
-        endMonth: block?.chartConfig?.dateRange?.endMonth && block?.chartConfig.dateRange.endMonth !== '' ? block?.chartConfig.dateRange.endMonth : (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : '')
+        startMonth:
+          block?.chartConfig?.dateRange?.startMonth &&
+          block?.chartConfig.dateRange.startMonth !== ""
+            ? block?.chartConfig.dateRange.startMonth
+            : availableMonths.length > 0
+            ? availableMonths[0]
+            : "",
+        endMonth:
+          block?.chartConfig?.dateRange?.endMonth &&
+          block?.chartConfig.dateRange.endMonth !== ""
+            ? block?.chartConfig.dateRange.endMonth
+            : availableMonths.length > 0
+            ? availableMonths[availableMonths.length - 1]
+            : "",
       },
-      frequency: 'month',
-      metrics: getDefaultMetrics()
-    })
-    setEditSidebarOpen(false)
-  }
+      frequency: "month",
+      metrics: getDefaultMetrics(),
+    });
+    setEditSidebarOpen(false);
+  };
 
   const updatePreviewData = (field: string, value: any) => {
-    setPreviewData(prev => ({ ...prev, [field]: value }))
-  }
+    setPreviewData((prev) => ({ ...prev, [field]: value }));
+  };
 
   const updateMetric = (metricId: string, updates: Partial<MetricConfig>) => {
-    setPreviewData(prev => ({
+    setPreviewData((prev) => ({
       ...prev,
-      metrics: prev.metrics.map(metric =>
+      metrics: prev.metrics.map((metric) =>
         metric.id === metricId ? { ...metric, ...updates } : metric
-      )
-    }))
-  }
+      ),
+    }));
+  };
 
   const getAvailableMonths = () => {
-    if (!contextFinancialData) return []
+    if (!contextFinancialData) return [];
 
     return Object.keys(contextFinancialData)
-      .filter(key => {
+      .filter((key) => {
         // Ensure the key has the correct format (monthName-year)
-        const parts = key.split('-')
-        return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]))
+        const parts = key.split("-");
+        return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]));
       })
-      .map(key => {
-        const [monthName, year] = key.split('-')
+      .map((key) => {
+        const [monthName, year] = key.split("-");
 
         // Convert month name to month number
-        const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
-          'july', 'august', 'september', 'october', 'november', 'december']
-        const monthIndex = monthNames.indexOf(monthName.toLowerCase())
+        const monthNames = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const monthIndex = monthNames.indexOf(monthName.toLowerCase());
 
         if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
-          return null
+          return null;
         }
 
-        const monthNumber = monthIndex + 1
-        const yearNumber = parseInt(year)
-        const date = new Date(yearNumber, monthIndex)
+        const monthNumber = monthIndex + 1;
+        const yearNumber = parseInt(year);
+        const date = new Date(yearNumber, monthIndex);
 
         return {
           key,
           value: key,
-          label: format(date, 'MMM yyyy'),
+          label: format(date, "MMM yyyy"),
           date,
           month: monthNumber,
-          year: yearNumber
-        }
+          year: yearNumber,
+        };
       })
-      .filter(item => item !== null)
-      .sort((a, b) => a!.date.getTime() - b!.date.getTime())
-  }
+      .filter((item) => item !== null)
+      .sort((a, b) => a!.date.getTime() - b!.date.getTime());
+  };
 
   const renderSidebar = () => {
-    if (!editSidebarOpen) return null
+    if (!editSidebarOpen) return null;
 
-    const sidebarContent = (
+    return createPortal(
       <>
         {/* Backdrop overlay */}
         <div
@@ -385,14 +516,16 @@ export default function ExpensesChartBlockComponent({
           onClick={handleCancelEdit}
         />
 
-        {/* Right Sidebar */}
+        {/* Right Drawer - Full height of the page */}
         <div
-          className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-background shadow-2xl z-50 flex flex-col border-l border-border"
+          className="fixed top-0 right-0 h-full w-[400px] bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100"
           onMouseDown={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-            <h2 className="text-base font-semibold text-foreground">Chart Settings</h2>
+            <h2 className="text-base font-semibold text-foreground">
+              Chart Settings
+            </h2>
             <Button
               variant="ghost"
               size="sm"
@@ -408,10 +541,12 @@ export default function ExpensesChartBlockComponent({
             <div className="p-6 space-y-8">
               {/* Chart Title */}
               <div className="space-y-3">
-                <Label className="text-sm font-medium text-foreground">Title</Label>
+                <Label className="text-sm font-medium text-foreground">
+                  Title
+                </Label>
                 <Input
                   value={previewData.title}
-                  onChange={(e) => updatePreviewData('title', e.target.value)}
+                  onChange={(e) => updatePreviewData("title", e.target.value)}
                   placeholder="Chart title"
                   className="h-9 text-sm border-border focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                 />
@@ -420,18 +555,25 @@ export default function ExpensesChartBlockComponent({
               {/* Series */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium text-foreground">Series</Label>
+                  <Label className="text-sm font-medium text-foreground">
+                    Series
+                  </Label>
                   <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
-                    {previewData.metrics.filter(m => m.enabled).length} of {previewData.metrics.length} selected
+                    {previewData.metrics.filter((m) => m.enabled).length} of{" "}
+                    {previewData.metrics.length} selected
                   </span>
                 </div>
 
                 <div className="space-y-4">
                   {previewData.metrics.map((metric) => (
-                    <div key={metric.id} className={`p-4 border rounded-lg transition-all ${metric.enabled
-                        ? 'border-border bg-card'
-                        : 'border-gray-100 bg-muted/50'
-                      }`}>
+                    <div
+                      key={metric.id}
+                      className={`p-4 border rounded-lg transition-all ${
+                        metric.enabled
+                          ? "border-border bg-card"
+                          : "border-gray-100 bg-muted/50"
+                      }`}
+                    >
                       {/* Metric Header */}
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center space-x-3">
@@ -439,20 +581,34 @@ export default function ExpensesChartBlockComponent({
                             <PopoverTrigger asChild>
                               <button
                                 className="w-6 h-6 rounded border border-border hover:border-gray-400 transition-colors"
-                                style={{ backgroundColor: metric.enabled ? metric.color : '#e5e7eb' }}
+                                style={{
+                                  backgroundColor: metric.enabled
+                                    ? metric.color
+                                    : "#e5e7eb",
+                                }}
                                 disabled={!metric.enabled}
                               />
                             </PopoverTrigger>
-                            <PopoverContent className="w-40 p-3 bg-popover border border-border shadow-lg" side="right" align="start" sideOffset={10}>
+                            <PopoverContent
+                              className="w-40 p-3 bg-popover border border-border shadow-lg"
+                              side="right"
+                              align="start"
+                              sideOffset={10}
+                            >
                               <div className="grid grid-cols-4 gap-1.5">
                                 {chartColors.map((color) => (
                                   <button
                                     key={color.value}
-                                    onClick={() => updateMetric(metric.id, { color: color.value })}
-                                    className={`w-7 h-7 rounded border transition-all hover:scale-105 ${metric.color === color.value
-                                        ? 'border-gray-900 ring-2 ring-amber-500'
-                                        : 'border-border'
-                                      }`}
+                                    onClick={() =>
+                                      updateMetric(metric.id, {
+                                        color: color.value,
+                                      })
+                                    }
+                                    className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
+                                      metric.color === color.value
+                                        ? "border-gray-900 ring-2 ring-amber-500"
+                                        : "border-border"
+                                    }`}
                                     style={{ backgroundColor: color.color }}
                                     title={color.label}
                                   />
@@ -462,22 +618,32 @@ export default function ExpensesChartBlockComponent({
                           </Popover>
                           <div>
                             <div className="text-sm font-medium text-foreground">
-                              {metric.id === 'expenses' ? 'Total Expenses' : 'Expenses % of Revenue'}
+                              {metric.id === "expenses"
+                                ? "Total Expenses"
+                                : "Expenses % of Revenue"}
                             </div>
-                            <div className="text-xs text-muted-foreground">Expense metric</div>
+                            <div className="text-xs text-muted-foreground">
+                              Expense metric
+                            </div>
                           </div>
                         </div>
                         {/* Custom iOS-style Toggle */}
                         <button
-                          onClick={() => updateMetric(metric.id, { enabled: !metric.enabled })}
-                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${metric.enabled
-                              ? 'bg-green-50 dark:bg-green-900/200'
-                              : 'bg-gray-400'
-                            }`}
+                          onClick={() =>
+                            updateMetric(metric.id, {
+                              enabled: !metric.enabled,
+                            })
+                          }
+                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${
+                            metric.enabled
+                              ? "bg-green-50 dark:bg-green-900/200"
+                              : "bg-gray-400"
+                          }`}
                         >
                           <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${metric.enabled ? 'translate-x-6' : 'translate-x-1'
-                              }`}
+                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                              metric.enabled ? "translate-x-6" : "translate-x-1"
+                            }`}
                           />
                         </button>
                       </div>
@@ -486,25 +652,34 @@ export default function ExpensesChartBlockComponent({
                       {metric.enabled && (
                         <div className="space-y-3">
                           <div className="flex items-center space-x-3">
-                            <Label className="text-xs text-muted-foreground uppercase tracking-wide w-16">Chart Type</Label>
+                            <Label className="text-xs text-muted-foreground uppercase tracking-wide w-16">
+                              Chart Type
+                            </Label>
                             <Select
                               value={metric.chartType}
-                              onValueChange={(value) => updateMetric(metric.id, { chartType: value as 'line' | 'bar' | 'area' })}
+                              onValueChange={(value) =>
+                                updateMetric(metric.id, {
+                                  chartType: value as "line" | "bar" | "area",
+                                })
+                              }
                             >
                               <SelectTrigger className="h-8 w-28 text-sm border-border">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent className="bg-popover border border-border shadow-lg">
                                 {chartTypeOptions.map((option) => {
-                                  const IconComponent = option.icon
+                                  const IconComponent = option.icon;
                                   return (
-                                    <SelectItem key={option.value} value={option.value}>
+                                    <SelectItem
+                                      key={option.value}
+                                      value={option.value}
+                                    >
                                       <div className="flex items-center space-x-2">
                                         <IconComponent className="w-3 h-3" />
                                         <span>{option.label}</span>
                                       </div>
                                     </SelectItem>
-                                  )
+                                  );
                                 })}
                               </SelectContent>
                             </Select>
@@ -520,17 +695,23 @@ export default function ExpensesChartBlockComponent({
 
               {/* Date Range */}
               <div className="space-y-4">
-                <Label className="text-sm font-medium text-foreground">Date Range</Label>
+                <Label className="text-sm font-medium text-foreground">
+                  Date Range
+                </Label>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">From</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">
+                      From
+                    </Label>
                     <Select
-                      value={previewData.dateRange.startMonth || ''}
-                      onValueChange={(value) => updatePreviewData('dateRange', {
-                        ...previewData.dateRange,
-                        startMonth: value
-                      })}
+                      value={previewData.dateRange.startMonth || ""}
+                      onValueChange={(value) =>
+                        updatePreviewData("dateRange", {
+                          ...previewData.dateRange,
+                          startMonth: value,
+                        })
+                      }
                     >
                       <SelectTrigger className="h-9 text-sm border-border bg-background focus:border-amber-500 focus:ring-1 focus:ring-amber-500">
                         <SelectValue placeholder="Start month" />
@@ -543,16 +724,18 @@ export default function ExpensesChartBlockComponent({
                             className="w-full px-2 py-1 text-xs border border-input bg-background rounded focus:outline-none focus:border-amber-500"
                             onChange={(e) => {
                               // Filter logic will be handled by the search
-                              const searchTerm = e.target.value.toLowerCase()
-                              const items = document.querySelectorAll('[data-month-item]')
-                              items.forEach(item => {
-                                const text = item.textContent?.toLowerCase() || ''
+                              const searchTerm = e.target.value.toLowerCase();
+                              const items =
+                                document.querySelectorAll("[data-month-item]");
+                              items.forEach((item) => {
+                                const text =
+                                  item.textContent?.toLowerCase() || "";
                                 if (text.includes(searchTerm)) {
-                                  (item as HTMLElement).style.display = 'block'
+                                  (item as HTMLElement).style.display = "block";
                                 } else {
-                                  (item as HTMLElement).style.display = 'none'
+                                  (item as HTMLElement).style.display = "none";
                                 }
-                              })
+                              });
                             }}
                           />
                         </div>
@@ -570,13 +753,17 @@ export default function ExpensesChartBlockComponent({
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">To</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">
+                      To
+                    </Label>
                     <Select
-                      value={previewData.dateRange.endMonth || ''}
-                      onValueChange={(value) => updatePreviewData('dateRange', {
-                        ...previewData.dateRange,
-                        endMonth: value
-                      })}
+                      value={previewData.dateRange.endMonth || ""}
+                      onValueChange={(value) =>
+                        updatePreviewData("dateRange", {
+                          ...previewData.dateRange,
+                          endMonth: value,
+                        })
+                      }
                     >
                       <SelectTrigger className="h-9 text-sm border-border bg-background focus:border-amber-500 focus:ring-1 focus:ring-amber-500">
                         <SelectValue placeholder="End month" />
@@ -589,16 +776,19 @@ export default function ExpensesChartBlockComponent({
                             className="w-full px-2 py-1 text-xs border border-input bg-background rounded focus:outline-none focus:border-amber-500"
                             onChange={(e) => {
                               // Filter logic will be handled by the search
-                              const searchTerm = e.target.value.toLowerCase()
-                              const items = document.querySelectorAll('[data-month-item-end]')
-                              items.forEach(item => {
-                                const text = item.textContent?.toLowerCase() || ''
+                              const searchTerm = e.target.value.toLowerCase();
+                              const items = document.querySelectorAll(
+                                "[data-month-item-end]"
+                              );
+                              items.forEach((item) => {
+                                const text =
+                                  item.textContent?.toLowerCase() || "";
                                 if (text.includes(searchTerm)) {
-                                  (item as HTMLElement).style.display = 'block'
+                                  (item as HTMLElement).style.display = "block";
                                 } else {
-                                  (item as HTMLElement).style.display = 'none'
+                                  (item as HTMLElement).style.display = "none";
                                 }
-                              })
+                              });
                             }}
                           />
                         </div>
@@ -621,14 +811,23 @@ export default function ExpensesChartBlockComponent({
                 {getAvailableMonths().length > 0 && (
                   <div className="space-y-2">
                     <div className="text-xs text-muted-foreground bg-muted px-3 py-2 rounded">
-                      📊 Data available: {getAvailableMonths()[0]!.label} — {getAvailableMonths()[getAvailableMonths().length - 1]!.label}
+                      📊 Data available: {getAvailableMonths()[0]!.label} —{" "}
+                      {
+                        getAvailableMonths()[getAvailableMonths().length - 1]!
+                          .label
+                      }
                     </div>
                     <div className="flex gap-2">
                       <button
-                        onClick={() => updatePreviewData('dateRange', {
-                          startMonth: getAvailableMonths()[0]!.value,
-                          endMonth: getAvailableMonths()[getAvailableMonths().length - 1]!.value
-                        })}
+                        onClick={() =>
+                          updatePreviewData("dateRange", {
+                            startMonth: getAvailableMonths()[0]!.value,
+                            endMonth:
+                              getAvailableMonths()[
+                                getAvailableMonths().length - 1
+                              ]!.value,
+                          })
+                        }
                         className="text-xs px-2 py-1 bg-amber-50 text-amber-600 rounded hover:bg-amber-100 transition-colors"
                       >
                         Full Range
@@ -636,25 +835,34 @@ export default function ExpensesChartBlockComponent({
                       <button
                         onClick={() => {
                           // Get the last 6 months of data, but ensure we don't include future data
-                          const currentDate = new Date()
-                          const currentYear = currentDate.getFullYear()
-                          const currentMonth = currentDate.getMonth() // 0-based
+                          const currentDate = new Date();
+                          const currentYear = currentDate.getFullYear();
+                          const currentMonth = currentDate.getMonth(); // 0-based
 
                           // Filter available months to only include data up to current month/year or earlier
-                          const pastMonths = getAvailableMonths().filter(month => {
-                            const monthDate = new Date(month!.year, month!.month - 1) // month is 1-based, convert to 0-based
-                            const currentDateObj = new Date(currentYear, currentMonth)
-                            return monthDate <= currentDateObj
-                          })
+                          const pastMonths = getAvailableMonths().filter(
+                            (month) => {
+                              const monthDate = new Date(
+                                month!.year,
+                                month!.month - 1
+                              ); // month is 1-based, convert to 0-based
+                              const currentDateObj = new Date(
+                                currentYear,
+                                currentMonth
+                              );
+                              return monthDate <= currentDateObj;
+                            }
+                          );
 
                           // Take the last 6 months from the filtered past data
-                          const lastSixMonths = pastMonths.slice(-6)
+                          const lastSixMonths = pastMonths.slice(-6);
 
                           if (lastSixMonths.length > 0) {
-                            updatePreviewData('dateRange', {
+                            updatePreviewData("dateRange", {
                               startMonth: lastSixMonths[0]!.value,
-                              endMonth: lastSixMonths[lastSixMonths.length - 1]!.value
-                            })
+                              endMonth:
+                                lastSixMonths[lastSixMonths.length - 1]!.value,
+                            });
                           }
                         }}
                         className="text-xs px-2 py-1 bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 rounded hover:bg-green-100 transition-colors"
@@ -670,53 +878,82 @@ export default function ExpensesChartBlockComponent({
 
               {/* Chart Options */}
               <div className="space-y-4">
-                <Label className="text-sm font-medium text-foreground">Display Options</Label>
+                <Label className="text-sm font-medium text-foreground">
+                  Display Options
+                </Label>
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Legend</span>
+                    <span className="text-sm text-muted-foreground">
+                      Legend
+                    </span>
                     <button
-                      onClick={() => updatePreviewData('showLegend', !previewData.showLegend)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${previewData.showLegend
-                          ? 'bg-green-50 dark:bg-green-900/200'
-                          : 'bg-gray-400'
-                        }`}
+                      onClick={() =>
+                        updatePreviewData("showLegend", !previewData.showLegend)
+                      }
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${
+                        previewData.showLegend
+                          ? "bg-green-50 dark:bg-green-900/200"
+                          : "bg-gray-400"
+                      }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${previewData.showLegend ? 'translate-x-6' : 'translate-x-1'
-                          }`}
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                          previewData.showLegend
+                            ? "translate-x-6"
+                            : "translate-x-1"
+                        }`}
                       />
                     </button>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Grid lines</span>
+                    <span className="text-sm text-muted-foreground">
+                      Grid lines
+                    </span>
                     <button
-                      onClick={() => updatePreviewData('showGrid', !previewData.showGrid)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${previewData.showGrid
-                          ? 'bg-green-50 dark:bg-green-900/200'
-                          : 'bg-gray-400'
-                        }`}
+                      onClick={() =>
+                        updatePreviewData("showGrid", !previewData.showGrid)
+                      }
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${
+                        previewData.showGrid
+                          ? "bg-green-50 dark:bg-green-900/200"
+                          : "bg-gray-400"
+                      }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${previewData.showGrid ? 'translate-x-6' : 'translate-x-1'
-                          }`}
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                          previewData.showGrid
+                            ? "translate-x-6"
+                            : "translate-x-1"
+                        }`}
                       />
                     </button>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Summary cards</span>
+                    <span className="text-sm text-muted-foreground">
+                      Summary cards
+                    </span>
                     <button
-                      onClick={() => updatePreviewData('showSummary', !previewData.showSummary)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${previewData.showSummary
-                          ? 'bg-green-50 dark:bg-green-900/200'
-                          : 'bg-gray-400'
-                        }`}
+                      onClick={() =>
+                        updatePreviewData(
+                          "showSummary",
+                          !previewData.showSummary
+                        )
+                      }
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${
+                        previewData.showSummary
+                          ? "bg-green-50 dark:bg-green-900/200"
+                          : "bg-gray-400"
+                      }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${previewData.showSummary ? 'translate-x-6' : 'translate-x-1'
-                          }`}
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                          previewData.showSummary
+                            ? "translate-x-6"
+                            : "translate-x-1"
+                        }`}
                       />
                     </button>
                   </div>
@@ -744,43 +981,45 @@ export default function ExpensesChartBlockComponent({
             </div>
           </div>
         </div>
-      </>
-    )
-
-    return createPortal(sidebarContent, document.body)
-  }
+      </>,
+      document.body
+    );
+  };
 
   const getPreviewChartConfig = () => {
-    const enabledMetrics = previewData.metrics.filter(m => m.enabled).map(m => m.id)
+    const enabledMetrics = previewData.metrics
+      .filter((m) => m.enabled)
+      .map((m) => m.id);
     const metricsConfig = previewData.metrics.reduce((acc, metric) => {
       acc[metric.id] = {
         chartType: metric.chartType,
-        color: metric.color
-      }
-      return acc
-    }, {} as Record<string, { chartType: 'line' | 'bar' | 'area'; color: string }>)
+        color: metric.color,
+      };
+      return acc;
+    }, {} as Record<string, { chartType: "line" | "bar" | "area"; color: string }>);
 
     return {
-      chartType: previewData.metrics[0]?.chartType || 'line',
+      chartType: previewData.metrics[0]?.chartType || "line",
       showLegend: previewData.showLegend,
       showGrid: previewData.showGrid,
       showSummary: previewData.showSummary,
       metricsToShow: enabledMetrics,
       dateRange: previewData.dateRange,
-      metricsConfig: metricsConfig
-    }
-  }
+      metricsConfig: metricsConfig,
+    };
+  };
 
   const blockContainerClass = `
     relative group rounded-lg transition-all duration-200 border-2 p-4
-    ${isSelected
-      ? 'border-amber-300 bg-amber-50 shadow-md'
-      : 'border-transparent hover:border-amber-200 hover:bg-amber-50/50'
+    ${
+      isSelected
+        ? "border-amber-300 bg-amber-50 shadow-md"
+        : "border-transparent hover:border-amber-200 hover:bg-amber-50/50"
     }
-    ${isDragging ? 'opacity-50' : ''}
-  `
+    ${isDragging ? "opacity-50" : ""}
+  `;
 
-  const availableMonths = getAvailableMonths()
+  const availableMonths = getAvailableMonths();
 
   // Extract expense data from financial statements
   const expenseData = React.useMemo(() => {
@@ -788,11 +1027,11 @@ export default function ExpensesChartBlockComponent({
 
     const data: Array<{
       period: string;
-      'Operating Expenses': number;
-      'Sales Expenses': number;
-      'Admin Expenses': number;
-      'Marketing Expenses': number;
-      'Other Expenses': number;
+      "Operating Expenses": number;
+      "Sales Expenses": number;
+      "Admin Expenses": number;
+      "Marketing Expenses": number;
+      "Other Expenses": number;
       total: number;
     }> = [];
     const statements = financialData.incomeStatement;
@@ -800,7 +1039,7 @@ export default function ExpensesChartBlockComponent({
     // Get the last 12 months or available periods
     const periods = Object.keys(statements).slice(-12);
 
-    periods.forEach(period => {
+    periods.forEach((period) => {
       const statement = statements[period];
       if (statement) {
         // Extract expense categories
@@ -811,13 +1050,21 @@ export default function ExpensesChartBlockComponent({
         const otherExpenses = statement.otherExpenses || 0;
 
         data.push({
-          period: new Date(period).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
-          'Operating Expenses': operatingExpenses,
-          'Sales Expenses': salesExpenses,
-          'Admin Expenses': adminExpenses,
-          'Marketing Expenses': marketingExpenses,
-          'Other Expenses': otherExpenses,
-          total: operatingExpenses + salesExpenses + adminExpenses + marketingExpenses + otherExpenses
+          period: new Date(period).toLocaleDateString("en-US", {
+            month: "short",
+            year: "numeric",
+          }),
+          "Operating Expenses": operatingExpenses,
+          "Sales Expenses": salesExpenses,
+          "Admin Expenses": adminExpenses,
+          "Marketing Expenses": marketingExpenses,
+          "Other Expenses": otherExpenses,
+          total:
+            operatingExpenses +
+            salesExpenses +
+            adminExpenses +
+            marketingExpenses +
+            otherExpenses,
         });
       }
     });
@@ -826,9 +1073,9 @@ export default function ExpensesChartBlockComponent({
   }, [financialData]);
 
   const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(value);
@@ -846,7 +1093,13 @@ export default function ExpensesChartBlockComponent({
           ))}
           <div className="border-t pt-1 mt-1">
             <p className="font-semibold text-foreground">
-              Total: {formatCurrency(payload.reduce((sum: number, entry: any) => sum + entry.value, 0))}
+              Total:{" "}
+              {formatCurrency(
+                payload.reduce(
+                  (sum: number, entry: any) => sum + entry.value,
+                  0
+                )
+              )}
             </p>
           </div>
         </div>
@@ -874,13 +1127,19 @@ export default function ExpensesChartBlockComponent({
       case "expenses":
         return data
           .filter((item) => item.account_type === "Expense")
-          .reduce((sum, item) => sum + Math.abs(parseFloat(item.balance || 0)), 0);
+          .reduce(
+            (sum, item) => sum + Math.abs(parseFloat(item.balance || 0)),
+            0
+          );
 
       case "expensesPercentage":
         const expenses = extractMetricValue(data, "expenses");
         const revenue = data
           .filter((item) => item.account_type === "Income")
-          .reduce((sum, item) => sum + Math.abs(parseFloat(item.balance || 0)), 0);
+          .reduce(
+            (sum, item) => sum + Math.abs(parseFloat(item.balance || 0)),
+            0
+          );
         return revenue > 0 ? (expenses / revenue) * 100 : 0;
 
       default:
@@ -892,10 +1151,17 @@ export default function ExpensesChartBlockComponent({
     if (!financialData) {
       return {
         id: metricId,
-        label: metricId === "expenses" ? "Total Expenses" : "Expenses % of Revenue",
-        chartType: (standaloneChartConfig?.metricsConfig?.[metricId]?.chartType || standaloneChartConfig?.chartType || "line") as "line" | "bar" | "area",
+        label:
+          metricId === "expenses" ? "Total Expenses" : "Expenses % of Revenue",
+        chartType: (standaloneChartConfig?.metricsConfig?.[metricId]
+          ?.chartType ||
+          standaloneChartConfig?.chartType ||
+          "line") as "line" | "bar" | "area",
         data: [],
-        color: standaloneChartConfig?.metricsConfig?.[metricId]?.color || standaloneChartConfig?.chartColor || getMetricColor(metricId),
+        color:
+          standaloneChartConfig?.metricsConfig?.[metricId]?.color ||
+          standaloneChartConfig?.chartColor ||
+          getMetricColor(metricId),
         currencyCode: "USD",
       };
     }
@@ -907,7 +1173,20 @@ export default function ExpensesChartBlockComponent({
       })
       .map((key) => {
         const [monthName, year] = key.split("-");
-        const monthNames = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+        const monthNames = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
         const monthIndex = monthNames.indexOf(monthName.toLowerCase());
 
         if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
@@ -935,7 +1214,10 @@ export default function ExpensesChartBlockComponent({
           value: value,
           month: period.monthNumber,
           year: period.yearNumber,
-          shortDate: `${period.date.toLocaleDateString("en-US", { month: "short", year: "numeric" })}`,
+          shortDate: `${period.date.toLocaleDateString("en-US", {
+            month: "short",
+            year: "numeric",
+          })}`,
           isYearly: false,
         };
       })
@@ -943,24 +1225,42 @@ export default function ExpensesChartBlockComponent({
 
     return {
       id: metricId,
-      label: metricId === "expenses" ? "Total Expenses" : "Expenses % of Revenue",
-      chartType: (standaloneChartConfig?.metricsConfig?.[metricId]?.chartType || standaloneChartConfig?.chartType || "line") as "line" | "bar" | "area",
+      label:
+        metricId === "expenses" ? "Total Expenses" : "Expenses % of Revenue",
+      chartType: (standaloneChartConfig?.metricsConfig?.[metricId]?.chartType ||
+        standaloneChartConfig?.chartType ||
+        "line") as "line" | "bar" | "area",
       data: dataPoints,
-      color: standaloneChartConfig?.metricsConfig?.[metricId]?.color || standaloneChartConfig?.chartColor || getMetricColor(metricId),
+      color:
+        standaloneChartConfig?.metricsConfig?.[metricId]?.color ||
+        standaloneChartConfig?.chartColor ||
+        getMetricColor(metricId),
       currencyCode: "USD",
     };
   };
 
   const standaloneChartData = useMemo(() => {
-    if (mode !== 'standalone') return [];
-    const metricsToShow = standaloneChartConfig?.metricsToShow || ["expenses", "expensesPercentage"];
-    return metricsToShow.map((metricId) => generateStandaloneMetricData(metricId));
+    if (mode !== "standalone") return [];
+    const metricsToShow = standaloneChartConfig?.metricsToShow || [
+      "expenses",
+      "expensesPercentage",
+    ];
+    return metricsToShow.map((metricId) =>
+      generateStandaloneMetricData(metricId)
+    );
   }, [mode, financialData, standaloneChartConfig]);
 
   const standaloneSummaryStats = useMemo(() => {
-    if (mode !== 'standalone' || !standaloneChartData.length || !standaloneChartData[0].data.length) return null;
+    if (
+      mode !== "standalone" ||
+      !standaloneChartData.length ||
+      !standaloneChartData[0].data.length
+    )
+      return null;
 
-    const allValues = standaloneChartData[0].data.map((point: any) => point.value);
+    const allValues = standaloneChartData[0].data.map(
+      (point: any) => point.value
+    );
     const total = allValues.reduce((sum: number, val: number) => sum + val, 0);
     const average = total / allValues.length;
     const max = Math.max(...allValues);
@@ -968,7 +1268,8 @@ export default function ExpensesChartBlockComponent({
 
     const firstValue = allValues[0];
     const lastValue = allValues[allValues.length - 1];
-    const growthRate = firstValue > 0 ? ((lastValue - firstValue) / firstValue) * 100 : 0;
+    const growthRate =
+      firstValue > 0 ? ((lastValue - firstValue) / firstValue) * 100 : 0;
 
     return {
       total: formatCurrency(total),
@@ -981,7 +1282,7 @@ export default function ExpensesChartBlockComponent({
   }, [mode, standaloneChartData]);
 
   // Render standalone mode - use ExpensesChartSection for consistent UI
-  if (mode === 'standalone') {
+  if (mode === "standalone") {
     if (!financialData) {
       return (
         <div className="h-full flex items-center justify-center p-6">
@@ -995,8 +1296,11 @@ export default function ExpensesChartBlockComponent({
         <ExpensesChartSection
           mode="standalone"
           data={financialData}
-          title={standaloneTitle || 'Expenses Analysis'}
-          description={standaloneDescription || 'Operating expenses trends across the selected time period'}
+          title={standaloneTitle || "Expenses Analysis"}
+          description={
+            standaloneDescription ||
+            "Operating expenses trends across the selected time period"
+          }
           chartConfig={standaloneChartConfig}
         />
       </div>
@@ -1019,5 +1323,5 @@ export default function ExpensesChartBlockComponent({
       {/* Right Sidebar Edit Panel */}
       {renderSidebar()}
     </>
-  )
-} 
+  );
+}

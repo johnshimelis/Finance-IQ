@@ -1,4 +1,6 @@
 import React from "react";
+import { useDrawerPortal } from "@/app/components/portal/DrawerPortalHost";
+import { createPortal } from "react-dom";
 import { useBoardFinanceContext } from "./BoardFinanceContext";
 import { DEMO_DATA_CONTRACTS, getDemoDataForElement } from "../demoData";
 
@@ -20,6 +22,7 @@ interface BoardElement {
 // Import dashboard-specific components that display data across the entire time period
 import {
   DashboardRevenueChart,
+  DashboardRevenueAnalysis,
   DashboardCOGSChart,
   DashboardExpensesChart,
   DashboardIncomeStatement,
@@ -78,6 +81,13 @@ import ColumnWrapperComponent from "@/app/finance-report/components/blocks/Colum
 import PageBreakBlockComponent from "@/app/finance-report/components/blocks/PageBreakBlockComponent";
 import IndividualMetricBlockComponent from "@/app/finance-report/components/blocks/IndividualMetricBlockComponent";
 import GroupedMetricsBlockComponent from "@/app/finance-report/components/blocks/GroupedMetricsBlockComponent";
+import TopRevenueAccounts from "@/app/components/analytics/TopRevenueAccounts";
+import TopExpenseAccounts from "@/app/components/analytics/TopExpenseAccounts";
+import TopAccountsEditDrawer from "@/app/finance-report/components/blocks/TopAccountsEditDrawer";
+import {
+  processRevenueMix,
+  processExpenseMix,
+} from "@/app/components/blocks/sections/utils/revenueAnalysisUtils";
 
 // Import types
 import {
@@ -112,12 +122,14 @@ import {
 } from "@/app/finance-report/types/blocks";
 
 // Import the real FinanceDataProvider to use with our mock data
-import { FinanceDataProvider } from "@/app/finance-report/contexts/FinanceDataContext";
+import DashboardTopAccountsEditDrawer from "./DashboardTopAccountsEditDrawer";
 
 interface BoardBlockRendererProps {
   element: BoardElement;
   onUpdate?: (element: BoardElement) => void;
   onDelete?: (elementId: string) => void;
+  isEditSidebarOpen?: boolean;
+  onEditSidebarChange?: (isOpen: boolean) => void;
 }
 
 // Default functions for board context
@@ -128,14 +140,40 @@ export default function BoardBlockRenderer({
   element,
   onUpdate,
   onDelete,
+  isEditSidebarOpen = false,
+  onEditSidebarChange,
 }: BoardBlockRendererProps) {
+  const drawerPortal = useDrawerPortal();
   const {
     financialData,
+    rawFinancialData,
     selectedPeriod,
     reportData,
     onContentChange,
     accountsData,
   } = useBoardFinanceContext();
+  const [openTopAccountsEditId, setOpenTopAccountsEditId] = React.useState<
+    string | null
+  >(null);
+
+  // Listen for custom edit events from board.tsx hover controls for Top Accounts blocks
+  React.useEffect(() => {
+    if (
+      element.type !== "topRevenueAccounts" &&
+      element.type !== "topExpenseAccounts"
+    ) {
+      return;
+    }
+    const handler = (e: any) => {
+      const targetId = e?.detail?.elementId;
+      if (targetId === element.id) {
+        setOpenTopAccountsEditId(element.id);
+      }
+    };
+    window.addEventListener("open-top-accounts-edit", handler as any);
+    return () =>
+      window.removeEventListener("open-top-accounts-edit", handler as any);
+  }, [element.id, element.type]);
 
   // Render sparkline function - defined at the top for reuse across all cases
   const renderSparkline = (values: number[] = []) => {
@@ -169,6 +207,9 @@ export default function BoardBlockRenderer({
     );
   };
 
+  // Wrapper to provide FinanceDataContext for report drawer in dashboard
+  // DashboardTopAccountsEditDrawer is imported (bridges BoardFinanceContext)
+
   // Convert board element to appropriate block type
   const createBlockFromElement = (element: BoardElement) => {
     const baseBlock = {
@@ -200,12 +241,12 @@ export default function BoardBlockRenderer({
           individualMetricDemo &&
           individualMetricDemo.metricTypes &&
           individualMetricDemo.metricTypes[
-          metricType as keyof typeof individualMetricDemo.metricTypes
+            metricType as keyof typeof individualMetricDemo.metricTypes
           ]
         ) {
           metricData =
             individualMetricDemo.metricTypes[
-            metricType as keyof typeof individualMetricDemo.metricTypes
+              metricType as keyof typeof individualMetricDemo.metricTypes
             ];
         } else {
           // Provide fallback data if demo data is not available
@@ -250,7 +291,8 @@ export default function BoardBlockRenderer({
           ...baseBlock,
           title: element.title || "Monthly Performance",
           description:
-            element.description || "Monthly breakdown of revenue, net income, and profitability metrics",
+            element.description ||
+            "Monthly breakdown of revenue, net income, and profitability metrics",
         } as any;
 
       case "quarterlyTable":
@@ -264,7 +306,9 @@ export default function BoardBlockRenderer({
         return {
           ...baseBlock,
           title: element.title || "KPI Results",
-          description: element.description || "Comprehensive KPI metrics with sparklines and trends",
+          description:
+            element.description ||
+            "Comprehensive KPI metrics with sparklines and trends",
         } as any;
 
       case "textBlock":
@@ -326,11 +370,36 @@ export default function BoardBlockRenderer({
     // Create wrapper functions that convert block types to BoardElement for the board context
     const wrapOnUpdate = (updatedBlock: any) => {
       if (onUpdate) {
+        // For Top Accounts blocks, persist config fields at the element root
+        const isTopAccounts =
+          element.type === "topRevenueAccounts" ||
+          element.type === "topExpenseAccounts";
+
+        const rootConfig = isTopAccounts
+          ? {
+              periodKey:
+                updatedBlock.periodKey ??
+                (element as any).periodKey ??
+                undefined,
+              comparisonPeriodKey:
+                updatedBlock.comparisonPeriodKey ??
+                (element as any).comparisonPeriodKey ??
+                undefined,
+              listMode:
+                updatedBlock.listMode ?? (element as any).listMode ?? undefined,
+              dimensionType:
+                updatedBlock.dimensionType ??
+                (element as any).dimensionType ??
+                undefined,
+            }
+          : {};
+
         const updatedElement: BoardElement = {
           ...element,
-          // Update element properties based on the updated block
-          title: updatedBlock.title || element.title,
-          description: updatedBlock.description || element.description,
+          ...rootConfig,
+          // Update general element fields
+          title: updatedBlock.title ?? element.title,
+          description: updatedBlock.description ?? element.description,
           data: { ...element.data, ...updatedBlock },
         };
         onUpdate(updatedElement);
@@ -384,12 +453,11 @@ export default function BoardBlockRenderer({
               !contextFinancialData ||
               Object.keys(contextFinancialData).length === 0
             ) {
-
               // Use demo data as fallback
               const metricType = element.data?.metricType || "revenue";
               const demoData =
                 DEMO_DATA_CONTRACTS.individualMetric?.metricTypes?.[
-                metricType as keyof typeof DEMO_DATA_CONTRACTS.individualMetric.metricTypes
+                  metricType as keyof typeof DEMO_DATA_CONTRACTS.individualMetric.metricTypes
                 ];
 
               if (demoData) {
@@ -466,7 +534,6 @@ export default function BoardBlockRenderer({
                 return 0;
               }
             });
-
 
             // Calculate total value and build sparkline
             periods.forEach((period, index) => {
@@ -812,14 +879,14 @@ export default function BoardBlockRenderer({
             const delta =
               previousValue > 0
                 ? {
-                  value: `${(
-                    ((currentValue - previousValue) / previousValue) *
-                    100
-                  ).toFixed(1)}%`,
-                  direction: currentValue >= previousValue ? "up" : "down",
-                  tone:
-                    currentValue >= previousValue ? "positive" : "negative",
-                }
+                    value: `${(
+                      ((currentValue - previousValue) / previousValue) *
+                      100
+                    ).toFixed(1)}%`,
+                    direction: currentValue >= previousValue ? "up" : "down",
+                    tone:
+                      currentValue >= previousValue ? "positive" : "negative",
+                  }
                 : null;
 
             // Determine format based on metric type
@@ -1075,11 +1142,11 @@ export default function BoardBlockRenderer({
                   <span
                     className={`dashboard-text-trend inline-flex items-center gap-1 ${
                       metricData.delta.tone === "negative"
-                      ? "text-red-600 dark:text-red-400"
-                      : metricData.delta.tone === "neutral"
+                        ? "text-red-600 dark:text-red-400"
+                        : metricData.delta.tone === "neutral"
                         ? "text-muted-foreground"
                         : "text-green-600 dark:text-green-400"
-                      }`}
+                    }`}
                   >
                     <span className="flex-shrink-0">
                       {metricData.delta.direction === "down" ? "↓" : "↑"}
@@ -1406,7 +1473,7 @@ export default function BoardBlockRenderer({
                             periodValue =
                               periodValue > 0
                                 ? periodValue /
-                                Math.abs(parseFloat(item.balance || "0") || 0)
+                                  Math.abs(parseFloat(item.balance || "0") || 0)
                                 : 0;
                           }
                           break;
@@ -1427,7 +1494,7 @@ export default function BoardBlockRenderer({
                             periodValue =
                               periodValue > 0
                                 ? periodValue /
-                                Math.abs(parseFloat(item.balance || "0") || 0)
+                                  Math.abs(parseFloat(item.balance || "0") || 0)
                                 : 0;
                           }
                           break;
@@ -1442,10 +1509,10 @@ export default function BoardBlockRenderer({
                               periodValue =
                                 periodValue > 0
                                   ? (periodValue /
-                                    Math.abs(
-                                      parseFloat(item.balance || "0") || 0
-                                    )) *
-                                  100
+                                      Math.abs(
+                                        parseFloat(item.balance || "0") || 0
+                                      )) *
+                                    100
                                   : 0;
                             }
                           } else if (
@@ -1455,10 +1522,10 @@ export default function BoardBlockRenderer({
                             periodValue =
                               periodValue > 0
                                 ? (periodValue /
-                                  Math.abs(
-                                    parseFloat(item.balance || "0") || 0
-                                  )) *
-                                100
+                                    Math.abs(
+                                      parseFloat(item.balance || "0") || 0
+                                    )) *
+                                  100
                                 : 0;
                           }
                           break;
@@ -1493,7 +1560,7 @@ export default function BoardBlockRenderer({
                 trend = changePercent >= 0 ? "up" : "down";
                 change = `${
                   changePercent >= 0 ? "+" : ""
-                  }${changePercent.toFixed(1)}%`;
+                }${changePercent.toFixed(1)}%`;
               }
 
               // Format value based on metric type
@@ -1673,11 +1740,11 @@ export default function BoardBlockRenderer({
                           if (onUpdate) {
                             const currentMetrics = element.data
                               ?.metricsToShow || [
-                                "revenue",
-                                "profit",
-                                "cash",
-                                "assets",
-                              ];
+                              "revenue",
+                              "profit",
+                              "cash",
+                              "assets",
+                            ];
                             let newMetrics;
                             if (e.target.checked) {
                               newMetrics = [...currentMetrics, metric];
@@ -1771,18 +1838,18 @@ export default function BoardBlockRenderer({
                     <span
                       className={`dashboard-text-trend inline-flex items-center gap-1 ${
                         metric.trend === "up"
-                        ? "text-green-600 dark:text-green-400"
-                        : metric.trend === "down"
+                          ? "text-green-600 dark:text-green-400"
+                          : metric.trend === "down"
                           ? "text-red-600 dark:text-red-400"
                           : "text-muted-foreground"
-                        }`}
+                      }`}
                     >
                       <span className="flex-shrink-0">
                         {metric.trend === "up"
                           ? "↑"
                           : metric.trend === "down"
-                            ? "↓"
-                            : "→"}
+                          ? "↓"
+                          : "→"}
                         {metric.change}
                       </span>
                     </span>
@@ -1806,7 +1873,7 @@ export default function BoardBlockRenderer({
                                 ((value - Math.min(...metric.sparkline)) /
                                   (Math.max(...metric.sparkline) -
                                     Math.min(...metric.sparkline) || 1)) *
-                                16;
+                                  16;
                               return `${i === 0 ? "M" : "L"}${x},${y}`;
                             })
                             .join(" ")}
@@ -1827,9 +1894,9 @@ export default function BoardBlockRenderer({
               <div className="leading-relaxed text-truncate-multiline-3">
                 {`Displaying ${metrics.length} key financial metrics across ${
                   groupedContextFinancialData
-                  ? Object.keys(groupedContextFinancialData).length
-                  : 0
-                  } periods. `}
+                    ? Object.keys(groupedContextFinancialData).length
+                    : 0
+                } periods. `}
                 {metrics.some((m) => m.trend === "up") &&
                   "Most metrics show positive trends. "}
                 {metrics.some((m) => m.trend === "down") &&
@@ -1906,52 +1973,158 @@ export default function BoardBlockRenderer({
 
       case "revenueChart":
         // For board view, render the revenue chart in standalone mode
-        const revenueChartBlock = block as RevenueChartBlock;
+        const revenueChartBlock = {
+          ...(block as RevenueChartBlock),
+          title:
+            element.title ||
+            (block as RevenueChartBlock).title ||
+            "Revenue Chart",
+          description:
+            element.description ||
+            (block as RevenueChartBlock).description ||
+            "Revenue growth trends across the selected time period",
+          chartConfig:
+            element.data?.chartConfig ||
+            (block as RevenueChartBlock).chartConfig ||
+            {},
+        } as RevenueChartBlock;
         return (
           <RevenueChartBlockComponent
             mode="standalone"
             financialData={financialData}
-            title={revenueChartBlock.title || "Revenue Chart"}
-            description={
-              revenueChartBlock.description ||
-              "Revenue growth trends across the selected time period"
-            }
+            title={revenueChartBlock.title}
+            description={revenueChartBlock.description}
             chartConfig={revenueChartBlock.chartConfig}
             loggedIn={true}
+            isEditSidebarOpen={isEditSidebarOpen}
+            onEditSidebarChange={onEditSidebarChange}
+            block={revenueChartBlock}
+            onUpdate={(updatedBlock) => {
+              if (onUpdate) {
+                const updatedElement = {
+                  ...element,
+                  title: updatedBlock.title,
+                  description: updatedBlock.description,
+                  data: {
+                    ...element.data,
+                    chartConfig: updatedBlock.chartConfig,
+                  },
+                };
+                onUpdate(updatedElement);
+              }
+            }}
+            permissions={{
+              canEdit: true,
+              canView: true,
+              canDelete: true,
+              canShare: true,
+              canDownload: true,
+              canManageSettings: true,
+            }}
           />
         );
 
       case "cogsChart":
         // For board view, render the COGS chart in standalone mode
-        const cogsChartBlock = block as COGSChartBlock;
+        const cogsChartBlock = {
+          ...(block as COGSChartBlock),
+          title:
+            element.title || (block as COGSChartBlock).title || "COGS Chart",
+          description:
+            element.description ||
+            (block as COGSChartBlock).description ||
+            "Cost of goods sold trends and analysis across the selected time period",
+          chartConfig:
+            element.data?.chartConfig ||
+            (block as COGSChartBlock).chartConfig ||
+            {},
+        } as COGSChartBlock;
         return (
           <COGSChartBlockComponent
             mode="standalone"
             financialData={financialData}
-            title={cogsChartBlock.title || "COGS Chart"}
-            description={
-              cogsChartBlock.description ||
-              "Cost of goods sold trends and analysis across the selected time period"
-            }
+            title={cogsChartBlock.title}
+            description={cogsChartBlock.description}
             chartConfig={cogsChartBlock.chartConfig}
             loggedIn={true}
+            isEditSidebarOpen={isEditSidebarOpen}
+            onEditSidebarChange={onEditSidebarChange}
+            block={cogsChartBlock}
+            onUpdate={(updatedBlock) => {
+              if (onUpdate) {
+                const updatedElement = {
+                  ...element,
+                  title: updatedBlock.title,
+                  description: updatedBlock.description,
+                  data: {
+                    ...element.data,
+                    chartConfig: updatedBlock.chartConfig,
+                  },
+                };
+                onUpdate(updatedElement);
+              }
+            }}
+            permissions={{
+              canEdit: true,
+              canView: true,
+              canDelete: true,
+              canShare: true,
+              canDownload: true,
+              canManageSettings: true,
+            }}
           />
         );
 
       case "expensesChart":
         // For board view, render the expenses chart in standalone mode
-        const expensesChartBlock = block as ExpensesChartBlock;
+        const expensesChartBlock = {
+          ...(block as ExpensesChartBlock),
+          title:
+            element.title ||
+            (block as ExpensesChartBlock).title ||
+            "Expenses Chart",
+          description:
+            element.description ||
+            (block as ExpensesChartBlock).description ||
+            "Operating expenses trends and analysis across the selected time period",
+          chartConfig:
+            element.data?.chartConfig ||
+            (block as ExpensesChartBlock).chartConfig ||
+            {},
+        } as ExpensesChartBlock;
         return (
           <ExpensesChartBlockComponent
             mode="standalone"
             financialData={financialData}
-            title={expensesChartBlock.title || "Expenses Chart"}
-            description={
-              expensesChartBlock.description ||
-              "Operating expenses trends and analysis across the selected time period"
-            }
+            title={expensesChartBlock.title}
+            description={expensesChartBlock.description}
             chartConfig={expensesChartBlock.chartConfig}
             loggedIn={true}
+            isEditSidebarOpen={isEditSidebarOpen}
+            onEditSidebarChange={onEditSidebarChange}
+            block={expensesChartBlock}
+            onUpdate={(updatedBlock) => {
+              if (onUpdate) {
+                const updatedElement = {
+                  ...element,
+                  title: updatedBlock.title,
+                  description: updatedBlock.description,
+                  data: {
+                    ...element.data,
+                    chartConfig: updatedBlock.chartConfig,
+                  },
+                };
+                onUpdate(updatedElement);
+              }
+            }}
+            permissions={{
+              canEdit: true,
+              canView: true,
+              canDelete: true,
+              canShare: true,
+              canDownload: true,
+              canManageSettings: true,
+            }}
           />
         );
 
@@ -1965,6 +2138,384 @@ export default function BoardBlockRenderer({
             chartConfig={glAccountChartBlock.chartConfig}
           />
         );
+
+      case "revenueAnalysis": {
+        // Prefer fields saved on the element; fall back to element.data
+        const getField = (key: string) =>
+          (element as any)[key] ?? (element as any).data?.[key];
+        const title = (element as any).title || "Revenue Analysis";
+        const description = (element as any).description;
+        const chartTitle = getField("chartTitle") || "Last 6 months vs Budget";
+        const listTitle =
+          getField("listTitle") || "Revenue Mix - Top 10 Accounts";
+        const monthsToShow = Number(getField("monthsToShow")) || 6;
+        const maxListItems = Number(getField("maxListItems")) || 10;
+        const listViewMode = getField("listViewMode");
+        const chartViewMode = getField("chartViewMode");
+
+        return (
+          <DashboardRevenueAnalysis
+            block={element as any}
+            title={title}
+            description={description}
+            config={{
+              chartTitle,
+              listTitle,
+              maxListItems,
+              monthsToShow,
+              listViewMode,
+              chartViewMode,
+            }}
+            onUpdate={onUpdate}
+          />
+        );
+      }
+
+      case "topRevenueAccounts": {
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        // Calculate periodKeys from rawFinancialData (all periods, not filtered)
+        const availablePeriodKeys = React.useMemo(() => {
+          const dataToUse = rawFinancialData || financialData;
+          if (!dataToUse) return [] as string[];
+          return Object.keys(dataToUse)
+            .filter((k) => /-\d{4}$/.test(k))
+            .sort((a, b) => toDate(a).getTime() - toDate(b).getTime())
+            .reverse();
+        }, [rawFinancialData, financialData]);
+        const currentPeriod =
+          (element as any).periodKey ||
+          availablePeriodKeys[availablePeriodKeys.length - 1];
+        const comparisonPeriod = (element as any).comparisonPeriodKey || null;
+        const listMode = (element as any).listMode || "top";
+        const dimensionType = (element as any).dimensionType || "accounts";
+        const maxItems = (element as any).maxItems || 10;
+
+        const mix = React.useMemo(() => {
+          if (!currentPeriod || !financialData) return [] as any[];
+          return processRevenueMix(
+            { periodData: financialData as any, currentPeriod },
+            undefined, // No maxItems here, we want all for sorting
+            dimensionType as any
+          );
+        }, [financialData, currentPeriod, dimensionType]);
+
+        // Build delta map if comparison requested
+        const deltaMap = React.useMemo(() => {
+          if (!comparisonPeriod || !financialData)
+            return new Map<string, number>();
+          const cmp = processRevenueMix(
+            {
+              periodData: financialData as any,
+              currentPeriod: comparisonPeriod,
+            },
+            undefined, // No maxItems here
+            dimensionType as any
+          );
+          const map = new Map<string, number>();
+          cmp.forEach((i) => {
+            map.set(i.accountName || i.name, i.value);
+          });
+          return map;
+        }, [comparisonPeriod, financialData, dimensionType]);
+
+        const mixMap = new Map<string, number>();
+        mix.forEach((i) => mixMap.set(i.accountName || i.name, i.value));
+        const periodEntries: any[] =
+          (financialData as any)?.[currentPeriod || ""] || [];
+        const fieldMap: Record<string, string[]> = {
+          accounts: ["account_name", "name"],
+          subsidiaries: ["subsidiary_name"],
+          locations: ["location_name"],
+          departments: ["department_name"],
+          classes: ["class_name"],
+        };
+        const fields = fieldMap[dimensionType] || fieldMap.accounts;
+        const pickName = (e: any) => {
+          for (const f of fields) {
+            const v = e?.[f];
+            if (typeof v === "string" && v.trim()) return v;
+          }
+          return undefined;
+        };
+        const allNames = Array.from(
+          new Set(periodEntries.map(pickName).filter(Boolean))
+        ) as string[];
+        let merged = allNames.map((name) => ({
+          id: name,
+          name,
+          value: mixMap.get(name) || 0,
+        }));
+        merged = merged.sort((a, b) => b.value - a.value);
+        if (listMode === "bottom") merged = [...merged].reverse();
+        const items = merged.slice(0, maxItems);
+
+        // Build adornment for comparison deltas
+        const adornment = React.useCallback(
+          (row: { id: string; name: string; value: number }) => {
+            if (!comparisonPeriod) return null;
+            const prev = deltaMap.get(row.name) || 0;
+            const delta = row.value - prev;
+            if (!isFinite(delta)) return null;
+            const sign = delta === 0 ? "" : delta > 0 ? "+" : "";
+            const format = new Intl.NumberFormat("en-US", {
+              style: "currency",
+              currency: "USD",
+              maximumFractionDigits: 0,
+            });
+            const cls =
+              delta > 0
+                ? "text-emerald-600"
+                : delta < 0
+                ? "text-rose-600"
+                : "text-gray-500";
+            return (
+              <span className={cls} style={{ marginLeft: 6 }}>
+                {sign}
+                {format.format(Math.abs(delta))}
+              </span>
+            );
+          },
+          [comparisonPeriod, deltaMap]
+        );
+
+        React.useEffect(() => {
+          if (openTopAccountsEditId === element.id) {
+            const drawerId = `top-accounts-${element.id}`;
+            const node = (
+              <DashboardTopAccountsEditDrawer
+                isOpen={true}
+                periodKeys={availablePeriodKeys}
+                onClose={() => {
+                  drawerPortal.closeDrawer(drawerId);
+                  setOpenTopAccountsEditId(null);
+                }}
+                value={{
+                  periodKey: currentPeriod,
+                  comparisonEnabled: !!(element as any).comparisonPeriodKey,
+                  comparisonPeriodKey:
+                    (element as any).comparisonPeriodKey || null,
+                  listMode,
+                  dimensionType,
+                }}
+                onApply={(next) => {
+                  const updated = {
+                    ...(element as any),
+                    periodKey: next.periodKey ?? currentPeriod,
+                    comparisonPeriodKey: next.comparisonEnabled
+                      ? next.comparisonPeriodKey || null
+                      : null,
+                    listMode: next.listMode ?? listMode ?? "top",
+                    dimensionType:
+                      next.dimensionType ?? dimensionType ?? "accounts",
+                  } as any;
+                  onUpdate ? onUpdate(updated) : mockOnUpdate(updated);
+                }}
+              />
+            );
+            drawerPortal.openDrawer(drawerId, node);
+          }
+        }, [
+          openTopAccountsEditId,
+          element.id,
+          currentPeriod,
+          listMode,
+          dimensionType,
+          drawerPortal,
+          availablePeriodKeys,
+        ]);
+
+        return <TopRevenueAccounts items={items} valueAdornment={adornment} />;
+      }
+
+      case "topExpenseAccounts": {
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        // Calculate periodKeys from rawFinancialData (all periods, not filtered)
+        const availablePeriodKeys = React.useMemo(() => {
+          const dataToUse = rawFinancialData || financialData;
+          if (!dataToUse) return [] as string[];
+          return Object.keys(dataToUse)
+            .filter((k) => /-\d{4}$/.test(k))
+            .sort((a, b) => toDate(a).getTime() - toDate(b).getTime())
+            .reverse();
+        }, [rawFinancialData, financialData]);
+        const currentPeriod =
+          (element as any).periodKey ||
+          availablePeriodKeys[availablePeriodKeys.length - 1];
+        const comparisonPeriod = (element as any).comparisonPeriodKey || null;
+        const listMode = (element as any).listMode || "top";
+        const dimensionType = (element as any).dimensionType || "accounts";
+        const maxItems = (element as any).maxItems || 10;
+
+        const mix = React.useMemo(() => {
+          if (!currentPeriod || !financialData) return [] as any[];
+          return processExpenseMix(
+            { periodData: financialData as any, currentPeriod },
+            undefined, // No maxItems here, we want all for sorting
+            dimensionType as any
+          );
+        }, [financialData, currentPeriod, dimensionType]);
+
+        // Build delta map if comparison requested
+        const deltaMap = React.useMemo(() => {
+          if (!comparisonPeriod || !financialData)
+            return new Map<string, number>();
+          const cmp = processExpenseMix(
+            {
+              periodData: financialData as any,
+              currentPeriod: comparisonPeriod,
+            },
+            undefined, // No maxItems here
+            dimensionType as any
+          );
+          const map = new Map<string, number>();
+          cmp.forEach((i) => {
+            map.set(i.accountName || i.name, i.value);
+          });
+          return map;
+        }, [comparisonPeriod, financialData, dimensionType]);
+
+        const mixMap = new Map<string, number>();
+        mix.forEach((i) => mixMap.set(i.accountName || i.name, i.value));
+        const periodEntries: any[] =
+          (financialData as any)?.[currentPeriod || ""] || [];
+        const fieldMap: Record<string, string[]> = {
+          accounts: ["account_name", "name"],
+          subsidiaries: ["subsidiary_name"],
+          locations: ["location_name"],
+          departments: ["department_name"],
+          classes: ["class_name"],
+        };
+        const fields = fieldMap[dimensionType] || fieldMap.accounts;
+        const pickName = (e: any) => {
+          for (const f of fields) {
+            const v = e?.[f];
+            if (typeof v === "string" && v.trim()) return v;
+          }
+          return undefined;
+        };
+        const allNames = Array.from(
+          new Set(periodEntries.map(pickName).filter(Boolean))
+        ) as string[];
+        let merged = allNames.map((name) => ({
+          id: name,
+          name,
+          value: mixMap.get(name) || 0,
+        }));
+        merged = merged.sort((a, b) => b.value - a.value);
+        if (listMode === "bottom") merged = [...merged].reverse();
+        const items = merged.slice(0, maxItems);
+
+        // Build adornment for comparison deltas
+        const adornment = React.useCallback(
+          (row: { id: string; name: string; value: number }) => {
+            if (!comparisonPeriod) return null;
+            const prev = deltaMap.get(row.name) || 0;
+            const delta = row.value - prev;
+            if (!isFinite(delta)) return null;
+            const sign = delta === 0 ? "" : delta > 0 ? "+" : "";
+            const format = new Intl.NumberFormat("en-US", {
+              style: "currency",
+              currency: "USD",
+              maximumFractionDigits: 0,
+            });
+            const cls =
+              delta > 0
+                ? "text-emerald-600"
+                : delta < 0
+                ? "text-rose-600"
+                : "text-gray-500";
+            return (
+              <span className={cls} style={{ marginLeft: 6 }}>
+                {sign}
+                {format.format(Math.abs(delta))}
+              </span>
+            );
+          },
+          [comparisonPeriod, deltaMap]
+        );
+
+        React.useEffect(() => {
+          if (openTopAccountsEditId === element.id) {
+            const drawerId = `top-accounts-${element.id}`;
+            const node = (
+              <DashboardTopAccountsEditDrawer
+                isOpen={true}
+                periodKeys={availablePeriodKeys}
+                onClose={() => {
+                  drawerPortal.closeDrawer(drawerId);
+                  setOpenTopAccountsEditId(null);
+                }}
+                value={{
+                  periodKey: currentPeriod,
+                  comparisonEnabled: !!(element as any).comparisonPeriodKey,
+                  comparisonPeriodKey:
+                    (element as any).comparisonPeriodKey || null,
+                  listMode,
+                  dimensionType,
+                }}
+                onApply={(next) => {
+                  const updated = {
+                    ...(element as any),
+                    periodKey: next.periodKey ?? currentPeriod,
+                    comparisonPeriodKey: next.comparisonEnabled
+                      ? next.comparisonPeriodKey || null
+                      : null,
+                    listMode: next.listMode ?? listMode ?? "top",
+                    dimensionType:
+                      next.dimensionType ?? dimensionType ?? "accounts",
+                  } as any;
+                  onUpdate ? onUpdate(updated) : mockOnUpdate(updated);
+                }}
+              />
+            );
+            drawerPortal.openDrawer(drawerId, node);
+          }
+        }, [
+          openTopAccountsEditId,
+          element.id,
+          currentPeriod,
+          listMode,
+          dimensionType,
+          drawerPortal,
+          availablePeriodKeys,
+        ]);
+
+        return <TopExpenseAccounts items={items} valueAdornment={adornment} />;
+      }
 
       case "glAccountComparison":
         // For board view, render the dashboard GL account comparison component
@@ -2690,48 +3241,48 @@ export default function BoardBlockRenderer({
           const grossProfitMargin =
             currentYearMetrics.revenue > 0
               ? (currentYearMetrics.grossProfit / currentYearMetrics.revenue) *
-              100
+                100
               : 0;
           const grossProfitMarginPrev =
             previousYearMetrics.revenue > 0
               ? (previousYearMetrics.grossProfit /
-                previousYearMetrics.revenue) *
-              100
+                  previousYearMetrics.revenue) *
+                100
               : 0;
 
           const operatingMargin =
             currentYearMetrics.revenue > 0
               ? (currentYearMetrics.operatingIncome /
-                currentYearMetrics.revenue) *
-              100
+                  currentYearMetrics.revenue) *
+                100
               : 0;
           const operatingMarginPrev =
             previousYearMetrics.revenue > 0
               ? (previousYearMetrics.operatingIncome /
-                previousYearMetrics.revenue) *
-              100
+                  previousYearMetrics.revenue) *
+                100
               : 0;
 
           const netProfitMargin =
             currentYearMetrics.revenue > 0
               ? (currentYearMetrics.netIncome / currentYearMetrics.revenue) *
-              100
+                100
               : 0;
           const netProfitMarginPrev =
             previousYearMetrics.revenue > 0
               ? (previousYearMetrics.netIncome / previousYearMetrics.revenue) *
-              100
+                100
               : 0;
 
           const currentRatio =
             currentYearMetrics.currentLiabilities > 0
               ? currentYearMetrics.currentAssets /
-              currentYearMetrics.currentLiabilities
+                currentYearMetrics.currentLiabilities
               : 0;
           const currentRatioPrev =
             previousYearMetrics.currentLiabilities > 0
               ? previousYearMetrics.currentAssets /
-              previousYearMetrics.currentLiabilities
+                previousYearMetrics.currentLiabilities
               : 0;
 
           const debtToEquity =
@@ -2741,20 +3292,20 @@ export default function BoardBlockRenderer({
           const debtToEquityPrev =
             previousYearMetrics.equity > 0
               ? previousYearMetrics.totalLiabilities /
-              previousYearMetrics.equity
+                previousYearMetrics.equity
               : 0;
 
           const roa =
             currentYearMetrics.totalAssets > 0
               ? (currentYearMetrics.netIncome /
-                currentYearMetrics.totalAssets) *
-              100
+                  currentYearMetrics.totalAssets) *
+                100
               : 0;
           const roaPrev =
             previousYearMetrics.totalAssets > 0
               ? (previousYearMetrics.netIncome /
-                previousYearMetrics.totalAssets) *
-              100
+                  previousYearMetrics.totalAssets) *
+                100
               : 0;
 
           const roe =
@@ -2764,7 +3315,7 @@ export default function BoardBlockRenderer({
           const roePrev =
             previousYearMetrics.equity > 0
               ? (previousYearMetrics.netIncome / previousYearMetrics.equity) *
-              100
+                100
               : 0;
 
           const metrics = [
@@ -2934,15 +3485,15 @@ export default function BoardBlockRenderer({
           ) {
             summary += ` Revenue growth of ${
               calculateChange(
-              currentYearMetrics.revenue,
-              previousYearMetrics.revenue
-            ).change
+                currentYearMetrics.revenue,
+                previousYearMetrics.revenue
+              ).change
             } supported by ${
               calculateChange(
                 currentYearMetrics.netIncome,
                 previousYearMetrics.netIncome
               ).change
-              } net income growth. `;
+            } net income growth. `;
           }
 
           if (currentRatio > 2) {
@@ -3058,11 +3609,11 @@ export default function BoardBlockRenderer({
                         <div
                           className={`text-xs px-2 py-1 rounded-full ${
                             metric.trend === "up"
-                            ? "bg-green-100 text-green-800 dark:text-green-300"
-                            : metric.trend === "down"
+                              ? "bg-green-100 text-green-800 dark:text-green-300"
+                              : metric.trend === "down"
                               ? "bg-red-100 text-red-800"
                               : "bg-secondary text-foreground"
-                            }`}
+                          }`}
                         >
                           {metric.change}
                         </div>
@@ -3092,17 +3643,17 @@ export default function BoardBlockRenderer({
                         <span
                           className={`text-xs font-medium ${
                             metric.trend === "up"
-                            ? "text-green-600 dark:text-green-400"
-                            : metric.trend === "down"
+                              ? "text-green-600 dark:text-green-400"
+                              : metric.trend === "down"
                               ? "text-red-600 dark:text-red-400"
                               : "text-muted-foreground"
-                            }`}
+                          }`}
                         >
                           {metric.trend === "up"
                             ? "↗"
                             : metric.trend === "down"
-                              ? "↘"
-                              : "→"}{" "}
+                            ? "↘"
+                            : "→"}{" "}
                           {metric.change}
                         </span>
                       </div>
@@ -3129,11 +3680,11 @@ export default function BoardBlockRenderer({
                         <div
                           className={`text-xs px-2 py-1 rounded-full ${
                             metric.trend === "up"
-                            ? "bg-green-100 text-green-800 dark:text-green-300"
-                            : metric.trend === "down"
+                              ? "bg-green-100 text-green-800 dark:text-green-300"
+                              : metric.trend === "down"
                               ? "bg-red-100 text-red-800"
                               : "bg-secondary text-foreground"
-                            }`}
+                          }`}
                         >
                           {metric.change}
                         </div>
@@ -3163,17 +3714,17 @@ export default function BoardBlockRenderer({
                         <span
                           className={`text-xs font-medium ${
                             metric.trend === "up"
-                            ? "text-green-600 dark:text-green-400"
-                            : metric.trend === "down"
+                              ? "text-green-600 dark:text-green-400"
+                              : metric.trend === "down"
                               ? "text-red-600 dark:text-red-400"
                               : "text-muted-foreground"
-                            }`}
+                          }`}
                         >
                           {metric.trend === "up"
                             ? "↗"
                             : metric.trend === "down"
-                              ? "↘"
-                              : "→"}{" "}
+                            ? "↘"
+                            : "→"}{" "}
                           {metric.change}
                         </span>
                       </div>
@@ -3201,10 +3752,10 @@ export default function BoardBlockRenderer({
                           className={`text-xs px-2 py-1 rounded-full ${
                             metric.trend === "up"
                               ? "bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-300"
-                            : metric.trend === "down"
+                              : metric.trend === "down"
                               ? "bg-red-100 dark:bg-red-900/20 text-red-800 dark:text-red-300"
                               : "bg-secondary dark:bg-gray-600 text-foreground dark:text-gray-300"
-                            }`}
+                          }`}
                         >
                           {metric.change}
                         </div>
@@ -3234,17 +3785,17 @@ export default function BoardBlockRenderer({
                         <span
                           className={`text-xs font-medium ${
                             metric.trend === "up"
-                            ? "text-green-600 dark:text-green-400"
-                            : metric.trend === "down"
+                              ? "text-green-600 dark:text-green-400"
+                              : metric.trend === "down"
                               ? "text-red-600 dark:text-red-400"
                               : "text-muted-foreground"
-                            }`}
+                          }`}
                         >
                           {metric.trend === "up"
                             ? "↗"
                             : metric.trend === "down"
-                              ? "↘"
-                              : "→"}{" "}
+                            ? "↘"
+                            : "→"}{" "}
                           {metric.change}
                         </span>
                       </div>
@@ -3282,37 +3833,40 @@ export default function BoardBlockRenderer({
               "Strategic projections and business outlook"
             }
             onUpdate={(updated) => {
-              const updatedElements = elements.map((el) =>
-                el.id === element.id ? { ...el, ...updated } : el
-              );
-              onElementsChange?.(updatedElements);
+              if (onUpdate) {
+                const updatedElement = {
+                  ...element,
+                  ...updated,
+                };
+                onUpdate(updatedElement);
+              }
             }}
           />
         );
 
       case "accountsReceivableDays":
-              return (
+        return (
           <div className="w-full h-full">
             <DashboardAccountsReceivableDaysKPI />
           </div>
         );
 
       case "inventoryDays":
-              return (
+        return (
           <div className="w-full h-full">
             <DashboardInventoryDaysKPI />
           </div>
         );
 
       case "accountsPayableDays":
-              return (
+        return (
           <div className="w-full h-full">
             <DashboardAccountsPayableDaysKPI />
           </div>
         );
 
       case "assetTurnover":
-              return (
+        return (
           <div className="w-full h-full">
             <DashboardAssetTurnoverKPI />
           </div>
@@ -3382,17 +3936,17 @@ export default function BoardBlockRenderer({
             <div className="text-center">
               <div className="text-lg font-medium text-muted-foreground mb-2">
                 Unknown Element Type
-          </div>
+              </div>
               <div className="text-sm text-muted-foreground mb-2">
                 Type:{" "}
                 <code className="bg-secondary px-2 py-1 rounded">
                   {element.type}
                 </code>
-          </div>
+              </div>
               <div className="text-xs text-muted-foreground">
                 This element type is not supported. Please check the element
                 configuration.
-          </div>
+              </div>
             </div>
           </div>
         );

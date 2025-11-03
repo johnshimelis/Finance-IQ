@@ -41,9 +41,12 @@ export interface DimensionColumnConfig {
   }[];
 }
 
+export type DetailLevel = "summary" | "moderate" | "detailed";
+
 export interface TableColumnSelections {
   baseColumns: ColumnSelection; // existing boolean columns
   dimensionColumns: DimensionColumnConfig;
+  detailLevel?: DetailLevel; // Detail view level
 }
 
 interface AnalysisFilterContextType {
@@ -142,6 +145,25 @@ interface AnalysisFilterContextType {
     config: DimensionColumnConfig
   ) => void;
 
+  // Detail level management
+  setDetailLevel: (
+    tableType:
+      | "incomeStatement"
+      | "balanceSheet"
+      | "cashFlow"
+      | "kpiDashboard"
+      | "profitability",
+    level: DetailLevel
+  ) => void;
+  getDetailLevel: (
+    tableType:
+      | "incomeStatement"
+      | "balanceSheet"
+      | "cashFlow"
+      | "kpiDashboard"
+      | "profitability"
+  ) => DetailLevel;
+
   // Filter synchronization
   syncFiltersAcrossTabs: () => void;
 
@@ -201,6 +223,7 @@ const getDefaultColumnSelections = (): {
       dimensionType: null,
       selectedValues: [],
     },
+    detailLevel: "detailed",
   },
   balanceSheet: {
     baseColumns: {
@@ -214,6 +237,7 @@ const getDefaultColumnSelections = (): {
       dimensionType: null,
       selectedValues: [],
     },
+    detailLevel: "detailed",
   },
   cashFlow: {
     baseColumns: {
@@ -227,6 +251,7 @@ const getDefaultColumnSelections = (): {
       dimensionType: null,
       selectedValues: [],
     },
+    detailLevel: "detailed",
   },
   kpiDashboard: {
     baseColumns: {
@@ -261,12 +286,12 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
 }) => {
   // Load filters from localStorage on mount
   const [filters, setFilters] = useState<FilterGroup>(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       try {
-        const saved = localStorage.getItem('analysisFilters');
+        const saved = localStorage.getItem("analysisFilters");
         return saved ? JSON.parse(saved) : {};
       } catch (error) {
-        console.error('Error loading filters from localStorage:', error);
+        console.error("Error loading filters from localStorage:", error);
         return {};
       }
     }
@@ -284,68 +309,70 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
 
   // Save filters to localStorage whenever they change
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       try {
-        localStorage.setItem('analysisFilters', JSON.stringify(filters));
-        console.log('💾 Saved filters to localStorage:', filters);
-        
+        localStorage.setItem("analysisFilters", JSON.stringify(filters));
+        console.log("💾 Saved filters to localStorage:", filters);
+
         // Dispatch custom event to notify other components
-        window.dispatchEvent(new CustomEvent('analysisFiltersChanged', { detail: filters }));
+        window.dispatchEvent(
+          new CustomEvent("analysisFiltersChanged", { detail: filters })
+        );
       } catch (error) {
-        console.error('Error saving filters to localStorage:', error);
+        console.error("Error saving filters to localStorage:", error);
       }
     }
   }, [filters]);
-  
+
   // Reload filters from localStorage when page becomes visible or on focus
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    
+    if (typeof window === "undefined") return;
+
     const reloadFilters = () => {
       try {
-        const saved = localStorage.getItem('analysisFilters');
+        const saved = localStorage.getItem("analysisFilters");
         if (saved) {
           const parsed = JSON.parse(saved);
           // Only update if different from current state
           if (JSON.stringify(parsed) !== JSON.stringify(filters)) {
-            console.log('🔄 Reloading filters from localStorage:', parsed);
+            console.log("🔄 Reloading filters from localStorage:", parsed);
             setFilters(parsed);
           }
         }
       } catch (error) {
-        console.error('Error reloading filters from localStorage:', error);
+        console.error("Error reloading filters from localStorage:", error);
       }
     };
-    
+
     // Reload on visibility change (when tab becomes visible)
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        console.log('👁️ Page visible, checking for filter updates...');
+      if (document.visibilityState === "visible") {
+        console.log("👁️ Page visible, checking for filter updates...");
         reloadFilters();
       }
     };
-    
+
     // Reload on window focus
     const handleFocus = () => {
-      console.log('🎯 Window focused, checking for filter updates...');
+      console.log("🎯 Window focused, checking for filter updates...");
       reloadFilters();
     };
-    
+
     // Listen for custom event from other components/pages
     const handleCustomEvent = (e: Event) => {
       const customEvent = e as CustomEvent;
-      console.log('📡 Received filter change event:', customEvent.detail);
+      console.log("📡 Received filter change event:", customEvent.detail);
       reloadFilters();
     };
-    
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('focus', handleFocus);
-    window.addEventListener('analysisFiltersChanged', handleCustomEvent);
-    
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("focus", handleFocus);
+    window.addEventListener("analysisFiltersChanged", handleCustomEvent);
+
     return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('focus', handleFocus);
-      window.removeEventListener('analysisFiltersChanged', handleCustomEvent);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("focus", handleFocus);
+      window.removeEventListener("analysisFiltersChanged", handleCustomEvent);
     };
   }, [filters]);
 
@@ -380,8 +407,8 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
 
   const clearAllFilters = useCallback(() => {
     setFilters({});
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('analysisFilters');
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("analysisFilters");
     }
   }, []);
 
@@ -715,6 +742,52 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
     []
   );
 
+  // Detail level management functions
+  const setDetailLevel = useCallback(
+    (
+      tableType:
+        | "incomeStatement"
+        | "balanceSheet"
+        | "cashFlow"
+        | "kpiDashboard"
+        | "profitability",
+      level: DetailLevel
+    ) => {
+      console.log(
+        `[AnalysisFilterContext] Setting detail level for ${tableType} to ${level}`
+      );
+      setColumnSelections((prev) => {
+        const updated = {
+          ...prev,
+          [tableType]: {
+            ...prev[tableType],
+            detailLevel: level,
+          },
+        };
+        console.log(
+          `[AnalysisFilterContext] Updated columnSelections for ${tableType}:`,
+          updated[tableType]
+        );
+        return updated;
+      });
+    },
+    []
+  );
+
+  const getDetailLevel = useCallback(
+    (
+      tableType:
+        | "incomeStatement"
+        | "balanceSheet"
+        | "cashFlow"
+        | "kpiDashboard"
+        | "profitability"
+    ): DetailLevel => {
+      return columnSelections[tableType].detailLevel || "detailed";
+    },
+    [columnSelections]
+  );
+
   const syncFiltersAcrossTabs = useCallback(() => {
     // This function can be used to trigger re-renders across all tabs
     // when filter state changes
@@ -752,40 +825,74 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
     }
   }, [initialColumns]);
 
-  const value: AnalysisFilterContextType = {
-    // Multiple filters
-    filters,
-    addFilter,
-    updateFilter,
-    removeFilter,
-    clearAllFilters,
+  // Memoize context value to ensure proper reactivity
+  // This prevents unnecessary re-renders while ensuring components update when relevant state changes
+  const value: AnalysisFilterContextType = useMemo(
+    () => ({
+      // Multiple filters
+      filters,
+      addFilter,
+      updateFilter,
+      removeFilter,
+      clearAllFilters,
 
-    // Legacy single filter
-    currentFilter,
-    setCurrentFilter,
-    clearFilter,
+      // Legacy single filter
+      currentFilter,
+      setCurrentFilter,
+      clearFilter,
 
-    // Common
-    isFilterActive,
-    getFilterQuery,
-    getFilterDescription,
-    getActiveFiltersCount,
-    columnSelections,
-    setColumnSelection,
-    resetColumnSelections,
+      // Common
+      isFilterActive,
+      getFilterQuery,
+      getFilterDescription,
+      getActiveFiltersCount,
+      columnSelections,
+      setColumnSelection,
+      resetColumnSelections,
 
-    // Dimension column management
-    setDimensionColumnType,
-    setDimensionColumnValues,
-    clearDimensionColumns,
-    getDimensionColumns,
-    setDimensionColumns,
+      // Dimension column management
+      setDimensionColumnType,
+      setDimensionColumnValues,
+      clearDimensionColumns,
+      getDimensionColumns,
+      setDimensionColumns,
 
-    // Column configuration management
-    setColumnSelections: updateColumnSelections,
+      // Detail level management
+      setDetailLevel,
+      getDetailLevel,
 
-    syncFiltersAcrossTabs,
-  };
+      // Column configuration management
+      setColumnSelections: updateColumnSelections,
+
+      syncFiltersAcrossTabs,
+    }),
+    [
+      filters,
+      addFilter,
+      updateFilter,
+      removeFilter,
+      clearAllFilters,
+      currentFilter,
+      setCurrentFilter,
+      clearFilter,
+      isFilterActive,
+      getFilterQuery,
+      getFilterDescription,
+      getActiveFiltersCount,
+      columnSelections, // This is the key dependency - when this changes, context updates
+      setColumnSelection,
+      resetColumnSelections,
+      setDimensionColumnType,
+      setDimensionColumnValues,
+      clearDimensionColumns,
+      getDimensionColumns,
+      setDimensionColumns,
+      setDetailLevel,
+      getDetailLevel,
+      updateColumnSelections,
+      syncFiltersAcrossTabs,
+    ]
+  );
 
   return (
     <AnalysisFilterContext.Provider value={value}>

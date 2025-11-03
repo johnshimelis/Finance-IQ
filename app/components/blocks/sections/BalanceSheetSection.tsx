@@ -4,6 +4,10 @@ import { type SelectedPeriod } from "@/app/components/blocks/utils/financialData
 import { useFinanceData } from "@/app/finance-report/contexts/FinanceDataContext";
 import { formatCurrency } from "@/lib/utils";
 import {
+  useAnalysisFilter,
+  type DetailLevel,
+} from "@/app/dashboard/board/contexts/AnalysisFilterContext";
+import {
   ChevronRightIcon,
   ChevronDownIcon,
   ArrowDownTrayIcon,
@@ -84,6 +88,7 @@ interface Row {
   parentId?: string | null;
   // Add dimension amounts for dynamic columns
   dimensionAmounts?: Record<string, number>; // dimensionValueId -> amount
+  consolidatedAmount?: number; // Sum of all dimension amounts
 }
 
 // MAP, EXCLUDE_TYPES, and buildRows function are copied from the balance-sheet-table.tsx component
@@ -520,6 +525,30 @@ export default function BalanceSheetSection({
     setExpandedSections(initialExpandedSections);
   }, [initialExpandedSections]);
 
+  // Get detail level from context - read directly from columnSelections to ensure reactivity
+  const { columnSelections } = useAnalysisFilter();
+  const detailLevel = columnSelections.balanceSheet.detailLevel || "detailed";
+
+  // Debug: Log when detail level changes
+  useEffect(() => {
+    console.log(
+      `[BalanceSheetSection] Detail level changed to: ${detailLevel}`,
+      columnSelections.balanceSheet
+    );
+  }, [detailLevel, columnSelections.balanceSheet]);
+
+  // Helper function to get max level based on detail level
+  const getMaxLevel = (level: DetailLevel): number => {
+    switch (level) {
+      case "summary":
+        return 0;
+      case "moderate":
+        return 1;
+      case "detailed":
+        return Infinity;
+    }
+  };
+
   const toggleSection = (sectionId: string) => {
     setExpandedSections((prev) => ({
       ...prev,
@@ -528,6 +557,36 @@ export default function BalanceSheetSection({
   };
 
   const isRowVisible = (row: Row) => {
+    const maxLevel = getMaxLevel(detailLevel);
+
+    // First check detail level constraint
+    // If row level exceeds max level, it should be hidden (unless it's a section header or total at level 0)
+    if (row.level !== undefined && row.level > maxLevel) {
+      // Allow section headers and totals at level 0 regardless of detail level
+      if (
+        (row.isSubheader || row.isTotal || row.isNetTotal) &&
+        row.level === 0
+      ) {
+        // Continue with normal visibility check below
+      } else {
+        // Row exceeds detail level - hide it
+        return false;
+      }
+    }
+
+    // If detailLevel is "detailed" (maxLevel is Infinity), show all rows regardless of expand/collapse
+    // This gives users full visibility when they explicitly choose detailed view
+    if (maxLevel === Infinity) {
+      // Show all rows within the detail level (which is all rows since maxLevel is Infinity)
+      // Still respect some basic rules for special rows
+      if (row.isNetTotal) return true;
+      if (row.id === "spacing-line") return true;
+      // For detailed view, show everything (rows are already filtered by level above)
+      return true;
+    }
+
+    // For non-detailed views, apply expand/collapse logic within the detail level constraint
+
     // Always show main section headers (ASSETS, LIABILITIES, EQUITY) - they are collapsible
     if (row.isSubheader && row.level === 0) return true;
 
@@ -689,205 +748,246 @@ export default function BalanceSheetSection({
           No financial data available. Please select a different period.
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-foreground">
-            <thead>
-              <tr className="border-t-2 border-b-2 border-border">
-                <th className="px-4 py-3 text-left font-semibold text-foreground text-xs uppercase tracking-wide">
-                  Account
-                </th>
-                {/* Show standard columns only when dimension columns are not active */}
-                {!hasDimensionColumnsActive && (
-                  <>
-                    <th className="px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide">
-                      Type
-                    </th>
-                    <th className="px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide">
-                      Amount
-                    </th>
-                  </>
-                )}
-                {/* Show dimension columns when active */}
-                {hasDimensionColumnsActive &&
-                  dimensionConfig?.selectedValues?.map((item) => (
-                    <th
-                      key={item.id}
-                      className="px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide"
-                    >
-                      {item.name}
-                    </th>
-                  ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rowsToRender.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={3}
-                    className="py-12 text-center text-muted-foreground"
-                  >
-                    No data available for the selected period
-                  </td>
+        <div className="overflow-x-auto rounded-md border bg-white">
+          <div className="min-w-[640px] md:min-w-max">
+            <table className="w-full text-sm text-foreground">
+              <thead className="sticky top-0 bg-white z-10">
+                <tr className="border-t-2 border-b-2 border-border">
+                  <th className="px-2 md:px-4 py-3 text-left font-semibold text-foreground text-xs uppercase tracking-wide">
+                    Account
+                  </th>
+                  {/* Show standard columns only when dimension columns are not active */}
+                  {!hasDimensionColumnsActive && (
+                    <>
+                      <th className="px-2 md:px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide">
+                        Type
+                      </th>
+                      <th className="px-2 md:px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide">
+                        Amount
+                      </th>
+                    </>
+                  )}
+                  {/* Show dimension columns when active */}
+                  {hasDimensionColumnsActive &&
+                    dimensionConfig?.selectedValues?.map((item) => (
+                      <th
+                        key={item.id}
+                        className="px-2 md:px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide"
+                      >
+                        {item.name}
+                      </th>
+                    ))}
                 </tr>
-              ) : (
-                editedRows.filter(isRowVisible).map((r, index) => (
-                  <tr
-                    key={r.id}
-                    className={`
+              </thead>
+              <tbody>
+                {rowsToRender.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={3}
+                      className="py-12 text-center text-muted-foreground"
+                    >
+                      No data available for the selected period
+                    </td>
+                  </tr>
+                ) : (
+                  React.useMemo(() => {
+                    const filtered = editedRows.filter(isRowVisible);
+                    const levelCounts = editedRows.reduce((acc, row) => {
+                      const lvl = row.level ?? "undefined";
+                      acc[lvl] = (acc[lvl] || 0) + 1;
+                      return acc;
+                    }, {} as Record<string | number, number>);
+                    console.log(
+                      `[BalanceSheetSection] Filtering: ${
+                        editedRows.length
+                      } total rows, ${
+                        filtered.length
+                      } visible rows, detailLevel: ${detailLevel}, maxLevel: ${getMaxLevel(
+                        detailLevel
+                      )}`,
+                      levelCounts
+                    );
+                    return filtered;
+                  }, [editedRows, detailLevel, expandedSections]).map(
+                    (r, index) => (
+                      <tr
+                        key={r.id}
+                        className={`
                         ${getRowStyling(r)}
                         ${index % 2 === 0 ? "" : ""}
                         hover:bg-muted/50 transition-colors
                       `}
-                  >
-                    <td className={`${getIndentationClass(r.level)} py-2 pr-4`}>
-                      <div className="flex items-center">
-                        {r.isSubheader && (
-                          <button
-                            onClick={() => {
-                              const sectionToToggle =
-                                r.level === 0 ? r.section! : r.id;
-                              toggleSection(sectionToToggle);
-                            }}
-                            onMouseDown={(e) => {
-                              e.stopPropagation();
-                              e.preventDefault();
-                            }}
-                            className="mr-3 inline-flex items-center text-muted-foreground hover:text-foreground focus:outline-none transition-colors"
-                          >
-                            {expandedSections[
-                              r.level === 0 ? r.section! : r.id
-                            ] ? (
-                              <ChevronDownIcon className="h-3 w-3" />
-                            ) : (
-                              <ChevronRightIcon className="h-3 w-3" />
-                            )}
-                          </button>
-                        )}
-                        <span
-                          className={`text-sm ${
-                            r.isTotal || r.isNetTotal
-                              ? "uppercase tracking-wide font-medium"
-                              : ""
-                          }`}
+                      >
+                        <td
+                          className={`${getIndentationClass(
+                            r.level
+                          )} py-2 pr-4`}
                         >
-                          {/* Editable section headers (canEdit) or static labels */}
-                          {canEdit ? (
-                            <>
-                              {r.isSubheader && r.level === 0 ? (
-                                <EditableContent
-                                  canEdit={canEdit}
-                                  loggedIn={loggedIn}
-                                  initialValue={
-                                    (reportData as any)[
-                                      `${r.id
-                                        .replace("sec-", "")
-                                        .toLowerCase()}SectionTitle`
-                                    ] || r.label
-                                  }
-                                  onSave={(val) =>
-                                    onContentChange?.(
-                                      `${r.id
-                                        .replace("sec-", "")
-                                        .toLowerCase()}SectionTitle` as keyof typeof reportData,
-                                      val
-                                    )
-                                  }
-                                  className=""
-                                  isTitle={true}
-                                />
-                              ) : r.isSubheader && r.level === 1 ? (
-                                <EditableContent
-                                  canEdit={canEdit}
-                                  loggedIn={loggedIn}
-                                  initialValue={
-                                    (reportData as any)[
-                                      `${r.id.replace(/-/g, "")}Title`
-                                    ] || r.label
-                                  }
-                                  onSave={(val) =>
-                                    onContentChange?.(
-                                      `${r.id.replace(
-                                        /-/g,
-                                        ""
-                                      )}Title` as keyof typeof reportData,
-                                      val
-                                    )
-                                  }
-                                  className=""
-                                  isTitle={true}
-                                />
-                              ) : r.isSubheader && r.level === 2 ? (
-                                <EditableContent
-                                  canEdit={canEdit}
-                                  loggedIn={loggedIn}
-                                  initialValue={
-                                    (reportData as any)[
-                                      `${r.id.replace(/-/g, "")}Title`
-                                    ] || r.label
-                                  }
-                                  onSave={(val) =>
-                                    onContentChange?.(
-                                      `${r.id.replace(
-                                        /-/g,
-                                        ""
-                                      )}Title` as keyof typeof reportData,
-                                      val
-                                    )
-                                  }
-                                  className=""
-                                  isTitle={true}
-                                />
-                              ) : r.isTotal || r.isNetTotal ? (
-                                <EditableContent
-                                  canEdit={canEdit}
-                                  loggedIn={loggedIn}
-                                  initialValue={
-                                    (reportData as any)[
-                                      `${r.id.replace(/-/g, "")}Title`
-                                    ] || r.label
-                                  }
-                                  onSave={(val) =>
-                                    onContentChange?.(
-                                      `${r.id.replace(
-                                        /-/g,
-                                        ""
-                                      )}Title` as keyof typeof reportData,
-                                      val
-                                    )
-                                  }
-                                  className=""
-                                  isTitle={true}
-                                />
+                          <div className="flex items-center">
+                            {r.isSubheader && (
+                              <button
+                                onClick={() => {
+                                  const sectionToToggle =
+                                    r.level === 0 ? r.section! : r.id;
+                                  toggleSection(sectionToToggle);
+                                }}
+                                onMouseDown={(e) => {
+                                  e.stopPropagation();
+                                  e.preventDefault();
+                                }}
+                                className="mr-3 inline-flex items-center text-muted-foreground hover:text-foreground focus:outline-none transition-colors"
+                              >
+                                {expandedSections[
+                                  r.level === 0 ? r.section! : r.id
+                                ] ? (
+                                  <ChevronDownIcon className="h-3 w-3" />
+                                ) : (
+                                  <ChevronRightIcon className="h-3 w-3" />
+                                )}
+                              </button>
+                            )}
+                            <span
+                              className={`text-sm ${
+                                r.isTotal || r.isNetTotal
+                                  ? "uppercase tracking-wide font-medium"
+                                  : ""
+                              }`}
+                            >
+                              {/* Editable section headers (canEdit) or static labels */}
+                              {canEdit ? (
+                                <>
+                                  {r.isSubheader && r.level === 0 ? (
+                                    <EditableContent
+                                      canEdit={canEdit}
+                                      loggedIn={loggedIn}
+                                      initialValue={
+                                        (reportData as any)[
+                                          `${r.id
+                                            .replace("sec-", "")
+                                            .toLowerCase()}SectionTitle`
+                                        ] || r.label
+                                      }
+                                      onSave={(val) =>
+                                        onContentChange?.(
+                                          `${r.id
+                                            .replace("sec-", "")
+                                            .toLowerCase()}SectionTitle` as keyof typeof reportData,
+                                          val
+                                        )
+                                      }
+                                      className=""
+                                      isTitle={true}
+                                    />
+                                  ) : r.isSubheader && r.level === 1 ? (
+                                    <EditableContent
+                                      canEdit={canEdit}
+                                      loggedIn={loggedIn}
+                                      initialValue={
+                                        (reportData as any)[
+                                          `${r.id.replace(/-/g, "")}Title`
+                                        ] || r.label
+                                      }
+                                      onSave={(val) =>
+                                        onContentChange?.(
+                                          `${r.id.replace(
+                                            /-/g,
+                                            ""
+                                          )}Title` as keyof typeof reportData,
+                                          val
+                                        )
+                                      }
+                                      className=""
+                                      isTitle={true}
+                                    />
+                                  ) : r.isSubheader && r.level === 2 ? (
+                                    <EditableContent
+                                      canEdit={canEdit}
+                                      loggedIn={loggedIn}
+                                      initialValue={
+                                        (reportData as any)[
+                                          `${r.id.replace(/-/g, "")}Title`
+                                        ] || r.label
+                                      }
+                                      onSave={(val) =>
+                                        onContentChange?.(
+                                          `${r.id.replace(
+                                            /-/g,
+                                            ""
+                                          )}Title` as keyof typeof reportData,
+                                          val
+                                        )
+                                      }
+                                      className=""
+                                      isTitle={true}
+                                    />
+                                  ) : r.isTotal || r.isNetTotal ? (
+                                    <EditableContent
+                                      canEdit={canEdit}
+                                      loggedIn={loggedIn}
+                                      initialValue={
+                                        (reportData as any)[
+                                          `${r.id.replace(/-/g, "")}Title`
+                                        ] || r.label
+                                      }
+                                      onSave={(val) =>
+                                        onContentChange?.(
+                                          `${r.id.replace(
+                                            /-/g,
+                                            ""
+                                          )}Title` as keyof typeof reportData,
+                                          val
+                                        )
+                                      }
+                                      className=""
+                                      isTitle={true}
+                                    />
+                                  ) : (
+                                    <EditableContent
+                                      canEdit={canEdit}
+                                      loggedIn={loggedIn}
+                                      initialValue={r.label}
+                                      onSave={(val) =>
+                                        updateRow(r.id, "label", val)
+                                      }
+                                      className=""
+                                      isTitle={true}
+                                    />
+                                  )}
+                                </>
                               ) : (
-                                <EditableContent
-                                  canEdit={canEdit}
-                                  loggedIn={loggedIn}
-                                  initialValue={r.label}
-                                  onSave={(val) =>
-                                    updateRow(r.id, "label", val)
-                                  }
-                                  className=""
-                                  isTitle={true}
-                                />
+                                <span>{r.label}</span>
                               )}
-                            </>
-                          ) : (
-                            <span>{r.label}</span>
-                          )}
-                        </span>
-                      </div>
-                    </td>
-                    {/* Show standard columns only when dimension columns are not active */}
-                    {!hasDimensionColumnsActive && (
-                      <>
-                        <td className="px-4 py-2 text-right text-sm min-w-0">
-                          {/* Hide account type for section headers when expanded, just like amounts */}
-                          {canEdit ? (
-                            r.isSubheader ? (
-                              !expandedSections[
-                                r.level === 0 ? r.section! : r.id
-                              ] ? (
-                                r.accountType ? (
+                            </span>
+                          </div>
+                        </td>
+                        {/* Show standard columns only when dimension columns are not active */}
+                        {!hasDimensionColumnsActive && (
+                          <>
+                            <td className="px-2 md:px-4 py-1.5 md:py-2 text-right text-sm min-w-0">
+                              {/* Hide account type for section headers when expanded, just like amounts */}
+                              {canEdit ? (
+                                r.isSubheader ? (
+                                  !expandedSections[
+                                    r.level === 0 ? r.section! : r.id
+                                  ] ? (
+                                    r.accountType ? (
+                                      <EditableContent
+                                        canEdit={canEdit}
+                                        loggedIn={loggedIn}
+                                        initialValue={r.accountType}
+                                        onSave={(val) =>
+                                          updateRow(r.id, "accountType", val)
+                                        }
+                                        className="text-xs"
+                                        isTitle={true}
+                                      />
+                                    ) : (
+                                      ""
+                                    )
+                                  ) : (
+                                    ""
+                                  )
+                                ) : r.accountType ? (
                                   <EditableContent
                                     canEdit={canEdit}
                                     loggedIn={loggedIn}
@@ -901,79 +1001,68 @@ export default function BalanceSheetSection({
                                 ) : (
                                   ""
                                 )
-                              ) : (
-                                ""
-                              )
-                            ) : r.accountType ? (
-                              <EditableContent
-                                canEdit={canEdit}
-                                loggedIn={loggedIn}
-                                initialValue={r.accountType}
-                                onSave={(val) =>
-                                  updateRow(r.id, "accountType", val)
-                                }
-                                className="text-xs"
-                                isTitle={true}
-                              />
-                            ) : (
-                              ""
-                            )
-                          ) : r.isSubheader ? (
-                            !expandedSections[
-                              r.level === 0 ? r.section! : r.id
-                            ] ? (
-                              <span>{r.accountType || ""}</span>
-                            ) : (
-                              ""
-                            )
-                          ) : (
-                            <span>{r.accountType || ""}</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-2 text-right font-mono text-sm min-w-0">
-                          <span
-                            className={
-                              r.isTotal || r.isNetTotal ? "font-semibold" : ""
-                            }
-                          >
-                            {/* Show amount for section headers only when collapsed, or always for other rows */}
-                            {r.isSubheader
-                              ? !expandedSections[
+                              ) : r.isSubheader ? (
+                                !expandedSections[
                                   r.level === 0 ? r.section! : r.id
-                                ]
-                                ? r.amount
-                                : ""
-                              : r.amount || ""}
-                          </span>
-                        </td>
-                      </>
-                    )}
-                    {/* Show dimension columns when active */}
-                    {hasDimensionColumnsActive &&
-                      dimensionConfig?.selectedValues?.map((item) => (
-                        <td
-                          key={item.id}
-                          className="px-4 py-2 text-right font-mono text-sm min-w-0"
-                        >
-                          <span
-                            className={
-                              r.isTotal || r.isNetTotal ? "font-semibold" : ""
-                            }
-                          >
-                            {r.dimensionAmounts?.[item.name] !== undefined
-                              ? formatCurrency(
-                                  r.dimensionAmounts[item.name],
-                                  "USD"
+                                ] ? (
+                                  <span>{r.accountType || ""}</span>
+                                ) : (
+                                  ""
                                 )
-                              : "$0"}
-                          </span>
-                        </td>
-                      ))}
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                              ) : (
+                                <span>{r.accountType || ""}</span>
+                              )}
+                            </td>
+                            <td className="px-2 md:px-4 py-1.5 md:py-2 text-right font-mono text-sm min-w-0">
+                              <span
+                                className={
+                                  r.isTotal || r.isNetTotal
+                                    ? "font-semibold"
+                                    : ""
+                                }
+                              >
+                                {/* Show amount for section headers only when collapsed, or always for other rows */}
+                                {r.isSubheader
+                                  ? !expandedSections[
+                                      r.level === 0 ? r.section! : r.id
+                                    ]
+                                    ? r.amount
+                                    : ""
+                                  : r.amount || ""}
+                              </span>
+                            </td>
+                          </>
+                        )}
+                        {/* Show dimension columns when active */}
+                        {hasDimensionColumnsActive &&
+                          dimensionConfig?.selectedValues?.map((item) => (
+                            <td
+                              key={item.id}
+                              className="px-2 md:px-4 py-1.5 md:py-2 text-right font-mono text-sm min-w-0"
+                            >
+                              <span
+                                className={
+                                  r.isTotal || r.isNetTotal
+                                    ? "font-semibold"
+                                    : ""
+                                }
+                              >
+                                {r.dimensionAmounts?.[item.name] !== undefined
+                                  ? formatCurrency(
+                                      r.dimensionAmounts[item.name],
+                                      "USD"
+                                    )
+                                  : "$0"}
+                              </span>
+                            </td>
+                          ))}
+                      </tr>
+                    )
+                  )
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>
@@ -1345,7 +1434,6 @@ function buildRows(
           parentId: typeId,
           section: "sec-assets",
           dimensionAmounts,
-          consolidatedAmount,
         });
       });
 

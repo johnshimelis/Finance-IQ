@@ -12,6 +12,7 @@ import { DateProvider } from "@/app/context/DateContext";
 import { GlobalErrorMonitor } from "@/app/components/GlobalErrorMonitor";
 import { NetSuiteAuthProvider } from "@/app/context/NetSuiteAuthContext";
 import { AuthProvider } from "@/app/context/AuthProvider";
+import { DrawerPortalProvider } from "@/app/components/portal/DrawerPortalHost";
 
 export function Providers({ children }: { children: ReactNode }) {
   const [isPublicReportPage, setIsPublicReportPage] = useState(false);
@@ -55,7 +56,7 @@ export function Providers({ children }: { children: ReactNode }) {
             <AuthProvider>
               <BackgroundSyncProvider>
                 <InstanceRedirectHandler>
-                  {children}
+                  <DrawerPortalProvider>{children}</DrawerPortalProvider>
                   <LoadingSpinner />
                   <GlobalBackgroundSyncToast />
                   <GlobalErrorMonitor />

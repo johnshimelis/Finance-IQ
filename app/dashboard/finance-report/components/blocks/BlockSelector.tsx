@@ -446,7 +446,9 @@ export default function BlockSelector({
               <div className="text-muted-foreground mb-2">
                 <FileText className="w-12 h-12 mx-auto" />
               </div>
-              <p className="text-sm text-muted-foreground mb-1">No blocks found</p>
+              <p className="text-sm text-muted-foreground mb-1">
+                No blocks found
+              </p>
               <p className="text-xs text-muted-foreground">
                 {query ? `No blocks match "${query}"` : "No blocks available"}
               </p>

@@ -177,14 +177,14 @@ export default function NetSuiteExpirationBar() {
     const root = document.documentElement;
     if (isVisible && !isLoading && timeLeft && selectedInstance) {
       // NetSuite bar is visible - update navbar height
-      root.style.setProperty("--navbar-height", "88px"); // 56px navbar + 32px NetSuite bar
+      root.style.setProperty("--navbar-height", "104px"); // 56px navbar + 48px NetSuite bar
 
       // Update for mobile
       const updateForMobile = () => {
         if (window.innerWidth <= 768) {
-          root.style.setProperty("--navbar-height", "80px"); // 56px navbar + 24px NetSuite bar on mobile
+          root.style.setProperty("--navbar-height", "136px"); // 56px navbar + 80px NetSuite bar on mobile
         } else {
-          root.style.setProperty("--navbar-height", "105px"); // 56px navbar + 32px NetSuite bar on desktop
+          root.style.setProperty("--navbar-height", "104px"); // 56px navbar + 48px NetSuite bar on desktop
         }
       };
 

@@ -19,6 +19,9 @@ import { useDateContext } from "@/app/context/DateContext";
 import DateSyncIndicator from "@/app/components/DateSyncIndicator";
 import { useAnalysisFilter } from "../board/contexts/AnalysisFilterContext";
 import DataFiltersDropdown from "../board/components/DataFiltersDropdown";
+import { MobileControlsDrawer } from "./mobile-controls-drawer";
+import { FilterOptionsModal } from "./filter-options-modal";
+import { Settings } from "lucide-react";
 
 // Main component that uses the filter context
 const FinancialsContent = () => {
@@ -62,6 +65,8 @@ const FinancialsContent = () => {
 
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [userId, setUserId] = useState("");
+  const [isMobileControlsOpen, setIsMobileControlsOpen] = useState(false);
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
 
   // State for Supabase financial data
   const [allFinancialData, setAllFinancialData] = useState<Record<string, any>>(
@@ -1087,7 +1092,7 @@ const FinancialsContent = () => {
     <div className="mx-auto max-w-7xl">
       <div className="mb-6 flex justify-between items-center">
         <div className="flex items-center gap-2">
-          <h1 className="text-3xl font-medium text-foreground">
+          <h1 className="text-xl md:text-3xl font-medium text-foreground">
             Financial Statements
           </h1>
           <FeedbackButton
@@ -1097,9 +1102,12 @@ const FinancialsContent = () => {
             variant="outline"
             size="sm"
             iconOnly
+            className="hidden md:inline-flex"
           />
         </div>
-        <div className="flex items-center gap-2 ml-auto">
+
+        {/* Desktop Controls */}
+        <div className="hidden md:flex items-center gap-2 ml-auto">
           {/* Data Filters Dropdown */}
           <DataFiltersDropdown
             tableType={
@@ -1110,7 +1118,7 @@ const FinancialsContent = () => {
                 : "cashFlow"
             }
           />
-          <div className="relative date-picker-container mr-6">
+          <div className="relative date-picker-container mr-6 hidden md:block">
             <div
               className="text-center mb-1 cursor-pointer"
               onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
@@ -1312,6 +1320,15 @@ const FinancialsContent = () => {
             )}
           </button>
         </div>
+
+        {/* Mobile Controls Button */}
+        <button
+          onClick={() => setIsMobileControlsOpen(true)}
+          className="md:hidden p-2 rounded-md border border-border hover:bg-muted transition-colors"
+          aria-label="Open controls"
+        >
+          <Settings className="h-5 w-5 text-muted-foreground" />
+        </button>
       </div>
 
       {/* Date Synchronization Indicator */}
@@ -1371,11 +1388,11 @@ const FinancialsContent = () => {
                   handleTabChange(value as "income" | "balance" | "cashflow")
                 }
               >
-                <TabsList className="mb-4 bg-secondary">
+                <TabsList className="mb-4 bg-secondary overflow-x-auto md:overflow-visible snap-x [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   <TabsTrigger
                     value="income"
                     className={cn(
-                      "transition-all duration-300 ease-in-out",
+                      "transition-all duration-300 ease-in-out snap-start px-3 py-1.5 text-sm md:text-base",
                       activeTab === "income"
                         ? "bg-[#0074C7] text-white font-medium shadow-md"
                         : "hover:bg-secondary"
@@ -1386,7 +1403,7 @@ const FinancialsContent = () => {
                   <TabsTrigger
                     value="balance"
                     className={cn(
-                      "transition-all duration-300 ease-in-out",
+                      "transition-all duration-300 ease-in-out snap-start px-3 py-1.5 text-sm md:text-base",
                       activeTab === "balance"
                         ? "bg-[#0074C7] text-white font-medium shadow-md"
                         : "hover:bg-secondary"
@@ -1397,7 +1414,7 @@ const FinancialsContent = () => {
                   <TabsTrigger
                     value="cashflow"
                     className={cn(
-                      "transition-all duration-300 ease-in-out",
+                      "transition-all duration-300 ease-in-out snap-start px-3 py-1.5 text-sm md:text-base",
                       activeTab === "cashflow"
                         ? "bg-[#0074C7] text-white font-medium shadow-md"
                         : "hover:bg-secondary"
@@ -1476,6 +1493,149 @@ const FinancialsContent = () => {
           )}
         </AnimatePresence>
       </div>
+
+      {/* Mobile Modals */}
+      <MobileControlsDrawer
+        isOpen={isMobileControlsOpen}
+        onClose={() => setIsMobileControlsOpen(false)}
+        tableType={
+          activeTab === "income"
+            ? "incomeStatement"
+            : activeTab === "balance"
+            ? "balanceSheet"
+            : "cashFlow"
+        }
+        datePicker={
+          <div className="relative date-picker-container">
+            <div className="flex relative">
+              <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7] rounded-l-sm"></div>
+              <button
+                className="py-1.5 px-4 flex items-center gap-2 border border-border rounded-md w-full justify-between"
+                onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
+              >
+                <div className="flex items-center">
+                  <span className="text-xs">
+                    {viewMode === "monthly"
+                      ? `${getMonthName(month)} ${year}`
+                      : `${getQuarterName(activeQuarter)} ${year}`}
+                  </span>
+                </div>
+                <svg
+                  width="8"
+                  height="8"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M2.5 4.5L6 8L9.5 4.5"
+                    stroke="#6B7280"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+              {isDatePickerOpen && (
+                <div className="absolute top-full left-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
+                  <div className="flex border-b border-border">
+                    <button
+                      className={cn(
+                        "flex-1 py-1.5 text-xs",
+                        viewMode === "monthly"
+                          ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                          : "hover:bg-muted"
+                      )}
+                      onClick={() => setViewMode("monthly", "financials")}
+                    >
+                      Monthly View
+                    </button>
+                    {activeTab !== "cashflow" && (
+                      <button
+                        className={cn(
+                          "flex-1 py-1.5 text-xs",
+                          viewMode === "quarterly"
+                            ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                            : "hover:bg-muted"
+                        )}
+                        onClick={() => setViewMode("quarterly", "financials")}
+                      >
+                        Quarterly View
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex">
+                    <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
+                      {availableYears.map((yearVal) => (
+                        <div
+                          key={yearVal}
+                          onClick={() => handleYearChange(yearVal.toString())}
+                          className={cn(
+                            "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
+                            parseInt(year) === yearVal &&
+                              "bg-[#0074C7]/10 relative"
+                          )}
+                        >
+                          {parseInt(year) === yearVal && (
+                            <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7]"></div>
+                          )}
+                          <span>{yearVal}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="w-[65%] py-1">
+                      {viewMode === "monthly" ? (
+                        <div className="grid grid-cols-3 gap-0.5">
+                          {renderMonthOptions()}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-1 p-1">
+                          {[1, 2, 3, 4].map((q) => {
+                            const inRange = isQuarterInRange(q, year);
+                            return (
+                              <div
+                                key={q}
+                                onClick={() => {
+                                  if (inRange) {
+                                    handleQuarterChange(q as 1 | 2 | 3 | 4);
+                                    setIsDatePickerOpen(false);
+                                  }
+                                }}
+                                className={cn(
+                                  "py-2 px-2 text-center text-xs rounded",
+                                  inRange
+                                    ? "cursor-pointer"
+                                    : "cursor-not-allowed opacity-40",
+                                  activeQuarter === q
+                                    ? "bg-[#0074C7]/10"
+                                    : inRange
+                                    ? "hover:bg-muted"
+                                    : ""
+                                )}
+                              >
+                                {getQuarterName(q)}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        }
+      />
+      <FilterOptionsModal
+        isOpen={isFilterModalOpen}
+        onClose={() => setIsFilterModalOpen(false)}
+        selectedShowing="All Data"
+        onShowingChange={() => {}}
+        selectedCompare="Previous Period"
+        onCompareChange={() => {}}
+        totalAlerts={0}
+      />
     </div>
   );
 };

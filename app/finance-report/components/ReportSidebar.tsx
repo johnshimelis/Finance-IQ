@@ -227,6 +227,13 @@ const blockCategories = {
         icon: TrendingUp,
         description: "Revenue vs costs breakeven analysis",
       },
+      {
+        type: "revenueAnalysis",
+        label: "Revenue Analysis",
+        icon: TrendingUp,
+        description:
+          "Revenue analysis with KPIs, charts, and account breakdown",
+      },
     ],
   },
   "gl-accounts": {
@@ -234,6 +241,18 @@ const blockCategories = {
     icon: Folder,
     color: "text-amber-600",
     blocks: [
+      {
+        type: "topRevenueAccounts",
+        label: "Top Revenue Accounts",
+        icon: BarChart3,
+        description: "Ranked list of revenue accounts",
+      },
+      {
+        type: "topExpenseAccounts",
+        label: "Top Expense Accounts",
+        icon: Receipt,
+        description: "Ranked list of expense accounts",
+      },
       {
         type: "glAccountChart",
         label: "GL Account Chart",
@@ -325,7 +344,6 @@ const blockCategories = {
       },
     ],
   },
-
 
   layout: {
     label: "Layout",
@@ -557,7 +575,7 @@ export default function ReportSidebar({
                                           ]);
                                         }
                                       } else {
-                                        onClose()
+                                        onClose();
                                         // Pass metricType if it exists on the block
                                         onAddBlock(
                                           block.type,

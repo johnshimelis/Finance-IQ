@@ -243,6 +243,7 @@ interface Account {
 
 interface BoardFinanceContextType {
   financialData: { [key: string]: FinancialDataItem[] } | null;
+  rawFinancialData: { [key: string]: FinancialDataItem[] } | null;
   selectedPeriod: {
     startMonth: string;
     endMonth: string;
@@ -266,6 +267,7 @@ interface BoardFinanceContextType {
 // Create the context with default values
 export const BoardFinanceContext = createContext<BoardFinanceContextType>({
   financialData: null,
+  rawFinancialData: null,
   selectedPeriod: {
     startMonth: "january-2024",
     endMonth: "december-2024",
@@ -711,6 +713,7 @@ export function BoardFinanceProvider({
 
   const contextValue: BoardFinanceContextType = {
     financialData, // This is now the filtered data based on Settings time range
+    rawFinancialData, // Unfiltered data - all available periods
     selectedPeriod, // This is now derived from global DateContext
     reportData: {}, // Empty for board view
     onContentChange,

@@ -42,6 +42,7 @@ import {
   KPIEfficiencyChartBlock,
   KPIEfficiencyTableBlock,
   KpiResultsBlock,
+  RevenueAnalysisBlock,
 } from "@/app/components/blocks/types/blocks";
 import { type SelectedPeriod } from "../../utils/financialDataService";
 import BlockSelector from "./BlockSelector";
@@ -84,13 +85,23 @@ import GLAccountChartBlockComponent from "./GLAccountChartBlockComponent";
 import ExpensesChartBlockComponent from "@/app/components/blocks/ExpensesChartBlockComponent";
 import COGSChartBlockComponent from "@/app/components/blocks/COGSChartBlockComponent";
 import RevenueChartBlockComponent from "@/app/components/blocks/RevenueChartBlockComponent";
+import RevenueAnalysisBlockComponent from "./RevenueAnalysisBlockComponent";
 import CashFlowBlockComponent from "./CashFlowBlockComponent";
 import BalanceSheetBlockComponent from "./BalanceSheetBlockComponent";
 import IncomeStatementBlockComponent from "./IncomeStatementBlockComponent";
 import QuarterlyTableBlockComponent from "./QuarterlyTableBlockComponent";
 import FinancialAnalysisBlockComponent from "./FinancialAnalysisBlockComponent";
 import GroupedMetricsBlockComponent from "./GroupedMetricsBlockComponent";
+import TopRevenueAccounts from "@/app/components/analytics/TopRevenueAccounts";
+import TopExpenseAccounts from "@/app/components/analytics/TopExpenseAccounts";
+import TopAccountsBlockComponent from "./TopAccountsBlockComponent";
+import TopAccountsEditDrawer from "./TopAccountsEditDrawer";
+import {
+  processRevenueMix,
+  processExpenseMix,
+} from "@/app/components/blocks/sections/utils/revenueAnalysisUtils";
 import IndividualMetricBlockComponent from "./IndividualMetricBlockComponent";
+import { useFinanceData } from "../../contexts/FinanceDataContext";
 
 // Block options matching BlockSelector exactly (grid units only)
 const blockOptions = [
@@ -292,6 +303,34 @@ const blockOptions = [
     hasEditCapability: true, // Has chart settings sidebar
   },
   {
+    type: "topRevenueAccounts",
+    label: "Top Revenue Accounts",
+    description: "Ranked list of revenue accounts",
+    icon: "BarChart3",
+    category: "gl-accounts",
+    defaultWidth: 6,
+    defaultHeight: 6,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 10,
+    hasEditCapability: true,
+  },
+  {
+    type: "topExpenseAccounts",
+    label: "Top Expense Accounts",
+    description: "Ranked list of expense accounts",
+    icon: "Receipt",
+    category: "gl-accounts",
+    defaultWidth: 6,
+    defaultHeight: 6,
+    minWidth: 4,
+    maxWidth: 12,
+    minHeight: 3,
+    maxHeight: 10,
+    hasEditCapability: true,
+  },
+  {
     type: "glAccountComparison",
     label: "GL Account Comparison",
     description:
@@ -319,6 +358,20 @@ const blockOptions = [
     minHeight: 4,
     maxHeight: 12,
     hasEditCapability: true, // Has chart settings sidebar
+  },
+  {
+    type: "revenueAnalysis",
+    label: "Revenue Analysis",
+    description: "Revenue analysis with KPIs, charts, and account breakdown",
+    icon: "TrendingUp",
+    category: "charts",
+    defaultWidth: 6,
+    defaultHeight: 6,
+    minWidth: 6,
+    maxWidth: 12,
+    minHeight: 6,
+    maxHeight: 15,
+    hasEditCapability: true, // Has edit sidebar
   },
   {
     type: "classificationChart",
@@ -703,6 +756,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
     const ResponsiveGridLayout = useMemo(() => WidthProvider(Responsive), []);
 
     const canEdit = permissions?.canEdit;
+    const { financialData: contextFinancialData } = useFinanceData();
     // Layout configuration state - matching board.tsx
     const [breakpoints, setBreakpoints] = useState(defaultBreakpoints);
     const [cols, setCols] = useState(defaultCols);
@@ -1658,6 +1712,18 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             description: "Revenue vs costs analysis",
           } as ProfitabilityGraphBlock;
 
+        case "revenueAnalysis":
+          return {
+            ...baseBlock,
+            title: "Revenue Analysis",
+            description:
+              "Revenue analysis with KPIs, charts, and account breakdown",
+            chartTitle: "Last 6 months vs Budget",
+            listTitle: "Revenue Mix - Top 10 Accounts",
+            maxListItems: 10,
+            monthsToShow: 6,
+          } as RevenueAnalysisBlock;
+
         case "kpiProfitabilityChart":
           return {
             ...baseBlock,
@@ -2232,6 +2298,18 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             description: "Revenue vs costs analysis",
           } as ProfitabilityGraphBlock;
 
+        case "revenueAnalysis":
+          return {
+            ...baseBlock,
+            title: "Revenue Analysis",
+            description:
+              "Revenue analysis with KPIs, charts, and account breakdown",
+            chartTitle: "Last 6 months vs Budget",
+            listTitle: "Revenue Mix - Top 10 Accounts",
+            maxListItems: 10,
+            monthsToShow: 6,
+          } as RevenueAnalysisBlock;
+
         case "kpiProfitabilityChart":
           return {
             ...baseBlock,
@@ -2722,6 +2800,46 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
       );
     };
 
+    // Render Top Accounts edit drawer using the same portal pattern
+    const renderTopAccountsEditDrawer = () => {
+      if (!openEditSidebar) return null;
+      const block = blocks.find((b) => b.id === openEditSidebar);
+      if (!block) return null;
+      if (
+        block.type !== "topRevenueAccounts" &&
+        block.type !== "topExpenseAccounts"
+      )
+        return null;
+
+      const current = block as any;
+      return createPortal(
+        <TopAccountsEditDrawer
+          isOpen={true}
+          onClose={() => handleEditSidebarChange(block.id, false)}
+          value={{
+            periodKey: current.periodKey,
+            comparisonEnabled: !!current.comparisonPeriodKey,
+            comparisonPeriodKey: current.comparisonPeriodKey || null,
+            listMode: current.listMode || "top",
+            dimensionType: current.dimensionType || "accounts",
+          }}
+          onApply={(next) =>
+            handleBlockUpdate({
+              ...(block as any),
+              periodKey: next.periodKey ?? current.periodKey,
+              comparisonPeriodKey: next.comparisonEnabled
+                ? next.comparisonPeriodKey || null
+                : null,
+              listMode: next.listMode || current.listMode || "top",
+              dimensionType:
+                next.dimensionType || current.dimensionType || "accounts",
+            } as any)
+          }
+        />,
+        document.body
+      );
+    };
+
     // Render individual block with proper grid wrapper
     // Pure block content renderer for grid layout
     const renderBlockContent = (block: Block) => {
@@ -3079,6 +3197,28 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             />
           );
 
+        case "revenueAnalysis":
+          return (
+            <RevenueAnalysisBlockComponent
+              permissions={permissions}
+              loggedIn={loggedIn}
+              key={block.id}
+              block={block as RevenueAnalysisBlock}
+              onUpdate={(updatedBlock) =>
+                handleBlockUpdate(updatedBlock as Block)
+              }
+              reportData={reportData}
+              onContentChange={onContentChange}
+              financialData={financialData}
+              selectedPeriod={selectedPeriod}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
+              {...commonProps}
+            />
+          );
+
         case "kpiProfitabilityChart":
           return (
             <KPIProfitabilityChartBlockComponent
@@ -3307,6 +3447,42 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               {...commonProps}
             />
           );
+
+        case "topRevenueAccounts": {
+          return (
+            <TopAccountsBlockComponent
+              type="revenue"
+              block={block}
+              financialData={
+                (contextFinancialData as any) || (financialData as any)
+              }
+              title={(block as any).title || "Top 10 Revenue Accounts"}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
+              onUpdate={(updated) => handleBlockUpdate(updated as Block)}
+            />
+          );
+        }
+
+        case "topExpenseAccounts": {
+          return (
+            <TopAccountsBlockComponent
+              type="expense"
+              block={block}
+              financialData={
+                (contextFinancialData as any) || (financialData as any)
+              }
+              title={(block as any).title || "Top 10 Expense Accounts"}
+              isEditSidebarOpen={openEditSidebar === block.id}
+              onEditSidebarChange={(isOpen) =>
+                handleEditSidebarChange(block.id, isOpen)
+              }
+              onUpdate={(updated) => handleBlockUpdate(updated as Block)}
+            />
+          );
+        }
         // Add other cases as needed...
         default:
           return <div>Unsupported block type: {block.type}</div>;
@@ -3362,6 +3538,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
 
         {/* Grid Layout Container */}
         <div className="grid-container">
+          {renderTopAccountsEditDrawer()}
           {hasOverlappingBlocks ? (
             <div className="flex items-center justify-center h-96">
               <p className="text-muted-foreground">

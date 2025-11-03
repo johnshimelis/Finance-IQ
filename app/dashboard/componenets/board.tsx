@@ -234,6 +234,32 @@ const blockOptions = [
     maxHeight: 6,
   },
   {
+    type: "topRevenueAccounts",
+    label: "Top Revenue Accounts",
+    description: "Ranked list of revenue accounts",
+    icon: "BarChart3",
+    category: "gl-accounts",
+    defaultWidth: 6,
+    defaultHeight: 6,
+    minWidth: 4,
+    maxWidth: 10,
+    minHeight: 3,
+    maxHeight: 10,
+  },
+  {
+    type: "topExpenseAccounts",
+    label: "Top Expense Accounts",
+    description: "Ranked list of expense accounts",
+    icon: "Receipt",
+    category: "gl-accounts",
+    defaultWidth: 6,
+    defaultHeight: 6,
+    minWidth: 4,
+    maxWidth: 10,
+    minHeight: 3,
+    maxHeight: 10,
+  },
+  {
     type: "metricsGroup",
     label: "Metrics Group",
     description: "Multiple metrics in a simple grid",
@@ -325,6 +351,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 9,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "cogsChart",
@@ -338,6 +365,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 6,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "expensesChart",
@@ -351,6 +379,21 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 3,
     maxHeight: 6,
+    hasEditCapability: true, // Has chart settings sidebar
+  },
+  {
+    type: "revenueAnalysis",
+    label: "Revenue Analysis",
+    description: "KPIs, chart, and revenue mix",
+    icon: "BarChart3",
+    category: "analytics",
+    defaultWidth: 9,
+    defaultHeight: 9,
+    minWidth: 9,
+    maxWidth: 12,
+    minHeight: 9,
+    maxHeight: 12,
+    hasEditCapability: true, // Has edit sidebar
   },
   {
     type: "profitabilityGraph",
@@ -364,6 +407,7 @@ const blockOptions = [
     maxWidth: 12,
     minHeight: 4,
     maxHeight: 6,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   // {
   //   type: "futureOutlook",
@@ -392,6 +436,7 @@ const blockOptions = [
     maxWidth: 10,
     minHeight: 3,
     maxHeight: 6,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   // {
   //   type: "glAccountComparison",
@@ -419,6 +464,7 @@ const blockOptions = [
     maxWidth: 10,
     minHeight: 3,
     maxHeight: 6,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "kpiProfitabilityTable",
@@ -432,6 +478,7 @@ const blockOptions = [
     maxWidth: 10,
     minHeight: 4,
     maxHeight: 8,
+    hasEditCapability: true, // Has table settings sidebar
   },
   {
     type: "kpiLiquidityChart",
@@ -445,6 +492,7 @@ const blockOptions = [
     maxWidth: 10,
     minHeight: 3,
     maxHeight: 6,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "kpiLiquidityTable",
@@ -458,6 +506,7 @@ const blockOptions = [
     maxWidth: 10,
     minHeight: 4,
     maxHeight: 8,
+    hasEditCapability: true, // Has table settings sidebar
   },
   {
     type: "kpiEfficiencyChart",
@@ -471,6 +520,7 @@ const blockOptions = [
     maxWidth: 10,
     minHeight: 3,
     maxHeight: 6,
+    hasEditCapability: true, // Has chart settings sidebar
   },
   {
     type: "kpiEfficiencyTable",
@@ -484,6 +534,7 @@ const blockOptions = [
     maxWidth: 10,
     minHeight: 4,
     maxHeight: 8,
+    hasEditCapability: true, // Has table settings sidebar
   },
   {
     type: "quarterlyTable",
@@ -704,6 +755,12 @@ const iconComponents = {
 
 // Find the best available position for a new element
 
+// Check if a block type has edit capability
+const hasBlockEditCapability = (blockType: string): boolean => {
+  const blockOption = blockOptions.find((opt) => opt.type === blockType);
+  return blockOption?.hasEditCapability || false;
+};
+
 // Default layout configuration constants
 const defaultBreakpoints = { lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 };
 const defaultCols = { lg: 12, md: 10, sm: 6, xs: 4, xxs: 2 };
@@ -779,7 +836,8 @@ export default function Board({
   } = useBoardFinanceContext();
 
   // Get column selections from AnalysisFilterContext
-  const { columnSelections } = useAnalysisFilter();
+  const { columnSelections, setColumnSelections: updateColumnSelections } =
+    useAnalysisFilter();
 
   const [elements, setElements] = useState<BoardElement[]>([]);
   const [selectedElement, setSelectedElement] = useState<string | null>(null);
@@ -822,6 +880,27 @@ export default function Board({
     elementId: null,
     elementTitle: null,
   });
+  const [openEditSidebar, setOpenEditSidebar] = useState<string | null>(null);
+
+  // Handle opening/closing edit sidebars - only one can be open at a time
+  const handleEditSidebarChange = useCallback(
+    (elementId: string, isOpen: boolean) => {
+      console.log("[Board] handleEditSidebarChange called:", {
+        elementId,
+        isOpen,
+        currentOpen: openEditSidebar,
+      });
+      setOpenEditSidebar((current) => {
+        if (isOpen) {
+          return elementId;
+        } else if (current === elementId) {
+          return null;
+        }
+        return current;
+      });
+    },
+    [] // Remove openEditSidebar from deps to avoid stale closures
+  );
 
   const [savedLayout, setSavedLayout] = useState<BoardElement[]>([]);
   const [boardData, setBoardData] = useState<any>(null);
@@ -1049,12 +1128,22 @@ export default function Board({
       const maxH =
         element.maxHeight || blockOption?.maxHeight || resizeConfig.maxH;
 
+      // Fallbacks for missing gridPosition/size to avoid runtime crashes
+      const fallbackX = 0;
+      const fallbackY = Infinity as unknown as number;
+      const gp =
+        element.gridPosition || ({ x: fallbackX, y: fallbackY } as any);
+      const width =
+        element.width || blockOption?.defaultWidth || resizeConfig.minW;
+      const height =
+        element.height || blockOption?.defaultHeight || resizeConfig.minH;
+
       return {
         i: element.id,
-        x: element.gridPosition.x,
-        y: element.gridPosition.y,
-        w: element.width,
-        h: element.height,
+        x: typeof gp.x === "number" ? gp.x : fallbackX,
+        y: typeof gp.y === "number" ? gp.y : (fallbackY as number),
+        w: width,
+        h: height,
         minW,
         minH,
         maxW,
@@ -2328,6 +2417,55 @@ export default function Board({
             }
           }
 
+          // Load saved column selections (including detail levels)
+          if (savedBoard.columns) {
+            // Restore column selections with detail levels
+            const restoredColumns = {
+              incomeStatement: {
+                baseColumns: columnSelections.incomeStatement.baseColumns,
+                dimensionColumns: savedBoard.columns.incomeStatement
+                  ?.dimensionColumns || {
+                  dimensionType: null,
+                  selectedValues: [],
+                },
+                detailLevel:
+                  savedBoard.columns.incomeStatement?.detailLevel || "detailed",
+              },
+              balanceSheet: {
+                baseColumns: columnSelections.balanceSheet.baseColumns,
+                dimensionColumns: savedBoard.columns.balanceSheet
+                  ?.dimensionColumns || {
+                  dimensionType: null,
+                  selectedValues: [],
+                },
+                detailLevel:
+                  savedBoard.columns.balanceSheet?.detailLevel || "detailed",
+              },
+              cashFlow: {
+                baseColumns: columnSelections.cashFlow.baseColumns,
+                dimensionColumns: savedBoard.columns.cashFlow
+                  ?.dimensionColumns || {
+                  dimensionType: null,
+                  selectedValues: [],
+                },
+                detailLevel:
+                  savedBoard.columns.cashFlow?.detailLevel || "detailed",
+              },
+              kpiDashboard: {
+                baseColumns: columnSelections.kpiDashboard.baseColumns,
+                dimensionColumns: savedBoard.columns.kpiDashboard
+                  ?.dimensionColumns || {
+                  dimensionType: null,
+                  selectedValues: [],
+                },
+                detailLevel:
+                  savedBoard.columns.kpiDashboard?.detailLevel || "detailed",
+              },
+              profitability: columnSelections.profitability,
+            };
+            updateColumnSelections(restoredColumns);
+          }
+
           // Set board data for future saves
           setBoardData(savedBoard);
           setHasInitialized(true);
@@ -3572,6 +3710,10 @@ export default function Board({
               )
             );
           }}
+          isEditSidebarOpen={openEditSidebar === element.id}
+          onEditSidebarChange={(isOpen) =>
+            handleEditSidebarChange(element.id, isOpen)
+          }
           onDelete={(elementId) => handleDeleteElement(elementId)}
         />
       </Suspense>
@@ -4399,6 +4541,102 @@ export default function Board({
                                     title="Column Configuration"
                                   >
                                     <Settings className="h-3 w-3" />
+                                  </Button>
+                                )}
+
+                                {/* Edit button for elements with edit capability */}
+                                {hasBlockEditCapability(element.type) && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      e.nativeEvent.stopImmediatePropagation();
+                                      const shouldOpen =
+                                        openEditSidebar !== element.id;
+                                      console.log(
+                                        "[Board] Edit button clicked:",
+                                        {
+                                          elementId: element.id,
+                                          currentOpenSidebar: openEditSidebar,
+                                          shouldOpen,
+                                          elementType: element.type,
+                                        }
+                                      );
+                                      handleEditSidebarChange(
+                                        element.id,
+                                        shouldOpen
+                                      );
+                                    }}
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                    }}
+                                    className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+                                    title="Edit"
+                                  >
+                                    <Edit3 className="h-3 w-3" />
+                                  </Button>
+                                )}
+
+                                {/* Edit drawer button for Top Revenue Accounts */}
+                                {element.type === "topRevenueAccounts" && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      e.nativeEvent.stopImmediatePropagation();
+                                      const event = new CustomEvent(
+                                        "open-top-accounts-edit",
+                                        {
+                                          detail: {
+                                            elementId: element.id,
+                                          },
+                                        }
+                                      );
+                                      window.dispatchEvent(event);
+                                    }}
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                    }}
+                                    className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+                                    title="Edit"
+                                  >
+                                    <Edit3 className="h-3 w-3" />
+                                  </Button>
+                                )}
+
+                                {/* Edit drawer button for Top Expense Accounts */}
+                                {element.type === "topExpenseAccounts" && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      e.nativeEvent.stopImmediatePropagation();
+                                      const event = new CustomEvent(
+                                        "open-top-accounts-edit",
+                                        {
+                                          detail: {
+                                            elementId: element.id,
+                                          },
+                                        }
+                                      );
+                                      window.dispatchEvent(event);
+                                    }}
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                    }}
+                                    className="h-6 w-6 p-0 text-xs hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400 transition-colors"
+                                    title="Edit"
+                                  >
+                                    <Edit3 className="h-3 w-3" />
                                   </Button>
                                 )}
 

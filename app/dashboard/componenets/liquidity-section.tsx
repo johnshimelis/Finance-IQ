@@ -41,12 +41,14 @@ export function LiquiditySection({
   return (
     <div>
       {/* Section Header */}
-      <div className="border-b bg-muted px-4 py-2">
+      <div className="sticky top-0 border-b bg-muted px-2 md:px-4 py-2 z-10">
         <div className="flex items-center">
           <div className="mr-2 flex h-6 w-6 items-center justify-center rounded text-xs font-bold text-white bg-green-50 dark:bg-green-900/200">
             B
           </div>
-          <span className="font-medium text-foreground">LIQUIDITY</span>
+          <span className="font-medium text-sm md:text-base text-foreground">
+            LIQUIDITY
+          </span>
 
           {/* Dimension column headers */}
           {dimensionColumns && dimensionColumns.selectedValues.length > 0 ? (

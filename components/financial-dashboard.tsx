@@ -959,6 +959,7 @@ export default function FinancialDashboard() {
 
   // Add state for page loading (not just data loading)
   const [isPageLoading, setIsPageLoading] = useState<boolean>(true);
+  const [isMobileHeaderOpen, setIsMobileHeaderOpen] = useState<boolean>(false);
 
   // Helper to parse the date format from updateSourceMedia
   const parseDateString = (dateString: string) => {
@@ -1736,8 +1737,204 @@ export default function FinancialDashboard() {
       {/* Dashboard Header */}
       <div className="border-b bg-white dark:bg-gray-800">
         <div className="flex h-16 items-center px-4 md:px-6 gap-4">
+          {/* Mobile header options dropdown */}
+          <div className="md:hidden">
+            <DropdownMenu
+              open={isMobileHeaderOpen}
+              onOpenChange={setIsMobileHeaderOpen}
+            >
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="h-8 text-xs">
+                  Options
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                className="w-80 bg-white border shadow-lg"
+              >
+                <DropdownMenuLabel>Dashboard Options</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+
+                {/* Selected Metrics Section */}
+                <div className="p-3">
+                  <div className="text-sm font-medium mb-2">
+                    Selected Metrics
+                  </div>
+                  <div className="flex flex-col gap-2 max-h-32 overflow-y-auto">
+                    {selectedMetrics.map((metric) => {
+                      const { id, label, chartType } = metric;
+                      const metricDef = FINANCIAL_METRICS_CATEGORIES.flatMap(
+                        (category) => category.metrics
+                      ).find((m) => m.id === id);
+                      const classification = metricDef?.category || "";
+
+                      return (
+                        <div
+                          key={id}
+                          className="flex items-center gap-1 bg-secondary px-2 py-1 rounded-md border"
+                          style={{
+                            borderLeftColor: getMetricColor(id),
+                            borderLeftWidth: "3px",
+                          }}
+                        >
+                          <div className="flex flex-col">
+                            <span className="text-sm font-medium">{label}</span>
+                            {classification && (
+                              <span className="text-xs text-muted-foreground">
+                                {classification}
+                              </span>
+                            )}
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-5 w-5 p-0 text-muted-foreground hover:text-foreground ml-1"
+                            onClick={() => removeMetric(id)}
+                          >
+                            ×
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 px-3 gap-1.5 mt-2"
+                    onClick={() => setIsMetricSelectorOpen((prev) => !prev)}
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Add Metric</span>
+                  </Button>
+                </div>
+
+                <DropdownMenuSeparator />
+
+                {/* Year Controls */}
+                <div className="p-3">
+                  <div className="text-sm font-medium mb-2">Year Controls</div>
+                  <div className="flex flex-col gap-2">
+                    <div className="relative">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
+                        className="h-8 min-w-[120px] justify-between text-xs w-full"
+                        disabled={showAllYears}
+                      >
+                        <span>Year: {year}</span>
+                        <svg
+                          className="h-3 w-3 ml-2"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 9l-7 7-7-7"
+                          />
+                        </svg>
+                      </Button>
+                    </div>
+                    <Button
+                      variant={showAllYears ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setShowAllYears(!showAllYears)}
+                      className="h-8 text-xs w-full"
+                    >
+                      {showAllYears ? "Showing All Years" : "Show All Years"}
+                    </Button>
+                  </div>
+                </div>
+
+                <DropdownMenuSeparator />
+
+                {/* Actions */}
+                <div className="p-3">
+                  <div className="text-sm font-medium mb-2">Actions</div>
+                  <div className="flex flex-col gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowDataTable((prev) => !prev)}
+                      className="h-8 gap-1 w-full"
+                    >
+                      <span>
+                        {showDataTable ? "Hide Details" : "Show Details"}
+                      </span>
+                    </Button>
+                    {/* Views Dropdown (mobile) */}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-8 gap-1 w-full"
+                        >
+                          <Bookmark className="h-3.5 w-3.5" />
+                          <span>Views</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="start"
+                        className="w-64 bg-white border shadow-md"
+                      >
+                        <DropdownMenuLabel>Saved Views</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                          {PREDEFINED_VIEWS.map((view) => (
+                            <DropdownMenuItem
+                              key={view.id}
+                              onClick={() => loadView(view.id)}
+                              className={cn(
+                                "flex items-center justify-between",
+                                selectedView === view.id
+                                  ? "font-medium bg-secondary"
+                                  : ""
+                              )}
+                            >
+                              <span>{view.name}</span>
+                              {selectedView === view.id && (
+                                <svg
+                                  className="h-3 w-3 text-primary"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  viewBox="0 0 24 24"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M5 13l4 4L19 7"
+                                  />
+                                </svg>
+                              )}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onClick={() => setIsSaveViewDialogOpen(true)}
+                        >
+                          <span>Save Current View</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => setSelectedView("custom")}
+                        >
+                          <span>Clear Selected View</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
           {/* Selected Metrics Section - Left */}
-          <div className="flex items-center flex-wrap gap-2 flex-1">
+          <div className="hidden md:flex items-center flex-wrap gap-2 flex-1">
             {selectedMetrics.map((metric) => {
               const { id, label, chartType } = metric;
               // Find the metric definition to get its category
@@ -1872,7 +2069,7 @@ export default function FinancialDashboard() {
           </div>
 
           {/* Middle Section - Year Controls */}
-          <div className="flex items-center space-x-4">
+          <div className="hidden md:flex items-center space-x-4">
             <div className="relative date-picker-container">
               <Button
                 variant="outline"
@@ -1939,7 +2136,7 @@ export default function FinancialDashboard() {
           </div>
 
           {/* Right Section - Action Buttons */}
-          <div className="flex items-center space-x-4">
+          <div className="hidden md:flex items-center space-x-4">
             {/* Hide Details Button */}
             <Button
               variant="outline"
@@ -2088,7 +2285,9 @@ export default function FinancialDashboard() {
         {/* Trends Section Header */}
         <div className="px-4 py-3 bg-white border-b">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-foreground">Trends</h2>
+            <h2 className="text-base md:text-lg font-semibold text-foreground">
+              Trends
+            </h2>
             <FeedbackButton
               feedbackType="component"
               targetId="trends-analysis-feature"
@@ -2096,6 +2295,7 @@ export default function FinancialDashboard() {
               variant="outline"
               size="sm"
               iconOnly
+              className="hidden md:inline-flex"
             />
           </div>
           <div className="text-sm text-muted-foreground">
@@ -2107,7 +2307,7 @@ export default function FinancialDashboard() {
 
         {/* Chart area */}
         <div
-          className="relative h-[60vh] w-full transition-all duration-300"
+          className="relative h-[50vh] md:h-[60vh] w-full transition-all duration-300"
           ref={chartRef}
         >
           <ChartComponent
@@ -2115,6 +2315,7 @@ export default function FinancialDashboard() {
             yearRange={selectedYearRange}
             isLoading={isLoading}
             showYearlySummary={false} // Set to false to only show monthly data
+            loggedIn={true}
           />
         </div>
 
@@ -2124,7 +2325,11 @@ export default function FinancialDashboard() {
             <h3 className="text-md font-medium mb-2">
               {showAllYears ? "All Years Data" : `Data for ${year}`}
             </h3>
-            <DataTable metrics={chartMetrics} showYearlySummary={false} />
+            <div className="overflow-x-auto rounded-md border bg-white">
+              <div className="min-w-[640px] md:min-w-max">
+                <DataTable metrics={chartMetrics} showYearlySummary={false} />
+              </div>
+            </div>
           </div>
         )}
 

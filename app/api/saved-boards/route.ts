@@ -37,24 +37,28 @@ export type SavedBoard = {
         dimensionType: string | null;
         selectedValues: { id: string; name: string }[];
       };
+      detailLevel?: "summary" | "moderate" | "detailed";
     };
     balanceSheet: {
       dimensionColumns: {
         dimensionType: string | null;
         selectedValues: { id: string; name: string }[];
       };
+      detailLevel?: "summary" | "moderate" | "detailed";
     };
     cashFlow: {
       dimensionColumns: {
         dimensionType: string | null;
         selectedValues: { id: string; name: string }[];
       };
+      detailLevel?: "summary" | "moderate" | "detailed";
     };
     kpiDashboard: {
       dimensionColumns: {
         dimensionType: string | null;
         selectedValues: { id: string; name: string }[];
       };
+      detailLevel?: "summary" | "moderate" | "detailed";
     };
   };
   created_at?: string;

@@ -469,7 +469,6 @@ export default function GLAccountChartBlockComponent({
       prevSidebarOpen.current = editSidebarOpen;
     }, [editSidebarOpen, block, contextFinancialData]);
 
-
     const handleSaveEdit = () => {
       // Only save groups that exist in previewData
       const groupsToSave =
@@ -657,9 +656,9 @@ export default function GLAccountChartBlockComponent({
             onClick={handleCancelEdit}
           />
 
-          {/* Right Sidebar */}
+          {/* Right Drawer - Full height of the page */}
           <div
-            className="fixed top-0 right-0 h-full w-full md:w-80 lg:w-96 bg-card shadow-2xl z-50 flex flex-col border-l border-border"
+            className="fixed top-0 right-0 h-full w-[400px] bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100"
             onMouseDown={(e) => e.stopPropagation()}
           >
             {showMetricsView ? (
@@ -1294,7 +1293,9 @@ export default function GLAccountChartBlockComponent({
 
                       <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                          <span className="text-sm text-muted-foreground">Legend</span>
+                          <span className="text-sm text-muted-foreground">
+                            Legend
+                          </span>
                           <button
                             onClick={() =>
                               updatePreviewData(
@@ -1435,8 +1436,10 @@ export default function GLAccountChartBlockComponent({
 
     const getSavedChartConfig = () =>
       buildChartSectionProps(getDefaultGroups(), {
-        dateRange:
-          block.chartConfig?.dateRange || { startMonth: "", endMonth: "" },
+        dateRange: block.chartConfig?.dateRange || {
+          startMonth: "",
+          endMonth: "",
+        },
         showLegend: block.chartConfig?.showLegend !== false,
         showGrid: block.chartConfig?.showGrid !== false,
       });
@@ -1488,7 +1491,6 @@ export default function GLAccountChartBlockComponent({
       >
         {/* Edit button */}
 
-
         {/* Chart */}
         <div className="flex-1 min-h-[300px]">
           {isLoading ? (
@@ -1505,9 +1507,7 @@ export default function GLAccountChartBlockComponent({
               {...chartSectionConfig}
               title={editSidebarOpen ? previewData.title : block.title}
               description={
-                editSidebarOpen
-                  ? previewData.description
-                  : block.description
+                editSidebarOpen ? previewData.description : block.description
               }
             />
           )}

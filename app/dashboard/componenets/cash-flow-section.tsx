@@ -41,12 +41,14 @@ export function CashFlowSection({
   return (
     <div>
       {/* Section Header */}
-      <div className="border-b bg-muted px-4 py-2">
+      <div className="sticky top-0 border-b bg-muted px-2 md:px-4 py-2 z-10">
         <div className="flex items-center">
           <div className="mr-2 flex h-6 w-6 items-center justify-center rounded text-xs font-bold text-white bg-pink-500">
             E
           </div>
-          <span className="font-medium text-foreground">CASH FLOW</span>
+          <span className="font-medium text-sm md:text-base text-foreground">
+            CASH FLOW
+          </span>
 
           {/* Dimension column headers */}
           {dimensionColumns && dimensionColumns.selectedValues.length > 0 ? (

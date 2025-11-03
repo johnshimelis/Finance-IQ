@@ -24,6 +24,9 @@ import {
   type FilterGroup,
 } from "../dashboard/board/contexts/AnalysisFilterContext";
 import DataFiltersDropdown from "../dashboard/board/components/DataFiltersDropdown";
+import { MobileControlsDrawer } from "../dashboard/componenets/mobile-controls-drawer";
+import { FilterOptionsModal } from "../dashboard/componenets/filter-options-modal";
+import { Settings } from "lucide-react";
 
 // Demo data for profitability metrics - will be replaced by calculated data
 const defaultProfitabilityData = {
@@ -119,6 +122,8 @@ export default function Profitability() {
   } = useDateContext();
 
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+  const [isMobileControlsOpen, setIsMobileControlsOpen] = useState(false);
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [userId, setUserId] = useState("");
 
   // State for Supabase financial data
@@ -807,9 +812,9 @@ export default function Profitability() {
       ) : (
         <div className="mx-auto max-w-7xl">
           {/* Header */}
-          <div className="mb-6 flex items-center justify-between">
+          <div className="mb-6 flex justify-between items-center">
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-semibold text-foreground">
+              <h1 className="text-xl md:text-2xl font-semibold text-foreground">
                 Profitability
               </h1>
               <FeedbackButton
@@ -819,15 +824,18 @@ export default function Profitability() {
                 variant="outline"
                 size="sm"
                 iconOnly
+                className="hidden md:inline-flex"
               />
             </div>
-            <div className="flex items-center space-x-2">
+
+            {/* Desktop Controls */}
+            <div className="hidden md:flex items-center space-x-2">
               {/* Data Filters Dropdown */}
               <DataFiltersDropdown tableType="profitability" />
               <span className="text-sm text-muted-foreground">For the</span>
-              <div className="relative date-picker-container">
+              <div className="relative date-picker-container hidden md:block">
                 <div
-                  className="flex items-center rounded-md border bg-white px-3 py-1 text-sm cursor-pointer"
+                  className="flex items-center rounded-md border bg-white px-3 py-2 md:py-1 text-sm cursor-pointer min-h-[44px] md:min-h-auto"
                   onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
                 >
                   <span className="mr-2">Month</span>
@@ -841,12 +849,12 @@ export default function Profitability() {
 
                 {/* Dropdown for year and month/quarter selection */}
                 {isDatePickerOpen && (
-                  <div className="absolute top-full right-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px]">
+                  <div className="absolute top-full right-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px] md:w-[320px] max-w-[calc(100vw-2rem)]">
                     {/* View toggle */}
                     <div className="flex border-b border-border">
                       <button
                         className={cn(
-                          "flex-1 py-1.5 text-xs",
+                          "flex-1 py-2 md:py-1.5 text-xs min-h-[44px] md:min-h-auto",
                           viewMode === "monthly"
                             ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
                             : "hover:bg-muted"
@@ -857,7 +865,7 @@ export default function Profitability() {
                       </button>
                       <button
                         className={cn(
-                          "flex-1 py-1.5 text-xs",
+                          "flex-1 py-2 md:py-1.5 text-xs min-h-[44px] md:min-h-auto",
                           viewMode === "quarterly"
                             ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
                             : "hover:bg-muted"
@@ -882,7 +890,7 @@ export default function Profitability() {
                               // Don't close picker yet, let user select month first
                             }}
                             className={cn(
-                              "py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs",
+                              "py-2 md:py-1.5 px-3 cursor-pointer hover:bg-muted flex items-center text-xs min-h-[44px] md:min-h-auto",
                               parseInt(year) === yearVal &&
                                 "bg-[#0074C7]/10 relative"
                             )}
@@ -955,7 +963,7 @@ export default function Profitability() {
                                     }
                                   }}
                                   className={cn(
-                                    "py-1.5 text-center text-xs",
+                                    "py-2 md:py-1.5 text-center text-xs min-h-[44px] md:min-h-auto",
                                     monthInRange
                                       ? "cursor-pointer"
                                       : "cursor-not-allowed opacity-40",
@@ -1027,7 +1035,7 @@ export default function Profitability() {
                                     }
                                   }}
                                   className={cn(
-                                    "py-2 px-2 text-center text-xs rounded",
+                                    "py-2 px-2 text-center text-xs rounded min-h-[44px] md:min-h-auto",
                                     quarterInRange
                                       ? "cursor-pointer"
                                       : "cursor-not-allowed opacity-40",
@@ -1109,6 +1117,15 @@ export default function Profitability() {
                 )}
               </button>
             </div>
+
+            {/* Mobile Controls Button */}
+            <button
+              onClick={() => setIsMobileControlsOpen(true)}
+              className="md:hidden p-2 rounded-md border border-border hover:bg-muted transition-colors"
+              aria-label="Open controls"
+            >
+              <Settings className="h-5 w-5 text-muted-foreground" />
+            </button>
           </div>
 
           {/* Date Synchronization Indicator */}
@@ -1145,25 +1162,242 @@ export default function Profitability() {
           </div>
 
           {/* Breakeven Analysis */}
-          <div className="grid grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6">
             {/* Chart Component */}
-            <div className="col-span-3">
-              <ProfitabilityGraphBlockComponent
-                mode="standalone"
-                onHoveredPointChange={handleHoveredPointChange}
-                calculatedMetrics={calculatedMetrics}
-              />
+            <div className="lg:col-span-3">
+              <div className="overflow-x-auto rounded-md border bg-white">
+                <div className="min-w-[640px] md:min-w-max">
+                  <ProfitabilityGraphBlockComponent
+                    mode="standalone"
+                    onHoveredPointChange={handleHoveredPointChange}
+                    calculatedMetrics={calculatedMetrics}
+                  />
+                </div>
+              </div>
             </div>
 
             {/* Metrics Component */}
-            <ProfitabilityMetrics
-              hoveredPoint={hoveredPoint}
-              profitabilityData={profitabilityData}
-              calculatedMetrics={calculatedMetrics}
-            />
+            <div className="lg:col-span-1">
+              <ProfitabilityMetrics
+                hoveredPoint={hoveredPoint}
+                profitabilityData={profitabilityData}
+                calculatedMetrics={calculatedMetrics}
+              />
+            </div>
           </div>
         </div>
       )}
+
+      {/* Mobile Modals */}
+      <MobileControlsDrawer
+        isOpen={isMobileControlsOpen}
+        onClose={() => setIsMobileControlsOpen(false)}
+        tableType="profitability"
+        datePicker={
+          <div className="relative date-picker-container">
+            <div
+              className="flex items-center rounded-md border bg-white px-3 py-2 text-sm cursor-pointer min-h-[44px]"
+              onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
+            >
+              <span className="mr-2">Month</span>
+              <span>of</span>
+              <span className="ml-2 font-medium">
+                {viewMode === "monthly"
+                  ? `${getMonthName(month)} ${year}`
+                  : `${getQuarterName(activeQuarter)} ${year}`}
+              </span>
+            </div>
+            {isDatePickerOpen && (
+              <div className="absolute top-full right-0 mt-1 bg-white border border-border rounded-md shadow-lg z-10 flex flex-col w-[320px] max-w-[calc(100vw-2rem)]">
+                <div className="flex border-b border-border">
+                  <button
+                    className={cn(
+                      "flex-1 py-2 text-xs min-h-[44px]",
+                      viewMode === "monthly"
+                        ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                        : "hover:bg-muted"
+                    )}
+                    onClick={() => setViewMode("monthly", "profitability")}
+                  >
+                    Monthly View
+                  </button>
+                  <button
+                    className={cn(
+                      "flex-1 py-2 text-xs min-h-[44px]",
+                      viewMode === "quarterly"
+                        ? "bg-[#0074C7]/10 text-[#0074C7] font-medium"
+                        : "hover:bg-muted"
+                    )}
+                    onClick={() => setViewMode("quarterly", "profitability")}
+                  >
+                    Quarterly View
+                  </button>
+                </div>
+                <div className="flex">
+                  <div className="w-[35%] border-r border-border max-h-64 overflow-y-auto py-1">
+                    {availableYears.map((yearVal) => (
+                      <div
+                        key={yearVal}
+                        onClick={() => handleYearChange(yearVal.toString())}
+                        className={cn(
+                          "py-2 px-3 cursor-pointer hover:bg-muted flex items-center text-xs min-h-[44px]",
+                          parseInt(year) === yearVal &&
+                            "bg-[#0074C7]/10 relative"
+                        )}
+                      >
+                        {parseInt(year) === yearVal && (
+                          <div className="absolute left-0 top-0 w-1 h-full bg-[#0074C7]"></div>
+                        )}
+                        <span>{yearVal}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="w-[65%] py-1">
+                    {viewMode === "monthly" ? (
+                      <div className="grid grid-cols-3 gap-0.5">
+                        {[
+                          { num: "01", name: "Jan" },
+                          { num: "02", name: "Feb" },
+                          { num: "03", name: "Mar" },
+                          { num: "04", name: "Apr" },
+                          { num: "05", name: "May" },
+                          { num: "06", name: "Jun" },
+                          { num: "07", name: "Jul" },
+                          { num: "08", name: "Aug" },
+                          { num: "09", name: "Sep" },
+                          { num: "10", name: "Oct" },
+                          { num: "11", name: "Nov" },
+                          { num: "12", name: "Dec" },
+                        ].map((m) => {
+                          const inRange = isMonthInRange(m.num, year);
+                          const startMonthVal = startDate
+                            ? parseDateString(startDate)?.month || "01"
+                            : "01";
+                          const startYearVal = startDate
+                            ? parseDateString(startDate)?.year || "2000"
+                            : "2000";
+                          const endMonthVal = endDate
+                            ? parseDateString(endDate)?.month || "12"
+                            : "12";
+                          const endYearVal = endDate
+                            ? parseDateString(endDate)?.year || "2099"
+                            : "2099";
+                          const isBeforeStartDate =
+                            (parseInt(year) === parseInt(startYearVal) &&
+                              m.num < startMonthVal) ||
+                            parseInt(year) < parseInt(startYearVal);
+                          const isAfterEndDate =
+                            (parseInt(year) === parseInt(endYearVal) &&
+                              m.num > endMonthVal) ||
+                            parseInt(year) > parseInt(endYearVal);
+                          const monthInRange =
+                            !isBeforeStartDate && !isAfterEndDate;
+
+                          return (
+                            <div
+                              key={m.num}
+                              onClick={() => {
+                                if (monthInRange) {
+                                  handleMonthChange(m.num);
+                                  setIsDatePickerOpen(false);
+                                }
+                              }}
+                              className={cn(
+                                "py-2 text-center text-xs min-h-[44px]",
+                                monthInRange
+                                  ? "cursor-pointer"
+                                  : "cursor-not-allowed opacity-40",
+                                month === m.num
+                                  ? "bg-[#0074C7]/10"
+                                  : monthInRange
+                                  ? "hover:bg-muted"
+                                  : ""
+                              )}
+                            >
+                              {m.name}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-1 p-1">
+                        {[1, 2, 3, 4].map((q) => {
+                          const startMonthVal = startDate
+                            ? parseDateString(startDate)?.month || "01"
+                            : "01";
+                          const startYearVal = startDate
+                            ? parseDateString(startDate)?.year || "2000"
+                            : "2000";
+                          const endMonthVal = endDate
+                            ? parseDateString(endDate)?.month || "12"
+                            : "12";
+                          const endYearVal = endDate
+                            ? parseDateString(endDate)?.year || "2099"
+                            : "2099";
+                          const getQuarterFromMonth = (month: string) => {
+                            const monthNum = parseInt(month);
+                            if (monthNum <= 3) return 1;
+                            if (monthNum <= 6) return 2;
+                            if (monthNum <= 9) return 3;
+                            return 4;
+                          };
+                          const startQuarter =
+                            getQuarterFromMonth(startMonthVal);
+                          const endQuarter = getQuarterFromMonth(endMonthVal);
+                          const isBeforeStartDate =
+                            (parseInt(year) === parseInt(startYearVal) &&
+                              q < startQuarter) ||
+                            parseInt(year) < parseInt(startYearVal);
+                          const isAfterEndDate =
+                            (parseInt(year) === parseInt(endYearVal) &&
+                              q > endQuarter) ||
+                            parseInt(year) > parseInt(endYearVal);
+                          const quarterInRange =
+                            !isBeforeStartDate && !isAfterEndDate;
+
+                          return (
+                            <div
+                              key={q}
+                              onClick={() => {
+                                if (quarterInRange) {
+                                  handleQuarterChange(q as 1 | 2 | 3 | 4);
+                                  setIsDatePickerOpen(false);
+                                }
+                              }}
+                              className={cn(
+                                "py-2 px-2 text-center text-xs rounded min-h-[44px]",
+                                quarterInRange
+                                  ? "cursor-pointer"
+                                  : "cursor-not-allowed opacity-40",
+                                activeQuarter === q
+                                  ? "bg-[#0074C7]/10"
+                                  : quarterInRange
+                                  ? "hover:bg-muted"
+                                  : ""
+                              )}
+                            >
+                              {getQuarterName(q)}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        }
+      />
+      <FilterOptionsModal
+        isOpen={isFilterModalOpen}
+        onClose={() => setIsFilterModalOpen(false)}
+        selectedShowing="All Data"
+        onShowingChange={() => {}}
+        selectedCompare="Previous Period"
+        onCompareChange={() => {}}
+        totalAlerts={0}
+      />
     </div>
   );
 }

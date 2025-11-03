@@ -59,14 +59,14 @@ interface ChatSession {
 }
 
 // Table component with feedback button
-function TableWithFeedback({ 
-  headerCells, 
-  dataRows, 
-  tableId 
-}: { 
-  headerCells: string[]; 
-  dataRows: string[][]; 
-  tableId: string; 
+function TableWithFeedback({
+  headerCells,
+  dataRows,
+  tableId,
+}: {
+  headerCells: string[];
+  dataRows: string[][];
+  tableId: string;
 }) {
   return (
     <div className="my-6 mb-8 relative group">
@@ -75,7 +75,7 @@ function TableWithFeedback({
           <thead className="bg-gray-100 dark:bg-gray-800">
             <tr>
               {headerCells.map((header, index) => (
-                <th 
+                <th
                   key={index}
                   className="px-3 py-3 text-left text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider border-b-2 border-gray-300 dark:border-gray-600 whitespace-nowrap"
                 >
@@ -86,12 +86,16 @@ function TableWithFeedback({
           </thead>
           <tbody className="divide-y divide-gray-200">
             {dataRows.map((row, rowIndex) => {
-              const bgClass = rowIndex % 2 === 0
-                ? "bg-white hover:bg-blue-50 dark:bg-blue-900/20"
-                : "bg-muted hover:bg-blue-50 dark:bg-blue-900/20";
-              
+              const bgClass =
+                rowIndex % 2 === 0
+                  ? "bg-white hover:bg-blue-50 dark:bg-blue-900/20"
+                  : "bg-muted hover:bg-blue-50 dark:bg-blue-900/20";
+
               return (
-                <tr key={rowIndex} className={`${bgClass} transition-colors duration-150`}>
+                <tr
+                  key={rowIndex}
+                  className={`${bgClass} transition-colors duration-150`}
+                >
                   {row.map((cell, cellIndex) => {
                     let formattedCell = cell;
                     if (cell.match(/^\$[\d,.-]+$/)) {
@@ -106,7 +110,15 @@ function TableWithFeedback({
                         ? "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20"
                         : "text-[#0074C7] bg-[#0074C7]/10";
                       formattedCell = `<span class="font-mono font-semibold ${colorClass} px-2 py-1 rounded">${cell}</span>`;
-                    } else if (["Bank", "Income", "AcctRec", "OthCurrAsset", "OthCurrLiab"].includes(cell)) {
+                    } else if (
+                      [
+                        "Bank",
+                        "Income",
+                        "AcctRec",
+                        "OthCurrAsset",
+                        "OthCurrLiab",
+                      ].includes(cell)
+                    ) {
                       const badgeColors = {
                         Bank: "bg-[#0074C7]/10 text-[#0074C7]",
                         Income: "bg-[#0074C7]/10 text-[#0074C7]",
@@ -114,15 +126,22 @@ function TableWithFeedback({
                         OthCurrAsset: "bg-[#59C1E8]/20 text-[#081D40]",
                         OthCurrLiab: "bg-[#FFC615]/20 text-[#FFC615]",
                       };
-                      const colorClass = badgeColors[cell as keyof typeof badgeColors] || "bg-secondary text-foreground";
+                      const colorClass =
+                        badgeColors[cell as keyof typeof badgeColors] ||
+                        "bg-secondary text-foreground";
                       formattedCell = `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${colorClass}">${cell}</span>`;
                     } else {
                       formattedCell = `<span class="text-gray-700 font-medium">${cell}</span>`;
                     }
-                    
+
                     return (
-                      <td key={cellIndex} className="px-3 py-3 text-sm whitespace-nowrap">
-                        <div dangerouslySetInnerHTML={{ __html: formattedCell }} />
+                      <td
+                        key={cellIndex}
+                        className="px-3 py-3 text-sm whitespace-nowrap"
+                      >
+                        <div
+                          dangerouslySetInnerHTML={{ __html: formattedCell }}
+                        />
                       </td>
                     );
                   })}
@@ -153,11 +172,11 @@ function FormattedMessage({
   messageId,
   // functionCalls, // DISABLED - Chart rendering
   isDemoMode,
-  // renderCharts = true, // DISABLED - Chart rendering
-  // userQuery, // DISABLED - Chart rendering
-  // availableMonths, // DISABLED - Chart rendering
-  // financialData, // DISABLED - Chart rendering
-}: {
+}: // renderCharts = true, // DISABLED - Chart rendering
+// userQuery, // DISABLED - Chart rendering
+// availableMonths, // DISABLED - Chart rendering
+// financialData, // DISABLED - Chart rendering
+{
   content: string;
   messageId?: string;
   // functionCalls?: any[]; // DISABLED - Chart rendering
@@ -169,10 +188,23 @@ function FormattedMessage({
 }) {
   // CHART RENDERING LOGIC DISABLED - Simplified chatbot mode
   // All chart detection and rendering code has been commented out
-  
-  const parseMarkdown = (text: string): { html: string; tables: Array<{ headerCells: string[]; dataRows: string[][]; tableId: string }> } => {
+
+  const parseMarkdown = (
+    text: string
+  ): {
+    html: string;
+    tables: Array<{
+      headerCells: string[];
+      dataRows: string[][];
+      tableId: string;
+    }>;
+  } => {
     let html = text;
-    const tables: Array<{ headerCells: string[]; dataRows: string[][]; tableId: string }> = [];
+    const tables: Array<{
+      headerCells: string[];
+      dataRows: string[][];
+      tableId: string;
+    }> = [];
 
     // Convert markdown tables to HTML tables
     html = html.replace(
@@ -207,17 +239,32 @@ function FormattedMessage({
         if (headerCells.length === 0 || dataRows.length === 0) return match;
 
         // Generate unique table ID
-        const tableId = `table_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-        
+        const tableId = `table_${Date.now()}_${Math.random()
+          .toString(36)
+          .substr(2, 9)}`;
+
         // Store table data (for backwards compatibility)
         tables.push({ headerCells, dataRows, tableId });
 
         // Convert to HTML table
-        const headerRow = `<thead><tr>${headerCells.map(cell => `<th class="px-4 py-3 text-left text-sm font-semibold text-foreground bg-muted border-b border-border">${cell}</th>`).join('')}</tr></thead>`;
-        const bodyRows = dataRows.map(row => 
-          `<tr class="border-b border-border hover:bg-muted/50">${row.map(cell => `<td class="px-4 py-3 text-sm text-foreground">${cell}</td>`).join('')}</tr>`
-        ).join('');
-        
+        const headerRow = `<thead><tr>${headerCells
+          .map(
+            (cell) =>
+              `<th class="px-4 py-3 text-left text-sm font-semibold text-foreground bg-muted border-b border-border">${cell}</th>`
+          )
+          .join("")}</tr></thead>`;
+        const bodyRows = dataRows
+          .map(
+            (row) =>
+              `<tr class="border-b border-border hover:bg-muted/50">${row
+                .map(
+                  (cell) =>
+                    `<td class="px-4 py-3 text-sm text-foreground">${cell}</td>`
+                )
+                .join("")}</tr>`
+          )
+          .join("");
+
         return `<div class="my-6 overflow-x-auto rounded-lg border border-border bg-background"><table class="w-full border-collapse">${headerRow}<tbody>${bodyRows}</tbody></table></div>`;
       }
     );
@@ -321,7 +368,7 @@ function FormattedMessage({
   // CHART DETECTION LOGIC DISABLED - Simplified chatbot mode
   // All chart detection and selection logic has been commented out
   // The chatbot now only renders text and tables
-  
+
   /*
   // ⛔ During streaming, we don't render any charts/dashboards at all.
   if (!renderCharts) {
@@ -883,10 +930,10 @@ function FormattedMessage({
   //   </div>
   // );
   */
-  
+
   // SIMPLIFIED RENDERING - Text only, no charts, natural markdown tables
   const { html } = parseMarkdown(content);
-  
+
   // Render all content naturally including markdown tables
   return (
     <div className="formatted-content w-full max-w-full overflow-hidden">
@@ -934,21 +981,28 @@ export default function CFOChatbot() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Get NetSuite instance context
-  const { selectedInstance, loading: instanceLoading, instances } = useNetSuiteInstance();
-  
+  const {
+    selectedInstance,
+    loading: instanceLoading,
+    instances,
+  } = useNetSuiteInstance();
+
   // Note: Chatbot no longer uses UI filters from Analysis page
   // Filters are detected from user query text instead
-  
+
   // Chatbot now detects filters from query text, not from UI
-  
+
   // Debug: Log the actual selectedInstance object
-  console.log('🔍 CFO Chatbot - selectedInstance object:', selectedInstance);
-  console.log('🔍 CFO Chatbot - selectedInstance.id:', selectedInstance?.id);
-  console.log('🔍 CFO Chatbot - instances available:', instances?.length);
- 
+  console.log("🔍 CFO Chatbot - selectedInstance object:", selectedInstance);
+  console.log("🔍 CFO Chatbot - selectedInstance.id:", selectedInstance?.id);
+  console.log("🔍 CFO Chatbot - instances available:", instances?.length);
+
   // Additional debugging for localStorage
   const storedInstanceId = localStorage.getItem("selectedNetSuiteInstanceId");
-  console.log('🔍 CFO Chatbot - storedInstanceId from localStorage:', storedInstanceId);
+  console.log(
+    "🔍 CFO Chatbot - storedInstanceId from localStorage:",
+    storedInstanceId
+  );
 
   // Check if we're in demo mode
   const isDemoMode = selectedInstance?.id === "demo-instance";
@@ -994,20 +1048,22 @@ export default function CFOChatbot() {
       console.log("🔄 [CFO Chatbot] Selected instance changed:", {
         id: selectedInstance.id,
         instanceLoading,
-        totalInstances: instances?.length
+        totalInstances: instances?.length,
       });
-      
+
       // Clear current messages and session
       setMessages([]);
       setCurrentSessionId(null);
       setIsNewSession(true);
-      
+
       // Add welcome message for the new instance
       if (financialContext) {
         const welcomeMessage: Message = {
           id: `welcome-${Date.now()}`,
           role: "assistant",
-          content: `Hi! I'm your AI CFO advisor for ${financialContext.companyName || "your company"}.
+          content: `Hi! I'm your AI CFO advisor for ${
+            financialContext.companyName || "your company"
+          }.
 
 I have access to your synced financial data. Ask me anything about your finances!`,
           timestamp: new Date(),
@@ -1015,7 +1071,7 @@ I have access to your synced financial data. Ask me anything about your finances
         setMessages([welcomeMessage]);
       }
     } else {
-      console.warn('⚠️ [CFO Chatbot] No instance selected');
+      console.warn("⚠️ [CFO Chatbot] No instance selected");
     }
   }, [selectedInstance?.id]); // Only trigger on instance ID change
 
@@ -1133,7 +1189,7 @@ I have access to your synced financial data. Ask me anything about your finances
         body: JSON.stringify({
           message: userMessage.content,
           conversationHistory: conversationHistory,
-          instanceId: selectedInstance?.id
+          instanceId: selectedInstance?.id,
         }),
       });
 
@@ -1215,7 +1271,7 @@ I have access to your synced financial data. Ask me anything about your finances
           body: JSON.stringify({
             message: editingContent.trim(),
             conversationHistory: conversationHistory,
-            instanceId: selectedInstance?.id
+            instanceId: selectedInstance?.id,
           }),
         });
 
@@ -1267,38 +1323,43 @@ I have access to your synced financial data. Ask me anything about your finances
   // Auto-save functionality - only save if session exists or user has sent a message
   const autoSaveSession = async () => {
     try {
-      console.log('💾 [CFO Chatbot] autoSaveSession triggered:', {
+      console.log("💾 [CFO Chatbot] autoSaveSession triggered:", {
         messagesCount: messages.length,
         isNewSession,
         currentSessionId,
         hasUserMessages: messages.some((m) => m.role === "user"),
-        instanceId: selectedInstance?.id
+        instanceId: selectedInstance?.id,
       });
 
       if (messages.length === 0) {
-        console.log('⏭️ [CFO Chatbot] No messages to save');
+        console.log("⏭️ [CFO Chatbot] No messages to save");
         return;
       }
 
       // Don't auto-save new sessions until user sends a message
       if (isNewSession && !messages.some((m) => m.role === "user")) {
-        console.log('⏭️ [CFO Chatbot] New session without user messages - skipping save');
+        console.log(
+          "⏭️ [CFO Chatbot] New session without user messages - skipping save"
+        );
         return;
       }
 
       if (currentSessionId) {
         // Update existing session
-        console.log('🔄 [CFO Chatbot] Updating existing session:', currentSessionId);
+        console.log(
+          "🔄 [CFO Chatbot] Updating existing session:",
+          currentSessionId
+        );
         if ((window as any).chatSidebarMethods) {
           await (window as any).chatSidebarMethods.updateSession(
             currentSessionId,
             messages
           );
-          console.log('✅ [CFO Chatbot] Session updated successfully');
+          console.log("✅ [CFO Chatbot] Session updated successfully");
           // Trigger sidebar refresh
-          setRefreshTrigger(prev => prev + 1);
+          setRefreshTrigger((prev) => prev + 1);
         } else {
-          console.warn('⚠️ [CFO Chatbot] chatSidebarMethods not available');
+          console.warn("⚠️ [CFO Chatbot] chatSidebarMethods not available");
         }
       } else {
         // Create new session only when user has sent a message
@@ -1306,21 +1367,26 @@ I have access to your synced financial data. Ask me anything about your finances
           messages.some((m) => m.role === "user") &&
           (window as any).chatSidebarMethods
         ) {
-          console.log('🆕 [CFO Chatbot] Creating new session with instance:', selectedInstance?.id);
+          console.log(
+            "🆕 [CFO Chatbot] Creating new session with instance:",
+            selectedInstance?.id
+          );
           const newSessionId = await (
             window as any
           ).chatSidebarMethods.createNewSession(messages);
           if (newSessionId) {
-            console.log('✅ [CFO Chatbot] New session created:', newSessionId);
+            console.log("✅ [CFO Chatbot] New session created:", newSessionId);
             setCurrentSessionId(newSessionId);
             setIsNewSession(false); // No longer a new unsaved session
             // Trigger sidebar refresh
-            setRefreshTrigger(prev => prev + 1);
+            setRefreshTrigger((prev) => prev + 1);
           } else {
-            console.error('❌ [CFO Chatbot] Failed to create new session');
+            console.error("❌ [CFO Chatbot] Failed to create new session");
           }
         } else {
-          console.log('⏭️ [CFO Chatbot] Conditions not met for creating new session');
+          console.log(
+            "⏭️ [CFO Chatbot] Conditions not met for creating new session"
+          );
         }
       }
     } catch (error) {
@@ -1496,7 +1562,9 @@ I have access to your synced financial data. Ask me anything about your finances
         const instanceId = selectedInstance?.id;
 
         const response = await fetch(
-          `/api/financial-data?userId=${currentUserId}${instanceId ? `&instanceId=${instanceId}` : ''}`
+          `/api/financial-data?userId=${currentUserId}${
+            instanceId ? `&instanceId=${instanceId}` : ""
+          }`
         );
         const financeData = await response.json();
 
@@ -1594,12 +1662,11 @@ I have access to your synced financial data. Ask me anything about your finances
       // Get instance ID with fallback - use netsuite_company as the instance ID
       let instanceId = selectedInstance?.id;
 
-
-
-      console.log('🔍 CFO Chatbot - Final instanceId:', instanceId);
-      console.log('🔍 CFO Chatbot - Sending message (no UI filters):', input.substring(0, 100));
-
-
+      console.log("🔍 CFO Chatbot - Final instanceId:", instanceId);
+      console.log(
+        "🔍 CFO Chatbot - Sending message (no UI filters):",
+        input.substring(0, 100)
+      );
 
       const response = await fetch("/api/cfo-chat", {
         method: "POST",
@@ -1609,7 +1676,7 @@ I have access to your synced financial data. Ask me anything about your finances
         body: JSON.stringify({
           message: input,
           conversationHistory: messages,
-          instanceId: selectedInstance?.id
+          instanceId: selectedInstance?.id,
         }),
       });
 
@@ -1670,33 +1737,37 @@ I have access to your synced financial data. Ask me anything about your finances
     );
   }
 
-
   return (
     <div className="h-full flex">
       <BlurryFeature
         message="AI CFO Advisor Coming Soon"
-        subMessage={<>
-          This feature is currently under construction. When ready, it will include:
-          <ul className="list-disc pl-4 space-y-1">
-            <li className="flex items-start">
-              <span className="mr-2">📊</span>
-              <span>Real-time financial insights and analysis</span>
-            </li>
-            <li className="flex items-start">
-              <span className="mr-2">💬</span>
-              <span>Natural language queries about your business metrics</span>
-            </li>
-            <li className="flex items-start">
-              <span className="mr-2">📈</span>
-              <span>Custom report generation and visualization</span>
-            </li>
-            <li className="flex items-start">
-              <span className="mr-2">🔔</span>
-              <span>Proactive alerts and recommendations</span>
-            </li>
-          </ul>
-        </>}
-        className={ isDemoMode ? "hidden" : ""}
+        subMessage={
+          <>
+            This feature is currently under construction. When ready, it will
+            include:
+            <ul className="list-disc pl-4 space-y-1">
+              <li className="flex items-start">
+                <span className="mr-2">📊</span>
+                <span>Real-time financial insights and analysis</span>
+              </li>
+              <li className="flex items-start">
+                <span className="mr-2">💬</span>
+                <span>
+                  Natural language queries about your business metrics
+                </span>
+              </li>
+              <li className="flex items-start">
+                <span className="mr-2">📈</span>
+                <span>Custom report generation and visualization</span>
+              </li>
+              <li className="flex items-start">
+                <span className="mr-2">🔔</span>
+                <span>Proactive alerts and recommendations</span>
+              </li>
+            </ul>
+          </>
+        }
+        className={isDemoMode ? "hidden" : ""}
       >
         <div className="h-full flex">
           {/* Chat Sidebar */}
@@ -1712,7 +1783,10 @@ I have access to your synced financial data. Ask me anything about your finances
             onClose={() => setIsMobileSidebarOpen(false)}
             refreshTrigger={refreshTrigger}
             instanceId={(() => {
-              console.log('🎯 [CFO Chatbot] Passing instanceId to ChatSidebar:', selectedInstance?.id);
+              console.log(
+                "🎯 [CFO Chatbot] Passing instanceId to ChatSidebar:",
+                selectedInstance?.id
+              );
               return selectedInstance?.id;
             })()}
           />
@@ -1722,17 +1796,6 @@ I have access to your synced financial data. Ask me anything about your finances
             {/* Header */}
             <div className="flex-shrink-0 flex items-center justify-between px-6 pt-4 pb-4  border-gray-50 mobile-chat-header">
               <div className="flex items-center gap-3">
-                {/* Mobile Menu Button */}
-                {isMobile && (
-                  <Button
-                    onClick={() => setIsMobileSidebarOpen(true)}
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground hover:bg-muted md:hidden"
-                  >
-                    <Menu className="h-4 w-4" />
-                  </Button>
-                )}
                 <div className="p-2 bg-[#0074C7]/10 rounded-lg">
                   <Bot className="h-5 w-5 text-[#0074C7]" />
                 </div>
@@ -1759,23 +1822,37 @@ I have access to your synced financial data. Ask me anything about your finances
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <div className="text-xs text-muted-foreground bg-muted px-2.5 py-1 rounded-full">
-                  {messages.length} messages
-                </div>
-                {isNewSession && (
-                  <div className="text-xs text-[#FFC615] bg-[#FFC615]/10 px-2.5 py-1 rounded-full border border-[#FFC615]/20">
-                    Unsaved
+                {/* Desktop Controls */}
+                <div className="hidden md:flex items-center gap-2">
+                  <div className="text-xs text-muted-foreground bg-muted px-2.5 py-1 rounded-full">
+                    {messages.length} messages
                   </div>
-                )}
-                {messages.length > 0 && (
+                  {isNewSession && (
+                    <div className="text-xs text-[#FFC615] bg-[#FFC615]/10 px-2.5 py-1 rounded-full border border-[#FFC615]/20">
+                      Unsaved
+                    </div>
+                  )}
+                  {messages.length > 0 && (
+                    <Button
+                      onClick={exportChatToPDF}
+                      variant="outline"
+                      size="sm"
+                      className="h-7 px-2.5 text-muted-foreground hover:text-foreground hover:bg-muted border-gray-100 transition-all duration-200"
+                    >
+                      <FileText className="h-3 w-3 mr-1" />
+                      <span className="text-xs">Export PDF</span>
+                    </Button>
+                  )}
+                </div>
+                {/* Mobile Menu Button */}
+                {isMobile && (
                   <Button
-                    onClick={exportChatToPDF}
-                    variant="outline"
+                    onClick={() => setIsMobileSidebarOpen(true)}
+                    variant="ghost"
                     size="sm"
-                    className="h-7 px-2.5 text-muted-foreground hover:text-foreground hover:bg-muted border-gray-100 transition-all duration-200"
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
                   >
-                    <FileText className="h-3 w-3 mr-1" />
-                    <span className="text-xs">Export PDF</span>
+                    <Menu className="h-4 w-4" />
                   </Button>
                 )}
               </div>
@@ -1916,8 +1993,6 @@ I have access to your synced financial data. Ask me anything about your finances
                                 : "text-muted-foreground"
                             }`}
                           >
-
-
                             {message.timestamp instanceof Date
                               ? message.timestamp.toLocaleTimeString()
                               : new Date(
@@ -1958,7 +2033,10 @@ I have access to your synced financial data. Ask me anything about your finances
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => {
-                                    console.log('🔍 RETRY BUTTON CLICKED!', message.id);
+                                    console.log(
+                                      "🔍 RETRY BUTTON CLICKED!",
+                                      message.id
+                                    );
                                     retryMessage(message.id);
                                   }}
                                   disabled={isLoading || isStreaming}
