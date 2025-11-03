@@ -409,9 +409,6 @@ export default function IncomeStatementSection({
                 Account
               </th>
               <th className="px-4 py-3 text-right font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wide">
-                Account Type
-              </th>
-              <th className="px-4 py-3 text-right font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wide">
                 Amount
               </th>
             </tr>
@@ -513,14 +510,6 @@ export default function IncomeStatementSection({
                       isTitle={true}
                     />
                   </div>
-                </td>
-                <td className="px-4 py-2 text-right text-xs text-slate-200 dark:text-slate-400 dark:text-white">
-                  {/* Hide account type for section headers when expanded, just like amounts */}
-                  {r.isSubheader && r.section
-                    ? !expandedSections[r.section]
-                      ? r.accountType || ""
-                      : ""
-                    : r.accountType || ""}
                 </td>
                 <td className="px-4 py-2 text-right font-mono text-sm">
                   <span
@@ -706,7 +695,6 @@ function buildCategorizedIncomeStatement(
       section: title,
       amount: total,
       formattedAmount: formatCurrency(total, "USD"), // Add total for when collapsed
-      accountType: `{${uniqueTypes} types}`,
     });
 
     // Then add all the detail rows
@@ -752,7 +740,6 @@ function buildCategorizedIncomeStatement(
             rows.push({
               id: `${title}-${code}-parent-${parentIdx}`,
               label: parentAccount?.name || `Account Group ${parentIdx + 1}`,
-              accountType: `{${parentUniqueTypes} types}`,
               amount: totalValue,
               formattedAmount: formatCurrency(totalValue, "USD"),
               isSubheader: true,
@@ -765,7 +752,6 @@ function buildCategorizedIncomeStatement(
                 rows.push({
                   id: `${title}-${code}-parent-${parentId}-child-${idx}`,
                   label: item.account_name,
-                  accountType: item.account_type,
                   amount: item.signedValue,
                   formattedAmount: formatCurrency(item.signedValue, "USD"),
                   level: 2,
@@ -784,7 +770,6 @@ function buildCategorizedIncomeStatement(
               isTotal: true,
               level: 2,
               section: parentSectionId,
-              accountType: "",
             });
           }
         );
@@ -794,7 +779,6 @@ function buildCategorizedIncomeStatement(
           rows.push({
             id: `${title}-${code}-noparent-${idx}`,
             label: i.account_name,
-            accountType: i.account_type,
             amount: i.signedValue,
             formattedAmount: formatCurrency(i.signedValue, "USD"),
             level: 1,
@@ -806,7 +790,6 @@ function buildCategorizedIncomeStatement(
         rows.push({
           id: `${title}-${code}`,
           label: rule?.name ?? code,
-          accountType: rule?.netSuiteType ?? "",
           amount: 0,
           formattedAmount: formatCurrency(0, "USD"),
           level: 1,

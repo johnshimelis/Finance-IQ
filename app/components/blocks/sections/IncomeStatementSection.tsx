@@ -677,9 +677,6 @@ export default function IncomeStatementSection({
                 {!hasDimensionColumnsActive && (
                   <>
                     <th className="px-2 md:px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
-                      Account Type
-                    </th>
-                    <th className="px-2 md:px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
                       Amount
                     </th>
                   </>
@@ -834,14 +831,6 @@ export default function IncomeStatementSection({
                     {/* Show standard columns only when dimension columns are not active */}
                     {!hasDimensionColumnsActive && (
                       <>
-                        <td className="px-2 md:px-4 py-1.5 md:py-2 text-right text-xs text-muted-foreground dark:text-muted-foreground">
-                          {/* Hide account type for section headers when expanded, just like amounts */}
-                          {r.isSubheader && r.section
-                            ? !expandedSections[r.section]
-                              ? r.accountType || ""
-                              : ""
-                            : r.accountType || ""}
-                        </td>
                         <td className="px-2 md:px-4 py-1.5 md:py-2 text-right font-mono text-sm">
                           <span
                             className={
@@ -1052,7 +1041,6 @@ function buildCategorizedIncomeStatement(
       section: title,
       amount: total,
       formattedAmount: formatCurrency(total, "USD"), // Add total for when collapsed
-      accountType: `{${uniqueTypes} types}`,
     });
 
     // Then add all the detail rows
@@ -1098,7 +1086,6 @@ function buildCategorizedIncomeStatement(
             rows.push({
               id: `${title}-${code}-parent-${parentIdx}`,
               label: parentAccount?.name || `Account Group ${parentIdx + 1}`,
-              accountType: `{${parentUniqueTypes} types}`,
               amount: totalValue,
               formattedAmount: formatCurrency(totalValue, "USD"),
               isSubheader: true,
@@ -1145,7 +1132,6 @@ function buildCategorizedIncomeStatement(
               rows.push({
                 id: `${title}-${code}-parent-${parentId}-child-${accKey}`,
                 label: info.name,
-                accountType: info.type,
                 amount: info.total,
                 formattedAmount: formatCurrency(info.total, "USD"),
                 level: 2,
@@ -1169,7 +1155,6 @@ function buildCategorizedIncomeStatement(
               rows.push({
                 id: parentHeaderId,
                 label: parentAccount?.name || `Account Group ${parentIdx + 1}`,
-                accountType: parentAccount?.accountType || "",
                 amount: totalValue,
                 formattedAmount: formatCurrency(totalValue, "USD"),
                 isSubheader: true,
@@ -1190,7 +1175,6 @@ function buildCategorizedIncomeStatement(
               isTotal: true,
               level: 2,
               section: parentSectionId,
-              accountType: "",
               dimensionAmounts: parentDimTotals,
             });
           }
@@ -1226,7 +1210,6 @@ function buildCategorizedIncomeStatement(
           rows.push({
             id: `${title}-${code}-noparent-${accKey}`,
             label: info.name,
-            accountType: info.type,
             amount: info.total,
             formattedAmount: formatCurrency(info.total, "USD"),
             level: 1,
@@ -1239,7 +1222,6 @@ function buildCategorizedIncomeStatement(
         rows.push({
           id: `${title}-${code}`,
           label: rule?.name ?? code,
-          accountType: rule?.netSuiteType ?? "",
           amount: 0,
           formattedAmount: formatCurrency(0, "USD"),
           level: 1,
@@ -1257,7 +1239,6 @@ function buildCategorizedIncomeStatement(
       isTotal: true,
       level: 1,
       section: title,
-      accountType: "",
       dimensionAmounts: sectionDimTotals,
     });
 
@@ -1282,7 +1263,6 @@ function buildCategorizedIncomeStatement(
     formattedAmount: formatCurrency(grossProfit, "USD"),
     isTotal: true,
     level: 0,
-    accountType: "",
   });
   addSection("OPEX", sectionMap.OPEX, opexTotal);
 
@@ -1293,7 +1273,6 @@ function buildCategorizedIncomeStatement(
     formattedAmount: formatCurrency(operatingIncome, "USD"),
     isTotal: true,
     level: 0,
-    accountType: "",
   });
   addSection("OTHER_INCOME", sectionMap.OTHER_INCOME, otherIncomeTotal);
   addSection("OTHER_EXPENSES", sectionMap.OTHER_EXPENSES, otherExpensesTotal);
@@ -1305,7 +1284,6 @@ function buildCategorizedIncomeStatement(
     formattedAmount: formatCurrency(incomeBeforeTax, "USD"),
     isTotal: true,
     level: 0,
-    accountType: "",
   });
   addSection("TAX", sectionMap.TAX, taxTotal);
 
@@ -1316,7 +1294,6 @@ function buildCategorizedIncomeStatement(
     formattedAmount: formatCurrency(netIncome, "USD"),
     isNetTotal: true,
     level: 0,
-    accountType: "",
   });
 
   return rows;
