@@ -103,6 +103,24 @@ const ColorPicker = ({
   );
 };
 
+// Helper function to get dimension label for display
+const getDimensionLabel = (dimensionType?: DimensionType): string => {
+  switch (dimensionType) {
+    case "accounts":
+      return "accounts";
+    case "subsidiaries":
+      return "subsidiaries";
+    case "locations":
+      return "locations";
+    case "departments":
+      return "departments";
+    case "classes":
+      return "classes";
+    default:
+      return "accounts";
+  }
+};
+
 export default function TopAccountsEditDrawer({
   isOpen,
   onClose,
@@ -514,7 +532,7 @@ export default function TopAccountsEditDrawer({
                       className="w-20"
                     />
                     <span className="text-sm text-muted-foreground">
-                      accounts
+                      {getDimensionLabel(state.dimensionType)}
                     </span>
                   </>
                 )}
