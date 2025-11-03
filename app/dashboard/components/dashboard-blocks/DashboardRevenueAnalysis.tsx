@@ -13,6 +13,10 @@ import {
 } from "@/components/ui/select";
 import { TrendingUp, BarChart3, AreaChart } from "lucide-react";
 import { useDrawerPortal } from "@/app/components/portal/DrawerPortalHost";
+import {
+  getFriendlyComparisonOptions,
+  parsePeriodKey,
+} from "@/app/finance-report/utils/topAccountsUtils";
 
 interface DashboardRevenueAnalysisProps {
   block?: any; // Block data with title/description (for editing support)
@@ -27,6 +31,7 @@ interface DashboardRevenueAnalysisProps {
     chartViewMode?: "revenue" | "budget" | "both";
     layoutOrientation?: "horizontal" | "vertical";
     chartType?: "line" | "bar" | "area";
+    comparisonPeriodKey?: string | null;
   };
   // Future edit support props
   isEditSidebarOpen?: boolean;
@@ -89,6 +94,9 @@ export default function DashboardRevenueAnalysis({
       | "line"
       | "bar"
       | "area",
+    comparisonPeriodKey: (config?.comparisonPeriodKey ||
+      (block as any)?.comparisonPeriodKey ||
+      null) as string | null,
   }));
 
   useEffect(() => {
@@ -107,6 +115,9 @@ export default function DashboardRevenueAnalysis({
       chartType: (config?.chartType ||
         (block as any)?.chartType ||
         p.chartType) as "line" | "bar" | "area",
+      comparisonPeriodKey: (config?.comparisonPeriodKey ||
+        (block as any)?.comparisonPeriodKey ||
+        p.comparisonPeriodKey) as string | null,
     }));
   }, [
     block,
@@ -118,6 +129,7 @@ export default function DashboardRevenueAnalysis({
     config?.listViewMode,
     config?.layoutOrientation,
     config?.chartType,
+    config?.comparisonPeriodKey,
   ]);
 
   const handleSave = () => {
@@ -134,6 +146,7 @@ export default function DashboardRevenueAnalysis({
       listViewMode: preview.viewMode,
       layoutOrientation: preview.layoutOrientation,
       chartType: preview.chartType,
+      comparisonPeriodKey: preview.comparisonPeriodKey,
     };
     onUpdate?.(updated);
     setEditOpen(false);
@@ -191,6 +204,46 @@ export default function DashboardRevenueAnalysis({
       previousPeriod,
     };
   }, [financialData]);
+
+  // Get available periods for comparison selector
+  const availablePeriodKeys = useMemo(() => {
+    if (!financialData) return [];
+    return Object.keys(financialData)
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      })
+      .reverse();
+  }, [financialData]);
+
+  // Get comparison options
+  const comparisonOptions = useMemo(() => {
+    if (!processedData?.currentPeriod || availablePeriodKeys.length === 0) {
+      return [{ value: "none", label: "None", isFriendly: true }];
+    }
+    return getFriendlyComparisonOptions(
+      processedData.currentPeriod,
+      availablePeriodKeys
+    );
+  }, [processedData?.currentPeriod, availablePeriodKeys]);
 
   if (!financialData) {
     return (
@@ -382,6 +435,29 @@ export default function DashboardRevenueAnalysis({
                 </SelectContent>
               </Select>
             </div>
+            <div className="space-y-2">
+              <Label>Compare With</Label>
+              <Select
+                value={preview.comparisonPeriodKey || "none"}
+                onValueChange={(value) =>
+                  setPreview((p) => ({
+                    ...p,
+                    comparisonPeriodKey: value === "none" ? null : value,
+                  }))
+                }
+              >
+                <SelectTrigger className="h-9 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-popover border border-border shadow-lg">
+                  {comparisonOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           <div className="border-t border-gray-100 p-3 flex gap-2">
             <Button
@@ -428,6 +504,13 @@ export default function DashboardRevenueAnalysis({
             : config?.layoutOrientation ||
               (block as any)?.layoutOrientation ||
               "horizontal"
+        }
+        comparisonPeriodKey={
+          editOpen
+            ? preview.comparisonPeriodKey
+            : config?.comparisonPeriodKey ||
+              (block as any)?.comparisonPeriodKey ||
+              null
         }
         chartConfig={{
           title: editOpen

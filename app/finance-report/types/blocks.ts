@@ -492,6 +492,7 @@ export interface RevenueAnalysisBlock extends BaseBlock {
   monthsToShow?: number;
   layoutOrientation?: "horizontal" | "vertical";
   chartType?: "line" | "bar" | "area";
+  comparisonPeriodKey?: string | null;
 }
 
 export type Block =

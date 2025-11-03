@@ -2161,6 +2161,7 @@ export default function BoardBlockRenderer({
         const chartViewMode = getField("chartViewMode");
         const layoutOrientation = getField("layoutOrientation") || "horizontal";
         const chartType = getField("chartType") || "bar";
+        const comparisonPeriodKey = getField("comparisonPeriodKey") || null;
 
         return (
           <DashboardRevenueAnalysis
@@ -2176,6 +2177,7 @@ export default function BoardBlockRenderer({
               chartViewMode,
               layoutOrientation,
               chartType,
+              comparisonPeriodKey,
             }}
             onUpdate={onUpdate}
           />

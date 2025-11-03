@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import RevenueAnalysisSection from "@/app/components/blocks/sections/RevenueAnalysisSection";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
+import { getFriendlyComparisonOptions } from "../../utils/topAccountsUtils";
 import { Permissions } from "../../types/permissions";
 import { RevenueAnalysisBlock as RevenueAnalysisBlockType } from "@/app/components/blocks/types/blocks";
 
@@ -95,6 +96,8 @@ export default function RevenueAnalysisBlockComponent({
         block.layoutOrientation ||
         "horizontal",
       chartType: (block as any).chartType || block.chartType || "bar",
+      comparisonPeriodKey:
+        (block as any).comparisonPeriodKey || block.comparisonPeriodKey || null,
     })
   );
 
@@ -116,6 +119,11 @@ export default function RevenueAnalysisBlockComponent({
         "horizontal",
       chartType:
         (block as any).chartType || block.chartType || prev.chartType || "bar",
+      comparisonPeriodKey:
+        (block as any).comparisonPeriodKey ||
+        block.comparisonPeriodKey ||
+        prev.comparisonPeriodKey ||
+        null,
     }));
   }, [block]);
 
@@ -190,6 +198,47 @@ export default function RevenueAnalysisBlockComponent({
       previousPeriod,
     };
   }, [contextFinancialData, financialData, selectedPeriod]);
+
+  // Get available periods for comparison selector
+  const availablePeriodKeys = useMemo(() => {
+    const dataSource = contextFinancialData || financialData;
+    if (!dataSource) return [];
+    return Object.keys(dataSource)
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      })
+      .reverse();
+  }, [contextFinancialData, financialData]);
+
+  // Get comparison options
+  const comparisonOptions = useMemo(() => {
+    if (!processedData?.currentPeriod || availablePeriodKeys.length === 0) {
+      return [{ value: "none", label: "None", isFriendly: true }];
+    }
+    return getFriendlyComparisonOptions(
+      processedData.currentPeriod,
+      availablePeriodKeys
+    );
+  }, [processedData?.currentPeriod, availablePeriodKeys]);
 
   const handleSave = () => {
     onUpdate(previewData);
@@ -455,6 +504,33 @@ export default function RevenueAnalysisBlockComponent({
                 </SelectContent>
               </Select>
             </div>
+            <div className="space-y-2">
+              <Label>Compare With</Label>
+              <Select
+                value={
+                  (previewData as any).comparisonPeriodKey ||
+                  previewData.comparisonPeriodKey ||
+                  "none"
+                }
+                onValueChange={(value) =>
+                  setPreviewData((prev) => ({
+                    ...prev,
+                    comparisonPeriodKey: value === "none" ? null : value,
+                  }))
+                }
+              >
+                <SelectTrigger className="h-9 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-popover border border-border shadow-lg">
+                  {comparisonOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           {/* Footer */}
@@ -538,6 +614,11 @@ export default function RevenueAnalysisBlockComponent({
             (previewData as any).layoutOrientation ||
             previewData.layoutOrientation ||
             "horizontal"
+          }
+          comparisonPeriodKey={
+            (previewData as any).comparisonPeriodKey ||
+            previewData.comparisonPeriodKey ||
+            null
           }
           chartConfig={{
             title: previewData.chartTitle,
