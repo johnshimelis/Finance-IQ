@@ -88,6 +88,13 @@ import {
   processRevenueMix,
   processExpenseMix,
 } from "@/app/components/blocks/sections/utils/revenueAnalysisUtils";
+import {
+  aggregateFinancialData,
+  convertPeriodToAggregatedFormat,
+  getAggregatedPeriodKeys,
+  getAccountClassificationOptions,
+  classifyAccountEntry,
+} from "@/app/finance-report/utils/topAccountsUtils";
 
 // Import types
 import {
@@ -2191,38 +2198,115 @@ export default function BoardBlockRenderer({
           return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
         };
         // Calculate periodKeys from rawFinancialData (all periods, not filtered)
+        const aggregationMode = (element as any).aggregationMode || "month";
         const availablePeriodKeys = React.useMemo(() => {
           const dataToUse = rawFinancialData || financialData;
           if (!dataToUse) return [] as string[];
-          return Object.keys(dataToUse)
+          const monthlyKeys = Object.keys(dataToUse)
             .filter((k) => /-\d{4}$/.test(k))
             .sort((a, b) => toDate(a).getTime() - toDate(b).getTime())
             .reverse();
-        }, [rawFinancialData, financialData]);
-        const currentPeriod =
+          return getAggregatedPeriodKeys(monthlyKeys, aggregationMode);
+        }, [rawFinancialData, financialData, aggregationMode]);
+
+        // Aggregate financial data based on aggregation mode
+        const aggregatedFinancialData = React.useMemo(() => {
+          const dataToUse = rawFinancialData || financialData;
+          if (aggregationMode === "month") return dataToUse;
+          return aggregateFinancialData(dataToUse, aggregationMode);
+        }, [rawFinancialData, financialData, aggregationMode]);
+
+        // Get original period and convert to aggregated format
+        const originalPeriod =
           (element as any).periodKey ||
           availablePeriodKeys[availablePeriodKeys.length - 1];
-        const comparisonPeriod = (element as any).comparisonPeriodKey || null;
+        const currentPeriod = React.useMemo(() => {
+          // Get base monthly keys for conversion
+          const dataToUse = rawFinancialData || financialData;
+          if (!dataToUse)
+            return availablePeriodKeys[availablePeriodKeys.length - 1];
+          const monthlyKeys = Object.keys(dataToUse)
+            .filter((k) => /-\d{4}$/.test(k))
+            .sort((a, b) => toDate(a).getTime() - toDate(b).getTime());
+          const basePeriod =
+            (element as any).periodKey || monthlyKeys[monthlyKeys.length - 1];
+          return (
+            convertPeriodToAggregatedFormat(basePeriod, aggregationMode) ||
+            availablePeriodKeys[availablePeriodKeys.length - 1]
+          );
+        }, [
+          (element as any).periodKey,
+          rawFinancialData,
+          financialData,
+          aggregationMode,
+          availablePeriodKeys,
+        ]);
+
+        const comparisonPeriod = React.useMemo(() => {
+          if (!(element as any).comparisonPeriodKey) return null;
+          return convertPeriodToAggregatedFormat(
+            (element as any).comparisonPeriodKey,
+            aggregationMode
+          );
+        }, [(element as any).comparisonPeriodKey, aggregationMode]);
+
         const listMode = (element as any).listMode || "top";
+        const displayDirection =
+          (element as any).displayDirection ||
+          (listMode === "bottom" ? "bottom" : "top");
+        const sortBy = (element as any).sortBy || "value";
         const dimensionType = (element as any).dimensionType || "accounts";
-        const maxItems = (element as any).maxItems || 10;
+        const rawMaxItems = (element as any).maxItems;
+        const maxItems = rawMaxItems ?? 10;
+        const showAll = rawMaxItems == null;
+        const accountClassification = (element as any).accountClassification;
+
+        // Filter financial data by account classification if specified
+        const filteredFinancialData = React.useMemo(() => {
+          if (!accountClassification || !aggregatedFinancialData) {
+            return aggregatedFinancialData;
+          }
+
+          // Get classification codes for the selected classification
+          const classificationOptions =
+            getAccountClassificationOptions("topRevenueAccounts");
+          const selectedOption = classificationOptions.find(
+            (opt) => opt.value === accountClassification
+          );
+          if (!selectedOption) return aggregatedFinancialData;
+
+          // Filter entries by classification codes
+          const filtered: Record<string, any[]> = {};
+          Object.keys(aggregatedFinancialData).forEach((periodKey) => {
+            const periodEntries = aggregatedFinancialData[periodKey] || [];
+            const filteredEntries = periodEntries.filter((entry) => {
+              const classCode = classifyAccountEntry(entry);
+              return classCode && selectedOption.codes.includes(classCode);
+            });
+            if (filteredEntries.length > 0) {
+              filtered[periodKey] = filteredEntries;
+            }
+          });
+
+          return filtered;
+        }, [aggregatedFinancialData, accountClassification]);
 
         const mix = React.useMemo(() => {
-          if (!currentPeriod || !financialData) return [] as any[];
+          if (!currentPeriod || !filteredFinancialData) return [] as any[];
           return processRevenueMix(
-            { periodData: financialData as any, currentPeriod },
+            { periodData: filteredFinancialData as any, currentPeriod },
             undefined, // No maxItems here, we want all for sorting
             dimensionType as any
           );
-        }, [financialData, currentPeriod, dimensionType]);
+        }, [filteredFinancialData, currentPeriod, dimensionType]);
 
         // Build delta map if comparison requested
         const deltaMap = React.useMemo(() => {
-          if (!comparisonPeriod || !financialData)
+          if (!comparisonPeriod || !filteredFinancialData)
             return new Map<string, number>();
           const cmp = processRevenueMix(
             {
-              periodData: financialData as any,
+              periodData: filteredFinancialData as any,
               currentPeriod: comparisonPeriod,
             },
             undefined, // No maxItems here
@@ -2233,12 +2317,10 @@ export default function BoardBlockRenderer({
             map.set(i.accountName || i.name, i.value);
           });
           return map;
-        }, [comparisonPeriod, financialData, dimensionType]);
+        }, [comparisonPeriod, filteredFinancialData, dimensionType]);
 
         const mixMap = new Map<string, number>();
         mix.forEach((i) => mixMap.set(i.accountName || i.name, i.value));
-        const periodEntries: any[] =
-          (financialData as any)?.[currentPeriod || ""] || [];
         const fieldMap: Record<string, string[]> = {
           accounts: ["account_name", "name"],
           subsidiaries: ["subsidiary_name"],
@@ -2254,17 +2336,43 @@ export default function BoardBlockRenderer({
           }
           return undefined;
         };
-        const allNames = Array.from(
-          new Set(periodEntries.map(pickName).filter(Boolean))
-        ) as string[];
+
+        // Get all unique dimension values from ALL periods (not just current period)
+        // Use aggregatedFinancialData (before classification filtering) to ensure we get ALL eligible elements
+        // Then classification filtering will be applied through mixMap values
+        // This ensures eligible elements are always visible even with zero monetary value
+        const allDimensionValues = new Set<string>();
+        Object.values(aggregatedFinancialData || {}).forEach(
+          (periodData: any[]) => {
+            if (Array.isArray(periodData)) {
+              periodData.forEach((entry: any) => {
+                const name = pickName(entry);
+                if (name) allDimensionValues.add(name);
+              });
+            }
+          }
+        );
+        const allNames = Array.from(allDimensionValues);
         let merged = allNames.map((name) => ({
           id: name,
           name,
           value: mixMap.get(name) || 0,
         }));
-        merged = merged.sort((a, b) => b.value - a.value);
-        if (listMode === "bottom") merged = [...merged].reverse();
-        const items = merged.slice(0, maxItems);
+
+        // Sort based on sortBy setting
+        if (sortBy === "value") {
+          merged = merged.sort((a, b) => b.value - a.value); // Descending by value
+        } else if (sortBy === "alphabetical") {
+          merged = merged.sort((a, b) => a.name.localeCompare(b.name)); // Alphabetical
+        }
+
+        // Apply direction (top or bottom) and limit
+        if (displayDirection === "bottom") {
+          merged = merged.reverse(); // Reverse to get bottom items
+        }
+
+        // Apply maxItems limit (only if not showing all)
+        const items = rawMaxItems == null ? merged : merged.slice(0, maxItems);
 
         // Build adornment for comparison deltas
         const adornment = React.useCallback(
@@ -2301,6 +2409,7 @@ export default function BoardBlockRenderer({
             const node = (
               <DashboardTopAccountsEditDrawer
                 isOpen={true}
+                blockType="topRevenueAccounts"
                 periodKeys={availablePeriodKeys}
                 onClose={() => {
                   drawerPortal.closeDrawer(drawerId);
@@ -2311,19 +2420,39 @@ export default function BoardBlockRenderer({
                   comparisonEnabled: !!(element as any).comparisonPeriodKey,
                   comparisonPeriodKey:
                     (element as any).comparisonPeriodKey || null,
-                  listMode,
+                  listMode, // For backward compatibility
                   dimensionType,
+                  chartTitle: (element as any).chartTitle,
+                  aggregationMode: (element as any).aggregationMode || "month",
+                  breakdownColor: (element as any).breakdownColor,
+                  accountClassification: (element as any).accountClassification,
+                  classificationColor: (element as any).classificationColor,
+                  sortBy: (element as any).sortBy || "value",
+                  displayDirection:
+                    (element as any).displayDirection || listMode || "top",
+                  maxItems: (element as any).maxItems || 10,
                 }}
                 onApply={(next) => {
                   const updated = {
                     ...(element as any),
                     periodKey: next.periodKey ?? currentPeriod,
-                    comparisonPeriodKey: next.comparisonEnabled
-                      ? next.comparisonPeriodKey || null
-                      : null,
-                    listMode: next.listMode ?? listMode ?? "top",
+                    comparisonPeriodKey: next.comparisonPeriodKey || null,
+                    listMode:
+                      next.displayDirection ||
+                      next.listMode ||
+                      listMode ||
+                      "top", // Keep for backward compatibility
                     dimensionType:
                       next.dimensionType ?? dimensionType ?? "accounts",
+                    chartTitle: next.chartTitle,
+                    aggregationMode: next.aggregationMode || "month",
+                    breakdownColor: next.breakdownColor,
+                    accountClassification: next.accountClassification,
+                    classificationColor: next.classificationColor,
+                    sortBy: next.sortBy || "value",
+                    displayDirection:
+                      next.displayDirection || next.listMode || "top",
+                    maxItems: next.maxItems || 10,
                   } as any;
                   onUpdate ? onUpdate(updated) : mockOnUpdate(updated);
                 }}
@@ -2341,7 +2470,24 @@ export default function BoardBlockRenderer({
           availablePeriodKeys,
         ]);
 
-        return <TopRevenueAccounts items={items} valueAdornment={adornment} />;
+        const displayTitle =
+          (element as any).chartTitle ||
+          (element as any).title ||
+          "Top 10 Revenue Accounts";
+        // Always use Breakdown by color for bars
+        const customColor = (element as any).breakdownColor;
+        return (
+          <TopRevenueAccounts
+            title={displayTitle}
+            items={items}
+            valueAdornment={adornment}
+            customColor={customColor}
+            maxItems={showAll ? items.length : undefined}
+            className={
+              showAll ? "max-h-72 overflow-auto" : "max-h-96 overflow-auto"
+            }
+          />
+        );
       }
 
       case "topExpenseAccounts": {
@@ -2364,38 +2510,112 @@ export default function BoardBlockRenderer({
           return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
         };
         // Calculate periodKeys from rawFinancialData (all periods, not filtered)
+        const aggregationMode = (element as any).aggregationMode || "month";
         const availablePeriodKeys = React.useMemo(() => {
           const dataToUse = rawFinancialData || financialData;
           if (!dataToUse) return [] as string[];
-          return Object.keys(dataToUse)
+          const monthlyKeys = Object.keys(dataToUse)
             .filter((k) => /-\d{4}$/.test(k))
             .sort((a, b) => toDate(a).getTime() - toDate(b).getTime())
             .reverse();
-        }, [rawFinancialData, financialData]);
-        const currentPeriod =
-          (element as any).periodKey ||
-          availablePeriodKeys[availablePeriodKeys.length - 1];
-        const comparisonPeriod = (element as any).comparisonPeriodKey || null;
+          return getAggregatedPeriodKeys(monthlyKeys, aggregationMode);
+        }, [rawFinancialData, financialData, aggregationMode]);
+
+        // Aggregate financial data based on aggregation mode
+        const aggregatedFinancialData = React.useMemo(() => {
+          const dataToUse = rawFinancialData || financialData;
+          if (aggregationMode === "month") return dataToUse;
+          return aggregateFinancialData(dataToUse, aggregationMode);
+        }, [rawFinancialData, financialData, aggregationMode]);
+
+        // Get original period and convert to aggregated format
+        const currentPeriod = React.useMemo(() => {
+          // Get base monthly keys for conversion
+          const dataToUse = rawFinancialData || financialData;
+          if (!dataToUse)
+            return availablePeriodKeys[availablePeriodKeys.length - 1];
+          const monthlyKeys = Object.keys(dataToUse)
+            .filter((k) => /-\d{4}$/.test(k))
+            .sort((a, b) => toDate(a).getTime() - toDate(b).getTime());
+          const basePeriod =
+            (element as any).periodKey || monthlyKeys[monthlyKeys.length - 1];
+          return (
+            convertPeriodToAggregatedFormat(basePeriod, aggregationMode) ||
+            availablePeriodKeys[availablePeriodKeys.length - 1]
+          );
+        }, [
+          (element as any).periodKey,
+          rawFinancialData,
+          financialData,
+          aggregationMode,
+          availablePeriodKeys,
+        ]);
+
+        const comparisonPeriod = React.useMemo(() => {
+          if (!(element as any).comparisonPeriodKey) return null;
+          return convertPeriodToAggregatedFormat(
+            (element as any).comparisonPeriodKey,
+            aggregationMode
+          );
+        }, [(element as any).comparisonPeriodKey, aggregationMode]);
+
         const listMode = (element as any).listMode || "top";
+        const displayDirection =
+          (element as any).displayDirection ||
+          (listMode === "bottom" ? "bottom" : "top");
+        const sortBy = (element as any).sortBy || "value";
         const dimensionType = (element as any).dimensionType || "accounts";
-        const maxItems = (element as any).maxItems || 10;
+        const rawMaxItems = (element as any).maxItems;
+        const maxItems = rawMaxItems ?? 10;
+        const showAll = rawMaxItems == null;
+        const accountClassification = (element as any).accountClassification;
+
+        // Filter financial data by account classification if specified
+        const filteredFinancialData = React.useMemo(() => {
+          if (!accountClassification || !aggregatedFinancialData) {
+            return aggregatedFinancialData;
+          }
+
+          // Get classification codes for the selected classification
+          const classificationOptions =
+            getAccountClassificationOptions("topExpenseAccounts");
+          const selectedOption = classificationOptions.find(
+            (opt) => opt.value === accountClassification
+          );
+          if (!selectedOption) return aggregatedFinancialData;
+
+          // Filter entries by classification codes
+          const filtered: Record<string, any[]> = {};
+          Object.keys(aggregatedFinancialData).forEach((periodKey) => {
+            const periodEntries = aggregatedFinancialData[periodKey] || [];
+            const filteredEntries = periodEntries.filter((entry) => {
+              const classCode = classifyAccountEntry(entry);
+              return classCode && selectedOption.codes.includes(classCode);
+            });
+            if (filteredEntries.length > 0) {
+              filtered[periodKey] = filteredEntries;
+            }
+          });
+
+          return filtered;
+        }, [aggregatedFinancialData, accountClassification]);
 
         const mix = React.useMemo(() => {
-          if (!currentPeriod || !financialData) return [] as any[];
+          if (!currentPeriod || !filteredFinancialData) return [] as any[];
           return processExpenseMix(
-            { periodData: financialData as any, currentPeriod },
+            { periodData: filteredFinancialData as any, currentPeriod },
             undefined, // No maxItems here, we want all for sorting
             dimensionType as any
           );
-        }, [financialData, currentPeriod, dimensionType]);
+        }, [filteredFinancialData, currentPeriod, dimensionType]);
 
         // Build delta map if comparison requested
         const deltaMap = React.useMemo(() => {
-          if (!comparisonPeriod || !financialData)
+          if (!comparisonPeriod || !filteredFinancialData)
             return new Map<string, number>();
           const cmp = processExpenseMix(
             {
-              periodData: financialData as any,
+              periodData: filteredFinancialData as any,
               currentPeriod: comparisonPeriod,
             },
             undefined, // No maxItems here
@@ -2406,12 +2626,10 @@ export default function BoardBlockRenderer({
             map.set(i.accountName || i.name, i.value);
           });
           return map;
-        }, [comparisonPeriod, financialData, dimensionType]);
+        }, [comparisonPeriod, filteredFinancialData, dimensionType]);
 
         const mixMap = new Map<string, number>();
         mix.forEach((i) => mixMap.set(i.accountName || i.name, i.value));
-        const periodEntries: any[] =
-          (financialData as any)?.[currentPeriod || ""] || [];
         const fieldMap: Record<string, string[]> = {
           accounts: ["account_name", "name"],
           subsidiaries: ["subsidiary_name"],
@@ -2427,17 +2645,43 @@ export default function BoardBlockRenderer({
           }
           return undefined;
         };
-        const allNames = Array.from(
-          new Set(periodEntries.map(pickName).filter(Boolean))
-        ) as string[];
+
+        // Get all unique dimension values from ALL periods (not just current period)
+        // Use aggregatedFinancialData (before classification filtering) to ensure we get ALL eligible elements
+        // Then classification filtering will be applied through mixMap values
+        // This ensures eligible elements are always visible even with zero monetary value
+        const allDimensionValues = new Set<string>();
+        Object.values(aggregatedFinancialData || {}).forEach(
+          (periodData: any[]) => {
+            if (Array.isArray(periodData)) {
+              periodData.forEach((entry: any) => {
+                const name = pickName(entry);
+                if (name) allDimensionValues.add(name);
+              });
+            }
+          }
+        );
+        const allNames = Array.from(allDimensionValues);
         let merged = allNames.map((name) => ({
           id: name,
           name,
           value: mixMap.get(name) || 0,
         }));
-        merged = merged.sort((a, b) => b.value - a.value);
-        if (listMode === "bottom") merged = [...merged].reverse();
-        const items = merged.slice(0, maxItems);
+
+        // Sort based on sortBy setting
+        if (sortBy === "value") {
+          merged = merged.sort((a, b) => b.value - a.value); // Descending by value
+        } else if (sortBy === "alphabetical") {
+          merged = merged.sort((a, b) => a.name.localeCompare(b.name)); // Alphabetical
+        }
+
+        // Apply direction (top or bottom) and limit
+        if (displayDirection === "bottom") {
+          merged = merged.reverse(); // Reverse to get bottom items
+        }
+
+        // Apply maxItems limit (only if not showing all)
+        const items = rawMaxItems == null ? merged : merged.slice(0, maxItems);
 
         // Build adornment for comparison deltas
         const adornment = React.useCallback(
@@ -2474,6 +2718,7 @@ export default function BoardBlockRenderer({
             const node = (
               <DashboardTopAccountsEditDrawer
                 isOpen={true}
+                blockType="topExpenseAccounts"
                 periodKeys={availablePeriodKeys}
                 onClose={() => {
                   drawerPortal.closeDrawer(drawerId);
@@ -2484,19 +2729,39 @@ export default function BoardBlockRenderer({
                   comparisonEnabled: !!(element as any).comparisonPeriodKey,
                   comparisonPeriodKey:
                     (element as any).comparisonPeriodKey || null,
-                  listMode,
+                  listMode, // For backward compatibility
                   dimensionType,
+                  chartTitle: (element as any).chartTitle,
+                  aggregationMode: (element as any).aggregationMode || "month",
+                  breakdownColor: (element as any).breakdownColor,
+                  accountClassification: (element as any).accountClassification,
+                  classificationColor: (element as any).classificationColor,
+                  sortBy: (element as any).sortBy || "value",
+                  displayDirection:
+                    (element as any).displayDirection || listMode || "top",
+                  maxItems: (element as any).maxItems || 10,
                 }}
                 onApply={(next) => {
                   const updated = {
                     ...(element as any),
                     periodKey: next.periodKey ?? currentPeriod,
-                    comparisonPeriodKey: next.comparisonEnabled
-                      ? next.comparisonPeriodKey || null
-                      : null,
-                    listMode: next.listMode ?? listMode ?? "top",
+                    comparisonPeriodKey: next.comparisonPeriodKey || null,
+                    listMode:
+                      next.displayDirection ||
+                      next.listMode ||
+                      listMode ||
+                      "top", // Keep for backward compatibility
                     dimensionType:
                       next.dimensionType ?? dimensionType ?? "accounts",
+                    chartTitle: next.chartTitle,
+                    aggregationMode: next.aggregationMode || "month",
+                    breakdownColor: next.breakdownColor,
+                    accountClassification: next.accountClassification,
+                    classificationColor: next.classificationColor,
+                    sortBy: next.sortBy || "value",
+                    displayDirection:
+                      next.displayDirection || next.listMode || "top",
+                    maxItems: next.maxItems || 10,
                   } as any;
                   onUpdate ? onUpdate(updated) : mockOnUpdate(updated);
                 }}
@@ -2514,7 +2779,24 @@ export default function BoardBlockRenderer({
           availablePeriodKeys,
         ]);
 
-        return <TopExpenseAccounts items={items} valueAdornment={adornment} />;
+        const displayTitle =
+          (element as any).chartTitle ||
+          (element as any).title ||
+          "Top 10 Expense Accounts";
+        // Always use Breakdown by color for bars
+        const customColor = (element as any).breakdownColor;
+        return (
+          <TopExpenseAccounts
+            title={displayTitle}
+            items={items}
+            valueAdornment={adornment}
+            customColor={customColor}
+            maxItems={showAll ? items.length : undefined}
+            className={
+              showAll ? "max-h-72 overflow-auto" : "max-h-96 overflow-auto"
+            }
+          />
+        );
       }
 
       case "glAccountComparison":

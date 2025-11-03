@@ -12,6 +12,14 @@ import {
 } from "@/app/components/blocks/sections/utils/revenueAnalysisUtils";
 import { Button } from "@/components/ui/button";
 import { Settings } from "lucide-react";
+import {
+  aggregateFinancialData,
+  convertPeriodToAggregatedFormat,
+  getAggregatedPeriodKeys,
+  getAccountClassificationOptions,
+  classifyAccountEntry,
+  sectionMap,
+} from "../../utils/topAccountsUtils";
 
 type Props = {
   type: "revenue" | "expense";
@@ -32,11 +40,55 @@ export default function TopAccountsBlockComponent({
   onEditSidebarChange,
   onUpdate,
 }: Props) {
-  const maxItems = block.maxItems || 10;
+  const rawMaxItems = block.maxItems;
+  const maxItems = rawMaxItems ?? 10;
+  const showAll = rawMaxItems == null;
+  // Backward compatibility: map old listMode to new fields
   const listMode: "top" | "bottom" = block.listMode || "top";
+  const displayDirection =
+    block.displayDirection || (listMode === "bottom" ? "bottom" : "top");
+  const sortBy = block.sortBy || "value";
   const dimensionType = block.dimensionType || "accounts";
+  const aggregationMode = block.aggregationMode || "month";
+  const accountClassification = block.accountClassification;
+
+  // Aggregate financial data based on aggregation mode
+  const aggregatedFinancialData = React.useMemo(() => {
+    if (aggregationMode === "month") return financialData;
+    return aggregateFinancialData(financialData, aggregationMode);
+  }, [financialData, aggregationMode]);
 
   const periodKeys = React.useMemo(() => {
+    if (!financialData) return [] as string[];
+    const monthlyKeys = Object.keys(financialData)
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      });
+    return getAggregatedPeriodKeys(monthlyKeys, aggregationMode);
+  }, [financialData, aggregationMode]);
+
+  // Get original period key from block, then convert to aggregated format
+  const originalPeriod = block.periodKey;
+  const basePeriodKeys = React.useMemo(() => {
     if (!financialData) return [] as string[];
     return Object.keys(financialData)
       .filter((k) => /-\d{4}$/.test(k))
@@ -63,31 +115,76 @@ export default function TopAccountsBlockComponent({
       });
   }, [financialData]);
 
-  const currentPeriod = block.periodKey || periodKeys.at(-1);
-  const comparisonPeriod = block.comparisonPeriodKey || null;
+  const currentPeriod = React.useMemo(() => {
+    const basePeriod = originalPeriod || basePeriodKeys.at(-1);
+    return (
+      convertPeriodToAggregatedFormat(basePeriod, aggregationMode) ||
+      periodKeys.at(-1)
+    );
+  }, [originalPeriod, basePeriodKeys, aggregationMode, periodKeys]);
+
+  const comparisonPeriod = React.useMemo(() => {
+    if (!block.comparisonPeriodKey) return null;
+    // comparisonPeriodKey is stored as a month format, convert it
+    return convertPeriodToAggregatedFormat(
+      block.comparisonPeriodKey,
+      aggregationMode
+    );
+  }, [block.comparisonPeriodKey, aggregationMode]);
+
+  // Filter financial data by account classification if specified
+  const filteredFinancialData = React.useMemo(() => {
+    if (!accountClassification || !aggregatedFinancialData) {
+      return aggregatedFinancialData;
+    }
+
+    // Get classification codes for the selected classification
+    const classificationOptions = getAccountClassificationOptions(
+      type === "revenue" ? "topRevenueAccounts" : "topExpenseAccounts"
+    );
+    const selectedOption = classificationOptions.find(
+      (opt) => opt.value === accountClassification
+    );
+    if (!selectedOption) return aggregatedFinancialData;
+
+    // Filter entries by classification codes
+    const filtered: Record<string, any[]> = {};
+    Object.keys(aggregatedFinancialData).forEach((periodKey) => {
+      const periodEntries = aggregatedFinancialData[periodKey] || [];
+      const filteredEntries = periodEntries.filter((entry) => {
+        const classCode = classifyAccountEntry(entry);
+        return classCode && selectedOption.codes.includes(classCode);
+      });
+      if (filteredEntries.length > 0) {
+        filtered[periodKey] = filteredEntries;
+      }
+    });
+
+    return filtered;
+  }, [aggregatedFinancialData, accountClassification, type]);
 
   const mix = React.useMemo(() => {
-    if (!currentPeriod || !financialData) return [] as any[];
+    if (!currentPeriod || !filteredFinancialData) return [] as any[];
     const fn = type === "revenue" ? processRevenueMix : processExpenseMix;
     const base = fn(
-      { periodData: financialData as any, currentPeriod },
-      maxItems,
+      { periodData: filteredFinancialData as any, currentPeriod },
+      undefined, // Don't limit here, we'll handle sorting and limiting later
       dimensionType as any
     );
-    let items = base;
-    if (listMode === "bottom") {
-      items = [...base].reverse().slice(0, maxItems);
-    }
-    return items;
-  }, [type, financialData, currentPeriod, maxItems, listMode, dimensionType]);
+    return base;
+  }, [type, filteredFinancialData, currentPeriod, dimensionType]);
 
   // Build delta map if comparison requested
   const deltaMap = React.useMemo(() => {
-    if (!comparisonPeriod || !financialData) return new Map<string, number>();
+    if (!comparisonPeriod || !filteredFinancialData)
+      return new Map<string, number>();
     const fn = type === "revenue" ? processRevenueMix : processExpenseMix;
     const cmp = fn(
-      { periodData: financialData as any, currentPeriod: comparisonPeriod },
-      maxItems,
+      {
+        periodData: filteredFinancialData as any,
+        currentPeriod: comparisonPeriod,
+      },
+      undefined, // Don't limit here
       dimensionType as any
     );
     const map = new Map<string, number>();
@@ -95,7 +192,7 @@ export default function TopAccountsBlockComponent({
       map.set(i.accountName || i.name, i.value);
     });
     return map;
-  }, [comparisonPeriod, financialData, type, maxItems, dimensionType]);
+  }, [comparisonPeriod, filteredFinancialData, type, dimensionType]);
 
   // Build complete list for selected dimension, including zero-valued groups
   const items = React.useMemo(() => {
@@ -104,8 +201,6 @@ export default function TopAccountsBlockComponent({
       mixMap.set(i.accountName || i.name, i.value);
     });
 
-    const periodEntries: any[] =
-      (financialData as any)?.[currentPeriod || ""] || [];
     const fieldMap: Record<string, string[]> = {
       accounts: ["account_name", "name"],
       subsidiaries: ["subsidiary_name"],
@@ -121,9 +216,23 @@ export default function TopAccountsBlockComponent({
       }
       return undefined;
     };
-    const allNames = Array.from(
-      new Set(periodEntries.map((e: any) => pickName(e)).filter(Boolean))
-    ) as string[];
+
+    // Get all unique dimension values from ALL periods (not just current period)
+    // Use aggregatedFinancialData (before classification filtering) to ensure we get ALL eligible elements
+    // Then classification filtering will be applied through mixMap values
+    // This ensures eligible elements are always visible even with zero monetary value
+    const allDimensionValues = new Set<string>();
+    Object.values(aggregatedFinancialData || {}).forEach(
+      (periodData: any[]) => {
+        if (Array.isArray(periodData)) {
+          periodData.forEach((entry: any) => {
+            const name = pickName(entry);
+            if (name) allDimensionValues.add(name);
+          });
+        }
+      }
+    );
+    const allNames = Array.from(allDimensionValues);
 
     // Merge with zeros for missing groups
     let merged = allNames.map((name) => ({
@@ -132,13 +241,30 @@ export default function TopAccountsBlockComponent({
       value: mixMap.get(name) || 0,
     }));
 
-    // Sort per list mode
-    merged = merged.sort((a, b) => b.value - a.value);
-    if (listMode === "bottom") merged = [...merged].reverse();
+    // Sort based on sortBy setting
+    if (sortBy === "value") {
+      merged = merged.sort((a, b) => b.value - a.value); // Descending by value
+    } else if (sortBy === "alphabetical") {
+      merged = merged.sort((a, b) => a.name.localeCompare(b.name)); // Alphabetical
+    }
 
-    // Apply Top/Bottom N limit
-    return merged.slice(0, maxItems);
-  }, [mix, financialData, currentPeriod, dimensionType, listMode]);
+    // Apply direction (top or bottom) and limit
+    if (displayDirection === "bottom") {
+      merged = merged.reverse(); // Reverse to get bottom items
+    }
+
+    // Apply maxItems limit (only if not showing all)
+    return rawMaxItems == null ? merged : merged.slice(0, maxItems);
+  }, [
+    mix,
+    aggregatedFinancialData,
+    currentPeriod,
+    dimensionType,
+    sortBy,
+    displayDirection,
+    maxItems,
+    rawMaxItems,
+  ]);
 
   const adornment = React.useCallback(
     (row: { id: string; name: string; value: number }) => {
@@ -182,19 +308,35 @@ export default function TopAccountsBlockComponent({
 
   // Drawer is rendered by BlockEditor via createPortal for consistent UX
 
+  // Use chartTitle if available, otherwise fall back to title prop or default
+  const displayTitle = block.chartTitle || title;
+
+  // Always use Breakdown by color for bars
+  const customColor = block.breakdownColor;
+
   return (
     <div className="relative h-full">
       {type === "revenue" ? (
         <TopRevenueAccounts
-          title={title}
+          title={displayTitle}
           items={items}
           valueAdornment={adornment as any}
+          customColor={customColor}
+          maxItems={showAll ? items.length : undefined}
+          className={
+            showAll ? "max-h-72 overflow-auto" : "max-h-96 overflow-auto"
+          }
         />
       ) : (
         <TopExpenseAccounts
-          title={title}
+          title={displayTitle}
           items={items}
           valueAdornment={adornment as any}
+          customColor={customColor}
+          maxItems={showAll ? items.length : undefined}
+          className={
+            showAll ? "max-h-72 overflow-auto" : "max-h-96 overflow-auto"
+          }
         />
       )}
     </div>

@@ -2815,24 +2815,44 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
       return createPortal(
         <TopAccountsEditDrawer
           isOpen={true}
+          blockType={block.type as "topRevenueAccounts" | "topExpenseAccounts"}
           onClose={() => handleEditSidebarChange(block.id, false)}
           value={{
             periodKey: current.periodKey,
             comparisonEnabled: !!current.comparisonPeriodKey,
             comparisonPeriodKey: current.comparisonPeriodKey || null,
-            listMode: current.listMode || "top",
+            listMode: current.listMode || "top", // For backward compatibility
             dimensionType: current.dimensionType || "accounts",
+            chartTitle: current.chartTitle,
+            aggregationMode: current.aggregationMode || "month",
+            breakdownColor: current.breakdownColor,
+            accountClassification: current.accountClassification,
+            classificationColor: current.classificationColor,
+            sortBy: current.sortBy || "value",
+            displayDirection:
+              current.displayDirection || current.listMode || "top",
+            maxItems: current.maxItems || 10,
           }}
           onApply={(next) =>
             handleBlockUpdate({
               ...(block as any),
               periodKey: next.periodKey ?? current.periodKey,
-              comparisonPeriodKey: next.comparisonEnabled
-                ? next.comparisonPeriodKey || null
-                : null,
-              listMode: next.listMode || current.listMode || "top",
+              comparisonPeriodKey: next.comparisonPeriodKey || null,
+              listMode:
+                next.displayDirection ||
+                next.listMode ||
+                current.listMode ||
+                "top", // Keep for backward compatibility
               dimensionType:
                 next.dimensionType || current.dimensionType || "accounts",
+              chartTitle: next.chartTitle,
+              aggregationMode: next.aggregationMode || "month",
+              breakdownColor: next.breakdownColor,
+              accountClassification: next.accountClassification,
+              classificationColor: next.classificationColor,
+              sortBy: next.sortBy || "value",
+              displayDirection: next.displayDirection || next.listMode || "top",
+              maxItems: next.maxItems || 10,
             } as any)
           }
         />,
@@ -3456,7 +3476,11 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               financialData={
                 (contextFinancialData as any) || (financialData as any)
               }
-              title={(block as any).title || "Top 10 Revenue Accounts"}
+              title={
+                (block as any).chartTitle ||
+                (block as any).title ||
+                "Top 10 Revenue Accounts"
+              }
               isEditSidebarOpen={openEditSidebar === block.id}
               onEditSidebarChange={(isOpen) =>
                 handleEditSidebarChange(block.id, isOpen)
@@ -3474,7 +3498,11 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
               financialData={
                 (contextFinancialData as any) || (financialData as any)
               }
-              title={(block as any).title || "Top 10 Expense Accounts"}
+              title={
+                (block as any).chartTitle ||
+                (block as any).title ||
+                "Top 10 Expense Accounts"
+              }
               isEditSidebarOpen={openEditSidebar === block.id}
               onEditSidebarChange={(isOpen) =>
                 handleEditSidebarChange(block.id, isOpen)
