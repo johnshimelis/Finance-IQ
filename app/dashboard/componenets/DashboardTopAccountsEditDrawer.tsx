@@ -9,11 +9,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+} from "@/components/ui/popover";
 import { X } from "lucide-react";
 import { useBoardFinanceContext } from "./BoardFinanceContext";
+import {
+  chartColors,
+  getAccountClassificationOptions,
+  getFriendlyComparisonOptions,
+  formatPeriodDisplay,
+  parseComparisonPeriod,
+  getAggregatedPeriodKeys,
+  convertPeriodToAggregatedFormat,
+} from "@/app/finance-report/utils/topAccountsUtils";
 
 export type DimensionType =
   | "accounts"
@@ -26,8 +40,17 @@ export interface TopAccountsEditState {
   periodKey?: string;
   comparisonEnabled?: boolean;
   comparisonPeriodKey?: string | null;
-  listMode?: "top" | "bottom";
+  listMode?: "top" | "bottom"; // Deprecated, for backward compatibility
   dimensionType?: DimensionType;
+  // New fields
+  chartTitle?: string;
+  aggregationMode?: "month" | "quarter" | "year";
+  breakdownColor?: string;
+  accountClassification?: string;
+  classificationColor?: string;
+  sortBy?: "value" | "alphabetical";
+  displayDirection?: "top" | "bottom";
+  maxItems?: number;
 }
 
 interface Props {
@@ -36,7 +59,68 @@ interface Props {
   value: TopAccountsEditState;
   onApply: (next: TopAccountsEditState) => void;
   periodKeys?: string[];
+  blockType?: "topRevenueAccounts" | "topExpenseAccounts";
 }
+
+// Color Picker Component
+const ColorPicker = ({
+  color,
+  onChange,
+}: {
+  color: string;
+  onChange: (color: string) => void;
+}) => {
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  return (
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          className="w-8 h-8 p-0 border-2"
+          style={{ backgroundColor: color }}
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          <span className="sr-only">Pick color</span>
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-64 p-3">
+        <div className="grid grid-cols-4 gap-2">
+          {chartColors.map((colorOption) => (
+            <button
+              key={colorOption.value}
+              className="w-12 h-8 rounded border-2 hover:border-gray-400 transition-colors"
+              style={{ backgroundColor: colorOption.color }}
+              onClick={() => {
+                onChange(colorOption.value);
+                setIsOpen(false);
+              }}
+              title={colorOption.label}
+            />
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+};
+
+// Helper function to get dimension label for display
+const getDimensionLabel = (dimensionType?: DimensionType): string => {
+  switch (dimensionType) {
+    case "accounts":
+      return "accounts";
+    case "subsidiaries":
+      return "subsidiaries";
+    case "locations":
+      return "locations";
+    case "departments":
+      return "departments";
+    case "classes":
+      return "classes";
+    default:
+      return "accounts";
+  }
+};
 
 export default function DashboardTopAccountsEditDrawer({
   isOpen,
@@ -44,16 +128,94 @@ export default function DashboardTopAccountsEditDrawer({
   value,
   onApply,
   periodKeys: propPeriodKeys,
+  blockType = "topRevenueAccounts",
 }: Props) {
   const { rawFinancialData } = useBoardFinanceContext();
 
-  const [state, setState] = React.useState<TopAccountsEditState>(value);
-  React.useEffect(() => setState(value), [value]);
+  // Map old format to new format for backward compatibility
+  const normalizedValue = React.useMemo(() => {
+    return {
+      ...value,
+      chartTitle: value.chartTitle || "",
+      aggregationMode: value.aggregationMode || "month",
+      breakdownColor: value.breakdownColor || chartColors[0].value,
+      accountClassification:
+        value.accountClassification ||
+        (blockType === "topRevenueAccounts" ? "REVENUE" : "OPEX"),
+      classificationColor: value.classificationColor || chartColors[0].value,
+      sortBy: value.sortBy || "value",
+      displayDirection: value.displayDirection || value.listMode || "top",
+      maxItems: value.maxItems ?? 10, // Use ?? to preserve null/undefined
+    };
+  }, [value, blockType]);
 
-  const periodKeys = React.useMemo(() => {
+  const [state, setState] =
+    React.useState<TopAccountsEditState>(normalizedValue);
+
+  // Use ref to track previous normalized value to prevent unnecessary resets
+  const prevNormalizedValueRef = React.useRef<string>("");
+  const prevIsOpenRef = React.useRef<boolean>(false);
+
+  // Only update state when drawer opens or when value actually changes
+  React.useEffect(() => {
+    // Serialize normalizedValue for comparison (simple deep comparison)
+    const normalizedValueStr = JSON.stringify(normalizedValue);
+    const prevNormalizedValueStr = prevNormalizedValueRef.current;
+
+    // If drawer just opened, always sync state
+    if (isOpen && !prevIsOpenRef.current) {
+      setState(normalizedValue);
+      prevNormalizedValueRef.current = normalizedValueStr;
+      prevIsOpenRef.current = isOpen;
+      return;
+    }
+
+    // If drawer closed, reset tracking
+    if (!isOpen && prevIsOpenRef.current) {
+      prevIsOpenRef.current = false;
+      return;
+    }
+
+    // If drawer is open and value actually changed (not just object reference), update state
+    if (isOpen && normalizedValueStr !== prevNormalizedValueStr) {
+      setState(normalizedValue);
+      prevNormalizedValueRef.current = normalizedValueStr;
+    }
+
+    prevIsOpenRef.current = isOpen;
+  }, [isOpen, normalizedValue]);
+
+  // Get base monthly period keys
+  const basePeriodKeys = React.useMemo(() => {
     // Use prop if provided, otherwise fall back to context
     if (propPeriodKeys && propPeriodKeys.length > 0) {
-      return propPeriodKeys;
+      // If propPeriodKeys are already monthly, use them; otherwise extract monthly keys from rawFinancialData
+      const monthlyFromProp = propPeriodKeys.filter((k) => /-\d{4}$/.test(k));
+      if (monthlyFromProp.length > 0) {
+        return monthlyFromProp
+          .sort((a, b) => {
+            const toDate = (key: string) => {
+              const [m, y] = key.split("-");
+              const months = [
+                "january",
+                "february",
+                "march",
+                "april",
+                "may",
+                "june",
+                "july",
+                "august",
+                "september",
+                "october",
+                "november",
+                "december",
+              ];
+              return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+            };
+            return toDate(a).getTime() - toDate(b).getTime();
+          })
+          .reverse();
+      }
     }
     if (!rawFinancialData) return [] as string[];
     return Object.keys(rawFinancialData)
@@ -82,6 +244,40 @@ export default function DashboardTopAccountsEditDrawer({
       .reverse();
   }, [propPeriodKeys, rawFinancialData]);
 
+  // Get aggregated period keys based on current aggregation mode
+  const periodKeys = React.useMemo(() => {
+    const mode = state.aggregationMode || "month";
+    return getAggregatedPeriodKeys(basePeriodKeys, mode);
+  }, [basePeriodKeys, state.aggregationMode]);
+
+  const comparisonOptions = React.useMemo(() => {
+    return getFriendlyComparisonOptions(state.periodKey, periodKeys);
+  }, [state.periodKey, periodKeys]);
+
+  const classificationOptions = React.useMemo(() => {
+    return getAccountClassificationOptions(blockType);
+  }, [blockType]);
+
+  // Determine the current comparison option value (could be friendly or direct period key)
+  const currentComparisonValue = React.useMemo(() => {
+    if (!state.comparisonPeriodKey) return "none";
+    // Check if it's a friendly option
+    const friendlyMatch = comparisonOptions.find(
+      (opt) =>
+        opt.isFriendly &&
+        opt.value !== "none" &&
+        opt.value === state.comparisonPeriodKey
+    );
+    if (friendlyMatch) return friendlyMatch.value;
+    // Check if it's a direct period key
+    const directMatch = comparisonOptions.find(
+      (opt) => !opt.isFriendly && opt.value === state.comparisonPeriodKey
+    );
+    if (directMatch) return directMatch.value;
+    // Default to the period key itself if it exists in periodKeys
+    return state.comparisonPeriodKey;
+  }, [state.comparisonPeriodKey, comparisonOptions]);
+
   if (!isOpen) return null;
 
   return (
@@ -94,7 +290,7 @@ export default function DashboardTopAccountsEditDrawer({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <h3 className="text-base font-semibold text-foreground">
-            Configure List
+            Edit component
           </h3>
           <Button
             variant="ghost"
@@ -109,107 +305,273 @@ export default function DashboardTopAccountsEditDrawer({
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6">
           <div className="space-y-5">
+            {/* Chart title */}
             <div>
-              <Label className="mb-1 block">Base period</Label>
-              <Select
-                value={state.periodKey || periodKeys[0]}
-                onValueChange={(v) => setState((s) => ({ ...s, periodKey: v }))}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select period" />
-                </SelectTrigger>
-                <SelectContent>
-                  {periodKeys.map((k) => (
-                    <SelectItem key={k} value={k}>
-                      {k}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <Label htmlFor="cmp" className="mr-3">
-                Compare with another period
-              </Label>
-              <Switch
-                id="cmp"
-                checked={!!state.comparisonEnabled}
-                onCheckedChange={(v) =>
-                  setState((s) => ({
-                    ...s,
-                    comparisonEnabled: v,
-                    comparisonPeriodKey: v
-                      ? s.comparisonPeriodKey || periodKeys[1] || null
-                      : null,
-                  }))
+              <Label className="mb-1 block">Chart title</Label>
+              <Input
+                value={state.chartTitle || ""}
+                onChange={(e) =>
+                  setState((s) => ({ ...s, chartTitle: e.target.value }))
                 }
+                placeholder="Revenue breakdown"
               />
             </div>
-            {state.comparisonEnabled ? (
-              <div>
-                <Label className="mb-1 block">Comparison period</Label>
+
+            {/* Show: Month/Quarter/Year */}
+            <div>
+              <Label className="mb-1 block">Show</Label>
+              <ToggleGroup
+                type="single"
+                value={state.aggregationMode || "month"}
+                onValueChange={(v) => {
+                  if (v) {
+                    const newMode = v as "month" | "quarter" | "year";
+                    // When aggregation mode changes, update periodKey to match available aggregated periods
+                    const currentPeriod = state.periodKey || basePeriodKeys[0];
+                    const convertedPeriod = convertPeriodToAggregatedFormat(
+                      currentPeriod,
+                      newMode
+                    );
+                    const availablePeriods = getAggregatedPeriodKeys(
+                      basePeriodKeys,
+                      newMode
+                    );
+                    const newPeriod =
+                      convertedPeriod &&
+                      availablePeriods.includes(convertedPeriod)
+                        ? convertedPeriod
+                        : availablePeriods[0];
+
+                    setState((s) => ({
+                      ...s,
+                      aggregationMode: newMode,
+                      periodKey: newPeriod,
+                    }));
+                  }
+                }}
+                className="grid grid-cols-3 gap-2"
+              >
+                <ToggleGroupItem
+                  value="month"
+                  aria-label="Month"
+                  className="flex-1"
+                >
+                  Month
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value="quarter"
+                  aria-label="Quarter"
+                  className="flex-1"
+                >
+                  Quarter
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value="year"
+                  aria-label="Year"
+                  className="flex-1"
+                >
+                  Year
+                </ToggleGroupItem>
+              </ToggleGroup>
+              <div className="mt-2">
+                <Label className="mb-1 block text-sm">Period</Label>
                 <Select
-                  value={state.comparisonPeriodKey || ""}
+                  value={state.periodKey || periodKeys[0]}
                   onValueChange={(v) =>
-                    setState((s) => ({ ...s, comparisonPeriodKey: v }))
+                    setState((s) => ({ ...s, periodKey: v }))
                   }
                 >
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select period" />
                   </SelectTrigger>
                   <SelectContent>
-                    {periodKeys
-                      .filter((k) => k !== state.periodKey)
-                      .map((k) => (
-                        <SelectItem key={k} value={k}>
-                          {k}
-                        </SelectItem>
-                      ))}
+                    {periodKeys.map((k) => (
+                      <SelectItem key={k} value={k}>
+                        {formatPeriodDisplay(k) || k}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
-            ) : null}
-
-            <div>
-              <Label className="mb-1 block">Listing</Label>
-              <RadioGroup
-                value={state.listMode || "top"}
-                onValueChange={(v) =>
-                  setState((s) => ({ ...s, listMode: v as "top" | "bottom" }))
-                }
-                className="grid grid-cols-2 gap-2"
-              >
-                <div className="flex items-center space-x-2 p-2 border rounded-md">
-                  <RadioGroupItem id="top10" value="top" />
-                  <Label htmlFor="top10">Top 10</Label>
-                </div>
-                <div className="flex items-center space-x-2 p-2 border rounded-md">
-                  <RadioGroupItem id="bottom10" value="bottom" />
-                  <Label htmlFor="bottom10">Bottom 10</Label>
-                </div>
-              </RadioGroup>
             </div>
 
+            {/* Breakdown by */}
             <div>
-              <Label className="mb-1 block">Dimension</Label>
+              <Label className="mb-1 block">Breakdown by</Label>
+              <div className="flex items-center gap-2">
+                <Select
+                  value={state.dimensionType || "accounts"}
+                  onValueChange={(v) =>
+                    setState((s) => ({
+                      ...s,
+                      dimensionType: v as DimensionType,
+                    }))
+                  }
+                  className="flex-1"
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select dimension" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="accounts">Accounts</SelectItem>
+                    <SelectItem value="subsidiaries">Subsidiary</SelectItem>
+                    <SelectItem value="locations">Location</SelectItem>
+                    <SelectItem value="departments">Department</SelectItem>
+                    <SelectItem value="classes">Class</SelectItem>
+                  </SelectContent>
+                </Select>
+                <ColorPicker
+                  color={state.breakdownColor || chartColors[0].value}
+                  onChange={(color) =>
+                    setState((s) => ({ ...s, breakdownColor: color }))
+                  }
+                />
+              </div>
+            </div>
+
+            {/* For the account classification */}
+            <div>
+              <Label className="mb-1 block">
+                For the account classification
+              </Label>
               <Select
-                value={state.dimensionType || "accounts"}
+                value={
+                  state.accountClassification ||
+                  (blockType === "topRevenueAccounts" ? "REVENUE" : "OPEX")
+                }
                 onValueChange={(v) =>
-                  setState((s) => ({ ...s, dimensionType: v as DimensionType }))
+                  setState((s) => ({ ...s, accountClassification: v }))
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select dimension" />
+                  <SelectValue placeholder="Select classification" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="accounts">Accounts</SelectItem>
-                  <SelectItem value="subsidiaries">Subsidiary</SelectItem>
-                  <SelectItem value="locations">Location</SelectItem>
-                  <SelectItem value="departments">Department</SelectItem>
-                  <SelectItem value="classes">Class</SelectItem>
+                  {classificationOptions.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
+            </div>
+
+            {/* Compare with */}
+            <div>
+              <Label className="mb-1 block">Compare with</Label>
+              <Select
+                value={currentComparisonValue}
+                onValueChange={(v) => {
+                  setState((s) => ({
+                    ...s,
+                    comparisonPeriodKey: v === "none" ? null : v,
+                    comparisonEnabled: v !== "none",
+                  }));
+                }}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select comparison" />
+                </SelectTrigger>
+                <SelectContent>
+                  {comparisonOptions.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Sort by */}
+            <div>
+              <Label className="mb-1 block">Sort by</Label>
+              <ToggleGroup
+                type="single"
+                value={state.sortBy || "value"}
+                onValueChange={(v) => {
+                  if (v)
+                    setState((s) => ({
+                      ...s,
+                      sortBy: v as "value" | "alphabetical",
+                    }));
+                }}
+                className="grid grid-cols-2 gap-2"
+              >
+                <ToggleGroupItem
+                  value="value"
+                  aria-label="Result"
+                  className="flex-1"
+                >
+                  Result
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value="alphabetical"
+                  aria-label="A to Z"
+                  className="flex-1"
+                >
+                  A to Z
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+
+            {/* Display */}
+            <div>
+              <Label className="mb-1 block">Display</Label>
+              <div className="flex items-center gap-2">
+                <Select
+                  value={
+                    state.maxItems === null || state.maxItems === undefined
+                      ? "all"
+                      : state.displayDirection || "top"
+                  }
+                  onValueChange={(v) => {
+                    if (v === "all") {
+                      setState((s) => ({
+                        ...s,
+                        maxItems: null,
+                        displayDirection: s.displayDirection || "top",
+                      }));
+                    } else {
+                      setState((s) => ({
+                        ...s,
+                        displayDirection: v as "top" | "bottom",
+                        maxItems: s.maxItems ?? 10,
+                      }));
+                    }
+                  }}
+                  className="w-24"
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="top">Top</SelectItem>
+                    <SelectItem value="bottom">Bottom</SelectItem>
+                    <SelectItem value="all">All</SelectItem>
+                  </SelectContent>
+                </Select>
+                {state.maxItems !== null && state.maxItems !== undefined && (
+                  <>
+                    <Input
+                      type="number"
+                      value={state.maxItems}
+                      onChange={(e) => {
+                        const val = Math.max(
+                          1,
+                          Math.min(100, parseInt(e.target.value) || 10)
+                        );
+                        setState((s) => ({ ...s, maxItems: val }));
+                      }}
+                      min={1}
+                      max={100}
+                      className="w-20"
+                    />
+                    <span className="text-sm text-muted-foreground">
+                      {getDimensionLabel(state.dimensionType)}
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -221,7 +583,18 @@ export default function DashboardTopAccountsEditDrawer({
           </Button>
           <Button
             onClick={() => {
-              onApply(state);
+              // Parse friendly comparison options to actual period keys before saving
+              const finalState = {
+                ...state,
+                comparisonPeriodKey: state.comparisonPeriodKey
+                  ? parseComparisonPeriod(
+                      state.comparisonPeriodKey,
+                      state.periodKey,
+                      periodKeys
+                    ) || state.comparisonPeriodKey
+                  : null,
+              };
+              onApply(finalState);
               onClose();
             }}
           >

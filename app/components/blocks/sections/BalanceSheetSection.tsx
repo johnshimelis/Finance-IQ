@@ -493,11 +493,7 @@ export default function BalanceSheetSection({
   }, [rowsToRender]);
 
   // Helper function to update a row
-  const updateRow = (
-    rowId: string,
-    field: "label" | "accountType",
-    value: string
-  ) => {
+  const updateRow = (rowId: string, field: "label", value: string) => {
     setEditedRows((prev) =>
       prev.map((row) => (row.id === rowId ? { ...row, [field]: value } : row))
     );
@@ -760,9 +756,6 @@ export default function BalanceSheetSection({
                   {!hasDimensionColumnsActive && (
                     <>
                       <th className="px-2 md:px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide">
-                        Type
-                      </th>
-                      <th className="px-2 md:px-4 py-3 text-right font-semibold text-foreground text-xs uppercase tracking-wide">
                         Amount
                       </th>
                     </>
@@ -783,7 +776,7 @@ export default function BalanceSheetSection({
                 {rowsToRender.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={3}
+                      colSpan={2}
                       className="py-12 text-center text-muted-foreground"
                     >
                       No data available for the selected period
@@ -963,56 +956,6 @@ export default function BalanceSheetSection({
                         {/* Show standard columns only when dimension columns are not active */}
                         {!hasDimensionColumnsActive && (
                           <>
-                            <td className="px-2 md:px-4 py-1.5 md:py-2 text-right text-sm min-w-0">
-                              {/* Hide account type for section headers when expanded, just like amounts */}
-                              {canEdit ? (
-                                r.isSubheader ? (
-                                  !expandedSections[
-                                    r.level === 0 ? r.section! : r.id
-                                  ] ? (
-                                    r.accountType ? (
-                                      <EditableContent
-                                        canEdit={canEdit}
-                                        loggedIn={loggedIn}
-                                        initialValue={r.accountType}
-                                        onSave={(val) =>
-                                          updateRow(r.id, "accountType", val)
-                                        }
-                                        className="text-xs"
-                                        isTitle={true}
-                                      />
-                                    ) : (
-                                      ""
-                                    )
-                                  ) : (
-                                    ""
-                                  )
-                                ) : r.accountType ? (
-                                  <EditableContent
-                                    canEdit={canEdit}
-                                    loggedIn={loggedIn}
-                                    initialValue={r.accountType}
-                                    onSave={(val) =>
-                                      updateRow(r.id, "accountType", val)
-                                    }
-                                    className="text-xs"
-                                    isTitle={true}
-                                  />
-                                ) : (
-                                  ""
-                                )
-                              ) : r.isSubheader ? (
-                                !expandedSections[
-                                  r.level === 0 ? r.section! : r.id
-                                ] ? (
-                                  <span>{r.accountType || ""}</span>
-                                ) : (
-                                  ""
-                                )
-                              ) : (
-                                <span>{r.accountType || ""}</span>
-                              )}
-                            </td>
                             <td className="px-2 md:px-4 py-1.5 md:py-2 text-right font-mono text-sm min-w-0">
                               <span
                                 className={
@@ -1195,7 +1138,6 @@ function buildRows(
     (sum, item) => sum + parseFloat(item.balance),
     0
   );
-  const assetsUniqueTypes = new Set(assets.map((i) => i.account_type)).size;
   rows.push({
     id: "sec-assets",
     label: "ASSETS",
@@ -1203,7 +1145,6 @@ function buildRows(
     level: 0,
     section: "sec-assets",
     amount: formatCurrency(assetsTotalForHeader, "USD"),
-    accountType: `{${assetsUniqueTypes} types}`,
   });
 
   // Current Assets
@@ -1222,9 +1163,6 @@ function buildRows(
     (sum, item) => sum + parseFloat(item.balance),
     0
   );
-  const currentAssetsUniqueTypes = new Set(
-    currentAssets.map((i) => i.account_type)
-  ).size;
   rows.push({
     id: currentAssetsId,
     label: "Current Assets",
@@ -1232,7 +1170,6 @@ function buildRows(
     level: 1,
     section: "sec-assets",
     amount: formatCurrency(currentAssetsTotalForHeader, "USD"),
-    accountType: `{${currentAssetsUniqueTypes} types}`,
   });
 
   // Group current assets by type and add each group
@@ -1250,7 +1187,6 @@ function buildRows(
     rows.push({
       id: typeId,
       label: typeName,
-      accountType: type,
       amount: formatCurrency(typeTotal, "USD"),
       isSubheader: true,
       level: 2,
@@ -1294,7 +1230,6 @@ function buildRows(
       rows.push({
         id: `${typeId}-account-${accKey}`,
         label: info.name,
-        accountType: info.type,
         amount: formatCurrency(info.total, "USD"),
         level: 3,
         parentId: typeId,
@@ -1356,9 +1291,6 @@ function buildRows(
       (sum, item) => sum + parseFloat(item.balance),
       0
     );
-    const nonCurrentAssetsUniqueTypes = new Set(
-      nonCurrentAssets.map((i) => i.account_type)
-    ).size;
     rows.push({
       id: nonCurrentAssetsId,
       label: "Non-Current Assets",
@@ -1366,7 +1298,6 @@ function buildRows(
       level: 1,
       section: "sec-assets",
       amount: formatCurrency(nonCurrentAssetsTotalForHeader, "USD"),
-      accountType: `{${nonCurrentAssetsUniqueTypes} types}`,
     });
 
     // Group non-current assets by type and add each group
@@ -1384,7 +1315,6 @@ function buildRows(
       rows.push({
         id: typeId,
         label: typeName,
-        accountType: type,
         amount: formatCurrency(typeTotal, "USD"),
         isSubheader: true,
         level: 2,
@@ -1428,7 +1358,6 @@ function buildRows(
         rows.push({
           id: `${typeId}-account-${accKey}`,
           label: info.name,
-          accountType: info.type,
           amount: formatCurrency(info.total, "USD"),
           level: 3,
           parentId: typeId,
@@ -1501,8 +1430,6 @@ function buildRows(
     (sum, item) => sum + parseFloat(item.balance),
     0
   );
-  const liabilitiesUniqueTypes = new Set(liabilities.map((i) => i.account_type))
-    .size;
   rows.push({
     id: "sec-liabilities",
     label: "LIABILITIES",
@@ -1510,7 +1437,6 @@ function buildRows(
     level: 0,
     section: "sec-liabilities",
     amount: formatCurrency(liabilitiesTotalForHeader, "USD"),
-    accountType: `{${liabilitiesUniqueTypes} types}`,
   });
 
   // Current Liabilities
@@ -1530,9 +1456,6 @@ function buildRows(
       (sum, item) => sum + parseFloat(item.balance),
       0
     );
-    const currentLiabilitiesUniqueTypes = new Set(
-      currentLiabilities.map((i) => i.account_type)
-    ).size;
     rows.push({
       id: currentLiabilitiesId,
       label: "Current Liabilities",
@@ -1540,7 +1463,6 @@ function buildRows(
       level: 1,
       section: "sec-liabilities",
       amount: formatCurrency(currentLiabilitiesTotalForHeader, "USD"),
-      accountType: `{${currentLiabilitiesUniqueTypes} types}`,
     });
 
     // Group current liabilities by type and add each group
@@ -1558,7 +1480,6 @@ function buildRows(
       rows.push({
         id: typeId,
         label: typeName,
-        accountType: type,
         amount: formatCurrency(typeTotal, "USD"),
         isSubheader: true,
         level: 2,
@@ -1602,7 +1523,6 @@ function buildRows(
         rows.push({
           id: `${typeId}-account-${accKey}`,
           label: info.name,
-          accountType: info.type,
           amount: formatCurrency(info.total, "USD"),
           level: 3,
           parentId: typeId,
@@ -1688,7 +1608,6 @@ function buildRows(
       rows.push({
         id: typeId,
         label: typeName,
-        accountType: type,
         amount: formatCurrency(typeTotal, "USD"),
         isSubheader: true,
         level: 2,
@@ -1709,7 +1628,6 @@ function buildRows(
         rows.push({
           id: `${typeId}-account-${idx}`,
           label: account.account_name,
-          accountType: account.account_type,
           amount: formatCurrency(parseFloat(account.balance), "USD"),
           level: 3,
           parentId: typeId,
@@ -1765,7 +1683,6 @@ function buildRows(
     (sum, item) => sum + parseFloat(item.balance),
     0
   );
-  const equityUniqueTypes = new Set(equity.map((i) => i.account_type)).size;
   rows.push({
     id: "sec-equity",
     label: "EQUITY",
@@ -1773,7 +1690,6 @@ function buildRows(
     level: 0,
     section: "sec-equity",
     amount: formatCurrency(equityTotalForHeader, "USD"),
-    accountType: `{${equityUniqueTypes} types}`,
   });
 
   if (equity.length > 0) {
@@ -1782,8 +1698,6 @@ function buildRows(
       (sum, item) => sum + parseFloat(item.balance),
       0
     );
-    const equitySubUniqueTypes = new Set(equity.map((i) => i.account_type))
-      .size;
     rows.push({
       id: equityId,
       label: "Equity",
@@ -1791,7 +1705,6 @@ function buildRows(
       level: 1,
       section: "sec-equity",
       amount: formatCurrency(equitySubTotalForHeader, "USD"),
-      accountType: `{${equitySubUniqueTypes} types}`,
     });
 
     // Group equity by type and add each group
@@ -1826,7 +1739,6 @@ function buildRows(
       rows.push({
         id: typeId,
         label: typeName,
-        accountType: type,
         amount: formatCurrency(typeTotal, "USD"),
         isSubheader: true,
         level: 2,
@@ -1870,7 +1782,6 @@ function buildRows(
         rows.push({
           id: `${typeId}-account-${accKey}`,
           label: info.name,
-          accountType: info.type,
           amount: formatCurrency(info.total, "USD"),
           level: 3,
           parentId: typeId,

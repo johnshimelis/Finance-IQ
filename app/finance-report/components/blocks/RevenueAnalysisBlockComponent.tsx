@@ -1,11 +1,19 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { X, BarChart3 } from "lucide-react";
+import { X, BarChart3, TrendingUp, AreaChart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import RevenueAnalysisSection from "@/app/components/blocks/sections/RevenueAnalysisSection";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
+import { getFriendlyComparisonOptions } from "../../utils/topAccountsUtils";
 import { Permissions } from "../../types/permissions";
 import { RevenueAnalysisBlock as RevenueAnalysisBlockType } from "@/app/components/blocks/types/blocks";
 
@@ -31,6 +39,13 @@ interface RevenueAnalysisBlockComponentProps {
   isDropTarget?: boolean;
   loggedIn?: boolean;
 }
+
+// Chart type options with icons
+const chartTypeOptions = [
+  { value: "line", label: "Line", icon: TrendingUp },
+  { value: "bar", label: "Bar", icon: BarChart3 },
+  { value: "area", label: "Area", icon: AreaChart },
+];
 
 export default function RevenueAnalysisBlockComponent({
   permissions,
@@ -76,6 +91,13 @@ export default function RevenueAnalysisBlockComponent({
       monthsToShow: block.monthsToShow || 6,
       listViewMode: (block as any).listViewMode || "both",
       chartViewMode: (block as any).chartViewMode || "both",
+      layoutOrientation:
+        (block as any).layoutOrientation ||
+        block.layoutOrientation ||
+        "horizontal",
+      chartType: (block as any).chartType || block.chartType || "bar",
+      comparisonPeriodKey:
+        (block as any).comparisonPeriodKey || block.comparisonPeriodKey || null,
     })
   );
 
@@ -90,6 +112,18 @@ export default function RevenueAnalysisBlockComponent({
       listViewMode: (block as any).listViewMode || prev.listViewMode || "both",
       chartViewMode:
         (block as any).chartViewMode || prev.chartViewMode || "both",
+      layoutOrientation:
+        (block as any).layoutOrientation ||
+        block.layoutOrientation ||
+        prev.layoutOrientation ||
+        "horizontal",
+      chartType:
+        (block as any).chartType || block.chartType || prev.chartType || "bar",
+      comparisonPeriodKey:
+        (block as any).comparisonPeriodKey ||
+        block.comparisonPeriodKey ||
+        prev.comparisonPeriodKey ||
+        null,
     }));
   }, [block]);
 
@@ -164,6 +198,47 @@ export default function RevenueAnalysisBlockComponent({
       previousPeriod,
     };
   }, [contextFinancialData, financialData, selectedPeriod]);
+
+  // Get available periods for comparison selector
+  const availablePeriodKeys = useMemo(() => {
+    const dataSource = contextFinancialData || financialData;
+    if (!dataSource) return [];
+    return Object.keys(dataSource)
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      })
+      .reverse();
+  }, [contextFinancialData, financialData]);
+
+  // Get comparison options
+  const comparisonOptions = useMemo(() => {
+    if (!processedData?.currentPeriod || availablePeriodKeys.length === 0) {
+      return [{ value: "none", label: "None", isFriendly: true }];
+    }
+    return getFriendlyComparisonOptions(
+      processedData.currentPeriod,
+      availablePeriodKeys
+    );
+  }, [processedData?.currentPeriod, availablePeriodKeys]);
 
   const handleSave = () => {
     onUpdate(previewData);
@@ -359,6 +434,103 @@ export default function RevenueAnalysisBlockComponent({
                 </Button>
               </div>
             </div>
+            <div className="space-y-2">
+              <Label>Layout Orientation</Label>
+              <div className="flex gap-2">
+                <Button
+                  variant={
+                    (previewData as any).layoutOrientation === "horizontal"
+                      ? "default"
+                      : "outline"
+                  }
+                  size="sm"
+                  onClick={() =>
+                    setPreviewData((prev) => ({
+                      ...prev,
+                      layoutOrientation: "horizontal",
+                    }))
+                  }
+                >
+                  Horizontal
+                </Button>
+                <Button
+                  variant={
+                    (previewData as any).layoutOrientation === "vertical"
+                      ? "default"
+                      : "outline"
+                  }
+                  size="sm"
+                  onClick={() =>
+                    setPreviewData((prev) => ({
+                      ...prev,
+                      layoutOrientation: "vertical",
+                    }))
+                  }
+                >
+                  Vertical
+                </Button>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Chart Type</Label>
+              <Select
+                value={
+                  (previewData as any).chartType ||
+                  previewData.chartType ||
+                  "bar"
+                }
+                onValueChange={(value) =>
+                  setPreviewData((prev) => ({
+                    ...prev,
+                    chartType: value as "line" | "bar" | "area",
+                  }))
+                }
+              >
+                <SelectTrigger className="h-9 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-popover border border-border shadow-lg">
+                  {chartTypeOptions.map((option) => {
+                    const IconComponent = option.icon;
+                    return (
+                      <SelectItem key={option.value} value={option.value}>
+                        <div className="flex items-center space-x-2">
+                          <IconComponent className="w-3 h-3" />
+                          <span>{option.label}</span>
+                        </div>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Compare With</Label>
+              <Select
+                value={
+                  (previewData as any).comparisonPeriodKey ||
+                  previewData.comparisonPeriodKey ||
+                  "none"
+                }
+                onValueChange={(value) =>
+                  setPreviewData((prev) => ({
+                    ...prev,
+                    comparisonPeriodKey: value === "none" ? null : value,
+                  }))
+                }
+              >
+                <SelectTrigger className="h-9 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-popover border border-border shadow-lg">
+                  {comparisonOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           {/* Footer */}
@@ -438,8 +610,20 @@ export default function RevenueAnalysisBlockComponent({
           monthsToShow={previewData.monthsToShow || 6}
           listViewMode={(previewData as any).listViewMode}
           chartViewMode={(previewData as any).chartViewMode}
+          layoutOrientation={
+            (previewData as any).layoutOrientation ||
+            previewData.layoutOrientation ||
+            "horizontal"
+          }
+          comparisonPeriodKey={
+            (previewData as any).comparisonPeriodKey ||
+            previewData.comparisonPeriodKey ||
+            null
+          }
           chartConfig={{
             title: previewData.chartTitle,
+            type:
+              (previewData as any).chartType || previewData.chartType || "bar",
             legend: true,
             grid: true,
           }}

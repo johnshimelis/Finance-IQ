@@ -490,6 +490,9 @@ export interface RevenueAnalysisBlock extends BaseBlock {
   listTitle?: string;
   maxListItems?: number;
   monthsToShow?: number;
+  layoutOrientation?: "horizontal" | "vertical";
+  chartType?: "line" | "bar" | "area";
+  comparisonPeriodKey?: string | null;
 }
 
 export type Block =
@@ -542,11 +545,19 @@ type TopAccountsDimension =
 
 interface TopAccountsCommon {
   title?: string;
+  chartTitle?: string; // Editable chart title
   maxItems?: number;
-  listMode?: TopAccountsListMode;
+  listMode?: TopAccountsListMode; // Deprecated, use displayDirection + sortBy
   dimensionType?: TopAccountsDimension;
   periodKey?: string; // base period to compute list
-  comparisonPeriodKey?: string | null; // optional comparison period
+  comparisonPeriodKey?: string | null; // optional comparison period (can be friendly option or period key)
+  // New fields
+  aggregationMode?: "month" | "quarter" | "year"; // Time aggregation grouping
+  breakdownColor?: string; // Color for breakdown dimension
+  accountClassification?: string; // Account classification filter (Revenue/COGS/OPEX/etc.)
+  classificationColor?: string; // Color for account classification
+  sortBy?: "value" | "alphabetical"; // Sort order (replaces listMode logic)
+  displayDirection?: "top" | "bottom"; // Top or bottom selection (combined with maxItems)
 }
 
 export interface TopRevenueAccountsBlock extends BaseBlock, TopAccountsCommon {

@@ -614,6 +614,9 @@ export interface RevenueAnalysisBlock extends BaseBlock {
   listTitle?: string;
   maxListItems?: number;
   monthsToShow?: number;
+  layoutOrientation?: "horizontal" | "vertical";
+  chartType?: "line" | "bar" | "area";
+  comparisonPeriodKey?: string | null;
 }
 
 // Block insert option for selector

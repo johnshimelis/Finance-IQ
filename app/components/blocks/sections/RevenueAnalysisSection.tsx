@@ -4,6 +4,10 @@ import React, { useMemo, useState, useEffect } from "react";
 import {
   BarChart,
   Bar,
+  LineChart,
+  Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -34,6 +38,12 @@ import {
   formatCurrencyValue,
   computeYTDTotals,
 } from "./utils/revenueAnalysisUtils";
+import {
+  getFriendlyComparisonOptions,
+  parsePeriodKey,
+  formatPeriodKey,
+} from "@/app/finance-report/utils/topAccountsUtils";
+import { getAllIncomeEntries } from "@/app/dashboard/utils/cashFlowUtils";
 
 interface RevenueAnalysisSectionProps {
   // Title configuration
@@ -95,6 +105,10 @@ interface RevenueAnalysisSectionProps {
   listViewMode?: "revenue" | "budget" | "both";
   // Optional override for chart view mode
   chartViewMode?: "revenue" | "budget" | "both";
+  // Layout orientation
+  layoutOrientation?: "horizontal" | "vertical";
+  // Comparison period key
+  comparisonPeriodKey?: string | null;
 }
 
 export default function RevenueAnalysisSection({
@@ -112,6 +126,8 @@ export default function RevenueAnalysisSection({
   monthsToShow = 6,
   listViewMode,
   chartViewMode,
+  layoutOrientation = "horizontal",
+  comparisonPeriodKey,
 }: RevenueAnalysisSectionProps) {
   // Normalize monthsToShow to a safe window size (3–12)
   const windowSize = useMemo(() => {
@@ -362,6 +378,241 @@ export default function RevenueAnalysisSection({
     ];
   }, [providedKpis, listViewMode, chartView, processedChartData]);
 
+  // Parse comparison period key to actual period key
+  const resolvedComparisonPeriod = useMemo(() => {
+    if (
+      !comparisonPeriodKey ||
+      !rawData?.periodData ||
+      comparisonPeriodKey === "none"
+    ) {
+      return null;
+    }
+
+    // Get available periods
+    const periodKeys = Object.keys(rawData.periodData || {})
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      });
+
+    const currentPeriod =
+      rawData.currentPeriod || periodKeys[periodKeys.length - 1];
+    if (!currentPeriod) return null;
+
+    // Parse friendly options
+    if (comparisonPeriodKey === "last-month") {
+      const current = parsePeriodKey(currentPeriod);
+      if (!current) return null;
+      let prevMonth = current.month - 1;
+      let prevYear = current.year;
+      if (prevMonth < 0) {
+        prevMonth = 11;
+        prevYear -= 1;
+      }
+      return formatPeriodKey(prevMonth, prevYear);
+    }
+
+    if (comparisonPeriodKey === "previous-quarter") {
+      const current = parsePeriodKey(currentPeriod);
+      if (!current) return null;
+      let prevQuarterMonth = current.month - 3;
+      let prevQuarterYear = current.year;
+      if (prevQuarterMonth < 0) {
+        prevQuarterMonth += 12;
+        prevQuarterYear -= 1;
+      }
+      return formatPeriodKey(prevQuarterMonth, prevQuarterYear);
+    }
+
+    if (comparisonPeriodKey === "same-period-last-year") {
+      const current = parsePeriodKey(currentPeriod);
+      if (!current) return null;
+      return formatPeriodKey(current.month, current.year - 1);
+    }
+
+    // Direct period key
+    return comparisonPeriodKey;
+  }, [comparisonPeriodKey, rawData?.periodData, rawData?.currentPeriod]);
+
+  // Build delta map for comparison
+  const deltaMap = useMemo(() => {
+    if (!resolvedComparisonPeriod || !rawData?.periodData) {
+      return new Map<string, number>();
+    }
+
+    // Get periods ending at comparison period
+    const monthNames = [
+      "january",
+      "february",
+      "march",
+      "april",
+      "may",
+      "june",
+      "july",
+      "august",
+      "september",
+      "october",
+      "november",
+      "december",
+    ];
+
+    const allPeriods = Object.keys(rawData.periodData)
+      .filter((k) => /-\d{4}$/.test(k))
+      .map((key) => {
+        const [month, year] = key.split("-");
+        const monthIndex = monthNames.indexOf(month.toLowerCase());
+        return {
+          key,
+          monthIndex,
+          date: new Date(parseInt(year), monthIndex >= 0 ? monthIndex : 0),
+        };
+      })
+      .filter((p) => p.monthIndex !== -1)
+      .sort((a, b) => a.date.getTime() - b.date.getTime());
+
+    // Find comparison period in the sorted list
+    const comparisonPeriodIndex = allPeriods.findIndex(
+      (p) => p.key === resolvedComparisonPeriod
+    );
+    if (comparisonPeriodIndex === -1) {
+      return new Map<string, number>();
+    }
+
+    // Get last N periods ending at comparison period (same window logic as main mix)
+    const comparisonPeriodKeys = allPeriods
+      .slice(
+        Math.max(0, comparisonPeriodIndex - windowSize + 1),
+        comparisonPeriodIndex + 1
+      )
+      .map((p) => p.key);
+
+    if (comparisonPeriodKeys.length === 0) {
+      return new Map<string, number>();
+    }
+
+    // Manually aggregate comparison data using same logic as processRevenueMixAcrossPeriodsWithBudget
+    // but for the comparison window
+    const groupingByDimension =
+      Boolean(dimensionType) && selectedDimensionValue === "all";
+    const groupByField =
+      groupingByDimension && dimensionType
+        ? dimensionType === "accounts"
+          ? "account_name"
+          : dimensionType === "classes"
+          ? "class_name"
+          : dimensionType === "departments"
+          ? "department_name"
+          : dimensionType === "locations"
+          ? "location_name"
+          : dimensionType === "subsidiaries"
+          ? "subsidiary_name"
+          : "account_name"
+        : "account_name";
+
+    const comparisonTotals = new Map<string, number>();
+
+    comparisonPeriodKeys.forEach((key) => {
+      let entries = (rawData.periodData?.[key] || []) as any[];
+
+      // Apply dimension filter if specified
+      if (dimensionType && selectedDimensionValue !== "all") {
+        const filterField =
+          dimensionType === "accounts"
+            ? "account_name"
+            : dimensionType === "classes"
+            ? "class_name"
+            : dimensionType === "departments"
+            ? "department_name"
+            : dimensionType === "locations"
+            ? "location_name"
+            : dimensionType === "subsidiaries"
+            ? "subsidiary_name"
+            : "account_name";
+
+        entries = entries.filter((entry: any) => {
+          const entryValue = entry[filterField] as string | undefined;
+          if (
+            selectedDimensionValue === "-No Class-" ||
+            selectedDimensionValue === "-No Department-" ||
+            selectedDimensionValue === "-No Location-"
+          ) {
+            return (
+              entryValue === null ||
+              entryValue === undefined ||
+              entryValue === "" ||
+              !(filterField in entry)
+            );
+          }
+          return entryValue === selectedDimensionValue;
+        });
+      }
+
+      // Aggregate by groupByField
+      const incomeEntries = getAllIncomeEntries(entries);
+      incomeEntries.forEach((entry: any) => {
+        let keyName =
+          (entry[groupByField] as string | undefined) ||
+          entry.account_name ||
+          entry.name ||
+          "Unknown";
+
+        if (groupingByDimension && !entry[groupByField]) {
+          if (
+            dimensionType === "classes" &&
+            availableDimensionValues.includes("-No Class-")
+          ) {
+            keyName = "-No Class-";
+          } else if (
+            dimensionType === "departments" &&
+            availableDimensionValues.includes("-No Department-")
+          ) {
+            keyName = "-No Department-";
+          } else if (
+            dimensionType === "locations" &&
+            availableDimensionValues.includes("-No Location-")
+          ) {
+            keyName = "-No Location-";
+          }
+        }
+
+        const amount = Math.abs(parseFloat(entry.balance?.toString() || "0"));
+        comparisonTotals.set(
+          keyName,
+          (comparisonTotals.get(keyName) || 0) + amount
+        );
+      });
+    });
+
+    return comparisonTotals;
+  }, [
+    resolvedComparisonPeriod,
+    rawData,
+    windowSize,
+    dimensionType,
+    selectedDimensionValue,
+    availableDimensionValues,
+    listViewMode,
+    chartView,
+  ]);
+
   // Process revenue mix across last N months with percentages (Top 10)
   const processedRevenueMix = useMemo(() => {
     if (providedListConfig?.items && providedListConfig.items.length > 0) {
@@ -535,7 +786,14 @@ export default function RevenueAnalysisSection({
       )}
 
       {/* Chart and List Container */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div
+        className={cn(
+          "grid gap-6",
+          layoutOrientation === "vertical"
+            ? "grid-cols-1"
+            : "grid-cols-1 lg:grid-cols-2"
+        )}
+      >
         {/* Bar Chart */}
         {chartConfig.data && chartConfig.data.length > 0 && (
           <div className="space-y-4">
@@ -615,37 +873,114 @@ export default function RevenueAnalysisSection({
             {/* Chart */}
             <div className="bg-white dark:bg-gray-900 rounded-lg border border-border p-4">
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={chartConfig.data}>
-                  {chartConfig.grid && (
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  )}
-                  <XAxis
-                    dataKey="month"
-                    tick={{ fontSize: 12, fill: "#6b7280" }}
-                    stroke="#9ca3af"
-                  />
-                  <YAxis
-                    tickFormatter={formatYAxisCurrency}
-                    tick={{ fontSize: 12, fill: "#6b7280" }}
-                    stroke="#9ca3af"
-                  />
-                  <Tooltip content={<CustomTooltip />} />
-                  {(chartViewMode || chartView) !== "budget" && (
-                    <Bar
-                      dataKey="revenue"
-                      fill={chartConfig.colors.primary}
-                      radius={[4, 4, 0, 0]}
+                {chartConfig.type === "line" ? (
+                  <LineChart data={chartConfig.data}>
+                    {chartConfig.grid && (
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                    )}
+                    <XAxis
+                      dataKey="month"
+                      tick={{ fontSize: 12, fill: "#6b7280" }}
+                      stroke="#9ca3af"
                     />
-                  )}
-                  {(chartViewMode || chartView) !== "revenue" &&
-                    chartConfig.data.some((d) => d.budget !== undefined) && (
+                    <YAxis
+                      tickFormatter={formatYAxisCurrency}
+                      tick={{ fontSize: 12, fill: "#6b7280" }}
+                      stroke="#9ca3af"
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    {(chartViewMode || chartView) !== "budget" && (
+                      <Line
+                        type="monotone"
+                        dataKey="revenue"
+                        stroke={chartConfig.colors.primary}
+                        strokeWidth={2}
+                        dot={{ fill: chartConfig.colors.primary, r: 4 }}
+                        activeDot={{ r: 6 }}
+                      />
+                    )}
+                    {(chartViewMode || chartView) !== "revenue" &&
+                      chartConfig.data.some((d) => d.budget !== undefined) && (
+                        <Line
+                          type="monotone"
+                          dataKey="budget"
+                          stroke={chartConfig.colors.secondary}
+                          strokeWidth={2}
+                          dot={{ fill: chartConfig.colors.secondary, r: 4 }}
+                          activeDot={{ r: 6 }}
+                          strokeDasharray="5 5"
+                        />
+                      )}
+                  </LineChart>
+                ) : chartConfig.type === "area" ? (
+                  <AreaChart data={chartConfig.data}>
+                    {chartConfig.grid && (
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                    )}
+                    <XAxis
+                      dataKey="month"
+                      tick={{ fontSize: 12, fill: "#6b7280" }}
+                      stroke="#9ca3af"
+                    />
+                    <YAxis
+                      tickFormatter={formatYAxisCurrency}
+                      tick={{ fontSize: 12, fill: "#6b7280" }}
+                      stroke="#9ca3af"
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    {(chartViewMode || chartView) !== "budget" && (
+                      <Area
+                        type="monotone"
+                        dataKey="revenue"
+                        fill={chartConfig.colors.primary}
+                        stroke={chartConfig.colors.primary}
+                        fillOpacity={0.6}
+                      />
+                    )}
+                    {(chartViewMode || chartView) !== "revenue" &&
+                      chartConfig.data.some((d) => d.budget !== undefined) && (
+                        <Area
+                          type="monotone"
+                          dataKey="budget"
+                          fill={chartConfig.colors.secondary}
+                          stroke={chartConfig.colors.secondary}
+                          fillOpacity={0.6}
+                        />
+                      )}
+                  </AreaChart>
+                ) : (
+                  <BarChart data={chartConfig.data}>
+                    {chartConfig.grid && (
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                    )}
+                    <XAxis
+                      dataKey="month"
+                      tick={{ fontSize: 12, fill: "#6b7280" }}
+                      stroke="#9ca3af"
+                    />
+                    <YAxis
+                      tickFormatter={formatYAxisCurrency}
+                      tick={{ fontSize: 12, fill: "#6b7280" }}
+                      stroke="#9ca3af"
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    {(chartViewMode || chartView) !== "budget" && (
                       <Bar
-                        dataKey="budget"
-                        fill={chartConfig.colors.secondary}
+                        dataKey="revenue"
+                        fill={chartConfig.colors.primary}
                         radius={[4, 4, 0, 0]}
                       />
                     )}
-                </BarChart>
+                    {(chartViewMode || chartView) !== "revenue" &&
+                      chartConfig.data.some((d) => d.budget !== undefined) && (
+                        <Bar
+                          dataKey="budget"
+                          fill={chartConfig.colors.secondary}
+                          radius={[4, 4, 0, 0]}
+                        />
+                      )}
+                  </BarChart>
+                )}
               </ResponsiveContainer>
             </div>
           </div>
@@ -776,6 +1111,9 @@ export default function RevenueAnalysisSection({
                         {(() => {
                           const effectiveView: "revenue" | "budget" | "both" =
                             (listViewMode || chartView) as any;
+
+                          // Format main value
+                          let mainValue: string;
                           if (
                             effectiveView === "both" &&
                             (item as any)._budget !== undefined
@@ -795,16 +1133,47 @@ export default function RevenueAnalysisSection({
                               typeof budgetPctVal === "number"
                                 ? ` (${budgetPctVal.toFixed(1)}%)`
                                 : "";
-                            return `${actualMon}${actualPct} • ${budgetMon}${budgetPct}`;
+                            mainValue = `${actualMon}${actualPct} • ${budgetMon}${budgetPct}`;
+                          } else {
+                            const monetary = isNegative
+                              ? formatCurrencyValue(item.value, true)
+                              : listConfig.formatValue(item.value);
+                            const pct =
+                              typeof item.percent === "number"
+                                ? ` (${item.percent.toFixed(1)}%)`
+                                : "";
+                            mainValue = `${monetary}${pct}`;
                           }
-                          const monetary = isNegative
-                            ? formatCurrencyValue(item.value, true)
-                            : listConfig.formatValue(item.value);
-                          const pct =
-                            typeof item.percent === "number"
-                              ? ` (${item.percent.toFixed(1)}%)`
-                              : "";
-                          return `${monetary}${pct}`;
+
+                          // Add delta if comparison is enabled
+                          if (resolvedComparisonPeriod && deltaMap.size > 0) {
+                            const prev = deltaMap.get(item.name) || 0;
+                            const delta = item.value - prev;
+                            if (isFinite(delta)) {
+                              const sign =
+                                delta === 0 ? "" : delta > 0 ? "+" : "";
+                              const deltaFormatted = formatCurrency(
+                                Math.abs(delta)
+                              );
+                              const deltaColor =
+                                delta > 0
+                                  ? "text-emerald-600 dark:text-emerald-400"
+                                  : delta < 0
+                                  ? "text-rose-600 dark:text-rose-400"
+                                  : "text-gray-500 dark:text-gray-400";
+                              return (
+                                <span className="flex items-center gap-1">
+                                  <span>{mainValue}</span>
+                                  <span className={cn("text-xs", deltaColor)}>
+                                    {sign}
+                                    {deltaFormatted}
+                                  </span>
+                                </span>
+                              );
+                            }
+                          }
+
+                          return mainValue;
                         })()}
                       </span>
                     </div>
