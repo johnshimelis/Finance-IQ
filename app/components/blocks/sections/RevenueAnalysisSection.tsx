@@ -31,6 +31,7 @@ import {
   processKPIData,
   processChartData,
   processRevenueMix,
+  processExpenseMix,
   processRevenueMixAcrossPeriods,
   processRevenueMixAcrossPeriodsWithExpense,
   DimensionType,
@@ -42,6 +43,12 @@ import {
   getFriendlyComparisonOptions,
   parsePeriodKey,
   formatPeriodKey,
+  aggregateFinancialData,
+  classifyAccountEntry,
+  getAccountClassificationOptions,
+  convertPeriodToAggregatedFormat,
+  parseComparisonPeriod,
+  getAggregatedPeriodKeys,
 } from "@/app/finance-report/utils/topAccountsUtils";
 import {
   getAllIncomeEntries,
@@ -77,7 +84,7 @@ interface RevenueAnalysisSectionProps {
     items?: RevenueMixItem[];
     maxItems?: number;
     highlightFirst?: boolean;
-    sortBy?: "value" | "name";
+    sortBy?: "value" | "name" | "alphabetical";
     formatValue?: (value: number) => string;
   };
 
@@ -115,6 +122,21 @@ interface RevenueAnalysisSectionProps {
   layoutOrientation?: "horizontal" | "vertical";
   // Comparison period key
   comparisonPeriodKey?: string | null;
+  // List configuration
+  listAggregationMode?: "month" | "quarter" | "year";
+  listPeriodKey?: string;
+  listDimensionType?:
+    | "accounts"
+    | "subsidiaries"
+    | "locations"
+    | "departments"
+    | "classes";
+  listAccountClassification?: string;
+  listDisplayDirection?: "top" | "bottom" | "all";
+  // Update sortBy type
+  listSortBy?: "value" | "alphabetical";
+  // List comparison period key
+  listComparisonPeriodKey?: string | null;
 }
 
 export default function RevenueAnalysisSection({
@@ -135,6 +157,13 @@ export default function RevenueAnalysisSection({
   chartViewMode,
   layoutOrientation = "horizontal",
   comparisonPeriodKey,
+  listAggregationMode,
+  listPeriodKey,
+  listDimensionType,
+  listAccountClassification,
+  listDisplayDirection,
+  listSortBy,
+  listComparisonPeriodKey,
 }: RevenueAnalysisSectionProps) {
   // Normalize monthsToShow to a safe window size (3–12)
   const windowSize = useMemo(() => {
@@ -463,10 +492,238 @@ export default function RevenueAnalysisSection({
 
   // Build delta map for comparison
   const deltaMap = useMemo(() => {
-    if (!resolvedComparisonPeriod || !rawData?.periodData) {
+    // Check if new list configuration is active
+    const isNewListConfigActive =
+      rawData &&
+      (listAggregationMode ||
+        listPeriodKey ||
+        listDimensionType ||
+        listAccountClassification);
+
+    // Determine which comparison period to use
+    let comparisonPeriodToUse: string | null = null;
+
+    if (isNewListConfigActive && listComparisonPeriodKey) {
+      // Use list comparison period when new config is active
+      if (listComparisonPeriodKey === "none" || !listComparisonPeriodKey) {
+        return new Map<string, number>();
+      }
+      comparisonPeriodToUse = listComparisonPeriodKey;
+    } else if (resolvedComparisonPeriod) {
+      // Fall back to chart comparison period for backward compatibility
+      comparisonPeriodToUse = resolvedComparisonPeriod;
+    } else {
       return new Map<string, number>();
     }
 
+    if (!rawData?.periodData || !comparisonPeriodToUse) {
+      return new Map<string, number>();
+    }
+
+    // If using new list config, use single-period comparison (like TopAccounts)
+    if (isNewListConfigActive) {
+      // Get period data and aggregate/filter same as main list
+      const periodData = rawData.periodData || {};
+
+      // Aggregate financial data if aggregation mode is provided and not "month"
+      let aggregatedData = periodData;
+      if (listAggregationMode && listAggregationMode !== "month") {
+        aggregatedData = aggregateFinancialData(
+          periodData,
+          listAggregationMode
+        );
+      }
+
+      // Filter by account classification if provided (same as main list)
+      let filteredData = aggregatedData;
+      if (listAccountClassification && aggregatedData) {
+        const effectiveView: "revenue" | "expense" =
+          listViewMode === "revenue"
+            ? "revenue"
+            : listViewMode === "expense"
+            ? "expense"
+            : "revenue";
+
+        const blockType =
+          effectiveView === "revenue"
+            ? "topRevenueAccounts"
+            : "topExpenseAccounts";
+
+        const classificationOptions =
+          getAccountClassificationOptions(blockType);
+        const selectedOption = classificationOptions.find(
+          (opt) => opt.value === listAccountClassification
+        );
+
+        if (selectedOption) {
+          const filtered: Record<string, any[]> = {};
+          Object.keys(aggregatedData).forEach((periodKey) => {
+            const periodEntries = aggregatedData[periodKey] || [];
+            const filteredEntries = periodEntries.filter((entry) => {
+              const classCode = classifyAccountEntry(entry);
+              return classCode && selectedOption.codes.includes(classCode);
+            });
+            if (filteredEntries.length > 0) {
+              filtered[periodKey] = filteredEntries;
+            }
+          });
+          filteredData = filtered;
+        }
+      }
+
+      // Convert comparison period to aggregated format (matching TopAccounts logic)
+      // listComparisonPeriodKey is already parsed (month format like "january-2024") when saved
+      // We need to convert it to aggregated format if needed, just like TopAccounts does
+      let comparisonPeriod: string | null = null;
+
+      if (comparisonPeriodToUse) {
+        // Check if it's a friendly option (shouldn't happen since it's parsed before saving, but handle it)
+        const isFriendlyOption =
+          comparisonPeriodToUse === "last-month" ||
+          comparisonPeriodToUse === "same-month-last-year" ||
+          comparisonPeriodToUse === "last-quarter" ||
+          comparisonPeriodToUse === "same-quarter-last-year" ||
+          comparisonPeriodToUse === "ytd-vs-last-year-ytd";
+
+        if (isFriendlyOption) {
+          // Parse friendly option (shouldn't normally happen, but handle it)
+          const currentPeriod = listPeriodKey || rawData.currentPeriod;
+          if (currentPeriod) {
+            const basePeriodKeys = Object.keys(periodData)
+              .filter((k) => /-\d{4}$/.test(k))
+              .sort((a, b) => {
+                const months = [
+                  "january",
+                  "february",
+                  "march",
+                  "april",
+                  "may",
+                  "june",
+                  "july",
+                  "august",
+                  "september",
+                  "october",
+                  "november",
+                  "december",
+                ];
+                const toDate = (key: string) => {
+                  const [m, y] = key.split("-");
+                  return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+                };
+                return toDate(a).getTime() - toDate(b).getTime();
+              });
+
+            const aggregatedPeriodKeys = getAggregatedPeriodKeys(
+              basePeriodKeys,
+              listAggregationMode || "month"
+            );
+
+            // Convert current period to aggregated format for parsing
+            let currentPeriodForParsing = currentPeriod;
+            if (listAggregationMode && listAggregationMode !== "month") {
+              const converted = convertPeriodToAggregatedFormat(
+                currentPeriod,
+                listAggregationMode
+              );
+              if (converted) {
+                currentPeriodForParsing = converted;
+              }
+            }
+
+            const parsed = parseComparisonPeriod(
+              comparisonPeriodToUse,
+              currentPeriodForParsing,
+              aggregatedPeriodKeys,
+              listAggregationMode || "month"
+            );
+
+            if (parsed) {
+              comparisonPeriod = parsed;
+            } else {
+              return new Map<string, number>();
+            }
+          } else {
+            return new Map<string, number>();
+          }
+        } else {
+          // It's already a period key (month format like "january-2024")
+          // Convert to aggregated format like TopAccounts does (line 146-149)
+          const converted = convertPeriodToAggregatedFormat(
+            comparisonPeriodToUse,
+            listAggregationMode || "month"
+          );
+          comparisonPeriod = converted || comparisonPeriodToUse;
+        }
+      }
+
+      if (!comparisonPeriod) {
+        return new Map<string, number>();
+      }
+
+      // Determine which processing function to use based on view mode
+      const effectiveView: "revenue" | "expense" | "both" =
+        listViewMode || chartView || "both";
+
+      const useRevenue =
+        effectiveView === "revenue" || effectiveView === "both";
+      const useExpense =
+        effectiveView === "expense" || effectiveView === "both";
+
+      // Get dimension type for processing
+      const dimensionTypeForProcessing = (listDimensionType ||
+        "accounts") as DimensionType;
+
+      // Process comparison data for single period (like TopAccounts)
+      const map = new Map<string, number>();
+
+      if (effectiveView === "both") {
+        // For "both" view, use revenue values for comparison (matches main list primary value)
+        if (filteredData) {
+          const revenueItems = processRevenueMix(
+            { periodData: filteredData, currentPeriod: comparisonPeriod },
+            undefined,
+            dimensionTypeForProcessing,
+            null
+          );
+          revenueItems.forEach((i) => {
+            const name = i.accountName || i.name;
+            if (name) {
+              map.set(name, i.value || 0);
+            }
+          });
+        }
+      } else if (useRevenue && filteredData) {
+        const revenueItems = processRevenueMix(
+          { periodData: filteredData, currentPeriod: comparisonPeriod },
+          undefined,
+          dimensionTypeForProcessing,
+          null
+        );
+        revenueItems.forEach((i) => {
+          const name = i.accountName || i.name;
+          if (name) {
+            map.set(name, i.value || 0);
+          }
+        });
+      } else if (useExpense && filteredData) {
+        const expenseItems = processExpenseMix(
+          { periodData: filteredData, currentPeriod: comparisonPeriod },
+          undefined,
+          dimensionTypeForProcessing,
+          null
+        );
+        expenseItems.forEach((i) => {
+          const name = i.accountName || i.name;
+          if (name) {
+            map.set(name, i.value || 0);
+          }
+        });
+      }
+
+      return map;
+    }
+
+    // Fallback to old logic for backward compatibility (chart comparison)
     // Get periods ending at comparison period
     const monthNames = [
       "january",
@@ -499,7 +756,7 @@ export default function RevenueAnalysisSection({
 
     // Find comparison period in the sorted list
     const comparisonPeriodIndex = allPeriods.findIndex(
-      (p) => p.key === resolvedComparisonPeriod
+      (p) => p.key === comparisonPeriodToUse
     );
     if (comparisonPeriodIndex === -1) {
       return new Map<string, number>();
@@ -620,24 +877,235 @@ export default function RevenueAnalysisSection({
     availableDimensionValues,
     listViewMode,
     chartView,
+    // New list config props
+    listAggregationMode,
+    listPeriodKey,
+    listDimensionType,
+    listAccountClassification,
+    listComparisonPeriodKey,
   ]);
 
-  // Process revenue mix across last N months with percentages (Top 10)
+  // Process revenue mix using new list configuration props
   const processedRevenueMix = useMemo(() => {
+    // If pre-processed items are provided, use them (backward compatibility)
     if (providedListConfig?.items && providedListConfig.items.length > 0) {
-      // If items are provided and filtering is active, filter them
-      if (dimensionType && selectedDimensionValue !== "all") {
-        return providedListConfig.items.filter((item) => {
-          // This is a simplified filter - in reality we'd need to check the actual dimension field
-          return true; // Keep all for now since we don't have dimension info in pre-processed items
-        });
-      }
       return providedListConfig.items;
     }
 
+    // If new list configuration is provided, use it
+    if (
+      rawData &&
+      (listAggregationMode ||
+        listPeriodKey ||
+        listDimensionType ||
+        listAccountClassification)
+    ) {
+      // Get period data from rawData
+      const periodData = rawData.periodData || {};
+
+      // Aggregate financial data if aggregation mode is provided and not "month"
+      let aggregatedData = periodData;
+      if (listAggregationMode && listAggregationMode !== "month") {
+        aggregatedData = aggregateFinancialData(
+          periodData,
+          listAggregationMode
+        );
+      }
+
+      // Filter by account classification if provided
+      let filteredData = aggregatedData;
+      if (listAccountClassification && aggregatedData) {
+        const effectiveView: "revenue" | "expense" =
+          listViewMode === "revenue"
+            ? "revenue"
+            : listViewMode === "expense"
+            ? "expense"
+            : "revenue"; // Default to revenue
+
+        const blockType =
+          effectiveView === "revenue"
+            ? "topRevenueAccounts"
+            : "topExpenseAccounts";
+
+        const classificationOptions =
+          getAccountClassificationOptions(blockType);
+        const selectedOption = classificationOptions.find(
+          (opt) => opt.value === listAccountClassification
+        );
+
+        if (selectedOption) {
+          const filtered: Record<string, any[]> = {};
+          Object.keys(aggregatedData).forEach((periodKey) => {
+            const periodEntries = aggregatedData[periodKey] || [];
+            const filteredEntries = periodEntries.filter((entry) => {
+              const classCode = classifyAccountEntry(entry);
+              return classCode && selectedOption.codes.includes(classCode);
+            });
+            if (filteredEntries.length > 0) {
+              filtered[periodKey] = filteredEntries;
+            }
+          });
+          filteredData = filtered;
+        }
+      }
+
+      // Determine current period to use
+      const currentPeriod = listPeriodKey || rawData.currentPeriod;
+      if (!currentPeriod) {
+        return [];
+      }
+
+      // Determine which processing function to use based on view mode
+      const effectiveView: "revenue" | "expense" | "both" =
+        listViewMode || chartView || "both";
+
+      const useRevenue =
+        effectiveView === "revenue" || effectiveView === "both";
+      const useExpense =
+        effectiveView === "expense" || effectiveView === "both";
+
+      // Get dimension type for processing
+      const dimensionTypeForProcessing = (listDimensionType ||
+        "accounts") as DimensionType;
+
+      // Process revenue items if needed
+      let revenueItems: any[] = [];
+      if (useRevenue && filteredData) {
+        revenueItems = processRevenueMix(
+          { periodData: filteredData, currentPeriod },
+          undefined, // Don't limit here, we'll handle sorting and limiting later
+          dimensionTypeForProcessing,
+          null // Always show all dimension values
+        );
+      }
+
+      // Process expense items if needed
+      let expenseItems: any[] = [];
+      if (useExpense && filteredData) {
+        expenseItems = processExpenseMix(
+          { periodData: filteredData, currentPeriod },
+          undefined, // Don't limit here
+          dimensionTypeForProcessing,
+          null // Always show all dimension values
+        );
+      }
+
+      // Build complete list for selected dimension, including zero-valued groups
+      const fieldMap: Record<string, string[]> = {
+        accounts: ["account_name", "name"],
+        subsidiaries: ["subsidiary_name"],
+        locations: ["location_name"],
+        departments: ["department_name"],
+        classes: ["class_name"],
+      };
+      const fields = fieldMap[dimensionTypeForProcessing] || fieldMap.accounts;
+      const pickName = (entry: any) => {
+        for (const f of fields) {
+          const v = entry?.[f];
+          if (typeof v === "string" && v.trim().length > 0) return v;
+        }
+        return undefined;
+      };
+
+      // Get all unique dimension values from ALL periods
+      const allDimensionValues = new Set<string>();
+      Object.values(aggregatedData || {}).forEach((periodData: any[]) => {
+        if (Array.isArray(periodData)) {
+          periodData.forEach((entry: any) => {
+            const name = pickName(entry);
+            if (name) allDimensionValues.add(name);
+          });
+        }
+      });
+      const allNames = Array.from(allDimensionValues);
+
+      // Build mix map from revenue items
+      const revenueMap = new Map<string, number>();
+      revenueItems.forEach((i) => {
+        const name = i.accountName || i.name;
+        if (name) revenueMap.set(name, i.value || 0);
+      });
+
+      // Build mix map from expense items
+      const expenseMap = new Map<string, number>();
+      expenseItems.forEach((i) => {
+        const name = i.accountName || i.name;
+        if (name) expenseMap.set(name, i.value || 0);
+      });
+
+      // Merge with zeros for missing groups
+      let merged: any[] = [];
+
+      if (effectiveView === "both") {
+        // For "both" view, combine revenue and expense
+        merged = allNames.map((name) => {
+          const revenue = revenueMap.get(name) || 0;
+          const expense = expenseMap.get(name) || 0;
+          const total = revenue + expense;
+          return {
+            id: name,
+            name,
+            value: revenue, // Primary value for display
+            percent: 0, // Will be calculated if needed
+            isNegative: false,
+            accountName: name,
+            _expense: expense,
+            _expensePercent: 0,
+          };
+        });
+      } else if (effectiveView === "revenue") {
+        merged = allNames.map((name) => {
+          const value = revenueMap.get(name) || 0;
+          return {
+            id: name,
+            name,
+            value,
+            percent: 0,
+            isNegative: false,
+            accountName: name,
+          };
+        });
+      } else if (effectiveView === "expense") {
+        merged = allNames.map((name) => {
+          const value = expenseMap.get(name) || 0;
+          return {
+            id: name,
+            name,
+            value,
+            percent: 0,
+            isNegative: false,
+            accountName: name,
+          };
+        });
+      }
+
+      // Sort based on sortBy setting
+      const sortBy = listSortBy || providedListConfig?.sortBy || "value";
+      if (sortBy === "value") {
+        merged = merged.sort((a, b) => b.value - a.value); // Descending by value
+      } else if (sortBy === "alphabetical") {
+        merged = merged.sort((a, b) => a.name.localeCompare(b.name)); // Alphabetical
+      }
+
+      // Apply direction (top or bottom) and limit
+      const displayDirection = listDisplayDirection || "top";
+      if (displayDirection === "bottom") {
+        merged = merged.reverse(); // Reverse to get bottom items
+      }
+
+      // Apply maxItems limit (only if not showing all)
+      const maxItems = providedListConfig?.maxItems;
+      const rawMaxItems = maxItems;
+      if (displayDirection !== "all" && rawMaxItems != null) {
+        merged = merged.slice(0, rawMaxItems);
+      }
+
+      return merged;
+    }
+
+    // Fallback to old behavior if new config not provided
     if (rawData) {
       const topN = 10;
-      // Decide rankingMode based on chart/list view
       const effectiveView: "revenue" | "expense" | "both" =
         listViewMode || chartView;
 
@@ -672,7 +1140,7 @@ export default function RevenueAnalysisSection({
           accountName: it.name,
         }));
       }
-      // both: attach combined metadata for rendering (we'll use value as actual for formatting and include expense alongside)
+      // both: attach combined metadata for rendering
       return items.map((it) => ({
         name: it.name,
         value: it.actual,
@@ -689,13 +1157,22 @@ export default function RevenueAnalysisSection({
     return [];
   }, [
     providedListConfig?.items,
+    providedListConfig?.sortBy,
+    providedListConfig?.maxItems,
     rawData,
+    listAggregationMode,
+    listPeriodKey,
+    listDimensionType,
+    listAccountClassification,
+    listDisplayDirection,
+    listSortBy,
+    listViewMode,
+    chartView,
+    // Keep these for backward compatibility fallback
     dimensionType,
     selectedDimensionValue,
     availableDimensionValues,
     windowSize,
-    listViewMode,
-    chartView,
   ]);
 
   // Merge chart config with defaults
@@ -717,7 +1194,11 @@ export default function RevenueAnalysisSection({
     items: processedRevenueMix,
     maxItems: providedListConfig?.maxItems || 10,
     highlightFirst: providedListConfig?.highlightFirst !== false,
-    sortBy: providedListConfig?.sortBy || "value",
+    sortBy: (providedListConfig?.sortBy === "alphabetical"
+      ? "alphabetical"
+      : providedListConfig?.sortBy === "name"
+      ? "alphabetical"
+      : "value") as "value" | "alphabetical",
     formatValue:
       providedListConfig?.formatValue ||
       ((value: number) => formatCurrency(value)),
@@ -1011,73 +1492,6 @@ export default function RevenueAnalysisSection({
                     : listConfig.title}
                 </h3>
               </div>
-
-              {/* Dimension Type and Value Selectors */}
-              {rawData && (
-                <div className="flex items-center gap-2 flex-wrap">
-                  {/* Dimension Type Selector */}
-                  <div className="flex items-center gap-2">
-                    <label className="text-sm text-muted-foreground whitespace-nowrap">
-                      Filter by:
-                    </label>
-                    <Select
-                      value={dimensionType || "accounts"}
-                      onValueChange={(value) => {
-                        setDimensionType(value as DimensionType);
-                        setSelectedDimensionValue("all"); // Reset value when type changes
-                      }}
-                    >
-                      <SelectTrigger className="w-[140px] h-8 text-sm">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="accounts">Account</SelectItem>
-                        <SelectItem value="classes">Class</SelectItem>
-                        <SelectItem value="departments">Department</SelectItem>
-                        <SelectItem value="locations">Location</SelectItem>
-                        <SelectItem value="subsidiaries">Subsidiary</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {/* Dimension Value Selector */}
-                  {dimensionType && (
-                    <Select
-                      value={selectedDimensionValue}
-                      onValueChange={(value) =>
-                        setSelectedDimensionValue(value)
-                      }
-                      disabled={loadingDimensionValues}
-                    >
-                      <SelectTrigger className="w-full max-w-[200px] h-8 text-sm">
-                        <SelectValue
-                          placeholder={
-                            loadingDimensionValues
-                              ? "Loading..."
-                              : `All ${dimensionType}`
-                          }
-                        />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {!loadingDimensionValues && (
-                          <>
-                            <SelectItem value="all">
-                              All{" "}
-                              {dimensionType.charAt(0).toUpperCase() +
-                                dimensionType.slice(1)}
-                            </SelectItem>
-                            {availableDimensionValues.map((value) => (
-                              <SelectItem key={value} value={value}>
-                                {value}
-                              </SelectItem>
-                            ))}
-                          </>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  )}
-                </div>
-              )}
             </div>
 
             <div className="bg-white dark:bg-gray-900 rounded-lg border border-border divide-y divide-border max-h-[600px] overflow-y-auto">
@@ -1156,7 +1570,20 @@ export default function RevenueAnalysisSection({
                           }
 
                           // Add delta if comparison is enabled
-                          if (resolvedComparisonPeriod && deltaMap.size > 0) {
+                          // Check if new list config is active and use listComparisonPeriodKey, otherwise use chart comparison
+                          const isNewListConfigActive =
+                            rawData &&
+                            (listAggregationMode ||
+                              listPeriodKey ||
+                              listDimensionType ||
+                              listAccountClassification);
+                          const shouldShowComparison = isNewListConfigActive
+                            ? listComparisonPeriodKey &&
+                              listComparisonPeriodKey !== "none" &&
+                              deltaMap.size > 0
+                            : resolvedComparisonPeriod && deltaMap.size > 0;
+
+                          if (shouldShowComparison) {
                             const prev = deltaMap.get(item.name) || 0;
                             const delta = item.value - prev;
                             if (isFinite(delta)) {

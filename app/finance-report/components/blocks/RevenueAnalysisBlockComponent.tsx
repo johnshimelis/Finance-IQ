@@ -36,7 +36,18 @@ import {
 import { format } from "date-fns";
 import RevenueAnalysisSection from "@/app/components/blocks/sections/RevenueAnalysisSection";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
-import { getFriendlyComparisonOptions } from "../../utils/topAccountsUtils";
+import {
+  getFriendlyComparisonOptions,
+  getAggregatedPeriodKeys,
+  convertPeriodToAggregatedFormat,
+  getCurrentQuarterToDate,
+  getCurrentYearToDate,
+  formatPeriodDisplay,
+  parseComparisonPeriod,
+  getAccountClassificationOptions,
+  chartColors,
+} from "../../utils/topAccountsUtils";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Permissions } from "../../types/permissions";
 import { RevenueAnalysisBlock as RevenueAnalysisBlockType } from "@/app/components/blocks/types/blocks";
 import { sectionMap } from "@/app/components/blocks/utils/glAccountCalculations";
@@ -82,8 +93,8 @@ const chartTypeOptions = [
   { value: "area", label: "Area", icon: AreaChart },
 ];
 
-// Available chart colors - Green theme for Revenue Analysis
-const chartColors = [
+// Available chart colors - Green theme for Revenue Analysis (local override)
+const localChartColors = [
   { value: "#10b981", label: "Green 500", color: "#10b981" },
   { value: "#059669", label: "Green 600", color: "#059669" },
   { value: "#047857", label: "Green 700", color: "#047857" },
@@ -357,7 +368,7 @@ export default function RevenueAnalysisBlockComponent({
               | "line"
               | "bar"
               | "area",
-            color: groupConfig?.color || chartColors[0].value,
+            color: groupConfig?.color || chartColors[0]?.value || "#3b82f6",
           };
         })
         .filter(Boolean) as GLAccountGroup[];
@@ -412,7 +423,7 @@ export default function RevenueAnalysisBlockComponent({
       category,
       enabled: true,
       chartType: "line",
-      color: chartColors[0].value,
+      color: chartColors[0]?.value || "#3b82f6",
     };
 
     setPreviewData((prev) => ({
@@ -454,9 +465,21 @@ export default function RevenueAnalysisBlockComponent({
       chartPrimaryColor?: string;
       chartSecondaryColor?: string;
       chartComparisonPeriodKey?: string | null;
-      listSortBy?: "value" | "name";
+      listSortBy?: "value" | "alphabetical";
       listHighlightFirst?: boolean;
       listComparisonPeriodKey?: string | null;
+      listAggregationMode?: "month" | "quarter" | "year";
+      listPeriodKey?: string;
+      listDimensionType?:
+        | "accounts"
+        | "subsidiaries"
+        | "locations"
+        | "departments"
+        | "classes";
+      listBreakdownColor?: string;
+      listAccountClassification?: string;
+      listClassificationColor?: string;
+      listDisplayDirection?: "top" | "bottom" | "all";
       groups?: GLAccountGroup[];
       dateRange?: { startMonth?: string; endMonth?: string };
     }
@@ -488,9 +511,26 @@ export default function RevenueAnalysisBlockComponent({
         block.comparisonPeriodKey ||
         null,
       // List-specific settings with defaults
-      listSortBy: (block as any).listSortBy || "value",
+      listSortBy:
+        (block as any).listSortBy === "alphabetical"
+          ? "alphabetical"
+          : (block as any).listSortBy === "name"
+          ? "alphabetical"
+          : "value",
       listHighlightFirst: (block as any).listHighlightFirst !== false,
       listComparisonPeriodKey: (block as any).listComparisonPeriodKey || null,
+      listAggregationMode:
+        (block as any).listConfig?.aggregationMode || "month",
+      listPeriodKey: (block as any).listConfig?.periodKey || undefined,
+      listDimensionType: (block as any).listConfig?.dimensionType || "accounts",
+      listBreakdownColor:
+        (block as any).listConfig?.breakdownColor || chartColors[0].value,
+      listAccountClassification:
+        (block as any).listConfig?.accountClassification || undefined,
+      listClassificationColor:
+        (block as any).listConfig?.classificationColor || chartColors[0].value,
+      listDisplayDirection:
+        (block as any).listConfig?.displayDirection || "top",
       // GL Account Groups
       groups: getDefaultGroups(),
       // Date Range
@@ -558,7 +598,12 @@ export default function RevenueAnalysisBlockComponent({
             prev.chartComparisonPeriodKey ||
             null,
       // List-specific settings
-      listSortBy: (block as any).listSortBy || prev.listSortBy || "value",
+      listSortBy:
+        (block as any).listSortBy === "alphabetical"
+          ? "alphabetical"
+          : (block as any).listSortBy === "name"
+          ? "alphabetical"
+          : (block as any).listSortBy || prev.listSortBy || "value",
       listHighlightFirst:
         (block as any).listHighlightFirst !== false
           ? (block as any).listHighlightFirst !== undefined
@@ -569,6 +614,34 @@ export default function RevenueAnalysisBlockComponent({
         (block as any).listComparisonPeriodKey !== undefined
           ? (block as any).listComparisonPeriodKey
           : prev.listComparisonPeriodKey || null,
+      listAggregationMode:
+        (block as any).listConfig?.aggregationMode ||
+        prev.listAggregationMode ||
+        "month",
+      listPeriodKey:
+        (block as any).listConfig?.periodKey || prev.listPeriodKey || undefined,
+      listDimensionType:
+        (block as any).listConfig?.dimensionType ||
+        prev.listDimensionType ||
+        "accounts",
+      listBreakdownColor:
+        (block as any).listConfig?.breakdownColor ||
+        prev.listBreakdownColor ||
+        chartColors[0]?.value ||
+        "#3b82f6",
+      listAccountClassification:
+        (block as any).listConfig?.accountClassification ||
+        prev.listAccountClassification ||
+        undefined,
+      listClassificationColor:
+        (block as any).listConfig?.classificationColor ||
+        prev.listClassificationColor ||
+        chartColors[0]?.value ||
+        "#3b82f6",
+      listDisplayDirection:
+        (block as any).listConfig?.displayDirection ||
+        prev.listDisplayDirection ||
+        "top",
       // GL Account Groups
       groups: (block as any).chartConfig?.groupsToShow?.length
         ? getDefaultGroups()
@@ -663,8 +736,8 @@ export default function RevenueAnalysisBlockComponent({
     };
   }, [contextFinancialData, financialData, selectedPeriod]);
 
-  // Get available periods for comparison selector
-  const availablePeriodKeys = useMemo(() => {
+  // Get base monthly period keys
+  const basePeriodKeys = useMemo(() => {
     const dataSource = contextFinancialData || financialData;
     if (!dataSource) return [];
     return Object.keys(dataSource)
@@ -689,23 +762,38 @@ export default function RevenueAnalysisBlockComponent({
           return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
         };
         return toDate(a).getTime() - toDate(b).getTime();
-      })
-      .reverse();
+      });
   }, [contextFinancialData, financialData]);
 
-  // Get comparison options for chart
-  const chartComparisonOptions = useMemo(() => {
-    if (!processedData?.currentPeriod || availablePeriodKeys.length === 0) {
+  // Get available periods for comparison selector (reversed for display)
+  const availablePeriodKeys = useMemo(() => {
+    return [...basePeriodKeys].reverse();
+  }, [basePeriodKeys]);
+
+  // Get aggregated period keys for list based on aggregation mode
+  const listPeriodKeys = useMemo(() => {
+    const mode = previewData.listAggregationMode || "month";
+    return getAggregatedPeriodKeys(basePeriodKeys, mode);
+  }, [basePeriodKeys, previewData.listAggregationMode]);
+
+  // Get comparison options for list with aggregation mode support
+  const listComparisonOptions = useMemo(() => {
+    if (!previewData.listPeriodKey || listPeriodKeys.length === 0) {
       return [{ value: "none", label: "None", isFriendly: true }];
     }
     return getFriendlyComparisonOptions(
-      processedData.currentPeriod,
-      availablePeriodKeys
+      previewData.listPeriodKey,
+      listPeriodKeys,
+      previewData.listAggregationMode || "month"
     );
-  }, [processedData?.currentPeriod, availablePeriodKeys]);
+  }, [
+    previewData.listPeriodKey,
+    listPeriodKeys,
+    previewData.listAggregationMode,
+  ]);
 
-  // Get comparison options for list
-  const listComparisonOptions = useMemo(() => {
+  // Get comparison options for chart
+  const chartComparisonOptions = useMemo(() => {
     if (!processedData?.currentPeriod || availablePeriodKeys.length === 0) {
       return [{ value: "none", label: "None", isFriendly: true }];
     }
@@ -733,6 +821,25 @@ export default function RevenueAnalysisBlockComponent({
           return acc;
         }, {} as Record<string, any>),
         dateRange: previewData.dateRange || {},
+      },
+      listConfig: {
+        ...((previewData as any).listConfig || {}),
+        aggregationMode: previewData.listAggregationMode || "month",
+        periodKey: previewData.listPeriodKey,
+        dimensionType: previewData.listDimensionType || "accounts",
+        breakdownColor:
+          previewData.listBreakdownColor || chartColors[0]?.value || "#3b82f6",
+        accountClassification: previewData.listAccountClassification,
+        classificationColor:
+          previewData.listClassificationColor ||
+          chartColors[0]?.value ||
+          "#3b82f6",
+        displayDirection: previewData.listDisplayDirection || "top",
+        sortBy: previewData.listSortBy || "value",
+        maxItems:
+          previewData.listDisplayDirection === "all"
+            ? undefined
+            : previewData.maxListItems || 10,
       },
     };
     onUpdate(updatedBlock);
@@ -765,9 +872,26 @@ export default function RevenueAnalysisBlockComponent({
         (block as any).comparisonPeriodKey ||
         block.comparisonPeriodKey ||
         null,
-      listSortBy: (block as any).listSortBy || "value",
+      listSortBy:
+        (block as any).listSortBy === "alphabetical"
+          ? "alphabetical"
+          : (block as any).listSortBy === "name"
+          ? "alphabetical"
+          : "value",
       listHighlightFirst: (block as any).listHighlightFirst !== false,
       listComparisonPeriodKey: (block as any).listComparisonPeriodKey || null,
+      listAggregationMode:
+        (block as any).listConfig?.aggregationMode || "month",
+      listPeriodKey: (block as any).listConfig?.periodKey || undefined,
+      listDimensionType: (block as any).listConfig?.dimensionType || "accounts",
+      listBreakdownColor:
+        (block as any).listConfig?.breakdownColor || chartColors[0].value,
+      listAccountClassification:
+        (block as any).listConfig?.accountClassification || undefined,
+      listClassificationColor:
+        (block as any).listConfig?.classificationColor || chartColors[0].value,
+      listDisplayDirection:
+        (block as any).listConfig?.displayDirection || "top",
       groups: getDefaultGroups(),
       dateRange: {
         startMonth:
@@ -1806,23 +1930,245 @@ export default function RevenueAnalysisBlockComponent({
                       />
                     </div>
 
+                    {/* Show (Month/Quarter/Year) */}
                     <div className="space-y-2">
-                      <Label htmlFor="maxListItems">Max List Items</Label>
-                      <Input
-                        id="maxListItems"
-                        type="number"
-                        min="1"
-                        max="20"
-                        value={previewData.maxListItems}
-                        onChange={(e) =>
-                          setPreviewData((prev) => ({
-                            ...prev,
-                            maxListItems: parseInt(e.target.value) || 10,
-                          }))
-                        }
-                      />
+                      <Label>Show</Label>
+                      <ToggleGroup
+                        type="single"
+                        value={previewData.listAggregationMode || "month"}
+                        onValueChange={(v) => {
+                          if (v) {
+                            const newMode = v as "month" | "quarter" | "year";
+                            let newPeriod: string;
+
+                            if (newMode === "quarter") {
+                              const currentQuarter = getCurrentQuarterToDate();
+                              const availablePeriods = getAggregatedPeriodKeys(
+                                basePeriodKeys,
+                                newMode
+                              );
+                              newPeriod = availablePeriods.includes(
+                                currentQuarter
+                              )
+                                ? currentQuarter
+                                : availablePeriods[0] || currentQuarter;
+                            } else if (newMode === "year") {
+                              const currentYear = getCurrentYearToDate();
+                              const availablePeriods = getAggregatedPeriodKeys(
+                                basePeriodKeys,
+                                newMode
+                              );
+                              newPeriod = availablePeriods.includes(currentYear)
+                                ? currentYear
+                                : availablePeriods[0] || currentYear;
+                            } else {
+                              const currentPeriod =
+                                previewData.listPeriodKey ||
+                                basePeriodKeys[basePeriodKeys.length - 1];
+                              const convertedPeriod =
+                                convertPeriodToAggregatedFormat(
+                                  currentPeriod,
+                                  newMode
+                                );
+                              const availablePeriods = getAggregatedPeriodKeys(
+                                basePeriodKeys,
+                                newMode
+                              );
+                              newPeriod =
+                                convertedPeriod &&
+                                availablePeriods.includes(convertedPeriod)
+                                  ? convertedPeriod
+                                  : availablePeriods[
+                                      availablePeriods.length - 1
+                                    ] || availablePeriods[0];
+                            }
+
+                            setPreviewData((prev) => ({
+                              ...prev,
+                              listAggregationMode: newMode,
+                              listPeriodKey: newPeriod,
+                            }));
+                          }
+                        }}
+                        className="grid grid-cols-3 gap-2"
+                      >
+                        <ToggleGroupItem
+                          value="month"
+                          aria-label="Month"
+                          className="flex-1"
+                        >
+                          Month
+                        </ToggleGroupItem>
+                        <ToggleGroupItem
+                          value="quarter"
+                          aria-label="Quarter"
+                          className="flex-1"
+                        >
+                          Quarter
+                        </ToggleGroupItem>
+                        <ToggleGroupItem
+                          value="year"
+                          aria-label="Year"
+                          className="flex-1"
+                        >
+                          Year
+                        </ToggleGroupItem>
+                      </ToggleGroup>
+                      <div>
+                        <Label className="mb-1 block text-sm">Period</Label>
+                        {previewData.listAggregationMode === "quarter" ||
+                        previewData.listAggregationMode === "year" ? (
+                          <div className="flex h-9 w-full items-center rounded-md border border-input bg-muted px-3 py-2 text-sm text-muted-foreground">
+                            {formatPeriodDisplay(
+                              previewData.listPeriodKey || listPeriodKeys[0]
+                            ) ||
+                              previewData.listPeriodKey ||
+                              listPeriodKeys[0] ||
+                              "Current period"}
+                          </div>
+                        ) : (
+                          <Select
+                            value={
+                              previewData.listPeriodKey ||
+                              listPeriodKeys[listPeriodKeys.length - 1]
+                            }
+                            onValueChange={(v) =>
+                              setPreviewData((prev) => ({
+                                ...prev,
+                                listPeriodKey: v,
+                              }))
+                            }
+                          >
+                            <SelectTrigger className="h-9 text-sm w-full">
+                              <SelectValue placeholder="Select period" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-popover border border-border shadow-lg">
+                              {listPeriodKeys.map((k) => (
+                                <SelectItem key={k} value={k}>
+                                  {formatPeriodDisplay(k) || k}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </div>
                     </div>
 
+                    {/* Breakdown by */}
+                    <div className="space-y-2">
+                      <Label>Breakdown by</Label>
+                      <div className="flex items-center gap-2">
+                        <Select
+                          value={previewData.listDimensionType || "accounts"}
+                          onValueChange={(v) =>
+                            setPreviewData((prev) => ({
+                              ...prev,
+                              listDimensionType: v as
+                                | "accounts"
+                                | "subsidiaries"
+                                | "locations"
+                                | "departments"
+                                | "classes",
+                            }))
+                          }
+                        >
+                          <SelectTrigger className="h-9 text-sm flex-1">
+                            <SelectValue placeholder="Select dimension" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-popover border border-border shadow-lg">
+                            <SelectItem value="accounts">Accounts</SelectItem>
+                            <SelectItem value="subsidiaries">
+                              Subsidiary
+                            </SelectItem>
+                            <SelectItem value="locations">Location</SelectItem>
+                            <SelectItem value="departments">
+                              Department
+                            </SelectItem>
+                            <SelectItem value="classes">Class</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              className="w-8 h-8 p-0 border-2"
+                              style={{
+                                backgroundColor:
+                                  previewData.listBreakdownColor ||
+                                  chartColors[0]?.value ||
+                                  "#3b82f6",
+                              }}
+                            >
+                              <span className="sr-only">Pick color</span>
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-64 p-3">
+                            <div className="grid grid-cols-4 gap-2">
+                              {chartColors.map((colorOption) => (
+                                <button
+                                  key={colorOption.value}
+                                  className="w-12 h-8 rounded border-2 hover:border-gray-400 transition-colors"
+                                  style={{ backgroundColor: colorOption.color }}
+                                  onClick={() => {
+                                    setPreviewData((prev) => ({
+                                      ...prev,
+                                      listBreakdownColor: colorOption.value,
+                                    }));
+                                  }}
+                                  title={colorOption.label}
+                                />
+                              ))}
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                    </div>
+
+                    {/* For the account classification */}
+                    <div className="space-y-2">
+                      <Label>For the account classification</Label>
+                      <Select
+                        value={
+                          previewData.listAccountClassification ||
+                          ((previewData as any).listViewMode === "revenue" ||
+                          (previewData as any).listViewMode === "both"
+                            ? "REVENUE"
+                            : "OPEX")
+                        }
+                        onValueChange={(v) =>
+                          setPreviewData((prev) => ({
+                            ...prev,
+                            listAccountClassification: v,
+                          }))
+                        }
+                      >
+                        <SelectTrigger className="h-9 text-sm w-full">
+                          <SelectValue placeholder="Select classification" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-popover border border-border shadow-lg">
+                          {(() => {
+                            const blockType =
+                              (previewData as any).listViewMode === "revenue" ||
+                              (previewData as any).listViewMode === "both"
+                                ? "topRevenueAccounts"
+                                : "topExpenseAccounts";
+                            const classificationOptions =
+                              getAccountClassificationOptions(
+                                blockType as
+                                  | "topRevenueAccounts"
+                                  | "topExpenseAccounts"
+                              );
+                            return classificationOptions.map((opt) => (
+                              <SelectItem key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </SelectItem>
+                            ));
+                          })()}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* List View Mode */}
                     <div className="space-y-2">
                       <Label>List View Mode</Label>
                       <div className="flex gap-2">
@@ -1877,25 +2223,149 @@ export default function RevenueAnalysisBlockComponent({
                       </div>
                     </div>
 
+                    {/* Compare With */}
                     <div className="space-y-2">
-                      <Label>Sort By</Label>
+                      <Label>Compare With</Label>
                       <Select
-                        value={previewData.listSortBy || "value"}
-                        onValueChange={(value) =>
+                        value={previewData.listComparisonPeriodKey || "none"}
+                        onValueChange={(value) => {
+                          const finalValue =
+                            value === "none"
+                              ? null
+                              : parseComparisonPeriod(
+                                  value,
+                                  previewData.listPeriodKey || "",
+                                  listPeriodKeys,
+                                  previewData.listAggregationMode || "month"
+                                ) || value;
                           setPreviewData((prev) => ({
                             ...prev,
-                            listSortBy: value as "value" | "name",
-                          }))
-                        }
+                            listComparisonPeriodKey: finalValue,
+                          }));
+                        }}
                       >
                         <SelectTrigger className="h-9 text-sm">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="bg-popover border border-border shadow-lg">
-                          <SelectItem value="value">Value</SelectItem>
-                          <SelectItem value="name">Name</SelectItem>
+                          {listComparisonOptions.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
+                    </div>
+
+                    {/* Sort By */}
+                    <div className="space-y-2">
+                      <Label>Sort by</Label>
+                      <ToggleGroup
+                        type="single"
+                        value={previewData.listSortBy || "value"}
+                        onValueChange={(v) => {
+                          if (v)
+                            setPreviewData((prev) => ({
+                              ...prev,
+                              listSortBy: v as "value" | "alphabetical",
+                            }));
+                        }}
+                        className="grid grid-cols-2 gap-2"
+                      >
+                        <ToggleGroupItem
+                          value="value"
+                          aria-label="Result"
+                          className="flex-1"
+                        >
+                          Result
+                        </ToggleGroupItem>
+                        <ToggleGroupItem
+                          value="alphabetical"
+                          aria-label="A to Z"
+                          className="flex-1"
+                        >
+                          A to Z
+                        </ToggleGroupItem>
+                      </ToggleGroup>
+                    </div>
+
+                    {/* Display */}
+                    <div className="space-y-2">
+                      <Label>Display</Label>
+                      <div className="flex items-center gap-2">
+                        <Select
+                          value={
+                            previewData.maxListItems === undefined ||
+                            previewData.maxListItems === null
+                              ? "all"
+                              : previewData.listDisplayDirection || "top"
+                          }
+                          onValueChange={(v) => {
+                            if (v === "all") {
+                              setPreviewData((prev) => ({
+                                ...prev,
+                                maxListItems: undefined,
+                                listDisplayDirection:
+                                  prev.listDisplayDirection || "top",
+                              }));
+                            } else {
+                              setPreviewData((prev) => ({
+                                ...prev,
+                                listDisplayDirection: v as "top" | "bottom",
+                                maxListItems: prev.maxListItems ?? 10,
+                              }));
+                            }
+                          }}
+                        >
+                          <SelectTrigger className="h-9 text-sm w-24">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent className="bg-popover border border-border shadow-lg">
+                            <SelectItem value="top">Top</SelectItem>
+                            <SelectItem value="bottom">Bottom</SelectItem>
+                            <SelectItem value="all">All</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        {previewData.maxListItems !== undefined &&
+                          previewData.maxListItems !== null && (
+                            <>
+                              <Input
+                                type="number"
+                                value={previewData.maxListItems}
+                                onChange={(e) => {
+                                  const val = Math.max(
+                                    1,
+                                    Math.min(
+                                      100,
+                                      parseInt(e.target.value) || 10
+                                    )
+                                  );
+                                  setPreviewData((prev) => ({
+                                    ...prev,
+                                    maxListItems: val,
+                                  }));
+                                }}
+                                min={1}
+                                max={100}
+                                className="w-20 h-9"
+                              />
+                              <span className="text-sm text-muted-foreground">
+                                {previewData.listDimensionType === "accounts"
+                                  ? "accounts"
+                                  : previewData.listDimensionType ===
+                                    "subsidiaries"
+                                  ? "subsidiaries"
+                                  : previewData.listDimensionType ===
+                                    "locations"
+                                  ? "locations"
+                                  : previewData.listDimensionType ===
+                                    "departments"
+                                  ? "departments"
+                                  : "classes"}
+                              </span>
+                            </>
+                          )}
+                      </div>
                     </div>
 
                     <div className="flex items-center justify-between">
@@ -1915,31 +2385,6 @@ export default function RevenueAnalysisBlockComponent({
                           }))
                         }
                       />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Compare With</Label>
-                      <Select
-                        value={previewData.listComparisonPeriodKey || "none"}
-                        onValueChange={(value) =>
-                          setPreviewData((prev) => ({
-                            ...prev,
-                            listComparisonPeriodKey:
-                              value === "none" ? null : value,
-                          }))
-                        }
-                      >
-                        <SelectTrigger className="h-9 text-sm">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="bg-popover border border-border shadow-lg">
-                          {listComparisonOptions.map((option) => (
-                            <SelectItem key={option.value} value={option.value}>
-                              {option.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
                     </div>
                   </TabsContent>
                 </div>
@@ -2036,6 +2481,13 @@ export default function RevenueAnalysisBlockComponent({
             previewData.comparisonPeriodKey ||
             null
           }
+          listAggregationMode={previewData.listAggregationMode}
+          listPeriodKey={previewData.listPeriodKey}
+          listDimensionType={previewData.listDimensionType}
+          listAccountClassification={previewData.listAccountClassification}
+          listDisplayDirection={previewData.listDisplayDirection}
+          listSortBy={previewData.listSortBy}
+          listComparisonPeriodKey={previewData.listComparisonPeriodKey || null}
           chartConfig={{
             title: previewData.chartTitle,
             type:
@@ -2051,7 +2503,10 @@ export default function RevenueAnalysisBlockComponent({
             title: previewData.listTitle,
             maxItems: previewData.maxListItems,
             highlightFirst: previewData.listHighlightFirst !== false,
-            sortBy: previewData.listSortBy || "value",
+            sortBy: (previewData.listSortBy === "alphabetical" ||
+            (previewData.listSortBy as any) === "name"
+              ? "alphabetical"
+              : "value") as "value" | "alphabetical",
           }}
           canEdit={canEdit}
           loggedIn={loggedIn}
