@@ -19,6 +19,8 @@ import {
   getAccountClassificationOptions,
   classifyAccountEntry,
   sectionMap,
+  getCurrentQuarterToDate,
+  getCurrentYearToDate,
 } from "../../utils/topAccountsUtils";
 
 type Props = {
@@ -116,6 +118,21 @@ export default function TopAccountsBlockComponent({
   }, [financialData]);
 
   const currentPeriod = React.useMemo(() => {
+    // Auto-calculate base period for quarter/year modes if not set
+    if (aggregationMode === "quarter" && !originalPeriod) {
+      const currentQuarter = getCurrentQuarterToDate();
+      return periodKeys.includes(currentQuarter)
+        ? currentQuarter
+        : periodKeys.at(-1) || currentQuarter;
+    }
+    if (aggregationMode === "year" && !originalPeriod) {
+      const currentYear = getCurrentYearToDate();
+      return periodKeys.includes(currentYear)
+        ? currentYear
+        : periodKeys.at(-1) || currentYear;
+    }
+
+    // For month mode or if period is already set, use existing logic
     const basePeriod = originalPeriod || basePeriodKeys.at(-1);
     return (
       convertPeriodToAggregatedFormat(basePeriod, aggregationMode) ||
@@ -150,7 +167,11 @@ export default function TopAccountsBlockComponent({
     // Filter entries by classification codes
     const filtered: Record<string, any[]> = {};
     Object.keys(aggregatedFinancialData).forEach((periodKey) => {
-      const periodEntries = aggregatedFinancialData[periodKey] || [];
+      const periodEntries = aggregatedFinancialData[periodKey];
+      // Ensure periodEntries is an array before filtering
+      if (!Array.isArray(periodEntries)) {
+        return; // Skip if not an array
+      }
       const filteredEntries = periodEntries.filter((entry) => {
         const classCode = classifyAccountEntry(entry);
         return classCode && selectedOption.codes.includes(classCode);

@@ -56,6 +56,8 @@ interface ReportHeaderProps {
   reportId?: string;
   // Callback to refresh parent data when public status changes
   onRefreshData?: () => void;
+  // Unsaved changes indicator
+  hasUnsavedChanges?: boolean;
 }
 
 interface InvitedUser {
@@ -79,6 +81,7 @@ export default function ReportHeader({
   publicKey,
   reportId,
   onRefreshData,
+  hasUnsavedChanges = false,
 }: ReportHeaderProps) {
   // Get filter data from context (only need isFilterActive for potential future use)
   const { isFilterActive } = useFinanceData();
@@ -584,7 +587,11 @@ export default function ReportHeader({
               variant="outline"
               size="lg"
               disabled={isSaving || isGenerating}
-              className="bg-card hover:bg-accent text-card-foreground hover:text-accent-foreground border-border"
+              className={
+                hasUnsavedChanges
+                  ? "border-amber-300 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300"
+                  : "bg-card hover:bg-accent text-card-foreground hover:text-accent-foreground border-border"
+              }
             >
               {isSaving ? (
                 <>
@@ -594,7 +601,7 @@ export default function ReportHeader({
               ) : (
                 <>
                   <Save className="w-4 h-4" />
-                  Save Report
+                  Save Report{hasUnsavedChanges ? " *" : ""}
                 </>
               )}
             </Button>

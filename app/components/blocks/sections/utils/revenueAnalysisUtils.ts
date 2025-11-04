@@ -1,6 +1,8 @@
 import {
   calculateTotalIncomeBalance,
   getAllIncomeEntries,
+  getExpenseEntries,
+  calculateTotalExpenseBalance,
 } from "@/app/dashboard/utils/cashFlowUtils";
 import { formatCurrency } from "@/lib/utils";
 
@@ -13,7 +15,7 @@ export interface KPIConfig {
 export interface ChartDataPoint {
   month: string;
   revenue: number;
-  budget?: number;
+  expense?: number;
   date?: string; // Full date key like "february-2025"
 }
 
@@ -26,12 +28,12 @@ export interface RevenueMixItem {
   percent?: number;
 }
 
-export interface RevenueMixItemWithBudget {
+export interface RevenueMixItemWithExpense {
   name: string;
   actual: number;
-  budget: number;
+  expense: number;
   actualPercent: number;
-  budgetPercent: number;
+  expensePercent: number;
 }
 
 interface IncomeEntry {
@@ -125,6 +127,7 @@ export function formatValue(
 /**
  * Process raw financial data into chart format (last 6 months vs budget)
  * Can optionally filter by dimension type and value
+ * Can optionally use dateRange instead of monthsToShow
  */
 export function processChartData(
   rawData: {
@@ -133,7 +136,8 @@ export function processChartData(
   },
   monthsToShow: number = 6,
   dimensionType?: DimensionType | null,
-  dimensionValue?: string | null
+  dimensionValue?: string | null,
+  dateRange?: { startMonth?: string; endMonth?: string } | null
 ): ChartDataPoint[] {
   if (!rawData.periodData) {
     return [];
@@ -174,8 +178,35 @@ export function processChartData(
     .filter((item) => item.monthIndex !== -1 && !isNaN(item.year))
     .sort((a, b) => a.date.getTime() - b.date.getTime());
 
-  // Get last N months
-  const lastPeriods = periods.slice(-monthsToShow);
+  // Filter by date range if provided, otherwise use last N months
+  let filteredPeriods;
+  if (dateRange?.startMonth && dateRange?.endMonth) {
+    // Parse start and end dates
+    const parseMonthYear = (monthYear: string) => {
+      const [month, year] = monthYear.split("-");
+      const monthIndex = monthNames.indexOf(month.toLowerCase());
+      if (monthIndex === -1 || isNaN(parseInt(year))) return null;
+      return new Date(parseInt(year), monthIndex);
+    };
+
+    const startDate = parseMonthYear(dateRange.startMonth);
+    const endDate = parseMonthYear(dateRange.endMonth);
+
+    if (startDate && endDate) {
+      filteredPeriods = periods.filter((period) => {
+        const periodDate = period.date;
+        return periodDate >= startDate && periodDate <= endDate;
+      });
+    } else {
+      // Fallback to last N months if date parsing fails
+      filteredPeriods = periods.slice(-monthsToShow);
+    }
+  } else {
+    // Get last N months
+    filteredPeriods = periods.slice(-monthsToShow);
+  }
+
+  const lastPeriods = filteredPeriods;
 
   // Process each period into chart data
   const chartData: ChartDataPoint[] = lastPeriods.map(
@@ -212,45 +243,9 @@ export function processChartData(
       const incomeEntries = getAllIncomeEntries(periodData);
       const revenue = Math.abs(calculateTotalIncomeBalance(incomeEntries));
 
-      // Budget calculation - for now, use 110% of previous period as budget
-      // In a real implementation, this would come from budget data
-      const prevPeriodIndex = periods.findIndex((p) => p.key === key) - 1;
-      let budget: number | undefined;
-      if (prevPeriodIndex >= 0) {
-        const prevPeriodKey = periods[prevPeriodIndex].key;
-        let prevPeriodData = rawData.periodData![prevPeriodKey] || [];
-
-        // Apply same dimension filter to previous period
-        if (dimensionType && dimensionValue) {
-          const filterField = dimensionFieldMapping[
-            dimensionType
-          ] as keyof IncomeEntry;
-          prevPeriodData = prevPeriodData.filter((entry) => {
-            const entryValue = entry[filterField] as string | undefined;
-
-            if (
-              dimensionValue === "-No Class-" ||
-              dimensionValue === "-No Department-" ||
-              dimensionValue === "-No Location-"
-            ) {
-              return (
-                entryValue === null ||
-                entryValue === undefined ||
-                entryValue === "" ||
-                !(filterField in entry)
-              );
-            }
-
-            return entryValue === dimensionValue;
-          });
-        }
-
-        const prevIncomeEntries = getAllIncomeEntries(prevPeriodData);
-        const prevRevenue = Math.abs(
-          calculateTotalIncomeBalance(prevIncomeEntries)
-        );
-        budget = prevRevenue * 1.1; // 10% increase target
-      }
+      // Expense calculation - get expense entries and calculate total
+      const expenseEntries = getExpenseEntries(periodData);
+      const expense = Math.abs(calculateTotalExpenseBalance(expenseEntries));
 
       // Format month display (e.g., "Feb 25")
       const monthAbbr =
@@ -261,7 +256,7 @@ export function processChartData(
       return {
         month: `${monthAbbr} ${yearShort}`,
         revenue,
-        budget,
+        expense,
         date: key,
       };
     }
@@ -732,10 +727,10 @@ export function processRevenueMixAcrossPeriods(
 }
 
 /**
- * Aggregate revenue mix across last N months computing both actual and budget.
- * Budget for period i is approximated as previous period's group total * 1.1.
+ * Aggregate revenue mix across last N months computing both actual revenue and expense.
+ * Expenses are calculated from actual financial data.
  */
-export function processRevenueMixAcrossPeriodsWithBudget(
+export function processRevenueMixAcrossPeriodsWithExpense(
   rawData: {
     financialData?: IncomeEntry[];
     periodData?: Record<string, IncomeEntry[]>;
@@ -746,8 +741,8 @@ export function processRevenueMixAcrossPeriodsWithBudget(
   dimensionValue?: string | null,
   availableValues: string[] = [],
   topN: number = 10,
-  rankingMode: "revenue" | "budget" | "both" = "revenue"
-): RevenueMixItemWithBudget[] {
+  rankingMode: "revenue" | "expense" | "both" = "revenue"
+): RevenueMixItemWithExpense[] {
   if (!rawData.periodData && !rawData.financialData) {
     return [];
   }
@@ -764,13 +759,13 @@ export function processRevenueMixAcrossPeriodsWithBudget(
     : ("account_name" as keyof IncomeEntry);
 
   const actualTotals = new Map<string, number>();
-  const budgetTotals = new Map<string, number>();
+  const expenseTotals = new Map<string, number>();
 
   // Initialize zeros for dimension values
   if (groupingByDimension) {
     for (const v of availableValues) {
       actualTotals.set(v, 0);
-      budgetTotals.set(v, 0);
+      expenseTotals.set(v, 0);
     }
   }
 
@@ -779,10 +774,7 @@ export function processRevenueMixAcrossPeriodsWithBudget(
     val === "-No Department-" ||
     val === "-No Location-";
 
-  // Keep track of previous period group totals to build budget
-  let prevGroupTotals = new Map<string, number>();
-
-  periodKeys.forEach((key, idx) => {
+  periodKeys.forEach((key) => {
     let entries = (rawData.periodData?.[key] || []) as IncomeEntry[];
 
     if (dimensionType && dimensionValue) {
@@ -803,8 +795,8 @@ export function processRevenueMixAcrossPeriodsWithBudget(
       });
     }
 
-    // Compute this period's group totals (actual)
-    const thisGroupTotals = new Map<string, number>();
+    // Compute revenue totals by group
+    const revenueGroupTotals = new Map<string, number>();
     for (const entry of getAllIncomeEntries(entries)) {
       let keyName =
         (entry[groupByField] as string | undefined) ||
@@ -832,72 +824,88 @@ export function processRevenueMixAcrossPeriodsWithBudget(
       }
 
       const amount = Math.abs(parseFloat(entry.balance?.toString() || "0"));
-      thisGroupTotals.set(
+      revenueGroupTotals.set(
         keyName,
-        (thisGroupTotals.get(keyName) || 0) + amount
+        (revenueGroupTotals.get(keyName) || 0) + amount
       );
     }
 
-    // Apply to cumulative actual totals (include zeros for missing keys when groupingByDimension)
-    const names = new Set<string>([
-      ...thisGroupTotals.keys(),
-      ...(groupingByDimension ? availableValues : []),
-    ]);
-    names.forEach((name) => {
-      actualTotals.set(
-        name,
-        (actualTotals.get(name) || 0) + (thisGroupTotals.get(name) || 0)
-      );
-    });
+    // Compute expense totals by group
+    const expenseGroupTotals = new Map<string, number>();
+    for (const entry of getExpenseEntries(entries)) {
+      let keyName =
+        (entry[groupByField] as string | undefined) ||
+        entry.account_name ||
+        entry.name ||
+        "Unknown";
 
-    // Build budget using previous period totals * 1.1
-    if (idx > 0) {
-      const allNames = new Set<string>([
-        ...prevGroupTotals.keys(),
-        ...thisGroupTotals.keys(),
-        ...(groupingByDimension ? availableValues : []),
-      ]);
-      allNames.forEach((name) => {
-        const prevVal = prevGroupTotals.get(name) || 0;
-        const budgetAdd = prevVal * 1.1;
-        budgetTotals.set(name, (budgetTotals.get(name) || 0) + budgetAdd);
-      });
-    } else {
-      // first period, no prior budget contribution
-      if (groupingByDimension) {
-        for (const name of availableValues) {
-          budgetTotals.set(name, (budgetTotals.get(name) || 0) + 0);
+      if (groupingByDimension && !entry[groupByField]) {
+        if (
+          dimensionType === "classes" &&
+          availableValues.includes("-No Class-")
+        ) {
+          keyName = "-No Class-";
+        } else if (
+          dimensionType === "departments" &&
+          availableValues.includes("-No Department-")
+        ) {
+          keyName = "-No Department-";
+        } else if (
+          dimensionType === "locations" &&
+          availableValues.includes("-No Location-")
+        ) {
+          keyName = "-No Location-";
         }
       }
+
+      const amount = Math.abs(parseFloat(entry.balance?.toString() || "0"));
+      expenseGroupTotals.set(
+        keyName,
+        (expenseGroupTotals.get(keyName) || 0) + amount
+      );
     }
 
-    // Set prev for next iteration
-    prevGroupTotals = thisGroupTotals;
+    // Apply to cumulative totals (include zeros for missing keys when groupingByDimension)
+    const allNames = new Set<string>([
+      ...revenueGroupTotals.keys(),
+      ...expenseGroupTotals.keys(),
+      ...(groupingByDimension ? availableValues : []),
+    ]);
+    allNames.forEach((name) => {
+      actualTotals.set(
+        name,
+        (actualTotals.get(name) || 0) + (revenueGroupTotals.get(name) || 0)
+      );
+      expenseTotals.set(
+        name,
+        (expenseTotals.get(name) || 0) + (expenseGroupTotals.get(name) || 0)
+      );
+    });
   });
 
   const overallActual = Array.from(actualTotals.values()).reduce(
     (s, v) => s + v,
     0
   );
-  const overallBudget = Array.from(budgetTotals.values()).reduce(
+  const overallExpense = Array.from(expenseTotals.values()).reduce(
     (s, v) => s + v,
     0
   );
 
-  let items: RevenueMixItemWithBudget[] = [];
+  let items: RevenueMixItemWithExpense[] = [];
   const namesAll = new Set<string>([
     ...actualTotals.keys(),
-    ...budgetTotals.keys(),
+    ...expenseTotals.keys(),
     ...(groupingByDimension ? availableValues : []),
   ]);
   namesAll.forEach((name) => {
     const actual = Math.abs(actualTotals.get(name) || 0);
-    const budget = Math.abs(budgetTotals.get(name) || 0);
+    const expense = Math.abs(expenseTotals.get(name) || 0);
     const actualPercent =
       overallActual > 0 ? (actual / overallActual) * 100 : 0;
-    const budgetPercent =
-      overallBudget > 0 ? (budget / overallBudget) * 100 : 0;
-    items.push({ name, actual, budget, actualPercent, budgetPercent });
+    const expensePercent =
+      overallExpense > 0 ? (expense / overallExpense) * 100 : 0;
+    items.push({ name, actual, expense, actualPercent, expensePercent });
   });
 
   // Ranking
@@ -905,15 +913,15 @@ export function processRevenueMixAcrossPeriodsWithBudget(
     const aRank =
       rankingMode === "revenue"
         ? a.actual
-        : rankingMode === "budget"
-        ? a.budget
-        : (a.actual + a.budget) / 2;
+        : rankingMode === "expense"
+        ? a.expense
+        : (a.actual + a.expense) / 2;
     const bRank =
       rankingMode === "revenue"
         ? b.actual
-        : rankingMode === "budget"
-        ? b.budget
-        : (b.actual + b.budget) / 2;
+        : rankingMode === "expense"
+        ? b.expense
+        : (b.actual + b.expense) / 2;
     return bRank - aRank;
   });
 
@@ -921,7 +929,7 @@ export function processRevenueMixAcrossPeriodsWithBudget(
 }
 
 /**
- * Compute YTD totals (calendar year) for Actual, Budget (heuristic), and Last Year Actual.
+ * Compute YTD totals (calendar year) for Actual Revenue, Actual Expense, and Last Year Actual.
  * Respects optional dimension filter (dimensionType + dimensionValue).
  */
 export function computeYTDTotals(
@@ -932,14 +940,14 @@ export function computeYTDTotals(
   dimensionValue?: string | null
 ): {
   ytdActual: number;
-  ytdBudget: number;
+  ytdExpense: number;
   ytdLastYear: number;
   currentYear: number;
 } {
   if (!rawData.periodData) {
     return {
       ytdActual: 0,
-      ytdBudget: 0,
+      ytdExpense: 0,
       ytdLastYear: 0,
       currentYear: new Date().getFullYear(),
     };
@@ -983,7 +991,7 @@ export function computeYTDTotals(
   if (periods.length === 0) {
     return {
       ytdActual: 0,
-      ytdBudget: 0,
+      ytdExpense: 0,
       ytdLastYear: 0,
       currentYear: new Date().getFullYear(),
     };
@@ -1014,34 +1022,28 @@ export function computeYTDTotals(
     });
   };
 
-  // Compute YTD Actual (current year Jan..latest month)
+  // Compute YTD Actual Revenue and Expense (current year Jan..latest month)
   let ytdActual = 0;
-  let ytdBudget = 0;
+  let ytdExpense = 0;
   let ytdLastYear = 0;
-
-  // For budget heuristic we need previous period totals as we iterate
-  let prevTotalForBudget: number | undefined = undefined;
 
   periods.forEach((p) => {
     const entries = applyDimensionFilter(rawData.periodData![p.key] || []);
     const incomeEntries = getAllIncomeEntries(entries);
+    const expenseEntries = getExpenseEntries(entries);
     const actual = Math.abs(calculateTotalIncomeBalance(incomeEntries));
+    const expense = Math.abs(calculateTotalExpenseBalance(expenseEntries));
 
     if (p.year === currentYear && p.monthIndex <= latestMonthIndex) {
       ytdActual += actual;
-      const budgetToAdd =
-        prevTotalForBudget !== undefined ? prevTotalForBudget * 1.1 : 0;
-      ytdBudget += budgetToAdd;
+      ytdExpense += expense;
     }
     if (p.year === lastYear && p.monthIndex <= latestMonthIndex) {
       ytdLastYear += actual;
     }
-
-    // Update previous period total for heuristic (independent of year window)
-    prevTotalForBudget = actual;
   });
 
-  return { ytdActual, ytdBudget, ytdLastYear, currentYear };
+  return { ytdActual, ytdExpense, ytdLastYear, currentYear };
 }
 
 /**

@@ -292,25 +292,25 @@ export default function SaveReportDialog({
       });
 
       if (savedReport) {
-        // Show success message
+        // Show success message only for new reports (not updates)
         setError(null);
-        // Add success message div
-        const successDiv = document.createElement("div");
-        successDiv.className =
-          "flex items-center gap-2 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md";
-        successDiv.innerHTML = `
-          <svg class="w-4 h-4 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-          </svg>
-          <p class="text-sm text-green-600 dark:text-green-400">Report ${
-            isUpdating ? "updated" : "saved"
-          } successfully! Redirecting...</p>
-        `;
-        const errorElement = document.querySelector('[role="alert"]');
-        if (errorElement) {
-          errorElement.replaceWith(successDiv);
-        } else {
-          document.querySelector(".space-y-6")?.prepend(successDiv);
+        if (!isUpdating) {
+          // Add success message div only for new reports
+          const successDiv = document.createElement("div");
+          successDiv.className =
+            "flex items-center gap-2 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md";
+          successDiv.innerHTML = `
+            <svg class="w-4 h-4 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <p class="text-sm text-green-600 dark:text-green-400">Report saved successfully! Redirecting...</p>
+          `;
+          const errorElement = document.querySelector('[role="alert"]');
+          if (errorElement) {
+            errorElement.replaceWith(successDiv);
+          } else {
+            document.querySelector(".space-y-6")?.prepend(successDiv);
+          }
         }
 
         // Ensure the saved report has the latest blocks
@@ -319,7 +319,10 @@ export default function SaveReportDialog({
           blocks: processedBlocks,
         };
 
-        // Brief delay to show success message before closing
+        // For updates, close immediately without showing redirect message
+        // For new reports, show success message briefly before closing
+        const delay = isUpdating ? 0 : 500;
+
         setTimeout(() => {
           // Dispatch custom event to notify that save dialog closed successfully
           const saveSuccessEvent = new CustomEvent("saveDialogClosed", {
@@ -333,7 +336,7 @@ export default function SaveReportDialog({
 
           onSaveSuccess(savedReport!);
           handleClose();
-        }, 500);
+        }, delay);
       } else {
         setError(
           isUpdating ? "Failed to update report" : "Failed to save report"

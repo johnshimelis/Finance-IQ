@@ -31,8 +31,9 @@ import {
   processKPIData,
   processChartData,
   processRevenueMix,
+  processExpenseMix,
   processRevenueMixAcrossPeriods,
-  processRevenueMixAcrossPeriodsWithBudget,
+  processRevenueMixAcrossPeriodsWithExpense,
   DimensionType,
   formatValue,
   formatCurrencyValue,
@@ -42,8 +43,18 @@ import {
   getFriendlyComparisonOptions,
   parsePeriodKey,
   formatPeriodKey,
+  aggregateFinancialData,
+  classifyAccountEntry,
+  getAccountClassificationOptions,
+  convertPeriodToAggregatedFormat,
+  parseComparisonPeriod,
+  getAggregatedPeriodKeys,
 } from "@/app/finance-report/utils/topAccountsUtils";
-import { getAllIncomeEntries } from "@/app/dashboard/utils/cashFlowUtils";
+import {
+  getAllIncomeEntries,
+  getExpenseEntries,
+  calculateTotalExpenseBalance,
+} from "@/app/dashboard/utils/cashFlowUtils";
 
 interface RevenueAnalysisSectionProps {
   // Title configuration
@@ -73,7 +84,7 @@ interface RevenueAnalysisSectionProps {
     items?: RevenueMixItem[];
     maxItems?: number;
     highlightFirst?: boolean;
-    sortBy?: "value" | "name";
+    sortBy?: "value" | "name" | "alphabetical";
     formatValue?: (value: number) => string;
   };
 
@@ -100,15 +111,32 @@ interface RevenueAnalysisSectionProps {
 
   // Period window configuration
   monthsToShow?: number;
+  // Date range configuration (overrides monthsToShow if provided)
+  dateRange?: { startMonth?: string; endMonth?: string } | null;
 
   // Optional override for list view mode
-  listViewMode?: "revenue" | "budget" | "both";
+  listViewMode?: "revenue" | "expense" | "both";
   // Optional override for chart view mode
-  chartViewMode?: "revenue" | "budget" | "both";
+  chartViewMode?: "revenue" | "expense" | "both";
   // Layout orientation
   layoutOrientation?: "horizontal" | "vertical";
   // Comparison period key
   comparisonPeriodKey?: string | null;
+  // List configuration
+  listAggregationMode?: "month" | "quarter" | "year";
+  listPeriodKey?: string;
+  listDimensionType?:
+    | "accounts"
+    | "subsidiaries"
+    | "locations"
+    | "departments"
+    | "classes";
+  listAccountClassification?: string;
+  listDisplayDirection?: "top" | "bottom" | "all";
+  // Update sortBy type
+  listSortBy?: "value" | "alphabetical";
+  // List comparison period key
+  listComparisonPeriodKey?: string | null;
 }
 
 export default function RevenueAnalysisSection({
@@ -124,10 +152,18 @@ export default function RevenueAnalysisSection({
   loggedIn,
   onContentChange,
   monthsToShow = 6,
+  dateRange,
   listViewMode,
   chartViewMode,
   layoutOrientation = "horizontal",
   comparisonPeriodKey,
+  listAggregationMode,
+  listPeriodKey,
+  listDimensionType,
+  listAccountClassification,
+  listDisplayDirection,
+  listSortBy,
+  listComparisonPeriodKey,
 }: RevenueAnalysisSectionProps) {
   // Normalize monthsToShow to a safe window size (3–12)
   const windowSize = useMemo(() => {
@@ -135,8 +171,8 @@ export default function RevenueAnalysisSection({
     if (!Number.isFinite(n)) return 6;
     return Math.min(12, Math.max(3, n));
   }, [monthsToShow]);
-  // State for switching between revenue and budget view
-  const [chartView, setChartView] = useState<"revenue" | "budget" | "both">(
+  // State for switching between revenue and expense view
+  const [chartView, setChartView] = useState<"revenue" | "expense" | "both">(
     "both"
   );
 
@@ -284,7 +320,8 @@ export default function RevenueAnalysisSection({
         rawData,
         windowSize,
         dimensionType,
-        selectedDimensionValue !== "all" ? selectedDimensionValue : null
+        selectedDimensionValue !== "all" ? selectedDimensionValue : null,
+        dateRange
       );
     }
 
@@ -295,13 +332,14 @@ export default function RevenueAnalysisSection({
     dimensionType,
     selectedDimensionValue,
     windowSize,
+    dateRange,
   ]);
 
   // Process KPIs for top row based on current view and months shown in chart
   const processedKpis = useMemo(() => {
     if (providedKpis && providedKpis.length > 0) return providedKpis;
 
-    const view: "revenue" | "budget" | "both" = (listViewMode ||
+    const view: "revenue" | "expense" | "both" = (listViewMode ||
       chartView) as any;
     const data = processedChartData || [];
     if (!data || data.length === 0) return [];
@@ -309,11 +347,11 @@ export default function RevenueAnalysisSection({
     const sum = (arr: number[]) =>
       arr.reduce((s, v) => s + (Number.isFinite(v) ? v : 0), 0);
     const totalRevenue = sum(data.map((d) => d.revenue || 0));
-    const totalBudget = sum(data.map((d) => d.budget || 0));
+    const totalExpense = sum(data.map((d) => d.expense || 0));
     const last = data[data.length - 1];
     const lastMonthLabel = last?.month || "";
     const lastRevenue = last?.revenue || 0;
-    const lastBudget = last?.budget || 0;
+    const lastExpense = last?.expense || 0;
 
     if (view === "revenue") {
       return [
@@ -323,8 +361,8 @@ export default function RevenueAnalysisSection({
           format: "currency" as const,
         },
         {
-          label: "TARGET",
-          value: formatCurrency(totalBudget),
+          label: "TOTAL EXPENSE",
+          value: formatCurrency(totalExpense),
           format: "currency" as const,
         },
         {
@@ -335,21 +373,21 @@ export default function RevenueAnalysisSection({
       ];
     }
 
-    if (view === "budget") {
+    if (view === "expense") {
       return [
         {
-          label: "TOTAL BUDGET",
-          value: formatCurrency(totalBudget),
+          label: "TOTAL EXPENSE",
+          value: formatCurrency(totalExpense),
           format: "currency" as const,
         },
         {
-          label: "TARGET",
-          value: formatCurrency(totalBudget),
+          label: "TOTAL REVENUE",
+          value: formatCurrency(totalRevenue),
           format: "currency" as const,
         },
         {
           label: `LAST MONTH (${lastMonthLabel})`,
-          value: formatCurrency(lastBudget),
+          value: formatCurrency(lastExpense),
           format: "currency" as const,
         },
       ];
@@ -359,20 +397,20 @@ export default function RevenueAnalysisSection({
       {
         label: "TOTAL",
         value: `${formatCurrency(totalRevenue)} • ${formatCurrency(
-          totalBudget
+          totalExpense
         )}`,
         format: "currency" as const,
       },
       {
-        label: "TARGET",
-        value: `${formatCurrency(totalBudget)} • ${formatCurrency(
-          totalBudget
-        )}`,
+        label: "NET",
+        value: formatCurrency(totalRevenue - totalExpense),
         format: "currency" as const,
       },
       {
         label: `LAST MONTH (${lastMonthLabel})`,
-        value: `${formatCurrency(lastRevenue)} • ${formatCurrency(lastBudget)}`,
+        value: `${formatCurrency(lastRevenue)} • ${formatCurrency(
+          lastExpense
+        )}`,
         format: "currency" as const,
       },
     ];
@@ -454,10 +492,242 @@ export default function RevenueAnalysisSection({
 
   // Build delta map for comparison
   const deltaMap = useMemo(() => {
-    if (!resolvedComparisonPeriod || !rawData?.periodData) {
+    // Check if new list configuration is active
+    const isNewListConfigActive =
+      rawData &&
+      (listAggregationMode ||
+        listPeriodKey ||
+        listDimensionType ||
+        listAccountClassification);
+
+    // Determine which comparison period to use
+    let comparisonPeriodToUse: string | null = null;
+
+    if (isNewListConfigActive && listComparisonPeriodKey) {
+      // Use list comparison period when new config is active
+      if (listComparisonPeriodKey === "none" || !listComparisonPeriodKey) {
+        return new Map<string, number>();
+      }
+      comparisonPeriodToUse = listComparisonPeriodKey;
+    } else if (resolvedComparisonPeriod) {
+      // Fall back to chart comparison period for backward compatibility
+      comparisonPeriodToUse = resolvedComparisonPeriod;
+    } else {
       return new Map<string, number>();
     }
 
+    if (!rawData?.periodData || !comparisonPeriodToUse) {
+      return new Map<string, number>();
+    }
+
+    // If using new list config, use single-period comparison (like TopAccounts)
+    if (isNewListConfigActive) {
+      // Get period data and aggregate/filter same as main list
+      const periodData = rawData.periodData || {};
+
+      // Aggregate financial data if aggregation mode is provided and not "month"
+      let aggregatedData = periodData;
+      if (listAggregationMode && listAggregationMode !== "month") {
+        aggregatedData = aggregateFinancialData(
+          periodData,
+          listAggregationMode
+        );
+      }
+
+      // Filter by account classification if provided (same as main list)
+      let filteredData = aggregatedData;
+      if (listAccountClassification && aggregatedData) {
+        const effectiveView: "revenue" | "expense" =
+          listViewMode === "revenue"
+            ? "revenue"
+            : listViewMode === "expense"
+            ? "expense"
+            : "revenue";
+
+        const blockType =
+          effectiveView === "revenue"
+            ? "topRevenueAccounts"
+            : "topExpenseAccounts";
+
+        const classificationOptions =
+          getAccountClassificationOptions(blockType);
+        const selectedOption = classificationOptions.find(
+          (opt) => opt.value === listAccountClassification
+        );
+
+        if (selectedOption) {
+          const filtered: Record<string, any[]> = {};
+          Object.keys(aggregatedData).forEach((periodKey) => {
+            const periodEntries = aggregatedData[periodKey];
+            // Ensure periodEntries is an array before filtering
+            if (!Array.isArray(periodEntries)) {
+              return; // Skip if not an array
+            }
+            const filteredEntries = periodEntries.filter((entry) => {
+              const classCode = classifyAccountEntry(entry);
+              return classCode && selectedOption.codes.includes(classCode);
+            });
+            if (filteredEntries.length > 0) {
+              filtered[periodKey] = filteredEntries;
+            }
+          });
+          filteredData = filtered;
+        }
+      }
+
+      // Convert comparison period to aggregated format (matching TopAccounts logic)
+      // listComparisonPeriodKey is already parsed (month format like "january-2024") when saved
+      // We need to convert it to aggregated format if needed, just like TopAccounts does
+      let comparisonPeriod: string | null = null;
+
+      if (comparisonPeriodToUse) {
+        // Check if it's a friendly option (shouldn't happen since it's parsed before saving, but handle it)
+        const isFriendlyOption =
+          comparisonPeriodToUse === "last-month" ||
+          comparisonPeriodToUse === "same-month-last-year" ||
+          comparisonPeriodToUse === "last-quarter" ||
+          comparisonPeriodToUse === "same-quarter-last-year" ||
+          comparisonPeriodToUse === "ytd-vs-last-year-ytd";
+
+        if (isFriendlyOption) {
+          // Parse friendly option (shouldn't normally happen, but handle it)
+          const currentPeriod = listPeriodKey || rawData.currentPeriod;
+          if (currentPeriod) {
+            const basePeriodKeys = Object.keys(periodData)
+              .filter((k) => /-\d{4}$/.test(k))
+              .sort((a, b) => {
+                const months = [
+                  "january",
+                  "february",
+                  "march",
+                  "april",
+                  "may",
+                  "june",
+                  "july",
+                  "august",
+                  "september",
+                  "october",
+                  "november",
+                  "december",
+                ];
+                const toDate = (key: string) => {
+                  const [m, y] = key.split("-");
+                  return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+                };
+                return toDate(a).getTime() - toDate(b).getTime();
+              });
+
+            const aggregatedPeriodKeys = getAggregatedPeriodKeys(
+              basePeriodKeys,
+              listAggregationMode || "month"
+            );
+
+            // Convert current period to aggregated format for parsing
+            let currentPeriodForParsing = currentPeriod;
+            if (listAggregationMode && listAggregationMode !== "month") {
+              const converted = convertPeriodToAggregatedFormat(
+                currentPeriod,
+                listAggregationMode
+              );
+              if (converted) {
+                currentPeriodForParsing = converted;
+              }
+            }
+
+            const parsed = parseComparisonPeriod(
+              comparisonPeriodToUse,
+              currentPeriodForParsing,
+              aggregatedPeriodKeys,
+              listAggregationMode || "month"
+            );
+
+            if (parsed) {
+              comparisonPeriod = parsed;
+            } else {
+              return new Map<string, number>();
+            }
+          } else {
+            return new Map<string, number>();
+          }
+        } else {
+          // It's already a period key (month format like "january-2024")
+          // Convert to aggregated format like TopAccounts does (line 146-149)
+          const converted = convertPeriodToAggregatedFormat(
+            comparisonPeriodToUse,
+            listAggregationMode || "month"
+          );
+          comparisonPeriod = converted || comparisonPeriodToUse;
+        }
+      }
+
+      if (!comparisonPeriod) {
+        return new Map<string, number>();
+      }
+
+      // Determine which processing function to use based on view mode
+      const effectiveView: "revenue" | "expense" | "both" =
+        listViewMode || chartView || "both";
+
+      const useRevenue =
+        effectiveView === "revenue" || effectiveView === "both";
+      const useExpense =
+        effectiveView === "expense" || effectiveView === "both";
+
+      // Get dimension type for processing
+      const dimensionTypeForProcessing = (listDimensionType ||
+        "accounts") as DimensionType;
+
+      // Process comparison data for single period (like TopAccounts)
+      const map = new Map<string, number>();
+
+      if (effectiveView === "both") {
+        // For "both" view, use revenue values for comparison (matches main list primary value)
+        if (filteredData) {
+          const revenueItems = processRevenueMix(
+            { periodData: filteredData, currentPeriod: comparisonPeriod },
+            undefined,
+            dimensionTypeForProcessing,
+            null
+          );
+          revenueItems.forEach((i) => {
+            const name = i.accountName || i.name;
+            if (name) {
+              map.set(name, i.value || 0);
+            }
+          });
+        }
+      } else if (useRevenue && filteredData) {
+        const revenueItems = processRevenueMix(
+          { periodData: filteredData, currentPeriod: comparisonPeriod },
+          undefined,
+          dimensionTypeForProcessing,
+          null
+        );
+        revenueItems.forEach((i) => {
+          const name = i.accountName || i.name;
+          if (name) {
+            map.set(name, i.value || 0);
+          }
+        });
+      } else if (useExpense && filteredData) {
+        const expenseItems = processExpenseMix(
+          { periodData: filteredData, currentPeriod: comparisonPeriod },
+          undefined,
+          dimensionTypeForProcessing,
+          null
+        );
+        expenseItems.forEach((i) => {
+          const name = i.accountName || i.name;
+          if (name) {
+            map.set(name, i.value || 0);
+          }
+        });
+      }
+
+      return map;
+    }
+
+    // Fallback to old logic for backward compatibility (chart comparison)
     // Get periods ending at comparison period
     const monthNames = [
       "january",
@@ -490,7 +760,7 @@ export default function RevenueAnalysisSection({
 
     // Find comparison period in the sorted list
     const comparisonPeriodIndex = allPeriods.findIndex(
-      (p) => p.key === resolvedComparisonPeriod
+      (p) => p.key === comparisonPeriodToUse
     );
     if (comparisonPeriodIndex === -1) {
       return new Map<string, number>();
@@ -508,7 +778,7 @@ export default function RevenueAnalysisSection({
       return new Map<string, number>();
     }
 
-    // Manually aggregate comparison data using same logic as processRevenueMixAcrossPeriodsWithBudget
+    // Manually aggregate comparison data using same logic as processRevenueMixAcrossPeriodsWithExpense
     // but for the comparison window
     const groupingByDimension =
       Boolean(dimensionType) && selectedDimensionValue === "all";
@@ -611,28 +881,243 @@ export default function RevenueAnalysisSection({
     availableDimensionValues,
     listViewMode,
     chartView,
+    // New list config props
+    listAggregationMode,
+    listPeriodKey,
+    listDimensionType,
+    listAccountClassification,
+    listComparisonPeriodKey,
   ]);
 
-  // Process revenue mix across last N months with percentages (Top 10)
+  // Process revenue mix using new list configuration props
   const processedRevenueMix = useMemo(() => {
+    // If pre-processed items are provided, use them (backward compatibility)
     if (providedListConfig?.items && providedListConfig.items.length > 0) {
-      // If items are provided and filtering is active, filter them
-      if (dimensionType && selectedDimensionValue !== "all") {
-        return providedListConfig.items.filter((item) => {
-          // This is a simplified filter - in reality we'd need to check the actual dimension field
-          return true; // Keep all for now since we don't have dimension info in pre-processed items
-        });
-      }
       return providedListConfig.items;
     }
 
+    // If new list configuration is provided, use it
+    if (
+      rawData &&
+      (listAggregationMode ||
+        listPeriodKey ||
+        listDimensionType ||
+        listAccountClassification)
+    ) {
+      // Get period data from rawData
+      const periodData = rawData.periodData || {};
+
+      // Aggregate financial data if aggregation mode is provided and not "month"
+      let aggregatedData = periodData;
+      if (listAggregationMode && listAggregationMode !== "month") {
+        aggregatedData = aggregateFinancialData(
+          periodData,
+          listAggregationMode
+        );
+      }
+
+      // Filter by account classification if provided
+      let filteredData = aggregatedData;
+      if (listAccountClassification && aggregatedData) {
+        const effectiveView: "revenue" | "expense" =
+          listViewMode === "revenue"
+            ? "revenue"
+            : listViewMode === "expense"
+            ? "expense"
+            : "revenue"; // Default to revenue
+
+        const blockType =
+          effectiveView === "revenue"
+            ? "topRevenueAccounts"
+            : "topExpenseAccounts";
+
+        const classificationOptions =
+          getAccountClassificationOptions(blockType);
+        const selectedOption = classificationOptions.find(
+          (opt) => opt.value === listAccountClassification
+        );
+
+        if (selectedOption) {
+          const filtered: Record<string, any[]> = {};
+          Object.keys(aggregatedData).forEach((periodKey) => {
+            const periodEntries = aggregatedData[periodKey];
+            // Ensure periodEntries is an array before filtering
+            if (!Array.isArray(periodEntries)) {
+              return; // Skip if not an array
+            }
+            const filteredEntries = periodEntries.filter((entry) => {
+              const classCode = classifyAccountEntry(entry);
+              return classCode && selectedOption.codes.includes(classCode);
+            });
+            if (filteredEntries.length > 0) {
+              filtered[periodKey] = filteredEntries;
+            }
+          });
+          filteredData = filtered;
+        }
+      }
+
+      // Determine current period to use
+      const currentPeriod = listPeriodKey || rawData.currentPeriod;
+      if (!currentPeriod) {
+        return [];
+      }
+
+      // Determine which processing function to use based on view mode
+      const effectiveView: "revenue" | "expense" | "both" =
+        listViewMode || chartView || "both";
+
+      const useRevenue =
+        effectiveView === "revenue" || effectiveView === "both";
+      const useExpense =
+        effectiveView === "expense" || effectiveView === "both";
+
+      // Get dimension type for processing
+      const dimensionTypeForProcessing = (listDimensionType ||
+        "accounts") as DimensionType;
+
+      // Process revenue items if needed
+      let revenueItems: any[] = [];
+      if (useRevenue && filteredData) {
+        revenueItems = processRevenueMix(
+          { periodData: filteredData, currentPeriod },
+          undefined, // Don't limit here, we'll handle sorting and limiting later
+          dimensionTypeForProcessing,
+          null // Always show all dimension values
+        );
+      }
+
+      // Process expense items if needed
+      let expenseItems: any[] = [];
+      if (useExpense && filteredData) {
+        expenseItems = processExpenseMix(
+          { periodData: filteredData, currentPeriod },
+          undefined, // Don't limit here
+          dimensionTypeForProcessing,
+          null // Always show all dimension values
+        );
+      }
+
+      // Build complete list for selected dimension, including zero-valued groups
+      const fieldMap: Record<string, string[]> = {
+        accounts: ["account_name", "name"],
+        subsidiaries: ["subsidiary_name"],
+        locations: ["location_name"],
+        departments: ["department_name"],
+        classes: ["class_name"],
+      };
+      const fields = fieldMap[dimensionTypeForProcessing] || fieldMap.accounts;
+      const pickName = (entry: any) => {
+        for (const f of fields) {
+          const v = entry?.[f];
+          if (typeof v === "string" && v.trim().length > 0) return v;
+        }
+        return undefined;
+      };
+
+      // Get all unique dimension values from ALL periods
+      const allDimensionValues = new Set<string>();
+      Object.values(aggregatedData || {}).forEach((periodData: any[]) => {
+        if (Array.isArray(periodData)) {
+          periodData.forEach((entry: any) => {
+            const name = pickName(entry);
+            if (name) allDimensionValues.add(name);
+          });
+        }
+      });
+      const allNames = Array.from(allDimensionValues);
+
+      // Build mix map from revenue items
+      const revenueMap = new Map<string, number>();
+      revenueItems.forEach((i) => {
+        const name = i.accountName || i.name;
+        if (name) revenueMap.set(name, i.value || 0);
+      });
+
+      // Build mix map from expense items
+      const expenseMap = new Map<string, number>();
+      expenseItems.forEach((i) => {
+        const name = i.accountName || i.name;
+        if (name) expenseMap.set(name, i.value || 0);
+      });
+
+      // Merge with zeros for missing groups
+      let merged: any[] = [];
+
+      if (effectiveView === "both") {
+        // For "both" view, combine revenue and expense
+        merged = allNames.map((name) => {
+          const revenue = revenueMap.get(name) || 0;
+          const expense = expenseMap.get(name) || 0;
+          const total = revenue + expense;
+          return {
+            id: name,
+            name,
+            value: revenue, // Primary value for display
+            percent: 0, // Will be calculated if needed
+            isNegative: false,
+            accountName: name,
+            _expense: expense,
+            _expensePercent: 0,
+          };
+        });
+      } else if (effectiveView === "revenue") {
+        merged = allNames.map((name) => {
+          const value = revenueMap.get(name) || 0;
+          return {
+            id: name,
+            name,
+            value,
+            percent: 0,
+            isNegative: false,
+            accountName: name,
+          };
+        });
+      } else if (effectiveView === "expense") {
+        merged = allNames.map((name) => {
+          const value = expenseMap.get(name) || 0;
+          return {
+            id: name,
+            name,
+            value,
+            percent: 0,
+            isNegative: false,
+            accountName: name,
+          };
+        });
+      }
+
+      // Sort based on sortBy setting
+      const sortBy = listSortBy || providedListConfig?.sortBy || "value";
+      if (sortBy === "value") {
+        merged = merged.sort((a, b) => b.value - a.value); // Descending by value
+      } else if (sortBy === "alphabetical") {
+        merged = merged.sort((a, b) => a.name.localeCompare(b.name)); // Alphabetical
+      }
+
+      // Apply direction (top or bottom) and limit
+      const displayDirection = listDisplayDirection || "top";
+      if (displayDirection === "bottom") {
+        merged = merged.reverse(); // Reverse to get bottom items
+      }
+
+      // Apply maxItems limit (only if not showing all)
+      const maxItems = providedListConfig?.maxItems;
+      const rawMaxItems = maxItems;
+      if (displayDirection !== "all" && rawMaxItems != null) {
+        merged = merged.slice(0, rawMaxItems);
+      }
+
+      return merged;
+    }
+
+    // Fallback to old behavior if new config not provided
     if (rawData) {
       const topN = 10;
-      // Decide rankingMode based on chart/list view
-      const effectiveView: "revenue" | "budget" | "both" =
+      const effectiveView: "revenue" | "expense" | "both" =
         listViewMode || chartView;
 
-      const items = processRevenueMixAcrossPeriodsWithBudget(
+      const items = processRevenueMixAcrossPeriodsWithExpense(
         rawData as any,
         windowSize,
         dimensionType || undefined,
@@ -654,16 +1139,16 @@ export default function RevenueAnalysisSection({
           accountName: it.name,
         }));
       }
-      if (effectiveView === "budget") {
+      if (effectiveView === "expense") {
         return items.map((it) => ({
           name: it.name,
-          value: it.budget,
-          percent: it.budgetPercent,
+          value: it.expense,
+          percent: it.expensePercent,
           isNegative: false,
           accountName: it.name,
         }));
       }
-      // both: attach combined metadata for rendering (we'll use value as actual for formatting and include budget alongside)
+      // both: attach combined metadata for rendering
       return items.map((it) => ({
         name: it.name,
         value: it.actual,
@@ -671,34 +1156,43 @@ export default function RevenueAnalysisSection({
         isNegative: false,
         accountName: it.name,
         // @ts-ignore enrich for render
-        _budget: it.budget,
+        _expense: it.expense,
         // @ts-ignore
-        _budgetPercent: it.budgetPercent,
+        _expensePercent: it.expensePercent,
       }));
     }
 
     return [];
   }, [
     providedListConfig?.items,
+    providedListConfig?.sortBy,
+    providedListConfig?.maxItems,
     rawData,
+    listAggregationMode,
+    listPeriodKey,
+    listDimensionType,
+    listAccountClassification,
+    listDisplayDirection,
+    listSortBy,
+    listViewMode,
+    chartView,
+    // Keep these for backward compatibility fallback
     dimensionType,
     selectedDimensionValue,
     availableDimensionValues,
     windowSize,
-    listViewMode,
-    chartView,
   ]);
 
   // Merge chart config with defaults
   const chartConfig = {
-    title: providedChartConfig?.title || "Last 6 months vs Budget",
+    title: providedChartConfig?.title || "Last 6 months vs Expense",
     type: providedChartConfig?.type || "bar",
     data: processedChartData,
     legend: providedChartConfig?.legend !== false,
     grid: providedChartConfig?.grid !== false,
     colors: {
       primary: providedChartConfig?.colors?.primary || "#10b981", // Green for revenue
-      secondary: providedChartConfig?.colors?.secondary || "#e5e7eb", // Light gray for budget
+      secondary: providedChartConfig?.colors?.secondary || "#e5e7eb", // Light gray for expense
     },
   };
 
@@ -708,7 +1202,11 @@ export default function RevenueAnalysisSection({
     items: processedRevenueMix,
     maxItems: providedListConfig?.maxItems || 10,
     highlightFirst: providedListConfig?.highlightFirst !== false,
-    sortBy: providedListConfig?.sortBy || "value",
+    sortBy: (providedListConfig?.sortBy === "alphabetical"
+      ? "alphabetical"
+      : providedListConfig?.sortBy === "name"
+      ? "alphabetical"
+      : "value") as "value" | "alphabetical",
     formatValue:
       providedListConfig?.formatValue ||
       ((value: number) => formatCurrency(value)),
@@ -803,7 +1301,7 @@ export default function RevenueAnalysisSection({
               </h3>
 
               {/* View Toggle */}
-              {chartConfig.data.some((d) => d.budget !== undefined) && (
+              {chartConfig.data.some((d) => d.expense !== undefined) && (
                 <div className="flex items-center gap-2 bg-muted rounded-lg p-1">
                   <button
                     onClick={() => setChartView("revenue")}
@@ -817,15 +1315,15 @@ export default function RevenueAnalysisSection({
                     Revenue
                   </button>
                   <button
-                    onClick={() => setChartView("budget")}
+                    onClick={() => setChartView("expense")}
                     className={cn(
                       "px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
-                      (chartViewMode || chartView) === "budget"
+                      (chartViewMode || chartView) === "expense"
                         ? "bg-background text-foreground shadow-sm"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    Budget
+                    Expense
                   </button>
                   <button
                     onClick={() => setChartView("both")}
@@ -845,7 +1343,7 @@ export default function RevenueAnalysisSection({
             {/* Legend */}
             {chartConfig.legend && (
               <div className="flex items-center justify-end gap-6 flex-wrap">
-                {(chartViewMode || chartView) !== "budget" && (
+                {(chartViewMode || chartView) !== "expense" && (
                   <div className="flex items-center gap-2">
                     <div
                       className="w-3 h-3 rounded"
@@ -863,7 +1361,7 @@ export default function RevenueAnalysisSection({
                       style={{ backgroundColor: chartConfig.colors.secondary }}
                     />
                     <span className="text-xs text-muted-foreground font-medium">
-                      Budget
+                      Expense
                     </span>
                   </div>
                 )}
@@ -889,7 +1387,7 @@ export default function RevenueAnalysisSection({
                       stroke="#9ca3af"
                     />
                     <Tooltip content={<CustomTooltip />} />
-                    {(chartViewMode || chartView) !== "budget" && (
+                    {(chartViewMode || chartView) !== "expense" && (
                       <Line
                         type="monotone"
                         dataKey="revenue"
@@ -900,10 +1398,10 @@ export default function RevenueAnalysisSection({
                       />
                     )}
                     {(chartViewMode || chartView) !== "revenue" &&
-                      chartConfig.data.some((d) => d.budget !== undefined) && (
+                      chartConfig.data.some((d) => d.expense !== undefined) && (
                         <Line
                           type="monotone"
-                          dataKey="budget"
+                          dataKey="expense"
                           stroke={chartConfig.colors.secondary}
                           strokeWidth={2}
                           dot={{ fill: chartConfig.colors.secondary, r: 4 }}
@@ -928,7 +1426,7 @@ export default function RevenueAnalysisSection({
                       stroke="#9ca3af"
                     />
                     <Tooltip content={<CustomTooltip />} />
-                    {(chartViewMode || chartView) !== "budget" && (
+                    {(chartViewMode || chartView) !== "expense" && (
                       <Area
                         type="monotone"
                         dataKey="revenue"
@@ -938,10 +1436,10 @@ export default function RevenueAnalysisSection({
                       />
                     )}
                     {(chartViewMode || chartView) !== "revenue" &&
-                      chartConfig.data.some((d) => d.budget !== undefined) && (
+                      chartConfig.data.some((d) => d.expense !== undefined) && (
                         <Area
                           type="monotone"
-                          dataKey="budget"
+                          dataKey="expense"
                           fill={chartConfig.colors.secondary}
                           stroke={chartConfig.colors.secondary}
                           fillOpacity={0.6}
@@ -964,7 +1462,7 @@ export default function RevenueAnalysisSection({
                       stroke="#9ca3af"
                     />
                     <Tooltip content={<CustomTooltip />} />
-                    {(chartViewMode || chartView) !== "budget" && (
+                    {(chartViewMode || chartView) !== "expense" && (
                       <Bar
                         dataKey="revenue"
                         fill={chartConfig.colors.primary}
@@ -972,9 +1470,9 @@ export default function RevenueAnalysisSection({
                       />
                     )}
                     {(chartViewMode || chartView) !== "revenue" &&
-                      chartConfig.data.some((d) => d.budget !== undefined) && (
+                      chartConfig.data.some((d) => d.expense !== undefined) && (
                         <Bar
-                          dataKey="budget"
+                          dataKey="expense"
                           fill={chartConfig.colors.secondary}
                           radius={[4, 4, 0, 0]}
                         />
@@ -1002,73 +1500,6 @@ export default function RevenueAnalysisSection({
                     : listConfig.title}
                 </h3>
               </div>
-
-              {/* Dimension Type and Value Selectors */}
-              {rawData && (
-                <div className="flex items-center gap-2 flex-wrap">
-                  {/* Dimension Type Selector */}
-                  <div className="flex items-center gap-2">
-                    <label className="text-sm text-muted-foreground whitespace-nowrap">
-                      Filter by:
-                    </label>
-                    <Select
-                      value={dimensionType || "accounts"}
-                      onValueChange={(value) => {
-                        setDimensionType(value as DimensionType);
-                        setSelectedDimensionValue("all"); // Reset value when type changes
-                      }}
-                    >
-                      <SelectTrigger className="w-[140px] h-8 text-sm">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="accounts">Account</SelectItem>
-                        <SelectItem value="classes">Class</SelectItem>
-                        <SelectItem value="departments">Department</SelectItem>
-                        <SelectItem value="locations">Location</SelectItem>
-                        <SelectItem value="subsidiaries">Subsidiary</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {/* Dimension Value Selector */}
-                  {dimensionType && (
-                    <Select
-                      value={selectedDimensionValue}
-                      onValueChange={(value) =>
-                        setSelectedDimensionValue(value)
-                      }
-                      disabled={loadingDimensionValues}
-                    >
-                      <SelectTrigger className="w-full max-w-[200px] h-8 text-sm">
-                        <SelectValue
-                          placeholder={
-                            loadingDimensionValues
-                              ? "Loading..."
-                              : `All ${dimensionType}`
-                          }
-                        />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {!loadingDimensionValues && (
-                          <>
-                            <SelectItem value="all">
-                              All{" "}
-                              {dimensionType.charAt(0).toUpperCase() +
-                                dimensionType.slice(1)}
-                            </SelectItem>
-                            {availableDimensionValues.map((value) => (
-                              <SelectItem key={value} value={value}>
-                                {value}
-                              </SelectItem>
-                            ))}
-                          </>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  )}
-                </div>
-              )}
             </div>
 
             <div className="bg-white dark:bg-gray-900 rounded-lg border border-border divide-y divide-border max-h-[600px] overflow-y-auto">
@@ -1109,14 +1540,14 @@ export default function RevenueAnalysisSection({
                         )}
                       >
                         {(() => {
-                          const effectiveView: "revenue" | "budget" | "both" =
+                          const effectiveView: "revenue" | "expense" | "both" =
                             (listViewMode || chartView) as any;
 
                           // Format main value
                           let mainValue: string;
                           if (
                             effectiveView === "both" &&
-                            (item as any)._budget !== undefined
+                            (item as any)._expense !== undefined
                           ) {
                             const actualMon = isNegative
                               ? formatCurrencyValue(item.value, true)
@@ -1125,15 +1556,16 @@ export default function RevenueAnalysisSection({
                               typeof item.percent === "number"
                                 ? ` (${item.percent.toFixed(1)}%)`
                                 : "";
-                            const budgetVal = (item as any)._budget as number;
-                            const budgetPctVal = (item as any)
-                              ._budgetPercent as number | undefined;
-                            const budgetMon = listConfig.formatValue(budgetVal);
-                            const budgetPct =
-                              typeof budgetPctVal === "number"
-                                ? ` (${budgetPctVal.toFixed(1)}%)`
+                            const expenseVal = (item as any)._expense as number;
+                            const expensePctVal = (item as any)
+                              ._expensePercent as number | undefined;
+                            const expenseMon =
+                              listConfig.formatValue(expenseVal);
+                            const expensePct =
+                              typeof expensePctVal === "number"
+                                ? ` (${expensePctVal.toFixed(1)}%)`
                                 : "";
-                            mainValue = `${actualMon}${actualPct} • ${budgetMon}${budgetPct}`;
+                            mainValue = `${actualMon}${actualPct} • ${expenseMon}${expensePct}`;
                           } else {
                             const monetary = isNegative
                               ? formatCurrencyValue(item.value, true)
@@ -1146,7 +1578,20 @@ export default function RevenueAnalysisSection({
                           }
 
                           // Add delta if comparison is enabled
-                          if (resolvedComparisonPeriod && deltaMap.size > 0) {
+                          // Check if new list config is active and use listComparisonPeriodKey, otherwise use chart comparison
+                          const isNewListConfigActive =
+                            rawData &&
+                            (listAggregationMode ||
+                              listPeriodKey ||
+                              listDimensionType ||
+                              listAccountClassification);
+                          const shouldShowComparison = isNewListConfigActive
+                            ? listComparisonPeriodKey &&
+                              listComparisonPeriodKey !== "none" &&
+                              deltaMap.size > 0
+                            : resolvedComparisonPeriod && deltaMap.size > 0;
+
+                          if (shouldShowComparison) {
                             const prev = deltaMap.get(item.name) || 0;
                             const delta = item.value - prev;
                             if (isFinite(delta)) {
@@ -1193,7 +1638,7 @@ export default function RevenueAnalysisSection({
       {rawData?.periodData && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
           {(() => {
-            const { ytdActual, ytdBudget, ytdLastYear, currentYear } =
+            const { ytdActual, ytdExpense, ytdLastYear, currentYear } =
               computeYTDTotals(
                 { periodData: rawData.periodData },
                 dimensionType || undefined,
@@ -1204,7 +1649,7 @@ export default function RevenueAnalysisSection({
               <>
                 <div>
                   <div className="text-sm text-muted-foreground mb-1">
-                    {`YTD ACTUAL (${currentYear} YTD)`}
+                    {`YTD REVENUE (${currentYear} YTD)`}
                   </div>
                   <div className="border-t border-border pt-2">
                     <div className="text-xl md:text-2xl font-semibold text-foreground">
@@ -1214,11 +1659,11 @@ export default function RevenueAnalysisSection({
                 </div>
                 <div>
                   <div className="text-sm text-muted-foreground mb-1">
-                    {`YTD BUDGET (${currentYear} YTD)`}
+                    {`YTD EXPENSE (${currentYear} YTD)`}
                   </div>
                   <div className="border-t border-border pt-2">
                     <div className="text-xl md:text-2xl font-semibold text-foreground">
-                      {formatCurrency(ytdBudget)}
+                      {formatCurrency(ytdExpense)}
                     </div>
                   </div>
                 </div>

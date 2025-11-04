@@ -119,10 +119,40 @@ export function formatPeriodKey(month: number, year: number): string {
   return `${months[month]}-${year}`;
 }
 
-// Get friendly comparison period options
+// Get current month period key
+export function getCurrentMonth(): string {
+  const now = new Date();
+  const month = now.getMonth();
+  const year = now.getFullYear();
+  return formatPeriodKey(month, year);
+}
+
+// Get current quarter number (1-4)
+export function getCurrentQuarter(): number {
+  const now = new Date();
+  const month = now.getMonth(); // 0-11
+  return Math.floor(month / 3) + 1;
+}
+
+// Get current quarter to date period key (Q1-2024, Q2-2024, etc.)
+export function getCurrentQuarterToDate(): string {
+  const now = new Date();
+  const quarter = getCurrentQuarter();
+  const year = now.getFullYear();
+  return `Q${quarter}-${year}`;
+}
+
+// Get current year to date period key (2024, 2025, etc.)
+export function getCurrentYearToDate(): string {
+  const now = new Date();
+  return now.getFullYear().toString();
+}
+
+// Get friendly comparison period options based on aggregation mode
 export function getFriendlyComparisonOptions(
   currentPeriod: string | undefined,
-  periodKeys: string[]
+  periodKeys: string[],
+  aggregationMode: "month" | "quarter" | "year" = "month"
 ): Array<{ value: string; label: string; isFriendly: boolean }> {
   const options: Array<{ value: string; label: string; isFriendly: boolean }> =
     [{ value: "none", label: "None", isFriendly: true }];
@@ -135,81 +165,122 @@ export function getFriendlyComparisonOptions(
     return options;
   }
 
-  const current = parsePeriodKey(currentPeriod);
-  if (!current) {
+  if (aggregationMode === "month") {
+    // Month mode: This month vs. last month, This month vs. same month last year
+    const current = parsePeriodKey(currentPeriod);
+    if (!current) {
+      periodKeys.forEach((k) => {
+        options.push({ value: k, label: k, isFriendly: false });
+      });
+      return options;
+    }
+
+    // Get previous month
+    let prevMonth = current.month - 1;
+    let prevYear = current.year;
+    if (prevMonth < 0) {
+      prevMonth = 11;
+      prevYear -= 1;
+    }
+    const prevMonthKey = formatPeriodKey(prevMonth, prevYear);
+    if (periodKeys.includes(prevMonthKey)) {
+      options.push({
+        value: "last-month",
+        label: "This month vs. last month",
+        isFriendly: true,
+      });
+    }
+
+    // Get same month last year
+    const lastYearKey = formatPeriodKey(current.month, current.year - 1);
+    if (periodKeys.includes(lastYearKey)) {
+      options.push({
+        value: "same-month-last-year",
+        label: "This month vs. same month last year",
+        isFriendly: true,
+      });
+    }
+
+    // Add remaining specific periods
     periodKeys.forEach((k) => {
-      options.push({ value: k, label: k, isFriendly: false });
+      if (!options.find((o) => o.value === k)) {
+        options.push({ value: k, label: k, isFriendly: false });
+      }
     });
-    return options;
-  }
+  } else if (aggregationMode === "quarter") {
+    // Quarter mode: This quarter vs. last quarter, This quarter vs. same quarter last year
+    // Parse quarter from currentPeriod (Q1-2024 format)
+    const quarterMatch = currentPeriod.match(/^Q(\d)-(\d{4})$/);
+    if (!quarterMatch) {
+      periodKeys.forEach((k) => {
+        options.push({ value: k, label: k, isFriendly: false });
+      });
+      return options;
+    }
 
-  // Get previous month
-  let prevMonth = current.month - 1;
-  let prevYear = current.year;
-  if (prevMonth < 0) {
-    prevMonth = 11;
-    prevYear -= 1;
-  }
-  const prevMonthKey = formatPeriodKey(prevMonth, prevYear);
-  if (periodKeys.includes(prevMonthKey)) {
-    options.push({
-      value: "last-month",
-      label: "Last month",
-      isFriendly: true,
-    });
-    options.push({
-      value: prevMonthKey,
-      label: prevMonthKey,
-      isFriendly: false,
-    });
-  }
+    const currentQuarter = parseInt(quarterMatch[1]);
+    const currentYear = parseInt(quarterMatch[2]);
 
-  // Get previous quarter (3 months ago)
-  let prevQuarterMonth = current.month - 3;
-  let prevQuarterYear = current.year;
-  if (prevQuarterMonth < 0) {
-    prevQuarterMonth += 12;
-    prevQuarterYear -= 1;
-  }
-  const prevQuarterKey = formatPeriodKey(prevQuarterMonth, prevQuarterYear);
-  if (periodKeys.includes(prevQuarterKey)) {
-    options.push({
-      value: "previous-quarter",
-      label: "Previous quarter",
-      isFriendly: true,
-    });
-    if (prevQuarterKey !== prevMonthKey) {
+    // Get previous quarter
+    let prevQuarter = currentQuarter - 1;
+    let prevYear = currentYear;
+    if (prevQuarter === 0) {
+      prevQuarter = 4;
+      prevYear -= 1;
+    }
+    const prevQuarterKey = `Q${prevQuarter}-${prevYear}`;
+    if (periodKeys.includes(prevQuarterKey)) {
       options.push({
-        value: prevQuarterKey,
-        label: prevQuarterKey,
-        isFriendly: false,
+        value: "last-quarter",
+        label: "This quarter vs. last quarter",
+        isFriendly: true,
       });
     }
-  }
 
-  // Get same period last year
-  const lastYearKey = formatPeriodKey(current.month, current.year - 1);
-  if (periodKeys.includes(lastYearKey)) {
-    options.push({
-      value: "same-period-last-year",
-      label: "Same period last year",
-      isFriendly: true,
-    });
-    if (lastYearKey !== prevQuarterKey && lastYearKey !== prevMonthKey) {
+    // Get same quarter last year
+    const sameQuarterLastYearKey = `Q${currentQuarter}-${currentYear - 1}`;
+    if (periodKeys.includes(sameQuarterLastYearKey)) {
       options.push({
-        value: lastYearKey,
-        label: lastYearKey,
-        isFriendly: false,
+        value: "same-quarter-last-year",
+        label: "This quarter vs. same quarter last year",
+        isFriendly: true,
       });
     }
-  }
 
-  // Add remaining specific periods
-  periodKeys.forEach((k) => {
-    if (!options.find((o) => o.value === k)) {
-      options.push({ value: k, label: k, isFriendly: false });
+    // Add remaining specific periods
+    periodKeys.forEach((k) => {
+      if (!options.find((o) => o.value === k)) {
+        options.push({ value: k, label: k, isFriendly: false });
+      }
+    });
+  } else if (aggregationMode === "year") {
+    // Year mode: YTD vs. last year YTD
+    const currentYearMatch = currentPeriod.match(/^(\d{4})$/);
+    if (!currentYearMatch) {
+      periodKeys.forEach((k) => {
+        options.push({ value: k, label: k, isFriendly: false });
+      });
+      return options;
     }
-  });
+
+    const currentYear = parseInt(currentYearMatch[1]);
+    const lastYearKey = (currentYear - 1).toString();
+
+    if (periodKeys.includes(lastYearKey)) {
+      options.push({
+        value: "ytd-vs-last-year-ytd",
+        label: "YTD vs. last year YTD",
+        isFriendly: true,
+      });
+    }
+
+    // Add remaining specific periods
+    periodKeys.forEach((k) => {
+      if (!options.find((o) => o.value === k)) {
+        options.push({ value: k, label: k, isFriendly: false });
+      }
+    });
+  }
 
   return options;
 }
@@ -218,43 +289,77 @@ export function getFriendlyComparisonOptions(
 export function parseComparisonPeriod(
   option: string | null | undefined,
   currentPeriod: string | undefined,
-  periodKeys: string[]
+  periodKeys: string[],
+  aggregationMode: "month" | "quarter" | "year" = "month"
 ): string | null {
   if (!option || option === "none" || !currentPeriod) return null;
 
-  const current = parsePeriodKey(currentPeriod);
-  if (!current) {
-    // If option is a valid period key, return it
-    if (periodKeys.includes(option)) return option;
-    return null;
-  }
-
-  // Handle friendly options
-  if (option === "last-month") {
-    let prevMonth = current.month - 1;
-    let prevYear = current.year;
-    if (prevMonth < 0) {
-      prevMonth = 11;
-      prevYear -= 1;
+  if (aggregationMode === "month") {
+    const current = parsePeriodKey(currentPeriod);
+    if (!current) {
+      // If option is a valid period key, return it
+      if (periodKeys.includes(option)) return option;
+      return null;
     }
-    const key = formatPeriodKey(prevMonth, prevYear);
-    return periodKeys.includes(key) ? key : null;
-  }
 
-  if (option === "previous-quarter") {
-    let prevQuarterMonth = current.month - 3;
-    let prevQuarterYear = current.year;
-    if (prevQuarterMonth < 0) {
-      prevQuarterMonth += 12;
-      prevQuarterYear -= 1;
+    // Handle friendly options for month mode
+    if (option === "last-month") {
+      let prevMonth = current.month - 1;
+      let prevYear = current.year;
+      if (prevMonth < 0) {
+        prevMonth = 11;
+        prevYear -= 1;
+      }
+      const key = formatPeriodKey(prevMonth, prevYear);
+      return periodKeys.includes(key) ? key : null;
     }
-    const key = formatPeriodKey(prevQuarterMonth, prevQuarterYear);
-    return periodKeys.includes(key) ? key : null;
-  }
 
-  if (option === "same-period-last-year") {
-    const key = formatPeriodKey(current.month, current.year - 1);
-    return periodKeys.includes(key) ? key : null;
+    if (option === "same-month-last-year") {
+      const key = formatPeriodKey(current.month, current.year - 1);
+      return periodKeys.includes(key) ? key : null;
+    }
+  } else if (aggregationMode === "quarter") {
+    // Parse quarter from currentPeriod (Q1-2024 format)
+    const quarterMatch = currentPeriod.match(/^Q(\d)-(\d{4})$/);
+    if (!quarterMatch) {
+      // If option is a valid period key, return it
+      if (periodKeys.includes(option)) return option;
+      return null;
+    }
+
+    const currentQuarter = parseInt(quarterMatch[1]);
+    const currentYear = parseInt(quarterMatch[2]);
+
+    if (option === "last-quarter") {
+      let prevQuarter = currentQuarter - 1;
+      let prevYear = currentYear;
+      if (prevQuarter === 0) {
+        prevQuarter = 4;
+        prevYear -= 1;
+      }
+      const key = `Q${prevQuarter}-${prevYear}`;
+      return periodKeys.includes(key) ? key : null;
+    }
+
+    if (option === "same-quarter-last-year") {
+      const key = `Q${currentQuarter}-${currentYear - 1}`;
+      return periodKeys.includes(key) ? key : null;
+    }
+  } else if (aggregationMode === "year") {
+    // Parse year from currentPeriod (2024 format)
+    const yearMatch = currentPeriod.match(/^(\d{4})$/);
+    if (!yearMatch) {
+      // If option is a valid period key, return it
+      if (periodKeys.includes(option)) return option;
+      return null;
+    }
+
+    const currentYear = parseInt(yearMatch[1]);
+
+    if (option === "ytd-vs-last-year-ytd") {
+      const key = (currentYear - 1).toString();
+      return periodKeys.includes(key) ? key : null;
+    }
   }
 
   // If it's a direct period key, return it
