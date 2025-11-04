@@ -150,6 +150,14 @@ export default function GLAccountChartBlockComponent({
     const [isMetricsSectionExpanded, setIsMetricsSectionExpanded] =
       useState(false);
     const [showMetricsView, setShowMetricsView] = useState(false);
+    const [expandedSections, setExpandedSections] = useState<
+      Record<string, boolean>
+    >({
+      incomeStatement: false,
+      balanceSheet: false,
+      chartOfAccounts: false,
+    });
+    const [searchQuery, setSearchQuery] = useState("");
     const canEdit = permissions?.canEdit;
     // Get financial data context
     const {
@@ -159,45 +167,10 @@ export default function GLAccountChartBlockComponent({
       loadingAccountsData,
     } = useFinanceData();
 
-    // Check if data is loading
-    const isLoading = loadingFinancialData || loadingAccountsData;
-
-    // Safety check: ensure financial data is properly loaded and structured
-    if (
-      isLoading ||
-      !contextFinancialData ||
-      typeof contextFinancialData !== "object"
-    ) {
-      // If we're in a board context (no onUpdate function), show a simplified view
-      if (!onUpdate) {
-        return (
-          <div className="flex flex-col items-center justify-center h-full bg-muted rounded-lg p-4">
-            <div className="text-center text-muted-foreground">
-              <BarChart3 className="h-8 w-8 mx-auto mb-2 opacity-50" />
-              <h3 className="text-sm font-medium mb-1">
-                {block.title || "GL Account Chart"}
-              </h3>
-              <p className="text-xs">GL account analysis and trends</p>
-              <p className="text-xs mt-2 text-muted-foreground">
-                Configure in report editor for full functionality
-              </p>
-            </div>
-          </div>
-        );
-      }
-
-      return (
-        <div className="flex items-center justify-center h-full bg-muted rounded-lg">
-          <div className="text-center text-muted-foreground">
-            <Loader2 className="h-8 w-8 mx-auto mb-2 animate-spin opacity-50" />
-            <p className="text-sm">Loading financial data...</p>
-          </div>
-        </div>
-      );
-    }
-
+    // All hooks must be called before any conditional returns
     const prevSidebarOpen = useRef(false);
 
+    // Helper functions that safely handle missing data
     const getChronologicalMonths = () => {
       if (!contextFinancialData || typeof contextFinancialData !== "object")
         return [];
@@ -406,6 +379,7 @@ export default function GLAccountChartBlockComponent({
       return [];
     };
 
+    // Initialize previewData with lazy initialization to safely handle missing data
     const [previewData, setPreviewData] = useState<PreviewDataState>(() => {
       const availableMonths = getChronologicalMonths();
 
@@ -441,7 +415,13 @@ export default function GLAccountChartBlockComponent({
         : setLocalEditSidebarOpen;
 
     // Update preview data when sidebar transitions from closed to open
+    // Add guards for when data is not ready
     useEffect(() => {
+      // Only run effect if data is available
+      if (!contextFinancialData || typeof contextFinancialData !== "object") {
+        return;
+      }
+
       if (editSidebarOpen && !prevSidebarOpen.current) {
         const availableMonths = getChronologicalMonths();
 
@@ -468,6 +448,43 @@ export default function GLAccountChartBlockComponent({
       }
       prevSidebarOpen.current = editSidebarOpen;
     }, [editSidebarOpen, block, contextFinancialData]);
+
+    // Check if data is loading - must be after all hooks
+    const isLoading = loadingFinancialData || loadingAccountsData;
+
+    // Safety check: ensure financial data is properly loaded and structured
+    if (
+      isLoading ||
+      !contextFinancialData ||
+      typeof contextFinancialData !== "object"
+    ) {
+      // If we're in a board context (no onUpdate function), show a simplified view
+      if (!onUpdate) {
+        return (
+          <div className="flex flex-col items-center justify-center h-full bg-muted rounded-lg p-4">
+            <div className="text-center text-muted-foreground">
+              <BarChart3 className="h-8 w-8 mx-auto mb-2 opacity-50" />
+              <h3 className="text-sm font-medium mb-1">
+                {block.title || "GL Account Chart"}
+              </h3>
+              <p className="text-xs">GL account analysis and trends</p>
+              <p className="text-xs mt-2 text-muted-foreground">
+                Configure in report editor for full functionality
+              </p>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="flex items-center justify-center h-full bg-muted rounded-lg">
+          <div className="text-center text-muted-foreground">
+            <Loader2 className="h-8 w-8 mx-auto mb-2 animate-spin opacity-50" />
+            <p className="text-sm">Loading financial data...</p>
+          </div>
+        </div>
+      );
+    }
 
     const handleSaveEdit = () => {
       // Only save groups that exist in previewData
@@ -1447,15 +1464,6 @@ export default function GLAccountChartBlockComponent({
     const chartSectionConfig = editSidebarOpen
       ? getPreviewChartConfig()
       : getSavedChartConfig();
-
-    const [expandedSections, setExpandedSections] = useState<
-      Record<string, boolean>
-    >({
-      incomeStatement: false,
-      balanceSheet: false,
-      chartOfAccounts: false,
-    });
-    const [searchQuery, setSearchQuery] = useState("");
 
     const filterMetrics = (metrics: any[], query: string) => {
       if (!query.trim()) return metrics;
