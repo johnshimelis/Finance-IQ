@@ -979,6 +979,10 @@ export default function CFOChatbot() {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatMessagesRef = useRef<HTMLDivElement>(null);
+
+  // Track if user is at bottom of chat (for smart auto-scroll)
+  const [isUserAtBottom, setIsUserAtBottom] = useState(true);
 
   // Get NetSuite instance context
   const {
@@ -1037,10 +1041,29 @@ export default function CFOChatbot() {
     hideConfirmation();
   };
 
-  // Scroll to bottom when new messages are added or when streaming
+  // Check if user is at bottom of chat
+  const checkIfUserAtBottom = () => {
+    if (!chatMessagesRef.current) return true;
+    
+    const { scrollTop, scrollHeight, clientHeight } = chatMessagesRef.current;
+    const threshold = 50; // Small threshold - easy to scroll away
+    const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
+    
+    return distanceFromBottom < threshold;
+  };
+
+  // Handle scroll events to track user position
+  const handleScroll = () => {
+    setIsUserAtBottom(checkIfUserAtBottom());
+  };
+
+  // Smart auto-scroll: Only scroll when COMPLETE messages are added, not during streaming
+  // This prevents fighting with user when they try to scroll up
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, streamingMessage]);
+    if (isUserAtBottom && !isStreaming) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages, isUserAtBottom, isStreaming]);
 
   // Monitor selectedInstance changes - clear messages and start new session
   useEffect(() => {
@@ -1077,13 +1100,13 @@ I have access to your synced financial data. Ask me anything about your finances
 
   // Handle mobile keyboard open/close
   useEffect(() => {
-    if (isMobile && isKeyboardOpen) {
-      // Scroll to bottom when keyboard opens on mobile
+    if (isMobile && isKeyboardOpen && isUserAtBottom) {
+      // Scroll to bottom when keyboard opens on mobile (only if user was at bottom)
       setTimeout(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
       }, 300); // Small delay to allow keyboard animation
     }
-  }, [isMobile, isKeyboardOpen]);
+  }, [isMobile, isKeyboardOpen, isUserAtBottom]);
 
   // Handle mobile sidebar close on session select
   const handleSelectSession = (session: ChatSession) => {
@@ -1176,6 +1199,9 @@ I have access to your synced financial data. Ask me anything about your finances
 
       // Set loading state and re-send the user message
       setIsLoading(true);
+      
+      // User wants to see the retry response - scroll to bottom
+      setIsUserAtBottom(true);
 
       // Re-send the request with the conversation history up to the user message
       const conversationHistory = messagesUpToUser.slice(0, -1); // Exclude the user message we're retrying
@@ -1259,6 +1285,9 @@ I have access to your synced financial data. Ask me anything about your finances
       // If there's content to process, send it to AI
       if (editingContent.trim()) {
         setIsLoading(true);
+        
+        // User wants to see the edited response - scroll to bottom
+        setIsUserAtBottom(true);
 
         // Get conversation history up to the edited message (excluding it)
         const conversationHistory = updatedMessages.slice(0, -1);
@@ -1657,6 +1686,9 @@ I have access to your synced financial data. Ask me anything about your finances
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setIsLoading(true);
+    
+    // When user sends a message, they want to see the response - scroll to bottom
+    setIsUserAtBottom(true);
 
     try {
       // Get instance ID with fallback - use netsuite_company as the instance ID
@@ -1859,7 +1891,11 @@ I have access to your synced financial data. Ask me anything about your finances
             </div>
 
             {/* Messages */}
-            <div className="chat-messages-area px-4 sm:px-6 space-y-4 sm:space-y-6 flex-1 overflow-y-auto">
+            <div 
+              ref={chatMessagesRef}
+              onScroll={handleScroll}
+              className="chat-messages-area px-4 sm:px-6 space-y-4 sm:space-y-6 flex-1 overflow-y-auto"
+            >
               {messages.map((message, index) => {
                 // Find the corresponding user query for assistant messages
                 const getUserQuery = (messageIndex: number) => {
