@@ -27,6 +27,9 @@ import {
   parseComparisonPeriod,
   getAggregatedPeriodKeys,
   convertPeriodToAggregatedFormat,
+  getCurrentMonth,
+  getCurrentQuarterToDate,
+  getCurrentYearToDate,
 } from "../../utils/topAccountsUtils";
 
 export type DimensionType =
@@ -132,10 +135,23 @@ export default function TopAccountsEditDrawer({
 
   // Map old format to new format for backward compatibility
   const normalizedValue = React.useMemo(() => {
+    const aggregationMode = value.aggregationMode || "month";
+
+    // Auto-calculate period for quarter/year modes if not set
+    let periodKey = value.periodKey;
+    if (!periodKey) {
+      if (aggregationMode === "quarter") {
+        periodKey = getCurrentQuarterToDate();
+      } else if (aggregationMode === "year") {
+        periodKey = getCurrentYearToDate();
+      }
+    }
+
     return {
       ...value,
+      periodKey: periodKey || value.periodKey,
       chartTitle: value.chartTitle || "",
-      aggregationMode: value.aggregationMode || "month",
+      aggregationMode: aggregationMode,
       breakdownColor: value.breakdownColor || chartColors[0].value,
       accountClassification:
         value.accountClassification ||
@@ -219,8 +235,12 @@ export default function TopAccountsEditDrawer({
   }, [basePeriodKeys, state.aggregationMode]);
 
   const comparisonOptions = React.useMemo(() => {
-    return getFriendlyComparisonOptions(state.periodKey, periodKeys);
-  }, [state.periodKey, periodKeys]);
+    return getFriendlyComparisonOptions(
+      state.periodKey,
+      periodKeys,
+      state.aggregationMode || "month"
+    );
+  }, [state.periodKey, periodKeys, state.aggregationMode]);
 
   const classificationOptions = React.useMemo(() => {
     return getAccountClassificationOptions(blockType);
@@ -291,21 +311,47 @@ export default function TopAccountsEditDrawer({
                 onValueChange={(v) => {
                   if (v) {
                     const newMode = v as "month" | "quarter" | "year";
-                    // When aggregation mode changes, update periodKey to match available aggregated periods
-                    const currentPeriod = state.periodKey || basePeriodKeys[0];
-                    const convertedPeriod = convertPeriodToAggregatedFormat(
-                      currentPeriod,
-                      newMode
-                    );
-                    const availablePeriods = getAggregatedPeriodKeys(
-                      basePeriodKeys,
-                      newMode
-                    );
-                    const newPeriod =
-                      convertedPeriod &&
-                      availablePeriods.includes(convertedPeriod)
-                        ? convertedPeriod
-                        : availablePeriods[0];
+                    let newPeriod: string;
+
+                    // Auto-calculate base period for quarter/year modes
+                    if (newMode === "quarter") {
+                      // Current quarter to date (default, uneditable)
+                      const currentQuarter = getCurrentQuarterToDate();
+                      const availablePeriods = getAggregatedPeriodKeys(
+                        basePeriodKeys,
+                        newMode
+                      );
+                      newPeriod = availablePeriods.includes(currentQuarter)
+                        ? currentQuarter
+                        : availablePeriods[0] || currentQuarter;
+                    } else if (newMode === "year") {
+                      // Current year to date (default, uneditable)
+                      const currentYear = getCurrentYearToDate();
+                      const availablePeriods = getAggregatedPeriodKeys(
+                        basePeriodKeys,
+                        newMode
+                      );
+                      newPeriod = availablePeriods.includes(currentYear)
+                        ? currentYear
+                        : availablePeriods[0] || currentYear;
+                    } else {
+                      // Month mode: allow selection
+                      const currentPeriod =
+                        state.periodKey || basePeriodKeys[0];
+                      const convertedPeriod = convertPeriodToAggregatedFormat(
+                        currentPeriod,
+                        newMode
+                      );
+                      const availablePeriods = getAggregatedPeriodKeys(
+                        basePeriodKeys,
+                        newMode
+                      );
+                      newPeriod =
+                        convertedPeriod &&
+                        availablePeriods.includes(convertedPeriod)
+                          ? convertedPeriod
+                          : availablePeriods[0];
+                    }
 
                     setState((s) => ({
                       ...s,
@@ -340,23 +386,35 @@ export default function TopAccountsEditDrawer({
               </ToggleGroup>
               <div className="mt-2">
                 <Label className="mb-1 block text-sm">Period</Label>
-                <Select
-                  value={state.periodKey || periodKeys[0]}
-                  onValueChange={(v) =>
-                    setState((s) => ({ ...s, periodKey: v }))
-                  }
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select period" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {periodKeys.map((k) => (
-                      <SelectItem key={k} value={k}>
-                        {formatPeriodDisplay(k) || k}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {state.aggregationMode === "quarter" ||
+                state.aggregationMode === "year" ? (
+                  // Read-only display for quarter/year modes
+                  <div className="flex h-10 w-full items-center rounded-md border border-input bg-muted px-3 py-2 text-sm text-muted-foreground">
+                    {formatPeriodDisplay(state.periodKey || periodKeys[0]) ||
+                      state.periodKey ||
+                      periodKeys[0] ||
+                      "Current period"}
+                  </div>
+                ) : (
+                  // Editable dropdown for month mode
+                  <Select
+                    value={state.periodKey || periodKeys[0]}
+                    onValueChange={(v) =>
+                      setState((s) => ({ ...s, periodKey: v }))
+                    }
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select period" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {periodKeys.map((k) => (
+                        <SelectItem key={k} value={k}>
+                          {formatPeriodDisplay(k) || k}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
               </div>
             </div>
 
@@ -555,7 +613,8 @@ export default function TopAccountsEditDrawer({
                   ? parseComparisonPeriod(
                       state.comparisonPeriodKey,
                       state.periodKey,
-                      periodKeys
+                      periodKeys,
+                      state.aggregationMode || "month"
                     ) || state.comparisonPeriodKey
                   : null,
               };

@@ -2812,6 +2812,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
         return null;
 
       const current = block as any;
+
       return createPortal(
         <TopAccountsEditDrawer
           isOpen={true}

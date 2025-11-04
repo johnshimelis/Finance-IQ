@@ -19,6 +19,8 @@ import {
   getAccountClassificationOptions,
   classifyAccountEntry,
   sectionMap,
+  getCurrentQuarterToDate,
+  getCurrentYearToDate,
 } from "../../utils/topAccountsUtils";
 
 type Props = {
@@ -116,6 +118,21 @@ export default function TopAccountsBlockComponent({
   }, [financialData]);
 
   const currentPeriod = React.useMemo(() => {
+    // Auto-calculate base period for quarter/year modes if not set
+    if (aggregationMode === "quarter" && !originalPeriod) {
+      const currentQuarter = getCurrentQuarterToDate();
+      return periodKeys.includes(currentQuarter)
+        ? currentQuarter
+        : periodKeys.at(-1) || currentQuarter;
+    }
+    if (aggregationMode === "year" && !originalPeriod) {
+      const currentYear = getCurrentYearToDate();
+      return periodKeys.includes(currentYear)
+        ? currentYear
+        : periodKeys.at(-1) || currentYear;
+    }
+
+    // For month mode or if period is already set, use existing logic
     const basePeriod = originalPeriod || basePeriodKeys.at(-1);
     return (
       convertPeriodToAggregatedFormat(basePeriod, aggregationMode) ||
