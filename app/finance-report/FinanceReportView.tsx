@@ -527,6 +527,7 @@ import { cn } from "@/lib/utils";
 import { SavedReport } from "@/app/api/saved-reports/route";
 import { useRouter } from "next/navigation";
 import { FeedbackButton } from "@/components/ui/feedback-button";
+import { useSavedReports } from "@/app/hooks/useSavedReports";
 
 interface FinanceReportViewProps {
   permissions: Permissions;
@@ -546,6 +547,8 @@ interface FinanceReportViewProps {
   isPublic?: boolean;
   publicReportData?: SavedReport;
   loggedIn?: boolean;
+  onUnsavedChangesChange?: (hasChanges: boolean) => void;
+  onSavingChange?: (isSaving: boolean) => void;
 }
 
 export default function FinanceReportView({
@@ -563,6 +566,8 @@ export default function FinanceReportView({
   isPublic = false,
   publicReportData,
   loggedIn = true,
+  onUnsavedChangesChange,
+  onSavingChange,
 }: FinanceReportViewProps) {
   const [isScrolled, setIsScrolled] = React.useState(false);
   const reportRef = useRef<HTMLDivElement>(null);
@@ -657,6 +662,112 @@ export default function FinanceReportView({
     handleBlockUpdateFn,
     chartData,
   } = useReportLogic(templateBlocks, initialTitle, initialSubtitle);
+
+  // Unsaved changes tracking
+  const [lastSavedState, setLastSavedState] = useState<any>(null);
+  const isLoadingRef = useRef(true);
+
+  // Saved reports hook for direct saving
+  const { updateSavedReport } = useSavedReports(userId || undefined);
+
+  // Direct save function for existing reports (no dialog)
+  const handleDirectSave = React.useCallback(async (): Promise<boolean> => {
+    if (!currentSavedReport?.id || !userId) {
+      console.error("Cannot save: missing report ID or user ID");
+      return false;
+    }
+
+    setIsSaving(true);
+    if (onSavingChange) {
+      onSavingChange(true);
+    }
+
+    try {
+      // Process blocks to ensure they have IDs
+      const processedBlocks = (reportData.blocks || []).map((block) => ({
+        ...block,
+        id: block.id || crypto.randomUUID(),
+        ...(block.chartConfig && { chartConfig: block.chartConfig }),
+        ...(block.tableConfig && { tableConfig: block.tableConfig }),
+        ...(block.gridConfig && { gridConfig: block.gridConfig }),
+        ...(block.mediaConfig && { mediaConfig: block.mediaConfig }),
+      }));
+
+      // Build report data payload
+      const reportPayload = {
+        report_name: reportData.title || currentSavedReport.report_name || "",
+        description:
+          reportData.subtitle || currentSavedReport.description || "",
+        category: currentSavedReport.category || "custom",
+        report_config: {
+          title: reportData.title || "",
+          subtitle: reportData.subtitle || "",
+          description: (reportData as any).executiveSummary || "",
+          header: (reportData as any).headerSettings || {},
+        },
+        blocks: processedBlocks,
+        period_config: selectedPeriod,
+        estimated_time: currentSavedReport.estimated_time || "5-10 minutes",
+        tags: currentSavedReport.tags || [],
+        color: currentSavedReport.color || "",
+      };
+
+      console.log("[DirectSave] Saving report:", {
+        reportId: currentSavedReport.id,
+        payload: reportPayload,
+      });
+
+      const savedReport = await updateSavedReport(
+        currentSavedReport.id,
+        reportPayload
+      );
+
+      if (savedReport) {
+        // Update current saved report
+        setCurrentSavedReport({
+          ...savedReport,
+          blocks: processedBlocks,
+        });
+
+        // Update lastSavedState after successful save
+        const savedState = {
+          blocks: processedBlocks,
+          title: reportData.title || "",
+          subtitle: reportData.subtitle || "",
+          executiveSummary: (reportData as any).executiveSummary || "",
+          headerSettings: (reportData as any).headerSettings || {},
+        };
+        setLastSavedState(savedState);
+
+        // Notify parent that changes are saved
+        if (onUnsavedChangesChange) {
+          onUnsavedChangesChange(false);
+        }
+
+        console.log("[DirectSave] Report saved successfully");
+        return true;
+      } else {
+        console.error("[DirectSave] Failed to save report");
+        return false;
+      }
+    } catch (error) {
+      console.error("[DirectSave] Error saving report:", error);
+      return false;
+    } finally {
+      setIsSaving(false);
+      if (onSavingChange) {
+        onSavingChange(false);
+      }
+    }
+  }, [
+    currentSavedReport,
+    userId,
+    reportData,
+    selectedPeriod,
+    updateSavedReport,
+    onUnsavedChangesChange,
+    onSavingChange,
+  ]);
 
   // Handle print mode for browser-native PDF export
   useEffect(() => {
@@ -864,16 +975,29 @@ export default function FinanceReportView({
       setIsSaveDialogOpen(true);
     };
 
+    const handleDirectSaveRequest = () => {
+      handleDirectSave();
+    };
+
     window.addEventListener("autoSaveReport", handleAutoSave as EventListener);
     window.addEventListener("openSaveDialog", handleOpenSaveDialog);
+    window.addEventListener("directSaveReport", handleDirectSaveRequest);
     return () => {
       window.removeEventListener(
         "autoSaveReport",
         handleAutoSave as EventListener
       );
       window.removeEventListener("openSaveDialog", handleOpenSaveDialog);
+      window.removeEventListener("directSaveReport", handleDirectSaveRequest);
     };
-  }, [reportData, selectedPeriod, isNewReport, savedReportId, userId]);
+  }, [
+    reportData,
+    selectedPeriod,
+    isNewReport,
+    savedReportId,
+    userId,
+    handleDirectSave,
+  ]);
 
   // Helper: ensure blocks have unique ids
   const ensureUniqueIds = React.useCallback((arr: any[]) => {
@@ -991,6 +1115,21 @@ export default function FinanceReportView({
                 }
               }
 
+              // Initialize lastSavedState after report is loaded
+              setTimeout(() => {
+                const savedState = {
+                  blocks: report.blocks || [],
+                  title:
+                    report.report_config?.title || report.report_name || "",
+                  subtitle:
+                    report.report_config?.subtitle || report.description || "",
+                  executiveSummary: report.report_config?.description || "",
+                  headerSettings: report.report_config?.header || {},
+                };
+                setLastSavedState(savedState);
+                isLoadingRef.current = false;
+              }, 500);
+
               // Update blocks if they exist
               if (report.blocks && report.blocks.length > 0) {
                 handleBlockUpdate(ensureUniqueIds(report.blocks));
@@ -1000,6 +1139,19 @@ export default function FinanceReportView({
         } catch (error) {
           console.error("Error fetching saved report:", error);
         }
+      } else if (isNewReport) {
+        // For new reports, initialize lastSavedState after initial load
+        setTimeout(() => {
+          const initialState = {
+            blocks: reportData.blocks || [],
+            title: reportData.title || "",
+            subtitle: reportData.subtitle || "",
+            executiveSummary: (reportData as any).executiveSummary || "",
+            headerSettings: (reportData as any).headerSettings || {},
+          };
+          setLastSavedState(initialState);
+          isLoadingRef.current = false;
+        }, 1000);
       }
     };
 
@@ -1011,6 +1163,31 @@ export default function FinanceReportView({
     reportData.title,
     reportData.subtitle,
   ]);
+
+  // Change detection function
+  const detectChanges = React.useCallback(() => {
+    if (!lastSavedState || isLoadingRef.current) {
+      return false;
+    }
+
+    const currentState = {
+      blocks: reportData.blocks || [],
+      title: reportData.title || "",
+      subtitle: reportData.subtitle || "",
+      executiveSummary: (reportData as any).executiveSummary || "",
+      headerSettings: (reportData as any).headerSettings || {},
+    };
+
+    return JSON.stringify(currentState) !== JSON.stringify(lastSavedState);
+  }, [reportData, lastSavedState]);
+
+  // Update unsaved changes state when reportData changes
+  useEffect(() => {
+    const hasChanges = detectChanges();
+    if (onUnsavedChangesChange) {
+      onUnsavedChangesChange(hasChanges);
+    }
+  }, [detectChanges, onUnsavedChangesChange]);
 
   // Always use reportData.blocks - this ensures updates are reflected
   const blocksToUse = reportData.blocks;
@@ -1037,16 +1214,30 @@ export default function FinanceReportView({
       blocks: reportData.blocks, // Ensure we keep the latest blocks
     });
 
-    // Show a brief delay before redirecting to give feedback that the save was successful
-    setTimeout(() => {
-      if (savedReport.id) {
-        // Redirect to the specific saved report URL
+    // Update lastSavedState after successful save
+    const savedState = {
+      blocks: reportData.blocks || [],
+      title: reportData.title || "",
+      subtitle: reportData.subtitle || "",
+      executiveSummary: (reportData as any).executiveSummary || "",
+      headerSettings: (reportData as any).headerSettings || {},
+    };
+    setLastSavedState(savedState);
+
+    // Notify parent that changes are saved
+    if (onUnsavedChangesChange) {
+      onUnsavedChangesChange(false);
+    }
+
+    // Only redirect if this is a new report (first save)
+    // For existing reports, save silently like the dashboard does
+    if (isNewReport && savedReport.id) {
+      // For new reports, redirect to the saved report URL after a brief delay
+      setTimeout(() => {
         router.push(`/finance-report/${savedReport.id}`);
-      } else {
-        // Fallback to general page if no ID
-        router.push("/finance-report");
-      }
-    }, 500);
+      }, 500);
+    }
+    // For existing reports, just update the state silently - no redirect
   };
 
   const handleCloseSaveDialog = () => {

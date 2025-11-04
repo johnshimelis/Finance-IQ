@@ -167,7 +167,11 @@ export default function TopAccountsBlockComponent({
     // Filter entries by classification codes
     const filtered: Record<string, any[]> = {};
     Object.keys(aggregatedFinancialData).forEach((periodKey) => {
-      const periodEntries = aggregatedFinancialData[periodKey] || [];
+      const periodEntries = aggregatedFinancialData[periodKey];
+      // Ensure periodEntries is an array before filtering
+      if (!Array.isArray(periodEntries)) {
+        return; // Skip if not an array
+      }
       const filteredEntries = periodEntries.filter((entry) => {
         const classCode = classifyAccountEntry(entry);
         return classCode && selectedOption.codes.includes(classCode);

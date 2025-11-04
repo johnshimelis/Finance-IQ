@@ -33,6 +33,8 @@ import {
 import { SavedReport } from "@/app/api/saved-reports/route";
 import { FeedbackButton } from "@/components/ui/feedback-button";
 import ReportHeader from "@/app/finance-report/components/ReportHeader";
+import { useUnsavedChangesGuard } from "@/app/dashboard/componenets/hooks/useUnsavedChangesGuard";
+import { UnsavedChangesDialog } from "@/app/dashboard/componenets/components/UnsavedChangesDialog";
 
 import {
   ReportPermissions,
@@ -112,6 +114,13 @@ export default function EditReportPage() {
 
   // Print mode state for browser-native PDF export
   const [isPrintMode, setIsPrintMode] = useState(false);
+
+  // Unsaved changes tracking
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [showUnsavedDialog, setShowUnsavedDialog] = useState(false);
+  const [pendingNavigation, setPendingNavigation] = useState<string | null>(
+    null
+  );
 
   const router = useRouter();
   const params = useParams();
@@ -388,13 +397,88 @@ export default function EditReportPage() {
   // Save Report function
   const handleSaveReport = () => {
     try {
-      // Notify the FinanceReportView to open its Save dialog
-      const evt = new CustomEvent("openSaveDialog");
-      window.dispatchEvent(evt);
+      // Check if this is a new report or existing report
+      const isNew = reportId === "new" || !savedReport;
+
+      if (isNew) {
+        // For new reports, open the save dialog (needs name/description)
+        const evt = new CustomEvent("openSaveDialog");
+        window.dispatchEvent(evt);
+      } else {
+        // For existing reports, save directly without dialog
+        const evt = new CustomEvent("directSaveReport");
+        window.dispatchEvent(evt);
+      }
     } catch (error) {
       console.error("Error requesting save:", error);
     }
   };
+
+  // Navigation guard for unsaved changes
+  const {
+    navigateWithGuard,
+    handleSaveAndContinue,
+    handleDiscardAndContinue,
+    handleCancelNavigation,
+  } = useUnsavedChangesGuard({
+    hasUnsavedChanges,
+    onSave: async () => {
+      // Trigger save dialog event and continue immediately
+      const event = new CustomEvent("openSaveDialog");
+      window.dispatchEvent(event);
+      // Don't wait - let the save happen in the background
+    },
+    onDiscard: () => {
+      // Reset unsaved changes state
+      setHasUnsavedChanges(false);
+    },
+  });
+
+  // Listen for unsaved changes dialog events
+  useEffect(() => {
+    const handleShowUnsavedDialog = (event: CustomEvent) => {
+      setPendingNavigation(event.detail.pendingPath);
+      setShowUnsavedDialog(true);
+    };
+
+    window.addEventListener(
+      "show-unsaved-changes-dialog",
+      handleShowUnsavedDialog as EventListener
+    );
+    return () => {
+      window.removeEventListener(
+        "show-unsaved-changes-dialog",
+        handleShowUnsavedDialog as EventListener
+      );
+    };
+  }, []);
+
+  // Listen for navigation events from navbar
+  useEffect(() => {
+    const handleNavigateToTab = (event: CustomEvent) => {
+      // Only intercept navigation if there are unsaved changes
+      if (hasUnsavedChanges) {
+        event.preventDefault();
+        const targetPath = event.detail.path;
+        navigateWithGuard(targetPath);
+      } else {
+        // If no unsaved changes, proceed with navigation
+        const targetPath = event.detail.path;
+        router.push(targetPath);
+      }
+    };
+
+    window.addEventListener(
+      "navigate-to-tab",
+      handleNavigateToTab as EventListener
+    );
+    return () => {
+      window.removeEventListener(
+        "navigate-to-tab",
+        handleNavigateToTab as EventListener
+      );
+    };
+  }, [navigateWithGuard, hasUnsavedChanges, router]);
 
   // Create reportData object for title
   const reportData = {
@@ -1479,6 +1563,7 @@ export default function EditReportPage() {
                         isPublic={savedReport?.is_public || false}
                         publicKey={savedReport?.public_key}
                         onRefreshData={refreshSavedReportData}
+                        hasUnsavedChanges={hasUnsavedChanges}
                       />
                     </div>
                   </div>
@@ -1518,10 +1603,29 @@ export default function EditReportPage() {
                 publicReportData={
                   savedReport?.is_public ? savedReport : undefined
                 }
+                onUnsavedChangesChange={setHasUnsavedChanges}
+                onSavingChange={setIsSaving}
               />
             </div>
           </div>
         </FinanceDataProvider>
+
+        {/* Unsaved Changes Dialog */}
+        <UnsavedChangesDialog
+          isOpen={showUnsavedDialog}
+          onClose={() => {
+            setShowUnsavedDialog(false);
+            setPendingNavigation(null);
+            handleCancelNavigation();
+          }}
+          onSave={() => {
+            handleSaveAndContinue();
+          }}
+          onDiscard={() => {
+            handleDiscardAndContinue();
+          }}
+          pendingPath={pendingNavigation || undefined}
+        />
       </main>
     </div>
   );

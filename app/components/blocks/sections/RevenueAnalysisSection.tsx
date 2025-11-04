@@ -558,7 +558,11 @@ export default function RevenueAnalysisSection({
         if (selectedOption) {
           const filtered: Record<string, any[]> = {};
           Object.keys(aggregatedData).forEach((periodKey) => {
-            const periodEntries = aggregatedData[periodKey] || [];
+            const periodEntries = aggregatedData[periodKey];
+            // Ensure periodEntries is an array before filtering
+            if (!Array.isArray(periodEntries)) {
+              return; // Skip if not an array
+            }
             const filteredEntries = periodEntries.filter((entry) => {
               const classCode = classifyAccountEntry(entry);
               return classCode && selectedOption.codes.includes(classCode);
@@ -936,7 +940,11 @@ export default function RevenueAnalysisSection({
         if (selectedOption) {
           const filtered: Record<string, any[]> = {};
           Object.keys(aggregatedData).forEach((periodKey) => {
-            const periodEntries = aggregatedData[periodKey] || [];
+            const periodEntries = aggregatedData[periodKey];
+            // Ensure periodEntries is an array before filtering
+            if (!Array.isArray(periodEntries)) {
+              return; // Skip if not an array
+            }
             const filteredEntries = periodEntries.filter((entry) => {
               const classCode = classifyAccountEntry(entry);
               return classCode && selectedOption.codes.includes(classCode);
