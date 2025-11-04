@@ -423,10 +423,21 @@ export default function EditReportPage() {
   } = useUnsavedChangesGuard({
     hasUnsavedChanges,
     onSave: async () => {
-      // Trigger save dialog event and continue immediately
-      const event = new CustomEvent("openSaveDialog");
-      window.dispatchEvent(event);
-      // Don't wait - let the save happen in the background
+      // Check if this is a new report or existing report
+      const isNew = reportId === "new" || !savedReport;
+
+      if (isNew) {
+        // For new reports, open save dialog (needs name/description)
+        const event = new CustomEvent("openSaveDialog");
+        window.dispatchEvent(event);
+        // Don't wait - let the save happen in the background
+      } else {
+        // For existing reports, save directly
+        const event = new CustomEvent("directSaveReport");
+        window.dispatchEvent(event);
+        // Wait a bit for the save to complete before navigating
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
     },
     onDiscard: () => {
       // Reset unsaved changes state

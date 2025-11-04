@@ -2141,6 +2141,7 @@ export default function RevenueAnalysisBlockComponent({
                             listAccountClassification: v,
                           }))
                         }
+                        disabled={previewData.listDimensionType !== "accounts"}
                       >
                         <SelectTrigger className="h-9 text-sm w-full">
                           <SelectValue placeholder="Select classification" />

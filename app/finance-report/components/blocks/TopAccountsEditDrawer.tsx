@@ -465,6 +465,7 @@ export default function TopAccountsEditDrawer({
                 onValueChange={(v) =>
                   setState((s) => ({ ...s, accountClassification: v }))
                 }
+                disabled={state.dimensionType !== "accounts"}
               >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select classification" />
