@@ -107,8 +107,8 @@ export default function RevenueAnalysisBlockComponent({
 
   const [previewData, setPreviewData] = useState<
     RevenueAnalysisBlockType & {
-      listViewMode?: "revenue" | "budget" | "both";
-      chartViewMode?: "revenue" | "budget" | "both";
+      listViewMode?: "revenue" | "expense" | "both";
+      chartViewMode?: "revenue" | "expense" | "both";
       chartLegend?: boolean;
       chartGrid?: boolean;
       chartPrimaryColor?: string;
@@ -120,7 +120,7 @@ export default function RevenueAnalysisBlockComponent({
     }
   >(() => ({
     ...block,
-    chartTitle: block.chartTitle || "Last 6 months vs Budget",
+    chartTitle: block.chartTitle || "Last 6 months vs Expense",
     listTitle: block.listTitle || "Revenue Mix - Top 10 Accounts",
     maxListItems: block.maxListItems || 10,
     monthsToShow: block.monthsToShow || 6,
@@ -153,7 +153,7 @@ export default function RevenueAnalysisBlockComponent({
     setPreviewData((prev) => ({
       ...prev,
       ...block,
-      chartTitle: block.chartTitle || "Last 6 months vs Budget",
+      chartTitle: block.chartTitle || "Last 6 months vs Expense",
       listTitle: block.listTitle || "Revenue Mix - Top 10 Accounts",
       maxListItems: block.maxListItems || 10,
       monthsToShow: block.monthsToShow || 6,
@@ -346,7 +346,7 @@ export default function RevenueAnalysisBlockComponent({
   const handleCancelEdit = () => {
     setPreviewData({
       ...block,
-      chartTitle: block.chartTitle || "Last 6 months vs Budget",
+      chartTitle: block.chartTitle || "Last 6 months vs Expense",
       listTitle: block.listTitle || "Revenue Mix - Top 10 Accounts",
       maxListItems: block.maxListItems || 10,
       monthsToShow: block.monthsToShow || 6,
@@ -567,7 +567,7 @@ export default function RevenueAnalysisBlockComponent({
                       </Button>
                       <Button
                         variant={
-                          (previewData as any).chartViewMode === "budget"
+                          (previewData as any).chartViewMode === "expense"
                             ? "default"
                             : "outline"
                         }
@@ -575,11 +575,11 @@ export default function RevenueAnalysisBlockComponent({
                         onClick={() =>
                           setPreviewData((prev) => ({
                             ...prev,
-                            chartViewMode: "budget",
+                            chartViewMode: "expense",
                           }))
                         }
                       >
-                        Budget
+                        Expense
                       </Button>
                       <Button
                         variant={
@@ -844,7 +844,7 @@ export default function RevenueAnalysisBlockComponent({
                       </Button>
                       <Button
                         variant={
-                          (previewData as any).listViewMode === "budget"
+                          (previewData as any).listViewMode === "expense"
                             ? "default"
                             : "outline"
                         }
@@ -852,11 +852,11 @@ export default function RevenueAnalysisBlockComponent({
                         onClick={() =>
                           setPreviewData((prev) => ({
                             ...prev,
-                            listViewMode: "budget",
+                            listViewMode: "expense",
                           }))
                         }
                       >
-                        Budget
+                        Expense
                       </Button>
                       <Button
                         variant={
