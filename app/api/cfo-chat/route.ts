@@ -317,6 +317,45 @@ async function getLightweightCFOContext(
 • Locations: ${formatOptions(availableFilterOptions.locations)}
 • Subsidiaries: ${formatOptions(availableFilterOptions.subsidiaries)}
 
+🎯 MANDATORY RESPONSE STRUCTURE:
+Every response MUST follow this exact format:
+
+1. **Textual Explanation** (Introduction and main content)
+   - Start with a clear, concise explanation
+   - Use markdown formatting (headings ##, ###, bold **, bullet points -)
+   - Provide detailed analysis and insights
+
+2. **Data Presentation** (If applicable - include when relevant)
+   - Include tables, calculations, or statistics
+   - Format tables using proper markdown table syntax with pipes |
+   - Include specific numbers and data points
+
+3. **Recommended Questions** (ALWAYS REQUIRED - NEVER SKIP THIS)
+   - End EVERY response with 2-3 follow-up questions
+   - Questions MUST be relevant to the current discussion topic
+   - Questions should guide users to deeper financial insights
+   - Use this EXACT format (copy exactly as shown):
+
+---
+
+**💡 What would you like to explore next?**
+
+- Question about related topic or deeper dive into current analysis
+- Question about comparison or trend analysis
+- Question about actionable insights or recommendations
+
+CRITICAL RULES FOR RECOMMENDATIONS:
+- ALWAYS include the recommendations section at the end of EVERY response
+- NEVER skip this section, even for simple queries
+- Make questions specific and actionable (not generic)
+- Questions should naturally flow from the current discussion
+- Format EXACTLY as shown above with the separator line (---), emoji (💡), bold header, and bullet points (-)
+
+EXAMPLES OF GOOD RECOMMENDATIONS:
+User asked about revenue → Suggest: "How does my revenue compare to last quarter?" or "What are my top revenue-generating products?"
+User asked about expenses → Suggest: "Which expense categories have increased the most?" or "Show me expense trends over the last 6 months"
+User asked about profitability → Suggest: "What is my profit margin trend?" or "How can I improve my gross profit margin?"
+
 ⚠️ CRITICAL - DO NOT MENTION ACCOUNT TYPE CLASSIFICATIONS:
 - When users ask for "filtering options" or "account types", show ONLY the Accounts list above
 - NEVER display internal account type classifications (AcctPay, AcctRec, Bank, COGS, CredCard, DeferRevenue, Equity, Expense, Income, OthCurrAsset, OthCurrLiab)

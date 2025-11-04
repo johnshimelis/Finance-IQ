@@ -172,6 +172,7 @@ function FormattedMessage({
   messageId,
   // functionCalls, // DISABLED - Chart rendering
   isDemoMode,
+  onRecommendationClick,
 }: // renderCharts = true, // DISABLED - Chart rendering
 // userQuery, // DISABLED - Chart rendering
 // availableMonths, // DISABLED - Chart rendering
@@ -181,6 +182,7 @@ function FormattedMessage({
   messageId?: string;
   // functionCalls?: any[]; // DISABLED - Chart rendering
   isDemoMode?: boolean;
+  onRecommendationClick?: (question: string) => void;
   // renderCharts?: boolean; // DISABLED - Chart rendering
   // userQuery?: string; // DISABLED - Chart rendering
   // availableMonths?: string[]; // DISABLED - Chart rendering
@@ -283,13 +285,25 @@ function FormattedMessage({
       '<div class="text-2xl font-bold mt-8 mb-4 text-foreground">$1</div>'
     );
 
+    // Style recommendations header specially
+    html = html.replace(
+      /\*\*(💡 What would you like to explore next\?)\*\*/g,
+      '<div class="recommendations-header">$1</div>'
+    );
+
     // Convert bold text
     html = html.replace(
       /\*\*([^*]+)\*\*/g,
       '<strong class="font-semibold text-[#0074C7] bg-[#0074C7]/10 px-1 py-0.5 rounded">$1</strong>'
     );
 
-    // Convert horizontal rules
+    // Convert horizontal rules (but hide the one before recommendations)
+    // First, mark the separator before recommendations as invisible
+    html = html.replace(
+      /^---$\n*(?=.*💡 What would you like to explore next)/gm,
+      '<hr class="recommendations-separator"/>'
+    );
+    // Then convert remaining horizontal rules normally
     html = html.replace(
       /^---$/gm,
       '<hr class="my-6 border-t border-gray-300 dark:border-gray-600"/>'
@@ -306,29 +320,47 @@ function FormattedMessage({
     // Handle chart placeholders - remove them since charts are rendered at the end
     html = html.replace(/CHART_PLACEHOLDER/g, "");
 
+    // Detect recommendations section for special handling
+    const recommendationsSectionMatch = html.match(/\*\*💡 What would you like to explore next\?\*\*/i);
+    const hasRecommendationsSection = !!recommendationsSectionMatch;
+
     // Handle bullet points
     const lines = html.split("\n");
     let processedLines: string[] = [];
     let inList = false;
+    let inRecommendations = false;
 
     lines.forEach((line, index) => {
+      // Check if we've entered the recommendations section
+      if (line.includes('💡 What would you like to explore next?')) {
+        inRecommendations = true;
+      }
+
       if (line.match(/^[\s]*[•\-\*] /)) {
         const leadingSpaces = line.match(/^(\s*)/)?.[1]?.length || 0;
         const content = line.replace(/^[\s]*[•\-\*] /, "");
         const indentLevel = Math.floor(leadingSpaces / 2);
 
-        if (indentLevel === 0) {
+        // Special handling for recommendation items
+        if (inRecommendations && indentLevel === 0) {
           processedLines.push(
-            `<div class="mb-3 text-foreground leading-relaxed flex items-start"><span class="inline-block w-2 h-2 bg-[#0074C7] rounded-full mr-3 mt-2 flex-shrink-0"></span><span>${content}</span></div>`
-          );
-        } else if (indentLevel === 1) {
-          processedLines.push(
-            `<div class="mb-2 text-foreground leading-relaxed flex items-start ml-6"><span class="inline-block w-1.5 h-1.5 bg-gray-400 rounded-full mr-3 mt-2.5 flex-shrink-0"></span><span>${content}</span></div>`
+            `<div class="recommendation-item" data-question="${content.replace(/"/g, '&quot;')}">${content}</div>`
           );
         } else {
-          processedLines.push(
-            `<div class="mb-2 text-muted-foreground leading-relaxed flex items-start ml-12"><span class="inline-block w-1 h-1 bg-gray-300 rounded-full mr-3 mt-3 flex-shrink-0"></span><span>${content}</span></div>`
-          );
+          // Regular bullet points
+          if (indentLevel === 0) {
+            processedLines.push(
+              `<div class="mb-3 text-foreground leading-relaxed flex items-start"><span class="inline-block w-2 h-2 bg-[#0074C7] rounded-full mr-3 mt-2 flex-shrink-0"></span><span>${content}</span></div>`
+            );
+          } else if (indentLevel === 1) {
+            processedLines.push(
+              `<div class="mb-2 text-foreground leading-relaxed flex items-start ml-6"><span class="inline-block w-1.5 h-1.5 bg-gray-400 rounded-full mr-3 mt-2.5 flex-shrink-0"></span><span>${content}</span></div>`
+            );
+          } else {
+            processedLines.push(
+              `<div class="mb-2 text-muted-foreground leading-relaxed flex items-start ml-12"><span class="inline-block w-1 h-1 bg-gray-300 rounded-full mr-3 mt-3 flex-shrink-0"></span><span>${content}</span></div>`
+            );
+          }
         }
         inList = true;
       } else {
@@ -934,10 +966,115 @@ function FormattedMessage({
   // SIMPLIFIED RENDERING - Text only, no charts, natural markdown tables
   const { html } = parseMarkdown(content);
 
+  // Add click handlers to recommendation items after render
+  React.useEffect(() => {
+    const recommendationItems = document.querySelectorAll('.recommendation-item');
+    
+    const handleClick = (e: Event) => {
+      const target = e.currentTarget as HTMLElement;
+      const question = target.dataset.question;
+      if (question && onRecommendationClick) {
+        onRecommendationClick(question);
+      }
+    };
+
+    recommendationItems.forEach(item => {
+      item.addEventListener('click', handleClick);
+    });
+
+    // Cleanup
+    return () => {
+      recommendationItems.forEach(item => {
+        item.removeEventListener('click', handleClick);
+      });
+    };
+  }, [content, onRecommendationClick]);
+
   // Render all content naturally including markdown tables
   return (
     <div className="formatted-content w-full max-w-full overflow-hidden">
       <div dangerouslySetInnerHTML={{ __html: html }} />
+      <style jsx>{`
+        .recommendations-separator {
+          border: none;
+          margin: 0;
+          padding: 0;
+          height: 0;
+          opacity: 0;
+          visibility: hidden;
+        }
+
+        .recommendations-header {
+          font-size: 1rem;
+          font-weight: 600;
+          color: #0074C7;
+          margin-top: 2rem;
+          margin-bottom: 0.75rem;
+          padding-bottom: 0.5rem;
+          border-bottom: 2px solid #0074C7;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        :global(.dark) .recommendations-header {
+          color: #60A5FA;
+          border-bottom-color: #60A5FA;
+        }
+
+        .recommendation-item {
+          padding: 0.75rem 1rem;
+          margin: 0.5rem 0;
+          background: #F9FAFB;
+          border-left: 3px solid #0074C7;
+          border-radius: 0.5rem;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          font-size: 0.9rem;
+          color: #374151;
+          position: relative;
+        }
+        
+        .recommendation-item::before {
+          content: '→';
+          position: absolute;
+          right: 1rem;
+          opacity: 0;
+          transition: opacity 0.2s ease, transform 0.2s ease;
+          color: #0074C7;
+          font-weight: bold;
+        }
+
+        .recommendation-item:hover::before {
+          opacity: 1;
+          transform: translateX(4px);
+        }
+
+        .recommendation-item:hover {
+          background: #EFF6FF;
+          border-left-color: #081D40;
+          transform: translateX(4px);
+          box-shadow: 0 2px 8px rgba(0, 116, 199, 0.1);
+        }
+
+        .recommendation-item:active {
+          transform: translateX(2px);
+        }
+
+        :global(.dark) .recommendation-item {
+          background: rgba(59, 130, 246, 0.1);
+          color: #E5E7EB;
+          border-left-color: #60A5FA;
+        }
+
+        :global(.dark) .recommendation-item:hover {
+          background: rgba(59, 130, 246, 0.2);
+        }
+
+        :global(.dark) .recommendation-item::before {
+          color: #60A5FA;
+        }
+      `}</style>
     </div>
   );
 }
@@ -1178,6 +1315,19 @@ I have access to your synced financial data. Ask me anything about your finances
     } catch (err) {
       console.error("Failed to copy message:", err);
     }
+  };
+
+  // Handle recommendation click - auto-fill input field
+  const handleRecommendationClick = (question: string) => {
+    setInput(question);
+    // Optionally scroll to input field
+    setTimeout(() => {
+      const inputElement = document.querySelector('textarea[placeholder*="Message AI CFO"]') as HTMLTextAreaElement;
+      if (inputElement) {
+        inputElement.focus();
+        inputElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 100);
   };
 
   const retryMessage = async (messageId: string) => {
@@ -1960,6 +2110,7 @@ I have access to your synced financial data. Ask me anything about your finances
                                   messageId={message.id}
                                   // functionCalls={message.functionCalls} // DISABLED - Chart rendering
                                   isDemoMode={isDemoMode}
+                                  onRecommendationClick={handleRecommendationClick}
                                   // userQuery={userQuery} // DISABLED - Chart rendering
                                   // availableMonths={
                                   //   financialContext?.financialData
@@ -2154,6 +2305,7 @@ I have access to your synced financial data. Ask me anything about your finances
                           <FormattedMessage
                             content={streamingMessage}
                             isDemoMode={isDemoMode}
+                            onRecommendationClick={handleRecommendationClick}
                             // renderCharts={false} // DISABLED - Chart rendering
                             // financialData={financialContext?.financialData} // DISABLED - Chart rendering
                           />
