@@ -1,6 +1,16 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { X, BarChart3, TrendingUp, AreaChart } from "lucide-react";
+import {
+  X,
+  BarChart3,
+  TrendingUp,
+  AreaChart,
+  Plus,
+  ChevronDown,
+  ChevronRight,
+  ArrowLeft,
+  Search,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -18,11 +28,19 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { format } from "date-fns";
 import RevenueAnalysisSection from "@/app/components/blocks/sections/RevenueAnalysisSection";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
 import { getFriendlyComparisonOptions } from "../../utils/topAccountsUtils";
 import { Permissions } from "../../types/permissions";
 import { RevenueAnalysisBlock as RevenueAnalysisBlockType } from "@/app/components/blocks/types/blocks";
+import { sectionMap } from "@/app/components/blocks/utils/glAccountCalculations";
+import { getParentAccountOptions } from "../../utils/glAccountDataExtraction";
 
 interface RevenueAnalysisBlockComponentProps {
   permissions: Permissions | null;
@@ -45,6 +63,16 @@ interface RevenueAnalysisBlockComponentProps {
   onDragLeave?: (e: React.DragEvent) => void;
   isDropTarget?: boolean;
   loggedIn?: boolean;
+}
+
+// GL Account Group interface
+interface GLAccountGroup {
+  id: string;
+  label: string;
+  category: "incomeStatement" | "balanceSheet" | "chartOfAccounts";
+  enabled: boolean;
+  chartType: "line" | "bar" | "area";
+  color: string;
 }
 
 // Chart type options with icons
@@ -105,6 +133,318 @@ export default function RevenueAnalysisBlockComponent({
     ? onEditSidebarChange
     : setLocalEditSidebarOpen;
 
+  // State for metrics selection view
+  const [showMetricsView, setShowMetricsView] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [expandedSections, setExpandedSections] = useState({
+    incomeStatement: false,
+    balanceSheet: false,
+    chartOfAccounts: false,
+  });
+
+  // Get available months helper
+  const getAvailableMonths = () => {
+    const dataSource = contextFinancialData || financialData;
+    if (!dataSource || typeof dataSource !== "object") return [];
+
+    try {
+      const monthNames = [
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
+        "december",
+      ];
+
+      return Object.keys(dataSource)
+        .filter((key) => {
+          if (!key || typeof key !== "string") return false;
+          const parts = key.split("-");
+          return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]));
+        })
+        .map((key) => {
+          if (!key || typeof key !== "string") return null;
+          const [monthName, year] = key.split("-");
+          const monthIndex = monthNames.indexOf(monthName.toLowerCase());
+
+          if (monthIndex === -1 || !year || isNaN(parseInt(year))) {
+            return null;
+          }
+
+          const monthNumber = monthIndex + 1;
+          const yearNumber = parseInt(year);
+          const date = new Date(yearNumber, monthIndex);
+
+          return {
+            key,
+            value: key,
+            label: format(date, "MMM yyyy"),
+            date,
+            month: monthNumber,
+            year: yearNumber,
+          };
+        })
+        .filter((item) => item !== null)
+        .sort((a, b) => a!.date.getTime() - b!.date.getTime());
+    } catch (error) {
+      console.warn(
+        "Error processing financial data keys in getAvailableMonths:",
+        error
+      );
+      return [];
+    }
+  };
+
+  // Get GL Account Groups helper
+  const getGLAccountGroups = () => {
+    // Get accounts data if available
+    const accountsData = (
+      contextFinancialData && typeof contextFinancialData === "object"
+        ? Object.values(contextFinancialData).flat()
+        : null
+    ) as any[];
+
+    return {
+      incomeStatement: [
+        {
+          id: "revenue",
+          label: "Revenue",
+          description: "Total revenue",
+          codes: sectionMap.REVENUE,
+        },
+        {
+          id: "cogs",
+          label: "Cost of Goods Sold",
+          description: "Direct costs",
+          codes: sectionMap.COGS,
+        },
+        {
+          id: "grossProfit",
+          label: "Gross Profit",
+          description: "Revenue minus COGS",
+          isCalculated: true,
+        },
+        {
+          id: "opex",
+          label: "Operating Expenses",
+          description: "Operating costs",
+          codes: sectionMap.OPEX,
+        },
+        {
+          id: "operatingIncome",
+          label: "Operating Income",
+          description: "Gross profit minus OPEX",
+          isCalculated: true,
+        },
+        {
+          id: "otherIncome",
+          label: "Other Income",
+          description: "Non-operating income",
+          codes: sectionMap.OTHER_INCOME,
+        },
+        {
+          id: "otherExpenses",
+          label: "Other Expenses",
+          description: "Non-operating expenses",
+          codes: sectionMap.OTHER_EXPENSES,
+        },
+        {
+          id: "incomeBeforeTax",
+          label: "Income Before Tax",
+          description: "Operating income plus other items",
+          isCalculated: true,
+        },
+        {
+          id: "tax",
+          label: "Tax Expenses",
+          description: "Income taxes",
+          codes: sectionMap.TAX,
+        },
+        {
+          id: "netIncome",
+          label: "Net Income",
+          description: "Final profit/loss",
+          isCalculated: true,
+        },
+      ],
+      balanceSheet: [
+        {
+          id: "totalAssets",
+          label: "Total Assets",
+          description: "All company assets",
+          isCalculated: true,
+        },
+        {
+          id: "totalLiabilities",
+          label: "Total Liabilities",
+          description: "All company liabilities",
+          isCalculated: true,
+        },
+        {
+          id: "totalEquity",
+          label: "Total Equity",
+          description: "Owner's equity in the business",
+          isCalculated: true,
+        },
+        {
+          id: "currentAssets",
+          label: "Current Assets",
+          description: "Short-term assets",
+          isCalculated: true,
+        },
+        {
+          id: "nonCurrentAssets",
+          label: "Non-Current Assets",
+          description: "Long-term assets",
+          isCalculated: true,
+        },
+        {
+          id: "accountsReceivable",
+          label: "Accounts Receivable",
+          description: "Money owed by customers",
+          accountType: "AcctRec",
+        },
+        {
+          id: "currentLiabilities",
+          label: "Current Liabilities",
+          description: "Short-term liabilities",
+          isCalculated: true,
+        },
+        {
+          id: "nonCurrentLiabilities",
+          label: "Non-Current Liabilities",
+          description: "Long-term liabilities",
+          isCalculated: true,
+        },
+      ],
+      chartOfAccounts: getParentAccountOptions(
+        accountsData,
+        accountsData,
+        "chartOfAccounts"
+      ),
+    };
+  };
+
+  // Get default groups from block or initialize with Revenue and Operating Expenses
+  const getDefaultGroups = (): GLAccountGroup[] => {
+    if ((block as any).chartConfig?.groupsToShow?.length) {
+      const allGroups = Object.values(getGLAccountGroups()).flat();
+      return (block as any).chartConfig.groupsToShow
+        .map((groupId: string) => {
+          const groupConfig = (block as any).chartConfig?.groupsConfig?.[
+            groupId
+          ];
+          const groupDef = allGroups.find((g) => g.id === groupId);
+
+          if (!groupDef) return null;
+
+          return {
+            id: groupId,
+            label: groupDef.label,
+            category: (groupConfig?.category || "incomeStatement") as
+              | "incomeStatement"
+              | "balanceSheet"
+              | "chartOfAccounts",
+            enabled: groupConfig?.enabled !== false,
+            chartType: (groupConfig?.chartType || "line") as
+              | "line"
+              | "bar"
+              | "area",
+            color: groupConfig?.color || chartColors[0].value,
+          };
+        })
+        .filter(Boolean) as GLAccountGroup[];
+    }
+
+    // Default: Revenue and Operating Expenses
+    return [
+      {
+        id: "revenue",
+        label: "Revenue",
+        category: "incomeStatement",
+        enabled: true,
+        chartType: "line",
+        color: "#10b981",
+      },
+      {
+        id: "opex",
+        label: "Operating Expenses",
+        category: "incomeStatement",
+        enabled: true,
+        chartType: "line",
+        color: "#ef4444",
+      },
+    ];
+  };
+
+  // Group management functions
+  const updateGroup = (groupId: string, updates: Partial<GLAccountGroup>) => {
+    setPreviewData((prev) => ({
+      ...prev,
+      groups: (prev.groups || []).map((g) =>
+        g.id === groupId ? { ...g, ...updates } : g
+      ),
+    }));
+  };
+
+  const addGroup = (
+    groupId: string,
+    category: "incomeStatement" | "balanceSheet" | "chartOfAccounts"
+  ) => {
+    const allGroups = Object.values(getGLAccountGroups()).flat();
+    const groupDef = allGroups.find((g) => g.id === groupId);
+
+    if (!groupDef) return;
+
+    const existingGroups = previewData.groups || [];
+    if (existingGroups.some((g) => g.id === groupId)) return;
+
+    const newGroup: GLAccountGroup = {
+      id: groupId,
+      label: groupDef.label,
+      category,
+      enabled: true,
+      chartType: "line",
+      color: chartColors[0].value,
+    };
+
+    setPreviewData((prev) => ({
+      ...prev,
+      groups: [...(prev.groups || []), newGroup],
+    }));
+  };
+
+  const removeGroup = (groupId: string) => {
+    setPreviewData((prev) => ({
+      ...prev,
+      groups: (prev.groups || []).filter((g) => g.id !== groupId),
+    }));
+  };
+
+  // Filter metrics by search query
+  const filterMetrics = (groups: any[], query: string): any[] => {
+    if (!query.trim()) return groups;
+    const lowerQuery = query.toLowerCase();
+    return groups.filter(
+      (g) =>
+        g.label?.toLowerCase().includes(lowerQuery) ||
+        g.description?.toLowerCase().includes(lowerQuery)
+    );
+  };
+
+  // Check if section has search results
+  const sectionHasSearchResults = (groups: any[]): boolean => {
+    if (!searchQuery.trim()) return true;
+    return filterMetrics(groups, searchQuery).length > 0;
+  };
+
   const [previewData, setPreviewData] = useState<
     RevenueAnalysisBlockType & {
       listViewMode?: "revenue" | "expense" | "both";
@@ -117,37 +457,55 @@ export default function RevenueAnalysisBlockComponent({
       listSortBy?: "value" | "name";
       listHighlightFirst?: boolean;
       listComparisonPeriodKey?: string | null;
+      groups?: GLAccountGroup[];
+      dateRange?: { startMonth?: string; endMonth?: string };
     }
-  >(() => ({
-    ...block,
-    chartTitle: block.chartTitle || "Last 6 months vs Expense",
-    listTitle: block.listTitle || "Revenue Mix - Top 10 Accounts",
-    maxListItems: block.maxListItems || 10,
-    monthsToShow: block.monthsToShow || 6,
-    listViewMode: (block as any).listViewMode || "both",
-    chartViewMode: (block as any).chartViewMode || "both",
-    layoutOrientation:
-      (block as any).layoutOrientation ||
-      block.layoutOrientation ||
-      "horizontal",
-    chartType: (block as any).chartType || block.chartType || "bar",
-    comparisonPeriodKey:
-      (block as any).comparisonPeriodKey || block.comparisonPeriodKey || null,
-    // Chart-specific settings with defaults
-    chartLegend: (block as any).chartLegend !== false,
-    chartGrid: (block as any).chartGrid !== false,
-    chartPrimaryColor: (block as any).chartPrimaryColor || "#10b981",
-    chartSecondaryColor: (block as any).chartSecondaryColor || "#e5e7eb",
-    chartComparisonPeriodKey:
-      (block as any).chartComparisonPeriodKey ||
-      (block as any).comparisonPeriodKey ||
-      block.comparisonPeriodKey ||
-      null,
-    // List-specific settings with defaults
-    listSortBy: (block as any).listSortBy || "value",
-    listHighlightFirst: (block as any).listHighlightFirst !== false,
-    listComparisonPeriodKey: (block as any).listComparisonPeriodKey || null,
-  }));
+  >(() => {
+    const availableMonths = getAvailableMonths();
+    return {
+      ...block,
+      chartTitle: block.chartTitle || "Last 6 months vs Expense",
+      listTitle: block.listTitle || "Revenue Mix - Top 10 Accounts",
+      maxListItems: block.maxListItems || 10,
+      monthsToShow: block.monthsToShow || 6,
+      listViewMode: (block as any).listViewMode || "both",
+      chartViewMode: (block as any).chartViewMode || "both",
+      layoutOrientation:
+        (block as any).layoutOrientation ||
+        block.layoutOrientation ||
+        "horizontal",
+      chartType: (block as any).chartType || block.chartType || "bar",
+      comparisonPeriodKey:
+        (block as any).comparisonPeriodKey || block.comparisonPeriodKey || null,
+      // Chart-specific settings with defaults
+      chartLegend: (block as any).chartLegend !== false,
+      chartGrid: (block as any).chartGrid !== false,
+      chartPrimaryColor: (block as any).chartPrimaryColor || "#10b981",
+      chartSecondaryColor: (block as any).chartSecondaryColor || "#e5e7eb",
+      chartComparisonPeriodKey:
+        (block as any).chartComparisonPeriodKey ||
+        (block as any).comparisonPeriodKey ||
+        block.comparisonPeriodKey ||
+        null,
+      // List-specific settings with defaults
+      listSortBy: (block as any).listSortBy || "value",
+      listHighlightFirst: (block as any).listHighlightFirst !== false,
+      listComparisonPeriodKey: (block as any).listComparisonPeriodKey || null,
+      // GL Account Groups
+      groups: getDefaultGroups(),
+      // Date Range
+      dateRange: {
+        startMonth:
+          (block as any).chartConfig?.dateRange?.startMonth ||
+          (availableMonths.length > 0 ? availableMonths[0]?.value : ""),
+        endMonth:
+          (block as any).chartConfig?.dateRange?.endMonth ||
+          (availableMonths.length > 0
+            ? availableMonths[availableMonths.length - 1]?.value
+            : ""),
+      },
+    };
+  });
 
   useEffect(() => {
     setPreviewData((prev) => ({
@@ -211,8 +569,27 @@ export default function RevenueAnalysisBlockComponent({
         (block as any).listComparisonPeriodKey !== undefined
           ? (block as any).listComparisonPeriodKey
           : prev.listComparisonPeriodKey || null,
+      // GL Account Groups
+      groups: (block as any).chartConfig?.groupsToShow?.length
+        ? getDefaultGroups()
+        : prev.groups || getDefaultGroups(),
+      // Date Range
+      dateRange: {
+        startMonth:
+          (block as any).chartConfig?.dateRange?.startMonth ||
+          prev.dateRange?.startMonth ||
+          (getAvailableMonths().length > 0
+            ? getAvailableMonths()[0]?.value
+            : ""),
+        endMonth:
+          (block as any).chartConfig?.dateRange?.endMonth ||
+          prev.dateRange?.endMonth ||
+          (getAvailableMonths().length > 0
+            ? getAvailableMonths()[getAvailableMonths().length - 1]?.value
+            : ""),
+      },
     }));
-  }, [block]);
+  }, [block, contextFinancialData, financialData]);
 
   // Process financial data into the format expected by RevenueAnalysisSection
   const processedData = useMemo(() => {
@@ -339,11 +716,31 @@ export default function RevenueAnalysisBlockComponent({
   }, [processedData?.currentPeriod, availablePeriodKeys]);
 
   const handleSave = () => {
-    onUpdate(previewData);
+    const updatedBlock = {
+      ...previewData,
+      chartConfig: {
+        ...((previewData as any).chartConfig || {}),
+        groupsToShow: (previewData.groups || [])
+          .filter((g) => g.enabled)
+          .map((g) => g.id),
+        groupsConfig: (previewData.groups || []).reduce((acc, g) => {
+          acc[g.id] = {
+            chartType: g.chartType,
+            color: g.color,
+            category: g.category,
+            enabled: g.enabled,
+          };
+          return acc;
+        }, {} as Record<string, any>),
+        dateRange: previewData.dateRange || {},
+      },
+    };
+    onUpdate(updatedBlock);
     setEditSidebarOpen(false);
   };
 
   const handleCancelEdit = () => {
+    const availableMonths = getAvailableMonths();
     setPreviewData({
       ...block,
       chartTitle: block.chartTitle || "Last 6 months vs Expense",
@@ -371,6 +768,24 @@ export default function RevenueAnalysisBlockComponent({
       listSortBy: (block as any).listSortBy || "value",
       listHighlightFirst: (block as any).listHighlightFirst !== false,
       listComparisonPeriodKey: (block as any).listComparisonPeriodKey || null,
+      groups: getDefaultGroups(),
+      dateRange: {
+        startMonth:
+          (block as any).chartConfig?.dateRange?.startMonth ||
+          (availableMonths.length > 0 ? availableMonths[0]?.value : ""),
+        endMonth:
+          (block as any).chartConfig?.dateRange?.endMonth ||
+          (availableMonths.length > 0
+            ? availableMonths[availableMonths.length - 1]?.value
+            : ""),
+      },
+    });
+    setShowMetricsView(false);
+    setSearchQuery("");
+    setExpandedSections({
+      incomeStatement: false,
+      balanceSheet: false,
+      chartOfAccounts: false,
     });
     setEditSidebarOpen(false);
   };
@@ -415,535 +830,1121 @@ export default function RevenueAnalysisBlockComponent({
 
           {/* Content with Tabs */}
           <div className="flex-1 overflow-y-auto">
-            <Tabs defaultValue="component" className="w-full">
-              <div className="px-6 pt-4 border-b border-gray-100">
-                <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="component">Component</TabsTrigger>
-                  <TabsTrigger value="chart">Chart</TabsTrigger>
-                  <TabsTrigger value="list">List</TabsTrigger>
-                </TabsList>
-              </div>
-
-              <div className="p-6">
-                {/* Tab 1: Component Settings */}
-                <TabsContent value="component" className="space-y-6 mt-0">
-                  <div className="space-y-2">
-                    <Label htmlFor="title">Title</Label>
-                    <Input
-                      id="title"
-                      value={previewData.title}
-                      onChange={(e) =>
-                        setPreviewData((prev) => ({
-                          ...prev,
-                          title: e.target.value,
-                        }))
-                      }
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="description">Description (optional)</Label>
-                    <Input
-                      id="description"
-                      value={previewData.description || ""}
-                      onChange={(e) =>
-                        setPreviewData((prev) => ({
-                          ...prev,
-                          description: e.target.value,
-                        }))
-                      }
-                      placeholder="Optional description"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>Layout Orientation</Label>
-                    <div className="flex gap-2">
-                      <Button
-                        variant={
-                          (previewData as any).layoutOrientation ===
-                          "horizontal"
-                            ? "default"
-                            : "outline"
-                        }
-                        size="sm"
-                        onClick={() =>
-                          setPreviewData((prev) => ({
-                            ...prev,
-                            layoutOrientation: "horizontal",
-                          }))
-                        }
-                      >
-                        Horizontal
-                      </Button>
-                      <Button
-                        variant={
-                          (previewData as any).layoutOrientation === "vertical"
-                            ? "default"
-                            : "outline"
-                        }
-                        size="sm"
-                        onClick={() =>
-                          setPreviewData((prev) => ({
-                            ...prev,
-                            layoutOrientation: "vertical",
-                          }))
-                        }
-                      >
-                        Vertical
-                      </Button>
-                    </div>
-                  </div>
-                </TabsContent>
-
-                {/* Tab 2: Chart Settings */}
-                <TabsContent value="chart" className="space-y-6 mt-0">
-                  <div className="space-y-2">
-                    <Label htmlFor="chartTitle">Chart Title</Label>
-                    <Input
-                      id="chartTitle"
-                      value={previewData.chartTitle}
-                      onChange={(e) =>
-                        setPreviewData((prev) => ({
-                          ...prev,
-                          chartTitle: e.target.value,
-                        }))
-                      }
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>Chart Type</Label>
-                    <Select
-                      value={
-                        (previewData as any).chartType ||
-                        previewData.chartType ||
-                        "bar"
-                      }
-                      onValueChange={(value) =>
-                        setPreviewData((prev) => ({
-                          ...prev,
-                          chartType: value as "line" | "bar" | "area",
-                        }))
-                      }
+            {showMetricsView ? (
+              // Metrics Selection View
+              <div className="flex flex-col h-full">
+                {/* Header */}
+                <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowMetricsView(false)}
+                      className="h-8 w-8 p-0 mr-2 text-muted-foreground hover:text-foreground hover:bg-muted"
                     >
-                      <SelectTrigger className="h-9 text-sm">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-popover border border-border shadow-lg">
-                        {chartTypeOptions.map((option) => {
-                          const IconComponent = option.icon;
-                          return (
-                            <SelectItem key={option.value} value={option.value}>
-                              <div className="flex items-center space-x-2">
-                                <IconComponent className="w-3 h-3" />
-                                <span>{option.label}</span>
-                              </div>
-                            </SelectItem>
-                          );
-                        })}
-                      </SelectContent>
-                    </Select>
+                      <ArrowLeft className="h-4 w-4" />
+                    </Button>
+                    <h2 className="text-base font-semibold text-foreground">
+                      Add Metrics
+                    </h2>
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleCancelEdit}
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-muted"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
 
-                  <div className="space-y-2">
-                    <Label>Chart View Mode</Label>
-                    <div className="flex gap-2">
-                      <Button
-                        variant={
-                          (previewData as any).chartViewMode === "revenue"
-                            ? "default"
-                            : "outline"
+                {/* Metrics Content */}
+                <div className="flex-1 overflow-y-auto">
+                  <div className="p-6 space-y-4">
+                    {/* Search Bar */}
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Search className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                      <Input
+                        type="text"
+                        placeholder="Search metrics..."
+                        value={searchQuery}
+                        onChange={(e) => {
+                          setSearchQuery(e.target.value);
+                          // Auto-expand sections with matching results
+                          if (e.target.value.trim()) {
+                            const newExpandedState = {
+                              incomeStatement: sectionHasSearchResults(
+                                getGLAccountGroups().incomeStatement
+                              ),
+                              balanceSheet: sectionHasSearchResults(
+                                getGLAccountGroups().balanceSheet
+                              ),
+                              chartOfAccounts: sectionHasSearchResults(
+                                getGLAccountGroups().chartOfAccounts
+                              ),
+                            };
+                            setExpandedSections(newExpandedState);
+                          } else {
+                            // Collapse all when search is cleared
+                            setExpandedSections({
+                              incomeStatement: false,
+                              balanceSheet: false,
+                              chartOfAccounts: false,
+                            });
+                          }
+                        }}
+                        className="pl-10 h-9 text-sm border-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500 w-full"
+                      />
+                    </div>
+
+                    {/* Income Statement Section */}
+                    {sectionHasSearchResults(
+                      getGLAccountGroups().incomeStatement
+                    ) && (
+                      <Collapsible
+                        open={expandedSections.incomeStatement}
+                        onOpenChange={(isOpen) =>
+                          setExpandedSections((prev) => ({
+                            ...prev,
+                            incomeStatement: isOpen,
+                          }))
                         }
-                        size="sm"
-                        onClick={() =>
+                        className="space-y-2"
+                      >
+                        <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-lg transition-colors">
+                          <div className="flex items-center">
+                            <span>Income Statement</span>
+                            <span className="ml-2 text-xs text-muted-foreground">
+                              {
+                                filterMetrics(
+                                  getGLAccountGroups().incomeStatement.filter(
+                                    (g) =>
+                                      !(previewData.groups || []).some(
+                                        (pg) => pg.id === g.id
+                                      )
+                                  ),
+                                  searchQuery
+                                ).length
+                              }{" "}
+                              available
+                            </span>
+                          </div>
+                          {expandedSections.incomeStatement ? (
+                            <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                          )}
+                        </CollapsibleTrigger>
+                        <CollapsibleContent className="pl-4 space-y-1">
+                          {filterMetrics(
+                            getGLAccountGroups().incomeStatement,
+                            searchQuery
+                          ).map((groupDef) => {
+                            const isAlreadyAdded = (
+                              previewData.groups || []
+                            ).some((g) => g.id === groupDef.id);
+                            return (
+                              <button
+                                key={groupDef.id}
+                                onClick={() => {
+                                  if (isAlreadyAdded) {
+                                    removeGroup(groupDef.id);
+                                  } else {
+                                    addGroup(groupDef.id, "incomeStatement");
+                                  }
+                                }}
+                                className={`text-left w-full px-3 py-2 text-sm rounded-lg transition-colors ${
+                                  isAlreadyAdded
+                                    ? "text-blue-600 dark:text-blue-400 cursor-pointer bg-blue-50 dark:bg-blue-900/20"
+                                    : "text-muted-foreground hover:bg-muted hover:text-blue-600 dark:text-blue-400 cursor-pointer"
+                                }`}
+                                title={
+                                  isAlreadyAdded
+                                    ? "Click to remove"
+                                    : groupDef.description
+                                }
+                              >
+                                <div className="flex items-center justify-between">
+                                  <span>{groupDef.label}</span>
+                                  {isAlreadyAdded && (
+                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800" />
+                                  )}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </CollapsibleContent>
+                      </Collapsible>
+                    )}
+
+                    {/* Balance Sheet Section */}
+                    {sectionHasSearchResults(
+                      getGLAccountGroups().balanceSheet
+                    ) && (
+                      <Collapsible
+                        open={expandedSections.balanceSheet}
+                        onOpenChange={(isOpen) =>
+                          setExpandedSections((prev) => ({
+                            ...prev,
+                            balanceSheet: isOpen,
+                          }))
+                        }
+                        className="space-y-2"
+                      >
+                        <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-lg transition-colors">
+                          <div className="flex items-center">
+                            <span>Balance Sheet</span>
+                            <span className="ml-2 text-xs text-muted-foreground">
+                              {
+                                filterMetrics(
+                                  getGLAccountGroups().balanceSheet.filter(
+                                    (g) =>
+                                      !(previewData.groups || []).some(
+                                        (pg) => pg.id === g.id
+                                      )
+                                  ),
+                                  searchQuery
+                                ).length
+                              }{" "}
+                              available
+                            </span>
+                          </div>
+                          {expandedSections.balanceSheet ? (
+                            <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                          )}
+                        </CollapsibleTrigger>
+                        <CollapsibleContent className="pl-4 space-y-1">
+                          {filterMetrics(
+                            getGLAccountGroups().balanceSheet,
+                            searchQuery
+                          ).map((groupDef) => {
+                            const isAlreadyAdded = (
+                              previewData.groups || []
+                            ).some((g) => g.id === groupDef.id);
+                            return (
+                              <button
+                                key={groupDef.id}
+                                onClick={() => {
+                                  if (isAlreadyAdded) {
+                                    removeGroup(groupDef.id);
+                                  } else {
+                                    addGroup(groupDef.id, "balanceSheet");
+                                  }
+                                }}
+                                className={`text-left w-full px-3 py-2 text-sm rounded-lg transition-colors ${
+                                  isAlreadyAdded
+                                    ? "text-blue-600 dark:text-blue-400 cursor-pointer bg-blue-50 dark:bg-blue-900/20"
+                                    : "text-muted-foreground hover:bg-muted hover:text-blue-600 dark:text-blue-400 cursor-pointer"
+                                }`}
+                                title={
+                                  isAlreadyAdded
+                                    ? "Click to remove"
+                                    : groupDef.description
+                                }
+                              >
+                                <div className="flex items-center justify-between">
+                                  <span>{groupDef.label}</span>
+                                  {isAlreadyAdded && (
+                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800" />
+                                  )}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </CollapsibleContent>
+                      </Collapsible>
+                    )}
+
+                    {/* Chart of Accounts Section */}
+                    {sectionHasSearchResults(
+                      getGLAccountGroups().chartOfAccounts
+                    ) && (
+                      <Collapsible
+                        open={expandedSections.chartOfAccounts}
+                        onOpenChange={(isOpen) =>
+                          setExpandedSections((prev) => ({
+                            ...prev,
+                            chartOfAccounts: isOpen,
+                          }))
+                        }
+                        className="space-y-2"
+                      >
+                        <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-lg transition-colors">
+                          <div className="flex items-center">
+                            <span>Chart of Accounts</span>
+                            <span className="ml-2 text-xs text-muted-foreground">
+                              {
+                                filterMetrics(
+                                  getGLAccountGroups().chartOfAccounts.filter(
+                                    (g) =>
+                                      !(previewData.groups || []).some(
+                                        (pg) => pg.id === g.id
+                                      )
+                                  ),
+                                  searchQuery
+                                ).length
+                              }{" "}
+                              available
+                            </span>
+                          </div>
+                          {expandedSections.chartOfAccounts ? (
+                            <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                          )}
+                        </CollapsibleTrigger>
+                        <CollapsibleContent className="pl-4 space-y-1">
+                          {filterMetrics(
+                            getGLAccountGroups().chartOfAccounts,
+                            searchQuery
+                          ).map((groupDef) => {
+                            const isAlreadyAdded = (
+                              previewData.groups || []
+                            ).some((g) => g.id === groupDef.id);
+                            return (
+                              <button
+                                key={groupDef.id}
+                                onClick={() => {
+                                  if (isAlreadyAdded) {
+                                    removeGroup(groupDef.id);
+                                  } else {
+                                    addGroup(groupDef.id, "chartOfAccounts");
+                                  }
+                                }}
+                                className={`text-left w-full px-3 py-2 text-sm rounded-lg transition-colors ${
+                                  isAlreadyAdded
+                                    ? "text-blue-600 dark:text-blue-400 cursor-pointer bg-blue-50 dark:bg-blue-900/20"
+                                    : "text-muted-foreground hover:bg-muted hover:text-blue-600 dark:text-blue-400 cursor-pointer"
+                                }`}
+                                title={
+                                  isAlreadyAdded
+                                    ? "Click to remove"
+                                    : groupDef.description
+                                }
+                              >
+                                <div className="flex items-center justify-between">
+                                  <span>{groupDef.label}</span>
+                                  {isAlreadyAdded && (
+                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800" />
+                                  )}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </CollapsibleContent>
+                      </Collapsible>
+                    )}
+
+                    {/* No Results Message */}
+                    {searchQuery.trim() &&
+                      !sectionHasSearchResults(
+                        getGLAccountGroups().incomeStatement
+                      ) &&
+                      !sectionHasSearchResults(
+                        getGLAccountGroups().balanceSheet
+                      ) &&
+                      !sectionHasSearchResults(
+                        getGLAccountGroups().chartOfAccounts
+                      ) && (
+                        <div className="text-center py-8 text-muted-foreground">
+                          <p>No metrics found matching "{searchQuery}"</p>
+                        </div>
+                      )}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              // Main Settings View
+              <Tabs defaultValue="component" className="w-full">
+                <div className="px-6 pt-4 border-b border-gray-100">
+                  <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="component">Component</TabsTrigger>
+                    <TabsTrigger value="chart">Chart</TabsTrigger>
+                    <TabsTrigger value="list">List</TabsTrigger>
+                  </TabsList>
+                </div>
+
+                <div className="p-6">
+                  {/* Tab 1: Component Settings */}
+                  <TabsContent value="component" className="space-y-6 mt-0">
+                    <div className="space-y-2">
+                      <Label htmlFor="title">Title</Label>
+                      <Input
+                        id="title"
+                        value={previewData.title}
+                        onChange={(e) =>
                           setPreviewData((prev) => ({
                             ...prev,
-                            chartViewMode: "revenue",
+                            title: e.target.value,
+                          }))
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="description">
+                        Description (optional)
+                      </Label>
+                      <Input
+                        id="description"
+                        value={previewData.description || ""}
+                        onChange={(e) =>
+                          setPreviewData((prev) => ({
+                            ...prev,
+                            description: e.target.value,
+                          }))
+                        }
+                        placeholder="Optional description"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Layout Orientation</Label>
+                      <div className="flex gap-2">
+                        <Button
+                          variant={
+                            (previewData as any).layoutOrientation ===
+                            "horizontal"
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() =>
+                            setPreviewData((prev) => ({
+                              ...prev,
+                              layoutOrientation: "horizontal",
+                            }))
+                          }
+                        >
+                          Horizontal
+                        </Button>
+                        <Button
+                          variant={
+                            (previewData as any).layoutOrientation ===
+                            "vertical"
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() =>
+                            setPreviewData((prev) => ({
+                              ...prev,
+                              layoutOrientation: "vertical",
+                            }))
+                          }
+                        >
+                          Vertical
+                        </Button>
+                      </div>
+                    </div>
+                  </TabsContent>
+
+                  {/* Tab 2: Chart Settings */}
+                  <TabsContent value="chart" className="space-y-6 mt-0">
+                    <div className="space-y-2">
+                      <Label htmlFor="chartTitle">Chart Title</Label>
+                      <Input
+                        id="chartTitle"
+                        value={previewData.chartTitle}
+                        onChange={(e) =>
+                          setPreviewData((prev) => ({
+                            ...prev,
+                            chartTitle: e.target.value,
+                          }))
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Chart Type</Label>
+                      <Select
+                        value={
+                          (previewData as any).chartType ||
+                          previewData.chartType ||
+                          "bar"
+                        }
+                        onValueChange={(value) =>
+                          setPreviewData((prev) => ({
+                            ...prev,
+                            chartType: value as "line" | "bar" | "area",
                           }))
                         }
                       >
-                        Revenue
-                      </Button>
+                        <SelectTrigger className="h-9 text-sm">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-popover border border-border shadow-lg">
+                          {chartTypeOptions.map((option) => {
+                            const IconComponent = option.icon;
+                            return (
+                              <SelectItem
+                                key={option.value}
+                                value={option.value}
+                              >
+                                <div className="flex items-center space-x-2">
+                                  <IconComponent className="w-3 h-3" />
+                                  <span>{option.label}</span>
+                                </div>
+                              </SelectItem>
+                            );
+                          })}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Chart View Mode</Label>
+                      <div className="flex gap-2">
+                        <Button
+                          variant={
+                            (previewData as any).chartViewMode === "revenue"
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() =>
+                            setPreviewData((prev) => ({
+                              ...prev,
+                              chartViewMode: "revenue",
+                            }))
+                          }
+                        >
+                          Revenue
+                        </Button>
+                        <Button
+                          variant={
+                            (previewData as any).chartViewMode === "expense"
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() =>
+                            setPreviewData((prev) => ({
+                              ...prev,
+                              chartViewMode: "expense",
+                            }))
+                          }
+                        >
+                          Expense
+                        </Button>
+                        <Button
+                          variant={
+                            (previewData as any).chartViewMode === "both"
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() =>
+                            setPreviewData((prev) => ({
+                              ...prev,
+                              chartViewMode: "both",
+                            }))
+                          }
+                        >
+                          Both
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="h-px bg-secondary" />
+
+                    {/* GL Account Groups */}
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-sm font-medium text-foreground">
+                          GL Account Groups
+                        </Label>
+                        <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
+                          {
+                            (previewData.groups || []).filter((g) => g.enabled)
+                              .length
+                          }{" "}
+                          selected
+                        </span>
+                      </div>
+
+                      <div className="space-y-4">
+                        {(previewData.groups || []).map((group) => (
+                          <div
+                            key={group.id}
+                            className={`p-4 border rounded-lg transition-all ${
+                              group.enabled
+                                ? "border-blue-200 dark:border-blue-800 bg-card"
+                                : "border-muted bg-muted/30"
+                            }`}
+                          >
+                            {/* Group Header */}
+                            <div className="flex items-center justify-between mb-4">
+                              <div className="flex items-center space-x-3">
+                                <Popover>
+                                  <PopoverTrigger asChild>
+                                    <button
+                                      className="w-6 h-6 rounded border border-border hover:border-gray-400 transition-colors"
+                                      style={{
+                                        backgroundColor: group.enabled
+                                          ? group.color
+                                          : "#e5e7eb",
+                                      }}
+                                      disabled={!group.enabled}
+                                    />
+                                  </PopoverTrigger>
+                                  <PopoverContent
+                                    className="w-40 p-3 bg-card border border-border shadow-lg"
+                                    side="right"
+                                    align="start"
+                                    sideOffset={10}
+                                  >
+                                    <div className="grid grid-cols-4 gap-1.5">
+                                      {chartColors.map((color) => (
+                                        <button
+                                          key={color.value}
+                                          onClick={() =>
+                                            updateGroup(group.id, {
+                                              color: color.value,
+                                            })
+                                          }
+                                          className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
+                                            group.color === color.value
+                                              ? "border-gray-900 ring-2 ring-blue-500"
+                                              : "border-border"
+                                          }`}
+                                          style={{
+                                            backgroundColor: color.color,
+                                          }}
+                                          title={color.label}
+                                        />
+                                      ))}
+                                    </div>
+                                  </PopoverContent>
+                                </Popover>
+                                <div>
+                                  <div className="text-sm font-medium text-foreground">
+                                    {group.label}
+                                  </div>
+                                  <div className="text-xs text-muted-foreground capitalize">
+                                    {group.category
+                                      .replace(/([A-Z])/g, " $1")
+                                      .trim()}
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                {/* Toggle */}
+                                <button
+                                  onClick={() =>
+                                    updateGroup(group.id, {
+                                      enabled: !group.enabled,
+                                    })
+                                  }
+                                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
+                                    group.enabled
+                                      ? "bg-blue-50 dark:bg-blue-900/200"
+                                      : "bg-gray-400"
+                                  }`}
+                                >
+                                  <span
+                                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                      group.enabled
+                                        ? "translate-x-6"
+                                        : "translate-x-1"
+                                    }`}
+                                  />
+                                </button>
+                                {/* Remove button */}
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => removeGroup(group.id)}
+                                  className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
+                                >
+                                  <X className="w-3 h-3" />
+                                </Button>
+                              </div>
+                            </div>
+
+                            {/* Chart Type Dropdown */}
+                            {group.enabled && (
+                              <div className="space-y-3">
+                                <div className="flex items-center space-x-3">
+                                  <Label className="text-xs text-muted-foreground uppercase tracking-wide w-16">
+                                    Chart Type
+                                  </Label>
+                                  <Select
+                                    value={group.chartType}
+                                    onValueChange={(value) =>
+                                      updateGroup(group.id, {
+                                        chartType: value as
+                                          | "line"
+                                          | "bar"
+                                          | "area",
+                                      })
+                                    }
+                                  >
+                                    <SelectTrigger className="h-8 w-28 text-sm border-border">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent className="bg-white border border-border shadow-lg">
+                                      {chartTypeOptions.map((option) => {
+                                        const IconComponent = option.icon;
+                                        return (
+                                          <SelectItem
+                                            key={option.value}
+                                            value={option.value}
+                                          >
+                                            <div className="flex items-center space-x-2">
+                                              <IconComponent className="w-3 h-3" />
+                                              <span>{option.label}</span>
+                                            </div>
+                                          </SelectItem>
+                                        );
+                                      })}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Add Metrics Button */}
                       <Button
-                        variant={
-                          (previewData as any).chartViewMode === "expense"
-                            ? "default"
-                            : "outline"
-                        }
-                        size="sm"
-                        onClick={() =>
-                          setPreviewData((prev) => ({
-                            ...prev,
-                            chartViewMode: "expense",
-                          }))
-                        }
+                        variant="outline"
+                        className="w-full border-dashed border-border hover:border-blue-500 hover:bg-blue-50 dark:bg-blue-900/20 text-muted-foreground hover:text-blue-600 dark:text-blue-400"
+                        onClick={() => setShowMetricsView(true)}
                       >
-                        Expense
-                      </Button>
-                      <Button
-                        variant={
-                          (previewData as any).chartViewMode === "both"
-                            ? "default"
-                            : "outline"
-                        }
-                        size="sm"
-                        onClick={() =>
-                          setPreviewData((prev) => ({
-                            ...prev,
-                            chartViewMode: "both",
-                          }))
-                        }
-                      >
-                        Both
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Metrics
                       </Button>
                     </div>
-                  </div>
 
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="chartLegend" className="cursor-pointer">
-                      Legend
-                    </Label>
-                    <Switch
-                      id="chartLegend"
-                      checked={previewData.chartLegend !== false}
-                      onCheckedChange={(checked) =>
-                        setPreviewData((prev) => ({
-                          ...prev,
-                          chartLegend: checked,
-                        }))
-                      }
-                    />
-                  </div>
+                    <div className="h-px bg-secondary" />
 
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="chartGrid" className="cursor-pointer">
-                      Grid Lines
-                    </Label>
-                    <Switch
-                      id="chartGrid"
-                      checked={previewData.chartGrid !== false}
-                      onCheckedChange={(checked) =>
-                        setPreviewData((prev) => ({
-                          ...prev,
-                          chartGrid: checked,
-                        }))
-                      }
-                    />
-                  </div>
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="chartLegend" className="cursor-pointer">
+                        Legend
+                      </Label>
+                      <Switch
+                        id="chartLegend"
+                        checked={previewData.chartLegend !== false}
+                        onCheckedChange={(checked) =>
+                          setPreviewData((prev) => ({
+                            ...prev,
+                            chartLegend: checked,
+                          }))
+                        }
+                      />
+                    </div>
 
-                  <div className="space-y-3">
-                    <Label>Primary Color</Label>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <button
-                          className="w-full h-9 rounded border border-border hover:border-muted-foreground transition-colors flex items-center justify-between px-3"
-                          style={{
-                            backgroundColor:
-                              previewData.chartPrimaryColor || "#10b981",
-                          }}
-                          onMouseDown={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                          }}
-                        >
-                          <span className="text-sm text-foreground">
-                            {chartColors.find(
-                              (c) =>
-                                c.color ===
-                                (previewData.chartPrimaryColor || "#10b981")
-                            )?.label || "Green 500"}
-                          </span>
-                          <div
-                            className="w-4 h-4 rounded border border-border"
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="chartGrid" className="cursor-pointer">
+                        Grid Lines
+                      </Label>
+                      <Switch
+                        id="chartGrid"
+                        checked={previewData.chartGrid !== false}
+                        onCheckedChange={(checked) =>
+                          setPreviewData((prev) => ({
+                            ...prev,
+                            chartGrid: checked,
+                          }))
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-3">
+                      <Label>Primary Color</Label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button
+                            className="w-full h-9 rounded border border-border hover:border-muted-foreground transition-colors flex items-center justify-between px-3"
                             style={{
                               backgroundColor:
                                 previewData.chartPrimaryColor || "#10b981",
                             }}
-                          />
-                        </button>
-                      </PopoverTrigger>
-                      <PopoverContent
-                        className="w-48 p-3 bg-popover border border-border shadow-lg"
-                        side="right"
-                        align="start"
-                        sideOffset={10}
-                      >
-                        <div className="grid grid-cols-4 gap-1.5">
-                          {chartColors.map((color) => (
-                            <button
-                              key={color.value}
-                              onClick={() =>
-                                setPreviewData((prev) => ({
-                                  ...prev,
-                                  chartPrimaryColor: color.value,
-                                }))
-                              }
-                              onMouseDown={(e) => {
-                                e.stopPropagation();
-                                e.preventDefault();
+                            onMouseDown={(e) => {
+                              e.stopPropagation();
+                              e.preventDefault();
+                            }}
+                          >
+                            <span className="text-sm text-foreground">
+                              {chartColors.find(
+                                (c) =>
+                                  c.color ===
+                                  (previewData.chartPrimaryColor || "#10b981")
+                              )?.label || "Green 500"}
+                            </span>
+                            <div
+                              className="w-4 h-4 rounded border border-border"
+                              style={{
+                                backgroundColor:
+                                  previewData.chartPrimaryColor || "#10b981",
                               }}
-                              className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
-                                (previewData.chartPrimaryColor || "#10b981") ===
-                                color.value
-                                  ? "border-gray-900 ring-2 ring-blue-500"
-                                  : "border-border"
-                              }`}
-                              style={{ backgroundColor: color.color }}
-                              title={color.label}
                             />
-                          ))}
-                        </div>
-                      </PopoverContent>
-                    </Popover>
-                  </div>
-
-                  <div className="space-y-3">
-                    <Label>Secondary Color</Label>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <button
-                          className="w-full h-9 rounded border border-border hover:border-muted-foreground transition-colors flex items-center justify-between px-3"
-                          style={{
-                            backgroundColor:
-                              previewData.chartSecondaryColor || "#e5e7eb",
-                          }}
-                          onMouseDown={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                          }}
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent
+                          className="w-48 p-3 bg-popover border border-border shadow-lg"
+                          side="right"
+                          align="start"
+                          sideOffset={10}
                         >
-                          <span className="text-sm text-foreground">
-                            {chartColors.find(
-                              (c) =>
-                                c.color ===
-                                (previewData.chartSecondaryColor || "#e5e7eb")
-                            )?.label || "Gray 200"}
-                          </span>
-                          <div
-                            className="w-4 h-4 rounded border border-border"
+                          <div className="grid grid-cols-4 gap-1.5">
+                            {chartColors.map((color) => (
+                              <button
+                                key={color.value}
+                                onClick={() =>
+                                  setPreviewData((prev) => ({
+                                    ...prev,
+                                    chartPrimaryColor: color.value,
+                                  }))
+                                }
+                                onMouseDown={(e) => {
+                                  e.stopPropagation();
+                                  e.preventDefault();
+                                }}
+                                className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
+                                  (previewData.chartPrimaryColor ||
+                                    "#10b981") === color.value
+                                    ? "border-gray-900 ring-2 ring-blue-500"
+                                    : "border-border"
+                                }`}
+                                style={{ backgroundColor: color.color }}
+                                title={color.label}
+                              />
+                            ))}
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+
+                    <div className="space-y-3">
+                      <Label>Secondary Color</Label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button
+                            className="w-full h-9 rounded border border-border hover:border-muted-foreground transition-colors flex items-center justify-between px-3"
                             style={{
                               backgroundColor:
                                 previewData.chartSecondaryColor || "#e5e7eb",
                             }}
-                          />
-                        </button>
-                      </PopoverTrigger>
-                      <PopoverContent
-                        className="w-48 p-3 bg-popover border border-border shadow-lg"
-                        side="right"
-                        align="start"
-                        sideOffset={10}
-                      >
-                        <div className="grid grid-cols-4 gap-1.5">
-                          {chartColors.map((color) => (
-                            <button
-                              key={color.value}
-                              onClick={() =>
-                                setPreviewData((prev) => ({
-                                  ...prev,
-                                  chartSecondaryColor: color.value,
-                                }))
-                              }
-                              onMouseDown={(e) => {
-                                e.stopPropagation();
-                                e.preventDefault();
+                            onMouseDown={(e) => {
+                              e.stopPropagation();
+                              e.preventDefault();
+                            }}
+                          >
+                            <span className="text-sm text-foreground">
+                              {chartColors.find(
+                                (c) =>
+                                  c.color ===
+                                  (previewData.chartSecondaryColor || "#e5e7eb")
+                              )?.label || "Gray 200"}
+                            </span>
+                            <div
+                              className="w-4 h-4 rounded border border-border"
+                              style={{
+                                backgroundColor:
+                                  previewData.chartSecondaryColor || "#e5e7eb",
                               }}
-                              className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
-                                (previewData.chartSecondaryColor ||
-                                  "#e5e7eb") === color.value
-                                  ? "border-gray-900 ring-2 ring-blue-500"
-                                  : "border-border"
-                              }`}
-                              style={{ backgroundColor: color.color }}
-                              title={color.label}
                             />
-                          ))}
-                        </div>
-                      </PopoverContent>
-                    </Popover>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>Compare With</Label>
-                    <Select
-                      value={previewData.chartComparisonPeriodKey || "none"}
-                      onValueChange={(value) =>
-                        setPreviewData((prev) => ({
-                          ...prev,
-                          chartComparisonPeriodKey:
-                            value === "none" ? null : value,
-                        }))
-                      }
-                    >
-                      <SelectTrigger className="h-9 text-sm">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-popover border border-border shadow-lg">
-                        {chartComparisonOptions.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </TabsContent>
-
-                {/* Tab 3: List Settings */}
-                <TabsContent value="list" className="space-y-6 mt-0">
-                  <div className="space-y-2">
-                    <Label htmlFor="listTitle">List Title</Label>
-                    <Input
-                      id="listTitle"
-                      value={previewData.listTitle}
-                      onChange={(e) =>
-                        setPreviewData((prev) => ({
-                          ...prev,
-                          listTitle: e.target.value,
-                        }))
-                      }
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="maxListItems">Max List Items</Label>
-                    <Input
-                      id="maxListItems"
-                      type="number"
-                      min="1"
-                      max="20"
-                      value={previewData.maxListItems}
-                      onChange={(e) =>
-                        setPreviewData((prev) => ({
-                          ...prev,
-                          maxListItems: parseInt(e.target.value) || 10,
-                        }))
-                      }
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>List View Mode</Label>
-                    <div className="flex gap-2">
-                      <Button
-                        variant={
-                          (previewData as any).listViewMode === "revenue"
-                            ? "default"
-                            : "outline"
-                        }
-                        size="sm"
-                        onClick={() =>
-                          setPreviewData((prev) => ({
-                            ...prev,
-                            listViewMode: "revenue",
-                          }))
-                        }
-                      >
-                        Revenue
-                      </Button>
-                      <Button
-                        variant={
-                          (previewData as any).listViewMode === "expense"
-                            ? "default"
-                            : "outline"
-                        }
-                        size="sm"
-                        onClick={() =>
-                          setPreviewData((prev) => ({
-                            ...prev,
-                            listViewMode: "expense",
-                          }))
-                        }
-                      >
-                        Expense
-                      </Button>
-                      <Button
-                        variant={
-                          (previewData as any).listViewMode === "both"
-                            ? "default"
-                            : "outline"
-                        }
-                        size="sm"
-                        onClick={() =>
-                          setPreviewData((prev) => ({
-                            ...prev,
-                            listViewMode: "both",
-                          }))
-                        }
-                      >
-                        Both
-                      </Button>
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent
+                          className="w-48 p-3 bg-popover border border-border shadow-lg"
+                          side="right"
+                          align="start"
+                          sideOffset={10}
+                        >
+                          <div className="grid grid-cols-4 gap-1.5">
+                            {chartColors.map((color) => (
+                              <button
+                                key={color.value}
+                                onClick={() =>
+                                  setPreviewData((prev) => ({
+                                    ...prev,
+                                    chartSecondaryColor: color.value,
+                                  }))
+                                }
+                                onMouseDown={(e) => {
+                                  e.stopPropagation();
+                                  e.preventDefault();
+                                }}
+                                className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
+                                  (previewData.chartSecondaryColor ||
+                                    "#e5e7eb") === color.value
+                                    ? "border-gray-900 ring-2 ring-blue-500"
+                                    : "border-border"
+                                }`}
+                                style={{ backgroundColor: color.color }}
+                                title={color.label}
+                              />
+                            ))}
+                          </div>
+                        </PopoverContent>
+                      </Popover>
                     </div>
-                  </div>
 
-                  <div className="space-y-2">
-                    <Label>Sort By</Label>
-                    <Select
-                      value={previewData.listSortBy || "value"}
-                      onValueChange={(value) =>
-                        setPreviewData((prev) => ({
-                          ...prev,
-                          listSortBy: value as "value" | "name",
-                        }))
-                      }
-                    >
-                      <SelectTrigger className="h-9 text-sm">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-popover border border-border shadow-lg">
-                        <SelectItem value="value">Value</SelectItem>
-                        <SelectItem value="name">Name</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                    <div className="h-px bg-secondary" />
 
-                  <div className="flex items-center justify-between">
-                    <Label
-                      htmlFor="listHighlightFirst"
-                      className="cursor-pointer"
-                    >
-                      Highlight First
-                    </Label>
-                    <Switch
-                      id="listHighlightFirst"
-                      checked={previewData.listHighlightFirst !== false}
-                      onCheckedChange={(checked) =>
-                        setPreviewData((prev) => ({
-                          ...prev,
-                          listHighlightFirst: checked,
-                        }))
-                      }
-                    />
-                  </div>
+                    {/* Date Range */}
+                    <div className="space-y-4">
+                      <Label className="text-sm font-medium text-foreground">
+                        Date Range
+                      </Label>
 
-                  <div className="space-y-2">
-                    <Label>Compare With</Label>
-                    <Select
-                      value={previewData.listComparisonPeriodKey || "none"}
-                      onValueChange={(value) =>
-                        setPreviewData((prev) => ({
-                          ...prev,
-                          listComparisonPeriodKey:
-                            value === "none" ? null : value,
-                        }))
-                      }
-                    >
-                      <SelectTrigger className="h-9 text-sm">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-popover border border-border shadow-lg">
-                        {listComparisonOptions.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </TabsContent>
-              </div>
-            </Tabs>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-2">
+                          <Label className="text-xs text-muted-foreground uppercase tracking-wide">
+                            From
+                          </Label>
+                          <Select
+                            value={previewData.dateRange?.startMonth || ""}
+                            onValueChange={(value) =>
+                              setPreviewData((prev) => ({
+                                ...prev,
+                                dateRange: {
+                                  ...prev.dateRange,
+                                  startMonth: value,
+                                },
+                              }))
+                            }
+                          >
+                            <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                              <SelectValue placeholder="Start month" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
+                              {getAvailableMonths().map((month) => (
+                                <SelectItem
+                                  key={month!.value}
+                                  value={month!.value}
+                                >
+                                  {month!.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-xs text-muted-foreground uppercase tracking-wide">
+                            To
+                          </Label>
+                          <Select
+                            value={previewData.dateRange?.endMonth || ""}
+                            onValueChange={(value) =>
+                              setPreviewData((prev) => ({
+                                ...prev,
+                                dateRange: {
+                                  ...prev.dateRange,
+                                  endMonth: value,
+                                },
+                              }))
+                            }
+                          >
+                            <SelectTrigger className="h-9 text-sm border-border bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                              <SelectValue placeholder="End month" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-white border border-border shadow-lg max-h-[200px] overflow-y-auto">
+                              {getAvailableMonths().map((month) => (
+                                <SelectItem
+                                  key={month!.value}
+                                  value={month!.value}
+                                >
+                                  {month!.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="h-px bg-secondary" />
+
+                    <div className="space-y-2">
+                      <Label>Compare With</Label>
+                      <Select
+                        value={previewData.chartComparisonPeriodKey || "none"}
+                        onValueChange={(value) =>
+                          setPreviewData((prev) => ({
+                            ...prev,
+                            chartComparisonPeriodKey:
+                              value === "none" ? null : value,
+                          }))
+                        }
+                      >
+                        <SelectTrigger className="h-9 text-sm">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-popover border border-border shadow-lg">
+                          {chartComparisonOptions.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </TabsContent>
+
+                  {/* Tab 3: List Settings */}
+                  <TabsContent value="list" className="space-y-6 mt-0">
+                    <div className="space-y-2">
+                      <Label htmlFor="listTitle">List Title</Label>
+                      <Input
+                        id="listTitle"
+                        value={previewData.listTitle}
+                        onChange={(e) =>
+                          setPreviewData((prev) => ({
+                            ...prev,
+                            listTitle: e.target.value,
+                          }))
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="maxListItems">Max List Items</Label>
+                      <Input
+                        id="maxListItems"
+                        type="number"
+                        min="1"
+                        max="20"
+                        value={previewData.maxListItems}
+                        onChange={(e) =>
+                          setPreviewData((prev) => ({
+                            ...prev,
+                            maxListItems: parseInt(e.target.value) || 10,
+                          }))
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>List View Mode</Label>
+                      <div className="flex gap-2">
+                        <Button
+                          variant={
+                            (previewData as any).listViewMode === "revenue"
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() =>
+                            setPreviewData((prev) => ({
+                              ...prev,
+                              listViewMode: "revenue",
+                            }))
+                          }
+                        >
+                          Revenue
+                        </Button>
+                        <Button
+                          variant={
+                            (previewData as any).listViewMode === "expense"
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() =>
+                            setPreviewData((prev) => ({
+                              ...prev,
+                              listViewMode: "expense",
+                            }))
+                          }
+                        >
+                          Expense
+                        </Button>
+                        <Button
+                          variant={
+                            (previewData as any).listViewMode === "both"
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() =>
+                            setPreviewData((prev) => ({
+                              ...prev,
+                              listViewMode: "both",
+                            }))
+                          }
+                        >
+                          Both
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Sort By</Label>
+                      <Select
+                        value={previewData.listSortBy || "value"}
+                        onValueChange={(value) =>
+                          setPreviewData((prev) => ({
+                            ...prev,
+                            listSortBy: value as "value" | "name",
+                          }))
+                        }
+                      >
+                        <SelectTrigger className="h-9 text-sm">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-popover border border-border shadow-lg">
+                          <SelectItem value="value">Value</SelectItem>
+                          <SelectItem value="name">Name</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <Label
+                        htmlFor="listHighlightFirst"
+                        className="cursor-pointer"
+                      >
+                        Highlight First
+                      </Label>
+                      <Switch
+                        id="listHighlightFirst"
+                        checked={previewData.listHighlightFirst !== false}
+                        onCheckedChange={(checked) =>
+                          setPreviewData((prev) => ({
+                            ...prev,
+                            listHighlightFirst: checked,
+                          }))
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Compare With</Label>
+                      <Select
+                        value={previewData.listComparisonPeriodKey || "none"}
+                        onValueChange={(value) =>
+                          setPreviewData((prev) => ({
+                            ...prev,
+                            listComparisonPeriodKey:
+                              value === "none" ? null : value,
+                          }))
+                        }
+                      >
+                        <SelectTrigger className="h-9 text-sm">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-popover border border-border shadow-lg">
+                          {listComparisonOptions.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </TabsContent>
+                </div>
+              </Tabs>
+            )}
           </div>
 
           {/* Footer */}
@@ -1021,6 +2022,7 @@ export default function RevenueAnalysisBlockComponent({
           title={previewData.title}
           rawData={processedData}
           monthsToShow={previewData.monthsToShow || 6}
+          dateRange={previewData.dateRange || null}
           listViewMode={(previewData as any).listViewMode}
           chartViewMode={(previewData as any).chartViewMode}
           layoutOrientation={

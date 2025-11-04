@@ -127,6 +127,7 @@ export function formatValue(
 /**
  * Process raw financial data into chart format (last 6 months vs budget)
  * Can optionally filter by dimension type and value
+ * Can optionally use dateRange instead of monthsToShow
  */
 export function processChartData(
   rawData: {
@@ -135,7 +136,8 @@ export function processChartData(
   },
   monthsToShow: number = 6,
   dimensionType?: DimensionType | null,
-  dimensionValue?: string | null
+  dimensionValue?: string | null,
+  dateRange?: { startMonth?: string; endMonth?: string } | null
 ): ChartDataPoint[] {
   if (!rawData.periodData) {
     return [];
@@ -176,8 +178,35 @@ export function processChartData(
     .filter((item) => item.monthIndex !== -1 && !isNaN(item.year))
     .sort((a, b) => a.date.getTime() - b.date.getTime());
 
-  // Get last N months
-  const lastPeriods = periods.slice(-monthsToShow);
+  // Filter by date range if provided, otherwise use last N months
+  let filteredPeriods;
+  if (dateRange?.startMonth && dateRange?.endMonth) {
+    // Parse start and end dates
+    const parseMonthYear = (monthYear: string) => {
+      const [month, year] = monthYear.split("-");
+      const monthIndex = monthNames.indexOf(month.toLowerCase());
+      if (monthIndex === -1 || isNaN(parseInt(year))) return null;
+      return new Date(parseInt(year), monthIndex);
+    };
+
+    const startDate = parseMonthYear(dateRange.startMonth);
+    const endDate = parseMonthYear(dateRange.endMonth);
+
+    if (startDate && endDate) {
+      filteredPeriods = periods.filter((period) => {
+        const periodDate = period.date;
+        return periodDate >= startDate && periodDate <= endDate;
+      });
+    } else {
+      // Fallback to last N months if date parsing fails
+      filteredPeriods = periods.slice(-monthsToShow);
+    }
+  } else {
+    // Get last N months
+    filteredPeriods = periods.slice(-monthsToShow);
+  }
+
+  const lastPeriods = filteredPeriods;
 
   // Process each period into chart data
   const chartData: ChartDataPoint[] = lastPeriods.map(

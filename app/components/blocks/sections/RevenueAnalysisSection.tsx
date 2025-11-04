@@ -104,6 +104,8 @@ interface RevenueAnalysisSectionProps {
 
   // Period window configuration
   monthsToShow?: number;
+  // Date range configuration (overrides monthsToShow if provided)
+  dateRange?: { startMonth?: string; endMonth?: string } | null;
 
   // Optional override for list view mode
   listViewMode?: "revenue" | "expense" | "both";
@@ -128,6 +130,7 @@ export default function RevenueAnalysisSection({
   loggedIn,
   onContentChange,
   monthsToShow = 6,
+  dateRange,
   listViewMode,
   chartViewMode,
   layoutOrientation = "horizontal",
@@ -288,7 +291,8 @@ export default function RevenueAnalysisSection({
         rawData,
         windowSize,
         dimensionType,
-        selectedDimensionValue !== "all" ? selectedDimensionValue : null
+        selectedDimensionValue !== "all" ? selectedDimensionValue : null,
+        dateRange
       );
     }
 
@@ -299,6 +303,7 @@ export default function RevenueAnalysisSection({
     dimensionType,
     selectedDimensionValue,
     windowSize,
+    dateRange,
   ]);
 
   // Process KPIs for top row based on current view and months shown in chart
