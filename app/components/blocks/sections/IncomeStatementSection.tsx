@@ -1296,5 +1296,103 @@ function buildCategorizedIncomeStatement(
     level: 0,
   });
 
+  // Calculate dimension amounts for calculated totals by aggregating from section totals
+  if (dimensionConfig && hasDimensionColumns(dimensionConfig)) {
+    // Helper to get dimension amounts from a section total row
+    const getSectionDimensionAmounts = (
+      sectionTitle: string
+    ): Record<string, number> => {
+      const sectionTotalRow = rows.find(
+        (r) => r.id === `${sectionTitle}-total`
+      );
+      return sectionTotalRow?.dimensionAmounts || {};
+    };
+
+    // Helper to subtract dimension amounts (for expenses)
+    const subtractDimensionAmounts = (
+      base: Record<string, number>,
+      subtract: Record<string, number>
+    ): Record<string, number> => {
+      const result: Record<string, number> = {};
+      const allKeys = new Set([...Object.keys(base), ...Object.keys(subtract)]);
+      allKeys.forEach((key) => {
+        result[key] = (base[key] || 0) - (subtract[key] || 0);
+      });
+      return result;
+    };
+
+    // Helper to add dimension amounts
+    const addDimensionAmounts = (
+      base: Record<string, number>,
+      add: Record<string, number>
+    ): Record<string, number> => {
+      const result: Record<string, number> = {};
+      const allKeys = new Set([...Object.keys(base), ...Object.keys(add)]);
+      allKeys.forEach((key) => {
+        result[key] = (base[key] || 0) + (add[key] || 0);
+      });
+      return result;
+    };
+
+    // Calculate GROSS PROFIT = REVENUE - COGS
+    const revenueDims = getSectionDimensionAmounts("REVENUE");
+    const cogsDims = getSectionDimensionAmounts("COGS");
+    const grossProfitDims = subtractDimensionAmounts(revenueDims, cogsDims);
+    const grossProfitIdx = rows.findIndex((r) => r.id === "gross-profit");
+    if (grossProfitIdx >= 0) {
+      rows[grossProfitIdx] = {
+        ...rows[grossProfitIdx],
+        dimensionAmounts: grossProfitDims,
+      } as Row;
+    }
+
+    // Calculate OPERATING INCOME = GROSS PROFIT - OPEX
+    const opexDims = getSectionDimensionAmounts("OPEX");
+    const operatingIncomeDims = subtractDimensionAmounts(
+      grossProfitDims,
+      opexDims
+    );
+    const operatingIncomeIdx = rows.findIndex(
+      (r) => r.id === "operating-income"
+    );
+    if (operatingIncomeIdx >= 0) {
+      rows[operatingIncomeIdx] = {
+        ...rows[operatingIncomeIdx],
+        dimensionAmounts: operatingIncomeDims,
+      } as Row;
+    }
+
+    // Calculate INCOME BEFORE TAX = OPERATING INCOME + OTHER_INCOME - OTHER_EXPENSES
+    const otherIncomeDims = getSectionDimensionAmounts("OTHER_INCOME");
+    const otherExpensesDims = getSectionDimensionAmounts("OTHER_EXPENSES");
+    const incomeBeforeTaxDims = subtractDimensionAmounts(
+      addDimensionAmounts(operatingIncomeDims, otherIncomeDims),
+      otherExpensesDims
+    );
+    const incomeBeforeTaxIdx = rows.findIndex(
+      (r) => r.id === "income-before-tax"
+    );
+    if (incomeBeforeTaxIdx >= 0) {
+      rows[incomeBeforeTaxIdx] = {
+        ...rows[incomeBeforeTaxIdx],
+        dimensionAmounts: incomeBeforeTaxDims,
+      } as Row;
+    }
+
+    // Calculate NET INCOME = INCOME BEFORE TAX - TAX
+    const taxDims = getSectionDimensionAmounts("TAX");
+    const netIncomeDims = subtractDimensionAmounts(
+      incomeBeforeTaxDims,
+      taxDims
+    );
+    const netIncomeIdx = rows.findIndex((r) => r.id === "net-income");
+    if (netIncomeIdx >= 0) {
+      rows[netIncomeIdx] = {
+        ...rows[netIncomeIdx],
+        dimensionAmounts: netIncomeDims,
+      } as Row;
+    }
+  }
+
   return rows;
 }

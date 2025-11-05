@@ -45,6 +45,7 @@ interface Row {
   parent_account?: string;
   // Add dimension amounts for dynamic columns
   dimensionAmounts?: Record<string, number>; // dimensionValueId -> amount
+  consolidatedAmount?: number; // Sum of all dimension amounts
 }
 
 interface Account {
@@ -186,8 +187,11 @@ export default function IncomeStatementSection({
     getDetailLevel,
   } = useFinanceData();
 
-  // Get column configuration
-  const dimensionConfig = getDimensionColumns("incomeStatement");
+  // Get column configuration - memoize to ensure reactivity
+  const dimensionConfig = React.useMemo(
+    () => getDimensionColumns("incomeStatement"),
+    [getDimensionColumns]
+  );
   console.log("IncomeStatementSection dimensionConfig:", dimensionConfig);
   console.log(
     "IncomeStatementSection hasDimensionColumns:",
@@ -271,8 +275,12 @@ export default function IncomeStatementSection({
         item.account_name || item.account || "Unknown Account";
       const accountType = item.account_type || "Expense";
 
-      // Preserve the original balance value
+      // Preserve the original balance value - convert to number if string
       const balanceValue = item.balance || item.amount;
+      const numericBalance =
+        typeof balanceValue === "string"
+          ? parseFloat(balanceValue) || 0
+          : balanceValue || 0;
 
       return {
         ...item,
@@ -281,7 +289,8 @@ export default function IncomeStatementSection({
         account_name: accountName,
         account_type: accountType,
         account_id: item.id || item.account_id,
-        balance: balanceValue,
+        balance: numericBalance,
+        amount: numericBalance,
       };
     });
   }, [contextFinancialData, selectedPeriod]);
@@ -292,89 +301,11 @@ export default function IncomeStatementSection({
       return [];
     }
 
-    const baseRows = buildCategorizedIncomeStatement(
+    return buildCategorizedIncomeStatement(
       getCurrentPeriodData,
-      accountsData || undefined
+      accountsData || undefined,
+      dimensionConfig
     );
-
-    // Calculate dimension amounts for each row if dimension columns are configured
-    if (hasDimensionColumns(dimensionConfig)) {
-      // First, calculate dimension amounts for detail rows
-      const rowsWithDimensions = baseRows.map((row) => {
-        if (
-          row.accountType &&
-          !row.isSubheader &&
-          !row.isTotal &&
-          !row.isNetTotal
-        ) {
-          const dimensionAmounts = calculateDimensionAmounts(
-            getCurrentPeriodData,
-            dimensionConfig,
-            row.label
-          );
-
-          return { ...row, dimensionAmounts };
-        }
-        return row;
-      });
-
-      // Then, aggregate dimension amounts for section headers and totals
-      const sectionGroups: Record<string, Row[]> = {};
-      rowsWithDimensions.forEach((row) => {
-        if (row.section) {
-          if (!sectionGroups[row.section]) {
-            sectionGroups[row.section] = [];
-          }
-          sectionGroups[row.section].push(row);
-        }
-      });
-
-      // Calculate aggregated dimension amounts for each section
-      const sectionDimensionTotals: Record<string, Record<string, number>> = {};
-      const sectionConsolidatedTotals: Record<string, number> = {};
-
-      Object.entries(sectionGroups).forEach(([sectionId, sectionRows]) => {
-        const sectionTotals: Record<string, number> = {};
-        let consolidatedTotal = 0;
-
-        // Sum dimension amounts from all detail rows in this section
-        sectionRows.forEach((row) => {
-          if (
-            row.dimensionAmounts &&
-            !row.isSubheader &&
-            !row.isTotal &&
-            !row.isNetTotal
-          ) {
-            Object.entries(row.dimensionAmounts).forEach(([dimId, amount]) => {
-              sectionTotals[dimId] =
-                (sectionTotals[dimId] || 0) + (amount || 0);
-            });
-          }
-
-          // Sum consolidated amounts
-          if (row.consolidatedAmount !== undefined) {
-            consolidatedTotal += row.consolidatedAmount;
-          }
-        });
-
-        sectionDimensionTotals[sectionId] = sectionTotals;
-        sectionConsolidatedTotals[sectionId] = consolidatedTotal;
-      });
-
-      // Update section headers and totals with aggregated dimension amounts
-      return rowsWithDimensions.map((row) => {
-        if (row.section && (row.isSubheader || row.isTotal)) {
-          const aggregatedAmounts = sectionDimensionTotals[row.section] || {};
-          return {
-            ...row,
-            dimensionAmounts: aggregatedAmounts,
-          };
-        }
-        return row;
-      });
-    }
-
-    return baseRows;
   }, [getCurrentPeriodData, accountsData, dimensionConfig]);
 
   // Capture the calculated rows and save them to the block
@@ -407,15 +338,231 @@ export default function IncomeStatementSection({
     }
   }, [rows, savedTableData, onDataUpdate]);
 
+  // Helper function to enrich rows with dimension amounts
+  const enrichRowsWithDimensions = React.useCallback(
+    (rowsToEnrich: Row[]): Row[] => {
+      if (
+        !hasDimensionColumns(dimensionConfig) ||
+        !getCurrentPeriodData ||
+        getCurrentPeriodData.length === 0
+      ) {
+        console.log(
+          "enrichRowsWithDimensions: Skipping - no dimension config or data",
+          {
+            hasDimensionColumns: hasDimensionColumns(dimensionConfig),
+            hasData: !!getCurrentPeriodData,
+            dataLength: getCurrentPeriodData?.length || 0,
+            dimensionConfig,
+          }
+        );
+        return rowsToEnrich;
+      }
+
+      console.log("enrichRowsWithDimensions: Starting enrichment", {
+        rowsToEnrich: rowsToEnrich.length,
+        dimensionConfig,
+        dataLength: getCurrentPeriodData.length,
+        sampleData: getCurrentPeriodData.slice(0, 2),
+      });
+
+      // Initialize dimension amounts with zeros for all selected values
+      const initializeDimensionAmounts = (): Record<string, number> => {
+        if (!dimensionConfig || !hasDimensionColumns(dimensionConfig)) {
+          return {};
+        }
+        return Object.fromEntries(
+          dimensionConfig.selectedValues.map((dv) => [dv.name, 0])
+        );
+      };
+
+      // First, calculate dimension amounts for detail rows
+      let processedRows = 0;
+      let skippedRows = 0;
+      const rowsWithDimensions = rowsToEnrich.map((row, index) => {
+        // Process detail rows (with accountType)
+        if (
+          row.accountType &&
+          !row.isSubheader &&
+          !row.isTotal &&
+          !row.isNetTotal
+        ) {
+          processedRows++;
+          const dimensionAmounts = calculateDimensionAmounts(
+            getCurrentPeriodData,
+            dimensionConfig,
+            row.label,
+            row.accountId || row.id || null
+          );
+
+          if (index < 5 || Object.keys(dimensionAmounts).length > 0) {
+            console.log(
+              `enrichRowsWithDimensions: Row "${row.label}" (${row.accountType})`,
+              {
+                dimensionAmounts,
+                hasValues: Object.keys(dimensionAmounts).length > 0,
+                dimensionKeys: Object.keys(dimensionAmounts),
+              }
+            );
+          }
+
+          return { ...row, dimensionAmounts };
+        }
+
+        // For rows without accountType, try to match by label if it's a valid account name
+        if (!row.isSubheader && !row.isTotal && !row.isNetTotal && row.label) {
+          processedRows++;
+          const dimensionAmounts = calculateDimensionAmounts(
+            getCurrentPeriodData,
+            dimensionConfig,
+            row.label,
+            row.accountId || row.id || null
+          );
+
+          if (Object.keys(dimensionAmounts).length > 0) {
+            console.log(
+              `enrichRowsWithDimensions: Found dimension amounts for row "${row.label}" by label matching`,
+              dimensionAmounts
+            );
+            return { ...row, dimensionAmounts };
+          }
+        }
+
+        skippedRows++;
+        if (index < 5) {
+          console.log(`enrichRowsWithDimensions: Skipping row "${row.label}"`, {
+            accountType: row.accountType,
+            isSubheader: row.isSubheader,
+            isTotal: row.isTotal,
+            isNetTotal: row.isNetTotal,
+          });
+        }
+
+        // Ensure all rows have dimensionAmounts initialized (even if empty)
+        return {
+          ...row,
+          dimensionAmounts:
+            row.dimensionAmounts || initializeDimensionAmounts(),
+        };
+      });
+
+      console.log("enrichRowsWithDimensions: Processing summary", {
+        totalRows: rowsToEnrich.length,
+        processedRows,
+        skippedRows,
+        sampleRows: rowsToEnrich.slice(0, 10).map((r) => ({
+          label: r.label,
+          accountType: r.accountType,
+          isSubheader: r.isSubheader,
+          isTotal: r.isTotal,
+          isNetTotal: r.isNetTotal,
+        })),
+      });
+
+      // Then, aggregate dimension amounts for section headers and totals
+      const sectionGroups: Record<string, Row[]> = {};
+      rowsWithDimensions.forEach((row) => {
+        if (row.section) {
+          if (!sectionGroups[row.section]) {
+            sectionGroups[row.section] = [];
+          }
+          sectionGroups[row.section].push(row);
+        }
+      });
+
+      // Calculate aggregated dimension amounts for each section
+      const sectionDimensionTotals: Record<string, Record<string, number>> = {};
+
+      Object.entries(sectionGroups).forEach(([sectionId, sectionRows]) => {
+        const sectionTotals = initializeDimensionAmounts();
+
+        // Sum dimension amounts from all detail rows in this section
+        sectionRows.forEach((row) => {
+          if (
+            row.dimensionAmounts &&
+            !row.isSubheader &&
+            !row.isTotal &&
+            !row.isNetTotal
+          ) {
+            Object.entries(row.dimensionAmounts).forEach(([dimId, amount]) => {
+              sectionTotals[dimId] =
+                (sectionTotals[dimId] || 0) + (amount || 0);
+            });
+          }
+        });
+
+        sectionDimensionTotals[sectionId] = sectionTotals;
+      });
+
+      // Update section headers and totals with aggregated dimension amounts
+      const enrichedRows = rowsWithDimensions.map((row) => {
+        if (row.section && (row.isSubheader || row.isTotal)) {
+          const aggregatedAmounts =
+            sectionDimensionTotals[row.section] || initializeDimensionAmounts();
+          return {
+            ...row,
+            dimensionAmounts: aggregatedAmounts,
+          };
+        }
+        // Ensure all rows have dimensionAmounts initialized
+        if (!row.dimensionAmounts && hasDimensionColumns(dimensionConfig)) {
+          return {
+            ...row,
+            dimensionAmounts: initializeDimensionAmounts(),
+          };
+        }
+        return row;
+      });
+
+      console.log("enrichRowsWithDimensions: Enrichment complete", {
+        enrichedRows: enrichedRows.length,
+        rowsWithDimensionAmounts: enrichedRows.filter(
+          (r) =>
+            r.dimensionAmounts && Object.keys(r.dimensionAmounts).length > 0
+        ).length,
+        sampleRow: enrichedRows.find(
+          (r) =>
+            r.dimensionAmounts && Object.keys(r.dimensionAmounts).length > 0
+        ),
+      });
+
+      return enrichedRows;
+    },
+    [dimensionConfig, getCurrentPeriodData]
+  );
+
   // Determine which data to render - prioritize saved data over calculated data
   // This ensures shared reports show the correct saved data
-  const rowsToRender: Row[] =
-    savedTableData && savedTableData.length > 0
-      ? savedTableData // Use saved data if it exists
-      : rows; // Fall back to calculated data
+  // Enrich saved data with dimension amounts when dimension columns are active
+  const rowsToRender: Row[] = React.useMemo(() => {
+    console.log("rowsToRender: Calculating", {
+      hasSavedData: !!savedTableData && savedTableData.length > 0,
+      savedDataLength: savedTableData?.length || 0,
+      hasCalculatedRows: !!rows && rows.length > 0,
+      calculatedRowsLength: rows?.length || 0,
+      hasDimensionConfig: hasDimensionColumns(dimensionConfig),
+    });
 
-  // Detail level filtering
-  const detailLevel = getDetailLevel("incomeStatement");
+    if (savedTableData && savedTableData.length > 0) {
+      // Enrich saved data with dimension amounts if dimension columns are active
+      const enriched = enrichRowsWithDimensions(savedTableData);
+      console.log("rowsToRender: Using enriched saved data", {
+        originalLength: savedTableData.length,
+        enrichedLength: enriched.length,
+      });
+      return enriched;
+    }
+    // Fall back to calculated data (which already has dimension amounts)
+    console.log("rowsToRender: Using calculated rows", {
+      rowsLength: rows?.length || 0,
+    });
+    return rows;
+  }, [savedTableData, rows, enrichRowsWithDimensions, dimensionConfig]);
+
+  // Detail level filtering - memoize to ensure reactivity
+  const detailLevel = React.useMemo(
+    () => getDetailLevel("incomeStatement"),
+    [getDetailLevel]
+  );
   const getMaxLevel = (level: "summary" | "moderate" | "detailed") => {
     switch (level) {
       case "summary":
@@ -428,81 +575,84 @@ export default function IncomeStatementSection({
   };
 
   // Visibility logic matching financials-table.tsx with detail level support
-  const isRowVisible = (row: Row) => {
-    const maxLevel = getMaxLevel(detailLevel);
+  const isRowVisible = React.useCallback(
+    (row: Row) => {
+      const maxLevel = getMaxLevel(detailLevel);
 
-    // Enforce detail level depth first (allow level 0 headers/totals regardless)
-    if (row.level !== undefined && row.level > maxLevel) {
+      // Enforce detail level depth first (allow level 0 headers/totals regardless)
+      if (row.level !== undefined && row.level > maxLevel) {
+        if (
+          (row.isSubheader || row.isTotal || row.isNetTotal) &&
+          row.level === 0
+        ) {
+          // continue
+        } else {
+          return false;
+        }
+      }
+
+      // In detailed view, show all rows regardless of expand/collapse
+      if (maxLevel === Infinity) {
+        return true;
+      }
+
+      // Always show main section headers and totals that are not part of collapsible sections
       if (
         (row.isSubheader || row.isTotal || row.isNetTotal) &&
-        row.level === 0
+        row.level === 0 &&
+        !row.section
+      )
+        return true;
+
+      // For section headers (collapsible), always show them
+      if (row.isSubheader && row.level === 0 && row.section) return true;
+
+      // For section totals, show them when the section is expanded AND it's a main section total
+      if (
+        row.isTotal &&
+        row.section &&
+        row.id.endsWith("-total") &&
+        row.level === 1
       ) {
-        // continue
-      } else {
-        return false;
+        return !!expandedSections[row.section];
       }
-    }
 
-    // In detailed view, show all rows regardless of expand/collapse
-    if (maxLevel === Infinity) {
+      // For nested totals within parent groups, show when parent section is expanded
+      if (
+        row.isTotal &&
+        row.section &&
+        row.id.includes("-parent-") &&
+        row.id.endsWith("-total")
+      ) {
+        const sectionParts = row.section.split("-parent-");
+        const topLevelSection = sectionParts[0];
+        return (
+          !!expandedSections[topLevelSection] && !!expandedSections[row.section]
+        );
+      }
+
+      // For detail rows and nested headers, check if all parent sections are expanded
+      if (row.section) {
+        // Split the section string to handle nested sections (e.g., 'REVENUE-parent-123')
+        const sectionParts = row.section.split("-parent-");
+        const topLevelSection = sectionParts[0];
+
+        // Check if the top-level section is collapsed
+        if (!expandedSections[topLevelSection]) {
+          return false;
+        }
+
+        // For nested items, check if their immediate parent section is expanded
+        if (sectionParts.length > 1 && row.level > 1) {
+          const parentSection = row.section;
+          return !!expandedSections[parentSection];
+        }
+      }
+
       return true;
-    }
-
-    // Always show main section headers and totals that are not part of collapsible sections
-    if (
-      (row.isSubheader || row.isTotal || row.isNetTotal) &&
-      row.level === 0 &&
-      !row.section
-    )
-      return true;
-
-    // For section headers (collapsible), always show them
-    if (row.isSubheader && row.level === 0 && row.section) return true;
-
-    // For section totals, show them when the section is expanded AND it's a main section total
-    if (
-      row.isTotal &&
-      row.section &&
-      row.id.endsWith("-total") &&
-      row.level === 1
-    ) {
-      return !!expandedSections[row.section];
-    }
-
-    // For nested totals within parent groups, show when parent section is expanded
-    if (
-      row.isTotal &&
-      row.section &&
-      row.id.includes("-parent-") &&
-      row.id.endsWith("-total")
-    ) {
-      const sectionParts = row.section.split("-parent-");
-      const topLevelSection = sectionParts[0];
-      return (
-        !!expandedSections[topLevelSection] && !!expandedSections[row.section]
-      );
-    }
-
-    // For detail rows and nested headers, check if all parent sections are expanded
-    if (row.section) {
-      // Split the section string to handle nested sections (e.g., 'REVENUE-parent-123')
-      const sectionParts = row.section.split("-parent-");
-      const topLevelSection = sectionParts[0];
-
-      // Check if the top-level section is collapsed
-      if (!expandedSections[topLevelSection]) {
-        return false;
-      }
-
-      // For nested items, check if their immediate parent section is expanded
-      if (sectionParts.length > 1 && row.level > 1) {
-        const parentSection = row.section;
-        return !!expandedSections[parentSection];
-      }
-    }
-
-    return true;
-  };
+    },
+    [detailLevel, expandedSections]
+  );
 
   return (
     <div className="w-full relative group">
@@ -668,7 +818,17 @@ export default function IncomeStatementSection({
 // Build categorized income statement - extracted from financials-table.tsx
 function buildCategorizedIncomeStatement(
   items: any[],
-  accounts?: any[]
+  accounts?: any[],
+  dimensionConfig?: {
+    dimensionType:
+      | "accounts"
+      | "classes"
+      | "departments"
+      | "locations"
+      | "subsidiaries"
+      | null;
+    selectedValues: { id: string; name: string }[];
+  }
 ): Row[] {
   // Create a map of account names to their parent account info when accounts data is available
   const accountParentMap: Record<string, any> = {};
@@ -831,6 +991,7 @@ function buildCategorizedIncomeStatement(
     });
 
     // Then add all the detail rows
+    const sectionDimTotals: Record<string, number> = {};
     codes.forEach((code) => {
       const itemsForCode = enriched.filter((i) => i.classCode === code);
 
@@ -858,18 +1019,12 @@ function buildCategorizedIncomeStatement(
             const parentAccount = accountParentMap[parentId];
             const parentSectionId = `${title}-parent-${parentId}`;
 
-            // Add children accounts
-            const childItems = groupedByParent[parentId] || [];
-
-            // Calculate unique account types for this parent group
-            const parentGroupItems = childItems.filter(
+            // Add children accounts (DE-DUPED by account)
+            const childItems = (groupedByParent[parentId] || []).filter(
               (i) => i.classCode === code
             );
-            const parentUniqueTypes = new Set(
-              parentGroupItems.map((i) => i.account_type)
-            ).size;
 
-            // Add parent account as a subheader (collapsible)
+            // Add parent account as a subheader (collapsible) first
             rows.push({
               id: `${title}-${code}-parent-${parentIdx}`,
               label: parentAccount?.name || `Account Group ${parentIdx + 1}`,
@@ -879,18 +1034,80 @@ function buildCategorizedIncomeStatement(
               level: 1,
               section: parentSectionId,
             });
-            childItems
-              .filter((i) => i.classCode === code)
-              .forEach((item, idx) => {
-                rows.push({
-                  id: `${title}-${code}-parent-${parentId}-child-${idx}`,
-                  label: item.account_name,
-                  amount: item.signedValue,
-                  formattedAmount: formatCurrency(item.signedValue, "USD"),
-                  level: 2,
-                  section: parentSectionId,
-                });
+
+            const childByAccount: Record<
+              string,
+              {
+                name: string;
+                type: string;
+                total: number;
+                accountId?: string | null;
+              }
+            > = {};
+            childItems.forEach((item) => {
+              const key = (
+                item.account_id ||
+                item.accountId ||
+                item.account_name ||
+                ""
+              )
+                .toString()
+                .toLowerCase();
+              const label = item.account_name;
+              const accType = item.account_type;
+              const accountId =
+                item.account_id || item.accountId || item.id || null;
+              if (!childByAccount[key]) {
+                childByAccount[key] = {
+                  name: label,
+                  type: accType,
+                  total: 0,
+                  accountId,
+                };
+              }
+              childByAccount[key].total += item.signedValue;
+            });
+
+            const parentDimTotals: Record<string, number> = {};
+            Object.entries(childByAccount).forEach(([accKey, info]) => {
+              const dimensionAmounts = dimensionConfig
+                ? calculateDimensionAmounts(
+                    enriched,
+                    dimensionConfig,
+                    info.name,
+                    info.accountId
+                  )
+                : ({} as Record<string, number>);
+
+              // accumulate for parent total row
+              Object.entries(dimensionAmounts).forEach(([k, v]) => {
+                parentDimTotals[k] = (parentDimTotals[k] || 0) + (v || 0);
+                sectionDimTotals[k] = (sectionDimTotals[k] || 0) + (v || 0);
               });
+
+              rows.push({
+                id: `${title}-${code}-parent-${parentId}-child-${accKey}`,
+                label: info.name,
+                amount: info.total,
+                formattedAmount: formatCurrency(info.total, "USD"),
+                level: 2,
+                section: parentSectionId,
+                dimensionAmounts,
+              });
+            });
+
+            // Update parent subheader row to include dimension totals
+            const parentHeaderId = `${title}-${code}-parent-${parentIdx}`;
+            const parentHeaderIndex = rows.findIndex(
+              (r) => r.id === parentHeaderId
+            );
+
+            if (parentHeaderIndex >= 0) {
+              rows[parentHeaderIndex] = {
+                ...(rows[parentHeaderIndex] as any),
+                dimensionAmounts: parentDimTotals,
+              } as Row;
+            }
 
             // Add parent account total
             rows.push({
@@ -903,19 +1120,62 @@ function buildCategorizedIncomeStatement(
               isTotal: true,
               level: 2,
               section: parentSectionId,
+              dimensionAmounts: parentDimTotals,
             });
           }
         );
 
-        // Add items without parent
-        itemsWithoutParent.forEach((i, idx) => {
+        // Add items without parent (DE-DUPED by account)
+        const orphanByAccount: Record<
+          string,
+          {
+            name: string;
+            type: string;
+            total: number;
+            accountId?: string | null;
+          }
+        > = {};
+        itemsWithoutParent.forEach((i) => {
+          const key = (i.account_id || i.accountId || i.account_name || "")
+            .toString()
+            .toLowerCase();
+          const label = i.account_name;
+          const accType = i.account_type;
+          const accountId = i.account_id || i.accountId || i.id || null;
+          if (!orphanByAccount[key]) {
+            orphanByAccount[key] = {
+              name: label,
+              type: accType,
+              total: 0,
+              accountId,
+            };
+          }
+          orphanByAccount[key].total += i.signedValue;
+        });
+
+        Object.entries(orphanByAccount).forEach(([accKey, info]) => {
+          const dimensionAmounts = dimensionConfig
+            ? calculateDimensionAmounts(
+                enriched,
+                dimensionConfig,
+                info.name,
+                info.accountId
+              )
+            : ({} as Record<string, number>);
+
+          // accumulate for section total row
+          Object.entries(dimensionAmounts).forEach(([k, v]) => {
+            sectionDimTotals[k] = (sectionDimTotals[k] || 0) + (v || 0);
+          });
+
           rows.push({
-            id: `${title}-${code}-noparent-${idx}`,
-            label: i.account_name,
-            amount: i.signedValue,
-            formattedAmount: formatCurrency(i.signedValue, "USD"),
+            id: `${title}-${code}-noparent-${accKey}`,
+            label: info.name,
+            amount: info.total,
+            formattedAmount: formatCurrency(info.total, "USD"),
             level: 1,
             section: title,
+            dimensionAmounts,
           });
         });
       } else {
@@ -927,11 +1187,17 @@ function buildCategorizedIncomeStatement(
           formattedAmount: formatCurrency(0, "USD"),
           level: 1,
           section: title,
+          dimensionAmounts:
+            dimensionConfig && hasDimensionColumns(dimensionConfig)
+              ? Object.fromEntries(
+                  dimensionConfig.selectedValues.map((dv) => [dv.name, 0])
+                )
+              : {},
         });
       }
     });
 
-    // Add the section total row last with proper spacing
+    // Add the section total row last with proper spacing (include dimension totals)
     rows.push({
       id: `${title}-total`,
       label: `TOTAL ${title.replace(/_/g, " ")}`,
@@ -940,7 +1206,17 @@ function buildCategorizedIncomeStatement(
       isTotal: true,
       level: 1,
       section: title,
+      dimensionAmounts: sectionDimTotals,
     });
+
+    // Update the section header row with dimension totals and consolidated amount
+    const headerIdx = rows.findIndex((r) => r.id === title);
+    if (headerIdx >= 0) {
+      rows[headerIdx] = {
+        ...(rows[headerIdx] as any),
+        dimensionAmounts: sectionDimTotals,
+      } as Row;
+    }
   };
 
   // Build in sequence with clean labels
@@ -986,6 +1262,104 @@ function buildCategorizedIncomeStatement(
     level: 0,
     accountType: "",
   });
+
+  // Calculate dimension amounts for calculated totals by aggregating from section totals
+  if (dimensionConfig && hasDimensionColumns(dimensionConfig)) {
+    // Helper to get dimension amounts from a section total row
+    const getSectionDimensionAmounts = (
+      sectionTitle: string
+    ): Record<string, number> => {
+      const sectionTotalRow = rows.find(
+        (r) => r.id === `${sectionTitle}-total`
+      );
+      return sectionTotalRow?.dimensionAmounts || {};
+    };
+
+    // Helper to subtract dimension amounts (for expenses)
+    const subtractDimensionAmounts = (
+      base: Record<string, number>,
+      subtract: Record<string, number>
+    ): Record<string, number> => {
+      const result: Record<string, number> = {};
+      const allKeys = new Set([...Object.keys(base), ...Object.keys(subtract)]);
+      allKeys.forEach((key) => {
+        result[key] = (base[key] || 0) - (subtract[key] || 0);
+      });
+      return result;
+    };
+
+    // Helper to add dimension amounts
+    const addDimensionAmounts = (
+      base: Record<string, number>,
+      add: Record<string, number>
+    ): Record<string, number> => {
+      const result: Record<string, number> = {};
+      const allKeys = new Set([...Object.keys(base), ...Object.keys(add)]);
+      allKeys.forEach((key) => {
+        result[key] = (base[key] || 0) + (add[key] || 0);
+      });
+      return result;
+    };
+
+    // Calculate GROSS PROFIT = REVENUE - COGS
+    const revenueDims = getSectionDimensionAmounts("REVENUE");
+    const cogsDims = getSectionDimensionAmounts("COGS");
+    const grossProfitDims = subtractDimensionAmounts(revenueDims, cogsDims);
+    const grossProfitIdx = rows.findIndex((r) => r.id === "gross-profit");
+    if (grossProfitIdx >= 0) {
+      rows[grossProfitIdx] = {
+        ...rows[grossProfitIdx],
+        dimensionAmounts: grossProfitDims,
+      } as Row;
+    }
+
+    // Calculate OPERATING INCOME = GROSS PROFIT - OPEX
+    const opexDims = getSectionDimensionAmounts("OPEX");
+    const operatingIncomeDims = subtractDimensionAmounts(
+      grossProfitDims,
+      opexDims
+    );
+    const operatingIncomeIdx = rows.findIndex(
+      (r) => r.id === "operating-income"
+    );
+    if (operatingIncomeIdx >= 0) {
+      rows[operatingIncomeIdx] = {
+        ...rows[operatingIncomeIdx],
+        dimensionAmounts: operatingIncomeDims,
+      } as Row;
+    }
+
+    // Calculate INCOME BEFORE TAX = OPERATING INCOME + OTHER_INCOME - OTHER_EXPENSES
+    const otherIncomeDims = getSectionDimensionAmounts("OTHER_INCOME");
+    const otherExpensesDims = getSectionDimensionAmounts("OTHER_EXPENSES");
+    const incomeBeforeTaxDims = subtractDimensionAmounts(
+      addDimensionAmounts(operatingIncomeDims, otherIncomeDims),
+      otherExpensesDims
+    );
+    const incomeBeforeTaxIdx = rows.findIndex(
+      (r) => r.id === "income-before-tax"
+    );
+    if (incomeBeforeTaxIdx >= 0) {
+      rows[incomeBeforeTaxIdx] = {
+        ...rows[incomeBeforeTaxIdx],
+        dimensionAmounts: incomeBeforeTaxDims,
+      } as Row;
+    }
+
+    // Calculate NET INCOME = INCOME BEFORE TAX - TAX
+    const taxDims = getSectionDimensionAmounts("TAX");
+    const netIncomeDims = subtractDimensionAmounts(
+      incomeBeforeTaxDims,
+      taxDims
+    );
+    const netIncomeIdx = rows.findIndex((r) => r.id === "net-income");
+    if (netIncomeIdx >= 0) {
+      rows[netIncomeIdx] = {
+        ...rows[netIncomeIdx],
+        dimensionAmounts: netIncomeDims,
+      } as Row;
+    }
+  }
 
   return rows;
 }

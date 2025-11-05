@@ -1,82 +1,101 @@
-import React, { useState, useEffect } from 'react'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Badge } from '@/components/ui/badge'
-import { SavedReport } from '@/app/api/saved-reports/route'
-import { useSavedReports } from '@/app/hooks/useSavedReports'
-import { SelectedPeriod } from '../utils/financialDataService'
-import { Loader2, Save, AlertCircle } from 'lucide-react'
+import React, { useState, useEffect } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { SavedReport } from "@/app/api/saved-reports/route";
+import { useSavedReports } from "@/app/hooks/useSavedReports";
+import { SelectedPeriod } from "../utils/financialDataService";
+import { Loader2, Save, AlertCircle } from "lucide-react";
+import { useFinanceData } from "@/app/finance-report/contexts/FinanceDataContext";
 
 interface SaveReportDialogProps {
-  isOpen: boolean
-  onClose: () => void
-  onSaveSuccess: (savedReport: SavedReport) => void
-  blocks: any[]
+  isOpen: boolean;
+  onClose: () => void;
+  onSaveSuccess: (savedReport: SavedReport) => void;
+  blocks: any[];
   reportConfig?: {
-    title?: string
-    subtitle?: string
-    description?: string
-    header?: any
-  }
-  periodConfig: SelectedPeriod
-  userId?: string | null
-  existingReport?: SavedReport | null
-  isUpdating?: boolean
-  currentTitle?: string
-  currentDescription?: string
+    title?: string;
+    subtitle?: string;
+    description?: string;
+    header?: any;
+  };
+  periodConfig: SelectedPeriod;
+  userId?: string | null;
+  existingReport?: SavedReport | null;
+  isUpdating?: boolean;
+  currentTitle?: string;
+  currentDescription?: string;
 }
 
-type Category = 'standard' | 'executive' | 'analysis' | 'custom'
+type Category = "standard" | "executive" | "analysis" | "custom";
 
 interface CategoryOption {
-  value: Category
-  label: string
-  description: string
-  color: string
+  value: Category;
+  label: string;
+  description: string;
+  color: string;
 }
 
 const categoryOptions: CategoryOption[] = [
-  { 
-    value: 'standard', 
-    label: 'Standard Report', 
-    description: 'Regular financial reports',
-    color: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
+  {
+    value: "standard",
+    label: "Standard Report",
+    description: "Regular financial reports",
+    color:
+      "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800",
   },
-  { 
-    value: 'executive', 
-    label: 'Executive Report', 
-    description: 'High-level overview for executives',
-    color: 'bg-purple-50 border-purple-200'
+  {
+    value: "executive",
+    label: "Executive Report",
+    description: "High-level overview for executives",
+    color: "bg-purple-50 border-purple-200",
   },
-  { 
-    value: 'analysis', 
-    label: 'Analysis Report', 
-    description: 'Detailed financial analysis',
-    color: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+  {
+    value: "analysis",
+    label: "Analysis Report",
+    description: "Detailed financial analysis",
+    color:
+      "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800",
   },
-  { 
-    value: 'custom', 
-    label: 'Custom Report', 
-    description: 'Custom-built reports',
-    color: 'bg-orange-50 border-orange-200'
-  }
-]
+  {
+    value: "custom",
+    label: "Custom Report",
+    description: "Custom-built reports",
+    color: "bg-orange-50 border-orange-200",
+  },
+];
 
 const estimatedTimeOptions = [
-  '2-3 minutes',
-  '3-5 minutes', 
-  '5-10 minutes',
-  '10-15 minutes',
-  '15+ minutes'
-]
+  "2-3 minutes",
+  "3-5 minutes",
+  "5-10 minutes",
+  "10-15 minutes",
+  "15+ minutes",
+];
 
 const getColorForCategory = (category: Category): string => {
-  return categoryOptions.find(opt => opt.value === category)?.color || 'bg-orange-50 border-orange-200'
-}
+  return (
+    categoryOptions.find((opt) => opt.value === category)?.color ||
+    "bg-orange-50 border-orange-200"
+  );
+};
 
 export default function SaveReportDialog({
   isOpen,
@@ -88,221 +107,252 @@ export default function SaveReportDialog({
   userId,
   existingReport = null,
   isUpdating = false,
-  currentTitle = '',
-  currentDescription = '',
+  currentTitle = "",
+  currentDescription = "",
 }: SaveReportDialogProps) {
-  const [reportName, setReportName] = useState(reportConfig.title || existingReport?.report_name || '')
+  const [reportName, setReportName] = useState(
+    reportConfig.title || existingReport?.report_name || ""
+  );
   const [description, setDescription] = useState(
     // For saved reports, prefer existing description
     isUpdating && existingReport?.description !== undefined
       ? existingReport.description
-      // Otherwise use the current subtitle, but avoid the default value
-      : reportConfig.subtitle === '' 
-        ? '' 
-        : reportConfig.subtitle || ''
-  )
+      : // Otherwise use the current subtitle, but avoid the default value
+      reportConfig.subtitle === ""
+      ? ""
+      : reportConfig.subtitle || ""
+  );
   const [category, setCategory] = useState<Category>(
-    (existingReport?.category || 'custom') as Category
-  )
-  const [estimatedTime, setEstimatedTime] = useState(existingReport?.estimated_time || '5-10 minutes')
-  const [tags, setTags] = useState<string[]>(existingReport?.tags || [])
-  const [newTag, setNewTag] = useState('')
-  const [isSaving, setIsSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+    (existingReport?.category || "custom") as Category
+  );
+  const [estimatedTime, setEstimatedTime] = useState(
+    existingReport?.estimated_time || "5-10 minutes"
+  );
+  const [tags, setTags] = useState<string[]>(existingReport?.tags || []);
+  const [newTag, setNewTag] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const { createSavedReport, updateSavedReport } = useSavedReports(userId || undefined)
+  // Get filters and column configuration from context
+  const { filters, columnSelections } = useFinanceData();
+
+  const { createSavedReport, updateSavedReport } = useSavedReports(
+    userId || undefined
+  );
 
   // Update form when props change
   useEffect(() => {
     if (isOpen) {
       // Always use the current report title and subtitle
-      setReportName(reportConfig.title || existingReport?.report_name || '')
+      setReportName(reportConfig.title || existingReport?.report_name || "");
       // For saved reports, prefer existing description
       setDescription(
         isUpdating && existingReport?.description !== undefined
           ? existingReport.description
-          // Otherwise use the current subtitle, but avoid the default value
-          : reportConfig.subtitle === "" 
-            ? '' 
-            : reportConfig.subtitle || ''
-      )
-      setCategory((existingReport?.category || 'custom') as Category)
-      setEstimatedTime(existingReport?.estimated_time || '5-10 minutes')
-      setTags(existingReport?.tags || [])
+          : // Otherwise use the current subtitle, but avoid the default value
+          reportConfig.subtitle === ""
+          ? ""
+          : reportConfig.subtitle || ""
+      );
+      setCategory((existingReport?.category || "custom") as Category);
+      setEstimatedTime(existingReport?.estimated_time || "5-10 minutes");
+      setTags(existingReport?.tags || []);
     }
-  }, [isOpen, reportConfig.title, reportConfig.subtitle, existingReport, isUpdating])
+  }, [
+    isOpen,
+    reportConfig.title,
+    reportConfig.subtitle,
+    existingReport,
+    isUpdating,
+  ]);
 
   const handleClose = () => {
-    if (isSaving) return // Prevent closing while saving
-    
+    if (isSaving) return; // Prevent closing while saving
+
     // Dispatch event that save dialog closed without saving
-    const saveDialogClosedEvent = new CustomEvent('saveDialogClosed', {
+    const saveDialogClosedEvent = new CustomEvent("saveDialogClosed", {
       detail: {
         success: false,
-        reason: 'cancelled'
-      }
+        reason: "cancelled",
+      },
     });
     window.dispatchEvent(saveDialogClosedEvent);
-    
+
     // Reset form to current values if updating, or clear if new
     if (isUpdating && existingReport) {
-      setReportName(reportConfig.title || existingReport.report_name || '')
+      setReportName(reportConfig.title || existingReport.report_name || "");
       // Don't use default subtitle for saved reports
       setDescription(
         reportConfig.subtitle === "" && existingReport.description !== undefined
-          ? existingReport.description || ''
-          : reportConfig.subtitle || existingReport.description || ''
-      )
-      setCategory((existingReport.category || 'custom') as Category)
-      setEstimatedTime(existingReport.estimated_time || '5-10 minutes')
-      setTags(existingReport.tags || [])
+          ? existingReport.description || ""
+          : reportConfig.subtitle || existingReport.description || ""
+      );
+      setCategory((existingReport.category || "custom") as Category);
+      setEstimatedTime(existingReport.estimated_time || "5-10 minutes");
+      setTags(existingReport.tags || []);
     } else {
-      setReportName(reportConfig.title || '')
-      setDescription(reportConfig.subtitle || '')
-      setCategory('custom' as Category)
-      setEstimatedTime('5-10 minutes')
-      setTags([])
+      setReportName(reportConfig.title || "");
+      setDescription(reportConfig.subtitle || "");
+      setCategory("custom" as Category);
+      setEstimatedTime("5-10 minutes");
+      setTags([]);
     }
-    setNewTag('')
-    setError(null)
-    
-    onClose()
-  }
+    setNewTag("");
+    setError(null);
+
+    onClose();
+  };
 
   const handleAddTag = () => {
     if (newTag.trim() && !tags.includes(newTag.trim())) {
-      setTags([...tags, newTag.trim()])
-      setNewTag('')
+      setTags([...tags, newTag.trim()]);
+      setNewTag("");
     }
-  }
+  };
 
   const handleRemoveTag = (tagToRemove: string) => {
-    setTags(tags.filter(tag => tag !== tagToRemove))
-  }
+    setTags(tags.filter((tag) => tag !== tagToRemove));
+  };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      handleAddTag()
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleAddTag();
     }
-  }
+  };
 
   const handleSave = async () => {
     if (!reportName.trim()) {
-      setError('Report name is required')
-      return
+      setError("Report name is required");
+      return;
     }
 
     if (!userId) {
-      setError('You must be logged in to save reports')
-      return
+      setError("You must be logged in to save reports");
+      return;
     }
 
-    setIsSaving(true)
-    setError(null)
+    setIsSaving(true);
+    setError(null);
 
     try {
       // Ensure all blocks have IDs and are properly structured
-      const processedBlocks = blocks.map(block => ({
+      const processedBlocks = blocks.map((block) => ({
         ...block,
         id: block.id || crypto.randomUUID(),
         // Ensure any nested configurations are included
         ...(block.chartConfig && { chartConfig: block.chartConfig }),
         ...(block.tableConfig && { tableConfig: block.tableConfig }),
         ...(block.gridConfig && { gridConfig: block.gridConfig }),
-        ...(block.mediaConfig && { mediaConfig: block.mediaConfig })
-      }))
+        ...(block.mediaConfig && { mediaConfig: block.mediaConfig }),
+      }));
 
       const reportData = {
         report_name: reportName.trim(),
-        description: description.trim() || '',  // Always use empty string instead of undefined
+        description: description.trim() || "", // Always use empty string instead of undefined
         category: category as Category,
         report_config: {
           ...reportConfig,
           title: reportName.trim(),
-          subtitle: description.trim() || ''  // Always use empty string instead of undefined
-          ,header: (reportConfig as any)?.header || ({} as any)
+          subtitle: description.trim() || "", // Always use empty string instead of undefined
+          header: (reportConfig as any)?.header || ({} as any),
         },
         blocks: processedBlocks,
-        period_config: periodConfig,
+        period_config: periodConfig || undefined,
         estimated_time: estimatedTime,
         tags: tags.length > 0 ? tags : [],
-        color: getColorForCategory(category as Category)
-      }
+        color: getColorForCategory(category as Category),
+        filters: filters,
+        columns: columnSelections,
+      };
 
       // Log the outgoing payload so it is visible in the browser console
-      console.log('[SaveReportDialog] Sending save request', {
-        mode: isUpdating && existingReport?.id ? 'PUT /api/saved-reports' : 'POST /api/saved-reports',
+      console.log("[SaveReportDialog] Sending save request", {
+        mode:
+          isUpdating && existingReport?.id
+            ? "PUT /api/saved-reports"
+            : "POST /api/saved-reports",
         payload: reportData,
-      })
+      });
 
-      let savedReport: SavedReport | null = null
+      let savedReport: SavedReport | null = null;
 
       if (isUpdating && existingReport?.id) {
         // Update existing report
-        savedReport = await updateSavedReport(existingReport.id, reportData)
+        savedReport = await updateSavedReport(existingReport.id, reportData);
       } else {
         // Create new report
-        savedReport = await createSavedReport(reportData)
+        savedReport = await createSavedReport(reportData);
       }
 
-      console.log('[SaveReportDialog] Save request finished', { success: !!savedReport, id: savedReport?.id })
+      console.log("[SaveReportDialog] Save request finished", {
+        success: !!savedReport,
+        id: savedReport?.id,
+      });
 
       if (savedReport) {
         // Show success message
-        setError(null)
+        setError(null);
         // Add success message div
-        const successDiv = document.createElement('div')
-        successDiv.className = 'flex items-center gap-2 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md'
+        const successDiv = document.createElement("div");
+        successDiv.className =
+          "flex items-center gap-2 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md";
         successDiv.innerHTML = `
           <svg class="w-4 h-4 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
           </svg>
-          <p class="text-sm text-green-600 dark:text-green-400">Report ${isUpdating ? 'updated' : 'saved'} successfully! Redirecting...</p>
-        `
-        const errorElement = document.querySelector('[role="alert"]')
+          <p class="text-sm text-green-600 dark:text-green-400">Report ${
+            isUpdating ? "updated" : "saved"
+          } successfully! Redirecting...</p>
+        `;
+        const errorElement = document.querySelector('[role="alert"]');
         if (errorElement) {
-          errorElement.replaceWith(successDiv)
+          errorElement.replaceWith(successDiv);
         } else {
-          document.querySelector('.space-y-6')?.prepend(successDiv)
+          document.querySelector(".space-y-6")?.prepend(successDiv);
         }
 
         // Ensure the saved report has the latest blocks
         savedReport = {
           ...savedReport,
-          blocks: processedBlocks
-        }
-        
+          blocks: processedBlocks,
+        };
+
         // Brief delay to show success message before closing
         setTimeout(() => {
           // Dispatch custom event to notify that save dialog closed successfully
-          const saveSuccessEvent = new CustomEvent('saveDialogClosed', {
+          const saveSuccessEvent = new CustomEvent("saveDialogClosed", {
             detail: {
               success: true,
               savedReport: savedReport,
-              isUpdating: isUpdating
-            }
+              isUpdating: isUpdating,
+            },
           });
           window.dispatchEvent(saveSuccessEvent);
-          
-          onSaveSuccess(savedReport!)
-          handleClose()
-        }, 500)
+
+          onSaveSuccess(savedReport!);
+          handleClose();
+        }, 500);
       } else {
-        setError(isUpdating ? 'Failed to update report' : 'Failed to save report')
+        setError(
+          isUpdating ? "Failed to update report" : "Failed to save report"
+        );
       }
     } catch (err: any) {
-      console.error('Error saving report:', err)
-      setError(err.message || (isUpdating ? 'Failed to update report' : 'Failed to save report'))
+      console.error("Error saving report:", err);
+      setError(
+        err.message ||
+          (isUpdating ? "Failed to update report" : "Failed to save report")
+      );
     } finally {
-      setIsSaving(false)
+      setIsSaving(false);
     }
-  }
+  };
 
   // Update category and sync color
   const handleCategoryChange = (newCategory: Category) => {
-    setCategory(newCategory)
-  }
+    setCategory(newCategory);
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -310,13 +360,12 @@ export default function SaveReportDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Save className="w-5 h-5" />
-            {isUpdating ? 'Update Report' : 'Save Report'}
+            {isUpdating ? "Update Report" : "Save Report"}
           </DialogTitle>
           <DialogDescription>
-            {isUpdating 
-              ? 'Update the details for your saved report.'
-              : 'Save your financial report to access it later and share with others.'
-            }
+            {isUpdating
+              ? "Update the details for your saved report."
+              : "Save your financial report to access it later and share with others."}
           </DialogDescription>
         </DialogHeader>
 
@@ -343,8 +392,12 @@ export default function SaveReportDialog({
           {/* Description */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="description" className="text-base font-medium">Description</Label>
-              <span className="text-xs text-blue-600 dark:text-blue-400">This will be used as the report subtitle</span>
+              <Label htmlFor="description" className="text-base font-medium">
+                Description
+              </Label>
+              <span className="text-xs text-blue-600 dark:text-blue-400">
+                This will be used as the report subtitle
+              </span>
             </div>
             <Textarea
               id="description"
@@ -356,27 +409,34 @@ export default function SaveReportDialog({
               className="border-blue-200 dark:border-blue-800 focus-visible:ring-blue-500"
             />
             <p className="text-xs text-muted-foreground">
-              The description will be shown as the subtitle in the report and displayed on the report card in the dashboard.
+              The description will be shown as the subtitle in the report and
+              displayed on the report card in the dashboard.
             </p>
           </div>
 
           {/* Category */}
           <div className="space-y-2">
             <Label htmlFor="category">Category</Label>
-            <Select value={category} onValueChange={handleCategoryChange} disabled={isSaving}>
+            <Select
+              value={category}
+              onValueChange={handleCategoryChange}
+              disabled={isSaving}
+            >
               <SelectTrigger className="bg-card">
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
               <SelectContent className="bg-card">
                 {categoryOptions.map((option) => (
-                  <SelectItem 
-                    key={option.value} 
+                  <SelectItem
+                    key={option.value}
                     value={option.value}
-                    className={`${option.color.split(' ')[0]} rounded-md my-1`}
+                    className={`${option.color.split(" ")[0]} rounded-md my-1`}
                   >
                     <div className="flex flex-col">
                       <span>{option.label}</span>
-                      <span className="text-xs text-muted-foreground">{option.description}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {option.description}
+                      </span>
                     </div>
                   </SelectItem>
                 ))}
@@ -387,7 +447,11 @@ export default function SaveReportDialog({
           {/* Estimated Time */}
           <div className="space-y-2">
             <Label htmlFor="estimatedTime">Estimated Reading Time</Label>
-            <Select value={estimatedTime} onValueChange={setEstimatedTime} disabled={isSaving}>
+            <Select
+              value={estimatedTime}
+              onValueChange={setEstimatedTime}
+              disabled={isSaving}
+            >
               <SelectTrigger className="bg-card">
                 <SelectValue placeholder="Select estimated time" />
               </SelectTrigger>
@@ -415,9 +479,9 @@ export default function SaveReportDialog({
                   disabled={isSaving}
                   className="bg-card"
                 />
-                <Button 
-                  type="button" 
-                  variant="outline" 
+                <Button
+                  type="button"
+                  variant="outline"
                   onClick={handleAddTag}
                   disabled={isSaving || !newTag.trim()}
                   className="bg-card"
@@ -428,11 +492,13 @@ export default function SaveReportDialog({
               {tags.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {tags.map((tag) => (
-                    <Badge 
-                      key={tag} 
-                      variant="secondary" 
+                    <Badge
+                      key={tag}
+                      variant="secondary"
                       className={`cursor-pointer hover:bg-red-100 ${
-                        categoryOptions.find(c => c.value === category)?.color.split(' ')[0] || 'bg-orange-50'
+                        categoryOptions
+                          .find((c) => c.value === category)
+                          ?.color.split(" ")[0] || "bg-orange-50"
                       }`}
                       onClick={() => !isSaving && handleRemoveTag(tag)}
                     >
@@ -445,8 +511,15 @@ export default function SaveReportDialog({
           </div>
 
           {/* Report Statistics */}
-          <div className={`p-4 rounded-lg space-y-2 ${categoryOptions.find(c => c.value === category)?.color || 'bg-orange-50 border-orange-200'}`}>
-            <h4 className="font-medium text-sm text-foreground">Report Summary</h4>
+          <div
+            className={`p-4 rounded-lg space-y-2 ${
+              categoryOptions.find((c) => c.value === category)?.color ||
+              "bg-orange-50 border-orange-200"
+            }`}
+          >
+            <h4 className="font-medium text-sm text-foreground">
+              Report Summary
+            </h4>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <span className="text-muted-foreground">Blocks:</span>
@@ -461,7 +534,7 @@ export default function SaveReportDialog({
               <div>
                 <span className="text-muted-foreground">Category:</span>
                 <span className="ml-2 font-medium">
-                  {categoryOptions.find(c => c.value === category)?.label}
+                  {categoryOptions.find((c) => c.value === category)?.label}
                 </span>
               </div>
               <div>
@@ -473,15 +546,15 @@ export default function SaveReportDialog({
         </div>
 
         <DialogFooter>
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             onClick={handleClose}
             disabled={isSaving}
             className="bg-card"
           >
             Cancel
           </Button>
-          <Button 
+          <Button
             onClick={handleSave}
             disabled={isSaving || !reportName.trim()}
             className="bg-blue-600 hover:bg-blue-700 text-white"
@@ -489,17 +562,17 @@ export default function SaveReportDialog({
             {isSaving ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                {isUpdating ? 'Updating...' : 'Saving...'}
+                {isUpdating ? "Updating..." : "Saving..."}
               </>
             ) : (
               <>
                 <Save className="w-4 h-4 mr-2" />
-                {isUpdating ? 'Update Report' : 'Save Report'}
+                {isUpdating ? "Update Report" : "Save Report"}
               </>
             )}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
-} 
+  );
+}

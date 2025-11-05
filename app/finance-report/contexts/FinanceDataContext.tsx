@@ -241,18 +241,46 @@ export function FinanceDataProvider({
   // Sync column selections when initialColumns prop changes
   useEffect(() => {
     console.log(
-      "FinanceDataContext: initialColumns prop changed:",
+      "[FinanceDataContext] initialColumns prop changed:",
       initialColumns
     );
     console.log(
-      "FinanceDataContext: Current columnSelections before update:",
-      columnSelections
+      "[FinanceDataContext] Current columnSelections before update:",
+      JSON.parse(JSON.stringify(columnSelections))
     );
-    setColumnSelections(initialColumns);
-    console.log(
-      "FinanceDataContext: columnSelections updated to:",
-      initialColumns
-    );
+    
+    // Only update if initialColumns is actually different to avoid unnecessary updates
+    const currentStr = JSON.stringify(columnSelections);
+    const initialStr = JSON.stringify(initialColumns);
+    const columnsChanged = currentStr !== initialStr;
+    
+    if (columnsChanged) {
+      console.log(
+        "[FinanceDataContext] Column selections differ, updating from saved report data"
+      );
+      setColumnSelections(initialColumns);
+      console.log(
+        "[FinanceDataContext] columnSelections updated to:",
+        JSON.parse(JSON.stringify(initialColumns))
+      );
+      console.log(
+        "[FinanceDataContext] Income Statement dimension columns:",
+        initialColumns.incomeStatement.dimensionColumns.selectedValues.length,
+        "values, detailLevel:",
+        initialColumns.incomeStatement.detailLevel
+      );
+      console.log(
+        "[FinanceDataContext] Balance Sheet dimension columns:",
+        initialColumns.balanceSheet.dimensionColumns.selectedValues.length,
+        "values, detailLevel:",
+        initialColumns.balanceSheet.detailLevel
+      );
+    } else {
+      console.log(
+        "[FinanceDataContext] Column selections unchanged, skipping update"
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialColumns]);
 
   const [loadingFinancialData, setLoadingFinancialData] =

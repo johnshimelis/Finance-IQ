@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Settings, ChevronDown, Check } from "lucide-react";
 import {
-  useAnalysisFilter,
+  useFinanceData,
   type DimensionColumnConfig,
   type DetailLevel,
-} from "@/app/dashboard/board/contexts/AnalysisFilterContext";
+} from "@/app/finance-report/contexts/FinanceDataContext";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { createClient } from "@/utils/supabase/client";
 import { cn } from "@/lib/utils";
@@ -244,22 +244,19 @@ export default function FinanceReportColumnConfigDropdown({
   onApply,
 }: FinanceReportColumnConfigDropdownProps) {
   const {
-    columnSelections,
     setDimensionColumnType,
     setDimensionColumnValues,
     clearDimensionColumns,
     getDimensionColumns,
-    setDimensionColumns,
     getDetailLevel,
     setDetailLevel,
-  } = useAnalysisFilter();
+  } = useFinanceData();
 
   const [isOpen, setIsOpen] = useState(forceOpen);
   const [stagedDimensionColumns, setStagedDimensionColumns] =
     useState<DimensionColumnConfig>({
       dimensionType: null,
       selectedValues: [],
-      includeConsolidated: false,
     });
   const [stagedDetailLevel, setStagedDetailLevel] =
     useState<DetailLevel>("detailed");
@@ -270,7 +267,8 @@ export default function FinanceReportColumnConfigDropdown({
     setIsOpen(forceOpen);
   }, [forceOpen]);
 
-  const dimensionColumns = columnSelections[tableType].dimensionColumns;
+  // Get dimension columns from context
+  const dimensionColumns = getDimensionColumns(tableType);
 
   // Calculate hasDimensionColumns early
   const hasDimensionColumns =
@@ -280,10 +278,11 @@ export default function FinanceReportColumnConfigDropdown({
   // Initialize staged values when dropdown opens
   useEffect(() => {
     if (isOpen) {
-      setStagedDimensionColumns(dimensionColumns);
+      const currentDimensionColumns = getDimensionColumns(tableType);
+      setStagedDimensionColumns(currentDimensionColumns);
       setStagedDetailLevel(getDetailLevel(tableType));
     }
-  }, [isOpen, dimensionColumns, getDetailLevel, tableType]);
+  }, [isOpen, getDimensionColumns, getDetailLevel, tableType]);
 
   // Handle clicks outside the dropdown
   useEffect(() => {
@@ -322,6 +321,10 @@ export default function FinanceReportColumnConfigDropdown({
     );
     console.log("stagedDimensionColumns:", stagedDimensionColumns);
 
+    // Apply detail level first
+    setDetailLevel(tableType, stagedDetailLevel);
+
+    // Apply dimension columns
     if (
       stagedDimensionColumns.dimensionType &&
       stagedDimensionColumns.selectedValues.length > 0
@@ -336,15 +339,10 @@ export default function FinanceReportColumnConfigDropdown({
         tableType,
         stagedDimensionColumns.selectedValues
       );
-      // Set dimension columns
-      setDimensionColumns(tableType, stagedDimensionColumns);
     } else {
       console.log("Clearing dimension columns for", tableType);
       clearDimensionColumns(tableType);
     }
-
-    // Apply staged detail level
-    setDetailLevel(tableType, stagedDetailLevel);
 
     setIsOpen(false);
     // Call the onApply callback to close the drawer
@@ -352,7 +350,7 @@ export default function FinanceReportColumnConfigDropdown({
   };
 
   const handleCancel = () => {
-    setStagedDimensionColumns(dimensionColumns);
+    setStagedDimensionColumns(getDimensionColumns(tableType));
     setStagedDetailLevel(getDetailLevel(tableType));
     setIsOpen(false);
   };
