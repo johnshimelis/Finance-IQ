@@ -43,25 +43,88 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  // refreshing the auth token
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  // refreshing the auth token with retry logic for network errors
+  let user = null;
+  let error = null;
+  const maxRetries = 3;
 
-  if (error) {
-    console.log(
-      `❌ [MIDDLEWARE] Auth error during session refresh #${sessionRefreshCount}:`,
-      error.message
-    );
-  } else if (user) {
-    console.log(
-      `✅ [MIDDLEWARE] Session refresh #${sessionRefreshCount} successful for user: ${user.id}`
-    );
-  } else {
-    console.log(
-      `⚠️ [MIDDLEWARE] Session refresh #${sessionRefreshCount} - no user found`
-    );
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      const result = await supabase.auth.getUser();
+      user = result.data.user;
+      error = result.error;
+
+      // If successful, break out of retry loop
+      if (!error && user) {
+        console.log(
+          `✅ [MIDDLEWARE] Session refresh #${sessionRefreshCount} successful for user: ${user.id} (attempt ${attempt})`
+        );
+        break;
+      }
+
+      // If error exists, check if it's a network error
+      if (error) {
+        const isNetworkError = 
+          error.message?.toLowerCase().includes('fetch') ||
+          error.message?.toLowerCase().includes('network') ||
+          error.message?.toLowerCase().includes('connection') ||
+          error.message?.toLowerCase().includes('timeout');
+
+        if (isNetworkError && attempt < maxRetries) {
+          // Network error - retry with exponential backoff
+          const delay = 1000 * attempt; // 1s, 2s, 3s
+          console.log(
+            `🔄 [MIDDLEWARE] Network error on attempt ${attempt}/${maxRetries}, retrying in ${delay}ms...`
+          );
+          await new Promise(resolve => setTimeout(resolve, delay));
+          continue;
+        }
+
+        // Non-network error or max retries reached
+        if (attempt === maxRetries) {
+          console.log(
+            `❌ [MIDDLEWARE] Auth error during session refresh #${sessionRefreshCount} after ${maxRetries} attempts:`,
+            error.message
+          );
+        } else {
+          // Non-network error - don't retry
+          console.log(
+            `❌ [MIDDLEWARE] Auth error during session refresh #${sessionRefreshCount} (non-network, not retrying):`,
+            error.message
+          );
+          break;
+        }
+      } else if (!user && attempt === maxRetries) {
+        // No user found after all retries
+        console.log(
+          `⚠️ [MIDDLEWARE] Session refresh #${sessionRefreshCount} - no user found after ${maxRetries} attempts`
+        );
+      }
+    } catch (err: any) {
+      // Handle unexpected errors
+      const isNetworkError = 
+        err?.message?.toLowerCase().includes('fetch') ||
+        err?.message?.toLowerCase().includes('network') ||
+        err?.message?.toLowerCase().includes('connection') ||
+        err?.message?.toLowerCase().includes('timeout');
+
+      if (isNetworkError && attempt < maxRetries) {
+        const delay = 1000 * attempt;
+        console.log(
+          `🔄 [MIDDLEWARE] Network exception on attempt ${attempt}/${maxRetries}, retrying in ${delay}ms...`
+        );
+        await new Promise(resolve => setTimeout(resolve, delay));
+        continue;
+      }
+
+      // Max retries reached or non-network error
+      error = err;
+      console.log(
+        `❌ [MIDDLEWARE] Exception during session refresh #${sessionRefreshCount} after ${attempt} attempt(s):`,
+        err?.message || 'Unknown error'
+      );
+      break;
+    }
   }
 
   return supabaseResponse;
