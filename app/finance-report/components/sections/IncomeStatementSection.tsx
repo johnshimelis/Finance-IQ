@@ -7,6 +7,7 @@ import {
 import { formatCurrency, cn } from "@/lib/utils";
 import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import EditableContent from "../EditableContent";
+import EditableCard from "../EditableCard";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
 import {
   calculateDimensionAmounts,
@@ -656,161 +657,176 @@ export default function IncomeStatementSection({
 
   return (
     <div className="w-full relative group">
-      <div className="flex items-center gap-3 pb-4">
-        <div className="text-2xl font-bold">Income Statement</div>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm text-foreground dark:text-foreground">
-          <thead>
-            <tr className="border-t-2 border-b-2 border-border dark:border-border">
-              <th className="px-4 py-3 text-left font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
-                Account
-              </th>
-              <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
-                Amount
-              </th>
-              {/* Dynamic dimension columns */}
-              {hasDimensionColumns(dimensionConfig) &&
-                dimensionConfig.selectedValues.map((dimValue) => (
-                  <th
-                    key={dimValue.id}
-                    className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
-                  >
-                    {dimValue.name}
-                  </th>
-                ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rowsToRender.filter(isRowVisible).map((r, index) => (
-              <tr
-                key={r.id}
-                className={`
+      <EditableCard
+        canEdit={canEdit}
+        loggedIn={loggedIn}
+        title={reportData.incomeStatementTitle || "Income Statement"}
+        description={
+          reportData.incomeStatementDescription ||
+          "This income statement shows revenue, expenses, and net income for the reporting period."
+        }
+        onTitleChange={(value) =>
+          onContentChange("incomeStatementTitle", value)
+        }
+        onDescriptionChange={(value) =>
+          onContentChange("incomeStatementDescription", value)
+        }
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-foreground dark:text-foreground">
+            <thead>
+              <tr className="border-t-2 border-b-2 border-border dark:border-border">
+                <th className="px-4 py-3 text-left font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                  Account
+                </th>
+                <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                  Amount
+                </th>
+                {/* Dynamic dimension columns */}
+                {hasDimensionColumns(dimensionConfig) &&
+                  dimensionConfig.selectedValues.map((dimValue) => (
+                    <th
+                      key={dimValue.id}
+                      className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
+                    >
+                      {dimValue.name}
+                    </th>
+                  ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rowsToRender.filter(isRowVisible).map((r, index) => (
+                <tr
+                  key={r.id}
+                  className={`
                   ${getRowStyling(r)}
                   ${index % 2 === 0 ? "" : ""}
                   hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors
                 `}
-              >
-                <td className={`${getIndentationClass(r.level)} py-2 pr-4`}>
-                  <div className="flex items-center">
-                    {r.isSubheader && r.section && (
-                      <button
-                        onClick={() => r.section && toggleSection(r.section)}
-                        onMouseDown={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
+                >
+                  <td className={`${getIndentationClass(r.level)} py-2 pr-4`}>
+                    <div className="flex items-center">
+                      {r.isSubheader && r.section && (
+                        <button
+                          onClick={() => r.section && toggleSection(r.section)}
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                          }}
+                          className="mr-3 inline-flex items-center text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground focus:outline-none transition-colors"
+                        >
+                          {expandedSections[r.section || ""] ? (
+                            <ChevronDownIcon className="h-3 w-3" />
+                          ) : (
+                            <ChevronRightIcon className="h-3 w-3" />
+                          )}
+                        </button>
+                      )}
+                      <EditableContent
+                        loggedIn={loggedIn}
+                        canEdit={canEdit}
+                        initialValue={
+                          r.label === "REVENUE"
+                            ? reportData.revenueTitle
+                            : r.label === "COGS"
+                            ? reportData.cogsTitle
+                            : r.label ===
+                              "GROSS PROFIT (Revenue − Cost of Goods Sold)"
+                            ? reportData.grossProfitLabel
+                            : r.label === "OPEX"
+                            ? reportData.opexTitle
+                            : r.label ===
+                              "OPERATING INCOME (Gross Profit − Operating Expenses)"
+                            ? reportData.operatingIncomeLabel
+                            : r.label === "OTHER INCOME"
+                            ? reportData.otherIncomeTitle
+                            : r.label === "OTHER EXPENSES"
+                            ? reportData.otherExpensesTitle
+                            : r.label ===
+                              "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)"
+                            ? reportData.incomeBeforeTaxLabel
+                            : r.label === "TAX"
+                            ? reportData.taxTitle
+                            : r.label ===
+                              "NET INCOME (Income Before Tax − Tax Expenses)"
+                            ? reportData.netIncomeLabel
+                            : r.label
+                        }
+                        onSave={(val: string) => {
+                          const propertyMap: Record<
+                            string,
+                            keyof typeof reportData
+                          > = {
+                            REVENUE: "revenueTitle",
+                            COGS: "cogsTitle",
+                            "GROSS PROFIT (Revenue − Cost of Goods Sold)":
+                              "grossProfitLabel",
+                            OPEX: "opexTitle",
+                            "OPERATING INCOME (Gross Profit − Operating Expenses)":
+                              "operatingIncomeLabel",
+                            "OTHER INCOME": "otherIncomeTitle",
+                            "OTHER EXPENSES": "otherExpensesTitle",
+                            "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)":
+                              "incomeBeforeTaxLabel",
+                            TAX: "taxTitle",
+                            "NET INCOME (Income Before Tax − Tax Expenses)":
+                              "netIncomeLabel",
+                          };
+                          const property = propertyMap[r.label];
+                          if (property) {
+                            onContentChange(property, val);
+                          }
                         }}
-                        className="mr-3 inline-flex items-center text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground focus:outline-none transition-colors"
-                      >
-                        {expandedSections[r.section || ""] ? (
-                          <ChevronDownIcon className="h-3 w-3" />
-                        ) : (
-                          <ChevronRightIcon className="h-3 w-3" />
-                        )}
-                      </button>
-                    )}
-                    <EditableContent
-                      loggedIn={loggedIn}
-                      canEdit={canEdit}
-                      initialValue={
-                        r.label === "REVENUE"
-                          ? reportData.revenueTitle
-                          : r.label === "COGS"
-                          ? reportData.cogsTitle
-                          : r.label ===
-                            "GROSS PROFIT (Revenue − Cost of Goods Sold)"
-                          ? reportData.grossProfitLabel
-                          : r.label === "OPEX"
-                          ? reportData.opexTitle
-                          : r.label ===
-                            "OPERATING INCOME (Gross Profit − Operating Expenses)"
-                          ? reportData.operatingIncomeLabel
-                          : r.label === "OTHER INCOME"
-                          ? reportData.otherIncomeTitle
-                          : r.label === "OTHER EXPENSES"
-                          ? reportData.otherExpensesTitle
-                          : r.label ===
-                            "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)"
-                          ? reportData.incomeBeforeTaxLabel
-                          : r.label === "TAX"
-                          ? reportData.taxTitle
-                          : r.label ===
-                            "NET INCOME (Income Before Tax − Tax Expenses)"
-                          ? reportData.netIncomeLabel
-                          : r.label
+                        className={`text-sm ${
+                          r.isTotal || r.isNetTotal
+                            ? "uppercase tracking-wide font-medium"
+                            : ""
+                        }`}
+                        isTitle={true}
+                      />
+                    </div>
+                  </td>
+                  <td className="px-4 py-2 text-right font-mono text-sm">
+                    <span
+                      className={
+                        r.isTotal || r.isNetTotal ? "font-semibold" : ""
                       }
-                      onSave={(val: string) => {
-                        const propertyMap: Record<
-                          string,
-                          keyof typeof reportData
-                        > = {
-                          REVENUE: "revenueTitle",
-                          COGS: "cogsTitle",
-                          "GROSS PROFIT (Revenue − Cost of Goods Sold)":
-                            "grossProfitLabel",
-                          OPEX: "opexTitle",
-                          "OPERATING INCOME (Gross Profit − Operating Expenses)":
-                            "operatingIncomeLabel",
-                          "OTHER INCOME": "otherIncomeTitle",
-                          "OTHER EXPENSES": "otherExpensesTitle",
-                          "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)":
-                            "incomeBeforeTaxLabel",
-                          TAX: "taxTitle",
-                          "NET INCOME (Income Before Tax − Tax Expenses)":
-                            "netIncomeLabel",
-                        };
-                        const property = propertyMap[r.label];
-                        if (property) {
-                          onContentChange(property, val);
-                        }
-                      }}
-                      className={`text-sm ${
-                        r.isTotal || r.isNetTotal
-                          ? "uppercase tracking-wide font-medium"
-                          : ""
-                      }`}
-                      isTitle={true}
-                    />
-                  </div>
-                </td>
-                <td className="px-4 py-2 text-right font-mono text-sm">
-                  <span
-                    className={r.isTotal || r.isNetTotal ? "font-semibold" : ""}
-                  >
-                    {/* Show amount for section headers only when collapsed, or always for other rows */}
-                    {r.isSubheader && r.section
-                      ? !expandedSections[r.section]
-                        ? r.formattedAmount || ""
-                        : ""
-                      : r.formattedAmount || ""}
-                  </span>
-                </td>
-                {/* Dynamic dimension columns */}
-                {hasDimensionColumns(dimensionConfig) &&
-                  dimensionConfig.selectedValues.map((dimValue) => (
-                    <td
-                      key={dimValue.id}
-                      className="px-4 py-2 text-right font-mono text-sm min-w-0"
                     >
-                      <span
-                        className={
-                          r.isTotal || r.isNetTotal ? "font-semibold" : ""
-                        }
+                      {/* Show amount for section headers only when collapsed, or always for other rows */}
+                      {r.isSubheader && r.section
+                        ? !expandedSections[r.section]
+                          ? r.formattedAmount || ""
+                          : ""
+                        : r.formattedAmount || ""}
+                    </span>
+                  </td>
+                  {/* Dynamic dimension columns */}
+                  {hasDimensionColumns(dimensionConfig) &&
+                    dimensionConfig.selectedValues.map((dimValue) => (
+                      <td
+                        key={dimValue.id}
+                        className="px-4 py-2 text-right font-mono text-sm min-w-0"
                       >
-                        {r.dimensionAmounts &&
-                        r.dimensionAmounts[dimValue.name] !== undefined
-                          ? formatCurrency(
-                              r.dimensionAmounts[dimValue.name] || 0
-                            )
-                          : ""}
-                      </span>
-                    </td>
-                  ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                        <span
+                          className={
+                            r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                          }
+                        >
+                          {r.dimensionAmounts &&
+                          r.dimensionAmounts[dimValue.name] !== undefined
+                            ? formatCurrency(
+                                r.dimensionAmounts[dimValue.name] || 0
+                              )
+                            : ""}
+                        </span>
+                      </td>
+                    ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </EditableCard>
     </div>
   );
 }

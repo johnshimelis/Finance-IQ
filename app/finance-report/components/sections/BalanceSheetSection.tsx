@@ -652,10 +652,6 @@ export default function BalanceSheetSection({
 
   return (
     <div className="report-section h-full relative group">
-      <div className="flex items-center gap-3 pb-4">
-        <div className="text-2xl font-bold">Balance Sheet</div>
-      </div>
-
       <EditableCard
         canEdit={canEdit}
         loggedIn={loggedIn}

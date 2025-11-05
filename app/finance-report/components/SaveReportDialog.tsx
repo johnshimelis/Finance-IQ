@@ -257,6 +257,17 @@ export default function SaveReportDialog({
           title: reportName.trim(),
           subtitle: description.trim() || "", // Always use empty string instead of undefined
           header: (reportConfig as any)?.header || ({} as any),
+          // Financial statement titles
+          cashFlowTitle: (reportConfig as any)?.cashFlowTitle || "",
+          balanceSheetTitle: (reportConfig as any)?.balanceSheetTitle || "",
+          incomeStatementTitle:
+            (reportConfig as any)?.incomeStatementTitle || "",
+          // Financial statement descriptions
+          cashFlowDescription: (reportConfig as any)?.cashFlowDescription || "",
+          balanceSheetDescription:
+            (reportConfig as any)?.balanceSheetDescription || "",
+          incomeStatementDescription:
+            (reportConfig as any)?.incomeStatementDescription || "",
         },
         blocks: processedBlocks,
         period_config: periodConfig || undefined,

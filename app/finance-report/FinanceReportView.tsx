@@ -581,7 +581,10 @@ export default function FinanceReportView({
 
   // Log column selections for debugging
   React.useEffect(() => {
-    console.log("[FinanceReportView] columnSelections changed:", columnSelections);
+    console.log(
+      "[FinanceReportView] columnSelections changed:",
+      columnSelections
+    );
   }, [columnSelections]);
 
   console.log(
@@ -713,11 +716,24 @@ export default function FinanceReportView({
           title: reportData.title || "",
           subtitle: reportData.subtitle || "", // Always use empty string instead of undefined
           header: (reportData as any).headerSettings || ({} as any),
+          // Financial statement titles
+          cashFlowTitle: (reportData as any).cashFlowTitle || "",
+          balanceSheetTitle: (reportData as any).balanceSheetTitle || "",
+          incomeStatementTitle: (reportData as any).incomeStatementTitle || "",
+          // Financial statement descriptions
+          cashFlowDescription: (reportData as any).cashFlowDescription || "",
+          balanceSheetDescription:
+            (reportData as any).balanceSheetDescription || "",
+          incomeStatementDescription:
+            (reportData as any).incomeStatementDescription || "",
         },
         blocks: processedBlocks,
         period_config: selectedPeriod || undefined,
         estimated_time: currentSavedReport.estimated_time || "5-10 minutes",
-        tags: currentSavedReport.tags && currentSavedReport.tags.length > 0 ? currentSavedReport.tags : [],
+        tags:
+          currentSavedReport.tags && currentSavedReport.tags.length > 0
+            ? currentSavedReport.tags
+            : [],
         color: currentSavedReport.color || "",
         filters: filters,
         columns: columnSelections,
@@ -882,6 +898,17 @@ export default function FinanceReportView({
             subtitle: reportData.subtitle,
             description: reportData.executiveSummary,
             header: (reportData as any).headerSettings || undefined,
+            // Financial statement titles
+            cashFlowTitle: (reportData as any).cashFlowTitle || "",
+            balanceSheetTitle: (reportData as any).balanceSheetTitle || "",
+            incomeStatementTitle:
+              (reportData as any).incomeStatementTitle || "",
+            // Financial statement descriptions
+            cashFlowDescription: (reportData as any).cashFlowDescription || "",
+            balanceSheetDescription:
+              (reportData as any).balanceSheetDescription || "",
+            incomeStatementDescription:
+              (reportData as any).incomeStatementDescription || "",
           },
           blocks: reportData.blocks,
           period_config: selectedPeriod,
@@ -1119,6 +1146,46 @@ export default function FinanceReportView({
                     report.report_config.header as any
                   );
                 }
+
+                // Restore financial statement titles (check if property exists, not just truthy)
+                if ("cashFlowTitle" in report.report_config) {
+                  handleContentChange(
+                    "cashFlowTitle",
+                    report.report_config.cashFlowTitle || ""
+                  );
+                }
+                if ("balanceSheetTitle" in report.report_config) {
+                  handleContentChange(
+                    "balanceSheetTitle",
+                    report.report_config.balanceSheetTitle || ""
+                  );
+                }
+                if ("incomeStatementTitle" in report.report_config) {
+                  handleContentChange(
+                    "incomeStatementTitle",
+                    report.report_config.incomeStatementTitle || ""
+                  );
+                }
+
+                // Restore financial statement descriptions (check if property exists, not just truthy)
+                if ("cashFlowDescription" in report.report_config) {
+                  handleContentChange(
+                    "cashFlowDescription",
+                    report.report_config.cashFlowDescription || ""
+                  );
+                }
+                if ("balanceSheetDescription" in report.report_config) {
+                  handleContentChange(
+                    "balanceSheetDescription",
+                    report.report_config.balanceSheetDescription || ""
+                  );
+                }
+                if ("incomeStatementDescription" in report.report_config) {
+                  handleContentChange(
+                    "incomeStatementDescription",
+                    report.report_config.incomeStatementDescription || ""
+                  );
+                }
               } else {
                 // If no report_config, use the report name and description directly
                 const title = report.report_name || "";
@@ -1144,6 +1211,19 @@ export default function FinanceReportView({
                     report.report_config?.subtitle || report.description || "",
                   executiveSummary: report.report_config?.description || "",
                   headerSettings: report.report_config?.header || {},
+                  // Financial statement titles
+                  cashFlowTitle: report.report_config?.cashFlowTitle || "",
+                  balanceSheetTitle:
+                    report.report_config?.balanceSheetTitle || "",
+                  incomeStatementTitle:
+                    report.report_config?.incomeStatementTitle || "",
+                  // Financial statement descriptions
+                  cashFlowDescription:
+                    report.report_config?.cashFlowDescription || "",
+                  balanceSheetDescription:
+                    report.report_config?.balanceSheetDescription || "",
+                  incomeStatementDescription:
+                    report.report_config?.incomeStatementDescription || "",
                 };
                 setLastSavedState(savedState);
                 isLoadingRef.current = false;
@@ -1167,6 +1247,17 @@ export default function FinanceReportView({
             subtitle: reportData.subtitle || "",
             executiveSummary: (reportData as any).executiveSummary || "",
             headerSettings: (reportData as any).headerSettings || {},
+            // Financial statement titles
+            cashFlowTitle: (reportData as any).cashFlowTitle || "",
+            balanceSheetTitle: (reportData as any).balanceSheetTitle || "",
+            incomeStatementTitle:
+              (reportData as any).incomeStatementTitle || "",
+            // Financial statement descriptions
+            cashFlowDescription: (reportData as any).cashFlowDescription || "",
+            balanceSheetDescription:
+              (reportData as any).balanceSheetDescription || "",
+            incomeStatementDescription:
+              (reportData as any).incomeStatementDescription || "",
           };
           setLastSavedState(initialState);
           isLoadingRef.current = false;
@@ -1195,6 +1286,16 @@ export default function FinanceReportView({
       subtitle: reportData.subtitle || "",
       executiveSummary: (reportData as any).executiveSummary || "",
       headerSettings: (reportData as any).headerSettings || {},
+      // Financial statement titles
+      cashFlowTitle: (reportData as any).cashFlowTitle || "",
+      balanceSheetTitle: (reportData as any).balanceSheetTitle || "",
+      incomeStatementTitle: (reportData as any).incomeStatementTitle || "",
+      // Financial statement descriptions
+      cashFlowDescription: (reportData as any).cashFlowDescription || "",
+      balanceSheetDescription:
+        (reportData as any).balanceSheetDescription || "",
+      incomeStatementDescription:
+        (reportData as any).incomeStatementDescription || "",
     };
 
     return JSON.stringify(currentState) !== JSON.stringify(lastSavedState);
