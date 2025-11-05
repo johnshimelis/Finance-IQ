@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Settings, ChevronDown, Check } from "lucide-react";
@@ -12,12 +12,33 @@ import {
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { createClient } from "@/utils/supabase/client";
 import { cn } from "@/lib/utils";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Label } from "@/components/ui/label";
+import { IncomeStatementBlock, BalanceSheetBlock } from "../../types/blocks";
+import {
+  getFriendlyComparisonOptions,
+  parseComparisonPeriod,
+  getAggregatedPeriodKeys,
+  convertPeriodToAggregatedFormat,
+  getCurrentQuarterToDate,
+  getCurrentYearToDate,
+  formatPeriodDisplay,
+} from "../utils/topAccountsUtils";
 
 interface ReportColumnConfigDrawerProps {
   tableType: "incomeStatement" | "balanceSheet";
   className?: string;
   forceOpen?: boolean;
   onApply?: () => void;
+  block?: IncomeStatementBlock | BalanceSheetBlock;
+  onBlockUpdate?: (block: IncomeStatementBlock | BalanceSheetBlock) => void;
 }
 
 interface DimensionRowProps {
@@ -243,6 +264,8 @@ export default function ReportColumnConfigDrawer({
   className = "",
   forceOpen = false,
   onApply,
+  block,
+  onBlockUpdate,
 }: ReportColumnConfigDrawerProps) {
   const {
     columnSelections,
@@ -252,6 +275,7 @@ export default function ReportColumnConfigDrawer({
     getDimensionColumns,
     setDetailLevel,
     getDetailLevel,
+    financialData,
   } = useFinanceData();
 
   const [isOpen, setIsOpen] = useState(forceOpen);
@@ -262,6 +286,13 @@ export default function ReportColumnConfigDrawer({
     });
   const [stagedDetailLevel, setStagedDetailLevel] =
     useState<DetailLevel>("detailed");
+  const [stagedAggregationMode, setStagedAggregationMode] = useState<
+    "month" | "quarter" | "year"
+  >("month");
+  const [stagedPeriodKey, setStagedPeriodKey] = useState<string>("");
+  const [stagedComparisonPeriodKey, setStagedComparisonPeriodKey] = useState<
+    string | null
+  >(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Update isOpen when forceOpen changes
@@ -276,13 +307,130 @@ export default function ReportColumnConfigDrawer({
     dimensionColumns.dimensionType &&
     dimensionColumns.selectedValues.length > 0;
 
+  // Get base monthly period keys
+  const basePeriodKeys = useMemo(() => {
+    if (!financialData) return [];
+    return Object.keys(financialData)
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      });
+  }, [financialData]);
+
+  // Get aggregated period keys based on current aggregation mode
+  const periodKeys = useMemo(() => {
+    return getAggregatedPeriodKeys(basePeriodKeys, stagedAggregationMode);
+  }, [basePeriodKeys, stagedAggregationMode]);
+
+  // Get comparison options
+  const comparisonOptions = useMemo(() => {
+    return getFriendlyComparisonOptions(
+      stagedPeriodKey,
+      periodKeys,
+      stagedAggregationMode
+    );
+  }, [stagedPeriodKey, periodKeys, stagedAggregationMode]);
+
+  // Determine the current comparison option value (could be friendly or direct period key)
+  const currentComparisonValue = useMemo(() => {
+    if (!stagedComparisonPeriodKey) return "none";
+    // Check if it's a friendly option
+    const friendlyMatch = comparisonOptions.find(
+      (opt) =>
+        opt.isFriendly &&
+        opt.value !== "none" &&
+        opt.value === stagedComparisonPeriodKey
+    );
+    if (friendlyMatch) return friendlyMatch.value;
+    // Check if it's a direct period key
+    const directMatch = comparisonOptions.find(
+      (opt) => !opt.isFriendly && opt.value === stagedComparisonPeriodKey
+    );
+    if (directMatch) return directMatch.value;
+    // Default to the period key itself if it exists in periodKeys
+    return stagedComparisonPeriodKey;
+  }, [stagedComparisonPeriodKey, comparisonOptions]);
+
   // Initialize staged values when dropdown opens
   useEffect(() => {
     if (isOpen) {
       setStagedDimensionColumns(dimensionColumns);
       setStagedDetailLevel(getDetailLevel(tableType));
+
+      // Initialize time comparison settings from block
+      if (block) {
+        const aggregationMode = block.aggregationMode || "month";
+        setStagedAggregationMode(aggregationMode);
+
+        // Calculate period key
+        let periodKey = "";
+        if (aggregationMode === "quarter") {
+          const currentQuarter = getCurrentQuarterToDate();
+          const availablePeriods = getAggregatedPeriodKeys(
+            basePeriodKeys,
+            aggregationMode
+          );
+          periodKey = availablePeriods.includes(currentQuarter)
+            ? currentQuarter
+            : availablePeriods[0] || currentQuarter;
+        } else if (aggregationMode === "year") {
+          const currentYear = getCurrentYearToDate();
+          const availablePeriods = getAggregatedPeriodKeys(
+            basePeriodKeys,
+            aggregationMode
+          );
+          periodKey = availablePeriods.includes(currentYear)
+            ? currentYear
+            : availablePeriods[0] || currentYear;
+        } else {
+          // Month mode - use most recent period or block's periodKey
+          periodKey = basePeriodKeys[basePeriodKeys.length - 1] || "";
+        }
+
+        // Convert existing periodKey to aggregated format if needed
+        if (periodKey && aggregationMode !== "month") {
+          const converted = convertPeriodToAggregatedFormat(
+            periodKey,
+            aggregationMode
+          );
+          if (converted) periodKey = converted;
+        }
+
+        setStagedPeriodKey(periodKey);
+        setStagedComparisonPeriodKey(block.comparisonPeriodKey || null);
+      } else {
+        // Default values
+        setStagedAggregationMode("month");
+        setStagedPeriodKey(basePeriodKeys[basePeriodKeys.length - 1] || "");
+        setStagedComparisonPeriodKey(null);
+      }
     }
-  }, [isOpen, dimensionColumns, getDetailLevel, tableType]);
+  }, [
+    isOpen,
+    dimensionColumns,
+    getDetailLevel,
+    tableType,
+    block,
+    basePeriodKeys,
+  ]);
 
   // Handle clicks outside the dropdown
   useEffect(() => {
@@ -341,6 +489,17 @@ export default function ReportColumnConfigDrawer({
       console.log("Clearing dimension columns for", tableType);
       clearDimensionColumns(tableType);
     }
+
+    // Apply time comparison settings to block
+    if (block && onBlockUpdate) {
+      const updatedBlock = {
+        ...block,
+        aggregationMode: stagedAggregationMode,
+        comparisonPeriodKey: stagedComparisonPeriodKey,
+      };
+      onBlockUpdate(updatedBlock);
+    }
+
     setIsOpen(false);
     // Call the onApply callback to close the drawer
     onApply?.();
@@ -349,6 +508,43 @@ export default function ReportColumnConfigDrawer({
   const handleCancel = () => {
     setStagedDimensionColumns(dimensionColumns);
     setStagedDetailLevel(getDetailLevel(tableType));
+
+    // Reset time comparison settings
+    if (block) {
+      const aggregationMode = block.aggregationMode || "month";
+      setStagedAggregationMode(aggregationMode);
+
+      let periodKey = "";
+      if (aggregationMode === "quarter") {
+        const currentQuarter = getCurrentQuarterToDate();
+        const availablePeriods = getAggregatedPeriodKeys(
+          basePeriodKeys,
+          aggregationMode
+        );
+        periodKey = availablePeriods.includes(currentQuarter)
+          ? currentQuarter
+          : availablePeriods[0] || currentQuarter;
+      } else if (aggregationMode === "year") {
+        const currentYear = getCurrentYearToDate();
+        const availablePeriods = getAggregatedPeriodKeys(
+          basePeriodKeys,
+          aggregationMode
+        );
+        periodKey = availablePeriods.includes(currentYear)
+          ? currentYear
+          : availablePeriods[0] || currentYear;
+      } else {
+        periodKey = basePeriodKeys[basePeriodKeys.length - 1] || "";
+      }
+
+      setStagedPeriodKey(periodKey);
+      setStagedComparisonPeriodKey(block.comparisonPeriodKey || null);
+    } else {
+      setStagedAggregationMode("month");
+      setStagedPeriodKey(basePeriodKeys[basePeriodKeys.length - 1] || "");
+      setStagedComparisonPeriodKey(null);
+    }
+
     setIsOpen(false);
   };
 
@@ -467,6 +663,152 @@ export default function ReportColumnConfigDrawer({
                   );
                 })}
               </div>
+
+              {/* Time Comparison Section */}
+              {block && onBlockUpdate && (
+                <div className="space-y-3 pt-2 border-t border-gray-200 dark:border-gray-700">
+                  <div className="text-sm font-medium text-foreground">
+                    Time Comparison
+                  </div>
+
+                  {/* Aggregation Mode Selector */}
+                  <div>
+                    <Label className="mb-1 block text-sm">Show</Label>
+                    <ToggleGroup
+                      type="single"
+                      value={stagedAggregationMode}
+                      onValueChange={(v) => {
+                        if (v) {
+                          const newMode = v as "month" | "quarter" | "year";
+                          let newPeriod: string;
+
+                          // Auto-calculate base period for quarter/year modes
+                          if (newMode === "quarter") {
+                            const currentQuarter = getCurrentQuarterToDate();
+                            const availablePeriods = getAggregatedPeriodKeys(
+                              basePeriodKeys,
+                              newMode
+                            );
+                            newPeriod = availablePeriods.includes(
+                              currentQuarter
+                            )
+                              ? currentQuarter
+                              : availablePeriods[0] || currentQuarter;
+                          } else if (newMode === "year") {
+                            const currentYear = getCurrentYearToDate();
+                            const availablePeriods = getAggregatedPeriodKeys(
+                              basePeriodKeys,
+                              newMode
+                            );
+                            newPeriod = availablePeriods.includes(currentYear)
+                              ? currentYear
+                              : availablePeriods[0] || currentYear;
+                          } else {
+                            // Month mode: use current period or most recent
+                            const currentPeriod =
+                              stagedPeriodKey ||
+                              basePeriodKeys[basePeriodKeys.length - 1] ||
+                              "";
+                            const convertedPeriod =
+                              convertPeriodToAggregatedFormat(
+                                currentPeriod,
+                                newMode
+                              );
+                            const availablePeriods = getAggregatedPeriodKeys(
+                              basePeriodKeys,
+                              newMode
+                            );
+                            newPeriod =
+                              convertedPeriod &&
+                              availablePeriods.includes(convertedPeriod)
+                                ? convertedPeriod
+                                : availablePeriods[0] || "";
+                          }
+
+                          setStagedAggregationMode(newMode);
+                          setStagedPeriodKey(newPeriod);
+                        }
+                      }}
+                      className="grid grid-cols-3 gap-2"
+                    >
+                      <ToggleGroupItem
+                        value="month"
+                        aria-label="Month"
+                        className="flex-1"
+                      >
+                        Month
+                      </ToggleGroupItem>
+                      <ToggleGroupItem
+                        value="quarter"
+                        aria-label="Quarter"
+                        className="flex-1"
+                      >
+                        Quarter
+                      </ToggleGroupItem>
+                      <ToggleGroupItem
+                        value="year"
+                        aria-label="Year"
+                        className="flex-1"
+                      >
+                        Year
+                      </ToggleGroupItem>
+                    </ToggleGroup>
+                  </div>
+
+                  {/* Period Selector */}
+                  <div>
+                    <Label className="mb-1 block text-sm">Period</Label>
+                    {stagedAggregationMode === "quarter" ||
+                    stagedAggregationMode === "year" ? (
+                      // Read-only display for quarter/year modes
+                      <div className="flex h-10 w-full items-center rounded-md border border-input bg-muted px-3 py-2 text-sm text-muted-foreground">
+                        {formatPeriodDisplay(stagedPeriodKey) ||
+                          stagedPeriodKey ||
+                          "Current period"}
+                      </div>
+                    ) : (
+                      // Editable dropdown for month mode
+                      <Select
+                        value={stagedPeriodKey || periodKeys[0]}
+                        onValueChange={(v) => setStagedPeriodKey(v)}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select period" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {periodKeys.map((k) => (
+                            <SelectItem key={k} value={k}>
+                              {formatPeriodDisplay(k) || k}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  </div>
+
+                  {/* Compare with Selector */}
+                  <div>
+                    <Label className="mb-1 block text-sm">Compare with</Label>
+                    <Select
+                      value={currentComparisonValue}
+                      onValueChange={(v) => {
+                        setStagedComparisonPeriodKey(v === "none" ? null : v);
+                      }}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select comparison" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {comparisonOptions.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              )}
 
               <div className="flex justify-end space-x-2 pt-2 border-t border-border">
                 <Button

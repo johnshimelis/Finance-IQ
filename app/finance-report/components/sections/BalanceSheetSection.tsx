@@ -3,7 +3,7 @@ import EditableCard from "../EditableCard";
 import { defaultReportData } from "../../constants/reportTemplate";
 import { type SelectedPeriod } from "../../utils/financialDataService";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, cn } from "@/lib/utils";
 import { ChevronRightIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import EditableContent from "../EditableContent";
 import {
@@ -11,6 +11,13 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
+import {
+  aggregateFinancialData,
+  convertPeriodToAggregatedFormat,
+  getAggregatedPeriodKeys,
+  parseComparisonPeriod,
+  formatPeriodDisplay,
+} from "../../utils/topAccountsUtils";
 
 interface BalanceSheetSectionProps {
   canEdit?: boolean;
@@ -23,6 +30,8 @@ interface BalanceSheetSectionProps {
   loggedIn?: boolean;
   onDataUpdate?: (tableData: any[]) => void;
   savedTableData?: any[];
+  comparisonPeriodKey?: string | null;
+  aggregationMode?: "month" | "quarter" | "year";
 }
 
 interface Row {
@@ -39,6 +48,12 @@ interface Row {
   accountId?: string | null;
   // Add dimension amounts for dynamic columns
   dimensionAmounts?: Record<string, number>; // dimensionValueId -> amount
+  // Comparison period data
+  comparisonAmount?: number;
+  comparisonFormattedAmount?: string;
+  changeAmount?: number;
+  changeFormattedAmount?: string;
+  changePercent?: number;
 }
 
 // MAP, EXCLUDE_TYPES, and buildRows function are copied from the balance-sheet-table.tsx component
@@ -208,6 +223,8 @@ export default function BalanceSheetSection({
   selectedPeriod,
   onDataUpdate,
   savedTableData,
+  comparisonPeriodKey,
+  aggregationMode = "month",
 }: BalanceSheetSectionProps) {
   // Get financial data and column configuration from context
   const {
@@ -263,13 +280,121 @@ export default function BalanceSheetSection({
     return `${month}-${period.year}`;
   };
 
-  // Get current period data from context based on selectedPeriod
-  const getCurrentPeriodData = React.useMemo(() => {
+  // Calculate current period key based on aggregation mode
+  const currentPeriodKey = React.useMemo(() => {
     if (!contextFinancialData) return null;
 
-    // Get the data for the currently selected period
-    const currentPeriodKey = getCurrentPeriodKey(selectedPeriod);
-    const currentPeriodData = contextFinancialData[currentPeriodKey];
+    const basePeriodKey = getCurrentPeriodKey(selectedPeriod);
+
+    if (aggregationMode === "month") {
+      return basePeriodKey;
+    }
+
+    // For quarter/year modes, aggregate the data
+    const basePeriodKeys = Object.keys(contextFinancialData)
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      });
+
+    const periodKeys = getAggregatedPeriodKeys(basePeriodKeys, aggregationMode);
+    const converted = convertPeriodToAggregatedFormat(
+      basePeriodKey,
+      aggregationMode
+    );
+
+    return converted && periodKeys.includes(converted)
+      ? converted
+      : periodKeys[periodKeys.length - 1];
+  }, [contextFinancialData, selectedPeriod, aggregationMode]);
+
+  // Calculate comparison period key
+  const resolvedComparisonPeriodKey = React.useMemo(() => {
+    if (!comparisonPeriodKey || !currentPeriodKey || !contextFinancialData)
+      return null;
+
+    const basePeriodKeys = Object.keys(contextFinancialData)
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      });
+
+    const periodKeys = getAggregatedPeriodKeys(basePeriodKeys, aggregationMode);
+
+    return parseComparisonPeriod(
+      comparisonPeriodKey,
+      currentPeriodKey,
+      periodKeys,
+      aggregationMode
+    );
+  }, [
+    comparisonPeriodKey,
+    currentPeriodKey,
+    contextFinancialData,
+    aggregationMode,
+  ]);
+
+  // Get aggregated financial data
+  const aggregatedFinancialData = React.useMemo(() => {
+    if (!contextFinancialData) return null;
+    if (aggregationMode === "month") return contextFinancialData;
+    return aggregateFinancialData(contextFinancialData, aggregationMode);
+  }, [contextFinancialData, aggregationMode]);
+
+  // Get comparison period data
+  const getComparisonPeriodData = React.useMemo(() => {
+    if (!resolvedComparisonPeriodKey || !aggregatedFinancialData) return null;
+
+    const comparisonData = aggregatedFinancialData[resolvedComparisonPeriodKey];
+
+    if (!comparisonData || comparisonData.length === 0) {
+      return null;
+    }
+
+    return comparisonData;
+  }, [resolvedComparisonPeriodKey, aggregatedFinancialData]);
+
+  // Get current period data from aggregated financial data
+  const getCurrentPeriodData = React.useMemo(() => {
+    if (!aggregatedFinancialData || !currentPeriodKey) return null;
+
+    const currentPeriodData = aggregatedFinancialData[currentPeriodKey];
 
     if (!currentPeriodData || currentPeriodData.length === 0) {
       const pending = isPeriodPending?.(currentPeriodKey);
@@ -277,13 +402,66 @@ export default function BalanceSheetSection({
     }
 
     return currentPeriodData;
-  }, [contextFinancialData, selectedPeriod]);
+  }, [aggregatedFinancialData, currentPeriodKey, isPeriodPending]);
+
+  // Check if comparison is enabled
+  const hasComparison =
+    resolvedComparisonPeriodKey !== null && getComparisonPeriodData !== null;
 
   // Build rows for the balance sheet
   const rows = React.useMemo(() => {
     if (!getCurrentPeriodData) return [];
-    return buildRows(getCurrentPeriodData, [], dimensionConfig);
-  }, [getCurrentPeriodData, dimensionConfig]);
+
+    const baseRows = buildRows(getCurrentPeriodData, [], dimensionConfig);
+
+    // If comparison is enabled, enrich rows with comparison data
+    if (hasComparison && getComparisonPeriodData) {
+      const comparisonRows = buildRows(
+        getComparisonPeriodData,
+        [],
+        dimensionConfig
+      );
+
+      // Create a map of comparison rows by id
+      const comparisonMap = new Map<string, Row>();
+      comparisonRows.forEach((row) => {
+        comparisonMap.set(row.id, row);
+      });
+
+      // Enrich base rows with comparison data
+      return baseRows.map((row) => {
+        const comparisonRow = comparisonMap.get(row.id);
+        if (comparisonRow) {
+          const currentAmount = parseFloat(row.amount || "0") || 0;
+          const comparisonAmount = parseFloat(comparisonRow.amount || "0") || 0;
+          const changeAmount = currentAmount - comparisonAmount;
+          const changePercent =
+            comparisonAmount !== 0
+              ? (changeAmount / Math.abs(comparisonAmount)) * 100
+              : changeAmount !== 0
+              ? 100
+              : 0;
+
+          return {
+            ...row,
+            comparisonAmount,
+            comparisonFormattedAmount: formatCurrency(comparisonAmount, "USD"),
+            changeAmount,
+            changeFormattedAmount: formatCurrency(changeAmount, "USD"),
+            changePercent,
+          };
+        }
+        return row;
+      });
+    }
+
+    return baseRows;
+  }, [
+    getCurrentPeriodData,
+    dimensionConfig,
+    hasComparison,
+    getComparisonPeriodData,
+  ]);
 
   // Detail level filtering - memoize to ensure reactivity
   const detailLevel = React.useMemo(
@@ -678,19 +856,39 @@ export default function BalanceSheetSection({
                   <th className="px-2 sm:px-4 py-2 text-left font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
                     Account
                   </th>
-                  <th className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
-                    Amount
-                  </th>
-                  {/* Dynamic dimension columns */}
-                  {hasDimensionColumns(dimensionConfig) &&
-                    dimensionConfig.selectedValues.map((dimValue) => (
-                      <th
-                        key={dimValue.id}
-                        className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide"
-                      >
-                        {dimValue.name}
+                  {hasComparison ? (
+                    <>
+                      <th className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
+                        {currentPeriodKey
+                          ? formatPeriodDisplay(currentPeriodKey)
+                          : "Current Period"}
                       </th>
-                    ))}
+                      <th className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
+                        {resolvedComparisonPeriodKey
+                          ? formatPeriodDisplay(resolvedComparisonPeriodKey)
+                          : "Previous Period"}
+                      </th>
+                      <th className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
+                        Change
+                      </th>
+                    </>
+                  ) : (
+                    <>
+                      <th className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
+                        Amount
+                      </th>
+                      {/* Dynamic dimension columns - only show when comparison is NOT enabled */}
+                      {hasDimensionColumns(dimensionConfig) &&
+                        dimensionConfig.selectedValues.map((dimValue) => (
+                          <th
+                            key={dimValue.id}
+                            className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide"
+                          >
+                            {dimValue.name}
+                          </th>
+                        ))}
+                    </>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -698,7 +896,7 @@ export default function BalanceSheetSection({
                   <tr>
                     <td
                       colSpan={
-                        3 +
+                        (hasComparison ? 4 : 2) +
                         (hasDimensionColumns(dimensionConfig)
                           ? dimensionConfig.selectedValues.length
                           : 0)
@@ -850,24 +1048,83 @@ export default function BalanceSheetSection({
                           </span>
                         </div>
                       </td>
-                      <td className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0">
-                        <span
-                          className={
-                            r.isTotal || r.isNetTotal ? "font-semibold" : ""
-                          }
-                        >
-                          {/* Show amount for section headers only when collapsed, or always for other rows */}
-                          {r.isSubheader
-                            ? !expandedSections[
-                                r.level === 0 ? r.section! : r.id
-                              ]
-                              ? r.amount
-                              : ""
-                            : r.amount || ""}
-                        </span>
-                      </td>
-                      {/* Dynamic dimension columns */}
-                      {hasDimensionColumns(dimensionConfig) &&
+                      {hasComparison ? (
+                        <>
+                          <td className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0">
+                            <span
+                              className={
+                                r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                              }
+                            >
+                              {r.isSubheader
+                                ? !expandedSections[
+                                    r.level === 0 ? r.section! : r.id
+                                  ]
+                                  ? r.amount
+                                  : ""
+                                : r.amount || ""}
+                            </span>
+                          </td>
+                          <td className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0">
+                            <span
+                              className={
+                                r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                              }
+                            >
+                              {r.isSubheader
+                                ? !expandedSections[
+                                    r.level === 0 ? r.section! : r.id
+                                  ]
+                                  ? r.comparisonFormattedAmount || ""
+                                  : ""
+                                : r.comparisonFormattedAmount || ""}
+                            </span>
+                          </td>
+                          <td className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0">
+                            <span
+                              className={cn(
+                                r.isTotal || r.isNetTotal
+                                  ? "font-semibold"
+                                  : "",
+                                r.changeAmount !== undefined &&
+                                  r.changeAmount > 0
+                                  ? "text-emerald-600"
+                                  : r.changeAmount !== undefined &&
+                                    r.changeAmount < 0
+                                  ? "text-rose-600"
+                                  : ""
+                              )}
+                            >
+                              {r.isSubheader
+                                ? !expandedSections[
+                                    r.level === 0 ? r.section! : r.id
+                                  ]
+                                  ? r.changeFormattedAmount || ""
+                                  : ""
+                                : r.changeFormattedAmount || ""}
+                            </span>
+                          </td>
+                        </>
+                      ) : (
+                        <td className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0">
+                          <span
+                            className={
+                              r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                            }
+                          >
+                            {r.isSubheader
+                              ? !expandedSections[
+                                  r.level === 0 ? r.section! : r.id
+                                ]
+                                ? r.amount
+                                : ""
+                              : r.amount || ""}
+                          </span>
+                        </td>
+                      )}
+                      {/* Dynamic dimension columns - only show when comparison is NOT enabled */}
+                      {!hasComparison &&
+                        hasDimensionColumns(dimensionConfig) &&
                         dimensionConfig.selectedValues.map((dimValue) => (
                           <td
                             key={dimValue.id}

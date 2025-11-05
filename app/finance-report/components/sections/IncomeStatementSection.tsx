@@ -14,6 +14,13 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
+import {
+  aggregateFinancialData,
+  convertPeriodToAggregatedFormat,
+  getAggregatedPeriodKeys,
+  parseComparisonPeriod,
+  formatPeriodDisplay,
+} from "../../utils/topAccountsUtils";
 
 interface IncomeStatementSectionProps {
   canEdit?: boolean;
@@ -26,6 +33,8 @@ interface IncomeStatementSectionProps {
   selectedPeriod: SelectedPeriod;
   onDataUpdate?: (tableData: any[]) => void;
   savedTableData?: any[];
+  comparisonPeriodKey?: string | null;
+  aggregationMode?: "month" | "quarter" | "year";
 }
 
 interface Row {
@@ -47,6 +56,12 @@ interface Row {
   // Add dimension amounts for dynamic columns
   dimensionAmounts?: Record<string, number>; // dimensionValueId -> amount
   consolidatedAmount?: number; // Sum of all dimension amounts
+  // Comparison period data
+  comparisonAmount?: number;
+  comparisonFormattedAmount?: string;
+  changeAmount?: number;
+  changeFormattedAmount?: string;
+  changePercent?: number;
 }
 
 interface Account {
@@ -178,6 +193,8 @@ export default function IncomeStatementSection({
   selectedPeriod,
   onDataUpdate,
   savedTableData,
+  comparisonPeriodKey,
+  aggregationMode = "month",
 }: IncomeStatementSectionProps) {
   // Get financial data and column configuration from context
   const {
@@ -246,13 +263,145 @@ export default function IncomeStatementSection({
     return `${month}-${period.year}`;
   };
 
-  // Get current period data from context based on selectedPeriod
-  const getCurrentPeriodData = React.useMemo(() => {
+  // Calculate current period key based on aggregation mode
+  const currentPeriodKey = React.useMemo(() => {
     if (!contextFinancialData) return null;
 
-    // Get the data for the currently selected period
-    const currentPeriodKey = getCurrentPeriodKey(selectedPeriod);
-    const currentPeriodData = contextFinancialData[currentPeriodKey];
+    const basePeriodKey = getCurrentPeriodKey(selectedPeriod);
+
+    if (aggregationMode === "month") {
+      return basePeriodKey;
+    }
+
+    // For quarter/year modes, aggregate the data
+    const aggregated = aggregateFinancialData(
+      contextFinancialData,
+      aggregationMode
+    );
+    const basePeriodKeys = Object.keys(contextFinancialData)
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      });
+
+    const periodKeys = getAggregatedPeriodKeys(basePeriodKeys, aggregationMode);
+    const converted = convertPeriodToAggregatedFormat(
+      basePeriodKey,
+      aggregationMode
+    );
+
+    return converted && periodKeys.includes(converted)
+      ? converted
+      : periodKeys[periodKeys.length - 1];
+  }, [contextFinancialData, selectedPeriod, aggregationMode]);
+
+  // Calculate comparison period key
+  const resolvedComparisonPeriodKey = React.useMemo(() => {
+    if (!comparisonPeriodKey || !currentPeriodKey || !contextFinancialData)
+      return null;
+
+    const basePeriodKeys = Object.keys(contextFinancialData)
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      });
+
+    const periodKeys = getAggregatedPeriodKeys(basePeriodKeys, aggregationMode);
+
+    return parseComparisonPeriod(
+      comparisonPeriodKey,
+      currentPeriodKey,
+      periodKeys,
+      aggregationMode
+    );
+  }, [
+    comparisonPeriodKey,
+    currentPeriodKey,
+    contextFinancialData,
+    aggregationMode,
+  ]);
+
+  // Get aggregated financial data
+  const aggregatedFinancialData = React.useMemo(() => {
+    if (!contextFinancialData) return null;
+    if (aggregationMode === "month") return contextFinancialData;
+    return aggregateFinancialData(contextFinancialData, aggregationMode);
+  }, [contextFinancialData, aggregationMode]);
+
+  // Get comparison period data
+  const getComparisonPeriodData = React.useMemo(() => {
+    if (!resolvedComparisonPeriodKey || !aggregatedFinancialData) return null;
+
+    const comparisonData = aggregatedFinancialData[resolvedComparisonPeriodKey];
+
+    if (!comparisonData || comparisonData.length === 0) {
+      return null;
+    }
+
+    return comparisonData.map((item: any) => {
+      const accountName =
+        item.account_name || item.account || "Unknown Account";
+      const accountType = item.account_type || "Expense";
+      const balanceValue = item.balance || item.amount;
+      const numericBalance =
+        typeof balanceValue === "string"
+          ? parseFloat(balanceValue) || 0
+          : balanceValue || 0;
+
+      return {
+        ...item,
+        statement:
+          item.statement === "income" ? "Income Statement" : item.statement,
+        account_name: accountName,
+        account_type: accountType,
+        account_id: item.id || item.account_id,
+        balance: numericBalance,
+        amount: numericBalance,
+      };
+    });
+  }, [resolvedComparisonPeriodKey, aggregatedFinancialData]);
+
+  // Get current period data from aggregated financial data
+  const getCurrentPeriodData = React.useMemo(() => {
+    if (!aggregatedFinancialData || !currentPeriodKey) return null;
+
+    const currentPeriodData = aggregatedFinancialData[currentPeriodKey];
 
     if (!currentPeriodData || currentPeriodData.length === 0) {
       const pending = isPeriodPending?.(currentPeriodKey);
@@ -270,7 +419,7 @@ export default function IncomeStatementSection({
     );
 
     // Extract income statement items - ensure we're preserving the original balance/amount
-    return currentPeriodData.map((item) => {
+    return currentPeriodData.map((item: any) => {
       // Get account info from the item
       const accountName =
         item.account_name || item.account || "Unknown Account";
@@ -294,7 +443,11 @@ export default function IncomeStatementSection({
         amount: numericBalance,
       };
     });
-  }, [contextFinancialData, selectedPeriod]);
+  }, [aggregatedFinancialData, currentPeriodKey, isPeriodPending]);
+
+  // Check if comparison is enabled
+  const hasComparison =
+    resolvedComparisonPeriodKey !== null && getComparisonPeriodData !== null;
 
   // Build income statement rows with calculated values - exactly matching financials-table.tsx approach
   const rows: Row[] = React.useMemo(() => {
@@ -302,12 +455,60 @@ export default function IncomeStatementSection({
       return [];
     }
 
-    return buildCategorizedIncomeStatement(
+    const baseRows = buildCategorizedIncomeStatement(
       getCurrentPeriodData,
       accountsData || undefined,
       dimensionConfig
     );
-  }, [getCurrentPeriodData, accountsData, dimensionConfig]);
+
+    // If comparison is enabled, enrich rows with comparison data
+    if (hasComparison && getComparisonPeriodData) {
+      const comparisonRows = buildCategorizedIncomeStatement(
+        getComparisonPeriodData,
+        accountsData || undefined,
+        dimensionConfig
+      );
+
+      // Create a map of comparison rows by id
+      const comparisonMap = new Map<string, Row>();
+      comparisonRows.forEach((row) => {
+        comparisonMap.set(row.id, row);
+      });
+
+      // Enrich base rows with comparison data
+      return baseRows.map((row) => {
+        const comparisonRow = comparisonMap.get(row.id);
+        if (comparisonRow) {
+          const comparisonAmount = comparisonRow.amount || 0;
+          const changeAmount = row.amount - comparisonAmount;
+          const changePercent =
+            comparisonAmount !== 0
+              ? (changeAmount / Math.abs(comparisonAmount)) * 100
+              : changeAmount !== 0
+              ? 100
+              : 0;
+
+          return {
+            ...row,
+            comparisonAmount,
+            comparisonFormattedAmount: formatCurrency(comparisonAmount, "USD"),
+            changeAmount,
+            changeFormattedAmount: formatCurrency(changeAmount, "USD"),
+            changePercent,
+          };
+        }
+        return row;
+      });
+    }
+
+    return baseRows;
+  }, [
+    getCurrentPeriodData,
+    accountsData,
+    dimensionConfig,
+    hasComparison,
+    getComparisonPeriodData,
+  ]);
 
   // Capture the calculated rows and save them to the block
   // This ensures the data is persisted when the report is saved
@@ -679,19 +880,39 @@ export default function IncomeStatementSection({
                 <th className="px-4 py-3 text-left font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
                   Account
                 </th>
-                <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
-                  Amount
-                </th>
-                {/* Dynamic dimension columns */}
-                {hasDimensionColumns(dimensionConfig) &&
-                  dimensionConfig.selectedValues.map((dimValue) => (
-                    <th
-                      key={dimValue.id}
-                      className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
-                    >
-                      {dimValue.name}
+                {hasComparison ? (
+                  <>
+                    <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                      {currentPeriodKey
+                        ? formatPeriodDisplay(currentPeriodKey)
+                        : "Current Period"}
                     </th>
-                  ))}
+                    <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                      {resolvedComparisonPeriodKey
+                        ? formatPeriodDisplay(resolvedComparisonPeriodKey)
+                        : "Previous Period"}
+                    </th>
+                    <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                      Change
+                    </th>
+                  </>
+                ) : (
+                  <>
+                    <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                      Amount
+                    </th>
+                    {/* Dynamic dimension columns - only show when comparison is NOT enabled */}
+                    {hasDimensionColumns(dimensionConfig) &&
+                      dimensionConfig.selectedValues.map((dimValue) => (
+                        <th
+                          key={dimValue.id}
+                          className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
+                        >
+                          {dimValue.name}
+                        </th>
+                      ))}
+                  </>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -786,22 +1007,72 @@ export default function IncomeStatementSection({
                       />
                     </div>
                   </td>
-                  <td className="px-4 py-2 text-right font-mono text-sm">
-                    <span
-                      className={
-                        r.isTotal || r.isNetTotal ? "font-semibold" : ""
-                      }
-                    >
-                      {/* Show amount for section headers only when collapsed, or always for other rows */}
-                      {r.isSubheader && r.section
-                        ? !expandedSections[r.section]
-                          ? r.formattedAmount || ""
-                          : ""
-                        : r.formattedAmount || ""}
-                    </span>
-                  </td>
-                  {/* Dynamic dimension columns */}
-                  {hasDimensionColumns(dimensionConfig) &&
+                  {hasComparison ? (
+                    <>
+                      <td className="px-4 py-2 text-right font-mono text-sm">
+                        <span
+                          className={
+                            r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                          }
+                        >
+                          {r.isSubheader && r.section
+                            ? !expandedSections[r.section]
+                              ? r.formattedAmount || ""
+                              : ""
+                            : r.formattedAmount || ""}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2 text-right font-mono text-sm">
+                        <span
+                          className={
+                            r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                          }
+                        >
+                          {r.isSubheader && r.section
+                            ? !expandedSections[r.section]
+                              ? r.comparisonFormattedAmount || ""
+                              : ""
+                            : r.comparisonFormattedAmount || ""}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2 text-right font-mono text-sm">
+                        <span
+                          className={cn(
+                            r.isTotal || r.isNetTotal ? "font-semibold" : "",
+                            r.changeAmount !== undefined && r.changeAmount > 0
+                              ? "text-emerald-600"
+                              : r.changeAmount !== undefined &&
+                                r.changeAmount < 0
+                              ? "text-rose-600"
+                              : ""
+                          )}
+                        >
+                          {r.isSubheader && r.section
+                            ? !expandedSections[r.section]
+                              ? r.changeFormattedAmount || ""
+                              : ""
+                            : r.changeFormattedAmount || ""}
+                        </span>
+                      </td>
+                    </>
+                  ) : (
+                    <td className="px-4 py-2 text-right font-mono text-sm">
+                      <span
+                        className={
+                          r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                        }
+                      >
+                        {r.isSubheader && r.section
+                          ? !expandedSections[r.section]
+                            ? r.formattedAmount || ""
+                            : ""
+                          : r.formattedAmount || ""}
+                      </span>
+                    </td>
+                  )}
+                  {/* Dynamic dimension columns - only show when comparison is NOT enabled */}
+                  {!hasComparison &&
+                    hasDimensionColumns(dimensionConfig) &&
                     dimensionConfig.selectedValues.map((dimValue) => (
                       <td
                         key={dimValue.id}

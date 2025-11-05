@@ -2792,6 +2792,8 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                 className="w-full"
                 forceOpen={true}
                 onApply={() => handleColumnConfigDrawerChange(block.id, false)}
+                block={block}
+                onBlockUpdate={(updated) => handleBlockUpdate(updated)}
               />
             </div>
           </div>
