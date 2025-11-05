@@ -579,6 +579,14 @@ export default function FinanceReportView({
     columnSelections,
   } = useFinanceData();
 
+  // Log column selections for debugging
+  React.useEffect(() => {
+    console.log(
+      "[FinanceReportView] columnSelections changed:",
+      columnSelections
+    );
+  }, [columnSelections]);
+
   console.log(
     "initialPeriod inside FinanceReportView",
     initialPeriod,
@@ -671,6 +679,7 @@ export default function FinanceReportView({
   const { updateSavedReport } = useSavedReports(userId || undefined);
 
   // Direct save function for existing reports (no dialog)
+  // Uses the exact same logic as SaveReportDialog.handleSave
   const handleDirectSave = React.useCallback(async (): Promise<boolean> => {
     if (!currentSavedReport?.id || !userId) {
       console.error("Cannot save: missing report ID or user ID");
@@ -683,36 +692,57 @@ export default function FinanceReportView({
     }
 
     try {
-      // Process blocks to ensure they have IDs
+      // Ensure all blocks have IDs and are properly structured
+      // (Same as SaveReportDialog line 241-249)
       const processedBlocks = (reportData.blocks || []).map((block) => ({
         ...block,
         id: block.id || crypto.randomUUID(),
+        // Ensure any nested configurations are included
         ...(block.chartConfig && { chartConfig: block.chartConfig }),
         ...(block.tableConfig && { tableConfig: block.tableConfig }),
         ...(block.gridConfig && { gridConfig: block.gridConfig }),
         ...(block.mediaConfig && { mediaConfig: block.mediaConfig }),
       }));
 
-      // Build report data payload
+      // Build report data payload with exact same structure as SaveReportDialog
+      // (Same as SaveReportDialog line 251-268)
       const reportPayload = {
         report_name: reportData.title || currentSavedReport.report_name || "",
         description:
           reportData.subtitle || currentSavedReport.description || "",
         category: currentSavedReport.category || "custom",
         report_config: {
+          ...(reportData as any),
           title: reportData.title || "",
-          subtitle: reportData.subtitle || "",
-          description: (reportData as any).executiveSummary || "",
-          header: (reportData as any).headerSettings || {},
+          subtitle: reportData.subtitle || "", // Always use empty string instead of undefined
+          header: (reportData as any).headerSettings || ({} as any),
+          // Financial statement titles
+          cashFlowTitle: (reportData as any).cashFlowTitle || "",
+          balanceSheetTitle: (reportData as any).balanceSheetTitle || "",
+          incomeStatementTitle: (reportData as any).incomeStatementTitle || "",
+          // Financial statement descriptions
+          cashFlowDescription: (reportData as any).cashFlowDescription || "",
+          balanceSheetDescription:
+            (reportData as any).balanceSheetDescription || "",
+          incomeStatementDescription:
+            (reportData as any).incomeStatementDescription || "",
         },
         blocks: processedBlocks,
-        period_config: selectedPeriod,
+        period_config: selectedPeriod || undefined,
         estimated_time: currentSavedReport.estimated_time || "5-10 minutes",
-        tags: currentSavedReport.tags || [],
+        tags:
+          currentSavedReport.tags && currentSavedReport.tags.length > 0
+            ? currentSavedReport.tags
+            : [],
         color: currentSavedReport.color || "",
+        filters: filters,
+        columns: columnSelections,
       };
 
-      console.log("[DirectSave] Saving report:", {
+      // Log the outgoing payload so it is visible in the browser console
+      // (Same as SaveReportDialog line 271-277)
+      console.log("[DirectSave] Sending save request", {
+        mode: "PUT /api/saved-reports",
         reportId: currentSavedReport.id,
         payload: reportPayload,
       });
@@ -721,6 +751,11 @@ export default function FinanceReportView({
         currentSavedReport.id,
         reportPayload
       );
+
+      console.log("[DirectSave] Save request finished", {
+        success: !!savedReport,
+        id: savedReport?.id,
+      });
 
       if (savedReport) {
         // Update current saved report
@@ -863,6 +898,17 @@ export default function FinanceReportView({
             subtitle: reportData.subtitle,
             description: reportData.executiveSummary,
             header: (reportData as any).headerSettings || undefined,
+            // Financial statement titles
+            cashFlowTitle: (reportData as any).cashFlowTitle || "",
+            balanceSheetTitle: (reportData as any).balanceSheetTitle || "",
+            incomeStatementTitle:
+              (reportData as any).incomeStatementTitle || "",
+            // Financial statement descriptions
+            cashFlowDescription: (reportData as any).cashFlowDescription || "",
+            balanceSheetDescription:
+              (reportData as any).balanceSheetDescription || "",
+            incomeStatementDescription:
+              (reportData as any).incomeStatementDescription || "",
           },
           blocks: reportData.blocks,
           period_config: selectedPeriod,
@@ -1100,6 +1146,46 @@ export default function FinanceReportView({
                     report.report_config.header as any
                   );
                 }
+
+                // Restore financial statement titles (check if property exists, not just truthy)
+                if ("cashFlowTitle" in report.report_config) {
+                  handleContentChange(
+                    "cashFlowTitle",
+                    report.report_config.cashFlowTitle || ""
+                  );
+                }
+                if ("balanceSheetTitle" in report.report_config) {
+                  handleContentChange(
+                    "balanceSheetTitle",
+                    report.report_config.balanceSheetTitle || ""
+                  );
+                }
+                if ("incomeStatementTitle" in report.report_config) {
+                  handleContentChange(
+                    "incomeStatementTitle",
+                    report.report_config.incomeStatementTitle || ""
+                  );
+                }
+
+                // Restore financial statement descriptions (check if property exists, not just truthy)
+                if ("cashFlowDescription" in report.report_config) {
+                  handleContentChange(
+                    "cashFlowDescription",
+                    report.report_config.cashFlowDescription || ""
+                  );
+                }
+                if ("balanceSheetDescription" in report.report_config) {
+                  handleContentChange(
+                    "balanceSheetDescription",
+                    report.report_config.balanceSheetDescription || ""
+                  );
+                }
+                if ("incomeStatementDescription" in report.report_config) {
+                  handleContentChange(
+                    "incomeStatementDescription",
+                    report.report_config.incomeStatementDescription || ""
+                  );
+                }
               } else {
                 // If no report_config, use the report name and description directly
                 const title = report.report_name || "";
@@ -1125,6 +1211,19 @@ export default function FinanceReportView({
                     report.report_config?.subtitle || report.description || "",
                   executiveSummary: report.report_config?.description || "",
                   headerSettings: report.report_config?.header || {},
+                  // Financial statement titles
+                  cashFlowTitle: report.report_config?.cashFlowTitle || "",
+                  balanceSheetTitle:
+                    report.report_config?.balanceSheetTitle || "",
+                  incomeStatementTitle:
+                    report.report_config?.incomeStatementTitle || "",
+                  // Financial statement descriptions
+                  cashFlowDescription:
+                    report.report_config?.cashFlowDescription || "",
+                  balanceSheetDescription:
+                    report.report_config?.balanceSheetDescription || "",
+                  incomeStatementDescription:
+                    report.report_config?.incomeStatementDescription || "",
                 };
                 setLastSavedState(savedState);
                 isLoadingRef.current = false;
@@ -1148,6 +1247,17 @@ export default function FinanceReportView({
             subtitle: reportData.subtitle || "",
             executiveSummary: (reportData as any).executiveSummary || "",
             headerSettings: (reportData as any).headerSettings || {},
+            // Financial statement titles
+            cashFlowTitle: (reportData as any).cashFlowTitle || "",
+            balanceSheetTitle: (reportData as any).balanceSheetTitle || "",
+            incomeStatementTitle:
+              (reportData as any).incomeStatementTitle || "",
+            // Financial statement descriptions
+            cashFlowDescription: (reportData as any).cashFlowDescription || "",
+            balanceSheetDescription:
+              (reportData as any).balanceSheetDescription || "",
+            incomeStatementDescription:
+              (reportData as any).incomeStatementDescription || "",
           };
           setLastSavedState(initialState);
           isLoadingRef.current = false;
@@ -1176,6 +1286,16 @@ export default function FinanceReportView({
       subtitle: reportData.subtitle || "",
       executiveSummary: (reportData as any).executiveSummary || "",
       headerSettings: (reportData as any).headerSettings || {},
+      // Financial statement titles
+      cashFlowTitle: (reportData as any).cashFlowTitle || "",
+      balanceSheetTitle: (reportData as any).balanceSheetTitle || "",
+      incomeStatementTitle: (reportData as any).incomeStatementTitle || "",
+      // Financial statement descriptions
+      cashFlowDescription: (reportData as any).cashFlowDescription || "",
+      balanceSheetDescription:
+        (reportData as any).balanceSheetDescription || "",
+      incomeStatementDescription:
+        (reportData as any).incomeStatementDescription || "",
     };
 
     return JSON.stringify(currentState) !== JSON.stringify(lastSavedState);

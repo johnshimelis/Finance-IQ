@@ -614,22 +614,39 @@ export default function EditReportPage() {
                 setSavedReport(reportData);
                 setTemplateBlocks(reportData.blocks || []);
                 setInitialFilters(reportData.filters || {});
-                setInitialColumns(
-                  reportData.columns || {
-                    balanceSheet: {
-                      dimensionColumns: {
-                        dimensionType: null,
-                        selectedValues: [],
-                      },
+                const loadedColumns = reportData.columns || {
+                  balanceSheet: {
+                    dimensionColumns: {
+                      dimensionType: null,
+                      selectedValues: [],
                     },
-                    incomeStatement: {
-                      dimensionColumns: {
-                        dimensionType: null,
-                        selectedValues: [],
-                      },
+                    detailLevel: "detailed",
+                  },
+                  incomeStatement: {
+                    dimensionColumns: {
+                      dimensionType: null,
+                      selectedValues: [],
                     },
-                  }
+                    detailLevel: "detailed",
+                  },
+                };
+                
+                console.log(
+                  "[EditReportPage] Loading columns from saved report:",
+                  loadedColumns
                 );
+                console.log(
+                  "[EditReportPage] Income Statement columns:",
+                  loadedColumns.incomeStatement.dimensionColumns.selectedValues.length,
+                  "values"
+                );
+                console.log(
+                  "[EditReportPage] Balance Sheet columns:",
+                  loadedColumns.balanceSheet.dimensionColumns.selectedValues.length,
+                  "values"
+                );
+                
+                setInitialColumns(loadedColumns);
 
                 // Set period from saved report
                 if (reportData.period_config) {

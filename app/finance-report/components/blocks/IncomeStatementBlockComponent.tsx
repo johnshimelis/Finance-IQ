@@ -61,6 +61,8 @@ export default function IncomeStatementBlockComponent({
       savedTableData={block.tableData}
       canEdit={canEdit}
       loggedIn={loggedIn}
+      comparisonPeriodKey={block.comparisonPeriodKey}
+      aggregationMode={block.aggregationMode}
     />
   );
 }

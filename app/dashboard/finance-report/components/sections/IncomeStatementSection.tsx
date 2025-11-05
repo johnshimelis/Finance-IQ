@@ -7,6 +7,7 @@ import {
 import { formatCurrency, cn } from "@/lib/utils";
 import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import EditableContent from "../EditableContent";
+import EditableCard from "../EditableCard";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
 
 interface IncomeStatementSectionProps {
@@ -401,133 +402,151 @@ export default function IncomeStatementSection({
 
   return (
     <div className="w-full">
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-t-2 border-b-2 border-slate-800 dark:border-white ">
-              <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wide">
-                Account
-              </th>
-              <th className="px-4 py-3 text-right font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wide">
-                Amount
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rowsToRender.filter(isRowVisible).map((r, index) => (
-              <tr
-                key={r.id}
-                className={`
+      <EditableCard
+        canEdit={canEdit}
+        loggedIn={loggedIn}
+        title={reportData.incomeStatementTitle || "Income Statement"}
+        description={
+          reportData.incomeStatementDescription ||
+          "This income statement shows revenue, expenses, and net income for the reporting period."
+        }
+        onTitleChange={(value) =>
+          onContentChange("incomeStatementTitle", value)
+        }
+        onDescriptionChange={(value) =>
+          onContentChange("incomeStatementDescription", value)
+        }
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-t-2 border-b-2 border-slate-800 dark:border-white ">
+                <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wide">
+                  Account
+                </th>
+                <th className="px-4 py-3 text-right font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wide">
+                  Amount
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rowsToRender.filter(isRowVisible).map((r, index) => (
+                <tr
+                  key={r.id}
+                  className={`
                   ${getRowStyling(r)}
                   ${index % 2 === 0 ? "" : ""}
                   hover:bg-slate-25 transition-colors
                 `}
-              >
-                <td className={`${getIndentationClass(r.level)} py-2 pr-4`}>
-                  <div className="flex items-center">
-                    {r.isSubheader && r.section && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          if (r.section) {
-                            toggleSection(r.section);
+                >
+                  <td className={`${getIndentationClass(r.level)} py-2 pr-4`}>
+                    <div className="flex items-center">
+                      {r.isSubheader && r.section && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            if (r.section) {
+                              toggleSection(r.section);
+                            }
+                          }}
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                          }}
+                          className="mr-3 inline-flex items-center text-slate-400 dark:text-white hover:text-slate-200 dark:text-slate-400 dark:text-white focus:outline-none transition-colors z-10 relative"
+                        >
+                          {expandedSections[r.section || ""] ? (
+                            <ChevronDownIcon className="h-3 w-3" />
+                          ) : (
+                            <ChevronRightIcon className="h-3 w-3" />
+                          )}
+                        </button>
+                      )}
+                      <EditableContent
+                        loggedIn={loggedIn}
+                        canEdit={canEdit}
+                        initialValue={
+                          r.label === "REVENUE"
+                            ? reportData.revenueTitle
+                            : r.label === "COGS"
+                            ? reportData.cogsTitle
+                            : r.label ===
+                              "GROSS PROFIT (Revenue − Cost of Goods Sold)"
+                            ? reportData.grossProfitLabel
+                            : r.label === "OPEX"
+                            ? reportData.opexTitle
+                            : r.label ===
+                              "OPERATING INCOME (Gross Profit − Operating Expenses)"
+                            ? reportData.operatingIncomeLabel
+                            : r.label === "OTHER INCOME"
+                            ? reportData.otherIncomeTitle
+                            : r.label === "OTHER EXPENSES"
+                            ? reportData.otherExpensesTitle
+                            : r.label ===
+                              "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)"
+                            ? reportData.incomeBeforeTaxLabel
+                            : r.label === "TAX"
+                            ? reportData.taxTitle
+                            : r.label ===
+                              "NET INCOME (Income Before Tax − Tax Expenses)"
+                            ? reportData.netIncomeLabel
+                            : r.label
+                        }
+                        onSave={(val: string) => {
+                          const propertyMap: Record<
+                            string,
+                            keyof typeof reportData
+                          > = {
+                            REVENUE: "revenueTitle",
+                            COGS: "cogsTitle",
+                            "GROSS PROFIT (Revenue − Cost of Goods Sold)":
+                              "grossProfitLabel",
+                            OPEX: "opexTitle",
+                            "OPERATING INCOME (Gross Profit − Operating Expenses)":
+                              "operatingIncomeLabel",
+                            "OTHER INCOME": "otherIncomeTitle",
+                            "OTHER EXPENSES": "otherExpensesTitle",
+                            "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)":
+                              "incomeBeforeTaxLabel",
+                            TAX: "taxTitle",
+                            "NET INCOME (Income Before Tax − Tax Expenses)":
+                              "netIncomeLabel",
+                          };
+                          const property = propertyMap[r.label];
+                          if (property) {
+                            onContentChange(property, val);
                           }
                         }}
-                        onMouseDown={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                        }}
-                        className="mr-3 inline-flex items-center text-slate-400 dark:text-white hover:text-slate-200 dark:text-slate-400 dark:text-white focus:outline-none transition-colors z-10 relative"
-                      >
-                        {expandedSections[r.section || ""] ? (
-                          <ChevronDownIcon className="h-3 w-3" />
-                        ) : (
-                          <ChevronRightIcon className="h-3 w-3" />
-                        )}
-                      </button>
-                    )}
-                    <EditableContent
-                      loggedIn={loggedIn}
-                      canEdit={canEdit}
-                      initialValue={
-                        r.label === "REVENUE"
-                          ? reportData.revenueTitle
-                          : r.label === "COGS"
-                          ? reportData.cogsTitle
-                          : r.label ===
-                            "GROSS PROFIT (Revenue − Cost of Goods Sold)"
-                          ? reportData.grossProfitLabel
-                          : r.label === "OPEX"
-                          ? reportData.opexTitle
-                          : r.label ===
-                            "OPERATING INCOME (Gross Profit − Operating Expenses)"
-                          ? reportData.operatingIncomeLabel
-                          : r.label === "OTHER INCOME"
-                          ? reportData.otherIncomeTitle
-                          : r.label === "OTHER EXPENSES"
-                          ? reportData.otherExpensesTitle
-                          : r.label ===
-                            "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)"
-                          ? reportData.incomeBeforeTaxLabel
-                          : r.label === "TAX"
-                          ? reportData.taxTitle
-                          : r.label ===
-                            "NET INCOME (Income Before Tax − Tax Expenses)"
-                          ? reportData.netIncomeLabel
-                          : r.label
+                        className={`text-sm ${
+                          r.isTotal || r.isNetTotal
+                            ? "uppercase tracking-wide font-medium"
+                            : ""
+                        }`}
+                        isTitle={true}
+                      />
+                    </div>
+                  </td>
+                  <td className="px-4 py-2 text-right font-mono text-sm">
+                    <span
+                      className={
+                        r.isTotal || r.isNetTotal ? "font-semibold" : ""
                       }
-                      onSave={(val: string) => {
-                        const propertyMap: Record<
-                          string,
-                          keyof typeof reportData
-                        > = {
-                          REVENUE: "revenueTitle",
-                          COGS: "cogsTitle",
-                          "GROSS PROFIT (Revenue − Cost of Goods Sold)":
-                            "grossProfitLabel",
-                          OPEX: "opexTitle",
-                          "OPERATING INCOME (Gross Profit − Operating Expenses)":
-                            "operatingIncomeLabel",
-                          "OTHER INCOME": "otherIncomeTitle",
-                          "OTHER EXPENSES": "otherExpensesTitle",
-                          "INCOME BEFORE TAX (Operating Income + Other Income − Other Expenses)":
-                            "incomeBeforeTaxLabel",
-                          TAX: "taxTitle",
-                          "NET INCOME (Income Before Tax − Tax Expenses)":
-                            "netIncomeLabel",
-                        };
-                        const property = propertyMap[r.label];
-                        if (property) {
-                          onContentChange(property, val);
-                        }
-                      }}
-                      className={`text-sm ${
-                        r.isTotal || r.isNetTotal
-                          ? "uppercase tracking-wide font-medium"
+                    >
+                      {/* Show amount for section headers only when collapsed, or always for other rows */}
+                      {r.isSubheader && r.section
+                        ? !expandedSections[r.section]
+                          ? r.formattedAmount || ""
                           : ""
-                      }`}
-                      isTitle={true}
-                    />
-                  </div>
-                </td>
-                <td className="px-4 py-2 text-right font-mono text-sm">
-                  <span
-                    className={r.isTotal || r.isNetTotal ? "font-semibold" : ""}
-                  >
-                    {/* Show amount for section headers only when collapsed, or always for other rows */}
-                    {r.isSubheader && r.section
-                      ? !expandedSections[r.section]
-                        ? r.formattedAmount || ""
-                        : ""
-                      : r.formattedAmount || ""}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                        : r.formattedAmount || ""}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </EditableCard>
     </div>
   );
 }

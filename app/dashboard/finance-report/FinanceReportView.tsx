@@ -222,6 +222,17 @@ export default function FinanceReportView({
             subtitle: reportData.subtitle,
             description: reportData.executiveSummary,
             header: (reportData as any).headerSettings || undefined,
+            // Financial statement titles
+            cashFlowTitle: (reportData as any).cashFlowTitle || "",
+            balanceSheetTitle: (reportData as any).balanceSheetTitle || "",
+            incomeStatementTitle:
+              (reportData as any).incomeStatementTitle || "",
+            // Financial statement descriptions
+            cashFlowDescription: (reportData as any).cashFlowDescription || "",
+            balanceSheetDescription:
+              (reportData as any).balanceSheetDescription || "",
+            incomeStatementDescription:
+              (reportData as any).incomeStatementDescription || "",
           },
           blocks: reportData.blocks,
           period_config: selectedPeriod,
@@ -432,6 +443,46 @@ export default function FinanceReportView({
                   handleContentChange(
                     "headerSettings" as any,
                     report.report_config.header as any
+                  );
+                }
+
+                // Restore financial statement titles (check if property exists, not just truthy)
+                if ("cashFlowTitle" in report.report_config) {
+                  handleContentChange(
+                    "cashFlowTitle",
+                    report.report_config.cashFlowTitle || ""
+                  );
+                }
+                if ("balanceSheetTitle" in report.report_config) {
+                  handleContentChange(
+                    "balanceSheetTitle",
+                    report.report_config.balanceSheetTitle || ""
+                  );
+                }
+                if ("incomeStatementTitle" in report.report_config) {
+                  handleContentChange(
+                    "incomeStatementTitle",
+                    report.report_config.incomeStatementTitle || ""
+                  );
+                }
+
+                // Restore financial statement descriptions (check if property exists, not just truthy)
+                if ("cashFlowDescription" in report.report_config) {
+                  handleContentChange(
+                    "cashFlowDescription",
+                    report.report_config.cashFlowDescription || ""
+                  );
+                }
+                if ("balanceSheetDescription" in report.report_config) {
+                  handleContentChange(
+                    "balanceSheetDescription",
+                    report.report_config.balanceSheetDescription || ""
+                  );
+                }
+                if ("incomeStatementDescription" in report.report_config) {
+                  handleContentChange(
+                    "incomeStatementDescription",
+                    report.report_config.incomeStatementDescription || ""
                   );
                 }
               } else {

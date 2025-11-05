@@ -1852,6 +1852,19 @@ function buildRows(
       return aggregated;
     };
 
+    // Helper to add dimension amounts
+    const addDimensionAmounts = (
+      base: Record<string, number>,
+      add: Record<string, number>
+    ): Record<string, number> => {
+      const result: Record<string, number> = {};
+      const allKeys = new Set([...Object.keys(base), ...Object.keys(add)]);
+      allKeys.forEach((key) => {
+        result[key] = (base[key] || 0) + (add[key] || 0);
+      });
+      return result;
+    };
+
     // Update top-level section headers and totals with aggregated amounts
     const sectionsToAggregate = [
       "sec-assets",
@@ -1883,6 +1896,23 @@ function buildRows(
         };
       }
     });
+
+    // Calculate TOTAL LIABILITIES AND EQUITY = LIABILITIES + EQUITY
+    const liabilitiesTotalDims = aggregateDimensionAmounts("sec-liabilities");
+    const equityTotalDims = aggregateDimensionAmounts("sec-equity");
+    const liabilitiesAndEquityDims = addDimensionAmounts(
+      liabilitiesTotalDims,
+      equityTotalDims
+    );
+    const liabilitiesAndEquityIdx = rows.findIndex(
+      (r) => r.id === "liabilities-and-equity-total"
+    );
+    if (liabilitiesAndEquityIdx >= 0) {
+      rows[liabilitiesAndEquityIdx] = {
+        ...rows[liabilitiesAndEquityIdx],
+        dimensionAmounts: liabilitiesAndEquityDims,
+      } as Row;
+    }
   }
 
   return rows;

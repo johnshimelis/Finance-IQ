@@ -77,6 +77,8 @@ export default function BalanceSheetBlockComponent({
             selectedPeriod={selectedPeriod}
             onDataUpdate={handleDataUpdate}
             savedTableData={block.tableData}
+            comparisonPeriodKey={block.comparisonPeriodKey}
+            aggregationMode={block.aggregationMode}
           />
         </div>
       </div>

@@ -90,6 +90,8 @@ export interface IncomeStatementBlock extends BaseBlock {
   title: string;
   description: string;
   tableData?: any[]; // Store the rendered table data for persistence
+  comparisonPeriodKey?: string | null; // Optional comparison period (can be friendly option or period key)
+  aggregationMode?: "month" | "quarter" | "year"; // Time aggregation grouping
 }
 
 export interface BalanceSheetBlock extends BaseBlock {
@@ -97,6 +99,8 @@ export interface BalanceSheetBlock extends BaseBlock {
   title: string;
   description: string;
   tableData?: any[]; // Store the rendered table data for persistence
+  comparisonPeriodKey?: string | null; // Optional comparison period (can be friendly option or period key)
+  aggregationMode?: "month" | "quarter" | "year"; // Time aggregation grouping
 }
 
 export interface CashFlowBlock extends BaseBlock {

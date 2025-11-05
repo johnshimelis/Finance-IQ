@@ -3,7 +3,7 @@ import EditableCard from "../EditableCard";
 import { defaultReportData } from "../../constants/reportTemplate";
 import { type SelectedPeriod } from "../../utils/financialDataService";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, cn } from "@/lib/utils";
 import { ChevronRightIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import EditableContent from "../EditableContent";
 import {
@@ -11,6 +11,13 @@ import {
   hasDimensionColumns,
   type DimensionColumnConfig,
 } from "@/app/utils/financialColumnAggregator";
+import {
+  aggregateFinancialData,
+  convertPeriodToAggregatedFormat,
+  getAggregatedPeriodKeys,
+  parseComparisonPeriod,
+  formatPeriodDisplay,
+} from "../../utils/topAccountsUtils";
 
 interface BalanceSheetSectionProps {
   canEdit?: boolean;
@@ -23,6 +30,8 @@ interface BalanceSheetSectionProps {
   loggedIn?: boolean;
   onDataUpdate?: (tableData: any[]) => void;
   savedTableData?: any[];
+  comparisonPeriodKey?: string | null;
+  aggregationMode?: "month" | "quarter" | "year";
 }
 
 interface Row {
@@ -36,8 +45,15 @@ interface Row {
   isNetTotal?: boolean;
   section?: string;
   parentId?: string | null;
+  accountId?: string | null;
   // Add dimension amounts for dynamic columns
   dimensionAmounts?: Record<string, number>; // dimensionValueId -> amount
+  // Comparison period data
+  comparisonAmount?: number;
+  comparisonFormattedAmount?: string;
+  changeAmount?: number;
+  changeFormattedAmount?: string;
+  changePercent?: number;
 }
 
 // MAP, EXCLUDE_TYPES, and buildRows function are copied from the balance-sheet-table.tsx component
@@ -207,6 +223,8 @@ export default function BalanceSheetSection({
   selectedPeriod,
   onDataUpdate,
   savedTableData,
+  comparisonPeriodKey,
+  aggregationMode = "month",
 }: BalanceSheetSectionProps) {
   // Get financial data and column configuration from context
   const {
@@ -216,8 +234,11 @@ export default function BalanceSheetSection({
     getDetailLevel,
   } = useFinanceData();
 
-  // Get column configuration
-  const dimensionConfig = getDimensionColumns("balanceSheet");
+  // Get column configuration - memoize to ensure reactivity
+  const dimensionConfig = React.useMemo(
+    () => getDimensionColumns("balanceSheet"),
+    [getDimensionColumns]
+  );
   console.log("BalanceSheetSection dimensionConfig:", dimensionConfig);
   console.log(
     "BalanceSheetSection hasDimensionColumns:",
@@ -259,13 +280,121 @@ export default function BalanceSheetSection({
     return `${month}-${period.year}`;
   };
 
-  // Get current period data from context based on selectedPeriod
-  const getCurrentPeriodData = React.useMemo(() => {
+  // Calculate current period key based on aggregation mode
+  const currentPeriodKey = React.useMemo(() => {
     if (!contextFinancialData) return null;
 
-    // Get the data for the currently selected period
-    const currentPeriodKey = getCurrentPeriodKey(selectedPeriod);
-    const currentPeriodData = contextFinancialData[currentPeriodKey];
+    const basePeriodKey = getCurrentPeriodKey(selectedPeriod);
+
+    if (aggregationMode === "month") {
+      return basePeriodKey;
+    }
+
+    // For quarter/year modes, aggregate the data
+    const basePeriodKeys = Object.keys(contextFinancialData)
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      });
+
+    const periodKeys = getAggregatedPeriodKeys(basePeriodKeys, aggregationMode);
+    const converted = convertPeriodToAggregatedFormat(
+      basePeriodKey,
+      aggregationMode
+    );
+
+    return converted && periodKeys.includes(converted)
+      ? converted
+      : periodKeys[periodKeys.length - 1];
+  }, [contextFinancialData, selectedPeriod, aggregationMode]);
+
+  // Calculate comparison period key
+  const resolvedComparisonPeriodKey = React.useMemo(() => {
+    if (!comparisonPeriodKey || !currentPeriodKey || !contextFinancialData)
+      return null;
+
+    const basePeriodKeys = Object.keys(contextFinancialData)
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const months = [
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      });
+
+    const periodKeys = getAggregatedPeriodKeys(basePeriodKeys, aggregationMode);
+
+    return parseComparisonPeriod(
+      comparisonPeriodKey,
+      currentPeriodKey,
+      periodKeys,
+      aggregationMode
+    );
+  }, [
+    comparisonPeriodKey,
+    currentPeriodKey,
+    contextFinancialData,
+    aggregationMode,
+  ]);
+
+  // Get aggregated financial data
+  const aggregatedFinancialData = React.useMemo(() => {
+    if (!contextFinancialData) return null;
+    if (aggregationMode === "month") return contextFinancialData;
+    return aggregateFinancialData(contextFinancialData, aggregationMode);
+  }, [contextFinancialData, aggregationMode]);
+
+  // Get comparison period data
+  const getComparisonPeriodData = React.useMemo(() => {
+    if (!resolvedComparisonPeriodKey || !aggregatedFinancialData) return null;
+
+    const comparisonData = aggregatedFinancialData[resolvedComparisonPeriodKey];
+
+    if (!comparisonData || comparisonData.length === 0) {
+      return null;
+    }
+
+    return comparisonData;
+  }, [resolvedComparisonPeriodKey, aggregatedFinancialData]);
+
+  // Get current period data from aggregated financial data
+  const getCurrentPeriodData = React.useMemo(() => {
+    if (!aggregatedFinancialData || !currentPeriodKey) return null;
+
+    const currentPeriodData = aggregatedFinancialData[currentPeriodKey];
 
     if (!currentPeriodData || currentPeriodData.length === 0) {
       const pending = isPeriodPending?.(currentPeriodKey);
@@ -273,84 +402,53 @@ export default function BalanceSheetSection({
     }
 
     return currentPeriodData;
-  }, [contextFinancialData, selectedPeriod]);
+  }, [aggregatedFinancialData, currentPeriodKey, isPeriodPending]);
+
+  // Check if comparison is enabled
+  const hasComparison =
+    resolvedComparisonPeriodKey !== null && getComparisonPeriodData !== null;
 
   // Build rows for the balance sheet
   const rows = React.useMemo(() => {
     if (!getCurrentPeriodData) return [];
+
     const baseRows = buildRows(getCurrentPeriodData, [], dimensionConfig);
 
-    // Calculate dimension amounts for each row if dimension columns are configured
-    if (hasDimensionColumns(dimensionConfig)) {
-      // First, calculate dimension amounts for detail rows
-      const rowsWithDimensions = baseRows.map((row) => {
-        if (
-          row.accountType &&
-          !row.isSubheader &&
-          !row.isTotal &&
-          !row.isNetTotal
-        ) {
-          const dimensionAmounts = calculateDimensionAmounts(
-            getCurrentPeriodData,
-            dimensionConfig,
-            row.label
-          );
+    // If comparison is enabled, enrich rows with comparison data
+    if (hasComparison && getComparisonPeriodData) {
+      const comparisonRows = buildRows(
+        getComparisonPeriodData,
+        [],
+        dimensionConfig
+      );
 
-          return { ...row, dimensionAmounts };
-        }
-        return row;
+      // Create a map of comparison rows by id
+      const comparisonMap = new Map<string, Row>();
+      comparisonRows.forEach((row) => {
+        comparisonMap.set(row.id, row);
       });
 
-      // Then, aggregate dimension amounts for section headers and totals
-      const sectionGroups: Record<string, Row[]> = {};
-      rowsWithDimensions.forEach((row) => {
-        if (row.section) {
-          if (!sectionGroups[row.section]) {
-            sectionGroups[row.section] = [];
-          }
-          sectionGroups[row.section].push(row);
-        }
-      });
+      // Enrich base rows with comparison data
+      return baseRows.map((row) => {
+        const comparisonRow = comparisonMap.get(row.id);
+        if (comparisonRow) {
+          const currentAmount = parseFloat(row.amount || "0") || 0;
+          const comparisonAmount = parseFloat(comparisonRow.amount || "0") || 0;
+          const changeAmount = currentAmount - comparisonAmount;
+          const changePercent =
+            comparisonAmount !== 0
+              ? (changeAmount / Math.abs(comparisonAmount)) * 100
+              : changeAmount !== 0
+              ? 100
+              : 0;
 
-      // Calculate aggregated dimension amounts for each section
-      const sectionDimensionTotals: Record<string, Record<string, number>> = {};
-      const sectionConsolidatedTotals: Record<string, number> = {};
-
-      Object.entries(sectionGroups).forEach(([sectionId, sectionRows]) => {
-        const sectionTotals: Record<string, number> = {};
-        let consolidatedTotal = 0;
-
-        // Sum dimension amounts from all detail rows in this section
-        sectionRows.forEach((row) => {
-          if (
-            row.dimensionAmounts &&
-            !row.isSubheader &&
-            !row.isTotal &&
-            !row.isNetTotal
-          ) {
-            Object.entries(row.dimensionAmounts).forEach(([dimId, amount]) => {
-              sectionTotals[dimId] =
-                (sectionTotals[dimId] || 0) + (amount || 0);
-            });
-          }
-
-          // Sum consolidated amounts
-          if (row.consolidatedAmount !== undefined) {
-            consolidatedTotal += row.consolidatedAmount;
-          }
-        });
-
-        sectionDimensionTotals[sectionId] = sectionTotals;
-        sectionConsolidatedTotals[sectionId] = consolidatedTotal;
-      });
-
-      // Update section headers and totals with aggregated dimension amounts
-      return rowsWithDimensions.map((row) => {
-        if (row.section && (row.isSubheader || row.isTotal)) {
-          const aggregatedAmounts = sectionDimensionTotals[row.section] || {};
           return {
             ...row,
-            dimensionAmounts: aggregatedAmounts,
+            comparisonAmount,
+            comparisonFormattedAmount: formatCurrency(comparisonAmount, "USD"),
+            changeAmount,
+            changeFormattedAmount: formatCurrency(changeAmount, "USD"),
+            changePercent,
           };
         }
         return row;
@@ -358,10 +456,18 @@ export default function BalanceSheetSection({
     }
 
     return baseRows;
-  }, [getCurrentPeriodData, dimensionConfig]);
+  }, [
+    getCurrentPeriodData,
+    dimensionConfig,
+    hasComparison,
+    getComparisonPeriodData,
+  ]);
 
-  // Detail level filtering
-  const detailLevel = getDetailLevel("balanceSheet");
+  // Detail level filtering - memoize to ensure reactivity
+  const detailLevel = React.useMemo(
+    () => getDetailLevel("balanceSheet"),
+    [getDetailLevel]
+  );
   const getMaxLevel = (level: "summary" | "moderate" | "detailed") => {
     switch (level) {
       case "summary":
@@ -403,42 +509,209 @@ export default function BalanceSheetSection({
     }
   }, [rows, savedTableData, onDataUpdate]);
 
+  // Helper function to enrich rows with dimension amounts
+  const enrichRowsWithDimensions = React.useCallback(
+    (rowsToEnrich: Row[]): Row[] => {
+      if (
+        !hasDimensionColumns(dimensionConfig) ||
+        !getCurrentPeriodData ||
+        getCurrentPeriodData.length === 0
+      ) {
+        console.log(
+          "BalanceSheet enrichRowsWithDimensions: Skipping - no dimension config or data",
+          {
+            hasDimensionColumns: hasDimensionColumns(dimensionConfig),
+            hasData: !!getCurrentPeriodData,
+            dataLength: getCurrentPeriodData?.length || 0,
+            dimensionConfig,
+          }
+        );
+        return rowsToEnrich;
+      }
+
+      console.log(
+        "BalanceSheet enrichRowsWithDimensions: Starting enrichment",
+        {
+          rowsToEnrich: rowsToEnrich.length,
+          dimensionConfig,
+          dataLength: getCurrentPeriodData.length,
+        }
+      );
+
+      // Initialize dimension amounts with zeros for all selected values
+      const initializeDimensionAmounts = (): Record<string, number> => {
+        if (!dimensionConfig || !hasDimensionColumns(dimensionConfig)) {
+          return {};
+        }
+        return Object.fromEntries(
+          dimensionConfig.selectedValues.map((dv) => [dv.name, 0])
+        );
+      };
+
+      // First, calculate dimension amounts for detail rows
+      const rowsWithDimensions = rowsToEnrich.map((row) => {
+        // Process detail rows (with accountType)
+        if (
+          row.accountType &&
+          !row.isSubheader &&
+          !row.isTotal &&
+          !row.isNetTotal
+        ) {
+          const dimensionAmounts = calculateDimensionAmounts(
+            getCurrentPeriodData as any[],
+            dimensionConfig,
+            row.label,
+            row.accountId || null
+          );
+
+          if (Object.keys(dimensionAmounts).length > 0) {
+            console.log(
+              `BalanceSheet enrichRowsWithDimensions: Row "${row.label}" has dimension amounts:`,
+              dimensionAmounts
+            );
+          }
+
+          return { ...row, dimensionAmounts };
+        }
+
+        // For rows without accountType, try to match by label if it's a valid account name
+        if (!row.isSubheader && !row.isTotal && !row.isNetTotal && row.label) {
+          const dimensionAmounts = calculateDimensionAmounts(
+            getCurrentPeriodData as any[],
+            dimensionConfig,
+            row.label,
+            row.accountId || null
+          );
+
+          if (Object.keys(dimensionAmounts).length > 0) {
+            console.log(
+              `BalanceSheet enrichRowsWithDimensions: Found dimension amounts for row "${row.label}" by label matching`,
+              dimensionAmounts
+            );
+            return { ...row, dimensionAmounts };
+          }
+        }
+
+        // Ensure all rows have dimensionAmounts initialized (even if empty)
+        return {
+          ...row,
+          dimensionAmounts:
+            row.dimensionAmounts || initializeDimensionAmounts(),
+        };
+      });
+
+      // Then, aggregate dimension amounts for section headers and totals
+      const sectionGroups: Record<string, Row[]> = {};
+      rowsWithDimensions.forEach((row) => {
+        if (row.section) {
+          if (!sectionGroups[row.section]) {
+            sectionGroups[row.section] = [];
+          }
+          sectionGroups[row.section].push(row);
+        }
+      });
+
+      // Calculate aggregated dimension amounts for each section
+      const sectionDimensionTotals: Record<string, Record<string, number>> = {};
+
+      Object.entries(sectionGroups).forEach(([sectionId, sectionRows]) => {
+        const sectionTotals = initializeDimensionAmounts();
+
+        // Sum dimension amounts from all detail rows in this section
+        sectionRows.forEach((row) => {
+          if (
+            row.dimensionAmounts &&
+            !row.isSubheader &&
+            !row.isTotal &&
+            !row.isNetTotal
+          ) {
+            Object.entries(row.dimensionAmounts).forEach(([dimId, amount]) => {
+              sectionTotals[dimId] =
+                (sectionTotals[dimId] || 0) + (amount || 0);
+            });
+          }
+        });
+
+        sectionDimensionTotals[sectionId] = sectionTotals;
+      });
+
+      // Update section headers and totals with aggregated dimension amounts
+      const enrichedRows = rowsWithDimensions.map((row) => {
+        if (row.section && (row.isSubheader || row.isTotal)) {
+          const aggregatedAmounts =
+            sectionDimensionTotals[row.section] || initializeDimensionAmounts();
+          return {
+            ...row,
+            dimensionAmounts: aggregatedAmounts,
+          };
+        }
+        // Ensure all rows have dimensionAmounts initialized
+        if (!row.dimensionAmounts && hasDimensionColumns(dimensionConfig)) {
+          return {
+            ...row,
+            dimensionAmounts: initializeDimensionAmounts(),
+          };
+        }
+        return row;
+      });
+
+      console.log(
+        "BalanceSheet enrichRowsWithDimensions: Enrichment complete",
+        {
+          enrichedRows: enrichedRows.length,
+          rowsWithDimensionAmounts: enrichedRows.filter(
+            (r) =>
+              r.dimensionAmounts && Object.keys(r.dimensionAmounts).length > 0
+          ).length,
+        }
+      );
+
+      return enrichedRows;
+    },
+    [dimensionConfig, getCurrentPeriodData]
+  );
+
   // Determine which data to render - prioritize saved data over calculated data
   // This ensures shared reports show the correct saved data
+  // Enrich saved data with dimension amounts when dimension columns are active
   const rowsToRender: Row[] = React.useMemo(() => {
-    console.log("Balance Sheet Debug:", {
-      hasSavedData: !!savedTableData,
+    console.log("BalanceSheet rowsToRender: Calculating", {
+      hasSavedData: !!savedTableData && savedTableData.length > 0,
       savedDataLength: savedTableData?.length || 0,
-      hasCalculatedData: !!rows,
-      calculatedDataLength: rows?.length || 0,
-      hasContextData: !!contextFinancialData,
-      savedTableData: savedTableData?.slice(0, 3), // Show first 3 items for debugging
+      hasCalculatedRows: !!rows && rows.length > 0,
+      calculatedRowsLength: rows?.length || 0,
+      hasDimensionConfig: hasDimensionColumns(dimensionConfig),
     });
 
     // If we have saved data, use it (this is the case for shared reports)
     if (savedTableData && savedTableData.length > 0) {
-      console.log(
-        "Balance Sheet: Using saved table data:",
-        savedTableData.length,
-        "rows"
-      );
-      return savedTableData;
+      // Enrich saved data with dimension amounts if dimension columns are active
+      const enriched = enrichRowsWithDimensions(savedTableData);
+      console.log("BalanceSheet rowsToRender: Using enriched saved data", {
+        originalLength: savedTableData.length,
+        enrichedLength: enriched.length,
+      });
+      return enriched;
     }
 
     // Otherwise, use calculated data (this is the case for report creators)
     if (rows && rows.length > 0) {
-      console.log(
-        "Balance Sheet: Using calculated table data:",
-        rows.length,
-        "rows"
-      );
+      console.log("BalanceSheet rowsToRender: Using calculated rows", {
+        rowsLength: rows.length,
+      });
       return rows;
     }
 
     // No data available
-    console.log("Balance Sheet: No table data available");
+    console.log("BalanceSheet rowsToRender: No table data available");
     return [];
-  }, [savedTableData, rows, contextFinancialData]);
+  }, [
+    savedTableData,
+    rows,
+    contextFinancialData,
+    enrichRowsWithDimensions,
+    dimensionConfig,
+  ]);
 
   // Add state for edited rows
   const [editedRows, setEditedRows] = useState<Row[]>([]);
@@ -489,75 +762,74 @@ export default function BalanceSheetSection({
     }));
   };
 
-  const isRowVisible = (row: Row) => {
-    const maxLevel = getMaxLevel(detailLevel);
+  const isRowVisible = React.useCallback(
+    (row: Row) => {
+      const maxLevel = getMaxLevel(detailLevel);
 
-    // Enforce detail level depth first (allow level 0 headers/totals regardless)
-    if (row.level !== undefined && row.level > maxLevel) {
-      if (
-        (row.isSubheader || row.isTotal || row.isNetTotal) &&
-        row.level === 0
-      ) {
-        // continue
-      } else {
-        return false;
+      // Enforce detail level depth first (allow level 0 headers/totals regardless)
+      if (row.level !== undefined && row.level > maxLevel) {
+        if (
+          (row.isSubheader || row.isTotal || row.isNetTotal) &&
+          row.level === 0
+        ) {
+          // continue
+        } else {
+          return false;
+        }
       }
-    }
 
-    // In detailed view, show all rows regardless of expand/collapse
-    if (maxLevel === Infinity) {
+      // In detailed view, show all rows regardless of expand/collapse
+      if (maxLevel === Infinity) {
+        return true;
+      }
+      // Always show main section headers (ASSETS, LIABILITIES, EQUITY) - they are collapsible
+      if (row.isSubheader && row.level === 0) return true;
+
+      // Always show net totals (like TOTAL LIABILITIES AND EQUITY)
+      if (row.isNetTotal) return true;
+
+      // Always show spacing lines
+      if (row.id === "spacing-line") return true;
+
+      // For rows with parentId (nested items), check if their immediate parent is expanded
+      if (row.parentId) {
+        return !!expandedSections[row.parentId];
+      }
+
+      // For section totals at level 1 (like TOTAL CURRENT ASSETS), only show when their parent section is expanded
+      if (row.isTotal && row.section && row.level === 1) {
+        return !!expandedSections[row.section];
+      }
+
+      // For section totals at level 0 (like TOTAL ASSETS inside the assets section), only show when their section is expanded
+      if (row.isTotal && row.section && row.level === 0) {
+        return !!expandedSections[row.section];
+      }
+
+      // For standalone totals that appear after sections (like the standalone TOTAL ASSETS), always show them
+      if (row.isTotal && !row.section && !row.parentId) {
+        return true;
+      }
+
+      // For main section content (subsections like Current Assets, Current Liabilities)
+      if (row.section && !row.parentId && row.level === 1) {
+        // Check if the main section is expanded
+        return !!expandedSections[row.section];
+      }
+
+      // For items directly under main sections that don't have parentId
+      if (row.section && !row.parentId) {
+        return !!expandedSections[row.section];
+      }
+
+      // Default to visible for items without sections or parentId
       return true;
-    }
-    // Always show main section headers (ASSETS, LIABILITIES, EQUITY) - they are collapsible
-    if (row.isSubheader && row.level === 0) return true;
-
-    // Always show net totals (like TOTAL LIABILITIES AND EQUITY)
-    if (row.isNetTotal) return true;
-
-    // Always show spacing lines
-    if (row.id === "spacing-line") return true;
-
-    // For rows with parentId (nested items), check if their immediate parent is expanded
-    if (row.parentId) {
-      return !!expandedSections[row.parentId];
-    }
-
-    // For section totals at level 1 (like TOTAL CURRENT ASSETS), only show when their parent section is expanded
-    if (row.isTotal && row.section && row.level === 1) {
-      return !!expandedSections[row.section];
-    }
-
-    // For section totals at level 0 (like TOTAL ASSETS inside the assets section), only show when their section is expanded
-    if (row.isTotal && row.section && row.level === 0) {
-      return !!expandedSections[row.section];
-    }
-
-    // For standalone totals that appear after sections (like the standalone TOTAL ASSETS), always show them
-    if (row.isTotal && !row.section && !row.parentId) {
-      return true;
-    }
-
-    // For main section content (subsections like Current Assets, Current Liabilities)
-    if (row.section && !row.parentId && row.level === 1) {
-      // Check if the main section is expanded
-      return !!expandedSections[row.section];
-    }
-
-    // For items directly under main sections that don't have parentId
-    if (row.section && !row.parentId) {
-      return !!expandedSections[row.section];
-    }
-
-    // Default to visible for items without sections or parentId
-    return true;
-  };
+    },
+    [detailLevel, expandedSections]
+  );
 
   return (
     <div className="report-section h-full relative group">
-      <div className="flex items-center gap-3 pb-4">
-        <div className="text-2xl font-bold">Balance Sheet</div>
-      </div>
-
       <EditableCard
         canEdit={canEdit}
         loggedIn={loggedIn}
@@ -584,19 +856,39 @@ export default function BalanceSheetSection({
                   <th className="px-2 sm:px-4 py-2 text-left font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
                     Account
                   </th>
-                  <th className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
-                    Amount
-                  </th>
-                  {/* Dynamic dimension columns */}
-                  {hasDimensionColumns(dimensionConfig) &&
-                    dimensionConfig.selectedValues.map((dimValue) => (
-                      <th
-                        key={dimValue.id}
-                        className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide"
-                      >
-                        {dimValue.name}
+                  {hasComparison ? (
+                    <>
+                      <th className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
+                        {currentPeriodKey
+                          ? formatPeriodDisplay(currentPeriodKey)
+                          : "Current Period"}
                       </th>
-                    ))}
+                      <th className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
+                        {resolvedComparisonPeriodKey
+                          ? formatPeriodDisplay(resolvedComparisonPeriodKey)
+                          : "Previous Period"}
+                      </th>
+                      <th className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
+                        Change
+                      </th>
+                    </>
+                  ) : (
+                    <>
+                      <th className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide">
+                        Amount
+                      </th>
+                      {/* Dynamic dimension columns - only show when comparison is NOT enabled */}
+                      {hasDimensionColumns(dimensionConfig) &&
+                        dimensionConfig.selectedValues.map((dimValue) => (
+                          <th
+                            key={dimValue.id}
+                            className="px-2 sm:px-4 py-2 text-right font-semibold text-black dark:text-white text-xs sm:text-sm uppercase tracking-wide"
+                          >
+                            {dimValue.name}
+                          </th>
+                        ))}
+                    </>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -604,7 +896,7 @@ export default function BalanceSheetSection({
                   <tr>
                     <td
                       colSpan={
-                        3 +
+                        (hasComparison ? 4 : 2) +
                         (hasDimensionColumns(dimensionConfig)
                           ? dimensionConfig.selectedValues.length
                           : 0)
@@ -756,24 +1048,83 @@ export default function BalanceSheetSection({
                           </span>
                         </div>
                       </td>
-                      <td className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0">
-                        <span
-                          className={
-                            r.isTotal || r.isNetTotal ? "font-semibold" : ""
-                          }
-                        >
-                          {/* Show amount for section headers only when collapsed, or always for other rows */}
-                          {r.isSubheader
-                            ? !expandedSections[
-                                r.level === 0 ? r.section! : r.id
-                              ]
-                              ? r.amount
-                              : ""
-                            : r.amount || ""}
-                        </span>
-                      </td>
-                      {/* Dynamic dimension columns */}
-                      {hasDimensionColumns(dimensionConfig) &&
+                      {hasComparison ? (
+                        <>
+                          <td className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0">
+                            <span
+                              className={
+                                r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                              }
+                            >
+                              {r.isSubheader
+                                ? !expandedSections[
+                                    r.level === 0 ? r.section! : r.id
+                                  ]
+                                  ? r.amount
+                                  : ""
+                                : r.amount || ""}
+                            </span>
+                          </td>
+                          <td className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0">
+                            <span
+                              className={
+                                r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                              }
+                            >
+                              {r.isSubheader
+                                ? !expandedSections[
+                                    r.level === 0 ? r.section! : r.id
+                                  ]
+                                  ? r.comparisonFormattedAmount || ""
+                                  : ""
+                                : r.comparisonFormattedAmount || ""}
+                            </span>
+                          </td>
+                          <td className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0">
+                            <span
+                              className={cn(
+                                r.isTotal || r.isNetTotal
+                                  ? "font-semibold"
+                                  : "",
+                                r.changeAmount !== undefined &&
+                                  r.changeAmount > 0
+                                  ? "text-emerald-600"
+                                  : r.changeAmount !== undefined &&
+                                    r.changeAmount < 0
+                                  ? "text-rose-600"
+                                  : ""
+                              )}
+                            >
+                              {r.isSubheader
+                                ? !expandedSections[
+                                    r.level === 0 ? r.section! : r.id
+                                  ]
+                                  ? r.changeFormattedAmount || ""
+                                  : ""
+                                : r.changeFormattedAmount || ""}
+                            </span>
+                          </td>
+                        </>
+                      ) : (
+                        <td className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0">
+                          <span
+                            className={
+                              r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                            }
+                          >
+                            {r.isSubheader
+                              ? !expandedSections[
+                                  r.level === 0 ? r.section! : r.id
+                                ]
+                                ? r.amount
+                                : ""
+                              : r.amount || ""}
+                          </span>
+                        </td>
+                      )}
+                      {/* Dynamic dimension columns - only show when comparison is NOT enabled */}
+                      {!hasComparison &&
+                        hasDimensionColumns(dimensionConfig) &&
                         dimensionConfig.selectedValues.map((dimValue) => (
                           <td
                             key={dimValue.id}
@@ -992,20 +1343,62 @@ function buildRows(
       section: "sec-assets",
     });
 
-    // Add all individual accounts of this type
-    accounts.forEach((account, idx) => {
+    // Add all individual accounts of this type (DE-DUPED by account)
+    const accountsByKey: Record<
+      string,
+      { name: string; type: string; total: number; accountId?: string | null }
+    > = {};
+    accounts.forEach((account) => {
+      const key = (
+        account.account_id ||
+        account.id ||
+        account.account_name ||
+        ""
+      )
+        .toString()
+        .toLowerCase();
+      const label = account.account_name;
+      const accType = account.account_type;
+      const amt = parseFloat(account.balance);
+      const accountId = account.account_id || account.id || null;
+      if (!accountsByKey[key]) {
+        accountsByKey[key] = {
+          name: label,
+          type: accType,
+          total: 0,
+          accountId,
+        };
+      }
+      accountsByKey[key].total += amt;
+    });
+
+    const typeDimTotals: Record<string, number> = {};
+    Object.entries(accountsByKey).forEach(([accKey, info]) => {
+      const dimensionAmounts = dimensionConfig
+        ? calculateDimensionAmounts(
+            items,
+            dimensionConfig,
+            info.name,
+            info.accountId
+          )
+        : ({} as Record<string, number>);
+
+      Object.entries(dimensionAmounts).forEach(([k, v]) => {
+        typeDimTotals[k] = (typeDimTotals[k] || 0) + (v || 0);
+      });
+
       rows.push({
-        id: `${typeId}-account-${idx}`,
-        label: account.account_name,
-        accountType: account.account_type,
-        amount: formatCurrency(parseFloat(account.balance), "USD"),
+        id: `${typeId}-account-${accKey}`,
+        label: info.name,
+        accountType: info.type,
+        amount: formatCurrency(info.total, "USD"),
         level: 3,
         parentId: typeId,
         section: "sec-assets",
+        dimensionAmounts,
       });
     });
 
-    // Add total for this account type when expanded
     rows.push({
       id: `${typeId}-total`,
       label: `Total ${typeName}`,
@@ -1014,7 +1407,17 @@ function buildRows(
       level: 2,
       parentId: typeId,
       section: "sec-assets",
+      dimensionAmounts: typeDimTotals,
     });
+
+    // Attach dimension totals to the type header so it shows non-zero when collapsed
+    const typeHeaderIdx = rows.findIndex((r) => r.id === typeId);
+    if (typeHeaderIdx >= 0) {
+      rows[typeHeaderIdx] = {
+        ...(rows[typeHeaderIdx] as any),
+        dimensionAmounts: typeDimTotals,
+      } as Row;
+    }
   });
 
   // Current Assets Total - should be nested inside Current Assets section
@@ -1083,19 +1486,61 @@ function buildRows(
         section: "sec-assets",
       });
 
-      // Add all individual accounts of this type
-      accounts.forEach((account, idx) => {
+      // Add all individual accounts of this type (DE-DUPED by account)
+      const accountsByKey: Record<
+        string,
+        { name: string; type: string; total: number; accountId?: string | null }
+      > = {};
+      accounts.forEach((account) => {
+        const key = (
+          account.account_id ||
+          account.id ||
+          account.account_name ||
+          ""
+        )
+          .toString()
+          .toLowerCase();
+        const label = account.account_name;
+        const accType = account.account_type;
+        const amt = parseFloat(account.balance);
+        const accountId = account.account_id || account.id || null;
+        if (!accountsByKey[key]) {
+          accountsByKey[key] = {
+            name: label,
+            type: accType,
+            total: 0,
+            accountId,
+          };
+        }
+        accountsByKey[key].total += amt;
+      });
+
+      const typeDimTotals: Record<string, number> = {};
+      Object.entries(accountsByKey).forEach(([accKey, info]) => {
+        const dimensionAmounts = dimensionConfig
+          ? calculateDimensionAmounts(
+              items as any[],
+              dimensionConfig,
+              info.name,
+              info.accountId
+            )
+          : ({} as Record<string, number>);
+
+        Object.entries(dimensionAmounts).forEach(([k, v]) => {
+          typeDimTotals[k] = (typeDimTotals[k] || 0) + (v || 0);
+        });
+
         rows.push({
-          id: `${typeId}-account-${idx}`,
-          label: account.account_name,
-          amount: formatCurrency(parseFloat(account.balance), "USD"),
+          id: `${typeId}-account-${accKey}`,
+          label: info.name,
+          amount: formatCurrency(info.total, "USD"),
           level: 3,
           parentId: typeId,
           section: "sec-assets",
+          dimensionAmounts,
         });
       });
 
-      // Add total for this account type when expanded
       rows.push({
         id: `${typeId}-total`,
         label: `Total ${typeName}`,
@@ -1104,7 +1549,17 @@ function buildRows(
         level: 2,
         parentId: typeId,
         section: "sec-assets",
+        dimensionAmounts: typeDimTotals,
       });
+
+      // Attach dimension totals to the type header so it shows non-zero when collapsed
+      const typeHeaderIdx = rows.findIndex((r) => r.id === typeId);
+      if (typeHeaderIdx >= 0) {
+        rows[typeHeaderIdx] = {
+          ...(rows[typeHeaderIdx] as any),
+          dimensionAmounts: typeDimTotals,
+        } as Row;
+      }
     });
 
     // Non-Current Assets Total - should be nested inside Non-Current Assets section
@@ -1213,19 +1668,61 @@ function buildRows(
         section: "sec-liabilities",
       });
 
-      // Add all individual accounts of this type
-      accounts.forEach((account, idx) => {
+      // Add all individual accounts of this type (DE-DUPED by account)
+      const accountsByKey: Record<
+        string,
+        { name: string; type: string; total: number; accountId?: string | null }
+      > = {};
+      accounts.forEach((account) => {
+        const key = (
+          account.account_id ||
+          account.id ||
+          account.account_name ||
+          ""
+        )
+          .toString()
+          .toLowerCase();
+        const label = account.account_name;
+        const accType = account.account_type;
+        const amt = parseFloat(account.balance);
+        const accountId = account.account_id || account.id || null;
+        if (!accountsByKey[key]) {
+          accountsByKey[key] = {
+            name: label,
+            type: accType,
+            total: 0,
+            accountId,
+          };
+        }
+        accountsByKey[key].total += amt;
+      });
+
+      const typeDimTotals: Record<string, number> = {};
+      Object.entries(accountsByKey).forEach(([accKey, info]) => {
+        const dimensionAmounts = dimensionConfig
+          ? calculateDimensionAmounts(
+              items as any[],
+              dimensionConfig,
+              info.name,
+              info.accountId
+            )
+          : ({} as Record<string, number>);
+
+        Object.entries(dimensionAmounts).forEach(([k, v]) => {
+          typeDimTotals[k] = (typeDimTotals[k] || 0) + (v || 0);
+        });
+
         rows.push({
-          id: `${typeId}-account-${idx}`,
-          label: account.account_name,
-          amount: formatCurrency(parseFloat(account.balance), "USD"),
+          id: `${typeId}-account-${accKey}`,
+          label: info.name,
+          amount: formatCurrency(info.total, "USD"),
           level: 3,
           parentId: typeId,
           section: "sec-liabilities",
+          dimensionAmounts,
         });
       });
 
-      // Add total for this account type when expanded
       rows.push({
         id: `${typeId}-total`,
         label: `Total ${typeName}`,
@@ -1234,7 +1731,17 @@ function buildRows(
         level: 2,
         parentId: typeId,
         section: "sec-liabilities",
+        dimensionAmounts: typeDimTotals,
       });
+
+      // Attach dimension totals to the type header so it shows non-zero when collapsed
+      const typeHeaderIdx = rows.findIndex((r) => r.id === typeId);
+      if (typeHeaderIdx >= 0) {
+        rows[typeHeaderIdx] = {
+          ...(rows[typeHeaderIdx] as any),
+          dimensionAmounts: typeDimTotals,
+        } as Row;
+      }
     });
 
     // Current Liabilities Total - should be nested inside Current Liabilities section
@@ -1301,19 +1808,61 @@ function buildRows(
         section: "sec-liabilities",
       });
 
-      // Add all individual accounts of this type
-      accounts.forEach((account, idx) => {
+      // Add all individual accounts of this type (DE-DUPED by account)
+      const accountsByKey: Record<
+        string,
+        { name: string; type: string; total: number; accountId?: string | null }
+      > = {};
+      accounts.forEach((account) => {
+        const key = (
+          account.account_id ||
+          account.id ||
+          account.account_name ||
+          ""
+        )
+          .toString()
+          .toLowerCase();
+        const label = account.account_name;
+        const accType = account.account_type;
+        const amt = parseFloat(account.balance);
+        const accountId = account.account_id || account.id || null;
+        if (!accountsByKey[key]) {
+          accountsByKey[key] = {
+            name: label,
+            type: accType,
+            total: 0,
+            accountId,
+          };
+        }
+        accountsByKey[key].total += amt;
+      });
+
+      const typeDimTotals: Record<string, number> = {};
+      Object.entries(accountsByKey).forEach(([accKey, info]) => {
+        const dimensionAmounts = dimensionConfig
+          ? calculateDimensionAmounts(
+              items as any[],
+              dimensionConfig,
+              info.name,
+              info.accountId
+            )
+          : ({} as Record<string, number>);
+
+        Object.entries(dimensionAmounts).forEach(([k, v]) => {
+          typeDimTotals[k] = (typeDimTotals[k] || 0) + (v || 0);
+        });
+
         rows.push({
-          id: `${typeId}-account-${idx}`,
-          label: account.account_name,
-          amount: formatCurrency(parseFloat(account.balance), "USD"),
+          id: `${typeId}-account-${accKey}`,
+          label: info.name,
+          amount: formatCurrency(info.total, "USD"),
           level: 3,
           parentId: typeId,
           section: "sec-liabilities",
+          dimensionAmounts,
         });
       });
 
-      // Add total for this account type when expanded
       rows.push({
         id: `${typeId}-total`,
         label: `Total ${typeName}`,
@@ -1322,7 +1871,17 @@ function buildRows(
         level: 2,
         parentId: typeId,
         section: "sec-liabilities",
+        dimensionAmounts: typeDimTotals,
       });
+
+      // Attach dimension totals to the type header so it shows non-zero when collapsed
+      const typeHeaderIdx = rows.findIndex((r) => r.id === typeId);
+      if (typeHeaderIdx >= 0) {
+        rows[typeHeaderIdx] = {
+          ...(rows[typeHeaderIdx] as any),
+          dimensionAmounts: typeDimTotals,
+        } as Row;
+      }
     });
 
     // Non-Current Liabilities Total - should be nested inside Non-Current Liabilities section
@@ -1426,19 +1985,61 @@ function buildRows(
         section: "sec-equity",
       });
 
-      // Add all individual accounts of this type
-      accounts.forEach((account, idx) => {
+      // Add all individual accounts of this type (DE-DUPED by account)
+      const accountsByKey: Record<
+        string,
+        { name: string; type: string; total: number; accountId?: string | null }
+      > = {};
+      accounts.forEach((account) => {
+        const key = (
+          account.account_id ||
+          account.id ||
+          account.account_name ||
+          ""
+        )
+          .toString()
+          .toLowerCase();
+        const label = account.account_name;
+        const accType = account.account_type;
+        const amt = parseFloat(account.balance);
+        const accountId = account.account_id || account.id || null;
+        if (!accountsByKey[key]) {
+          accountsByKey[key] = {
+            name: label,
+            type: accType,
+            total: 0,
+            accountId,
+          };
+        }
+        accountsByKey[key].total += amt;
+      });
+
+      const typeDimTotals: Record<string, number> = {};
+      Object.entries(accountsByKey).forEach(([accKey, info]) => {
+        const dimensionAmounts = dimensionConfig
+          ? calculateDimensionAmounts(
+              items as any[],
+              dimensionConfig,
+              info.name,
+              info.accountId
+            )
+          : ({} as Record<string, number>);
+
+        Object.entries(dimensionAmounts).forEach(([k, v]) => {
+          typeDimTotals[k] = (typeDimTotals[k] || 0) + (v || 0);
+        });
+
         rows.push({
-          id: `${typeId}-account-${idx}`,
-          label: account.account_name,
-          amount: formatCurrency(parseFloat(account.balance), "USD"),
+          id: `${typeId}-account-${accKey}`,
+          label: info.name,
+          amount: formatCurrency(info.total, "USD"),
           level: 3,
           parentId: typeId,
           section: "sec-equity",
+          dimensionAmounts,
         });
       });
 
-      // Add total for this account type when expanded
       rows.push({
         id: `${typeId}-total`,
         label: `Total ${typeName}`,
@@ -1447,7 +2048,17 @@ function buildRows(
         level: 2,
         parentId: typeId,
         section: "sec-equity",
+        dimensionAmounts: typeDimTotals,
       });
+
+      // Attach dimension totals to the type header so it shows non-zero when collapsed
+      const typeHeaderIdx = rows.findIndex((r) => r.id === typeId);
+      if (typeHeaderIdx >= 0) {
+        rows[typeHeaderIdx] = {
+          ...(rows[typeHeaderIdx] as any),
+          dimensionAmounts: typeDimTotals,
+        } as Row;
+      }
     });
   }
 
@@ -1474,6 +2085,86 @@ function buildRows(
     isNetTotal: true,
     level: 0,
   });
+
+  // Aggregate dimension amounts for top-level sections
+  if (dimensionConfig && hasDimensionColumns(dimensionConfig)) {
+    // Helper to aggregate dimension amounts for a section
+    const aggregateDimensionAmounts = (
+      sectionId: string
+    ): Record<string, number> => {
+      const aggregated: Record<string, number> = {};
+      rows.forEach((row) => {
+        if (row.section === sectionId && row.dimensionAmounts) {
+          Object.entries(row.dimensionAmounts).forEach(([dimId, amount]) => {
+            aggregated[dimId] = (aggregated[dimId] || 0) + (amount || 0);
+          });
+        }
+      });
+      return aggregated;
+    };
+
+    // Helper to add dimension amounts
+    const addDimensionAmounts = (
+      base: Record<string, number>,
+      add: Record<string, number>
+    ): Record<string, number> => {
+      const result: Record<string, number> = {};
+      const allKeys = new Set([...Object.keys(base), ...Object.keys(add)]);
+      allKeys.forEach((key) => {
+        result[key] = (base[key] || 0) + (add[key] || 0);
+      });
+      return result;
+    };
+
+    // Update top-level section headers and totals with aggregated amounts
+    const sectionsToAggregate = [
+      "sec-assets",
+      "current-assets-section",
+      "current-assets-total",
+      "non-current-assets-section",
+      "non-current-assets-total",
+      "assets-total",
+      "sec-liabilities",
+      "current-liabilities-section",
+      "current-liabilities-total",
+      "non-current-liabilities-section",
+      "non-current-liabilities-total",
+      "liabilities-total",
+      "sec-equity",
+      "equity-section",
+      "equity-total",
+    ];
+
+    sectionsToAggregate.forEach((sectionId) => {
+      const idx = rows.findIndex((r) => r.id === sectionId);
+      if (idx >= 0) {
+        const aggregated = aggregateDimensionAmounts(
+          rows[idx].section || sectionId
+        );
+        rows[idx] = {
+          ...rows[idx],
+          dimensionAmounts: aggregated,
+        };
+      }
+    });
+
+    // Calculate TOTAL LIABILITIES AND EQUITY = LIABILITIES + EQUITY
+    const liabilitiesTotalDims = aggregateDimensionAmounts("sec-liabilities");
+    const equityTotalDims = aggregateDimensionAmounts("sec-equity");
+    const liabilitiesAndEquityDims = addDimensionAmounts(
+      liabilitiesTotalDims,
+      equityTotalDims
+    );
+    const liabilitiesAndEquityIdx = rows.findIndex(
+      (r) => r.id === "liabilities-and-equity-total"
+    );
+    if (liabilitiesAndEquityIdx >= 0) {
+      rows[liabilitiesAndEquityIdx] = {
+        ...rows[liabilitiesAndEquityIdx],
+        dimensionAmounts: liabilitiesAndEquityDims,
+      } as Row;
+    }
+  }
 
   return rows;
 }
