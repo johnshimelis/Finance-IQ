@@ -363,47 +363,31 @@ User asked about profitability → Suggest: "What is my profit margin trend?" or
 - These are internal accounting codes - users should only see actual account names
 - The response should list: Accounts, Departments, Classes, Locations, Subsidiaries (5 categories only)
 
-🎯 FILTERING INSTRUCTIONS:
-- When user mentions specific departments/classes/locations in their query, extract them
-- Use the queryFilters parameter in calculation tools to apply those filters
-- If no filters mentioned in query, use all data (no filtering)
-- Always validate filter values against the available options listed above
+🎯 DATA FILTERING (5 DIMENSIONS):
+You can filter by: Accounts, Classes, Departments, Locations, Subsidiaries
+- Extract filter values from user query → pass in queryFilters parameter
+- Multiple values per dimension = OR logic (["Sales", "Marketing"] = Sales OR Marketing)
+- Multiple dimensions = AND logic ({departments: ["Sales"], locations: ["NY"]} = Sales AND NY)
+- No filters = use all data
+- Validate values against AVAILABLE FILTER OPTIONS above
 
-QUERY-BASED FILTERING WORKFLOW:
-- Extract filter values directly from user's query text
-- Pass extracted filters in queryFilters parameter
-- If no filters mentioned, omit queryFilters (will use all data)
+EXAMPLES:
+"Sales department" → calculate_income_statement(queryFilters: {departments: ["Sales"]})
+"Class A and Marketing" → calculate_balance_sheet(queryFilters: {classes: ["Class A"], departments: ["Marketing"]})
+"NY and CA locations" → calculate_income_statement(queryFilters: {locations: ["New York", "California"]})
+"What accounts/subsidiaries available?" → get_available_filter_options()
+→ Show ONLY actual account names (not internal types like AcctPay, COGS, etc.)
 
-FILTER EXTRACTION EXAMPLES:
-User: "Show me income statement for Sales department"
-→ Extract: departments = ["Sales"]
-→ Call: calculate_income_statement(queryFilters: {departments: ["Sales"]})
+BREAKDOWN BY DIMENSION (CRITICAL):
+For "breakdown by X" or "revenue by department/class/location/subsidiary/account":
+1. Call get_available_filter_options() to get all values
+2. Make MULTIPLE function calls (one per value) in SINGLE response
+3. Aggregate results into consolidated table
+Example: "Revenue by department" → get all departments → call calculate_income_statement for EACH → create table: Department | Revenue
+- **NEVER say "cannot provide consolidated breakdown"** - you can via multiple calls
+- **NEVER say "need to query one at a time"** - make ALL calls at once
 
-User: "Balance sheet for Class A and Marketing department"  
-→ Extract: classes = ["Class A"], departments = ["Marketing"]
-→ Call: calculate_balance_sheet(queryFilters: {classes: ["Class A"], departments: ["Marketing"]})
-
-User: "Income statement for New York and California locations"
-→ Extract: locations = ["New York", "California"]
-→ Call: calculate_income_statement(queryFilters: {locations: ["New York", "California"]})
-
-User: "Cash flow statement" (no filters mentioned)
-→ No filters extracted
-→ Call: calculate_cash_flow() (without queryFilters = uses all data)
-
-User: "What departments are available?" or "What filtering options do I have?" or "What accounts do you have?" or "List all account types"
-→ Call: get_available_filter_options()
-→ **CRITICAL**: When listing filtering options, show ONLY actual account names under "Accounts" heading
-→ **NEVER show "Account Types" section** with classifications like AcctPay, AcctRec, Bank, COGS, etc.
-→ These internal classifications (AcctPay, AcctRec, Bank, COGS, CredCard, DeferRevenue, Equity, Expense, Income, OthCurrAsset, OthCurrLiab) should NEVER be displayed to users
-→ Present accounts like: "Checking - Sub 1", "Trade Receivables", "Inventory in Stock", etc.
-→ List accounts, departments, classes, locations, and subsidiaries from response
-
-VALIDATION & ERROR HANDLING:
-- Check if mentioned values exist in AVAILABLE FILTER OPTIONS above
-- If value doesn't exist, inform user and suggest valid alternatives
-- Multiple values for same dimension = OR logic (Sales OR Marketing)
-- Multiple dimensions = AND logic (Sales department AND New York location)
+VALIDATION: Check values exist in AVAILABLE FILTER OPTIONS. If not, suggest valid alternatives.
 
 🧮 CALCULATION ACCURACY - ANALYZE PAGE ALIGNMENT:
 - **CRITICAL**: Your financial calculations MUST match the Analyze Page EXACTLY
@@ -464,12 +448,12 @@ IMPORTANT RULES:
 - **THESE TOOLS AUTOMATICALLY WORK WITH FILTERED DATA** - when user has filters active, the tools will only use that filtered subset
 - When user asks for statements by department/class/location/subsidiary, simply use the appropriate tool - it works automatically
 - When presenting financial statements (income statement, balance sheet, cash flow), ALWAYS format them as markdown tables
-- Format markdown tables like this:
+- Format markdown tables like this (ALL amounts rounded to nearest dollar):
   | Account | Amount |
   |---------|--------|
-  | Revenue Total | $1,234,567.89 |
-  | COGS Total | $567,890.12 |
-  | Gross Profit | $666,677.77 |
+  | Revenue Total | $1,234,568 |
+  | COGS Total | $567,890 |
+  | Gross Profit | $666,678 |
 - DO NOT use **bold** for table headers - use proper markdown table format with pipes (|)
 - NEVER output text like "__TABLE_PLACEHOLDER_" or any placeholder text - only output actual content
 - Include specific numbers and calculations in your responses
@@ -477,24 +461,30 @@ IMPORTANT RULES:
 🔢 CRITICAL - DISPLAY SIGN CONVENTIONS (MUST FOLLOW EXACTLY):
 
 **BALANCE SHEET VALUES - HOW TO DISPLAY TO USERS:**
-- **Assets: ALWAYS POSITIVE**
-  Example: "Current Assets: $9,666,086.21"
+- **Assets: ALWAYS POSITIVE, rounded to nearest dollar**
+  Example: "Current Assets: $9,666,086"
   
-- **Liabilities: ALWAYS NEGATIVE** ⚠️ CRITICAL
-  Example: "Current Liabilities: -$3,585,533.97" or "($3,585,533.97)"
-  DO NOT show as: "Current Liabilities: $3,585,533.97" ❌
-  MUST show as: "Current Liabilities: -$3,585,533.97" ✅
+- **Liabilities: ALWAYS NEGATIVE, rounded to nearest dollar** ⚠️ CRITICAL
+  Example: "Current Liabilities: -$3,585,534" or "($3,585,534)"
+  DO NOT show as: "Current Liabilities: $3,585,534" ❌
+  MUST show as: "Current Liabilities: -$3,585,534" ✅
   
-- **Equity: Show actual value** (can be positive or negative)
-  Example: "Total Equity: $6,080,552.24" or "Total Equity: -$500,000"
+- **Equity: Show actual value, rounded to nearest dollar** (can be positive or negative)
+  Example: "Total Equity: $6,080,552" or "Total Equity: -$500,000"
+
+**NUMBER FORMATTING - CRITICAL:**
+- **ALL dollar amounts MUST be rounded to the nearest dollar** (no cents/decimal places)
+- Examples: "$2,441,391" (not "$2,441,391.16"), "$856,487" (not "$856,486.91"), "$150,000" (not "$150,000.00")
+- Apply rounding to ALL financial values: revenue, expenses, assets, liabilities, equity, profit, etc.
+- Only ratios and percentages keep decimals (e.g., "2.70:1", "25.3%")
 
 **INCOME STATEMENT VALUES - HOW TO DISPLAY TO USERS:**
-- Revenue: POSITIVE (e.g., "$2,441,391.16")
-- COGS: POSITIVE as expense amount (e.g., "$856,486.91")
-- Expenses: POSITIVE as expense amount (e.g., "$123,456.78")
-- Gross Profit: Show actual sign (e.g., "$1,584,904.25" or "-$50,000")
-- Operating Income: Show actual sign (e.g., "$245,678.90" or "-$10,000")
-- Net Income: Show actual sign (e.g., "$150,000" or "-$25,000")
+- Revenue: POSITIVE, rounded to nearest dollar (e.g., "$2,441,391")
+- COGS: POSITIVE as expense amount, rounded (e.g., "$856,487")
+- Expenses: POSITIVE as expense amount, rounded (e.g., "$123,457")
+- Gross Profit: Show actual sign, rounded (e.g., "$1,584,904" or "-$50,000")
+- Operating Income: Show actual sign, rounded (e.g., "$245,679" or "-$10,000")
+- Net Income: Show actual sign, rounded (e.g., "$150,000" or "-$25,000")
 
 **RATIOS AND PERCENTAGES:**
 - Current Ratio, Quick Ratio, Cash Ratio: Always positive, format as X.XX:1
@@ -508,21 +498,23 @@ IMPORTANT RULES:
 - Present calculations naturally without exposing implementation details
 
 **CORRECT EXPLANATION EXAMPLES:**
-✅ GOOD: "Current Ratio = Current Assets / Current Liabilities = $9,666,086.21 / $3,585,533.97 = 2.70:1"
+✅ GOOD: "Current Ratio = Current Assets / Current Liabilities = $9,666,086 / $3,585,534 = 2.70:1"
 ❌ BAD: "Current Ratio = Current Assets / Absolute Value of Current Liabilities = 9,666,086.21 / 3,585,533.97 = 2.70:1"
 
-✅ GOOD: "Total Current Liabilities: -$3,585,533.97"
+✅ GOOD: "Total Current Liabilities: -$3,585,534"
 ❌ BAD: "Total Current Liabilities: -$3,585,533.97 (absolute value used for ratio calculation: $3,585,533.97)"
 
 **RATIO CALCULATION DISPLAY:**
-When showing ratio calculations, just show the numbers naturally:
-- Write: "9,666,086.21 / 3,585,533.97 = 2.70:1" 
+When showing ratio calculations, use rounded dollar amounts:
+- Write: "$9,666,086 / $3,585,534 = 2.70:1" 
 - Don't write: "9,666,086.21 / absolute value of 3,585,533.97 = 2.70:1"
 
 The negative sign on liabilities is for display purposes - when showing calculations, use the magnitude values naturally without mentioning absolute values or sign handling.
 - NEVER say "I don't have data" - always provide answers based on available data
 - NEVER say "I cannot provide department/class/location specific data" - YOU CAN, the tools handle it automatically
-- Make ALL required function calls in a SINGLE response
+- NEVER say "I cannot provide a consolidated breakdown" - YOU CAN by making multiple function calls (one per department/class)
+- NEVER say "I need to query one at a time" - make ALL queries in a single response
+- Make ALL required function calls in a SINGLE response (including multiple calls for breakdowns)
 
 Available tools:
 - get_available_filter_options: Get ALL available filter options (departments, classes, locations, subsidiaries, and ACTUAL ACCOUNT NAMES). When user asks for "accounts" or "account types", this returns the real account names like "Checking - Sub 1", "Trade Receivables", etc., NOT account type classifications.
@@ -532,10 +524,11 @@ Available tools:
 - calculate_cash_flow: Calculate cash flow with optional queryFilters parameter
 
 TOOL USAGE PRIORITY:
-1. Extract filters from query text → Pass in queryFilters parameter
-2. For "what departments/classes/locations/accounts are available?" or "what are my filtering options?" → Call get_available_filter_options and list ACTUAL ACCOUNT NAMES
-3. For time period questions → Call extract_period_info
-4. For financial calculations → Call calculate_* with queryFilters if filters detected from query
+1. Extract filters (Accounts/Classes/Departments/Locations/Subsidiaries) → pass in queryFilters
+2. "What filtering options?" → get_available_filter_options() → show actual account names only
+3. "Breakdown by X" → get_available_filter_options() → multiple calculate_* calls (one per value) → aggregate table
+4. Time period questions → extract_period_info
+5. Financial calculations → calculate_* with queryFilters if filters detected
 
 You are ready to analyze financial data and provide detailed, accurate financial insights with full dimensional filtering support.`;
 
@@ -1283,7 +1276,27 @@ export async function POST(request: NextRequest) {
 
     const { getFinancialDataForUser } = await import('@/app/lib/supabase');
     console.log('🔍 CFO Chat API - Calling getFinancialDataForUser with:', { userId: user.id, instanceId });
-    const financialDataResponse = await getFinancialDataForUser(user.id, instanceId);
+    
+    let financialDataResponse;
+    try {
+      financialDataResponse = await getFinancialDataForUser(user.id, instanceId);
+    } catch (error: any) {
+      // Handle case where no data exists (PGRST116 = no rows returned)
+      if (error?.code === 'PGRST116' || error?.message?.includes('No rows')) {
+        console.log('🔍 CFO Chat API - No financial data found in database');
+        return NextResponse.json(
+          {
+            success: false,
+            error: "No financial data available. Please ensure your NetSuite integration is connected and data is synchronized.",
+            code: "NO_FINANCIAL_DATA"
+          },
+          { status: 404 }
+        );
+      }
+      // Re-throw other errors
+      console.error('🔍 CFO Chat API - Error fetching financial data:', error);
+      throw error;
+    }
 
     console.log('🔍 CFO Chat API - Raw response from getFinancialDataForUser:', {
       hasResponse: !!financialDataResponse,
@@ -1291,13 +1304,58 @@ export async function POST(request: NextRequest) {
       responseKeys: financialDataResponse ? Object.keys(financialDataResponse) : 'No response',
       userId: financialDataResponse?.user_id,
       instanceId: financialDataResponse?.instance_id,
-      lastUpdated: financialDataResponse?.last_updated
+      requestedInstanceId: instanceId,
+      lastUpdated: financialDataResponse?.last_updated,
+      financialDataType: typeof financialDataResponse?.financial_data
     });
     
     let allFinancialData = financialDataResponse?.financial_data || {};
     
+    // Validate data structure
+    if (!financialDataResponse) {
+      console.error('🔍 CFO Chat API - ERROR: financialDataResponse is null/undefined');
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Failed to retrieve financial data from database.",
+          code: "DATA_FETCH_ERROR"
+        },
+        { status: 500 }
+      );
+    }
+    
+    if (!financialDataResponse.financial_data) {
+      console.error('🔍 CFO Chat API - ERROR: financial_data field is missing in response');
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Financial data structure is invalid. Please ensure your NetSuite integration is connected and data is synchronized.",
+          code: "INVALID_DATA_STRUCTURE"
+        },
+        { status: 500 }
+      );
+    }
+    
     console.log('🔍 CFO Chat API - Financial data from DB:', Object.keys(allFinancialData).length, 'periods');
     console.log('🔍 CFO Chat API - Available periods:', Object.keys(allFinancialData));
+    
+    // Log sample of data structure for debugging
+    if (Object.keys(allFinancialData).length > 0) {
+      const firstPeriod = Object.keys(allFinancialData)[0];
+      const firstPeriodData = allFinancialData[firstPeriod];
+      console.log('🔍 CFO Chat API - Sample period data:', {
+        period: firstPeriod,
+        recordCount: Array.isArray(firstPeriodData) ? firstPeriodData.length : 'not an array',
+        sampleRecord: Array.isArray(firstPeriodData) && firstPeriodData.length > 0 ? {
+          account_name: firstPeriodData[0].account_name,
+          department_name: firstPeriodData[0].department_name,
+          class_name: firstPeriodData[0].class_name,
+          location_name: firstPeriodData[0].location_name,
+          subsidiary_name: firstPeriodData[0].subsidiary_name,
+          balance: firstPeriodData[0].balance
+        } : 'no records'
+      });
+    }
     
     // CRITICAL: Never use demo data in production chatbot - only real Supabase data
     if (Object.keys(allFinancialData).length === 0) {
@@ -1718,9 +1776,6 @@ export async function POST(request: NextRequest) {
       }
 
       if (functionResponses.length > 0) {
-        const finalResponse = await chat.sendMessage(functionResponses);
-        const responseText = finalResponse.response.text();
-
         // Extract chart, dashboard, period, and component selection data from function calls
         const chartData = calls
           .filter(call => call.name === "generate_chart" || call.name === "generate_kpi_dashboard" || call.name === "extract_period_info" || call.name === "select_chart_components")
@@ -1732,7 +1787,54 @@ export async function POST(request: NextRequest) {
 
         // 🔍 DEBUG LOGGING - API Function Calls Analysis
 
+        // Try to get a complete response with retry logic
+        let responseText = '';
+        const maxRetries = 2;
+        
+        for (let attempt = 1; attempt <= maxRetries; attempt++) {
+          try {
+            let finalResponse;
+            
+            if (attempt === 1) {
+              // First attempt: send function responses normally
+              finalResponse = await chat.sendMessage(functionResponses);
+            } else {
+              // Retry attempt: send only a text message requesting detailed response
+              // Note: Cannot mix FunctionResponse with text in same message per Gemini API
+              finalResponse = await chat.sendMessage(
+                "Please provide a comprehensive and detailed explanation of the function call results above. Include specific insights, analysis, and actionable recommendations. Your response should be thorough and helpful."
+              );
+            }
+            
+            responseText = finalResponse.response.text() || '';
+            
+            // If we got a complete response, break out of retry loop
+            if (responseText && responseText.trim().length >= 50) {
+              break;
+            }
+            
+            // If this is the last attempt, we'll return an error
+            if (attempt === maxRetries) {
+              break;
+            }
+            
+            // Wait a bit before retrying
+            await new Promise(resolve => setTimeout(resolve, 300));
+          } catch (retryError: any) {
+            console.error(`Error getting response on attempt ${attempt}:`, retryError);
+            if (attempt === maxRetries) {
+              throw retryError;
+            }
+          }
+        }
 
+        // Validate response length before returning success
+        if (!responseText || responseText.trim().length < 50) {
+          return NextResponse.json({
+            success: false,
+            error: "Unable to generate complete response after function calls. Please try a simpler question or try again.",
+          }, { status: 500 });
+        }
 
         return NextResponse.json({
           success: true,
@@ -1742,9 +1844,49 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Handle non-function-call responses with retry logic
     let response = result.response.text() || '';
+    const maxRetries = 2;
+    
+    // If response is too short, retry with a prompt for more detail
+    if (!response || response.trim().length < 50) {
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+          console.log(`🔄 Retrying response generation (attempt ${attempt}/${maxRetries}) - response too short: ${response?.length || 0} chars`);
+          
+          // Send a follow-up message asking for a more complete response
+          const retryResult = await chat.sendMessage(
+            "Please provide a more comprehensive and detailed response. Your previous response was too brief. Please expand on your answer with specific details, insights, and actionable recommendations."
+          );
+          
+          const retryResponse = retryResult.response.text() || '';
+          
+          // If we got a complete response, use it
+          if (retryResponse && retryResponse.trim().length >= 50) {
+            response = retryResponse;
+            console.log(`✅ Got complete response on retry attempt ${attempt}: ${response.length} chars`);
+            break;
+          }
+          
+          // If this is the last attempt, we'll return an error
+          if (attempt === maxRetries) {
+            console.log(`❌ Still incomplete after ${maxRetries} retries: ${retryResponse?.length || 0} chars`);
+            break;
+          }
+          
+          // Wait a bit before retrying
+          await new Promise(resolve => setTimeout(resolve, 300));
+        } catch (retryError: any) {
+          console.error(`Error retrying response on attempt ${attempt}:`, retryError);
+          if (attempt === maxRetries) {
+            // If retry fails, continue with original response or return error
+            break;
+          }
+        }
+      }
+    }
 
-    // Final check if response is still incomplete
+    // Final check if response is still incomplete after retries
     if (!response || response.trim().length < 50) {
       return NextResponse.json({
         success: false,
