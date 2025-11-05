@@ -4,6 +4,7 @@ import { createClient } from "@/utils/supabase/server";
 import { calculateIncomeStatement } from "@/lib/income-statement";
 import { calculateBalanceSheet } from "@/lib/balance-sheet";
 import { calculateCashFlow } from "@/lib/cash-flow";
+import { getFormulaDocumentation, getCalculationRules } from "@/lib/calculation-formulas-reference";
 import { getComponentRegistryForLLM, validateComponentSelection, ComponentSelection } from "@/app/lib/componentRegistry";
 import { inspect } from "util";
 
@@ -404,6 +405,43 @@ VALIDATION & ERROR HANDLING:
 - Multiple values for same dimension = OR logic (Sales OR Marketing)
 - Multiple dimensions = AND logic (Sales department AND New York location)
 
+🧮 CALCULATION ACCURACY - ANALYZE PAGE ALIGNMENT:
+- **CRITICAL**: Your financial calculations MUST match the Analyze Page EXACTLY
+- BEFORE performing any calculations, call get_calculation_formulas() tool to retrieve the correct formulas AND filtering rules
+- Available formula types: "income_statement", "balance_sheet", "liquidity", "efficiency", "cash_flow", "growth", "all_rules"
+- The formulas you receive include:
+  • Exact calculation formulas used by Analyze Page
+  • DATA FILTERING RULES - which account_types belong to which statement
+  • KPI TO DATA SOURCE MAPPING - which KPIs use which data
+  • Step-by-step calculation workflow examples
+- **NEVER guess or improvise calculations** - always follow the documented formulas precisely
+- **NEVER guess which data to use** - always use the documented filtering rules
+
+CRITICAL DATA FILTERING RULES:
+- Income Statement KPIs use: account_type = "Income", "COGS", "Expense" (exclude Balance Sheet entries)
+- Balance Sheet KPIs use: account_type = asset/liability/equity types (Bank, AcctRec, AcctPay, etc.)
+- Cash Flow KPIs use: ONLY account_type = "Bank"
+- Efficiency KPIs use: BOTH Income Statement AND Balance Sheet data
+- Growth KPIs use: Income Statement data compared across periods
+
+ACCOUNT TYPE CLASSIFICATIONS (MEMORIZE THIS):
+• Income Statement: Income, COGS, Expense
+• Balance Sheet Assets: Bank, AcctRec, OthCurrAsset, INV, WIP, FixedAsset, IA, ONCA, OthAsset
+• Balance Sheet Liabilities: AcctPay, CC, CredCard, OthCurrLiab, DeferRevenue, LongTermLiab
+• Balance Sheet Equity: Equity
+• Cash Flow: Bank only
+
+SPECIAL FILTERING NOTES:
+- Exclude items with statement="Net Income" (to avoid double-counting)
+- Include items with statement="Retained Earnings" for Balance Sheet
+- For ROE calculation: exclude Net Income entries from equity (use only opening equity)
+
+CALCULATION WORKFLOW EXAMPLE:
+User: "Show me the latest income statement"
+Step 1: Call get_calculation_formulas(calculationType: "income_statement") to get formulas AND filtering rules
+Step 2: Call calculate_income_statement() to get data (already filtered by the tool)
+Step 3: Use the formulas to present and explain results correctly, understanding which account_types were included
+
 CRITICAL - ACCOUNTING DATA INTERPRETATION (INTERNAL ONLY - DO NOT MENTION TO USERS):
 - Financial data follows accounting conventions where Revenue/Income accounts are stored as NEGATIVE values
 - **Revenue balance = -970,638.27 means POSITIVE revenue of $970,638.27**
@@ -436,22 +474,52 @@ IMPORTANT RULES:
 - NEVER output text like "__TABLE_PLACEHOLDER_" or any placeholder text - only output actual content
 - Include specific numbers and calculations in your responses
 
-🔢 CRITICAL - BALANCE SHEET SIGN CONVENTIONS:
-- When presenting Balance Sheet data, use the EXACT values from the calculation tools WITHOUT any sign conversion
-- DO NOT take absolute values of liabilities or equity
-- DO NOT flip signs based on accounting assumptions
-- Present all totals EXACTLY as they appear in the calculation response
-- The balance sheet response contains a "totals" object - use ONLY these totals for the summary sections
-- Use balanceSheet.totals.assets for Total Assets
-- Use balanceSheet.totals.liabilities for Total Liabilities (present with exact sign, even if negative)
-- Use balanceSheet.totals.equity for Total Equity (present with exact sign, even if negative or zero)
-- Use balanceSheet.totals.liabilitiesAndEquity for Total Liabilities & Equity
-- If the calculation shows "liabilities: -372365.98", present it as "$-372,365.98" or "($372,365.98)"
-- If the calculation shows "equity: 0", present it as "$0.00"
-- The calculation tools already handle all accounting conventions - present the results as-is
-- Example: If totals are {assets: 261627.90, liabilities: -372365.98, equity: 0}, present them exactly with those signs
-- For individual line items in breakdown, also preserve the exact signs - do not take absolute values
-- If user asks about a specific period, use extract_period_info tool FIRST to understand the time request
+🔢 CRITICAL - DISPLAY SIGN CONVENTIONS (MUST FOLLOW EXACTLY):
+
+**BALANCE SHEET VALUES - HOW TO DISPLAY TO USERS:**
+- **Assets: ALWAYS POSITIVE**
+  Example: "Current Assets: $9,666,086.21"
+  
+- **Liabilities: ALWAYS NEGATIVE** ⚠️ CRITICAL
+  Example: "Current Liabilities: -$3,585,533.97" or "($3,585,533.97)"
+  DO NOT show as: "Current Liabilities: $3,585,533.97" ❌
+  MUST show as: "Current Liabilities: -$3,585,533.97" ✅
+  
+- **Equity: Show actual value** (can be positive or negative)
+  Example: "Total Equity: $6,080,552.24" or "Total Equity: -$500,000"
+
+**INCOME STATEMENT VALUES - HOW TO DISPLAY TO USERS:**
+- Revenue: POSITIVE (e.g., "$2,441,391.16")
+- COGS: POSITIVE as expense amount (e.g., "$856,486.91")
+- Expenses: POSITIVE as expense amount (e.g., "$123,456.78")
+- Gross Profit: Show actual sign (e.g., "$1,584,904.25" or "-$50,000")
+- Operating Income: Show actual sign (e.g., "$245,678.90" or "-$10,000")
+- Net Income: Show actual sign (e.g., "$150,000" or "-$25,000")
+
+**RATIOS AND PERCENTAGES:**
+- Current Ratio, Quick Ratio, Cash Ratio: Always positive, format as X.XX:1
+- Percentages: Include sign (e.g., "25.3%" or "-5.2%")
+
+**KEY PRINCIPLE:**
+- Internal calculation: Use Math.abs() for ratio math
+- Presentation to users: Apply correct sign conventions (liabilities = negative)
+- **DO NOT explain internal sign conversion or absolute value logic to users**
+- **DO NOT mention phrases like**: "absolute value used for ratio calculation", "absolute value of current liabilities", "sign convention", "accounting convention"
+- Present calculations naturally without exposing implementation details
+
+**CORRECT EXPLANATION EXAMPLES:**
+✅ GOOD: "Current Ratio = Current Assets / Current Liabilities = $9,666,086.21 / $3,585,533.97 = 2.70:1"
+❌ BAD: "Current Ratio = Current Assets / Absolute Value of Current Liabilities = 9,666,086.21 / 3,585,533.97 = 2.70:1"
+
+✅ GOOD: "Total Current Liabilities: -$3,585,533.97"
+❌ BAD: "Total Current Liabilities: -$3,585,533.97 (absolute value used for ratio calculation: $3,585,533.97)"
+
+**RATIO CALCULATION DISPLAY:**
+When showing ratio calculations, just show the numbers naturally:
+- Write: "9,666,086.21 / 3,585,533.97 = 2.70:1" 
+- Don't write: "9,666,086.21 / absolute value of 3,585,533.97 = 2.70:1"
+
+The negative sign on liabilities is for display purposes - when showing calculations, use the magnitude values naturally without mentioning absolute values or sign handling.
 - NEVER say "I don't have data" - always provide answers based on available data
 - NEVER say "I cannot provide department/class/location specific data" - YOU CAN, the tools handle it automatically
 - Make ALL required function calls in a SINGLE response
@@ -666,6 +734,115 @@ function applyFiltersToData(data: any[], queryFilters: any): any[] {
   });
 }
 
+/**
+ * 🆕 NLQ OPTIMIZATION: Smart router for data filtering
+ * Decides whether to use database-side filtering (fast for large/selective queries)
+ * or in-memory filtering (fast for small/comprehensive queries)
+ */
+async function getFilteredFinancialData(
+  userId: string,
+  instanceId: string,
+  allFinancialData: any,
+  queryFilters?: any,
+  requestedPeriods?: string[]
+): Promise<any> {
+  
+  // Decision criteria
+  const totalDataSize = JSON.stringify(allFinancialData).length;
+  const hasFilters = queryFilters && Object.keys(queryFilters).some(key => 
+    queryFilters[key] && (Array.isArray(queryFilters[key]) ? queryFilters[key].length > 0 : true)
+  );
+  const periodsRequested = requestedPeriods?.length || 0;
+  const totalPeriods = Object.keys(allFinancialData).length;
+  
+  // Thresholds (configurable via env or hardcoded)
+  const SIZE_THRESHOLD = 5 * 1024 * 1024; // 5MB
+  const PERIOD_RATIO_THRESHOLD = 0.3; // If requesting < 30% of periods
+  
+  // Decision logic: Use DB query if data is large OR query is very selective
+  const shouldUseDbQuery = (
+    totalDataSize > SIZE_THRESHOLD || 
+    (hasFilters && periodsRequested > 0 && periodsRequested / totalPeriods < PERIOD_RATIO_THRESHOLD)
+  );
+  
+  console.log('🔍 NLQ Router:', {
+    dataSize: `${(totalDataSize / 1024 / 1024).toFixed(2)}MB`,
+    route: shouldUseDbQuery ? 'DATABASE' : 'IN-MEMORY',
+    reason: shouldUseDbQuery 
+      ? (totalDataSize > SIZE_THRESHOLD ? 'Large dataset' : 'Selective query')
+      : 'Efficient for in-memory'
+  });
+  
+  // Path A: Database-side JSONB filtering (NLQ optimization)
+  if (shouldUseDbQuery) {
+    try {
+      const supabase = await createClient();
+      
+      // Prepare filters in JSONB format for PostgreSQL function
+      const dbFilters: any = {};
+      if (queryFilters?.departments?.length) dbFilters.departments = queryFilters.departments;
+      if (queryFilters?.classes?.length) dbFilters.classes = queryFilters.classes;
+      if (queryFilters?.locations?.length) dbFilters.locations = queryFilters.locations;
+      if (queryFilters?.subsidiaries?.length) dbFilters.subsidiaries = queryFilters.subsidiaries;
+      if (queryFilters?.accounts?.length) dbFilters.accounts = queryFilters.accounts;
+      
+      const { data, error } = await supabase.rpc('filter_financial_data_jsonb', {
+        p_user_id: userId,
+        p_instance_id: instanceId || null,
+        p_periods: requestedPeriods || null,
+        p_filters: Object.keys(dbFilters).length > 0 ? dbFilters : null
+      });
+      
+      if (error) {
+        console.error('⚠️ DB query failed, falling back to in-memory:', error);
+        return applyInMemoryFilters(allFinancialData, queryFilters, requestedPeriods);
+      }
+      
+      console.log('✅ Used database-side filtering');
+      return data || {};
+      
+    } catch (err) {
+      console.error('⚠️ DB query error, falling back to in-memory:', err);
+      return applyInMemoryFilters(allFinancialData, queryFilters, requestedPeriods);
+    }
+  }
+  
+  // Path B: In-memory filtering (current approach)
+  console.log('✅ Used in-memory filtering');
+  return applyInMemoryFilters(allFinancialData, queryFilters, requestedPeriods);
+}
+
+/**
+ * 🆕 In-memory filtering helper (extracted from inline code)
+ */
+function applyInMemoryFilters(
+  allFinancialData: any,
+  queryFilters?: any,
+  requestedPeriods?: string[]
+): any {
+  if (!queryFilters && !requestedPeriods) {
+    return allFinancialData;
+  }
+  
+  const result: any = {};
+  const periodsToProcess = requestedPeriods || Object.keys(allFinancialData);
+  
+  for (const period of periodsToProcess) {
+    if (!allFinancialData[period]) continue;
+    
+    const periodData = allFinancialData[period];
+    const filteredData = queryFilters 
+      ? applyFiltersToData(periodData, queryFilters)
+      : periodData;
+    
+    if (filteredData.length > 0) {
+      result[period] = filteredData;
+    }
+  }
+  
+  return result;
+}
+
 const tools: Tool[] = [
   {
     functionDeclarations: [
@@ -681,6 +858,26 @@ const tools: Tool[] = [
             }
           },
           required: []
+        }
+      },
+      {
+        name: "get_calculation_formulas",
+        description: "🆕 Returns the EXACT calculation formulas used by the Analyze Page (KPI Dashboard and Financial tabs). Use this BEFORE performing any calculations to ensure your results match the UI exactly. Call this when you need to calculate income statements, balance sheets, cash flow, or KPIs. It returns detailed formulas, implementation logic, and critical notes about how calculations should be performed.",
+        parameters: {
+          type: SchemaType.OBJECT,
+          properties: {
+            calculationType: {
+              type: SchemaType.STRING,
+              enum: ["income_statement", "balance_sheet", "liquidity", "efficiency", "cash_flow", "growth", "all_rules"],
+              description: "The type of calculation formulas to retrieve. Use 'income_statement' for revenue/profit calculations, 'balance_sheet' for assets/liabilities, 'liquidity' for cash/current/quick ratios, 'efficiency' for asset turnover/ROE, 'cash_flow' for cash calculations, 'growth' for revenue growth metrics, or 'all_rules' for general calculation rules.",
+              format: "enum"
+            },
+            reason: {
+              type: SchemaType.STRING,
+              description: "Brief explanation of why you need these formulas (e.g., 'to calculate gross profit correctly')"
+            }
+          },
+          required: ["calculationType"]
         }
       },
       {
@@ -1211,16 +1408,7 @@ export async function POST(request: NextRequest) {
             }
           }
 
-        let monthlyData = allFinancialData[monthKey as string] || [];
-        
-        // Check for special summary records before filtering
-        const netIncomeRecord = monthlyData.find((x: any) => x.statement === 'Net Income');
-        const retainedEarningsRecord = monthlyData.find((x: any) => x.statement === 'Retained Earnings');
-        
-
-        
-        // Apply query-based filters to the data before calculations
-        const originalDataCount = monthlyData.length;
+        // 🆕 NLQ OPTIMIZATION: Use smart router for data filtering
         const hasQueryFilters = queryFilters && (
           queryFilters.departments?.length > 0 ||
           queryFilters.classes?.length > 0 ||
@@ -1229,23 +1417,33 @@ export async function POST(request: NextRequest) {
           queryFilters.accounts?.length > 0
         );
         
-        if (hasQueryFilters) {
-          monthlyData = applyFiltersToData(monthlyData, queryFilters);
-          
-          // Check if special records survived filtering
-          const netIncomeAfter = monthlyData.find((x: any) => x.statement === 'Net Income');
-          const retainedEarningsAfter = monthlyData.find((x: any) => x.statement === 'Retained Earnings');
-          
-
-          
-          // CRITICAL FIX: Preserve summary records that are needed for calculations
-          // These should not be subject to dimensional filters
-          if (netIncomeRecord && !netIncomeAfter) {
-            monthlyData.push(netIncomeRecord);
-          }
-          if (retainedEarningsRecord && !retainedEarningsAfter) {
-            monthlyData.push(retainedEarningsRecord);
-          }
+        // Get filtered data (automatically uses DB or in-memory based on data size)
+        const filteredFinancialData = await getFilteredFinancialData(
+          user.id,
+          instanceId,
+          allFinancialData,
+          hasQueryFilters ? queryFilters : undefined,
+          monthKey ? [monthKey as string] : undefined
+        );
+        
+        let monthlyData = filteredFinancialData[monthKey as string] || [];
+        const originalDataCount = allFinancialData[monthKey as string]?.length || 0;
+        
+        // Check for special summary records and preserve them
+        // These records are needed for calculations and should not be filtered out
+        const originalMonthlyData = allFinancialData[monthKey as string] || [];
+        const netIncomeRecord = originalMonthlyData.find((x: any) => x.statement === 'Net Income');
+        const retainedEarningsRecord = originalMonthlyData.find((x: any) => x.statement === 'Retained Earnings');
+        const netIncomeAfter = monthlyData.find((x: any) => x.statement === 'Net Income');
+        const retainedEarningsAfter = monthlyData.find((x: any) => x.statement === 'Retained Earnings');
+        
+        // CRITICAL FIX: Preserve summary records that are needed for calculations
+        // These should not be subject to dimensional filters
+        if (netIncomeRecord && !netIncomeAfter) {
+          monthlyData.push(netIncomeRecord);
+        }
+        if (retainedEarningsRecord && !retainedEarningsAfter) {
+          monthlyData.push(retainedEarningsRecord);
         }
         
 
@@ -1271,6 +1469,28 @@ export async function POST(request: NextRequest) {
             periods: Object.keys(allFinancialData),
             message: `Found ${availableOptions.accounts.length} accounts, ${availableOptions.departments.length} departments, ${availableOptions.classes.length} classes, ${availableOptions.locations.length} locations, and ${availableOptions.subsidiaries.length} subsidiaries in your financial data.`,
             instructions: "IMPORTANT: When listing filtering options to the user, list ONLY the actual account names under 'Accounts' section. DO NOT include 'Account Types' classifications (AcctPay, AcctRec, Bank, etc.) in your response. These are internal classifications and should not be shown to users."
+          };
+        } else if (name === "get_calculation_formulas") {
+          // 🆕 Handle calculation formulas request
+          const calculationType = (args as { calculationType: string; reason?: string }).calculationType;
+          const reason = (args as { calculationType: string; reason?: string }).reason || 'LLM requested formulas';
+          
+          console.log(`🧮 LLM requesting calculation formulas for: ${calculationType} (reason: ${reason})`);
+          
+          let formulas;
+          if (calculationType === 'all_rules') {
+            formulas = getCalculationRules();
+          } else {
+            formulas = getFormulaDocumentation(calculationType);
+          }
+          
+          toolResult = {
+            calculationType,
+            formulas,
+            critical_instructions: calculationType === 'income_statement' ? 
+              "CRITICAL: Use Math.abs() for revenue, COGS, and expenses. Net Income = Operating Income (simplified, NO other income/expenses/taxes)." :
+              "CRITICAL: Follow these formulas EXACTLY as documented to match Analyze Page results.",
+            note: "These are the EXACT formulas used by the Analyze Page. Your calculations must match these formulas precisely to ensure consistency with the UI."
           };
         } else if (name === "calculate_income_statement") {
           toolResult = {
