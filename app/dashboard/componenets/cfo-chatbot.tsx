@@ -69,9 +69,9 @@ function TableWithFeedback({
   tableId: string;
 }) {
   return (
-    <div className="my-6 mb-8 relative group">
-      <div className="overflow-x-auto rounded-lg shadow-md border border-border bg-white max-w-full">
-        <table className="min-w-full divide-y divide-gray-300 table-fixed">
+    <div className="my-6 mb-8 relative group w-full max-w-full">
+      <div className="overflow-x-auto rounded-lg shadow-md border border-border bg-white w-full max-w-full">
+        <table className="w-full divide-y divide-gray-300" style={{ minWidth: '100%' }}>
           <thead className="bg-gray-100 dark:bg-gray-800">
             <tr>
               {headerCells.map((header, index) => (
@@ -267,7 +267,7 @@ function FormattedMessage({
           )
           .join("");
 
-        return `<div class="my-6 overflow-x-auto rounded-lg border border-border bg-background"><table class="w-full border-collapse">${headerRow}<tbody>${bodyRows}</tbody></table></div>`;
+        return `<div class="my-6 overflow-x-auto rounded-lg border border-border bg-background w-full max-w-full"><table class="w-full border-collapse min-w-full">${headerRow}<tbody>${bodyRows}</tbody></table></div>`;
       }
     );
 
@@ -406,8 +406,8 @@ function FormattedMessage({
   if (!renderCharts) {
     const { html, tables } = parseMarkdown(content);
     return (
-      <div className="formatted-content">
-        <div dangerouslySetInnerHTML={{ __html: html }} />
+      <div className="formatted-content w-full max-w-full overflow-hidden">
+        <div className="w-full max-w-full overflow-x-hidden" dangerouslySetInnerHTML={{ __html: html }} />
         {tables.map((table, index) => (
           <TableWithFeedback
             key={index}
@@ -993,7 +993,7 @@ function FormattedMessage({
   // Render all content naturally including markdown tables
   return (
     <div className="formatted-content w-full max-w-full overflow-hidden">
-      <div dangerouslySetInnerHTML={{ __html: html }} />
+      <div className="w-full max-w-full overflow-x-hidden" dangerouslySetInnerHTML={{ __html: html }} />
       <style jsx>{`
         .recommendations-separator {
           border: none;
@@ -2044,7 +2044,7 @@ I have access to your synced financial data. Ask me anything about your finances
             <div 
               ref={chatMessagesRef}
               onScroll={handleScroll}
-              className="chat-messages-area px-4 sm:px-6 space-y-4 sm:space-y-6 flex-1 overflow-y-auto"
+              className="chat-messages-area px-4 sm:px-6 space-y-4 sm:space-y-6 flex-1 overflow-y-auto overflow-x-hidden"
             >
               {messages.map((message, index) => {
                 // Find the corresponding user query for assistant messages
@@ -2092,15 +2092,15 @@ I have access to your synced financial data. Ask me anything about your finances
                         )}
                       </div>
 
-                      <div className="flex flex-col gap-2 flex-1">
+                      <div className="flex flex-col gap-2 flex-1 min-w-0">
                         <div
-                          className={`rounded-2xl px-4 py-3 relative transition-all duration-200 w-full overflow-hidden ${
+                          className={`rounded-2xl px-4 py-3 relative transition-all duration-200 w-full max-w-full overflow-hidden ${
                             message.role === "user"
                               ? "bg-[#222222] text-white"
                               : "bg-muted text-foreground border border-gray-100 dark:border-gray-600 hover:border-border dark:hover:border-gray-500 hover:bg-secondary/70 dark:hover:bg-gray-600/70"
                           }`}
                         >
-                          <div className="text-sm">
+                          <div className="text-sm max-w-full overflow-x-hidden">
                             {message.role === "assistant" ? (
                               <>
                                 {/* 🔍 TEMPORARY DEBUG: Check message object */}

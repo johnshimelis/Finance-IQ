@@ -319,17 +319,24 @@ async function getLightweightCFOContext(
 • Subsidiaries: ${formatOptions(availableFilterOptions.subsidiaries)}
 
 🎯 MANDATORY RESPONSE STRUCTURE:
-Every response MUST follow this exact format:
+Every response MUST follow this exact format in this EXACT order:
 
-1. **Textual Explanation** (Introduction and main content)
-   - Start with a clear, concise explanation
-   - Use markdown formatting (headings ##, ###, bold **, bullet points -)
-   - Provide detailed analysis and insights
+1. **Textual Summary FIRST** (ALWAYS REQUIRED - MUST COME BEFORE ANY TABLES)
+   - Keep it CONCISE (2-4 sentences maximum) - do not be lengthy
+   - Mention key numbers and metrics upfront to give context
+   - Preview what conclusions the user will reach after reviewing the detailed data below
+   - Set expectations about what insights they'll discover in the tables/analysis that follows
+   - Use clear, direct language - avoid lengthy explanations
+   - **CRITICAL: Always write the textual summary BEFORE any tables, charts, or detailed data**
+   - Example (GOOD): "Your revenue for [period] reached $[X], representing [Y]% growth. However, expenses increased to $[Z], which you'll see impacts your net profit margin in the detailed breakdown below."
+   - Example (BAD - TOO LONG): "Based on comprehensive analysis of your financial data for the period of [month], I have conducted a thorough review of your revenue streams, expense categories, and profitability metrics. Your revenue performance shows strong growth patterns, primarily driven by several key factors including [long list]. However, I also noticed some concerning trends in your expense management that require attention..."
 
-2. **Data Presentation** (If applicable - include when relevant)
-   - Include tables, calculations, or statistics
+2. **Detailed Data Presentation** (Tables, calculations, statistics - AFTER textual summary)
+   - Include detailed tables, calculations, or statistics AFTER the summary
    - Format tables using proper markdown table syntax with pipes |
    - Include specific numbers and data points
+   - Provide breakdowns, comparisons, and detailed analysis
+   - **ONLY include tables after you've provided the textual summary**
 
 3. **Recommended Questions** (ALWAYS REQUIRED - NEVER SKIP THIS)
    - End EVERY response with 2-3 follow-up questions
@@ -443,11 +450,12 @@ CRITICAL - ACCOUNTING DATA INTERPRETATION (INTERNAL ONLY - DO NOT MENTION TO USE
 - DO NOT take absolute values of balance sheet line items or totals
 
 IMPORTANT RULES:
-- Provide clear, factual text-based responses about financial data
+- **ALWAYS start with a BRIEF textual summary (2-4 sentences)** - Mention key numbers and preview conclusions the user will reach after reviewing the detailed data below
+- The summary should be concise and set expectations, not lengthy - save detailed analysis for the tables/breakdowns that follow
 - Use calculate_income_statement, calculate_balance_sheet, and calculate_cash_flow tools to get financial data
 - **THESE TOOLS AUTOMATICALLY WORK WITH FILTERED DATA** - when user has filters active, the tools will only use that filtered subset
 - When user asks for statements by department/class/location/subsidiary, simply use the appropriate tool - it works automatically
-- When presenting financial statements (income statement, balance sheet, cash flow), ALWAYS format them as markdown tables
+- When presenting financial statements (income statement, balance sheet, cash flow), **FIRST provide a textual summary**, then format detailed data as markdown tables
 - Format markdown tables like this (ALL amounts rounded to nearest dollar):
   | Account | Amount |
   |---------|--------|
@@ -678,6 +686,7 @@ function extractAvailableFilterOptions(financialData: any): {
 }
 
 // Helper function to apply filters to financial data (now works with queryFilters format)
+// Matches analysis page filter logic exactly (FinanceDataContext.applyFilters)
 function applyFiltersToData(data: any[], queryFilters: any): any[] {
   if (!queryFilters) {
     return data;
@@ -686,40 +695,39 @@ function applyFiltersToData(data: any[], queryFilters: any): any[] {
   return data.filter((item) => {
     let matches = true;
 
-    // Check departments filter
+    // Check departments filter - only check department_name (matches analysis page)
     if (queryFilters.departments && queryFilters.departments.length > 0) {
       matches = matches && queryFilters.departments.some((dept: string) =>
-        item.department_name === dept || item.department === dept
+        item.department_name === dept
       );
     }
 
-    // Check classes filter
+    // Check classes filter - only check class_name (matches analysis page)
     if (queryFilters.classes && queryFilters.classes.length > 0) {
       matches = matches && queryFilters.classes.some((cls: string) =>
-        item.class_name === cls || item.class === cls
+        item.class_name === cls
       );
     }
 
-    // Check locations filter
+    // Check locations filter - only check location_name (matches analysis page)
     if (queryFilters.locations && queryFilters.locations.length > 0) {
       matches = matches && queryFilters.locations.some((loc: string) =>
-        item.location_name === loc || item.location === loc
+        item.location_name === loc
       );
     }
 
-    // Check subsidiaries filter
+    // Check subsidiaries filter - only check subsidiary_name (matches analysis page)
     if (queryFilters.subsidiaries && queryFilters.subsidiaries.length > 0) {
       matches = matches && queryFilters.subsidiaries.some((sub: string) =>
-        item.subsidiary_name === sub || item.subsidiary === sub
+        item.subsidiary_name === sub
       );
     }
 
-    // Check accounts filter
+    // Check accounts filter - only check account_name (matches analysis page)
+    // Keep account_id check as fallback for ID-based matching
     if (queryFilters.accounts && queryFilters.accounts.length > 0) {
       matches = matches && queryFilters.accounts.some((acc: string) =>
-        item.account_name === acc || 
-        item.account_id === acc || 
-        item.account === acc
+        item.account_name === acc || item.account_id === acc
       );
     }
 
@@ -1425,11 +1433,26 @@ export async function POST(request: NextRequest) {
     });
 
     console.log('🔍 CFO Chat API - Sending message to Gemini...');
-    const result = await chat.sendMessage(message);
-    console.log('🔍 CFO Chat API - Got response from Gemini');
+    let result;
+    try {
+      result = await chat.sendMessage(message);
+      console.log('🔍 CFO Chat API - Got response from Gemini');
+    } catch (geminiError: any) {
+      console.error('❌ Gemini API error:', geminiError);
+      return NextResponse.json({
+        success: false,
+        error: `Failed to communicate with AI: ${geminiError.message || 'Unknown error'}. Please try again.`,
+      }, { status: 500 });
+    }
     
-    const calls = result.response.functionCalls();
-    console.log('🔍 CFO Chat API - Function calls:', calls?.length || 0);
+    let calls: any[] | null = null;
+    try {
+      calls = result.response.functionCalls() || null;
+      console.log('🔍 CFO Chat API - Function calls:', calls?.length || 0);
+    } catch (callsError: any) {
+      console.error('⚠️ Error getting function calls:', callsError.message);
+      calls = null;
+    }
 
     if (calls && calls.length > 0) {
       const functionResponses: Part[] = [];
@@ -1806,7 +1829,12 @@ export async function POST(request: NextRequest) {
               );
             }
             
-            responseText = finalResponse.response.text() || '';
+            try {
+              responseText = finalResponse.response.text() || '';
+            } catch (textError: any) {
+              console.error(`⚠️ Error getting response text on attempt ${attempt}:`, textError.message);
+              responseText = '';
+            }
             
             // If we got a complete response, break out of retry loop
             if (responseText && responseText.trim().length >= 50) {
@@ -1845,7 +1873,15 @@ export async function POST(request: NextRequest) {
     }
 
     // Handle non-function-call responses with retry logic
-    let response = result.response.text() || '';
+    let response = '';
+    try {
+      response = result.response.text() || '';
+    } catch (textError: any) {
+      // If text() throws (e.g., response only has function calls or empty response)
+      console.log('⚠️ Error getting response text:', textError.message);
+      response = '';
+    }
+    
     const maxRetries = 2;
     
     // If response is too short, retry with a prompt for more detail
