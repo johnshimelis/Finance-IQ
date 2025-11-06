@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Edit2,
   Menu,
+  Square,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FeedbackButton } from "@/components/ui/feedback-button";
@@ -1084,6 +1085,8 @@ export default function CFOChatbot() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const streamingAbortRef = useRef<boolean>(false);
   const [streamingMessage, setStreamingMessage] = useState("");
   const [financialContext, setFinancialContext] =
     useState<FinancialContext | null>(null);
@@ -1666,6 +1669,7 @@ I have access to your synced financial data. Ask me anything about your finances
   const simulateStreaming = async (text: string, functionCalls?: any[]) => {
     setIsStreaming(true);
     setStreamingMessage("");
+    streamingAbortRef.current = false;
 
     const cleanedText = cleanTextForDisplay(text)
       .replace(/### /g, "\n### ")
@@ -1684,7 +1688,26 @@ I have access to your synced financial data. Ask me anything about your finances
     const words = cleanedText.split(" ");
     const totalWords = words.length;
 
+    let accumulatedText = "";
+    
     for (let i = 0; i < words.length; i++) {
+      // Check if streaming was aborted
+      if (streamingAbortRef.current) {
+        // Save partial message if streaming was stopped
+        if (accumulatedText.trim()) {
+          const assistantMessage: Message = {
+            id: (Date.now() + 1).toString(),
+            role: "assistant",
+            content: accumulatedText,
+            timestamp: new Date(),
+          };
+          setMessages((prev) => [...prev, assistantMessage]);
+        }
+        setStreamingMessage("");
+        setIsStreaming(false);
+        return;
+      }
+
       let delay = totalWords > 200 ? 20 : 30;
 
       if (
@@ -1700,11 +1723,36 @@ I have access to your synced financial data. Ask me anything about your finances
       }
 
       await new Promise((resolve) => setTimeout(resolve, delay));
-      setStreamingMessage((prev) => prev + (i === 0 ? "" : " ") + words[i]);
+      
+      // Check again after delay
+      if (streamingAbortRef.current) {
+        if (accumulatedText.trim()) {
+          const assistantMessage: Message = {
+            id: (Date.now() + 1).toString(),
+            role: "assistant",
+            content: accumulatedText,
+            timestamp: new Date(),
+          };
+          setMessages((prev) => [...prev, assistantMessage]);
+        }
+        setStreamingMessage("");
+        setIsStreaming(false);
+        return;
+      }
+
+      accumulatedText += (i === 0 ? "" : " ") + words[i];
+      setStreamingMessage(accumulatedText);
 
       if (i % 50 === 0 && i > 0) {
         await new Promise((resolve) => setTimeout(resolve, 10));
       }
+    }
+
+    // Check one final time before completing
+    if (streamingAbortRef.current) {
+      setStreamingMessage("");
+      setIsStreaming(false);
+      return;
     }
 
     await new Promise((resolve) => setTimeout(resolve, 200));
@@ -1823,6 +1871,31 @@ I have access to your synced financial data. Ask me anything about your finances
   //   setMessages((prev) => [...prev, testMessage]);
   // };
 
+  const stopGeneration = () => {
+    // Cancel fetch request if it exists
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    
+    // Stop streaming
+    streamingAbortRef.current = true;
+    setIsStreaming(false);
+    setIsLoading(false);
+    
+    // Save partial streaming message if it exists
+    if (streamingMessage.trim()) {
+      const partialMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        role: "assistant",
+        content: streamingMessage,
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, partialMessage]);
+      setStreamingMessage("");
+    }
+  };
+
   const sendMessage = async () => {
     if (!input.trim() || isLoading || isStreaming) return;
 
@@ -1836,6 +1909,10 @@ I have access to your synced financial data. Ask me anything about your finances
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setIsLoading(true);
+    
+    // Reset abort flags
+    streamingAbortRef.current = false;
+    abortControllerRef.current = new AbortController();
     
     // When user sends a message, they want to see the response - scroll to bottom
     setIsUserAtBottom(true);
@@ -1860,9 +1937,15 @@ I have access to your synced financial data. Ask me anything about your finances
           conversationHistory: messages,
           instanceId: selectedInstance?.id,
         }),
+        signal: abortControllerRef.current.signal,
       });
 
       const data = await response.json();
+
+      // Check if request was aborted
+      if (abortControllerRef.current?.signal.aborted) {
+        return;
+      }
 
       if (data.success) {
         if (!data.response || data.response.trim().length < 50) {
@@ -1886,7 +1969,13 @@ I have access to your synced financial data. Ask me anything about your finances
         }
         throw new Error(data.error || "Failed to get response");
       }
-    } catch (error) {
+    } catch (error: any) {
+      // Don't show error if request was aborted
+      if (error.name === 'AbortError' || abortControllerRef.current?.signal.aborted) {
+        setIsLoading(false);
+        return;
+      }
+      
       console.error("Error sending message:", error);
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
@@ -1898,6 +1987,7 @@ I have access to your synced financial data. Ask me anything about your finances
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
+      abortControllerRef.current = null;
     }
   };
 
@@ -2298,7 +2388,7 @@ I have access to your synced financial data. Ask me anything about your finances
                     <div className="flex-shrink-0 w-8 h-8 rounded-full bg-secondary text-muted-foreground flex items-center justify-center">
                       <Bot className="h-4 w-4" />
                     </div>
-                    <div className="flex flex-col gap-2 flex-1">
+                    <div className="flex flex-col gap-2 flex-1 min-w-0">
                       <div className="bg-muted border border-border text-foreground rounded-2xl px-4 py-3 relative transition-all duration-200 hover:border-border hover:bg-secondary/50">
                         <div className="text-sm whitespace-pre-wrap">
                           {/* 🔑 show only text during streaming */}
@@ -2359,30 +2449,22 @@ I have access to your synced financial data. Ask me anything about your finances
                   >
                     🧪
                   </Button> */}
-                  <Button
-                    onClick={sendMessage}
-                    disabled={!input.trim() || isLoading || isStreaming}
-                    className="w-8 h-8 sm:w-10 sm:h-10 p-0 bg-[#0074C7] text-white rounded-xl hover:bg-[#081D40] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-all duration-200 mb-1 mobile-touch-target"
-                  >
-                    {isLoading || isStreaming ? (
-                      <div className="flex space-x-0.5">
-                        <div
-                          className="w-1 h-1 bg-white rounded-full animate-bounce"
-                          style={{ animationDelay: "0ms" }}
-                        ></div>
-                        <div
-                          className="w-1 h-1 bg-white rounded-full animate-bounce"
-                          style={{ animationDelay: "150ms" }}
-                        ></div>
-                        <div
-                          className="w-1 h-1 bg-white rounded-full animate-bounce"
-                          style={{ animationDelay: "300ms" }}
-                        ></div>
-                      </div>
-                    ) : (
+                  {(isLoading || isStreaming) ? (
+                    <Button
+                      onClick={stopGeneration}
+                      className="w-8 h-8 sm:w-10 sm:h-10 p-0 bg-red-600 text-white rounded-xl hover:bg-red-700 flex items-center justify-center transition-all duration-200 mb-1 mobile-touch-target"
+                    >
+                      <Square className="h-4 w-4" />
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={sendMessage}
+                      disabled={!input.trim()}
+                      className="w-8 h-8 sm:w-10 sm:h-10 p-0 bg-[#0074C7] text-white rounded-xl hover:bg-[#081D40] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-all duration-200 mb-1 mobile-touch-target"
+                    >
                       <Send className="h-4 w-4" />
-                    )}
-                  </Button>
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>
