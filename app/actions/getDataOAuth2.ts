@@ -219,6 +219,15 @@ export async function getDataOAuth2<T>({
       };
     }
 
+    // Handle 403 Forbidden errors (REST Web Services not enabled)
+    if (response.status === 403) {
+      return {
+        data: null,
+        error:
+          "NetSuite REST Web Services not enabled. Please enable REST Web Services and OAuth 2.0 in your NetSuite account.",
+      };
+    }
+
     // Optionally revalidate cache
     if (path) {
       revalidatePath(path);
@@ -234,6 +243,13 @@ export async function getDataOAuth2<T>({
         return {
           data: null,
           error: "NetSuite authorization expired. Please re-authenticate.",
+        };
+      }
+      if (error.response.status === 403) {
+        return {
+          data: null,
+          error:
+            "NetSuite REST Web Services not enabled. Please enable REST Web Services and OAuth 2.0 in your NetSuite account.",
         };
       }
     }
