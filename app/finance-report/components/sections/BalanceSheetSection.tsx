@@ -39,7 +39,8 @@ interface Row {
   label: string;
   level: number;
   accountType?: string;
-  amount?: string;
+  amount?: number;
+  formattedAmount?: string;
   isSubheader?: boolean;
   isTotal?: boolean;
   isNetTotal?: boolean;
@@ -432,8 +433,8 @@ export default function BalanceSheetSection({
       return baseRows.map((row) => {
         const comparisonRow = comparisonMap.get(row.id);
         if (comparisonRow) {
-          const currentAmount = parseFloat(row.amount || "0") || 0;
-          const comparisonAmount = parseFloat(comparisonRow.amount || "0") || 0;
+          const currentAmount = row.amount || 0;
+          const comparisonAmount = comparisonRow.amount || 0;
           const changeAmount = currentAmount - comparisonAmount;
           const changePercent =
             comparisonAmount !== 0
@@ -1060,9 +1061,9 @@ export default function BalanceSheetSection({
                                 ? !expandedSections[
                                     r.level === 0 ? r.section! : r.id
                                   ]
-                                  ? r.amount
+                                  ? r.formattedAmount || ""
                                   : ""
-                                : r.amount || ""}
+                                : r.formattedAmount || ""}
                             </span>
                           </td>
                           <td className="px-2 sm:px-4 py-1 text-right font-mono text-xs sm:text-sm min-w-0">
@@ -1116,9 +1117,9 @@ export default function BalanceSheetSection({
                               ? !expandedSections[
                                   r.level === 0 ? r.section! : r.id
                                 ]
-                                ? r.amount
+                                ? r.formattedAmount || ""
                                 : ""
-                              : r.amount || ""}
+                              : r.formattedAmount || ""}
                           </span>
                         </td>
                       )}
@@ -1289,7 +1290,8 @@ function buildRows(
     isSubheader: true,
     level: 0,
     section: "sec-assets",
-    amount: formatCurrency(assetsTotalForHeader, "USD"),
+    amount: assetsTotalForHeader,
+    formattedAmount: formatCurrency(assetsTotalForHeader, "USD"),
   });
 
   // Current Assets
@@ -1317,7 +1319,8 @@ function buildRows(
     isSubheader: true,
     level: 1,
     section: "sec-assets",
-    amount: formatCurrency(currentAssetsTotalForHeader, "USD"),
+    amount: currentAssetsTotalForHeader,
+    formattedAmount: formatCurrency(currentAssetsTotalForHeader, "USD"),
   });
 
   // Group current assets by type and add each group
@@ -1336,7 +1339,8 @@ function buildRows(
       id: typeId,
       label: typeName,
       accountType: type,
-      amount: formatCurrency(typeTotal, "USD"),
+      amount: typeTotal,
+      formattedAmount: formatCurrency(typeTotal, "USD"),
       isSubheader: true,
       level: 2,
       parentId: currentAssetsId,
@@ -1391,7 +1395,8 @@ function buildRows(
         id: `${typeId}-account-${accKey}`,
         label: info.name,
         accountType: info.type,
-        amount: formatCurrency(info.total, "USD"),
+        amount: info.total,
+        formattedAmount: formatCurrency(info.total, "USD"),
         level: 3,
         parentId: typeId,
         section: "sec-assets",
@@ -1402,7 +1407,8 @@ function buildRows(
     rows.push({
       id: `${typeId}-total`,
       label: `Total ${typeName}`,
-      amount: formatCurrency(typeTotal, "USD"),
+      amount: typeTotal,
+      formattedAmount: formatCurrency(typeTotal, "USD"),
       isTotal: true,
       level: 2,
       parentId: typeId,
@@ -1428,7 +1434,8 @@ function buildRows(
   rows.push({
     id: "current-assets-total",
     label: "TOTAL CURRENT ASSETS",
-    amount: formatCurrency(currentAssetsTotal, "USD"),
+    amount: currentAssetsTotal,
+    formattedAmount: formatCurrency(currentAssetsTotal, "USD"),
     isTotal: true,
     level: 1,
     parentId: currentAssetsId,
@@ -1461,7 +1468,8 @@ function buildRows(
       isSubheader: true,
       level: 1,
       section: "sec-assets",
-      amount: formatCurrency(nonCurrentAssetsTotalForHeader, "USD"),
+      amount: nonCurrentAssetsTotalForHeader,
+      formattedAmount: formatCurrency(nonCurrentAssetsTotalForHeader, "USD"),
     });
 
     // Group non-current assets by type and add each group
@@ -1479,7 +1487,8 @@ function buildRows(
       rows.push({
         id: typeId,
         label: typeName,
-        amount: formatCurrency(typeTotal, "USD"),
+        amount: typeTotal,
+        formattedAmount: formatCurrency(typeTotal, "USD"),
         isSubheader: true,
         level: 2,
         parentId: nonCurrentAssetsId,
@@ -1533,7 +1542,8 @@ function buildRows(
         rows.push({
           id: `${typeId}-account-${accKey}`,
           label: info.name,
-          amount: formatCurrency(info.total, "USD"),
+          amount: info.total,
+          formattedAmount: formatCurrency(info.total, "USD"),
           level: 3,
           parentId: typeId,
           section: "sec-assets",
@@ -1544,7 +1554,8 @@ function buildRows(
       rows.push({
         id: `${typeId}-total`,
         label: `Total ${typeName}`,
-        amount: formatCurrency(typeTotal, "USD"),
+        amount: typeTotal,
+        formattedAmount: formatCurrency(typeTotal, "USD"),
         isTotal: true,
         level: 2,
         parentId: typeId,
@@ -1570,7 +1581,8 @@ function buildRows(
     rows.push({
       id: "non-current-assets-total",
       label: "TOTAL NON-CURRENT ASSETS",
-      amount: formatCurrency(nonCurrentAssetsTotal, "USD"),
+      amount: nonCurrentAssetsTotal,
+      formattedAmount: formatCurrency(nonCurrentAssetsTotal, "USD"),
       isTotal: true,
       level: 1,
       parentId: nonCurrentAssetsId,
@@ -1586,7 +1598,8 @@ function buildRows(
   rows.push({
     id: "assets-total",
     label: "TOTAL ASSETS",
-    amount: formatCurrency(assetsTotal, "USD"),
+    amount: assetsTotal,
+    formattedAmount: formatCurrency(assetsTotal, "USD"),
     isTotal: true,
     level: 0,
     section: "sec-assets",
@@ -1596,7 +1609,8 @@ function buildRows(
   rows.push({
     id: "standalone-total-assets",
     label: "TOTAL ASSETS",
-    amount: formatCurrency(assetsTotal, "USD"),
+    amount: assetsTotal,
+    formattedAmount: formatCurrency(assetsTotal, "USD"),
     isNetTotal: true,
     level: 0,
   });
@@ -1614,7 +1628,8 @@ function buildRows(
     isSubheader: true,
     level: 0,
     section: "sec-liabilities",
-    amount: formatCurrency(liabilitiesTotalForHeader, "USD"),
+    amount: liabilitiesTotalForHeader,
+    formattedAmount: formatCurrency(liabilitiesTotalForHeader, "USD"),
   });
 
   // Current Liabilities
@@ -1643,7 +1658,8 @@ function buildRows(
       isSubheader: true,
       level: 1,
       section: "sec-liabilities",
-      amount: formatCurrency(currentLiabilitiesTotalForHeader, "USD"),
+      amount: currentLiabilitiesTotalForHeader,
+      formattedAmount: formatCurrency(currentLiabilitiesTotalForHeader, "USD"),
     });
 
     // Group current liabilities by type and add each group
@@ -1661,7 +1677,8 @@ function buildRows(
       rows.push({
         id: typeId,
         label: typeName,
-        amount: formatCurrency(typeTotal, "USD"),
+        amount: typeTotal,
+        formattedAmount: formatCurrency(typeTotal, "USD"),
         isSubheader: true,
         level: 2,
         parentId: currentLiabilitiesId,
@@ -1715,7 +1732,8 @@ function buildRows(
         rows.push({
           id: `${typeId}-account-${accKey}`,
           label: info.name,
-          amount: formatCurrency(info.total, "USD"),
+          amount: info.total,
+          formattedAmount: formatCurrency(info.total, "USD"),
           level: 3,
           parentId: typeId,
           section: "sec-liabilities",
@@ -1726,7 +1744,8 @@ function buildRows(
       rows.push({
         id: `${typeId}-total`,
         label: `Total ${typeName}`,
-        amount: formatCurrency(typeTotal, "USD"),
+        amount: typeTotal,
+        formattedAmount: formatCurrency(typeTotal, "USD"),
         isTotal: true,
         level: 2,
         parentId: typeId,
@@ -1752,7 +1771,8 @@ function buildRows(
     rows.push({
       id: "current-liabilities-total",
       label: "TOTAL CURRENT LIABILITIES",
-      amount: formatCurrency(currentLiabilitiesTotal, "USD"),
+      amount: currentLiabilitiesTotal,
+      formattedAmount: formatCurrency(currentLiabilitiesTotal, "USD"),
       isTotal: true,
       level: 1,
       parentId: currentLiabilitiesId,
@@ -1783,7 +1803,11 @@ function buildRows(
       isSubheader: true,
       level: 1,
       section: "sec-liabilities",
-      amount: formatCurrency(nonCurrentLiabilitiesTotalForHeader, "USD"),
+      amount: nonCurrentLiabilitiesTotalForHeader,
+      formattedAmount: formatCurrency(
+        nonCurrentLiabilitiesTotalForHeader,
+        "USD"
+      ),
     });
 
     // Group non-current liabilities by type and add each group
@@ -1801,7 +1825,8 @@ function buildRows(
       rows.push({
         id: typeId,
         label: typeName,
-        amount: formatCurrency(typeTotal, "USD"),
+        amount: typeTotal,
+        formattedAmount: formatCurrency(typeTotal, "USD"),
         isSubheader: true,
         level: 2,
         parentId: nonCurrentLiabilitiesId,
@@ -1855,7 +1880,8 @@ function buildRows(
         rows.push({
           id: `${typeId}-account-${accKey}`,
           label: info.name,
-          amount: formatCurrency(info.total, "USD"),
+          amount: info.total,
+          formattedAmount: formatCurrency(info.total, "USD"),
           level: 3,
           parentId: typeId,
           section: "sec-liabilities",
@@ -1866,7 +1892,8 @@ function buildRows(
       rows.push({
         id: `${typeId}-total`,
         label: `Total ${typeName}`,
-        amount: formatCurrency(typeTotal, "USD"),
+        amount: typeTotal,
+        formattedAmount: formatCurrency(typeTotal, "USD"),
         isTotal: true,
         level: 2,
         parentId: typeId,
@@ -1892,7 +1919,8 @@ function buildRows(
     rows.push({
       id: "non-current-liabilities-total",
       label: "TOTAL NON-CURRENT LIABILITIES",
-      amount: formatCurrency(nonCurrentLiabilitiesTotal, "USD"),
+      amount: nonCurrentLiabilitiesTotal,
+      formattedAmount: formatCurrency(nonCurrentLiabilitiesTotal, "USD"),
       isTotal: true,
       level: 1,
       parentId: nonCurrentLiabilitiesId,
@@ -1908,7 +1936,8 @@ function buildRows(
   rows.push({
     id: "liabilities-total",
     label: "TOTAL LIABILITIES",
-    amount: formatCurrency(liabilitiesTotal, "USD"),
+    amount: liabilitiesTotal,
+    formattedAmount: formatCurrency(liabilitiesTotal, "USD"),
     isTotal: true,
     level: 0,
     section: "sec-liabilities",
@@ -1926,7 +1955,8 @@ function buildRows(
     isSubheader: true,
     level: 0,
     section: "sec-equity",
-    amount: formatCurrency(equityTotalForHeader, "USD"),
+    amount: equityTotalForHeader,
+    formattedAmount: formatCurrency(equityTotalForHeader, "USD"),
   });
 
   if (equity.length > 0) {
@@ -1943,7 +1973,8 @@ function buildRows(
       isSubheader: true,
       level: 1,
       section: "sec-equity",
-      amount: formatCurrency(equitySubTotalForHeader, "USD"),
+      amount: equitySubTotalForHeader,
+      formattedAmount: formatCurrency(equitySubTotalForHeader, "USD"),
     });
 
     // Group equity by type and add each group
@@ -1978,7 +2009,8 @@ function buildRows(
       rows.push({
         id: typeId,
         label: typeName,
-        amount: formatCurrency(typeTotal, "USD"),
+        amount: typeTotal,
+        formattedAmount: formatCurrency(typeTotal, "USD"),
         isSubheader: true,
         level: 2,
         parentId: equityId,
@@ -2032,7 +2064,8 @@ function buildRows(
         rows.push({
           id: `${typeId}-account-${accKey}`,
           label: info.name,
-          amount: formatCurrency(info.total, "USD"),
+          amount: info.total,
+          formattedAmount: formatCurrency(info.total, "USD"),
           level: 3,
           parentId: typeId,
           section: "sec-equity",
@@ -2043,7 +2076,8 @@ function buildRows(
       rows.push({
         id: `${typeId}-total`,
         label: `Total ${typeName}`,
-        amount: formatCurrency(typeTotal, "USD"),
+        amount: typeTotal,
+        formattedAmount: formatCurrency(typeTotal, "USD"),
         isTotal: true,
         level: 2,
         parentId: typeId,
@@ -2070,7 +2104,8 @@ function buildRows(
   rows.push({
     id: "equity-total",
     label: "TOTAL EQUITY",
-    amount: formatCurrency(equityTotal, "USD"),
+    amount: equityTotal,
+    formattedAmount: formatCurrency(equityTotal, "USD"),
     isTotal: true,
     level: 0,
     section: "sec-equity",
@@ -2081,7 +2116,8 @@ function buildRows(
   rows.push({
     id: "liabilities-and-equity-total",
     label: "TOTAL LIABILITIES AND EQUITY",
-    amount: formatCurrency(liabilitiesAndEquityTotal, "USD"),
+    amount: liabilitiesAndEquityTotal,
+    formattedAmount: formatCurrency(liabilitiesAndEquityTotal, "USD"),
     isNetTotal: true,
     level: 0,
   });
