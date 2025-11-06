@@ -488,6 +488,7 @@ export default function RevenueAnalysisBlockComponent({
       listDisplayDirection?: "top" | "bottom" | "all";
       groups?: GLAccountGroup[];
       dateRange?: { startMonth?: string; endMonth?: string };
+      chartFrequency?: "month" | "quarter" | "year";
     }
   >(() => {
     const availableMonths = getAvailableMonths();
@@ -550,6 +551,8 @@ export default function RevenueAnalysisBlockComponent({
             ? availableMonths[availableMonths.length - 1]?.value
             : ""),
       },
+      // Chart Frequency
+      chartFrequency: (block as any).chartConfig?.chartFrequency || "month",
     };
   });
 
@@ -667,6 +670,11 @@ export default function RevenueAnalysisBlockComponent({
             ? getAvailableMonths()[getAvailableMonths().length - 1]?.value
             : ""),
       },
+      // Chart Frequency
+      chartFrequency:
+        (block as any).chartConfig?.chartFrequency ||
+        prev.chartFrequency ||
+        "month",
     }));
   }, [block, contextFinancialData, financialData]);
 
@@ -809,6 +817,117 @@ export default function RevenueAnalysisBlockComponent({
     );
   }, [processedData?.currentPeriod, availablePeriodKeys]);
 
+  // Aggregate chart data by frequency (month/quarter/year)
+  const aggregateChartDataByFrequency = (
+    monthlyData: any[],
+    frequency: "month" | "quarter" | "year"
+  ): any[] => {
+    if (frequency === "month" || !monthlyData || monthlyData.length === 0) {
+      return monthlyData;
+    }
+
+    const monthNames = [
+      "january",
+      "february",
+      "march",
+      "april",
+      "may",
+      "june",
+      "july",
+      "august",
+      "september",
+      "october",
+      "november",
+      "december",
+    ];
+
+    // Group data by period based on frequency
+    const grouped = new Map<string, any[]>();
+
+    monthlyData.forEach((item) => {
+      if (!item.date) return;
+
+      const [month, year] = item.date.split("-");
+      const monthIndex = monthNames.indexOf(month.toLowerCase());
+      if (monthIndex === -1) return;
+
+      const yearNum = parseInt(year);
+      let periodKey: string;
+      let periodLabel: string;
+
+      if (frequency === "quarter") {
+        const quarter = Math.floor(monthIndex / 3) + 1;
+        periodKey = `Q${quarter}-${yearNum}`;
+        periodLabel = `Q${quarter} ${yearNum.toString().slice(-2)}`;
+      } else if (frequency === "year") {
+        periodKey = yearNum.toString();
+        periodLabel = yearNum.toString();
+      } else {
+        return monthlyData; // Should not happen
+      }
+
+      if (!grouped.has(periodKey)) {
+        grouped.set(periodKey, []);
+      }
+      grouped.get(periodKey)!.push(item);
+    });
+
+    // Aggregate values for each period
+    const aggregated: any[] = [];
+    const sortedKeys = Array.from(grouped.keys()).sort((a, b) => {
+      if (frequency === "quarter") {
+        const [qA, yA] = a.split("-");
+        const [qB, yB] = b.split("-");
+        const yearA = parseInt(yA);
+        const yearB = parseInt(yB);
+        if (yearA !== yearB) return yearA - yearB;
+        return parseInt(qA.substring(1)) - parseInt(qB.substring(1));
+      } else {
+        return parseInt(a) - parseInt(b);
+      }
+    });
+
+    sortedKeys.forEach((periodKey) => {
+      const items = grouped.get(periodKey)!;
+      if (items.length === 0) return;
+
+      // Get all data keys (excluding month, date)
+      const dataKeys = new Set<string>();
+      items.forEach((item) => {
+        Object.keys(item).forEach((key) => {
+          if (key !== "month" && key !== "date") {
+            dataKeys.add(key);
+          }
+        });
+      });
+
+      // Sum values for each data key
+      const aggregatedItem: any = {
+        month: items[0].month, // Use first item's month for reference, but will be replaced
+        date: periodKey,
+      };
+
+      // Determine period label
+      if (frequency === "quarter") {
+        const [quarter, year] = periodKey.split("-");
+        aggregatedItem.month = `Q${quarter.substring(1)} ${year.slice(-2)}`;
+      } else if (frequency === "year") {
+        aggregatedItem.month = periodKey;
+      }
+
+      dataKeys.forEach((key) => {
+        aggregatedItem[key] = items.reduce((sum, item) => {
+          const value = item[key];
+          return sum + (typeof value === "number" ? value : 0);
+        }, 0);
+      });
+
+      aggregated.push(aggregatedItem);
+    });
+
+    return aggregated;
+  };
+
   // Build chart data from groups when groups are configured (similar to GLAccountChartBlockComponent)
   const groupsChartData = useMemo(() => {
     const groups = previewData.groups || [];
@@ -859,7 +978,8 @@ export default function RevenueAnalysisBlockComponent({
       "december",
     ];
 
-    return calculatedData.map((item: any) => {
+    // Transform to monthly data format
+    const monthlyData = calculatedData.map((item: any) => {
       const [month, year] = item.period.split("-");
       const monthIndex = monthNames.indexOf(month.toLowerCase());
       const monthAbbr =
@@ -882,9 +1002,14 @@ export default function RevenueAnalysisBlockComponent({
 
       return result;
     });
+
+    // Apply frequency aggregation if needed
+    const frequency = previewData.chartFrequency || "month";
+    return aggregateChartDataByFrequency(monthlyData, frequency);
   }, [
     previewData.groups,
     previewData.dateRange,
+    previewData.chartFrequency,
     contextFinancialData,
     financialData,
     accountsData,
@@ -913,6 +1038,7 @@ export default function RevenueAnalysisBlockComponent({
         groupsToShow: groupsToSave,
         groupsConfig: groupsConfig,
         dateRange: previewData.dateRange || {},
+        chartFrequency: previewData.chartFrequency || "month",
       },
       listConfig: {
         ...((previewData as any).listConfig || {}),
@@ -995,6 +1121,7 @@ export default function RevenueAnalysisBlockComponent({
             ? availableMonths[availableMonths.length - 1]?.value
             : ""),
       },
+      chartFrequency: (block as any).chartConfig?.chartFrequency || "month",
     });
     setShowMetricsView(false);
     setSearchQuery("");
@@ -1509,6 +1636,31 @@ export default function RevenueAnalysisBlockComponent({
                               </SelectItem>
                             );
                           })}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Frequency</Label>
+                      <Select
+                        value={previewData.chartFrequency || "month"}
+                        onValueChange={(value) =>
+                          setPreviewData((prev) => ({
+                            ...prev,
+                            chartFrequency: value as
+                              | "month"
+                              | "quarter"
+                              | "year",
+                          }))
+                        }
+                      >
+                        <SelectTrigger className="h-9 text-sm">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-popover border border-border shadow-lg">
+                          <SelectItem value="month">Monthly</SelectItem>
+                          <SelectItem value="quarter">Quarterly</SelectItem>
+                          <SelectItem value="year">Yearly</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
