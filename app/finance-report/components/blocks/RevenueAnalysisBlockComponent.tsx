@@ -1513,60 +1513,6 @@ export default function RevenueAnalysisBlockComponent({
                       </Select>
                     </div>
 
-                    <div className="space-y-2">
-                      <Label>Chart View Mode</Label>
-                      <div className="flex gap-2">
-                        <Button
-                          variant={
-                            (previewData as any).chartViewMode === "revenue"
-                              ? "default"
-                              : "outline"
-                          }
-                          size="sm"
-                          onClick={() =>
-                            setPreviewData((prev) => ({
-                              ...prev,
-                              chartViewMode: "revenue",
-                            }))
-                          }
-                        >
-                          Revenue
-                        </Button>
-                        <Button
-                          variant={
-                            (previewData as any).chartViewMode === "expense"
-                              ? "default"
-                              : "outline"
-                          }
-                          size="sm"
-                          onClick={() =>
-                            setPreviewData((prev) => ({
-                              ...prev,
-                              chartViewMode: "expense",
-                            }))
-                          }
-                        >
-                          Expense
-                        </Button>
-                        <Button
-                          variant={
-                            (previewData as any).chartViewMode === "both"
-                              ? "default"
-                              : "outline"
-                          }
-                          size="sm"
-                          onClick={() =>
-                            setPreviewData((prev) => ({
-                              ...prev,
-                              chartViewMode: "both",
-                            }))
-                          }
-                        >
-                          Both
-                        </Button>
-                      </div>
-                    </div>
-
                     <div className="h-px bg-secondary" />
 
                     <div className="flex items-center justify-between">
@@ -1599,138 +1545,6 @@ export default function RevenueAnalysisBlockComponent({
                           }))
                         }
                       />
-                    </div>
-
-                    <div className="space-y-3">
-                      <Label>Primary Color</Label>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <button
-                            className="w-full h-9 rounded border border-border hover:border-muted-foreground transition-colors flex items-center justify-between px-3"
-                            style={{
-                              backgroundColor:
-                                previewData.chartPrimaryColor || "#10b981",
-                            }}
-                            onMouseDown={(e) => {
-                              e.stopPropagation();
-                              e.preventDefault();
-                            }}
-                          >
-                            <span className="text-sm text-foreground">
-                              {chartColors.find(
-                                (c) =>
-                                  c.color ===
-                                  (previewData.chartPrimaryColor || "#10b981")
-                              )?.label || "Green 500"}
-                            </span>
-                            <div
-                              className="w-4 h-4 rounded border border-border"
-                              style={{
-                                backgroundColor:
-                                  previewData.chartPrimaryColor || "#10b981",
-                              }}
-                            />
-                          </button>
-                        </PopoverTrigger>
-                        <PopoverContent
-                          className="w-48 p-3 bg-popover border border-border shadow-lg"
-                          side="right"
-                          align="start"
-                          sideOffset={10}
-                        >
-                          <div className="grid grid-cols-4 gap-1.5">
-                            {chartColors.map((color) => (
-                              <button
-                                key={color.value}
-                                onClick={() =>
-                                  setPreviewData((prev) => ({
-                                    ...prev,
-                                    chartPrimaryColor: color.value,
-                                  }))
-                                }
-                                onMouseDown={(e) => {
-                                  e.stopPropagation();
-                                  e.preventDefault();
-                                }}
-                                className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
-                                  (previewData.chartPrimaryColor ||
-                                    "#10b981") === color.value
-                                    ? "border-gray-900 ring-2 ring-blue-500"
-                                    : "border-border"
-                                }`}
-                                style={{ backgroundColor: color.color }}
-                                title={color.label}
-                              />
-                            ))}
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-
-                    <div className="space-y-3">
-                      <Label>Secondary Color</Label>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <button
-                            className="w-full h-9 rounded border border-border hover:border-muted-foreground transition-colors flex items-center justify-between px-3"
-                            style={{
-                              backgroundColor:
-                                previewData.chartSecondaryColor || "#e5e7eb",
-                            }}
-                            onMouseDown={(e) => {
-                              e.stopPropagation();
-                              e.preventDefault();
-                            }}
-                          >
-                            <span className="text-sm text-foreground">
-                              {chartColors.find(
-                                (c) =>
-                                  c.color ===
-                                  (previewData.chartSecondaryColor || "#e5e7eb")
-                              )?.label || "Gray 200"}
-                            </span>
-                            <div
-                              className="w-4 h-4 rounded border border-border"
-                              style={{
-                                backgroundColor:
-                                  previewData.chartSecondaryColor || "#e5e7eb",
-                              }}
-                            />
-                          </button>
-                        </PopoverTrigger>
-                        <PopoverContent
-                          className="w-48 p-3 bg-popover border border-border shadow-lg"
-                          side="right"
-                          align="start"
-                          sideOffset={10}
-                        >
-                          <div className="grid grid-cols-4 gap-1.5">
-                            {chartColors.map((color) => (
-                              <button
-                                key={color.value}
-                                onClick={() =>
-                                  setPreviewData((prev) => ({
-                                    ...prev,
-                                    chartSecondaryColor: color.value,
-                                  }))
-                                }
-                                onMouseDown={(e) => {
-                                  e.stopPropagation();
-                                  e.preventDefault();
-                                }}
-                                className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
-                                  (previewData.chartSecondaryColor ||
-                                    "#e5e7eb") === color.value
-                                    ? "border-gray-900 ring-2 ring-blue-500"
-                                    : "border-border"
-                                }`}
-                                style={{ backgroundColor: color.color }}
-                                title={color.label}
-                              />
-                            ))}
-                          </div>
-                        </PopoverContent>
-                      </Popover>
                     </div>
 
                     <div className="h-px bg-secondary" />
@@ -1809,11 +1623,11 @@ export default function RevenueAnalysisBlockComponent({
 
                     <div className="h-px bg-secondary" />
 
-                    {/* GL Account Groups */}
+                    {/* Variables */}
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <Label className="text-sm font-medium text-foreground">
-                          GL Account Groups
+                          Variables
                         </Label>
                         <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
                           {
@@ -1835,7 +1649,7 @@ export default function RevenueAnalysisBlockComponent({
                             }`}
                           >
                             {/* Group Header */}
-                            <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center justify-between">
                               <div className="flex items-center space-x-3">
                                 <Popover>
                                   <PopoverTrigger asChild>
@@ -1878,18 +1692,56 @@ export default function RevenueAnalysisBlockComponent({
                                     </div>
                                   </PopoverContent>
                                 </Popover>
-                                <div>
-                                  <div className="text-sm font-medium text-foreground">
-                                    {group.label}
-                                  </div>
-                                  <div className="text-xs text-muted-foreground capitalize">
-                                    {group.category
-                                      .replace(/([A-Z])/g, " $1")
-                                      .trim()}
-                                  </div>
+                                <div className="text-sm font-medium text-foreground">
+                                  {group.label}
                                 </div>
                               </div>
                               <div className="flex items-center space-x-2">
+                                {/* Chart Type Dropdown - moved to left of toggle */}
+                                {group.enabled &&
+                                  (() => {
+                                    const selectedOption =
+                                      chartTypeOptions.find(
+                                        (opt) => opt.value === group.chartType
+                                      );
+                                    const SelectedIcon = selectedOption?.icon;
+                                    return (
+                                      <Select
+                                        value={group.chartType}
+                                        onValueChange={(value) =>
+                                          updateGroup(group.id, {
+                                            chartType: value as
+                                              | "line"
+                                              | "bar"
+                                              | "area",
+                                          })
+                                        }
+                                      >
+                                        <SelectTrigger className="h-8 w-8 p-0 border-border flex items-center justify-center">
+                                          {SelectedIcon ? (
+                                            <SelectedIcon className="w-4 h-4" />
+                                          ) : (
+                                            <SelectValue />
+                                          )}
+                                        </SelectTrigger>
+                                        <SelectContent className="bg-white border border-border shadow-lg">
+                                          {chartTypeOptions.map((option) => {
+                                            const IconComponent = option.icon;
+                                            return (
+                                              <SelectItem
+                                                key={option.value}
+                                                value={option.value}
+                                              >
+                                                <div className="flex items-center justify-center">
+                                                  <IconComponent className="w-4 h-4" />
+                                                </div>
+                                              </SelectItem>
+                                            );
+                                          })}
+                                        </SelectContent>
+                                      </Select>
+                                    );
+                                  })()}
                                 {/* Toggle */}
                                 <button
                                   onClick={() =>
@@ -1922,48 +1774,6 @@ export default function RevenueAnalysisBlockComponent({
                                 </Button>
                               </div>
                             </div>
-
-                            {/* Chart Type Dropdown */}
-                            {group.enabled && (
-                              <div className="space-y-3">
-                                <div className="flex items-center space-x-3">
-                                  <Label className="text-xs text-muted-foreground uppercase tracking-wide w-16">
-                                    Chart Type
-                                  </Label>
-                                  <Select
-                                    value={group.chartType}
-                                    onValueChange={(value) =>
-                                      updateGroup(group.id, {
-                                        chartType: value as
-                                          | "line"
-                                          | "bar"
-                                          | "area",
-                                      })
-                                    }
-                                  >
-                                    <SelectTrigger className="h-8 w-28 text-sm border-border">
-                                      <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent className="bg-white border border-border shadow-lg">
-                                      {chartTypeOptions.map((option) => {
-                                        const IconComponent = option.icon;
-                                        return (
-                                          <SelectItem
-                                            key={option.value}
-                                            value={option.value}
-                                          >
-                                            <div className="flex items-center space-x-2">
-                                              <IconComponent className="w-3 h-3" />
-                                              <span>{option.label}</span>
-                                            </div>
-                                          </SelectItem>
-                                        );
-                                      })}
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                              </div>
-                            )}
                           </div>
                         ))}
                       </div>
@@ -1977,33 +1787,6 @@ export default function RevenueAnalysisBlockComponent({
                         <Plus className="w-4 h-4 mr-2" />
                         Add Metrics
                       </Button>
-                    </div>
-
-                    <div className="h-px bg-secondary" />
-
-                    <div className="space-y-2">
-                      <Label>Compare With</Label>
-                      <Select
-                        value={previewData.chartComparisonPeriodKey || "none"}
-                        onValueChange={(value) =>
-                          setPreviewData((prev) => ({
-                            ...prev,
-                            chartComparisonPeriodKey:
-                              value === "none" ? null : value,
-                          }))
-                        }
-                      >
-                        <SelectTrigger className="h-9 text-sm">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="bg-popover border border-border shadow-lg">
-                          {chartComparisonOptions.map((option) => (
-                            <SelectItem key={option.value} value={option.value}>
-                              {option.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
                     </div>
                   </TabsContent>
 
