@@ -14,6 +14,7 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
+  ComposedChart,
 } from "recharts";
 import {
   Select,
@@ -76,6 +77,12 @@ interface RevenueAnalysisSectionProps {
       primary?: string;
       secondary?: string;
     };
+    groups?: Array<{
+      id: string;
+      label: string;
+      color: string;
+      chartType?: "line" | "bar" | "area";
+    }>;
   };
 
   // List configuration
@@ -1183,17 +1190,25 @@ export default function RevenueAnalysisSection({
     windowSize,
   ]);
 
+  // Check if groups are provided (GL Account Groups mode)
+  const hasGroups =
+    providedChartConfig?.groups && providedChartConfig.groups.length > 0;
+
   // Merge chart config with defaults
+  // Use provided data if available (for groups), otherwise use processedChartData
+  const chartData = providedChartConfig?.data || processedChartData;
+
   const chartConfig = {
     title: providedChartConfig?.title || "Last 6 months vs Expense",
     type: providedChartConfig?.type || "bar",
-    data: processedChartData,
+    data: chartData,
     legend: providedChartConfig?.legend !== false,
     grid: providedChartConfig?.grid !== false,
     colors: {
       primary: providedChartConfig?.colors?.primary || "#10b981", // Green for revenue
       secondary: providedChartConfig?.colors?.secondary || "#e5e7eb", // Light gray for expense
     },
+    groups: providedChartConfig?.groups || [],
   };
 
   // Merge list config with defaults
@@ -1300,70 +1315,93 @@ export default function RevenueAnalysisSection({
                 {chartConfig.title}
               </h3>
 
-              {/* View Toggle */}
-              {chartConfig.data.some((d) => d.expense !== undefined) && (
-                <div className="flex items-center gap-2 bg-muted rounded-lg p-1">
-                  <button
-                    onClick={() => setChartView("revenue")}
-                    className={cn(
-                      "px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
-                      (chartViewMode || chartView) === "revenue"
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    Revenue
-                  </button>
-                  <button
-                    onClick={() => setChartView("expense")}
-                    className={cn(
-                      "px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
-                      (chartViewMode || chartView) === "expense"
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    Expense
-                  </button>
-                  <button
-                    onClick={() => setChartView("both")}
-                    className={cn(
-                      "px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
-                      (chartViewMode || chartView) === "both"
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    Both
-                  </button>
-                </div>
-              )}
+              {/* View Toggle - Only show for default revenue/expense view, not for groups */}
+              {!hasGroups &&
+                chartConfig.data.some((d) => d.expense !== undefined) && (
+                  <div className="flex items-center gap-2 bg-muted rounded-lg p-1">
+                    <button
+                      onClick={() => setChartView("revenue")}
+                      className={cn(
+                        "px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
+                        (chartViewMode || chartView) === "revenue"
+                          ? "bg-background text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      Revenue
+                    </button>
+                    <button
+                      onClick={() => setChartView("expense")}
+                      className={cn(
+                        "px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
+                        (chartViewMode || chartView) === "expense"
+                          ? "bg-background text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      Expense
+                    </button>
+                    <button
+                      onClick={() => setChartView("both")}
+                      className={cn(
+                        "px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
+                        (chartViewMode || chartView) === "both"
+                          ? "bg-background text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      Both
+                    </button>
+                  </div>
+                )}
             </div>
 
             {/* Legend */}
             {chartConfig.legend && (
               <div className="flex items-center justify-end gap-6 flex-wrap">
-                {(chartViewMode || chartView) !== "expense" && (
-                  <div className="flex items-center gap-2">
-                    <div
-                      className="w-3 h-3 rounded"
-                      style={{ backgroundColor: chartConfig.colors.primary }}
-                    />
-                    <span className="text-xs text-muted-foreground font-medium">
-                      Revenue
-                    </span>
-                  </div>
-                )}
-                {(chartViewMode || chartView) !== "revenue" && (
-                  <div className="flex items-center gap-2">
-                    <div
-                      className="w-3 h-3 rounded"
-                      style={{ backgroundColor: chartConfig.colors.secondary }}
-                    />
-                    <span className="text-xs text-muted-foreground font-medium">
-                      Expense
-                    </span>
-                  </div>
+                {hasGroups ? (
+                  // Render legend for groups
+                  chartConfig.groups.map((group) => (
+                    <div key={group.id} className="flex items-center gap-2">
+                      <div
+                        className="w-3 h-3 rounded"
+                        style={{ backgroundColor: group.color }}
+                      />
+                      <span className="text-xs text-muted-foreground font-medium">
+                        {group.label}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  // Render legend for revenue/expense (default)
+                  <>
+                    {(chartViewMode || chartView) !== "expense" && (
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="w-3 h-3 rounded"
+                          style={{
+                            backgroundColor: chartConfig.colors.primary,
+                          }}
+                        />
+                        <span className="text-xs text-muted-foreground font-medium">
+                          Revenue
+                        </span>
+                      </div>
+                    )}
+                    {(chartViewMode || chartView) !== "revenue" && (
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="w-3 h-3 rounded"
+                          style={{
+                            backgroundColor: chartConfig.colors.secondary,
+                          }}
+                        />
+                        <span className="text-xs text-muted-foreground font-medium">
+                          Expense
+                        </span>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             )}
@@ -1371,7 +1409,182 @@ export default function RevenueAnalysisSection({
             {/* Chart */}
             <div className="bg-white dark:bg-gray-900 rounded-lg border border-border p-4">
               <ResponsiveContainer width="100%" height={300}>
-                {chartConfig.type === "line" ? (
+                {hasGroups ? (
+                  // Render chart with groups (similar to GLAccountChartSection)
+                  (() => {
+                    // Determine chart type - use first group's chartType or fallback to config type
+                    const primaryChartType =
+                      chartConfig.groups[0]?.chartType ||
+                      chartConfig.type ||
+                      "line";
+                    const useComposedChart = chartConfig.groups.some(
+                      (g) => g.chartType !== primaryChartType
+                    );
+
+                    if (useComposedChart) {
+                      // Use ComposedChart when groups have mixed chart types
+                      return (
+                        <ComposedChart data={chartConfig.data}>
+                          {chartConfig.grid && (
+                            <CartesianGrid
+                              strokeDasharray="3 3"
+                              stroke="#e5e7eb"
+                            />
+                          )}
+                          <XAxis
+                            dataKey="month"
+                            tick={{ fontSize: 12, fill: "#6b7280" }}
+                            stroke="#9ca3af"
+                          />
+                          <YAxis
+                            tickFormatter={formatYAxisCurrency}
+                            tick={{ fontSize: 12, fill: "#6b7280" }}
+                            stroke="#9ca3af"
+                          />
+                          <Tooltip content={<CustomTooltip />} />
+                          {chartConfig.groups.map((group) => {
+                            const groupType = group.chartType || "line";
+                            if (groupType === "line") {
+                              return (
+                                <Line
+                                  key={group.id}
+                                  type="monotone"
+                                  dataKey={group.id}
+                                  name={group.label}
+                                  stroke={group.color}
+                                  strokeWidth={2}
+                                  dot={{ fill: group.color, r: 4 }}
+                                  activeDot={{ r: 6 }}
+                                />
+                              );
+                            } else if (groupType === "area") {
+                              return (
+                                <Area
+                                  key={group.id}
+                                  type="monotone"
+                                  dataKey={group.id}
+                                  name={group.label}
+                                  fill={group.color}
+                                  stroke={group.color}
+                                  fillOpacity={0.6}
+                                />
+                              );
+                            } else {
+                              return (
+                                <Bar
+                                  key={group.id}
+                                  dataKey={group.id}
+                                  name={group.label}
+                                  fill={group.color}
+                                  radius={[4, 4, 0, 0]}
+                                />
+                              );
+                            }
+                          })}
+                        </ComposedChart>
+                      );
+                    } else if (primaryChartType === "line") {
+                      return (
+                        <LineChart data={chartConfig.data}>
+                          {chartConfig.grid && (
+                            <CartesianGrid
+                              strokeDasharray="3 3"
+                              stroke="#e5e7eb"
+                            />
+                          )}
+                          <XAxis
+                            dataKey="month"
+                            tick={{ fontSize: 12, fill: "#6b7280" }}
+                            stroke="#9ca3af"
+                          />
+                          <YAxis
+                            tickFormatter={formatYAxisCurrency}
+                            tick={{ fontSize: 12, fill: "#6b7280" }}
+                            stroke="#9ca3af"
+                          />
+                          <Tooltip content={<CustomTooltip />} />
+                          {chartConfig.groups.map((group) => (
+                            <Line
+                              key={group.id}
+                              type="monotone"
+                              dataKey={group.id}
+                              name={group.label}
+                              stroke={group.color}
+                              strokeWidth={2}
+                              dot={{ fill: group.color, r: 4 }}
+                              activeDot={{ r: 6 }}
+                            />
+                          ))}
+                        </LineChart>
+                      );
+                    } else if (primaryChartType === "area") {
+                      return (
+                        <AreaChart data={chartConfig.data}>
+                          {chartConfig.grid && (
+                            <CartesianGrid
+                              strokeDasharray="3 3"
+                              stroke="#e5e7eb"
+                            />
+                          )}
+                          <XAxis
+                            dataKey="month"
+                            tick={{ fontSize: 12, fill: "#6b7280" }}
+                            stroke="#9ca3af"
+                          />
+                          <YAxis
+                            tickFormatter={formatYAxisCurrency}
+                            tick={{ fontSize: 12, fill: "#6b7280" }}
+                            stroke="#9ca3af"
+                          />
+                          <Tooltip content={<CustomTooltip />} />
+                          {chartConfig.groups.map((group) => (
+                            <Area
+                              key={group.id}
+                              type="monotone"
+                              dataKey={group.id}
+                              name={group.label}
+                              fill={group.color}
+                              stroke={group.color}
+                              fillOpacity={0.6}
+                            />
+                          ))}
+                        </AreaChart>
+                      );
+                    } else {
+                      return (
+                        <BarChart data={chartConfig.data}>
+                          {chartConfig.grid && (
+                            <CartesianGrid
+                              strokeDasharray="3 3"
+                              stroke="#e5e7eb"
+                            />
+                          )}
+                          <XAxis
+                            dataKey="month"
+                            tick={{ fontSize: 12, fill: "#6b7280" }}
+                            stroke="#9ca3af"
+                          />
+                          <YAxis
+                            tickFormatter={formatYAxisCurrency}
+                            tick={{ fontSize: 12, fill: "#6b7280" }}
+                            stroke="#9ca3af"
+                          />
+                          <Tooltip content={<CustomTooltip />} />
+                          {chartConfig.groups.map((group) => (
+                            <Bar
+                              key={group.id}
+                              dataKey={group.id}
+                              name={group.label}
+                              fill={group.color}
+                              radius={[4, 4, 0, 0]}
+                            />
+                          ))}
+                        </BarChart>
+                      );
+                    }
+                  })()
+                ) : // Render default revenue/expense chart
+                chartConfig.type === "line" ? (
                   <LineChart data={chartConfig.data}>
                     {chartConfig.grid && (
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />

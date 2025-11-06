@@ -50,7 +50,10 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Permissions } from "../../types/permissions";
 import { RevenueAnalysisBlock as RevenueAnalysisBlockType } from "@/app/components/blocks/types/blocks";
-import { sectionMap } from "@/app/components/blocks/utils/glAccountCalculations";
+import {
+  sectionMap,
+  calculateChartData,
+} from "@/app/components/blocks/utils/glAccountCalculations";
 import { getParentAccountOptions } from "../../utils/glAccountDataExtraction";
 
 interface RevenueAnalysisBlockComponentProps {
@@ -131,8 +134,11 @@ export default function RevenueAnalysisBlockComponent({
   isDropTarget,
   loggedIn = true,
 }: RevenueAnalysisBlockComponentProps) {
-  const { financialData: contextFinancialData, loadingFinancialData } =
-    useFinanceData();
+  const {
+    financialData: contextFinancialData,
+    accountsData,
+    loadingFinancialData,
+  } = useFinanceData();
   const canEdit = permissions?.canEdit;
 
   // Use external sidebar state if provided, otherwise use local state
@@ -803,23 +809,109 @@ export default function RevenueAnalysisBlockComponent({
     );
   }, [processedData?.currentPeriod, availablePeriodKeys]);
 
+  // Build chart data from groups when groups are configured (similar to GLAccountChartBlockComponent)
+  const groupsChartData = useMemo(() => {
+    const groups = previewData.groups || [];
+    const enabledGroups = groups.filter((g) => g.enabled);
+
+    // Only calculate if we have enabled groups
+    if (enabledGroups.length === 0) return null;
+
+    const dataSource = contextFinancialData || financialData;
+    if (!dataSource || typeof dataSource !== "object") return null;
+
+    // Get date range
+    const availableMonths = getAvailableMonths();
+    const startMonth =
+      previewData.dateRange?.startMonth ||
+      (availableMonths.length > 0 ? availableMonths[0]?.value : "");
+    const endMonth =
+      previewData.dateRange?.endMonth ||
+      (availableMonths.length > 0
+        ? availableMonths[availableMonths.length - 1]?.value
+        : "");
+
+    if (!startMonth || !endMonth) return null;
+
+    // Calculate chart data using calculateChartData
+    const calculatedData = calculateChartData(
+      dataSource,
+      enabledGroups.map((g) => g.id),
+      { startMonth, endMonth },
+      accountsData || undefined
+    );
+
+    // Transform calculated data to format expected by RevenueAnalysisSection
+    // The calculated data has structure: [{ period: "january-2024", revenue: 1000, cogs: 500, ... }, ...]
+    // We need to transform it to: [{ month: "Jan 24", revenue: 1000, expense: 500, ... }, ...]
+    const monthNames = [
+      "january",
+      "february",
+      "march",
+      "april",
+      "may",
+      "june",
+      "july",
+      "august",
+      "september",
+      "october",
+      "november",
+      "december",
+    ];
+
+    return calculatedData.map((item: any) => {
+      const [month, year] = item.period.split("-");
+      const monthIndex = monthNames.indexOf(month.toLowerCase());
+      const monthAbbr =
+        monthIndex >= 0
+          ? monthNames[monthIndex].charAt(0).toUpperCase() +
+            monthNames[monthIndex].slice(1, 3)
+          : month.slice(0, 3);
+      const yearShort = year.toString().slice(-2);
+
+      // Build result object with all group values
+      const result: any = {
+        month: `${monthAbbr} ${yearShort}`,
+        date: item.period,
+      };
+
+      // Add each group's value to the result
+      enabledGroups.forEach((group) => {
+        result[group.id] = item[group.id] || 0;
+      });
+
+      return result;
+    });
+  }, [
+    previewData.groups,
+    previewData.dateRange,
+    contextFinancialData,
+    financialData,
+    accountsData,
+  ]);
+
   const handleSave = () => {
+    // Only save groups that exist in previewData
+    const groupsToSave =
+      (previewData.groups || []).length > 0
+        ? (previewData.groups || []).map((g) => g.id)
+        : [];
+    const groupsConfig = (previewData.groups || []).reduce((acc, group) => {
+      acc[group.id] = {
+        chartType: group.chartType,
+        color: group.color,
+        category: group.category,
+        enabled: group.enabled,
+      };
+      return acc;
+    }, {} as Record<string, { chartType: "line" | "bar" | "area"; color: string; category: string; enabled: boolean }>);
+
     const updatedBlock = {
       ...previewData,
       chartConfig: {
         ...((previewData as any).chartConfig || {}),
-        groupsToShow: (previewData.groups || [])
-          .filter((g) => g.enabled)
-          .map((g) => g.id),
-        groupsConfig: (previewData.groups || []).reduce((acc, g) => {
-          acc[g.id] = {
-            chartType: g.chartType,
-            color: g.color,
-            category: g.category,
-            enabled: g.enabled,
-          };
-          return acc;
-        }, {} as Record<string, any>),
+        groupsToShow: groupsToSave,
+        groupsConfig: groupsConfig,
         dateRange: previewData.dateRange || {},
       },
       listConfig: {
@@ -1074,7 +1166,13 @@ export default function RevenueAnalysisBlockComponent({
                                 key={groupDef.id}
                                 onClick={() => {
                                   if (isAlreadyAdded) {
-                                    removeGroup(groupDef.id);
+                                    // Find the group in previewData and remove it
+                                    const groupToRemove = (
+                                      previewData.groups || []
+                                    ).find((g) => g.id === groupDef.id);
+                                    if (groupToRemove) {
+                                      removeGroup(groupToRemove.id);
+                                    }
                                   } else {
                                     addGroup(groupDef.id, "incomeStatement");
                                   }
@@ -1093,7 +1191,7 @@ export default function RevenueAnalysisBlockComponent({
                                 <div className="flex items-center justify-between">
                                   <span>{groupDef.label}</span>
                                   {isAlreadyAdded && (
-                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800" />
+                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:text-blue-300" />
                                   )}
                                 </div>
                               </button>
@@ -1154,7 +1252,13 @@ export default function RevenueAnalysisBlockComponent({
                                 key={groupDef.id}
                                 onClick={() => {
                                   if (isAlreadyAdded) {
-                                    removeGroup(groupDef.id);
+                                    // Find the group in previewData and remove it
+                                    const groupToRemove = (
+                                      previewData.groups || []
+                                    ).find((g) => g.id === groupDef.id);
+                                    if (groupToRemove) {
+                                      removeGroup(groupToRemove.id);
+                                    }
                                   } else {
                                     addGroup(groupDef.id, "balanceSheet");
                                   }
@@ -1173,7 +1277,7 @@ export default function RevenueAnalysisBlockComponent({
                                 <div className="flex items-center justify-between">
                                   <span>{groupDef.label}</span>
                                   {isAlreadyAdded && (
-                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800" />
+                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:text-blue-300" />
                                   )}
                                 </div>
                               </button>
@@ -1234,7 +1338,13 @@ export default function RevenueAnalysisBlockComponent({
                                 key={groupDef.id}
                                 onClick={() => {
                                   if (isAlreadyAdded) {
-                                    removeGroup(groupDef.id);
+                                    // Find the group in previewData and remove it
+                                    const groupToRemove = (
+                                      previewData.groups || []
+                                    ).find((g) => g.id === groupDef.id);
+                                    if (groupToRemove) {
+                                      removeGroup(groupToRemove.id);
+                                    }
                                   } else {
                                     addGroup(groupDef.id, "chartOfAccounts");
                                   }
@@ -1253,7 +1363,7 @@ export default function RevenueAnalysisBlockComponent({
                                 <div className="flex items-center justify-between">
                                   <span>{groupDef.label}</span>
                                   {isAlreadyAdded && (
-                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800" />
+                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:text-blue-300" />
                                   )}
                                 </div>
                               </button>
@@ -1695,6 +1805,178 @@ export default function RevenueAnalysisBlockComponent({
                           </Select>
                         </div>
                       </div>
+                    </div>
+
+                    <div className="h-px bg-secondary" />
+
+                    {/* GL Account Groups */}
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-sm font-medium text-foreground">
+                          GL Account Groups
+                        </Label>
+                        <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
+                          {
+                            (previewData.groups || []).filter((g) => g.enabled)
+                              .length
+                          }{" "}
+                          selected
+                        </span>
+                      </div>
+
+                      <div className="space-y-4">
+                        {(previewData.groups || []).map((group) => (
+                          <div
+                            key={group.id}
+                            className={`p-4 border rounded-lg transition-all ${
+                              group.enabled
+                                ? "border-blue-200 dark:border-blue-800 bg-card"
+                                : "border-muted bg-muted/30"
+                            }`}
+                          >
+                            {/* Group Header */}
+                            <div className="flex items-center justify-between mb-4">
+                              <div className="flex items-center space-x-3">
+                                <Popover>
+                                  <PopoverTrigger asChild>
+                                    <button
+                                      className="w-6 h-6 rounded border border-border hover:border-gray-400 transition-colors"
+                                      style={{
+                                        backgroundColor: group.enabled
+                                          ? group.color
+                                          : "#e5e7eb",
+                                      }}
+                                      disabled={!group.enabled}
+                                    />
+                                  </PopoverTrigger>
+                                  <PopoverContent
+                                    className="w-40 p-3 bg-card border border-border shadow-lg"
+                                    side="right"
+                                    align="start"
+                                    sideOffset={10}
+                                  >
+                                    <div className="grid grid-cols-4 gap-1.5">
+                                      {chartColors.map((color) => (
+                                        <button
+                                          key={color.value}
+                                          onClick={() =>
+                                            updateGroup(group.id, {
+                                              color: color.value,
+                                            })
+                                          }
+                                          className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
+                                            group.color === color.value
+                                              ? "border-gray-900 ring-2 ring-blue-500"
+                                              : "border-border"
+                                          }`}
+                                          style={{
+                                            backgroundColor: color.color,
+                                          }}
+                                          title={color.label}
+                                        />
+                                      ))}
+                                    </div>
+                                  </PopoverContent>
+                                </Popover>
+                                <div>
+                                  <div className="text-sm font-medium text-foreground">
+                                    {group.label}
+                                  </div>
+                                  <div className="text-xs text-muted-foreground capitalize">
+                                    {group.category
+                                      .replace(/([A-Z])/g, " $1")
+                                      .trim()}
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                {/* Toggle */}
+                                <button
+                                  onClick={() =>
+                                    updateGroup(group.id, {
+                                      enabled: !group.enabled,
+                                    })
+                                  }
+                                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
+                                    group.enabled
+                                      ? "bg-blue-50 dark:bg-blue-900/200"
+                                      : "bg-gray-400"
+                                  }`}
+                                >
+                                  <span
+                                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                      group.enabled
+                                        ? "translate-x-6"
+                                        : "translate-x-1"
+                                    }`}
+                                  />
+                                </button>
+                                {/* Remove button */}
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => removeGroup(group.id)}
+                                  className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
+                                >
+                                  <X className="w-3 h-3" />
+                                </Button>
+                              </div>
+                            </div>
+
+                            {/* Chart Type Dropdown */}
+                            {group.enabled && (
+                              <div className="space-y-3">
+                                <div className="flex items-center space-x-3">
+                                  <Label className="text-xs text-muted-foreground uppercase tracking-wide w-16">
+                                    Chart Type
+                                  </Label>
+                                  <Select
+                                    value={group.chartType}
+                                    onValueChange={(value) =>
+                                      updateGroup(group.id, {
+                                        chartType: value as
+                                          | "line"
+                                          | "bar"
+                                          | "area",
+                                      })
+                                    }
+                                  >
+                                    <SelectTrigger className="h-8 w-28 text-sm border-border">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent className="bg-white border border-border shadow-lg">
+                                      {chartTypeOptions.map((option) => {
+                                        const IconComponent = option.icon;
+                                        return (
+                                          <SelectItem
+                                            key={option.value}
+                                            value={option.value}
+                                          >
+                                            <div className="flex items-center space-x-2">
+                                              <IconComponent className="w-3 h-3" />
+                                              <span>{option.label}</span>
+                                            </div>
+                                          </SelectItem>
+                                        );
+                                      })}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Add Metrics Button */}
+                      <Button
+                        variant="outline"
+                        className="w-full border-dashed border-border hover:border-blue-500 hover:bg-blue-50 dark:bg-blue-900/20 text-muted-foreground hover:text-blue-600 dark:text-blue-400"
+                        onClick={() => setShowMetricsView(true)}
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Metrics
+                      </Button>
                     </div>
 
                     <div className="h-px bg-secondary" />
@@ -2310,6 +2592,16 @@ export default function RevenueAnalysisBlockComponent({
               primary: previewData.chartPrimaryColor || "#10b981",
               secondary: previewData.chartSecondaryColor || "#e5e7eb",
             },
+            // Pass groups data when groups are configured
+            data: groupsChartData || undefined,
+            groups: (previewData.groups || [])
+              .filter((g) => g.enabled)
+              .map((g) => ({
+                id: g.id,
+                label: g.label,
+                color: g.color,
+                chartType: g.chartType,
+              })),
           }}
           listConfig={{
             title: previewData.listTitle,
