@@ -15,6 +15,7 @@ import { Result } from "postcss";
 import NetSuiteExpirationBar from "@/components/netsuite-expiration-bar";
 import TokenRefreshDebugger from "@/app/components/TokenRefreshDebugger";
 import NetSuiteErrorModal from "@/app/components/DuplicateInstanceModal";
+import NetSuiteSetupModal from "@/components/NetSuiteSetupModal";
 
 export default function SettingsPage() {
   const [userId, setUserId] = useState("");
@@ -24,6 +25,7 @@ export default function SettingsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showErrorModal, setShowErrorModal] = useState(false);
   const [errorType, setErrorType] = useState<string>("");
+  const [showSetupModal, setShowSetupModal] = useState(false);
 
   const searchParams = useSearchParams();
 
@@ -41,6 +43,10 @@ export default function SettingsPage() {
     },
     onError: (error: string) => {
       console.error("Error in auto-sync data fetch:", error);
+      // Check if error is a 403 error (REST Web Services not enabled)
+      if (error && error.includes("REST Web Services not enabled")) {
+        setShowSetupModal(true);
+      }
     },
   });
 
@@ -115,7 +121,7 @@ export default function SettingsPage() {
   // Handle URL parameters for NetSuite errors
   useEffect(() => {
     const error = searchParams.get("error");
-    
+
     if (error) {
       // List of critical errors that should show the modal
       const criticalErrors = [
@@ -124,7 +130,7 @@ export default function SettingsPage() {
         "session_expired",
         "invalid_session",
         "token_exchange_failed",
-        "token_storage_failed"
+        "token_storage_failed",
       ];
 
       if (criticalErrors.includes(error)) {
@@ -245,6 +251,11 @@ export default function SettingsPage() {
         isOpen={showErrorModal}
         onClose={() => setShowErrorModal(false)}
         errorType={errorType}
+      />
+      <NetSuiteSetupModal
+        isOpen={showSetupModal}
+        onClose={() => setShowSetupModal(false)}
+        mode="error"
       />
       <main className="flex-1 overflow-auto">
         {isLoading ? (

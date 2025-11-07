@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/tooltip";
 import { LoadingScreen } from "@/components/ui/loading";
 import { useNetSuiteInstance } from "../context/NetSuiteInstanceContext";
+import NetSuiteSetupModal from "@/components/NetSuiteSetupModal";
 
 // Helper for relative time
 function getRelativeTime(dateString: string) {
@@ -61,6 +62,7 @@ export default function PostOnboardingPage() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [instanceToDelete, setInstanceToDelete] = useState<any>(null);
   const [deleting, setDeleting] = useState(false);
+  const [showSetupModal, setShowSetupModal] = useState(false);
   const router = useRouter();
   const {
     instances,
@@ -128,7 +130,6 @@ export default function PostOnboardingPage() {
     const storedRedirect = localStorage.getItem("redirectAfterLogin");
 
     if (storedRedirect) {
-   
       // Clear the stored redirect path since we're handling it now
       localStorage.removeItem("redirectAfterLogin");
 
@@ -142,6 +143,11 @@ export default function PostOnboardingPage() {
   };
 
   const handleCreateInstance = async () => {
+    // Show setup modal first
+    setShowSetupModal(true);
+  };
+
+  const handleContinueAfterSetup = () => {
     setCreating(true);
     // Redirect to NetSuite authorization with return URL
     const params = new URLSearchParams({
@@ -169,7 +175,6 @@ export default function PostOnboardingPage() {
     const storedRedirect = localStorage.getItem("redirectAfterLogin");
 
     if (storedRedirect) {
-     
       // Clear the stored redirect path since we're handling it now
       localStorage.removeItem("redirectAfterLogin");
 
@@ -618,6 +623,13 @@ export default function PostOnboardingPage() {
           </div>
         </div>
       </footer>
+      {/* NetSuite Setup Modal */}
+      <NetSuiteSetupModal
+        isOpen={showSetupModal}
+        onClose={() => setShowSetupModal(false)}
+        mode="pre-connection"
+        onContinue={handleContinueAfterSetup}
+      />
       {/* Delete Confirmation Modal */}
       <Dialog open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
         <DialogContent className="bg-card">

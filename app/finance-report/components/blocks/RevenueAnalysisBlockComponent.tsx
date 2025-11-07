@@ -50,7 +50,10 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Permissions } from "../../types/permissions";
 import { RevenueAnalysisBlock as RevenueAnalysisBlockType } from "@/app/components/blocks/types/blocks";
-import { sectionMap } from "@/app/components/blocks/utils/glAccountCalculations";
+import {
+  sectionMap,
+  calculateChartData,
+} from "@/app/components/blocks/utils/glAccountCalculations";
 import { getParentAccountOptions } from "../../utils/glAccountDataExtraction";
 
 interface RevenueAnalysisBlockComponentProps {
@@ -131,8 +134,11 @@ export default function RevenueAnalysisBlockComponent({
   isDropTarget,
   loggedIn = true,
 }: RevenueAnalysisBlockComponentProps) {
-  const { financialData: contextFinancialData, loadingFinancialData } =
-    useFinanceData();
+  const {
+    financialData: contextFinancialData,
+    accountsData,
+    loadingFinancialData,
+  } = useFinanceData();
   const canEdit = permissions?.canEdit;
 
   // Use external sidebar state if provided, otherwise use local state
@@ -482,6 +488,7 @@ export default function RevenueAnalysisBlockComponent({
       listDisplayDirection?: "top" | "bottom" | "all";
       groups?: GLAccountGroup[];
       dateRange?: { startMonth?: string; endMonth?: string };
+      chartFrequency?: "month" | "quarter" | "year";
     }
   >(() => {
     const availableMonths = getAvailableMonths();
@@ -544,6 +551,8 @@ export default function RevenueAnalysisBlockComponent({
             ? availableMonths[availableMonths.length - 1]?.value
             : ""),
       },
+      // Chart Frequency
+      chartFrequency: (block as any).chartConfig?.chartFrequency || "month",
     };
   });
 
@@ -661,6 +670,11 @@ export default function RevenueAnalysisBlockComponent({
             ? getAvailableMonths()[getAvailableMonths().length - 1]?.value
             : ""),
       },
+      // Chart Frequency
+      chartFrequency:
+        (block as any).chartConfig?.chartFrequency ||
+        prev.chartFrequency ||
+        "month",
     }));
   }, [block, contextFinancialData, financialData]);
 
@@ -803,24 +817,228 @@ export default function RevenueAnalysisBlockComponent({
     );
   }, [processedData?.currentPeriod, availablePeriodKeys]);
 
+  // Aggregate chart data by frequency (month/quarter/year)
+  const aggregateChartDataByFrequency = (
+    monthlyData: any[],
+    frequency: "month" | "quarter" | "year"
+  ): any[] => {
+    if (frequency === "month" || !monthlyData || monthlyData.length === 0) {
+      return monthlyData;
+    }
+
+    const monthNames = [
+      "january",
+      "february",
+      "march",
+      "april",
+      "may",
+      "june",
+      "july",
+      "august",
+      "september",
+      "october",
+      "november",
+      "december",
+    ];
+
+    // Group data by period based on frequency
+    const grouped = new Map<string, any[]>();
+
+    monthlyData.forEach((item) => {
+      if (!item.date) return;
+
+      const [month, year] = item.date.split("-");
+      const monthIndex = monthNames.indexOf(month.toLowerCase());
+      if (monthIndex === -1) return;
+
+      const yearNum = parseInt(year);
+      let periodKey: string;
+      let periodLabel: string;
+
+      if (frequency === "quarter") {
+        const quarter = Math.floor(monthIndex / 3) + 1;
+        periodKey = `Q${quarter}-${yearNum}`;
+        periodLabel = `Q${quarter} ${yearNum.toString().slice(-2)}`;
+      } else if (frequency === "year") {
+        periodKey = yearNum.toString();
+        periodLabel = yearNum.toString();
+      } else {
+        return monthlyData; // Should not happen
+      }
+
+      if (!grouped.has(periodKey)) {
+        grouped.set(periodKey, []);
+      }
+      grouped.get(periodKey)!.push(item);
+    });
+
+    // Aggregate values for each period
+    const aggregated: any[] = [];
+    const sortedKeys = Array.from(grouped.keys()).sort((a, b) => {
+      if (frequency === "quarter") {
+        const [qA, yA] = a.split("-");
+        const [qB, yB] = b.split("-");
+        const yearA = parseInt(yA);
+        const yearB = parseInt(yB);
+        if (yearA !== yearB) return yearA - yearB;
+        return parseInt(qA.substring(1)) - parseInt(qB.substring(1));
+      } else {
+        return parseInt(a) - parseInt(b);
+      }
+    });
+
+    sortedKeys.forEach((periodKey) => {
+      const items = grouped.get(periodKey)!;
+      if (items.length === 0) return;
+
+      // Get all data keys (excluding month, date)
+      const dataKeys = new Set<string>();
+      items.forEach((item) => {
+        Object.keys(item).forEach((key) => {
+          if (key !== "month" && key !== "date") {
+            dataKeys.add(key);
+          }
+        });
+      });
+
+      // Sum values for each data key
+      const aggregatedItem: any = {
+        month: items[0].month, // Use first item's month for reference, but will be replaced
+        date: periodKey,
+      };
+
+      // Determine period label
+      if (frequency === "quarter") {
+        const [quarter, year] = periodKey.split("-");
+        aggregatedItem.month = `Q${quarter.substring(1)} ${year.slice(-2)}`;
+      } else if (frequency === "year") {
+        aggregatedItem.month = periodKey;
+      }
+
+      dataKeys.forEach((key) => {
+        aggregatedItem[key] = items.reduce((sum, item) => {
+          const value = item[key];
+          return sum + (typeof value === "number" ? value : 0);
+        }, 0);
+      });
+
+      aggregated.push(aggregatedItem);
+    });
+
+    return aggregated;
+  };
+
+  // Build chart data from groups when groups are configured (similar to GLAccountChartBlockComponent)
+  const groupsChartData = useMemo(() => {
+    const groups = previewData.groups || [];
+    const enabledGroups = groups.filter((g) => g.enabled);
+
+    // Only calculate if we have enabled groups
+    if (enabledGroups.length === 0) return null;
+
+    const dataSource = contextFinancialData || financialData;
+    if (!dataSource || typeof dataSource !== "object") return null;
+
+    // Get date range
+    const availableMonths = getAvailableMonths();
+    const startMonth =
+      previewData.dateRange?.startMonth ||
+      (availableMonths.length > 0 ? availableMonths[0]?.value : "");
+    const endMonth =
+      previewData.dateRange?.endMonth ||
+      (availableMonths.length > 0
+        ? availableMonths[availableMonths.length - 1]?.value
+        : "");
+
+    if (!startMonth || !endMonth) return null;
+
+    // Calculate chart data using calculateChartData
+    const calculatedData = calculateChartData(
+      dataSource,
+      enabledGroups.map((g) => g.id),
+      { startMonth, endMonth },
+      accountsData || undefined
+    );
+
+    // Transform calculated data to format expected by RevenueAnalysisSection
+    // The calculated data has structure: [{ period: "january-2024", revenue: 1000, cogs: 500, ... }, ...]
+    // We need to transform it to: [{ month: "Jan 24", revenue: 1000, expense: 500, ... }, ...]
+    const monthNames = [
+      "january",
+      "february",
+      "march",
+      "april",
+      "may",
+      "june",
+      "july",
+      "august",
+      "september",
+      "october",
+      "november",
+      "december",
+    ];
+
+    // Transform to monthly data format
+    const monthlyData = calculatedData.map((item: any) => {
+      const [month, year] = item.period.split("-");
+      const monthIndex = monthNames.indexOf(month.toLowerCase());
+      const monthAbbr =
+        monthIndex >= 0
+          ? monthNames[monthIndex].charAt(0).toUpperCase() +
+            monthNames[monthIndex].slice(1, 3)
+          : month.slice(0, 3);
+      const yearShort = year.toString().slice(-2);
+
+      // Build result object with all group values
+      const result: any = {
+        month: `${monthAbbr} ${yearShort}`,
+        date: item.period,
+      };
+
+      // Add each group's value to the result
+      enabledGroups.forEach((group) => {
+        result[group.id] = item[group.id] || 0;
+      });
+
+      return result;
+    });
+
+    // Apply frequency aggregation if needed
+    const frequency = previewData.chartFrequency || "month";
+    return aggregateChartDataByFrequency(monthlyData, frequency);
+  }, [
+    previewData.groups,
+    previewData.dateRange,
+    previewData.chartFrequency,
+    contextFinancialData,
+    financialData,
+    accountsData,
+  ]);
+
   const handleSave = () => {
+    // Only save groups that exist in previewData
+    const groupsToSave =
+      (previewData.groups || []).length > 0
+        ? (previewData.groups || []).map((g) => g.id)
+        : [];
+    const groupsConfig = (previewData.groups || []).reduce((acc, group) => {
+      acc[group.id] = {
+        chartType: group.chartType,
+        color: group.color,
+        category: group.category,
+        enabled: group.enabled,
+      };
+      return acc;
+    }, {} as Record<string, { chartType: "line" | "bar" | "area"; color: string; category: string; enabled: boolean }>);
+
     const updatedBlock = {
       ...previewData,
       chartConfig: {
         ...((previewData as any).chartConfig || {}),
-        groupsToShow: (previewData.groups || [])
-          .filter((g) => g.enabled)
-          .map((g) => g.id),
-        groupsConfig: (previewData.groups || []).reduce((acc, g) => {
-          acc[g.id] = {
-            chartType: g.chartType,
-            color: g.color,
-            category: g.category,
-            enabled: g.enabled,
-          };
-          return acc;
-        }, {} as Record<string, any>),
+        groupsToShow: groupsToSave,
+        groupsConfig: groupsConfig,
         dateRange: previewData.dateRange || {},
+        chartFrequency: previewData.chartFrequency || "month",
       },
       listConfig: {
         ...((previewData as any).listConfig || {}),
@@ -903,6 +1121,7 @@ export default function RevenueAnalysisBlockComponent({
             ? availableMonths[availableMonths.length - 1]?.value
             : ""),
       },
+      chartFrequency: (block as any).chartConfig?.chartFrequency || "month",
     });
     setShowMetricsView(false);
     setSearchQuery("");
@@ -1074,7 +1293,13 @@ export default function RevenueAnalysisBlockComponent({
                                 key={groupDef.id}
                                 onClick={() => {
                                   if (isAlreadyAdded) {
-                                    removeGroup(groupDef.id);
+                                    // Find the group in previewData and remove it
+                                    const groupToRemove = (
+                                      previewData.groups || []
+                                    ).find((g) => g.id === groupDef.id);
+                                    if (groupToRemove) {
+                                      removeGroup(groupToRemove.id);
+                                    }
                                   } else {
                                     addGroup(groupDef.id, "incomeStatement");
                                   }
@@ -1093,7 +1318,7 @@ export default function RevenueAnalysisBlockComponent({
                                 <div className="flex items-center justify-between">
                                   <span>{groupDef.label}</span>
                                   {isAlreadyAdded && (
-                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800" />
+                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:text-blue-300" />
                                   )}
                                 </div>
                               </button>
@@ -1154,7 +1379,13 @@ export default function RevenueAnalysisBlockComponent({
                                 key={groupDef.id}
                                 onClick={() => {
                                   if (isAlreadyAdded) {
-                                    removeGroup(groupDef.id);
+                                    // Find the group in previewData and remove it
+                                    const groupToRemove = (
+                                      previewData.groups || []
+                                    ).find((g) => g.id === groupDef.id);
+                                    if (groupToRemove) {
+                                      removeGroup(groupToRemove.id);
+                                    }
                                   } else {
                                     addGroup(groupDef.id, "balanceSheet");
                                   }
@@ -1173,7 +1404,7 @@ export default function RevenueAnalysisBlockComponent({
                                 <div className="flex items-center justify-between">
                                   <span>{groupDef.label}</span>
                                   {isAlreadyAdded && (
-                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800" />
+                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:text-blue-300" />
                                   )}
                                 </div>
                               </button>
@@ -1234,7 +1465,13 @@ export default function RevenueAnalysisBlockComponent({
                                 key={groupDef.id}
                                 onClick={() => {
                                   if (isAlreadyAdded) {
-                                    removeGroup(groupDef.id);
+                                    // Find the group in previewData and remove it
+                                    const groupToRemove = (
+                                      previewData.groups || []
+                                    ).find((g) => g.id === groupDef.id);
+                                    if (groupToRemove) {
+                                      removeGroup(groupToRemove.id);
+                                    }
                                   } else {
                                     addGroup(groupDef.id, "chartOfAccounts");
                                   }
@@ -1253,7 +1490,7 @@ export default function RevenueAnalysisBlockComponent({
                                 <div className="flex items-center justify-between">
                                   <span>{groupDef.label}</span>
                                   {isAlreadyAdded && (
-                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800" />
+                                    <X className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:text-blue-300" />
                                   )}
                                 </div>
                               </button>
@@ -1404,57 +1641,28 @@ export default function RevenueAnalysisBlockComponent({
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Chart View Mode</Label>
-                      <div className="flex gap-2">
-                        <Button
-                          variant={
-                            (previewData as any).chartViewMode === "revenue"
-                              ? "default"
-                              : "outline"
-                          }
-                          size="sm"
-                          onClick={() =>
-                            setPreviewData((prev) => ({
-                              ...prev,
-                              chartViewMode: "revenue",
-                            }))
-                          }
-                        >
-                          Revenue
-                        </Button>
-                        <Button
-                          variant={
-                            (previewData as any).chartViewMode === "expense"
-                              ? "default"
-                              : "outline"
-                          }
-                          size="sm"
-                          onClick={() =>
-                            setPreviewData((prev) => ({
-                              ...prev,
-                              chartViewMode: "expense",
-                            }))
-                          }
-                        >
-                          Expense
-                        </Button>
-                        <Button
-                          variant={
-                            (previewData as any).chartViewMode === "both"
-                              ? "default"
-                              : "outline"
-                          }
-                          size="sm"
-                          onClick={() =>
-                            setPreviewData((prev) => ({
-                              ...prev,
-                              chartViewMode: "both",
-                            }))
-                          }
-                        >
-                          Both
-                        </Button>
-                      </div>
+                      <Label>Frequency</Label>
+                      <Select
+                        value={previewData.chartFrequency || "month"}
+                        onValueChange={(value) =>
+                          setPreviewData((prev) => ({
+                            ...prev,
+                            chartFrequency: value as
+                              | "month"
+                              | "quarter"
+                              | "year",
+                          }))
+                        }
+                      >
+                        <SelectTrigger className="h-9 text-sm">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-popover border border-border shadow-lg">
+                          <SelectItem value="month">Monthly</SelectItem>
+                          <SelectItem value="quarter">Quarterly</SelectItem>
+                          <SelectItem value="year">Yearly</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
 
                     <div className="h-px bg-secondary" />
@@ -1489,138 +1697,6 @@ export default function RevenueAnalysisBlockComponent({
                           }))
                         }
                       />
-                    </div>
-
-                    <div className="space-y-3">
-                      <Label>Primary Color</Label>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <button
-                            className="w-full h-9 rounded border border-border hover:border-muted-foreground transition-colors flex items-center justify-between px-3"
-                            style={{
-                              backgroundColor:
-                                previewData.chartPrimaryColor || "#10b981",
-                            }}
-                            onMouseDown={(e) => {
-                              e.stopPropagation();
-                              e.preventDefault();
-                            }}
-                          >
-                            <span className="text-sm text-foreground">
-                              {chartColors.find(
-                                (c) =>
-                                  c.color ===
-                                  (previewData.chartPrimaryColor || "#10b981")
-                              )?.label || "Green 500"}
-                            </span>
-                            <div
-                              className="w-4 h-4 rounded border border-border"
-                              style={{
-                                backgroundColor:
-                                  previewData.chartPrimaryColor || "#10b981",
-                              }}
-                            />
-                          </button>
-                        </PopoverTrigger>
-                        <PopoverContent
-                          className="w-48 p-3 bg-popover border border-border shadow-lg"
-                          side="right"
-                          align="start"
-                          sideOffset={10}
-                        >
-                          <div className="grid grid-cols-4 gap-1.5">
-                            {chartColors.map((color) => (
-                              <button
-                                key={color.value}
-                                onClick={() =>
-                                  setPreviewData((prev) => ({
-                                    ...prev,
-                                    chartPrimaryColor: color.value,
-                                  }))
-                                }
-                                onMouseDown={(e) => {
-                                  e.stopPropagation();
-                                  e.preventDefault();
-                                }}
-                                className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
-                                  (previewData.chartPrimaryColor ||
-                                    "#10b981") === color.value
-                                    ? "border-gray-900 ring-2 ring-blue-500"
-                                    : "border-border"
-                                }`}
-                                style={{ backgroundColor: color.color }}
-                                title={color.label}
-                              />
-                            ))}
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-
-                    <div className="space-y-3">
-                      <Label>Secondary Color</Label>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <button
-                            className="w-full h-9 rounded border border-border hover:border-muted-foreground transition-colors flex items-center justify-between px-3"
-                            style={{
-                              backgroundColor:
-                                previewData.chartSecondaryColor || "#e5e7eb",
-                            }}
-                            onMouseDown={(e) => {
-                              e.stopPropagation();
-                              e.preventDefault();
-                            }}
-                          >
-                            <span className="text-sm text-foreground">
-                              {chartColors.find(
-                                (c) =>
-                                  c.color ===
-                                  (previewData.chartSecondaryColor || "#e5e7eb")
-                              )?.label || "Gray 200"}
-                            </span>
-                            <div
-                              className="w-4 h-4 rounded border border-border"
-                              style={{
-                                backgroundColor:
-                                  previewData.chartSecondaryColor || "#e5e7eb",
-                              }}
-                            />
-                          </button>
-                        </PopoverTrigger>
-                        <PopoverContent
-                          className="w-48 p-3 bg-popover border border-border shadow-lg"
-                          side="right"
-                          align="start"
-                          sideOffset={10}
-                        >
-                          <div className="grid grid-cols-4 gap-1.5">
-                            {chartColors.map((color) => (
-                              <button
-                                key={color.value}
-                                onClick={() =>
-                                  setPreviewData((prev) => ({
-                                    ...prev,
-                                    chartSecondaryColor: color.value,
-                                  }))
-                                }
-                                onMouseDown={(e) => {
-                                  e.stopPropagation();
-                                  e.preventDefault();
-                                }}
-                                className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
-                                  (previewData.chartSecondaryColor ||
-                                    "#e5e7eb") === color.value
-                                    ? "border-gray-900 ring-2 ring-blue-500"
-                                    : "border-border"
-                                }`}
-                                style={{ backgroundColor: color.color }}
-                                title={color.label}
-                              />
-                            ))}
-                          </div>
-                        </PopoverContent>
-                      </Popover>
                     </div>
 
                     <div className="h-px bg-secondary" />
@@ -1699,29 +1775,170 @@ export default function RevenueAnalysisBlockComponent({
 
                     <div className="h-px bg-secondary" />
 
-                    <div className="space-y-2">
-                      <Label>Compare With</Label>
-                      <Select
-                        value={previewData.chartComparisonPeriodKey || "none"}
-                        onValueChange={(value) =>
-                          setPreviewData((prev) => ({
-                            ...prev,
-                            chartComparisonPeriodKey:
-                              value === "none" ? null : value,
-                          }))
-                        }
+                    {/* Variables */}
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-sm font-medium text-foreground">
+                          Variables
+                        </Label>
+                        <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
+                          {
+                            (previewData.groups || []).filter((g) => g.enabled)
+                              .length
+                          }{" "}
+                          selected
+                        </span>
+                      </div>
+
+                      <div className="space-y-4">
+                        {(previewData.groups || []).map((group) => (
+                          <div
+                            key={group.id}
+                            className={`p-4 border rounded-lg transition-all ${
+                              group.enabled
+                                ? "border-blue-200 dark:border-blue-800 bg-card"
+                                : "border-muted bg-muted/30"
+                            }`}
+                          >
+                            {/* Group Header */}
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center space-x-3">
+                                <Popover>
+                                  <PopoverTrigger asChild>
+                                    <button
+                                      className="w-6 h-6 rounded border border-border hover:border-gray-400 transition-colors"
+                                      style={{
+                                        backgroundColor: group.enabled
+                                          ? group.color
+                                          : "#e5e7eb",
+                                      }}
+                                      disabled={!group.enabled}
+                                    />
+                                  </PopoverTrigger>
+                                  <PopoverContent
+                                    className="w-40 p-3 bg-card border border-border shadow-lg"
+                                    side="right"
+                                    align="start"
+                                    sideOffset={10}
+                                  >
+                                    <div className="grid grid-cols-4 gap-1.5">
+                                      {chartColors.map((color) => (
+                                        <button
+                                          key={color.value}
+                                          onClick={() =>
+                                            updateGroup(group.id, {
+                                              color: color.value,
+                                            })
+                                          }
+                                          className={`w-7 h-7 rounded border transition-all hover:scale-105 ${
+                                            group.color === color.value
+                                              ? "border-gray-900 ring-2 ring-blue-500"
+                                              : "border-border"
+                                          }`}
+                                          style={{
+                                            backgroundColor: color.color,
+                                          }}
+                                          title={color.label}
+                                        />
+                                      ))}
+                                    </div>
+                                  </PopoverContent>
+                                </Popover>
+                                <div className="text-sm font-medium text-foreground">
+                                  {group.label}
+                                </div>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                {/* Chart Type Dropdown - moved to left of toggle */}
+                                {group.enabled &&
+                                  (() => {
+                                    const selectedOption =
+                                      chartTypeOptions.find(
+                                        (opt) => opt.value === group.chartType
+                                      );
+                                    const SelectedIcon = selectedOption?.icon;
+                                    return (
+                                      <Select
+                                        value={group.chartType}
+                                        onValueChange={(value) =>
+                                          updateGroup(group.id, {
+                                            chartType: value as
+                                              | "line"
+                                              | "bar"
+                                              | "area",
+                                          })
+                                        }
+                                      >
+                                        <SelectTrigger className="h-8 w-8 p-0 border-border flex items-center justify-center">
+                                          {SelectedIcon ? (
+                                            <SelectedIcon className="w-4 h-4" />
+                                          ) : (
+                                            <SelectValue />
+                                          )}
+                                        </SelectTrigger>
+                                        <SelectContent className="bg-white border border-border shadow-lg">
+                                          {chartTypeOptions.map((option) => {
+                                            const IconComponent = option.icon;
+                                            return (
+                                              <SelectItem
+                                                key={option.value}
+                                                value={option.value}
+                                              >
+                                                <div className="flex items-center justify-center">
+                                                  <IconComponent className="w-4 h-4" />
+                                                </div>
+                                              </SelectItem>
+                                            );
+                                          })}
+                                        </SelectContent>
+                                      </Select>
+                                    );
+                                  })()}
+                                {/* Toggle */}
+                                <button
+                                  onClick={() =>
+                                    updateGroup(group.id, {
+                                      enabled: !group.enabled,
+                                    })
+                                  }
+                                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
+                                    group.enabled
+                                      ? "bg-blue-50 dark:bg-blue-900/200"
+                                      : "bg-gray-400"
+                                  }`}
+                                >
+                                  <span
+                                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                      group.enabled
+                                        ? "translate-x-6"
+                                        : "translate-x-1"
+                                    }`}
+                                  />
+                                </button>
+                                {/* Remove button */}
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => removeGroup(group.id)}
+                                  className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
+                                >
+                                  <X className="w-3 h-3" />
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Add Metrics Button */}
+                      <Button
+                        variant="outline"
+                        className="w-full border-dashed border-border hover:border-blue-500 hover:bg-blue-50 dark:bg-blue-900/20 text-muted-foreground hover:text-blue-600 dark:text-blue-400"
+                        onClick={() => setShowMetricsView(true)}
                       >
-                        <SelectTrigger className="h-9 text-sm">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="bg-popover border border-border shadow-lg">
-                          {chartComparisonOptions.map((option) => (
-                            <SelectItem key={option.value} value={option.value}>
-                              {option.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Metrics
+                      </Button>
                     </div>
                   </TabsContent>
 
@@ -2310,6 +2527,16 @@ export default function RevenueAnalysisBlockComponent({
               primary: previewData.chartPrimaryColor || "#10b981",
               secondary: previewData.chartSecondaryColor || "#e5e7eb",
             },
+            // Pass groups data when groups are configured
+            data: groupsChartData || undefined,
+            groups: (previewData.groups || [])
+              .filter((g) => g.enabled)
+              .map((g) => ({
+                id: g.id,
+                label: g.label,
+                color: g.color,
+                chartType: g.chartType,
+              })),
           }}
           listConfig={{
             title: previewData.listTitle,

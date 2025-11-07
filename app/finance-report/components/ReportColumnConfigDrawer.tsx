@@ -279,6 +279,8 @@ export default function ReportColumnConfigDrawer({
   } = useFinanceData();
 
   const [isOpen, setIsOpen] = useState(forceOpen);
+  const [isColumnSettingsExpanded, setIsColumnSettingsExpanded] =
+    useState(true);
   const [stagedDimensionColumns, setStagedDimensionColumns] =
     useState<DimensionColumnConfig>({
       dimensionType: null,
@@ -298,6 +300,9 @@ export default function ReportColumnConfigDrawer({
   // Update isOpen when forceOpen changes
   useEffect(() => {
     setIsOpen(forceOpen);
+    if (forceOpen) {
+      setIsColumnSettingsExpanded(true);
+    }
   }, [forceOpen]);
 
   const dimensionColumns = columnSelections[tableType].dimensionColumns;
@@ -548,12 +553,23 @@ export default function ReportColumnConfigDrawer({
     setIsOpen(false);
   };
 
+  const handleButtonClick = () => {
+    if (!isOpen) {
+      // If dropdown is closed, open it and ensure column settings are expanded
+      setIsOpen(true);
+      setIsColumnSettingsExpanded(true);
+    } else {
+      // If dropdown is open, toggle column settings expansion
+      setIsColumnSettingsExpanded(!isColumnSettingsExpanded);
+    }
+  };
+
   return (
     <div className={cn("relative", className)} ref={dropdownRef}>
       <Button
         variant="outline"
         size="sm"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={handleButtonClick}
         className="h-8 px-3 text-xs"
       >
         <Settings className="h-3 w-3 mr-1" />
@@ -563,7 +579,12 @@ export default function ReportColumnConfigDrawer({
             {dimensionColumns.selectedValues.length}
           </Badge>
         )}
-        <ChevronDown className="h-3 w-3 ml-1" />
+        <ChevronDown
+          className={cn(
+            "h-3 w-3 ml-1 transition-transform",
+            isColumnSettingsExpanded && "rotate-180"
+          )}
+        />
       </Button>
 
       {isOpen && (
@@ -574,95 +595,101 @@ export default function ReportColumnConfigDrawer({
                 Configure Columns
               </div>
 
-              {/* Detail Level Selector */}
-              <div className="space-y-2 pt-2 border-t border-gray-200 dark:border-gray-700">
-                <label className="text-sm font-medium text-gray-900 dark:text-white">
-                  Detail Level
-                </label>
-                <p className="text-xs text-gray-600 dark:text-gray-400">
-                  Control how expanded the table rows are displayed.
-                </p>
-                <div className="space-y-2">
-                  <label className="flex items-center space-x-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="detailLevel"
-                      value="summary"
-                      checked={stagedDetailLevel === "summary"}
-                      onChange={(e) =>
-                        setStagedDetailLevel(e.target.value as DetailLevel)
-                      }
-                      className="w-4 h-4 text-[#0074C7] focus:ring-[#0074C7]"
-                    />
-                    <span className="text-sm text-gray-900 dark:text-white">
-                      Summary
-                    </span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
-                      - Main sections only (level 0)
-                    </span>
-                  </label>
-                  <label className="flex items-center space-x-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="detailLevel"
-                      value="moderate"
-                      checked={stagedDetailLevel === "moderate"}
-                      onChange={(e) =>
-                        setStagedDetailLevel(e.target.value as DetailLevel)
-                      }
-                      className="w-4 h-4 text-[#0074C7] focus:ring-[#0074C7]"
-                    />
-                    <span className="text-sm text-gray-900 dark:text-white">
-                      Moderate
-                    </span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
-                      - Main sections + first level details (level 0-1)
-                    </span>
-                  </label>
-                  <label className="flex items-center space-x-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="detailLevel"
-                      value="detailed"
-                      checked={stagedDetailLevel === "detailed"}
-                      onChange={(e) =>
-                        setStagedDetailLevel(e.target.value as DetailLevel)
-                      }
-                      className="w-4 h-4 text-[#0074C7] focus:ring-[#0074C7]"
-                    />
-                    <span className="text-sm text-gray-900 dark:text-white">
-                      Detailed
-                    </span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
-                      - All levels (0, 1, 2, 3+)
-                    </span>
-                  </label>
-                </div>
-              </div>
+              {/* Column Settings Section - Collapsible */}
+              {isColumnSettingsExpanded && (
+                <>
+                  {/* Detail Level Selector */}
+                  <div className="space-y-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+                    <label className="text-sm font-medium text-gray-900 dark:text-white">
+                      Detail Level
+                    </label>
+                    <p className="text-xs text-gray-600 dark:text-gray-400">
+                      Control how expanded the table rows are displayed.
+                    </p>
+                    <div className="space-y-2">
+                      <label className="flex items-center space-x-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="detailLevel"
+                          value="summary"
+                          checked={stagedDetailLevel === "summary"}
+                          onChange={(e) =>
+                            setStagedDetailLevel(e.target.value as DetailLevel)
+                          }
+                          className="w-4 h-4 text-[#0074C7] focus:ring-[#0074C7]"
+                        />
+                        <span className="text-sm text-gray-900 dark:text-white">
+                          Summary
+                        </span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
+                          - Main sections only (level 0)
+                        </span>
+                      </label>
+                      <label className="flex items-center space-x-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="detailLevel"
+                          value="moderate"
+                          checked={stagedDetailLevel === "moderate"}
+                          onChange={(e) =>
+                            setStagedDetailLevel(e.target.value as DetailLevel)
+                          }
+                          className="w-4 h-4 text-[#0074C7] focus:ring-[#0074C7]"
+                        />
+                        <span className="text-sm text-gray-900 dark:text-white">
+                          Moderate
+                        </span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
+                          - Main sections + first level details (level 0-1)
+                        </span>
+                      </label>
+                      <label className="flex items-center space-x-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="detailLevel"
+                          value="detailed"
+                          checked={stagedDetailLevel === "detailed"}
+                          onChange={(e) =>
+                            setStagedDetailLevel(e.target.value as DetailLevel)
+                          }
+                          className="w-4 h-4 text-[#0074C7] focus:ring-[#0074C7]"
+                        />
+                        <span className="text-sm text-gray-900 dark:text-white">
+                          Detailed
+                        </span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
+                          - All levels (0, 1, 2, 3+)
+                        </span>
+                      </label>
+                    </div>
+                  </div>
 
-              <div className="space-y-3 pt-2 border-t border-gray-200 dark:border-gray-700">
-                {Object.entries(dimensionConfigs).map(([key, config]) => {
-                  const dimensionType = key as keyof typeof dimensionConfigs;
-                  const isSelected =
-                    stagedDimensionColumns.dimensionType === dimensionType;
-                  const selectedValues = isSelected
-                    ? stagedDimensionColumns.selectedValues
-                    : [];
+                  <div className="space-y-3 pt-2 border-t border-gray-200 dark:border-gray-700">
+                    {Object.entries(dimensionConfigs).map(([key, config]) => {
+                      const dimensionType =
+                        key as keyof typeof dimensionConfigs;
+                      const isSelected =
+                        stagedDimensionColumns.dimensionType === dimensionType;
+                      const selectedValues = isSelected
+                        ? stagedDimensionColumns.selectedValues
+                        : [];
 
-                  return (
-                    <DimensionRow
-                      key={dimensionType}
-                      dimensionType={dimensionType}
-                      label={config.label}
-                      selectedValues={selectedValues}
-                      onValuesChange={(values) =>
-                        handleStagedColumnChange(dimensionType, values)
-                      }
-                      mode="column"
-                    />
-                  );
-                })}
-              </div>
+                      return (
+                        <DimensionRow
+                          key={dimensionType}
+                          dimensionType={dimensionType}
+                          label={config.label}
+                          selectedValues={selectedValues}
+                          onValuesChange={(values) =>
+                            handleStagedColumnChange(dimensionType, values)
+                          }
+                          mode="column"
+                        />
+                      );
+                    })}
+                  </div>
+                </>
+              )}
 
               {/* Time Comparison Section */}
               {block && onBlockUpdate && (
