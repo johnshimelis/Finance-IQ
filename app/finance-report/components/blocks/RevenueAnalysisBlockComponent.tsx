@@ -219,146 +219,16 @@ export default function RevenueAnalysisBlockComponent({
     }
   };
 
-  // Get GL Account Groups helper
-  const getGLAccountGroups = () => {
-    // Get accounts data if available
-    const accountsData = (
-      contextFinancialData && typeof contextFinancialData === "object"
-        ? Object.values(contextFinancialData).flat()
-        : null
-    ) as any[];
-
-    return {
-      incomeStatement: [
-        {
-          id: "revenue",
-          label: "Revenue",
-          description: "Total revenue",
-          codes: sectionMap.REVENUE,
-        },
-        {
-          id: "cogs",
-          label: "Cost of Goods Sold",
-          description: "Direct costs",
-          codes: sectionMap.COGS,
-        },
-        {
-          id: "grossProfit",
-          label: "Gross Profit",
-          description: "Revenue minus COGS",
-          isCalculated: true,
-        },
-        {
-          id: "opex",
-          label: "Operating Expenses",
-          description: "Operating costs",
-          codes: sectionMap.OPEX,
-        },
-        {
-          id: "operatingIncome",
-          label: "Operating Income",
-          description: "Gross profit minus OPEX",
-          isCalculated: true,
-        },
-        {
-          id: "otherIncome",
-          label: "Other Income",
-          description: "Non-operating income",
-          codes: sectionMap.OTHER_INCOME,
-        },
-        {
-          id: "otherExpenses",
-          label: "Other Expenses",
-          description: "Non-operating expenses",
-          codes: sectionMap.OTHER_EXPENSES,
-        },
-        {
-          id: "incomeBeforeTax",
-          label: "Income Before Tax",
-          description: "Operating income plus other items",
-          isCalculated: true,
-        },
-        {
-          id: "tax",
-          label: "Tax Expenses",
-          description: "Income taxes",
-          codes: sectionMap.TAX,
-        },
-        {
-          id: "netIncome",
-          label: "Net Income",
-          description: "Final profit/loss",
-          isCalculated: true,
-        },
-      ],
-      balanceSheet: [
-        {
-          id: "totalAssets",
-          label: "Total Assets",
-          description: "All company assets",
-          isCalculated: true,
-        },
-        {
-          id: "totalLiabilities",
-          label: "Total Liabilities",
-          description: "All company liabilities",
-          isCalculated: true,
-        },
-        {
-          id: "totalEquity",
-          label: "Total Equity",
-          description: "Owner's equity in the business",
-          isCalculated: true,
-        },
-        {
-          id: "currentAssets",
-          label: "Current Assets",
-          description: "Short-term assets",
-          isCalculated: true,
-        },
-        {
-          id: "nonCurrentAssets",
-          label: "Non-Current Assets",
-          description: "Long-term assets",
-          isCalculated: true,
-        },
-        {
-          id: "accountsReceivable",
-          label: "Accounts Receivable",
-          description: "Money owed by customers",
-          accountType: "AcctRec",
-        },
-        {
-          id: "currentLiabilities",
-          label: "Current Liabilities",
-          description: "Short-term liabilities",
-          isCalculated: true,
-        },
-        {
-          id: "nonCurrentLiabilities",
-          label: "Non-Current Liabilities",
-          description: "Long-term liabilities",
-          isCalculated: true,
-        },
-      ],
-      chartOfAccounts: getParentAccountOptions(
-        accountsData,
-        accountsData,
-        "chartOfAccounts"
-      ),
-    };
-  };
-
   // Get default groups from block or initialize with Revenue and Operating Expenses
-  const getDefaultGroups = (): GLAccountGroup[] => {
+  const getDefaultGroups = (groups: any): GLAccountGroup[] => {
     if ((block as any).chartConfig?.groupsToShow?.length) {
-      const allGroups = Object.values(getGLAccountGroups()).flat();
+      const allGroups = Object.values(groups).flat() as any[];
       return (block as any).chartConfig.groupsToShow
         .map((groupId: string) => {
           const groupConfig = (block as any).chartConfig?.groupsConfig?.[
             groupId
           ];
-          const groupDef = allGroups.find((g) => g.id === groupId);
+          const groupDef = allGroups.find((g: any) => g.id === groupId);
 
           if (!groupDef) return null;
 
@@ -415,7 +285,7 @@ export default function RevenueAnalysisBlockComponent({
     groupId: string,
     category: "incomeStatement" | "balanceSheet" | "chartOfAccounts"
   ) => {
-    const allGroups = Object.values(getGLAccountGroups()).flat();
+    const allGroups = Object.values(glAccountGroups).flat();
     const groupDef = allGroups.find((g) => g.id === groupId);
 
     if (!groupDef) return;
@@ -538,8 +408,28 @@ export default function RevenueAnalysisBlockComponent({
         (block as any).listConfig?.classificationColor || chartColors[0].value,
       listDisplayDirection:
         (block as any).listConfig?.displayDirection || "top",
-      // GL Account Groups
-      groups: getDefaultGroups(),
+      // GL Account Groups - will be updated in useEffect when glAccountGroups is available
+      groups: (block as any).chartConfig?.groupsToShow?.length
+        ? [] // Will be populated in useEffect
+        : [
+            // Default: Revenue and Operating Expenses
+            {
+              id: "revenue",
+              label: "Revenue",
+              category: "incomeStatement" as const,
+              enabled: true,
+              chartType: "line" as const,
+              color: "#10b981",
+            },
+            {
+              id: "opex",
+              label: "Operating Expenses",
+              category: "incomeStatement" as const,
+              enabled: true,
+              chartType: "line" as const,
+              color: "#ef4444",
+            },
+          ],
       // Date Range
       dateRange: {
         startMonth:
@@ -555,6 +445,143 @@ export default function RevenueAnalysisBlockComponent({
       chartFrequency: (block as any).chartConfig?.chartFrequency || "month",
     };
   });
+
+  // Memoize accounts data extraction to avoid recalculating on every render
+  const memoizedAccountsData = useMemo(() => {
+    return (
+      contextFinancialData && typeof contextFinancialData === "object"
+        ? Object.values(contextFinancialData).flat()
+        : null
+    ) as any[];
+  }, [contextFinancialData]);
+
+  // Memoize GL Account Groups to avoid expensive recalculations
+  const glAccountGroups = useMemo(() => {
+    return {
+      incomeStatement: [
+        {
+          id: "revenue",
+          label: "Revenue",
+          description: "Total revenue",
+          codes: sectionMap.REVENUE,
+        },
+        {
+          id: "cogs",
+          label: "Cost of Goods Sold",
+          description: "Direct costs",
+          codes: sectionMap.COGS,
+        },
+        {
+          id: "grossProfit",
+          label: "Gross Profit",
+          description: "Revenue minus COGS",
+          isCalculated: true,
+        },
+        {
+          id: "opex",
+          label: "Operating Expenses",
+          description: "Operating costs",
+          codes: sectionMap.OPEX,
+        },
+        {
+          id: "operatingIncome",
+          label: "Operating Income",
+          description: "Gross profit minus OPEX",
+          isCalculated: true,
+        },
+        {
+          id: "otherIncome",
+          label: "Other Income",
+          description: "Non-operating income",
+          codes: sectionMap.OTHER_INCOME,
+        },
+        {
+          id: "otherExpenses",
+          label: "Other Expenses",
+          description: "Non-operating expenses",
+          codes: sectionMap.OTHER_EXPENSES,
+        },
+        {
+          id: "incomeBeforeTax",
+          label: "Income Before Tax",
+          description: "Operating income plus other items",
+          isCalculated: true,
+        },
+        {
+          id: "tax",
+          label: "Tax Expenses",
+          description: "Income taxes",
+          codes: sectionMap.TAX,
+        },
+        {
+          id: "netIncome",
+          label: "Net Income",
+          description: "Final profit/loss",
+          isCalculated: true,
+        },
+      ],
+      balanceSheet: [
+        {
+          id: "totalAssets",
+          label: "Total Assets",
+          description: "All company assets",
+          isCalculated: true,
+        },
+        {
+          id: "totalLiabilities",
+          label: "Total Liabilities",
+          description: "All company liabilities",
+          isCalculated: true,
+        },
+        {
+          id: "totalEquity",
+          label: "Total Equity",
+          description: "Owner's equity in the business",
+          isCalculated: true,
+        },
+        {
+          id: "currentAssets",
+          label: "Current Assets",
+          description: "Short-term assets",
+          isCalculated: true,
+        },
+        {
+          id: "nonCurrentAssets",
+          label: "Non-Current Assets",
+          description: "Long-term assets",
+          isCalculated: true,
+        },
+        {
+          id: "accountsReceivable",
+          label: "Accounts Receivable",
+          description: "Money owed by customers",
+          accountType: "AcctRec",
+        },
+        {
+          id: "currentLiabilities",
+          label: "Current Liabilities",
+          description: "Short-term liabilities",
+          isCalculated: true,
+        },
+        {
+          id: "nonCurrentLiabilities",
+          label: "Non-Current Liabilities",
+          description: "Long-term liabilities",
+          isCalculated: true,
+        },
+      ],
+      chartOfAccounts: getParentAccountOptions(
+        memoizedAccountsData,
+        memoizedAccountsData,
+        "chartOfAccounts"
+      ),
+    };
+  }, [memoizedAccountsData]);
+
+  // Memoize default groups to avoid recalculating
+  const defaultGroups = useMemo(() => {
+    return getDefaultGroups(glAccountGroups);
+  }, [glAccountGroups]);
 
   useEffect(() => {
     setPreviewData((prev) => ({
@@ -651,10 +678,10 @@ export default function RevenueAnalysisBlockComponent({
         (block as any).listConfig?.displayDirection ||
         prev.listDisplayDirection ||
         "top",
-      // GL Account Groups
+      // GL Account Groups - recalculate from block to ensure saved groups are loaded
       groups: (block as any).chartConfig?.groupsToShow?.length
-        ? getDefaultGroups()
-        : prev.groups || getDefaultGroups(),
+        ? getDefaultGroups(glAccountGroups)
+        : prev.groups || getDefaultGroups(glAccountGroups),
       // Date Range
       dateRange: {
         startMonth:
@@ -676,12 +703,17 @@ export default function RevenueAnalysisBlockComponent({
         prev.chartFrequency ||
         "month",
     }));
-  }, [block, contextFinancialData, financialData]);
+  }, [block, contextFinancialData, financialData, glAccountGroups]);
 
   // Process financial data into the format expected by RevenueAnalysisSection
   const processedData = useMemo(() => {
     const dataSource = contextFinancialData || financialData;
-    if (!dataSource) return undefined;
+    if (
+      !dataSource ||
+      (typeof dataSource === "object" && Object.keys(dataSource).length === 0)
+    ) {
+      return undefined;
+    }
 
     // Get all periods sorted by date
     const monthNames = [
@@ -734,6 +766,12 @@ export default function RevenueAnalysisBlockComponent({
         currentPeriod = periods[periods.length - 1].key;
       }
     } else {
+      currentPeriod = periods[periods.length - 1].key;
+    }
+
+    // Validate that currentPeriod exists in available periods, fallback to latest if not
+    const periodExists = periods.some((p) => p.key === currentPeriod);
+    if (!periodExists) {
       currentPeriod = periods[periods.length - 1].key;
     }
 
@@ -1110,7 +1148,7 @@ export default function RevenueAnalysisBlockComponent({
         (block as any).listConfig?.classificationColor || chartColors[0].value,
       listDisplayDirection:
         (block as any).listConfig?.displayDirection || "top",
-      groups: getDefaultGroups(),
+      groups: getDefaultGroups(glAccountGroups),
       dateRange: {
         startMonth:
           (block as any).chartConfig?.dateRange?.startMonth ||
@@ -1219,13 +1257,13 @@ export default function RevenueAnalysisBlockComponent({
                           if (e.target.value.trim()) {
                             const newExpandedState = {
                               incomeStatement: sectionHasSearchResults(
-                                getGLAccountGroups().incomeStatement
+                                glAccountGroups.incomeStatement
                               ),
                               balanceSheet: sectionHasSearchResults(
-                                getGLAccountGroups().balanceSheet
+                                glAccountGroups.balanceSheet
                               ),
                               chartOfAccounts: sectionHasSearchResults(
-                                getGLAccountGroups().chartOfAccounts
+                                glAccountGroups.chartOfAccounts
                               ),
                             };
                             setExpandedSections(newExpandedState);
@@ -1244,7 +1282,7 @@ export default function RevenueAnalysisBlockComponent({
 
                     {/* Income Statement Section */}
                     {sectionHasSearchResults(
-                      getGLAccountGroups().incomeStatement
+                      glAccountGroups.incomeStatement
                     ) && (
                       <Collapsible
                         open={expandedSections.incomeStatement}
@@ -1262,7 +1300,7 @@ export default function RevenueAnalysisBlockComponent({
                             <span className="ml-2 text-xs text-muted-foreground">
                               {
                                 filterMetrics(
-                                  getGLAccountGroups().incomeStatement.filter(
+                                  glAccountGroups.incomeStatement.filter(
                                     (g) =>
                                       !(previewData.groups || []).some(
                                         (pg) => pg.id === g.id
@@ -1282,7 +1320,7 @@ export default function RevenueAnalysisBlockComponent({
                         </CollapsibleTrigger>
                         <CollapsibleContent className="pl-4 space-y-1">
                           {filterMetrics(
-                            getGLAccountGroups().incomeStatement,
+                            glAccountGroups.incomeStatement,
                             searchQuery
                           ).map((groupDef) => {
                             const isAlreadyAdded = (
@@ -1329,9 +1367,7 @@ export default function RevenueAnalysisBlockComponent({
                     )}
 
                     {/* Balance Sheet Section */}
-                    {sectionHasSearchResults(
-                      getGLAccountGroups().balanceSheet
-                    ) && (
+                    {sectionHasSearchResults(glAccountGroups.balanceSheet) && (
                       <Collapsible
                         open={expandedSections.balanceSheet}
                         onOpenChange={(isOpen) =>
@@ -1348,7 +1384,7 @@ export default function RevenueAnalysisBlockComponent({
                             <span className="ml-2 text-xs text-muted-foreground">
                               {
                                 filterMetrics(
-                                  getGLAccountGroups().balanceSheet.filter(
+                                  glAccountGroups.balanceSheet.filter(
                                     (g) =>
                                       !(previewData.groups || []).some(
                                         (pg) => pg.id === g.id
@@ -1368,7 +1404,7 @@ export default function RevenueAnalysisBlockComponent({
                         </CollapsibleTrigger>
                         <CollapsibleContent className="pl-4 space-y-1">
                           {filterMetrics(
-                            getGLAccountGroups().balanceSheet,
+                            glAccountGroups.balanceSheet,
                             searchQuery
                           ).map((groupDef) => {
                             const isAlreadyAdded = (
@@ -1416,7 +1452,7 @@ export default function RevenueAnalysisBlockComponent({
 
                     {/* Chart of Accounts Section */}
                     {sectionHasSearchResults(
-                      getGLAccountGroups().chartOfAccounts
+                      glAccountGroups.chartOfAccounts
                     ) && (
                       <Collapsible
                         open={expandedSections.chartOfAccounts}
@@ -1434,7 +1470,7 @@ export default function RevenueAnalysisBlockComponent({
                             <span className="ml-2 text-xs text-muted-foreground">
                               {
                                 filterMetrics(
-                                  getGLAccountGroups().chartOfAccounts.filter(
+                                  glAccountGroups.chartOfAccounts.filter(
                                     (g) =>
                                       !(previewData.groups || []).some(
                                         (pg) => pg.id === g.id
@@ -1454,7 +1490,7 @@ export default function RevenueAnalysisBlockComponent({
                         </CollapsibleTrigger>
                         <CollapsibleContent className="pl-4 space-y-1">
                           {filterMetrics(
-                            getGLAccountGroups().chartOfAccounts,
+                            glAccountGroups.chartOfAccounts,
                             searchQuery
                           ).map((groupDef) => {
                             const isAlreadyAdded = (
@@ -1503,13 +1539,11 @@ export default function RevenueAnalysisBlockComponent({
                     {/* No Results Message */}
                     {searchQuery.trim() &&
                       !sectionHasSearchResults(
-                        getGLAccountGroups().incomeStatement
+                        glAccountGroups.incomeStatement
                       ) &&
+                      !sectionHasSearchResults(glAccountGroups.balanceSheet) &&
                       !sectionHasSearchResults(
-                        getGLAccountGroups().balanceSheet
-                      ) &&
-                      !sectionHasSearchResults(
-                        getGLAccountGroups().chartOfAccounts
+                        glAccountGroups.chartOfAccounts
                       ) && (
                         <div className="text-center py-8 text-muted-foreground">
                           <p>No metrics found matching "{searchQuery}"</p>
@@ -2448,6 +2482,10 @@ export default function RevenueAnalysisBlockComponent({
   };
 
   const isLoading = loadingFinancialData;
+  const dataSource = contextFinancialData || financialData;
+  const hasNoData =
+    !dataSource ||
+    (typeof dataSource === "object" && Object.keys(dataSource).length === 0);
 
   if (isLoading) {
     return (
@@ -2455,6 +2493,32 @@ export default function RevenueAnalysisBlockComponent({
         <div className="text-center">
           <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-4 animate-pulse" />
           <p className="text-muted-foreground">Loading revenue data...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show empty state if no financial data is available
+  if (hasNoData) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center">
+          <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+          <p className="text-muted-foreground">No financial data available</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show empty state if processedData is undefined (no valid periods)
+  if (!processedData) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center">
+          <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+          <p className="text-muted-foreground">
+            No financial data available for the selected period
+          </p>
         </div>
       </div>
     );
