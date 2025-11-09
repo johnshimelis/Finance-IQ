@@ -1108,9 +1108,26 @@ export default function FinanceReportView({
     fetchUserProfile();
   }, [userId]);
 
+  // Track if initial report data has been loaded to prevent re-fetching on every change
+  const hasLoadedInitialReportRef = useRef(false);
+  const lastLoadedReportIdRef = useRef<string | undefined>(undefined);
+
+  // Reset the loaded flag when reportId changes (user navigated to different report)
+  useEffect(() => {
+    if (savedReportId !== lastLoadedReportIdRef.current) {
+      hasLoadedInitialReportRef.current = false;
+      lastLoadedReportIdRef.current = savedReportId;
+    }
+  }, [savedReportId]);
+
   // Fetch existing saved report data if editing
   useEffect(() => {
     const fetchSavedReport = async () => {
+      // Only fetch on initial load, not when reportData changes
+      if (hasLoadedInitialReportRef.current) {
+        return;
+      }
+
       if (savedReportId && userId && !isNewReport) {
         try {
           const response = await fetch(`/api/saved-reports?userId=${userId}`);
@@ -1233,6 +1250,9 @@ export default function FinanceReportView({
               if (report.blocks && report.blocks.length > 0) {
                 handleBlockUpdate(ensureUniqueIds(report.blocks));
               }
+
+              // Mark as loaded to prevent re-fetching
+              hasLoadedInitialReportRef.current = true;
             }
           }
         } catch (error) {
@@ -1262,6 +1282,7 @@ export default function FinanceReportView({
           setLastSavedState(initialState);
           isLoadingRef.current = false;
         }, 1000);
+        hasLoadedInitialReportRef.current = true;
       }
     };
 
@@ -1270,8 +1291,9 @@ export default function FinanceReportView({
     savedReportId,
     userId,
     isNewReport,
-    reportData.title,
-    reportData.subtitle,
+    // REMOVED reportData.title and reportData.subtitle from dependencies
+    // This was causing the effect to re-run every time user changed title/subtitle,
+    // which would fetch the saved report and overwrite their changes!
   ]);
 
   // Change detection function

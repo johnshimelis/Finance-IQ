@@ -238,6 +238,13 @@ export function FinanceDataProvider({
     incomeStatement: TableColumnSelections;
   }>(initialColumns);
 
+  // Track if columns have been modified by user to prevent overwriting with initialColumns
+  const columnsModifiedByUserRef = React.useRef(false);
+  // Track the last initialColumns that was applied to detect if it's a new value from server
+  const lastAppliedInitialColumnsRef = React.useRef<string>(
+    JSON.stringify(initialColumns)
+  );
+
   // Sync column selections when initialColumns prop changes
   useEffect(() => {
     console.log(
@@ -248,17 +255,47 @@ export function FinanceDataProvider({
       "[FinanceDataContext] Current columnSelections before update:",
       JSON.parse(JSON.stringify(columnSelections))
     );
-    
-    // Only update if initialColumns is actually different to avoid unnecessary updates
-    const currentStr = JSON.stringify(columnSelections);
+    console.log(
+      "[FinanceDataContext] Columns modified by user:",
+      columnsModifiedByUserRef.current
+    );
+
     const initialStr = JSON.stringify(initialColumns);
+    const lastAppliedStr = lastAppliedInitialColumnsRef.current;
+
+    // Only sync if:
+    // 1. initialColumns is actually different from what we last applied, AND
+    // 2. User hasn't made local changes (or the new initialColumns matches what user changed to)
+    const isNewInitialValue = initialStr !== lastAppliedStr;
+    const currentStr = JSON.stringify(columnSelections);
     const columnsChanged = currentStr !== initialStr;
-    
-    if (columnsChanged) {
-      console.log(
-        "[FinanceDataContext] Column selections differ, updating from saved report data"
-      );
-      setColumnSelections(initialColumns);
+
+    if (isNewInitialValue && columnsChanged) {
+      // Check if user has made changes that differ from the new initialColumns
+      if (columnsModifiedByUserRef.current) {
+        // User has made changes - only update if the new initialColumns matches current state
+        // (meaning user's changes were saved and we're getting the updated value back)
+        if (currentStr === initialStr) {
+          console.log(
+            "[FinanceDataContext] New initialColumns matches user changes, updating"
+          );
+          setColumnSelections(initialColumns);
+          lastAppliedInitialColumnsRef.current = initialStr;
+          columnsModifiedByUserRef.current = false; // Reset flag since changes are now saved
+        } else {
+          console.log(
+            "[FinanceDataContext] User has made local changes, skipping sync to preserve user changes"
+          );
+          return;
+        }
+      } else {
+        // No user changes, safe to sync
+        console.log(
+          "[FinanceDataContext] Column selections differ, updating from saved report data"
+        );
+        setColumnSelections(initialColumns);
+        lastAppliedInitialColumnsRef.current = initialStr;
+      }
       console.log(
         "[FinanceDataContext] columnSelections updated to:",
         JSON.parse(JSON.stringify(initialColumns))
@@ -439,6 +476,7 @@ export function FinanceDataProvider({
         tableType,
         dimensionType,
       });
+      columnsModifiedByUserRef.current = true; // Mark that user made changes
       setColumnSelections((prev) => {
         const newState = {
           ...prev,
@@ -474,6 +512,7 @@ export function FinanceDataProvider({
         values,
         valuesCount: values.length,
       });
+      columnsModifiedByUserRef.current = true; // Mark that user made changes
       setColumnSelections((prev) => {
         const newState = {
           ...prev,
@@ -501,6 +540,7 @@ export function FinanceDataProvider({
 
   const clearDimensionColumns = useCallback(
     (tableType: "balanceSheet" | "incomeStatement") => {
+      columnsModifiedByUserRef.current = true; // Mark that user made changes
       setColumnSelections((prev) => ({
         ...prev,
         [tableType]: {
@@ -537,6 +577,7 @@ export function FinanceDataProvider({
         tableType,
         level,
       });
+      columnsModifiedByUserRef.current = true; // Mark that user made changes
       setColumnSelections((prev) => {
         const newState = {
           ...prev,

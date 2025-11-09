@@ -118,6 +118,11 @@ export default function TopAccountsBlockComponent({
   }, [financialData]);
 
   const currentPeriod = React.useMemo(() => {
+    // If no financial data or period keys, return null (will show loading state)
+    if (!financialData || periodKeys.length === 0) {
+      return null;
+    }
+
     // Auto-calculate base period for quarter/year modes if not set
     if (aggregationMode === "quarter" && !originalPeriod) {
       const currentQuarter = getCurrentQuarterToDate();
@@ -134,11 +139,24 @@ export default function TopAccountsBlockComponent({
 
     // For month mode or if period is already set, use existing logic
     const basePeriod = originalPeriod || basePeriodKeys.at(-1);
-    return (
-      convertPeriodToAggregatedFormat(basePeriod, aggregationMode) ||
-      periodKeys.at(-1)
-    );
-  }, [originalPeriod, basePeriodKeys, aggregationMode, periodKeys]);
+    const convertedPeriod = basePeriod
+      ? convertPeriodToAggregatedFormat(basePeriod, aggregationMode)
+      : null;
+
+    // Validate that the converted period exists in periodKeys, fallback to latest if not
+    const validPeriod =
+      convertedPeriod && periodKeys.includes(convertedPeriod)
+        ? convertedPeriod
+        : periodKeys.at(-1);
+
+    return validPeriod || null;
+  }, [
+    originalPeriod,
+    basePeriodKeys,
+    aggregationMode,
+    periodKeys,
+    financialData,
+  ]);
 
   const comparisonPeriod = React.useMemo(() => {
     if (!block.comparisonPeriodKey) return null;
@@ -334,6 +352,33 @@ export default function TopAccountsBlockComponent({
 
   // Always use Breakdown by color for bars
   const customColor = block.breakdownColor;
+
+  // Show loading state if financialData is not available
+  if (!financialData) {
+    return (
+      <div className="relative h-full flex items-center justify-center p-6">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-[#0074C7] border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+          <p className="text-sm text-muted-foreground">
+            Loading financial data...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show empty state if no period is available
+  if (!currentPeriod || periodKeys.length === 0) {
+    return (
+      <div className="relative h-full flex items-center justify-center p-6">
+        <div className="text-center">
+          <p className="text-sm text-muted-foreground">
+            No financial data available for the selected period
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative h-full">

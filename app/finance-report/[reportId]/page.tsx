@@ -256,24 +256,51 @@ export default function EditReportPage() {
           console.log("[Page] Found updated report data:", currentReport);
           console.log("[Page] New public_key:", currentReport.public_key);
           console.log("[Page] Updated columns:", currentReport.columns);
-          setSavedReport(currentReport);
-          setInitialFilters(currentReport.filters || {});
-          setInitialColumns(
-            currentReport.columns || {
-              balanceSheet: {
-                dimensionColumns: {
-                  dimensionType: null,
-                  selectedValues: [],
-                },
-              },
-              incomeStatement: {
-                dimensionColumns: {
-                  dimensionType: null,
-                  selectedValues: [],
-                },
-              },
+
+          // Only update savedReport if it's actually different (e.g., public_key changed)
+          setSavedReport((prev) => {
+            if (!prev || prev.public_key !== currentReport.public_key) {
+              return currentReport;
             }
-          );
+            return prev;
+          });
+
+          // Only update filters if they're actually different
+          const newFilters = currentReport.filters || {};
+          setInitialFilters((prev) => {
+            const prevStr = JSON.stringify(prev);
+            const newStr = JSON.stringify(newFilters);
+            if (prevStr !== newStr) {
+              console.log("[Page] Filters changed, updating from database");
+              return newFilters;
+            }
+            return prev;
+          });
+
+          // Only update columns if they're actually different
+          const newColumns = currentReport.columns || {
+            balanceSheet: {
+              dimensionColumns: {
+                dimensionType: null,
+                selectedValues: [],
+              },
+            },
+            incomeStatement: {
+              dimensionColumns: {
+                dimensionType: null,
+                selectedValues: [],
+              },
+            },
+          };
+          setInitialColumns((prev) => {
+            const prevStr = JSON.stringify(prev);
+            const newStr = JSON.stringify(newColumns);
+            if (prevStr !== newStr) {
+              console.log("[Page] Columns changed, updating from database");
+              return newColumns;
+            }
+            return prev;
+          });
         } else {
           console.log("[Page] Current report not found in updated data");
         }
@@ -630,22 +657,24 @@ export default function EditReportPage() {
                     detailLevel: "detailed",
                   },
                 };
-                
+
                 console.log(
                   "[EditReportPage] Loading columns from saved report:",
                   loadedColumns
                 );
                 console.log(
                   "[EditReportPage] Income Statement columns:",
-                  loadedColumns.incomeStatement.dimensionColumns.selectedValues.length,
+                  loadedColumns.incomeStatement.dimensionColumns.selectedValues
+                    .length,
                   "values"
                 );
                 console.log(
                   "[EditReportPage] Balance Sheet columns:",
-                  loadedColumns.balanceSheet.dimensionColumns.selectedValues.length,
+                  loadedColumns.balanceSheet.dimensionColumns.selectedValues
+                    .length,
                   "values"
                 );
-                
+
                 setInitialColumns(loadedColumns);
 
                 // Set period from saved report
@@ -902,7 +931,9 @@ export default function EditReportPage() {
     };
 
     loadReportData();
-  }, [reportId, router, searchParams, selectedInstance]);
+    // Note: selectedInstance is intentionally included to reload financial data when instance changes
+    // This is necessary because financial data is instance-specific
+  }, [reportId, router, searchParams, selectedInstance?.id]);
 
   // Fetch saved reports when userId is available
   useEffect(() => {

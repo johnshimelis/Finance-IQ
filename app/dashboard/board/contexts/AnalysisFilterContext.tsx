@@ -597,29 +597,17 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
         | "subsidiaries"
         | null
     ) => {
-      setColumnSelections((prev) => {
-        const newSelections = { ...prev };
-
-        // Apply to all table types for synchronization
-        Object.keys(newSelections).forEach((key) => {
-          const tableKey = key as
-            | "incomeStatement"
-            | "balanceSheet"
-            | "cashFlow"
-            | "kpiDashboard"
-            | "profitability";
-          newSelections[tableKey] = {
-            ...newSelections[tableKey],
-            dimensionColumns: {
-              ...newSelections[tableKey].dimensionColumns,
-              dimensionType,
-              selectedValues: [], // Clear selected values when changing type
-            },
-          };
-        });
-
-        return newSelections;
-      });
+      setColumnSelections((prev) => ({
+        ...prev,
+        [tableType]: {
+          ...prev[tableType],
+          dimensionColumns: {
+            ...prev[tableType].dimensionColumns,
+            dimensionType,
+            selectedValues: [], // Clear selected values when changing type
+          },
+        },
+      }));
     },
     []
   );
@@ -634,28 +622,16 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
         | "profitability",
       values: { id: string; name: string }[]
     ) => {
-      setColumnSelections((prev) => {
-        const newSelections = { ...prev };
-
-        // Apply to all table types for synchronization
-        Object.keys(newSelections).forEach((key) => {
-          const tableKey = key as
-            | "incomeStatement"
-            | "balanceSheet"
-            | "cashFlow"
-            | "kpiDashboard"
-            | "profitability";
-          newSelections[tableKey] = {
-            ...newSelections[tableKey],
-            dimensionColumns: {
-              ...newSelections[tableKey].dimensionColumns,
-              selectedValues: values,
-            },
-          };
-        });
-
-        return newSelections;
-      });
+      setColumnSelections((prev) => ({
+        ...prev,
+        [tableType]: {
+          ...prev[tableType],
+          dimensionColumns: {
+            ...prev[tableType].dimensionColumns,
+            selectedValues: values,
+          },
+        },
+      }));
     },
     []
   );
@@ -669,28 +645,16 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
         | "kpiDashboard"
         | "profitability"
     ) => {
-      setColumnSelections((prev) => {
-        const newSelections = { ...prev };
-
-        // Apply to all table types for synchronization
-        Object.keys(newSelections).forEach((key) => {
-          const tableKey = key as
-            | "incomeStatement"
-            | "balanceSheet"
-            | "cashFlow"
-            | "kpiDashboard"
-            | "profitability";
-          newSelections[tableKey] = {
-            ...newSelections[tableKey],
-            dimensionColumns: {
-              dimensionType: null,
-              selectedValues: [],
-            },
-          };
-        });
-
-        return newSelections;
-      });
+      setColumnSelections((prev) => ({
+        ...prev,
+        [tableType]: {
+          ...prev[tableType],
+          dimensionColumns: {
+            dimensionType: null,
+            selectedValues: [],
+          },
+        },
+      }));
     },
     []
   );
@@ -719,25 +683,13 @@ export const AnalysisFilterProvider: React.FC<AnalysisFilterProviderProps> = ({
         | "profitability",
       config: DimensionColumnConfig
     ) => {
-      setColumnSelections((prev) => {
-        const newSelections = { ...prev };
-
-        // Apply to all table types for synchronization
-        Object.keys(newSelections).forEach((key) => {
-          const tableKey = key as
-            | "incomeStatement"
-            | "balanceSheet"
-            | "cashFlow"
-            | "kpiDashboard"
-            | "profitability";
-          newSelections[tableKey] = {
-            ...newSelections[tableKey],
-            dimensionColumns: config,
-          };
-        });
-
-        return newSelections;
-      });
+      setColumnSelections((prev) => ({
+        ...prev,
+        [tableType]: {
+          ...prev[tableType],
+          dimensionColumns: config,
+        },
+      }));
     },
     []
   );
