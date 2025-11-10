@@ -163,82 +163,74 @@ export default function DashboardManagementView() {
       <div className="bg-background border-b border-border">
         <div className="max-w-7xl mx-auto px-6 py-8">
           <div className="flex justify-between items-center">
-            <Button
-              onClick={() => setIsEnhancedModalOpen(true)}
-              className="bg-[#0074C7] hover:bg-[#0074C7]/90 text-white font-medium py-2 px-4 rounded-md transition-colors flex items-center gap-2"
-            >
-              <Plus className="w-4 h-4" />
-              Create Dashboard
-            </Button>
-            <CurrentPeriod />
+            <div className="flex w-auto space-x-1 bg-muted p-1 rounded-lg">
+              <button
+                onClick={() => setActiveTab("create")}
+                className={cn(
+                  "px-6 py-2 rounded-md text-sm font-medium transition-colors",
+                  activeTab === "create"
+                    ? "bg-background text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <div className="flex items-center justify-center sm:justify-start gap-2">
+                  <FileText className="w-4 h-4" />
+                  <span className="truncate">Templates</span>
+                </div>
+              </button>
+              <button
+                onClick={() => setActiveTab("saved")}
+                className={cn(
+                  "px-6 py-2 rounded-md text-sm font-medium transition-colors",
+                  activeTab === "saved"
+                    ? "bg-background text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <div className="flex items-center justify-center sm:justify-start gap-2">
+                  <BookOpen className="w-4 h-4" />
+                  <span className="truncate">My Dashboards</span>
+                </div>
+              </button>
+              <button
+                onClick={() => setActiveTab("shared")}
+                className={cn(
+                  "px-6 py-2 rounded-md text-sm font-medium transition-colors",
+                  activeTab === "shared"
+                    ? "bg-background text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <div className="flex items-center justify-center sm:justify-start gap-2">
+                  <Users className="w-4 h-4" />
+                  <span className="truncate">Shared With Me</span>
+                  {sharedDashboards.length > 0 && (
+                    <Badge variant="secondary" className="ml-1 text-xs">
+                      {sharedDashboards.length}
+                    </Badge>
+                  )}
+                </div>
+              </button>
+            </div>
+            <div className="flex items-center gap-4">
+              <Button
+                onClick={() => setIsEnhancedModalOpen(true)}
+                className="bg-[#0074C7] hover:bg-[#0074C7]/90 text-white font-medium py-2 px-4 rounded-md transition-colors flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                Create Dashboard
+              </Button>
+              <CurrentPeriod />
+            </div>
           </div>
         </div>
       </div>
 
       {/* Dashboard Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-8">
-        {/* Navigation Tabs with Filter */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-8">
-          <div className="flex w-full sm:w-auto space-x-1 bg-muted p-1 rounded-lg">
-            <button
-              onClick={() => setActiveTab("create")}
-              className={cn(
-                "px-6 py-2 rounded-md text-sm font-medium transition-colors",
-                activeTab === "create"
-                  ? "bg-background text-primary shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <div className="flex items-center justify-center sm:justify-start gap-2">
-                <FileText className="w-4 h-4" />
-                <span className="truncate">Templates</span>
-              </div>
-            </button>
-            <button
-              onClick={() => setActiveTab("saved")}
-              className={cn(
-                "flex-1 sm:flex-none px-3 sm:px-6 py-2 rounded-md text-sm font-medium transition-colors",
-                activeTab === "saved"
-                  ? "bg-background text-primary shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <div className="flex items-center justify-center sm:justify-start gap-2">
-                <BookOpen className="w-4 h-4" />
-                <span className="truncate">My Dashboards</span>
-              </div>
-            </button>
-            <button
-              onClick={() => setActiveTab("shared")}
-              className={cn(
-                "flex-1 sm:flex-none px-3 sm:px-6 py-2 rounded-md text-sm font-medium transition-colors",
-                activeTab === "shared"
-                  ? "bg-background text-primary shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <div className="flex items-center justify-center sm:justify-start gap-2">
-                <Users className="w-4 h-4" />
-                <span className="truncate">Shared With Me</span>
-                {sharedDashboards.length > 0 && (
-                  <Badge variant="secondary" className="ml-1 text-xs">
-                    {sharedDashboards.length}
-                  </Badge>
-                )}
-              </div>
-            </button>
-          </div>
-        </div>
-
         {/* Conditional Content Based on Active Tab */}
         {activeTab === "create" && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-foreground">
-                Dashboard Templates
-              </h2>
-            </div>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
               {dashboardTemplates
                 .flatMap((templateType) =>
@@ -358,12 +350,6 @@ export default function DashboardManagementView() {
 
         {activeTab === "saved" && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-foreground">
-                My Dashboards
-              </h2>
-            </div>
-
             {isDashboardsLoading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
                 {[...Array(6)].map((_, i) => (

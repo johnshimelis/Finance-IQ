@@ -112,10 +112,6 @@ export default function SharedDashboardsView({
   if (isDashboardsLoading) {
     return (
       <div className="space-y-8">
-        <div className="flex items-center gap-3">
-          <Users className="w-6 h-6" />
-          <h2 className="text-2xl font-bold text-foreground">Shared With Me</h2>
-        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
           {[...Array(3)].map((_, i) => (
             <Card key={i} className="animate-pulse">
@@ -137,10 +133,6 @@ export default function SharedDashboardsView({
   if (sharedDashboards.length === 0) {
     return (
       <div className="space-y-8">
-        <div className="flex items-center gap-3">
-          <Users className="w-6 h-6" />
-          <h2 className="text-2xl font-bold text-foreground">Shared With Me</h2>
-        </div>
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <Users className="w-16 h-16 text-muted-foreground mb-4" />
           <h3 className="text-lg font-medium text-foreground mb-2">
@@ -157,14 +149,6 @@ export default function SharedDashboardsView({
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center gap-3">
-        <Users className="w-6 h-6" />
-        <h2 className="text-2xl font-bold text-foreground">Shared With Me</h2>
-        <Badge variant="secondary" className="ml-2">
-          {sharedDashboards.length}
-        </Badge>
-      </div>
-
       {Object.entries(groupedDashboards).map(([category, dashboards]) => (
         <div key={category} className="space-y-4">
           <div className="flex items-center gap-3">
