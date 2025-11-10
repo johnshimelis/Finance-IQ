@@ -23,15 +23,6 @@ import { copyToClipboard, getClipboardErrorMessage } from "@/utils/clipboard";
 import BlurryFeature from "@/app/components/blurryFeature";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 import { useMobileViewport } from "@/hooks/use-mobile-viewport";
-// import {
-//   ChartFactory,
-//   extractChartRequests,
-//   extractDashboardRequests,
-//   detectChartsFromContent,
-//   ChartRequest,
-//   DashboardRequest,
-// } from "./ChartFactory";
-
 interface Message {
   id: string;
   role: "user" | "assistant";
@@ -1376,6 +1367,10 @@ I have access to your synced financial data. Ask me anything about your finances
 
       if (data.success) {
         if (!data.response || data.response.trim().length < 50) {
+          console.warn("⚠️ [CFO Chatbot] Retry response rejected due to length:", {
+            length: data.response?.trim().length || 0,
+            preview: data.response?.slice(0, 80),
+          });
           throw new Error(
             "Received incomplete response from CFO. Please try again."
           );
@@ -1385,19 +1380,29 @@ I have access to your synced financial data. Ask me anything about your finances
       } else {
         if (response.status === 429) {
           const retryAfter = data.retryAfter || 60;
+          console.warn("⚠️ [CFO Chatbot] Retry rate limit triggered:", {
+            retryAfter,
+            data,
+          });
           throw new Error(
             `Rate limit exceeded. Please wait ${retryAfter} seconds before trying again.`
           );
         }
         if (response.status === 401) {
+          console.error("❌ [CFO Chatbot] Retry Gemini authentication error:", data);
           throw new Error(
             "Gemini API key is invalid or missing. Please check your configuration."
           );
         }
+        console.error("❌ [CFO Chatbot] Retry API failure:", data);
         throw new Error(data.error || "Failed to get response");
       }
     } catch (error) {
-      console.error("Error retrying message:", error);
+      console.error("❌ [CFO Chatbot] Error retrying message:", {
+        message: (error as any)?.message,
+        name: (error as any)?.name,
+        stack: (error as any)?.stack,
+      });
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
@@ -1458,9 +1463,20 @@ I have access to your synced financial data. Ask me anything about your finances
         });
 
         const data = await response.json();
+        console.log("📨 [CFO Chatbot] Edited message response:", {
+          success: data?.success,
+          status: response.status,
+          responseLength: data?.response?.trim().length || 0,
+          hasErrorMessage: Boolean(data?.error),
+          errorCode: data?.code,
+        });
 
         if (data.success) {
           if (!data.response || data.response.trim().length < 50) {
+            console.warn("⚠️ [CFO Chatbot] Edited response rejected due to length:", {
+              length: data.response?.trim().length || 0,
+              preview: data.response?.slice(0, 80),
+            });
             throw new Error(
               "Received incomplete response from CFO. Please try again."
             );
@@ -1470,20 +1486,30 @@ I have access to your synced financial data. Ask me anything about your finances
         } else {
           if (response.status === 429) {
             const retryAfter = data.retryAfter || 60;
+            console.warn("⚠️ [CFO Chatbot] Edited response rate limit:", {
+              retryAfter,
+              data,
+            });
             throw new Error(
               `Rate limit exceeded. Please wait ${retryAfter} seconds before trying again.`
             );
           }
           if (response.status === 401) {
+            console.error("❌ [CFO Chatbot] Edited response Gemini authentication error:", data);
             throw new Error(
               "Gemini API key is invalid or missing. Please check your configuration."
             );
           }
+          console.error("❌ [CFO Chatbot] Edited response API failure:", data);
           throw new Error(data.error || "Failed to get response");
         }
       }
     } catch (error) {
-      console.error("Error editing message:", error);
+      console.error("❌ [CFO Chatbot] Error editing message:", {
+        message: (error as any)?.message,
+        name: (error as any)?.name,
+        stack: (error as any)?.stack,
+      });
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
@@ -1949,6 +1975,10 @@ I have access to your synced financial data. Ask me anything about your finances
 
       if (data.success) {
         if (!data.response || data.response.trim().length < 50) {
+          console.warn("⚠️ [CFO Chatbot] Rejecting response due to length:", {
+            length: data.response?.trim().length || 0,
+            preview: data.response?.slice(0, 80),
+          });
           throw new Error(
             "Received incomplete response from CFO. Please try again."
           );
@@ -1958,15 +1988,21 @@ I have access to your synced financial data. Ask me anything about your finances
       } else {
         if (response.status === 429) {
           const retryAfter = data.retryAfter || 60;
+          console.warn("⚠️ [CFO Chatbot] Rate limit triggered:", {
+            retryAfter,
+            data,
+          });
           throw new Error(
             `Rate limit exceeded. Please wait ${retryAfter} seconds before trying again.`
           );
         }
         if (response.status === 401) {
+          console.error("❌ [CFO Chatbot] Gemini authentication error:", data);
           throw new Error(
             "Gemini API key is invalid or missing. Please check your configuration."
           );
         }
+        console.error("❌ [CFO Chatbot] API returned failure:", data);
         throw new Error(data.error || "Failed to get response");
       }
     } catch (error: any) {
@@ -1975,8 +2011,12 @@ I have access to your synced financial data. Ask me anything about your finances
         setIsLoading(false);
         return;
       }
-      
-      console.error("Error sending message:", error);
+
+      console.error("❌ [CFO Chatbot] Error sending message:", {
+        message: error?.message,
+        name: error?.name,
+        stack: error?.stack,
+      });
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",

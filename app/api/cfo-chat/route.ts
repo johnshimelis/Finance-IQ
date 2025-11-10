@@ -297,19 +297,31 @@ async function getLightweightCFOContext(
 ): Promise<string> {
   // Create a minimal CFO context to avoid token limits
   const months = Object.keys(providedFinancialData || {});
-  const latestMonth = months[months.length - 1] || 'No data';
+  const availableMonths = [...months].sort((a, b) => {
+    const [aMonth, aYear] = a.split('-');
+    const [bMonth, bYear] = b.split('-');
+    const dateA = new Date(`${aMonth} 1, ${aYear}`);
+    const dateB = new Date(`${bMonth} 1, ${bYear}`);
+    return dateA.getTime() - dateB.getTime();
+  });
+  const latestMonth = availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : 'No data';
+  const formattedMonthList = availableMonths.length > 0
+    ? availableMonths.map((month, index) => `• ${month}${index === availableMonths.length - 1 ? ' (Latest)' : ''}`).join('\n')
+    : '• No data periods available';
   
   // Extract ALL available filter options from financial data
   const availableFilterOptions = extractAvailableFilterOptions(providedFinancialData);
   
-  // Format available filter options for LLM (limit to 20 per dimension for token efficiency)
+  // Format available filter options   LLM (limit to 20 per dimension for token efficiency)
   const formatOptions = (arr: string[], max: number = 20): string => {
     if (arr.length === 0) return 'None available';
     if (arr.length <= max) return arr.join(', ');
     return `${arr.slice(0, max).join(', ')} (${arr.length - max} more available)`;
   };
   
-  return `You are an expert CFO and financial advisor. You have access to financial data for the following periods: ${months.join(', ')}. Latest period: ${latestMonth}.
+  return `You are an expert CFO and financial advisor. You have access to the following financial data periods:
+
+${formattedMonthList}
 
 📋 AVAILABLE FILTER OPTIONS IN YOUR DATA:
 • Accounts: ${formatOptions(availableFilterOptions.accounts, 30)}
@@ -341,7 +353,7 @@ Every response MUST follow this exact format in this EXACT order:
 3. **Recommended Questions** (ALWAYS REQUIRED - NEVER SKIP THIS)
    - End EVERY response with 2-3 follow-up questions
    - Questions MUST be relevant to the current discussion topic
-   - Questions should guide users to deeper financial insights
+   - Questions should p;.lo users to deeper financial insights
    - Use this EXACT format (copy exactly as shown):
 
 ---
@@ -1291,7 +1303,7 @@ export async function POST(request: NextRequest) {
     } catch (error: any) {
       // Handle case where no data exists (PGRST116 = no rows returned)
       if (error?.code === 'PGRST116' || error?.message?.includes('No rows')) {
-        console.log('🔍 CFO Chat API - No financial data found in database');
+        console.log('❌ [CFO Chat API] No financial data found in database');
         return NextResponse.json(
           {
             success: false,
@@ -1302,7 +1314,11 @@ export async function POST(request: NextRequest) {
         );
       }
       // Re-throw other errors
-      console.error('🔍 CFO Chat API - Error fetching financial data:', error);
+      console.error('❌ [CFO Chat API] Error fetching financial data:', {
+        message: error?.message,
+        code: error?.code,
+        stack: error?.stack,
+      });
       throw error;
     }
 
@@ -1318,10 +1334,15 @@ export async function POST(request: NextRequest) {
     });
     
     let allFinancialData = financialDataResponse?.financial_data || {};
+    console.log('🔍 CFO Chat API - Supabase response metadata:', {
+      instanceIdFromDB: financialDataResponse?.instance_id ?? '(null)',
+      periodsFromDB: financialDataResponse?.financial_data ? Object.keys(financialDataResponse.financial_data) : [],
+      periodCount: financialDataResponse?.financial_data ? Object.keys(financialDataResponse.financial_data).length : 0,
+    });
     
     // Validate data structure
     if (!financialDataResponse) {
-      console.error('🔍 CFO Chat API - ERROR: financialDataResponse is null/undefined');
+      console.error('❌ [CFO Chat API] financialDataResponse is null/undefined');
       return NextResponse.json(
         {
           success: false,
@@ -1331,9 +1352,9 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       );
     }
-    
+
     if (!financialDataResponse.financial_data) {
-      console.error('🔍 CFO Chat API - ERROR: financial_data field is missing in response');
+      console.error('❌ [CFO Chat API] financial_data field is missing in response');
       return NextResponse.json(
         {
           success: false,
@@ -1343,10 +1364,10 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       );
     }
-    
+
     console.log('🔍 CFO Chat API - Financial data from DB:', Object.keys(allFinancialData).length, 'periods');
     console.log('🔍 CFO Chat API - Available periods:', Object.keys(allFinancialData));
-    
+
     // Log sample of data structure for debugging
     if (Object.keys(allFinancialData).length > 0) {
       const firstPeriod = Object.keys(allFinancialData)[0];
@@ -1367,7 +1388,7 @@ export async function POST(request: NextRequest) {
     
     // CRITICAL: Never use demo data in production chatbot - only real Supabase data
     if (Object.keys(allFinancialData).length === 0) {
-      console.log('🔍 CFO Chat API - No real data available in Supabase');
+      console.log('❌ [CFO Chat API] No real data available in Supabase');
       return NextResponse.json(
         {
           success: false,
@@ -1382,6 +1403,7 @@ export async function POST(request: NextRequest) {
 
 
     if (!process.env.GEMINI_API_KEY) {
+      console.error('❌ [CFO Chat API] GEMINI_API_KEY is missing');
       return NextResponse.json(
         {
           success: false,
@@ -1924,6 +1946,10 @@ export async function POST(request: NextRequest) {
 
     // Final check if response is still incomplete after retries
     if (!response || response.trim().length < 50) {
+      console.warn('⚠️ [CFO Chat API] Rejecting final response due to insufficient length', {
+        length: response?.trim().length || 0,
+        preview: response?.slice(0, 120),
+      });
       return NextResponse.json({
         success: false,
         error: "Unable to generate complete response after retries. Please try a simpler question or try again.",
@@ -1959,6 +1985,10 @@ export async function POST(request: NextRequest) {
    
     // Handle Gemini-specific errors
     if (error?.status === 429 || error?.message?.includes('quota') || error?.message?.includes('rate limit')) {
+      console.warn('⚠️ [CFO Chat API] Rate limit error from Gemini', {
+        message: error?.message,
+        status: error?.status,
+      });
       return NextResponse.json(
         {
           success: false,
@@ -1971,6 +2001,10 @@ export async function POST(request: NextRequest) {
 
     // Handle API key errors
     if (error?.status === 401 || error?.message?.includes('API key')) {
+      console.error('❌ [CFO Chat API] Gemini authentication error', {
+        message: error?.message,
+        status: error?.status,
+      });
       return NextResponse.json(
         {
           success: false,
@@ -1980,6 +2014,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    console.error('❌ [CFO Chat API] Unhandled error processing request', {
+      message: error?.message,
+      stack: error?.stack,
+      status: error?.status,
+    });
     return NextResponse.json(
       {
         success: false,
@@ -1991,4 +2030,3 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// REMOVED: Demo data generation function - chatbot should only use real Supabase data

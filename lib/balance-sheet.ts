@@ -98,16 +98,60 @@ export function calculateBalanceSheet(items: any[]) {
 
     const liabilitiesAndEquityTotal = liabilitiesTotal + equityTotal;
 
-    const groupByType = (itemsToGroup: any[]) => {
+const groupByType = (itemsToGroup: any[]) => {
         const result: Record<string, { total: number, accounts: any[] }> = {};
+        const aggregationMaps: Record<string, Map<string, { account_name: string; account_type: string; account_number?: string; balance: number }>> = {};
+
         itemsToGroup.forEach(item => {
-            const type = item.account_type;
+            const type = item.account_type || 'UNSPECIFIED';
+            const amount = parseFloat(item.balance || 0);
+
             if (!result[type]) {
                 result[type] = { total: 0, accounts: [] };
+                aggregationMaps[type] = new Map();
             }
-            result[type].accounts.push(item);
-            result[type].total += parseFloat(item.balance || 0);
+
+            result[type].total += amount;
+
+            const accountName = item.account_name || type || 'Unknown Account';
+            const accountNumber = item.account_number;
+            const key = `${accountName}::${accountNumber ?? ''}`;
+            const map = aggregationMaps[type];
+
+            let aggregate = map.get(key);
+            if (!aggregate) {
+                aggregate = {
+                    account_name: accountName,
+                    account_type: type,
+                    account_number: accountNumber,
+                    balance: 0,
+                };
+                map.set(key, aggregate);
+            }
+
+            aggregate.balance += amount;
         });
+
+        Object.entries(aggregationMaps).forEach(([type, map]) => {
+            const accounts = Array.from(map.values())
+                .map(account => ({
+                    account_name: account.account_name,
+                    account_type: account.account_type,
+                    account_number: account.account_number,
+                    balance: Number(account.balance.toFixed(2)),
+                }))
+                .filter(account => Math.abs(account.balance) > 1e-9)
+                .sort((a, b) => {
+                    if (a.account_name === b.account_name) {
+                        return (a.account_number || '').toString().localeCompare((b.account_number || '').toString());
+                    }
+                    return a.account_name.localeCompare(b.account_name);
+                });
+
+            result[type].accounts = accounts;
+            result[type].total = Number(result[type].total.toFixed(2));
+        });
+
         return result;
     };
 
