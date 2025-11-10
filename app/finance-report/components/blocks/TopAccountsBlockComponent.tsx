@@ -373,7 +373,9 @@ export default function TopAccountsBlockComponent({
       <div className="relative h-full flex items-center justify-center p-6">
         <div className="text-center">
           <p className="text-sm text-muted-foreground">
-            No financial data available for the selected period
+            {!financialData
+              ? "Loading financial data..."
+              : "No financial data available for the selected period"}
           </p>
         </div>
       </div>

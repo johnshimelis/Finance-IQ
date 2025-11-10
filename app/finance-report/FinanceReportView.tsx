@@ -1473,10 +1473,16 @@ export default function FinanceReportView({
 
         setFinancialData(formattedData);
         updateReportDataWithCalculatedValues(formattedData);
+
+        // Also update the context so all blocks get the data
+        if (setContextFinancialData) {
+          setContextFinancialData(initialFinancialData);
+        }
+
         console.log("Using pre-loaded financial data for", currentPeriodKey);
       }
     }
-  }, [initialFinancialData, selectedPeriod]);
+  }, [initialFinancialData, selectedPeriod, setContextFinancialData]);
 
   // Helper to get the current period key in the format stored in the data
   const getCurrentPeriodKey = (period: SelectedPeriod): string => {

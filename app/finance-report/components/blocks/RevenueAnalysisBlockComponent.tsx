@@ -160,8 +160,9 @@ export default function RevenueAnalysisBlockComponent({
   });
 
   // Get available months helper
+  // Only use contextFinancialData - it's in the correct period-keyed format
   const getAvailableMonths = () => {
-    const dataSource = contextFinancialData || financialData;
+    const dataSource = contextFinancialData;
     if (!dataSource || typeof dataSource !== "object") return [];
 
     try {
@@ -703,11 +704,13 @@ export default function RevenueAnalysisBlockComponent({
         prev.chartFrequency ||
         "month",
     }));
-  }, [block, contextFinancialData, financialData, glAccountGroups]);
+  }, [block, contextFinancialData, glAccountGroups]);
 
   // Process financial data into the format expected by RevenueAnalysisSection
+  // Only use contextFinancialData - it's in the correct period-keyed format
+  // The financialData prop is in a different format (FinancialData with incomeStatement/balanceSheet/cashFlow)
   const processedData = useMemo(() => {
-    const dataSource = contextFinancialData || financialData;
+    const dataSource = contextFinancialData;
     if (
       !dataSource ||
       (typeof dataSource === "object" && Object.keys(dataSource).length === 0)
@@ -786,11 +789,12 @@ export default function RevenueAnalysisBlockComponent({
       currentPeriod,
       previousPeriod,
     };
-  }, [contextFinancialData, financialData, selectedPeriod]);
+  }, [contextFinancialData, selectedPeriod]);
 
   // Get base monthly period keys
+  // Only use contextFinancialData - it's in the correct period-keyed format
   const basePeriodKeys = useMemo(() => {
-    const dataSource = contextFinancialData || financialData;
+    const dataSource = contextFinancialData;
     if (!dataSource) return [];
     return Object.keys(dataSource)
       .filter((k) => /-\d{4}$/.test(k))
@@ -815,7 +819,7 @@ export default function RevenueAnalysisBlockComponent({
         };
         return toDate(a).getTime() - toDate(b).getTime();
       });
-  }, [contextFinancialData, financialData]);
+  }, [contextFinancialData]);
 
   // Get available periods for comparison selector (reversed for display)
   const availablePeriodKeys = useMemo(() => {
@@ -974,7 +978,8 @@ export default function RevenueAnalysisBlockComponent({
     // Only calculate if we have enabled groups
     if (enabledGroups.length === 0) return null;
 
-    const dataSource = contextFinancialData || financialData;
+    // Only use contextFinancialData - it's in the correct period-keyed format
+    const dataSource = contextFinancialData;
     if (!dataSource || typeof dataSource !== "object") return null;
 
     // Get date range
@@ -2482,7 +2487,9 @@ export default function RevenueAnalysisBlockComponent({
   };
 
   const isLoading = loadingFinancialData;
-  const dataSource = contextFinancialData || financialData;
+  // Only use contextFinancialData - it's in the correct period-keyed format
+  // The financialData prop is in a different format (FinancialData with incomeStatement/balanceSheet/cashFlow)
+  const dataSource = contextFinancialData;
   const hasNoData =
     !dataSource ||
     (typeof dataSource === "object" && Object.keys(dataSource).length === 0);

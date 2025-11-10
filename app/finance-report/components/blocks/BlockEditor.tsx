@@ -3476,9 +3476,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             <TopAccountsBlockComponent
               type="revenue"
               block={block}
-              financialData={
-                (contextFinancialData as any) || (financialData as any)
-              }
+              financialData={contextFinancialData as any}
               title={
                 (block as any).chartTitle ||
                 (block as any).title ||
@@ -3498,9 +3496,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             <TopAccountsBlockComponent
               type="expense"
               block={block}
-              financialData={
-                (contextFinancialData as any) || (financialData as any)
-              }
+              financialData={contextFinancialData as any}
               title={
                 (block as any).chartTitle ||
                 (block as any).title ||
