@@ -2,8 +2,10 @@ import React from "react";
 import { IncomeStatementBlock } from "../../types/blocks";
 import IncomeStatementSection from "../sections/IncomeStatementSection";
 import { type SelectedPeriod } from "../../utils/financialDataService";
+import { Permissions } from "../../types/permissions";
 
 interface IncomeStatementBlockComponentProps {
+  permissions: Permissions | null;
   block: IncomeStatementBlock;
   onUpdate: (block: IncomeStatementBlock) => void;
   onDelete: (blockId: string) => void;
@@ -57,6 +59,7 @@ export default function IncomeStatementBlockComponent({
       reportData={reportData}
       onContentChange={onContentChange}
       selectedPeriod={selectedPeriod}
+      basePeriodKey={block.periodKey || null}
       onDataUpdate={handleDataUpdate}
       savedTableData={block.tableData}
       canEdit={canEdit}

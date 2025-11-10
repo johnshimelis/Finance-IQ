@@ -75,6 +75,7 @@ export default function BalanceSheetBlockComponent({
             reportData={reportData}
             onContentChange={onContentChange}
             selectedPeriod={selectedPeriod}
+            basePeriodKey={block.periodKey || null}
             onDataUpdate={handleDataUpdate}
             savedTableData={block.tableData}
             comparisonPeriodKey={block.comparisonPeriodKey}

@@ -2794,6 +2794,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                 onApply={() => handleColumnConfigDrawerChange(block.id, false)}
                 block={block}
                 onBlockUpdate={(updated) => handleBlockUpdate(updated)}
+                selectedPeriod={selectedPeriod}
               />
             </div>
           </div>
