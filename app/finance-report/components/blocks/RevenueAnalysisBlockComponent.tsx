@@ -1643,43 +1643,6 @@ export default function RevenueAnalysisBlockComponent({
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Chart Type</Label>
-                      <Select
-                        value={
-                          (previewData as any).chartType ||
-                          previewData.chartType ||
-                          "bar"
-                        }
-                        onValueChange={(value) =>
-                          setPreviewData((prev) => ({
-                            ...prev,
-                            chartType: value as "line" | "bar" | "area",
-                          }))
-                        }
-                      >
-                        <SelectTrigger className="h-9 text-sm">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="bg-popover border border-border shadow-lg">
-                          {chartTypeOptions.map((option) => {
-                            const IconComponent = option.icon;
-                            return (
-                              <SelectItem
-                                key={option.value}
-                                value={option.value}
-                              >
-                                <div className="flex items-center space-x-2">
-                                  <IconComponent className="w-3 h-3" />
-                                  <span>{option.label}</span>
-                                </div>
-                              </SelectItem>
-                            );
-                          })}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-2">
                       <Label>Frequency</Label>
                       <Select
                         value={previewData.chartFrequency || "month"}
