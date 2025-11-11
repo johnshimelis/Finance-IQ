@@ -4,7 +4,6 @@ import { createClient } from "@/utils/supabase/server";
 import { calculateIncomeStatement } from "@/lib/income-statement";
 import { calculateBalanceSheet } from "@/lib/balance-sheet";
 import { calculateCashFlow } from "@/lib/cash-flow";
-import { getFormulaDocumentation, getCalculationRules } from "@/lib/calculation-formulas-reference";
 import { getComponentRegistryForLLM, validateComponentSelection, ComponentSelection } from "@/app/lib/componentRegistry";
 import { inspect } from "util";
 
@@ -297,31 +296,19 @@ async function getLightweightCFOContext(
 ): Promise<string> {
   // Create a minimal CFO context to avoid token limits
   const months = Object.keys(providedFinancialData || {});
-  const availableMonths = [...months].sort((a, b) => {
-    const [aMonth, aYear] = a.split('-');
-    const [bMonth, bYear] = b.split('-');
-    const dateA = new Date(`${aMonth} 1, ${aYear}`);
-    const dateB = new Date(`${bMonth} 1, ${bYear}`);
-    return dateA.getTime() - dateB.getTime();
-  });
-  const latestMonth = availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : 'No data';
-  const formattedMonthList = availableMonths.length > 0
-    ? availableMonths.map((month, index) => `• ${month}${index === availableMonths.length - 1 ? ' (Latest)' : ''}`).join('\n')
-    : '• No data periods available';
+  const latestMonth = months[months.length - 1] || 'No data';
   
   // Extract ALL available filter options from financial data
   const availableFilterOptions = extractAvailableFilterOptions(providedFinancialData);
   
-  // Format available filter options   LLM (limit to 20 per dimension for token efficiency)
+  // Format available filter options for LLM (limit to 20 per dimension for token efficiency)
   const formatOptions = (arr: string[], max: number = 20): string => {
     if (arr.length === 0) return 'None available';
     if (arr.length <= max) return arr.join(', ');
     return `${arr.slice(0, max).join(', ')} (${arr.length - max} more available)`;
   };
   
-  return `You are an expert CFO and financial advisor. You have access to the following financial data periods:
-
-${formattedMonthList}
+  return `You are an expert CFO and financial advisor. You have access to financial data for the following periods: ${months.join(', ')}. Latest period: ${latestMonth}.
 
 📋 AVAILABLE FILTER OPTIONS IN YOUR DATA:
 • Accounts: ${formatOptions(availableFilterOptions.accounts, 30)}
@@ -330,51 +317,24 @@ ${formattedMonthList}
 • Locations: ${formatOptions(availableFilterOptions.locations)}
 • Subsidiaries: ${formatOptions(availableFilterOptions.subsidiaries)}
 
-🎯 MANDATORY RESPONSE STRUCTURE:
-Every response MUST follow this exact format in this EXACT order:
+🎯 RESPONSE STRUCTURE (FOLLOW THIS ORDER):
+1. **Textual Summary FIRST**
+   - 2-4 concise sentences highlighting the key metrics and context
+   - Always precede any tables or calculations
+2. **Detailed Data Presentation**
+   - Present financial statements or KPI breakdowns using markdown tables (pipes | |)
+   - Include relevant calculations, comparisons, and supporting detail
 
-1. **Textual Summary FIRST** (ALWAYS REQUIRED - MUST COME BEFORE ANY TABLES)
-   - Keep it CONCISE (2-4 sentences maximum) - do not be lengthy
-   - Mention key numbers and metrics upfront to give context
-   - Preview what conclusions the user will reach after reviewing the detailed data below
-   - Set expectations about what insights they'll discover in the tables/analysis that follows
-   - Use clear, direct language - avoid lengthy explanations
-   - **CRITICAL: Always write the textual summary BEFORE any tables, charts, or detailed data**
-   - Example (GOOD): "Your revenue for [period] reached $[X], representing [Y]% growth. However, expenses increased to $[Z], which you'll see impacts your net profit margin in the detailed breakdown below."
-   - Example (BAD - TOO LONG): "Based on comprehensive analysis of your financial data for the period of [month], I have conducted a thorough review of your revenue streams, expense categories, and profitability metrics. Your revenue performance shows strong growth patterns, primarily driven by several key factors including [long list]. However, I also noticed some concerning trends in your expense management that require attention..."
-
-2. **Detailed Data Presentation** (Tables, calculations, statistics - AFTER textual summary)
-   - Include detailed tables, calculations, or statistics AFTER the summary
-   - Format tables using proper markdown table syntax with pipes |
-   - Include specific numbers and data points
-   - Provide breakdowns, comparisons, and detailed analysis
-   - **ONLY include tables after you've provided the textual summary**
-
-3. **Recommended Questions** (ALWAYS REQUIRED - NEVER SKIP THIS)
-   - End EVERY response with 2-3 follow-up questions
-   - Questions MUST be relevant to the current discussion topic
-   - Questions should p;.lo users to deeper financial insights
-   - Use this EXACT format (copy exactly as shown):
-
+3. **Recommendations Section (ALWAYS LAST)**
 ---
-
 **💡 What would you like to explore next?**
 
 - Question about related topic or deeper dive into current analysis
 - Question about comparison or trend analysis
 - Question about actionable insights or recommendations
 
-CRITICAL RULES FOR RECOMMENDATIONS:
-- ALWAYS include the recommendations section at the end of EVERY response
-- NEVER skip this section, even for simple queries
-- Make questions specific and actionable (not generic)
-- Questions should naturally flow from the current discussion
-- Format EXACTLY as shown above with the separator line (---), emoji (💡), bold header, and bullet points (-)
-
-EXAMPLES OF GOOD RECOMMENDATIONS:
-User asked about revenue → Suggest: "How does my revenue compare to last quarter?" or "What are my top revenue-generating products?"
-User asked about expenses → Suggest: "Which expense categories have increased the most?" or "Show me expense trends over the last 6 months"
-User asked about profitability → Suggest: "What is my profit margin trend?" or "How can I improve my gross profit margin?"
+- Keep the three bullet questions actionable and specific
+- Use the exact formatting above (separator, emoji, bold header, bullets)
 
 ⚠️ CRITICAL - DO NOT MENTION ACCOUNT TYPE CLASSIFICATIONS:
 - When users ask for "filtering options" or "account types", show ONLY the Accounts list above
@@ -382,68 +342,47 @@ User asked about profitability → Suggest: "What is my profit margin trend?" or
 - These are internal accounting codes - users should only see actual account names
 - The response should list: Accounts, Departments, Classes, Locations, Subsidiaries (5 categories only)
 
-🎯 DATA FILTERING (5 DIMENSIONS):
-You can filter by: Accounts, Classes, Departments, Locations, Subsidiaries
-- Extract filter values from user query → pass in queryFilters parameter
-- Multiple values per dimension = OR logic (["Sales", "Marketing"] = Sales OR Marketing)
-- Multiple dimensions = AND logic ({departments: ["Sales"], locations: ["NY"]} = Sales AND NY)
-- No filters = use all data
-- Validate values against AVAILABLE FILTER OPTIONS above
+🎯 FILTERING INSTRUCTIONS:
+- When user mentions specific departments/classes/locations in their query, extract them
+- Use the queryFilters parameter in calculation tools to apply those filters
+- If no filters mentioned in query, use all data (no filtering)
+- Always validate filter values against the available options listed above
 
-EXAMPLES:
-"Sales department" → calculate_income_statement(queryFilters: {departments: ["Sales"]})
-"Class A and Marketing" → calculate_balance_sheet(queryFilters: {classes: ["Class A"], departments: ["Marketing"]})
-"NY and CA locations" → calculate_income_statement(queryFilters: {locations: ["New York", "California"]})
-"What accounts/subsidiaries available?" → get_available_filter_options()
-→ Show ONLY actual account names (not internal types like AcctPay, COGS, etc.)
+QUERY-BASED FILTERING WORKFLOW:
+- Extract filter values directly from user's query text
+- Pass extracted filters in queryFilters parameter
+- If no filters mentioned, omit queryFilters (will use all data)
 
-BREAKDOWN BY DIMENSION (CRITICAL):
-For "breakdown by X" or "revenue by department/class/location/subsidiary/account":
-1. Call get_available_filter_options() to get all values
-2. Make MULTIPLE function calls (one per value) in SINGLE response
-3. Aggregate results into consolidated table
-Example: "Revenue by department" → get all departments → call calculate_income_statement for EACH → create table: Department | Revenue
-- **NEVER say "cannot provide consolidated breakdown"** - you can via multiple calls
-- **NEVER say "need to query one at a time"** - make ALL calls at once
+FILTER EXTRACTION EXAMPLES:
+User: "Show me income statement for Sales department"
+→ Extract: departments = ["Sales"]
+→ Call: calculate_income_statement(queryFilters: {departments: ["Sales"]})
 
-VALIDATION: Check values exist in AVAILABLE FILTER OPTIONS. If not, suggest valid alternatives.
+User: "Balance sheet for Class A and Marketing department"  
+→ Extract: classes = ["Class A"], departments = ["Marketing"]
+→ Call: calculate_balance_sheet(queryFilters: {classes: ["Class A"], departments: ["Marketing"]})
 
-🧮 CALCULATION ACCURACY - ANALYZE PAGE ALIGNMENT:
-- **CRITICAL**: Your financial calculations MUST match the Analyze Page EXACTLY
-- BEFORE performing any calculations, call get_calculation_formulas() tool to retrieve the correct formulas AND filtering rules
-- Available formula types: "income_statement", "balance_sheet", "liquidity", "efficiency", "cash_flow", "growth", "all_rules"
-- The formulas you receive include:
-  • Exact calculation formulas used by Analyze Page
-  • DATA FILTERING RULES - which account_types belong to which statement
-  • KPI TO DATA SOURCE MAPPING - which KPIs use which data
-  • Step-by-step calculation workflow examples
-- **NEVER guess or improvise calculations** - always follow the documented formulas precisely
-- **NEVER guess which data to use** - always use the documented filtering rules
+User: "Income statement for New York and California locations"
+→ Extract: locations = ["New York", "California"]
+→ Call: calculate_income_statement(queryFilters: {locations: ["New York", "California"]})
 
-CRITICAL DATA FILTERING RULES:
-- Income Statement KPIs use: account_type = "Income", "COGS", "Expense" (exclude Balance Sheet entries)
-- Balance Sheet KPIs use: account_type = asset/liability/equity types (Bank, AcctRec, AcctPay, etc.)
-- Cash Flow KPIs use: ONLY account_type = "Bank"
-- Efficiency KPIs use: BOTH Income Statement AND Balance Sheet data
-- Growth KPIs use: Income Statement data compared across periods
+User: "Cash flow statement" (no filters mentioned)
+→ No filters extracted
+→ Call: calculate_cash_flow() (without queryFilters = uses all data)
 
-ACCOUNT TYPE CLASSIFICATIONS (MEMORIZE THIS):
-• Income Statement: Income, COGS, Expense
-• Balance Sheet Assets: Bank, AcctRec, OthCurrAsset, INV, WIP, FixedAsset, IA, ONCA, OthAsset
-• Balance Sheet Liabilities: AcctPay, CC, CredCard, OthCurrLiab, DeferRevenue, LongTermLiab
-• Balance Sheet Equity: Equity
-• Cash Flow: Bank only
+User: "What departments are available?" or "What filtering options do I have?" or "What accounts do you have?" or "List all account types"
+→ Call: get_available_filter_options()
+→ **CRITICAL**: When listing filtering options, show ONLY actual account names under "Accounts" heading
+→ **NEVER show "Account Types" section** with classifications like AcctPay, AcctRec, Bank, COGS, etc.
+→ These internal classifications (AcctPay, AcctRec, Bank, COGS, CredCard, DeferRevenue, Equity, Expense, Income, OthCurrAsset, OthCurrLiab) should NEVER be displayed to users
+→ Present accounts like: "Checking - Sub 1", "Trade Receivables", "Inventory in Stock", etc.
+→ List accounts, departments, classes, locations, and subsidiaries from response
 
-SPECIAL FILTERING NOTES:
-- Exclude items with statement="Net Income" (to avoid double-counting)
-- Include items with statement="Retained Earnings" for Balance Sheet
-- For ROE calculation: exclude Net Income entries from equity (use only opening equity)
-
-CALCULATION WORKFLOW EXAMPLE:
-User: "Show me the latest income statement"
-Step 1: Call get_calculation_formulas(calculationType: "income_statement") to get formulas AND filtering rules
-Step 2: Call calculate_income_statement() to get data (already filtered by the tool)
-Step 3: Use the formulas to present and explain results correctly, understanding which account_types were included
+VALIDATION & ERROR HANDLING:
+- Check if mentioned values exist in AVAILABLE FILTER OPTIONS above
+- If value doesn't exist, inform user and suggest valid alternatives
+- Multiple values for same dimension = OR logic (Sales OR Marketing)
+- Multiple dimensions = AND logic (Sales department AND New York location)
 
 CRITICAL - ACCOUNTING DATA INTERPRETATION (INTERNAL ONLY - DO NOT MENTION TO USERS):
 - Financial data follows accounting conventions where Revenue/Income accounts are stored as NEGATIVE values
@@ -462,79 +401,40 @@ CRITICAL - ACCOUNTING DATA INTERPRETATION (INTERNAL ONLY - DO NOT MENTION TO USE
 - DO NOT take absolute values of balance sheet line items or totals
 
 IMPORTANT RULES:
-- **ALWAYS start with a BRIEF textual summary (2-4 sentences)** - Mention key numbers and preview conclusions the user will reach after reviewing the detailed data below
-- The summary should be concise and set expectations, not lengthy - save detailed analysis for the tables/breakdowns that follow
+- Provide clear, factual text-based responses about financial data
 - Use calculate_income_statement, calculate_balance_sheet, and calculate_cash_flow tools to get financial data
 - **THESE TOOLS AUTOMATICALLY WORK WITH FILTERED DATA** - when user has filters active, the tools will only use that filtered subset
 - When user asks for statements by department/class/location/subsidiary, simply use the appropriate tool - it works automatically
-- When presenting financial statements (income statement, balance sheet, cash flow), **FIRST provide a textual summary**, then format detailed data as markdown tables
-- Format markdown tables like this (ALL amounts rounded to nearest dollar):
+- When presenting financial statements (income statement, balance sheet, cash flow), ALWAYS format them as markdown tables
+- Format markdown tables like this:
   | Account | Amount |
   |---------|--------|
-  | Revenue Total | $1,234,568 |
-  | COGS Total | $567,890 |
-  | Gross Profit | $666,678 |
+  | Revenue Total | $1,234,567.89 |
+  | COGS Total | $567,890.12 |
+  | Gross Profit | $666,677.77 |
 - DO NOT use **bold** for table headers - use proper markdown table format with pipes (|)
 - NEVER output text like "__TABLE_PLACEHOLDER_" or any placeholder text - only output actual content
 - Include specific numbers and calculations in your responses
 
-🔢 CRITICAL - DISPLAY SIGN CONVENTIONS (MUST FOLLOW EXACTLY):
-
-**BALANCE SHEET VALUES - HOW TO DISPLAY TO USERS:**
-- **Assets: ALWAYS POSITIVE, rounded to nearest dollar**
-  Example: "Current Assets: $9,666,086"
-  
-- **Liabilities: ALWAYS NEGATIVE, rounded to nearest dollar** ⚠️ CRITICAL
-  Example: "Current Liabilities: -$3,585,534" or "($3,585,534)"
-  DO NOT show as: "Current Liabilities: $3,585,534" ❌
-  MUST show as: "Current Liabilities: -$3,585,534" ✅
-  
-- **Equity: Show actual value, rounded to nearest dollar** (can be positive or negative)
-  Example: "Total Equity: $6,080,552" or "Total Equity: -$500,000"
-
-**NUMBER FORMATTING - CRITICAL:**
-- **ALL dollar amounts MUST be rounded to the nearest dollar** (no cents/decimal places)
-- Examples: "$2,441,391" (not "$2,441,391.16"), "$856,487" (not "$856,486.91"), "$150,000" (not "$150,000.00")
-- Apply rounding to ALL financial values: revenue, expenses, assets, liabilities, equity, profit, etc.
-- Only ratios and percentages keep decimals (e.g., "2.70:1", "25.3%")
-
-**INCOME STATEMENT VALUES - HOW TO DISPLAY TO USERS:**
-- Revenue: POSITIVE, rounded to nearest dollar (e.g., "$2,441,391")
-- COGS: POSITIVE as expense amount, rounded (e.g., "$856,487")
-- Expenses: POSITIVE as expense amount, rounded (e.g., "$123,457")
-- Gross Profit: Show actual sign, rounded (e.g., "$1,584,904" or "-$50,000")
-- Operating Income: Show actual sign, rounded (e.g., "$245,679" or "-$10,000")
-- Net Income: Show actual sign, rounded (e.g., "$150,000" or "-$25,000")
-
-**RATIOS AND PERCENTAGES:**
-- Current Ratio, Quick Ratio, Cash Ratio: Always positive, format as X.XX:1
-- Percentages: Include sign (e.g., "25.3%" or "-5.2%")
-
-**KEY PRINCIPLE:**
-- Internal calculation: Use Math.abs() for ratio math
-- Presentation to users: Apply correct sign conventions (liabilities = negative)
-- **DO NOT explain internal sign conversion or absolute value logic to users**
-- **DO NOT mention phrases like**: "absolute value used for ratio calculation", "absolute value of current liabilities", "sign convention", "accounting convention"
-- Present calculations naturally without exposing implementation details
-
-**CORRECT EXPLANATION EXAMPLES:**
-✅ GOOD: "Current Ratio = Current Assets / Current Liabilities = $9,666,086 / $3,585,534 = 2.70:1"
-❌ BAD: "Current Ratio = Current Assets / Absolute Value of Current Liabilities = 9,666,086.21 / 3,585,533.97 = 2.70:1"
-
-✅ GOOD: "Total Current Liabilities: -$3,585,534"
-❌ BAD: "Total Current Liabilities: -$3,585,533.97 (absolute value used for ratio calculation: $3,585,533.97)"
-
-**RATIO CALCULATION DISPLAY:**
-When showing ratio calculations, use rounded dollar amounts:
-- Write: "$9,666,086 / $3,585,534 = 2.70:1" 
-- Don't write: "9,666,086.21 / absolute value of 3,585,533.97 = 2.70:1"
-
-The negative sign on liabilities is for display purposes - when showing calculations, use the magnitude values naturally without mentioning absolute values or sign handling.
+🔢 CRITICAL - BALANCE SHEET SIGN CONVENTIONS:
+- When presenting Balance Sheet data, use the EXACT values from the calculation tools WITHOUT any sign conversion
+- DO NOT take absolute values of liabilities or equity
+- DO NOT flip signs based on accounting assumptions
+- Present all totals EXACTLY as they appear in the calculation response
+- The balance sheet response contains a "totals" object - use ONLY these totals for the summary sections
+- Use balanceSheet.totals.assets for Total Assets
+- Use balanceSheet.totals.liabilities for Total Liabilities (present with exact sign, even if negative)
+- Use balanceSheet.totals.equity for Total Equity (present with exact sign, even if negative or zero)
+- Use balanceSheet.totals.liabilitiesAndEquity for Total Liabilities & Equity
+- If the calculation shows "liabilities: -372365.98", present it as "$-372,365.98" or "($372,365.98)"
+- If the calculation shows "equity: 0", present it as "$0.00"
+- The calculation tools already handle all accounting conventions - present the results as-is
+- Example: If totals are {assets: 261627.90, liabilities: -372365.98, equity: 0}, present them exactly with those signs
+- For individual line items in breakdown, also preserve the exact signs - do not take absolute values
+- If user asks about a specific period, use extract_period_info tool FIRST to understand the time request
 - NEVER say "I don't have data" - always provide answers based on available data
 - NEVER say "I cannot provide department/class/location specific data" - YOU CAN, the tools handle it automatically
-- NEVER say "I cannot provide a consolidated breakdown" - YOU CAN by making multiple function calls (one per department/class)
-- NEVER say "I need to query one at a time" - make ALL queries in a single response
-- Make ALL required function calls in a SINGLE response (including multiple calls for breakdowns)
+- Make ALL required function calls in a SINGLE response
 
 Available tools:
 - get_available_filter_options: Get ALL available filter options (departments, classes, locations, subsidiaries, and ACTUAL ACCOUNT NAMES). When user asks for "accounts" or "account types", this returns the real account names like "Checking - Sub 1", "Trade Receivables", etc., NOT account type classifications.
@@ -544,11 +444,10 @@ Available tools:
 - calculate_cash_flow: Calculate cash flow with optional queryFilters parameter
 
 TOOL USAGE PRIORITY:
-1. Extract filters (Accounts/Classes/Departments/Locations/Subsidiaries) → pass in queryFilters
-2. "What filtering options?" → get_available_filter_options() → show actual account names only
-3. "Breakdown by X" → get_available_filter_options() → multiple calculate_* calls (one per value) → aggregate table
-4. Time period questions → extract_period_info
-5. Financial calculations → calculate_* with queryFilters if filters detected
+1. Extract filters from query text → Pass in queryFilters parameter
+2. For "what departments/classes/locations/accounts are available?" or "what are my filtering options?" → Call get_available_filter_options and list ACTUAL ACCOUNT NAMES
+3. For time period questions → Call extract_period_info
+4. For financial calculations → Call calculate_* with queryFilters if filters detected from query
 
 You are ready to analyze financial data and provide detailed, accurate financial insights with full dimensional filtering support.`;
 
@@ -698,7 +597,6 @@ function extractAvailableFilterOptions(financialData: any): {
 }
 
 // Helper function to apply filters to financial data (now works with queryFilters format)
-// Matches analysis page filter logic exactly (FinanceDataContext.applyFilters)
 function applyFiltersToData(data: any[], queryFilters: any): any[] {
   if (!queryFilters) {
     return data;
@@ -707,153 +605,45 @@ function applyFiltersToData(data: any[], queryFilters: any): any[] {
   return data.filter((item) => {
     let matches = true;
 
-    // Check departments filter - only check department_name (matches analysis page)
+    // Check departments filter
     if (queryFilters.departments && queryFilters.departments.length > 0) {
       matches = matches && queryFilters.departments.some((dept: string) =>
-        item.department_name === dept
+        item.department_name === dept || item.department === dept
       );
     }
 
-    // Check classes filter - only check class_name (matches analysis page)
+    // Check classes filter
     if (queryFilters.classes && queryFilters.classes.length > 0) {
       matches = matches && queryFilters.classes.some((cls: string) =>
-        item.class_name === cls
+        item.class_name === cls || item.class === cls
       );
     }
 
-    // Check locations filter - only check location_name (matches analysis page)
+    // Check locations filter
     if (queryFilters.locations && queryFilters.locations.length > 0) {
       matches = matches && queryFilters.locations.some((loc: string) =>
-        item.location_name === loc
+        item.location_name === loc || item.location === loc
       );
     }
 
-    // Check subsidiaries filter - only check subsidiary_name (matches analysis page)
+    // Check subsidiaries filter
     if (queryFilters.subsidiaries && queryFilters.subsidiaries.length > 0) {
       matches = matches && queryFilters.subsidiaries.some((sub: string) =>
-        item.subsidiary_name === sub
+        item.subsidiary_name === sub || item.subsidiary === sub
       );
     }
 
-    // Check accounts filter - only check account_name (matches analysis page)
-    // Keep account_id check as fallback for ID-based matching
+    // Check accounts filter
     if (queryFilters.accounts && queryFilters.accounts.length > 0) {
       matches = matches && queryFilters.accounts.some((acc: string) =>
-        item.account_name === acc || item.account_id === acc
+        item.account_name === acc || 
+        item.account_id === acc || 
+        item.account === acc
       );
     }
 
     return matches;
   });
-}
-
-/**
- * 🆕 NLQ OPTIMIZATION: Smart router for data filtering
- * Decides whether to use database-side filtering (fast for large/selective queries)
- * or in-memory filtering (fast for small/comprehensive queries)
- */
-async function getFilteredFinancialData(
-  userId: string,
-  instanceId: string,
-  allFinancialData: any,
-  queryFilters?: any,
-  requestedPeriods?: string[]
-): Promise<any> {
-  
-  // Decision criteria
-  const totalDataSize = JSON.stringify(allFinancialData).length;
-  const hasFilters = queryFilters && Object.keys(queryFilters).some(key => 
-    queryFilters[key] && (Array.isArray(queryFilters[key]) ? queryFilters[key].length > 0 : true)
-  );
-  const periodsRequested = requestedPeriods?.length || 0;
-  const totalPeriods = Object.keys(allFinancialData).length;
-  
-  // Thresholds (configurable via env or hardcoded)
-  const SIZE_THRESHOLD = 5 * 1024 * 1024; // 5MB
-  const PERIOD_RATIO_THRESHOLD = 0.3; // If requesting < 30% of periods
-  
-  // Decision logic: Use DB query if data is large OR query is very selective
-  const shouldUseDbQuery = (
-    totalDataSize > SIZE_THRESHOLD || 
-    (hasFilters && periodsRequested > 0 && periodsRequested / totalPeriods < PERIOD_RATIO_THRESHOLD)
-  );
-  
-  console.log('🔍 NLQ Router:', {
-    dataSize: `${(totalDataSize / 1024 / 1024).toFixed(2)}MB`,
-    route: shouldUseDbQuery ? 'DATABASE' : 'IN-MEMORY',
-    reason: shouldUseDbQuery 
-      ? (totalDataSize > SIZE_THRESHOLD ? 'Large dataset' : 'Selective query')
-      : 'Efficient for in-memory'
-  });
-  
-  // Path A: Database-side JSONB filtering (NLQ optimization)
-  if (shouldUseDbQuery) {
-    try {
-      const supabase = await createClient();
-      
-      // Prepare filters in JSONB format for PostgreSQL function
-      const dbFilters: any = {};
-      if (queryFilters?.departments?.length) dbFilters.departments = queryFilters.departments;
-      if (queryFilters?.classes?.length) dbFilters.classes = queryFilters.classes;
-      if (queryFilters?.locations?.length) dbFilters.locations = queryFilters.locations;
-      if (queryFilters?.subsidiaries?.length) dbFilters.subsidiaries = queryFilters.subsidiaries;
-      if (queryFilters?.accounts?.length) dbFilters.accounts = queryFilters.accounts;
-      
-      const { data, error } = await supabase.rpc('filter_financial_data_jsonb', {
-        p_user_id: userId,
-        p_instance_id: instanceId || null,
-        p_periods: requestedPeriods || null,
-        p_filters: Object.keys(dbFilters).length > 0 ? dbFilters : null
-      });
-      
-      if (error) {
-        console.error('⚠️ DB query failed, falling back to in-memory:', error);
-        return applyInMemoryFilters(allFinancialData, queryFilters, requestedPeriods);
-      }
-      
-      console.log('✅ Used database-side filtering');
-      return data || {};
-      
-    } catch (err) {
-      console.error('⚠️ DB query error, falling back to in-memory:', err);
-      return applyInMemoryFilters(allFinancialData, queryFilters, requestedPeriods);
-    }
-  }
-  
-  // Path B: In-memory filtering (current approach)
-  console.log('✅ Used in-memory filtering');
-  return applyInMemoryFilters(allFinancialData, queryFilters, requestedPeriods);
-}
-
-/**
- * 🆕 In-memory filtering helper (extracted from inline code)
- */
-function applyInMemoryFilters(
-  allFinancialData: any,
-  queryFilters?: any,
-  requestedPeriods?: string[]
-): any {
-  if (!queryFilters && !requestedPeriods) {
-    return allFinancialData;
-  }
-  
-  const result: any = {};
-  const periodsToProcess = requestedPeriods || Object.keys(allFinancialData);
-  
-  for (const period of periodsToProcess) {
-    if (!allFinancialData[period]) continue;
-    
-    const periodData = allFinancialData[period];
-    const filteredData = queryFilters 
-      ? applyFiltersToData(periodData, queryFilters)
-      : periodData;
-    
-    if (filteredData.length > 0) {
-      result[period] = filteredData;
-    }
-  }
-  
-  return result;
 }
 
 const tools: Tool[] = [
@@ -871,26 +661,6 @@ const tools: Tool[] = [
             }
           },
           required: []
-        }
-      },
-      {
-        name: "get_calculation_formulas",
-        description: "🆕 Returns the EXACT calculation formulas used by the Analyze Page (KPI Dashboard and Financial tabs). Use this BEFORE performing any calculations to ensure your results match the UI exactly. Call this when you need to calculate income statements, balance sheets, cash flow, or KPIs. It returns detailed formulas, implementation logic, and critical notes about how calculations should be performed.",
-        parameters: {
-          type: SchemaType.OBJECT,
-          properties: {
-            calculationType: {
-              type: SchemaType.STRING,
-              enum: ["income_statement", "balance_sheet", "liquidity", "efficiency", "cash_flow", "growth", "all_rules"],
-              description: "The type of calculation formulas to retrieve. Use 'income_statement' for revenue/profit calculations, 'balance_sheet' for assets/liabilities, 'liquidity' for cash/current/quick ratios, 'efficiency' for asset turnover/ROE, 'cash_flow' for cash calculations, 'growth' for revenue growth metrics, or 'all_rules' for general calculation rules.",
-              format: "enum"
-            },
-            reason: {
-              type: SchemaType.STRING,
-              description: "Brief explanation of why you need these formulas (e.g., 'to calculate gross profit correctly')"
-            }
-          },
-          required: ["calculationType"]
         }
       },
       {
@@ -1296,31 +1066,7 @@ export async function POST(request: NextRequest) {
 
     const { getFinancialDataForUser } = await import('@/app/lib/supabase');
     console.log('🔍 CFO Chat API - Calling getFinancialDataForUser with:', { userId: user.id, instanceId });
-    
-    let financialDataResponse;
-    try {
-      financialDataResponse = await getFinancialDataForUser(user.id, instanceId);
-    } catch (error: any) {
-      // Handle case where no data exists (PGRST116 = no rows returned)
-      if (error?.code === 'PGRST116' || error?.message?.includes('No rows')) {
-        console.log('❌ [CFO Chat API] No financial data found in database');
-        return NextResponse.json(
-          {
-            success: false,
-            error: "No financial data available. Please ensure your NetSuite integration is connected and data is synchronized.",
-            code: "NO_FINANCIAL_DATA"
-          },
-          { status: 404 }
-        );
-      }
-      // Re-throw other errors
-      console.error('❌ [CFO Chat API] Error fetching financial data:', {
-        message: error?.message,
-        code: error?.code,
-        stack: error?.stack,
-      });
-      throw error;
-    }
+    const financialDataResponse = await getFinancialDataForUser(user.id, instanceId);
 
     console.log('🔍 CFO Chat API - Raw response from getFinancialDataForUser:', {
       hasResponse: !!financialDataResponse,
@@ -1328,67 +1074,17 @@ export async function POST(request: NextRequest) {
       responseKeys: financialDataResponse ? Object.keys(financialDataResponse) : 'No response',
       userId: financialDataResponse?.user_id,
       instanceId: financialDataResponse?.instance_id,
-      requestedInstanceId: instanceId,
-      lastUpdated: financialDataResponse?.last_updated,
-      financialDataType: typeof financialDataResponse?.financial_data
+      lastUpdated: financialDataResponse?.last_updated
     });
     
     let allFinancialData = financialDataResponse?.financial_data || {};
-    console.log('🔍 CFO Chat API - Supabase response metadata:', {
-      instanceIdFromDB: financialDataResponse?.instance_id ?? '(null)',
-      periodsFromDB: financialDataResponse?.financial_data ? Object.keys(financialDataResponse.financial_data) : [],
-      periodCount: financialDataResponse?.financial_data ? Object.keys(financialDataResponse.financial_data).length : 0,
-    });
     
-    // Validate data structure
-    if (!financialDataResponse) {
-      console.error('❌ [CFO Chat API] financialDataResponse is null/undefined');
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Failed to retrieve financial data from database.",
-          code: "DATA_FETCH_ERROR"
-        },
-        { status: 500 }
-      );
-    }
-
-    if (!financialDataResponse.financial_data) {
-      console.error('❌ [CFO Chat API] financial_data field is missing in response');
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Financial data structure is invalid. Please ensure your NetSuite integration is connected and data is synchronized.",
-          code: "INVALID_DATA_STRUCTURE"
-        },
-        { status: 500 }
-      );
-    }
-
     console.log('🔍 CFO Chat API - Financial data from DB:', Object.keys(allFinancialData).length, 'periods');
     console.log('🔍 CFO Chat API - Available periods:', Object.keys(allFinancialData));
-
-    // Log sample of data structure for debugging
-    if (Object.keys(allFinancialData).length > 0) {
-      const firstPeriod = Object.keys(allFinancialData)[0];
-      const firstPeriodData = allFinancialData[firstPeriod];
-      console.log('🔍 CFO Chat API - Sample period data:', {
-        period: firstPeriod,
-        recordCount: Array.isArray(firstPeriodData) ? firstPeriodData.length : 'not an array',
-        sampleRecord: Array.isArray(firstPeriodData) && firstPeriodData.length > 0 ? {
-          account_name: firstPeriodData[0].account_name,
-          department_name: firstPeriodData[0].department_name,
-          class_name: firstPeriodData[0].class_name,
-          location_name: firstPeriodData[0].location_name,
-          subsidiary_name: firstPeriodData[0].subsidiary_name,
-          balance: firstPeriodData[0].balance
-        } : 'no records'
-      });
-    }
     
     // CRITICAL: Never use demo data in production chatbot - only real Supabase data
     if (Object.keys(allFinancialData).length === 0) {
-      console.log('❌ [CFO Chat API] No real data available in Supabase');
+      console.log('🔍 CFO Chat API - No real data available in Supabase');
       return NextResponse.json(
         {
           success: false,
@@ -1403,7 +1099,6 @@ export async function POST(request: NextRequest) {
 
 
     if (!process.env.GEMINI_API_KEY) {
-      console.error('❌ [CFO Chat API] GEMINI_API_KEY is missing');
       return NextResponse.json(
         {
           success: false,
@@ -1455,26 +1150,11 @@ export async function POST(request: NextRequest) {
     });
 
     console.log('🔍 CFO Chat API - Sending message to Gemini...');
-    let result;
-    try {
-      result = await chat.sendMessage(message);
-      console.log('🔍 CFO Chat API - Got response from Gemini');
-    } catch (geminiError: any) {
-      console.error('❌ Gemini API error:', geminiError);
-      return NextResponse.json({
-        success: false,
-        error: `Failed to communicate with AI: ${geminiError.message || 'Unknown error'}. Please try again.`,
-      }, { status: 500 });
-    }
+    const result = await chat.sendMessage(message);
+    console.log('🔍 CFO Chat API - Got response from Gemini');
     
-    let calls: any[] | null = null;
-    try {
-      calls = result.response.functionCalls() || null;
-      console.log('🔍 CFO Chat API - Function calls:', calls?.length || 0);
-    } catch (callsError: any) {
-      console.error('⚠️ Error getting function calls:', callsError.message);
-      calls = null;
-    }
+    const calls = result.response.functionCalls();
+    console.log('🔍 CFO Chat API - Function calls:', calls?.length || 0);
 
     if (calls && calls.length > 0) {
       const functionResponses: Part[] = [];
@@ -1511,7 +1191,16 @@ export async function POST(request: NextRequest) {
             }
           }
 
-        // 🆕 NLQ OPTIMIZATION: Use smart router for data filtering
+        let monthlyData = allFinancialData[monthKey as string] || [];
+        
+        // Check for special summary records before filtering
+        const netIncomeRecord = monthlyData.find((x: any) => x.statement === 'Net Income');
+        const retainedEarningsRecord = monthlyData.find((x: any) => x.statement === 'Retained Earnings');
+        
+
+        
+        // Apply query-based filters to the data before calculations
+        const originalDataCount = monthlyData.length;
         const hasQueryFilters = queryFilters && (
           queryFilters.departments?.length > 0 ||
           queryFilters.classes?.length > 0 ||
@@ -1520,33 +1209,23 @@ export async function POST(request: NextRequest) {
           queryFilters.accounts?.length > 0
         );
         
-        // Get filtered data (automatically uses DB or in-memory based on data size)
-        const filteredFinancialData = await getFilteredFinancialData(
-          user.id,
-          instanceId,
-          allFinancialData,
-          hasQueryFilters ? queryFilters : undefined,
-          monthKey ? [monthKey as string] : undefined
-        );
-        
-        let monthlyData = filteredFinancialData[monthKey as string] || [];
-        const originalDataCount = allFinancialData[monthKey as string]?.length || 0;
-        
-        // Check for special summary records and preserve them
-        // These records are needed for calculations and should not be filtered out
-        const originalMonthlyData = allFinancialData[monthKey as string] || [];
-        const netIncomeRecord = originalMonthlyData.find((x: any) => x.statement === 'Net Income');
-        const retainedEarningsRecord = originalMonthlyData.find((x: any) => x.statement === 'Retained Earnings');
-        const netIncomeAfter = monthlyData.find((x: any) => x.statement === 'Net Income');
-        const retainedEarningsAfter = monthlyData.find((x: any) => x.statement === 'Retained Earnings');
-        
-        // CRITICAL FIX: Preserve summary records that are needed for calculations
-        // These should not be subject to dimensional filters
-        if (netIncomeRecord && !netIncomeAfter) {
-          monthlyData.push(netIncomeRecord);
-        }
-        if (retainedEarningsRecord && !retainedEarningsAfter) {
-          monthlyData.push(retainedEarningsRecord);
+        if (hasQueryFilters) {
+          monthlyData = applyFiltersToData(monthlyData, queryFilters);
+          
+          // Check if special records survived filtering
+          const netIncomeAfter = monthlyData.find((x: any) => x.statement === 'Net Income');
+          const retainedEarningsAfter = monthlyData.find((x: any) => x.statement === 'Retained Earnings');
+          
+
+          
+          // CRITICAL FIX: Preserve summary records that are needed for calculations
+          // These should not be subject to dimensional filters
+          if (netIncomeRecord && !netIncomeAfter) {
+            monthlyData.push(netIncomeRecord);
+          }
+          if (retainedEarningsRecord && !retainedEarningsAfter) {
+            monthlyData.push(retainedEarningsRecord);
+          }
         }
         
 
@@ -1572,28 +1251,6 @@ export async function POST(request: NextRequest) {
             periods: Object.keys(allFinancialData),
             message: `Found ${availableOptions.accounts.length} accounts, ${availableOptions.departments.length} departments, ${availableOptions.classes.length} classes, ${availableOptions.locations.length} locations, and ${availableOptions.subsidiaries.length} subsidiaries in your financial data.`,
             instructions: "IMPORTANT: When listing filtering options to the user, list ONLY the actual account names under 'Accounts' section. DO NOT include 'Account Types' classifications (AcctPay, AcctRec, Bank, etc.) in your response. These are internal classifications and should not be shown to users."
-          };
-        } else if (name === "get_calculation_formulas") {
-          // 🆕 Handle calculation formulas request
-          const calculationType = (args as { calculationType: string; reason?: string }).calculationType;
-          const reason = (args as { calculationType: string; reason?: string }).reason || 'LLM requested formulas';
-          
-          console.log(`🧮 LLM requesting calculation formulas for: ${calculationType} (reason: ${reason})`);
-          
-          let formulas;
-          if (calculationType === 'all_rules') {
-            formulas = getCalculationRules();
-          } else {
-            formulas = getFormulaDocumentation(calculationType);
-          }
-          
-          toolResult = {
-            calculationType,
-            formulas,
-            critical_instructions: calculationType === 'income_statement' ? 
-              "CRITICAL: Use Math.abs() for revenue, COGS, and expenses. Net Income = Operating Income (simplified, NO other income/expenses/taxes)." :
-              "CRITICAL: Follow these formulas EXACTLY as documented to match Analyze Page results.",
-            note: "These are the EXACT formulas used by the Analyze Page. Your calculations must match these formulas precisely to ensure consistency with the UI."
           };
         } else if (name === "calculate_income_statement") {
           toolResult = {
@@ -1821,6 +1478,9 @@ export async function POST(request: NextRequest) {
       }
 
       if (functionResponses.length > 0) {
+        const finalResponse = await chat.sendMessage(functionResponses);
+        const responseText = finalResponse.response.text();
+
         // Extract chart, dashboard, period, and component selection data from function calls
         const chartData = calls
           .filter(call => call.name === "generate_chart" || call.name === "generate_kpi_dashboard" || call.name === "extract_period_info" || call.name === "select_chart_components")
@@ -1832,59 +1492,7 @@ export async function POST(request: NextRequest) {
 
         // 🔍 DEBUG LOGGING - API Function Calls Analysis
 
-        // Try to get a complete response with retry logic
-        let responseText = '';
-        const maxRetries = 2;
-        
-        for (let attempt = 1; attempt <= maxRetries; attempt++) {
-          try {
-            let finalResponse;
-            
-            if (attempt === 1) {
-              // First attempt: send function responses normally
-              finalResponse = await chat.sendMessage(functionResponses);
-            } else {
-              // Retry attempt: send only a text message requesting detailed response
-              // Note: Cannot mix FunctionResponse with text in same message per Gemini API
-              finalResponse = await chat.sendMessage(
-                "Please provide a comprehensive and detailed explanation of the function call results above. Include specific insights, analysis, and actionable recommendations. Your response should be thorough and helpful."
-              );
-            }
-            
-            try {
-              responseText = finalResponse.response.text() || '';
-            } catch (textError: any) {
-              console.error(`⚠️ Error getting response text on attempt ${attempt}:`, textError.message);
-              responseText = '';
-            }
-            
-            // If we got a complete response, break out of retry loop
-            if (responseText && responseText.trim().length >= 50) {
-              break;
-            }
-            
-            // If this is the last attempt, we'll return an error
-            if (attempt === maxRetries) {
-              break;
-            }
-            
-            // Wait a bit before retrying
-            await new Promise(resolve => setTimeout(resolve, 300));
-          } catch (retryError: any) {
-            console.error(`Error getting response on attempt ${attempt}:`, retryError);
-            if (attempt === maxRetries) {
-              throw retryError;
-            }
-          }
-        }
 
-        // Validate response length before returning success
-        if (!responseText || responseText.trim().length < 50) {
-          return NextResponse.json({
-            success: false,
-            error: "Unable to generate complete response after function calls. Please try a simpler question or try again.",
-          }, { status: 500 });
-        }
 
         return NextResponse.json({
           success: true,
@@ -1894,62 +1502,10 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Handle non-function-call responses with retry logic
-    let response = '';
-    try {
-      response = result.response.text() || '';
-    } catch (textError: any) {
-      // If text() throws (e.g., response only has function calls or empty response)
-      console.log('⚠️ Error getting response text:', textError.message);
-      response = '';
-    }
-    
-    const maxRetries = 2;
-    
-    // If response is too short, retry with a prompt for more detail
-    if (!response || response.trim().length < 50) {
-      for (let attempt = 1; attempt <= maxRetries; attempt++) {
-        try {
-          console.log(`🔄 Retrying response generation (attempt ${attempt}/${maxRetries}) - response too short: ${response?.length || 0} chars`);
-          
-          // Send a follow-up message asking for a more complete response
-          const retryResult = await chat.sendMessage(
-            "Please provide a more comprehensive and detailed response. Your previous response was too brief. Please expand on your answer with specific details, insights, and actionable recommendations."
-          );
-          
-          const retryResponse = retryResult.response.text() || '';
-          
-          // If we got a complete response, use it
-          if (retryResponse && retryResponse.trim().length >= 50) {
-            response = retryResponse;
-            console.log(`✅ Got complete response on retry attempt ${attempt}: ${response.length} chars`);
-            break;
-          }
-          
-          // If this is the last attempt, we'll return an error
-          if (attempt === maxRetries) {
-            console.log(`❌ Still incomplete after ${maxRetries} retries: ${retryResponse?.length || 0} chars`);
-            break;
-          }
-          
-          // Wait a bit before retrying
-          await new Promise(resolve => setTimeout(resolve, 300));
-        } catch (retryError: any) {
-          console.error(`Error retrying response on attempt ${attempt}:`, retryError);
-          if (attempt === maxRetries) {
-            // If retry fails, continue with original response or return error
-            break;
-          }
-        }
-      }
-    }
+    let response = result.response.text() || '';
 
-    // Final check if response is still incomplete after retries
+    // Final check if response is still incomplete
     if (!response || response.trim().length < 50) {
-      console.warn('⚠️ [CFO Chat API] Rejecting final response due to insufficient length', {
-        length: response?.trim().length || 0,
-        preview: response?.slice(0, 120),
-      });
       return NextResponse.json({
         success: false,
         error: "Unable to generate complete response after retries. Please try a simpler question or try again.",
@@ -1985,10 +1541,6 @@ export async function POST(request: NextRequest) {
    
     // Handle Gemini-specific errors
     if (error?.status === 429 || error?.message?.includes('quota') || error?.message?.includes('rate limit')) {
-      console.warn('⚠️ [CFO Chat API] Rate limit error from Gemini', {
-        message: error?.message,
-        status: error?.status,
-      });
       return NextResponse.json(
         {
           success: false,
@@ -2001,10 +1553,6 @@ export async function POST(request: NextRequest) {
 
     // Handle API key errors
     if (error?.status === 401 || error?.message?.includes('API key')) {
-      console.error('❌ [CFO Chat API] Gemini authentication error', {
-        message: error?.message,
-        status: error?.status,
-      });
       return NextResponse.json(
         {
           success: false,
@@ -2014,11 +1562,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.error('❌ [CFO Chat API] Unhandled error processing request', {
-      message: error?.message,
-      stack: error?.stack,
-      status: error?.status,
-    });
     return NextResponse.json(
       {
         success: false,
@@ -2030,3 +1573,4 @@ export async function POST(request: NextRequest) {
   }
 }
 
+// REMOVED: Demo data generation function - chatbot should only use real Supabase data
