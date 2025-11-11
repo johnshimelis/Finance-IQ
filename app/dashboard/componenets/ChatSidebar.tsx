@@ -69,8 +69,7 @@ export default function ChatSidebar({
     }
     try {
       console.log('📥 [ChatSidebar] loadSessions called with instanceId:', instanceId, 'silent:', silent);
-      
-      // Don't load sessions if no instanceId is provided
+
       if (!instanceId) {
         console.warn('⚠️ [ChatSidebar] No instanceId - clearing sessions');
         setSessions([]);
@@ -143,10 +142,6 @@ export default function ChatSidebar({
       console.error("Error deleting session:", error);
     }
   };
-
-
-
-
 
   const updateSessionName = async (sessionId: string, newName: string) => {
     try {
@@ -224,10 +219,6 @@ export default function ChatSidebar({
   // Create new session method
   const createNewSession = async (messages: Message[]): Promise<string | null> => {
     try {
-      console.log('🆕 [ChatSidebar] createNewSession called with:', {
-        instanceId,
-        messagesCount: messages.length
-      });
 
       // Don't create session if no instanceId
       if (!instanceId) {
@@ -239,12 +230,6 @@ export default function ChatSidebar({
       const sessionName = firstUserMessage ? 
         firstUserMessage.content.slice(0, 50) + (firstUserMessage.content.length > 50 ? "..." : "") : 
         "New Chat";
-
-      console.log('📝 [ChatSidebar] Preparing to create session:', {
-        sessionName,
-        instanceId,
-        messagesCount: messages.length
-      });
 
       // Use API route to create session with instance_id
       const response = await fetch('/api/chat-sessions', {
@@ -296,11 +281,6 @@ export default function ChatSidebar({
   // Update existing session method
   const updateSession = async (sessionId: string, messages: Message[]): Promise<boolean> => {
     try {
-      console.log('🔄 [ChatSidebar] updateSession called:', {
-        sessionId,
-        messagesCount: messages.length,
-        instanceId
-      });
 
       const supabase = createClient();
       const { error } = await supabase
@@ -316,10 +296,9 @@ export default function ChatSidebar({
         return false;
       }
 
-      console.log('✅ [ChatSidebar] Session updated successfully:', sessionId);
 
-      setSessions(prev => prev.map(session => 
-        session.id === sessionId 
+      setSessions(prev => prev.map(session =>
+        session.id === sessionId
           ? { ...session, messages, last_message_at: new Date().toISOString() }
           : session
       ));
@@ -332,7 +311,6 @@ export default function ChatSidebar({
 
   // Reload sessions when instanceId changes (clear and reload)
   useEffect(() => {
-    console.log('🔄 [ChatSidebar] Instance ID changed, reloading sessions:', instanceId);
     if (instanceId) {
       // Clear current sessions first
       setSessions([]);
