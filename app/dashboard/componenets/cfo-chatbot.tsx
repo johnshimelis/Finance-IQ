@@ -1366,13 +1366,10 @@ I have access to your synced financial data. Ask me anything about your finances
       const data = await response.json();
 
       if (data.success) {
-        if (!data.response || data.response.trim().length < 50) {
-          console.warn("⚠️ [CFO Chatbot] Retry response rejected due to length:", {
-            length: data.response?.trim().length || 0,
-            preview: data.response?.slice(0, 80),
-          });
+        if (!data.response || !data.response.trim()) {
+          console.warn("⚠️ [CFO Chatbot] Retry response rejected: empty response");
           throw new Error(
-            "Received incomplete response from CFO. Please try again."
+            "Received empty response from CFO. Please try again."
           );
         }
 
@@ -1472,13 +1469,10 @@ I have access to your synced financial data. Ask me anything about your finances
         });
 
         if (data.success) {
-          if (!data.response || data.response.trim().length < 50) {
-            console.warn("⚠️ [CFO Chatbot] Edited response rejected due to length:", {
-              length: data.response?.trim().length || 0,
-              preview: data.response?.slice(0, 80),
-            });
+          if (!data.response || !data.response.trim()) {
+            console.warn("⚠️ [CFO Chatbot] Edited response rejected: empty response");
             throw new Error(
-              "Received incomplete response from CFO. Please try again."
+              "Received empty response from CFO. Please try again."
             );
           }
 
@@ -1974,13 +1968,10 @@ I have access to your synced financial data. Ask me anything about your finances
       }
 
       if (data.success) {
-        if (!data.response || data.response.trim().length < 50) {
-          console.warn("⚠️ [CFO Chatbot] Rejecting response due to length:", {
-            length: data.response?.trim().length || 0,
-            preview: data.response?.slice(0, 80),
-          });
+        if (!data.response || !data.response.trim()) {
+          console.warn("⚠️ [CFO Chatbot] Rejecting response: empty response");
           throw new Error(
-            "Received incomplete response from CFO. Please try again."
+            "Received empty response from CFO. Please try again."
           );
         }
 

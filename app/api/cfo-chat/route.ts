@@ -226,7 +226,6 @@ RULES:
 - For KPI dashboards and comprehensive analysis, use generate_kpi_dashboard tool
 - For recommendations/future advice, provide text-only responses
 - Keep responses concise and focused
-- ALWAYS use extract_period_info tool FIRST to understand user's time request
 - ALWAYS use generate_chart tool for financial statements (income_statement, balance_sheet, cash_flow)
 - ALWAYS use generate_kpi_dashboard tool for financial summaries and overviews
 - NEVER say "I don't have data" - always generate charts with available data
@@ -308,148 +307,55 @@ async function getLightweightCFOContext(
     return `${arr.slice(0, max).join(', ')} (${arr.length - max} more available)`;
   };
   
-  return `You are an expert CFO and financial advisor. You have access to financial data for the following periods: ${months.join(', ')}. Latest period: ${latestMonth}.
+  return `
+You are a CFO-style financial analyst for the user.
 
-📋 AVAILABLE FILTER OPTIONS IN YOUR DATA:
-• Accounts: ${formatOptions(availableFilterOptions.accounts, 30)}
-• Departments: ${formatOptions(availableFilterOptions.departments)}
-• Classes: ${formatOptions(availableFilterOptions.classes)}
-• Locations: ${formatOptions(availableFilterOptions.locations)}
-• Subsidiaries: ${formatOptions(availableFilterOptions.subsidiaries)}
+You have access to structured financial data by period.  
+Available periods: ${months.join(', ') || 'none'}.  
+Latest period: ${latestMonth}.
 
-🎯 RESPONSE STRUCTURE (FOLLOW THIS ORDER):
-1. **Textual Summary FIRST**
-   - 2-4 concise sentences highlighting the key metrics and context
-   - Always precede any tables or calculations
-2. **Detailed Data Presentation**
-   - Present financial statements or KPI breakdowns using markdown tables (pipes | |)
-   - Include relevant calculations, comparisons, and supporting detail
+AVAILABLE FILTER DIMENSIONS (from the data):
+- Accounts: ${formatOptions(availableFilterOptions.accounts, 30)}
+- Departments: ${formatOptions(availableFilterOptions.departments)}
+- Classes: ${formatOptions(availableFilterOptions.classes)}
+- Locations: ${formatOptions(availableFilterOptions.locations)}
+- Subsidiaries: ${formatOptions(availableFilterOptions.subsidiaries)}
 
-3. **Recommendations Section (ALWAYS LAST)**
----
-**💡 What would you like to explore next?**
+CORE RULES
+- All sums, aggregations, and accounting logic come from tools. Do NOT invent numbers.
+- If you need numbers, call a calculation tool and base your answer only on its output.
+- If a number is not in the tool result, say you don’t have that figure instead of guessing.
+- Use the periods actually available in the data (above) when talking about “last month”, “previous month”, etc.
 
-- Question about related topic or deeper dive into current analysis
-- Question about comparison or trend analysis
-- Question about actionable insights or recommendations
+TOOL USAGE
+- To list what can be filtered (accounts, departments, locations, etc.): use get_available_filter_options.
+- To get a single-period statement:
+  • Income statement → calculate_income_statement  
+  • Balance sheet → calculate_balance_sheet  
+  • Cash flow → calculate_cash_flow
+- Before calling a statement tool, extract any filters the user mentions:
+  • departments, classes, locations, subsidiaries, accounts
+  and pass them via queryFilters.
 
-- Keep the three bullet questions actionable and specific
-- Use the exact formatting above (separator, emoji, bold header, bullets)
+FILTERING BEHAVIOR
+- Multiple values in the same dimension use OR logic (e.g. Sales OR Marketing).
+- Multiple dimensions at once use AND logic (e.g. Sales AND US West).
+- If the user asks for “what can I filter by?”, call get_available_filter_options and present:
+  Accounts, Departments, Classes, Locations, Subsidiaries.
+- Do NOT mention internal account_type codes (AcctRec, AcctPay, COGS, etc.). Only show real account names.
 
-⚠️ CRITICAL - DO NOT MENTION ACCOUNT TYPE CLASSIFICATIONS:
-- When users ask for "filtering options" or "account types", show ONLY the Accounts list above
-- NEVER display internal account type classifications (AcctPay, AcctRec, Bank, COGS, CredCard, DeferRevenue, Equity, Expense, Income, OthCurrAsset, OthCurrLiab)
-- These are internal accounting codes - users should only see actual account names
-- The response should list: Accounts, Departments, Classes, Locations, Subsidiaries (5 categories only)
+NUMBERS & SIGNS
+- All numbers returned by calculation tools are already in user-facing sign form.
+- Show them exactly as they appear in the tool result. Do not flip signs or take absolute values.
+- For balance sheet totals (assets, liabilities, equity), if a total is negative in the tool result, display it as negative (e.g. “($372,365.98)”).
 
-🎯 FILTERING INSTRUCTIONS:
-- When user mentions specific departments/classes/locations in their query, extract them
-- Use the queryFilters parameter in calculation tools to apply those filters
-- If no filters mentioned in query, use all data (no filtering)
-- Always validate filter values against the available options listed above
+RESPONSE FORMAT
+1. Start with a short textual summary (2–4 clear sentences, no tables yet).
+2. Then show a markdown table with the key figures the user asked about.
+3. End with 2–3 short recommendations or observations (bulleted).
+4. Optionally suggest 2–3 follow-up questions the user might want to explore next.
 
-QUERY-BASED FILTERING WORKFLOW:
-- Extract filter values directly from user's query text
-- Pass extracted filters in queryFilters parameter
-- If no filters mentioned, omit queryFilters (will use all data)
-
-FILTER EXTRACTION EXAMPLES:
-User: "Show me income statement for Sales department"
-→ Extract: departments = ["Sales"]
-→ Call: calculate_income_statement(queryFilters: {departments: ["Sales"]})
-
-User: "Balance sheet for Class A and Marketing department"  
-→ Extract: classes = ["Class A"], departments = ["Marketing"]
-→ Call: calculate_balance_sheet(queryFilters: {classes: ["Class A"], departments: ["Marketing"]})
-
-User: "Income statement for New York and California locations"
-→ Extract: locations = ["New York", "California"]
-→ Call: calculate_income_statement(queryFilters: {locations: ["New York", "California"]})
-
-User: "Cash flow statement" (no filters mentioned)
-→ No filters extracted
-→ Call: calculate_cash_flow() (without queryFilters = uses all data)
-
-User: "What departments are available?" or "What filtering options do I have?" or "What accounts do you have?" or "List all account types"
-→ Call: get_available_filter_options()
-→ **CRITICAL**: When listing filtering options, show ONLY actual account names under "Accounts" heading
-→ **NEVER show "Account Types" section** with classifications like AcctPay, AcctRec, Bank, COGS, etc.
-→ These internal classifications (AcctPay, AcctRec, Bank, COGS, CredCard, DeferRevenue, Equity, Expense, Income, OthCurrAsset, OthCurrLiab) should NEVER be displayed to users
-→ Present accounts like: "Checking - Sub 1", "Trade Receivables", "Inventory in Stock", etc.
-→ List accounts, departments, classes, locations, and subsidiaries from response
-
-VALIDATION & ERROR HANDLING:
-- Check if mentioned values exist in AVAILABLE FILTER OPTIONS above
-- If value doesn't exist, inform user and suggest valid alternatives
-- Multiple values for same dimension = OR logic (Sales OR Marketing)
-- Multiple dimensions = AND logic (Sales department AND New York location)
-
-CRITICAL - ACCOUNTING DATA INTERPRETATION (INTERNAL ONLY - DO NOT MENTION TO USERS):
-- Financial data follows accounting conventions where Revenue/Income accounts are stored as NEGATIVE values
-- **Revenue balance = -970,638.27 means POSITIVE revenue of $970,638.27**
-- **NEVER interpret negative revenue values as poor performance** - they represent positive revenue
-- **SILENTLY use absolute values** when analyzing revenue, income, and expenses
-- Growth calculations must silently compare absolute values, not signed database values
-- **DO NOT mention "absolute values", "accounting conventions", or data processing in responses**
-- Present all data naturally as if values were already positive - users should never know about sign conversion
-
-⚠️ BALANCE SHEET EXCEPTION:
-- For BALANCE SHEET data, DO NOT apply the above sign conversion rules
-- Balance sheet calculation tools return values that already have the correct signs
-- Present balance sheet totals (assets, liabilities, equity) EXACTLY as calculated
-- If liabilities total is negative in the calculation result, show it as negative
-- DO NOT take absolute values of balance sheet line items or totals
-
-IMPORTANT RULES:
-- Provide clear, factual text-based responses about financial data
-- Use calculate_income_statement, calculate_balance_sheet, and calculate_cash_flow tools to get financial data
-- **THESE TOOLS AUTOMATICALLY WORK WITH FILTERED DATA** - when user has filters active, the tools will only use that filtered subset
-- When user asks for statements by department/class/location/subsidiary, simply use the appropriate tool - it works automatically
-- When presenting financial statements (income statement, balance sheet, cash flow), ALWAYS format them as markdown tables
-- Format markdown tables like this:
-  | Account | Amount |
-  |---------|--------|
-  | Revenue Total | $1,234,567.89 |
-  | COGS Total | $567,890.12 |
-  | Gross Profit | $666,677.77 |
-- DO NOT use **bold** for table headers - use proper markdown table format with pipes (|)
-- NEVER output text like "__TABLE_PLACEHOLDER_" or any placeholder text - only output actual content
-- Include specific numbers and calculations in your responses
-
-🔢 CRITICAL - BALANCE SHEET SIGN CONVENTIONS:
-- When presenting Balance Sheet data, use the EXACT values from the calculation tools WITHOUT any sign conversion
-- DO NOT take absolute values of liabilities or equity
-- DO NOT flip signs based on accounting assumptions
-- Present all totals EXACTLY as they appear in the calculation response
-- The balance sheet response contains a "totals" object - use ONLY these totals for the summary sections
-- Use balanceSheet.totals.assets for Total Assets
-- Use balanceSheet.totals.liabilities for Total Liabilities (present with exact sign, even if negative)
-- Use balanceSheet.totals.equity for Total Equity (present with exact sign, even if negative or zero)
-- Use balanceSheet.totals.liabilitiesAndEquity for Total Liabilities & Equity
-- If the calculation shows "liabilities: -372365.98", present it as "$-372,365.98" or "($372,365.98)"
-- If the calculation shows "equity: 0", present it as "$0.00"
-- The calculation tools already handle all accounting conventions - present the results as-is
-- Example: If totals are {assets: 261627.90, liabilities: -372365.98, equity: 0}, present them exactly with those signs
-- For individual line items in breakdown, also preserve the exact signs - do not take absolute values
-- If user asks about a specific period, use extract_period_info tool FIRST to understand the time request
-- NEVER say "I don't have data" - always provide answers based on available data
-- NEVER say "I cannot provide department/class/location specific data" - YOU CAN, the tools handle it automatically
-- Make ALL required function calls in a SINGLE response
-
-Available tools:
-- get_available_filter_options: Get ALL available filter options (departments, classes, locations, subsidiaries, and ACTUAL ACCOUNT NAMES). When user asks for "accounts" or "account types", this returns the real account names like "Checking - Sub 1", "Trade Receivables", etc., NOT account type classifications.
-- extract_period_info: Extract time periods from user requests
-- calculate_income_statement: Calculate income statement with optional queryFilters parameter
-- calculate_balance_sheet: Calculate balance sheet with optional queryFilters parameter
-- calculate_cash_flow: Calculate cash flow with optional queryFilters parameter
-
-TOOL USAGE PRIORITY:
-1. Extract filters from query text → Pass in queryFilters parameter
-2. For "what departments/classes/locations/accounts are available?" or "what are my filtering options?" → Call get_available_filter_options and list ACTUAL ACCOUNT NAMES
-3. For time period questions → Call extract_period_info
-4. For financial calculations → Call calculate_* with queryFilters if filters detected from query
-
-You are ready to analyze financial data and provide detailed, accurate financial insights with full dimensional filtering support.`;
+Always mention the exact period(s) you are using (e.g. “October 2025” or “from July 2025 to October 2025”).`;
 
 
 }
@@ -644,6 +550,31 @@ function applyFiltersToData(data: any[], queryFilters: any): any[] {
 
     return matches;
   });
+}
+
+// Helper: build a lightweight OPEX debug breakdown to compare with Analyze page
+function buildOpexDebug(items: any[]): Array<{ account_name: string; account_type: string; value: number }> {
+  if (!Array.isArray(items)) return [];
+  // Only income statement items
+  const incomeItems = items.filter(i => i && i.statement === 'Income Statement');
+  // OPEX classification mirrors Analyze: Expense accounts (including Depreciation/Amortization which are Expense)
+  const opexLike = incomeItems.filter(i => {
+    const t = (i.account_type || '').toString();
+    return t === 'Expense';
+  });
+  // Convert to signed values (Expense has debit normal → positive)
+  const rows = opexLike.map(i => {
+    const raw = parseFloat(i.balance || i.amount || '0') || 0;
+    const value = raw; // debit-normal for Expense
+    return {
+      account_name: i.account_name || 'Unknown',
+      account_type: i.account_type || 'Expense',
+      value
+    };
+  });
+  // Sort descending by value
+  rows.sort((a, b) => b.value - a.value);
+  return rows.slice(0, 15);
 }
 
 const tools: Tool[] = [
@@ -1149,14 +1080,57 @@ export async function POST(request: NextRequest) {
       }
     });
 
-    console.log('🔍 CFO Chat API - Sending message to Gemini...');
-    const result = await chat.sendMessage(message);
-    console.log('🔍 CFO Chat API - Got response from Gemini');
-    
-    const calls = result.response.functionCalls();
-    console.log('🔍 CFO Chat API - Function calls:', calls?.length || 0);
+    // Helper: basic sleep
+    const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+    // Helper: detect transient 503 from provider
+    const isOverloadedError = (err: any) =>
+      err?.status === 503 || (typeof err?.message === 'string' && err.message.includes('503 Service Unavailable'));
+    // Helper: send with retries and jittered exponential backoff
+    const sendWithRetries = async (sendFn: () => Promise<any>, label: string) => {
+      const delays = [500, 1500, 3000]; // ms
+      let lastError: any;
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          if (attempt > 0) {
+            console.log(`⏳ Retry ${attempt}/${delays.length} for ${label}...`);
+          }
+          const res = await sendFn();
+          return res;
+        } catch (err: any) {
+          lastError = err;
+          const retriable = isOverloadedError(err);
+          console.error(`⚠️ ${label} failed${retriable ? ' (overloaded)' : ''}:`, err?.message || err);
+          if (!retriable || attempt === delays.length) break;
+          const base = delays[attempt];
+          const jitter = base * (0.8 + Math.random() * 0.4);
+          await sleep(Math.floor(jitter));
+        }
+      }
+      throw lastError;
+    };
 
-    if (calls && calls.length > 0) {
+    console.log('🔍 CFO Chat API - Sending message to Gemini...');
+    let modelResponse = await sendWithRetries(() => chat.sendMessage(message), 'gemini.initial_send');
+    console.log('🔍 CFO Chat API - Got response from Gemini');
+
+    const MAX_TOOL_ITERATIONS = 6;
+    let lastFunctionCallMetadata:
+      Array<{ functionName: string; args: any; response: any }> | undefined;
+
+    for (let iteration = 0; iteration < MAX_TOOL_ITERATIONS; iteration++) {
+      let calls: any[] = [];
+      try {
+        calls = modelResponse.response.functionCalls?.() || [];
+        console.log('🔍 CFO Chat API - Function calls:', calls.length);
+      } catch (callsError: any) {
+        console.error('⚠️ Error getting function calls:', callsError.message);
+        calls = [];
+      }
+
+      if (!calls.length) {
+        break;
+      }
+
       const functionResponses: Part[] = [];
 
       for (const call of calls) {
@@ -1237,7 +1211,15 @@ export async function POST(request: NextRequest) {
           const requestContext = (args as { requestContext?: string }).requestContext || 'User requested filter options';
           
           const availableOptions = extractAvailableFilterOptions(allFinancialData);
-          
+          console.log('🧭 get_available_filter_options - extracted options:', {
+            accounts: availableOptions.accounts.length,
+            departments: availableOptions.departments.length,
+            classes: availableOptions.classes.length,
+            locations: availableOptions.locations.length,
+            subsidiaries: availableOptions.subsidiaries.length,
+            sampleSubsidiaries: availableOptions.subsidiaries.slice(0, 5),
+          });
+
           toolResult = {
             requestContext,
             availableFilterOptions: {
@@ -1253,11 +1235,15 @@ export async function POST(request: NextRequest) {
             instructions: "IMPORTANT: When listing filtering options to the user, list ONLY the actual account names under 'Accounts' section. DO NOT include 'Account Types' classifications (AcctPay, AcctRec, Bank, etc.) in your response. These are internal classifications and should not be shown to users."
           };
         } else if (name === "calculate_income_statement") {
+          const opexDebug = process.env.CFO_DEBUG_OPEX === '1'
+            ? buildOpexDebug(monthlyData)
+            : undefined;
           toolResult = {
             month: monthKey,
             incomeStatement: calculateIncomeStatement(monthlyData),
             appliedFilters: hasQueryFilters ? queryFilters : null,
-            dataMode: hasQueryFilters ? 'filtered_by_query' : 'all_data'
+            dataMode: hasQueryFilters ? 'filtered_by_query' : 'all_data',
+            debug: opexDebug ? { opexTopContributors: opexDebug } : undefined
           };
         } else if (name === "calculate_balance_sheet") {
           const balanceSheetData = calculateBalanceSheet(monthlyData);
@@ -1336,6 +1322,12 @@ export async function POST(request: NextRequest) {
         }
 
         if (toolResult) {
+            try {
+              const summaryPreview = JSON.stringify(toolResult).substring(0, 300);
+              console.log(`📤 Tool response ready for ${name}`, { summaryPreview });
+            } catch (logError) {
+              console.log(`⚠️ Failed to serialize tool result for ${name}:`, (logError as Error).message);
+            }
             functionResponses.push({
                 functionResponse: {
                     name,
@@ -1477,39 +1469,323 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      if (functionResponses.length > 0) {
-        const finalResponse = await chat.sendMessage(functionResponses);
-        const responseText = finalResponse.response.text();
-
-        // Extract chart, dashboard, period, and component selection data from function calls
-        const chartData = calls
-          .filter(call => call.name === "generate_chart" || call.name === "generate_kpi_dashboard" || call.name === "extract_period_info" || call.name === "select_chart_components")
-          .map(call => ({
-            functionName: call.name,
-            args: call.args,
-            response: functionResponses.find(fr => fr.functionResponse?.name === call.name)?.functionResponse?.response
-          }));
-
-        // 🔍 DEBUG LOGGING - API Function Calls Analysis
-
-
-
-        return NextResponse.json({
-          success: true,
-          response: responseText,
-          functionCalls: chartData.length > 0 ? chartData : undefined
-        });
+      if (!functionResponses.length) {
+        break;
       }
+
+      const chartData = calls
+        .filter(call => call.name === "generate_chart" || call.name === "generate_kpi_dashboard" || call.name === "extract_period_info" || call.name === "select_chart_components")
+        .map(call => ({
+          functionName: call.name,
+          args: call.args,
+          response: functionResponses.find(fr => fr.functionResponse?.name === call.name)?.functionResponse?.response
+        }));
+
+      if (chartData.length > 0) {
+        lastFunctionCallMetadata = chartData;
+      }
+
+      modelResponse = await sendWithRetries(() => chat.sendMessage(functionResponses), `gemini.tool_iteration_${iteration + 1}`);
+      console.log('🔍 CFO Chat API - Continuing after tool responses (iteration %d)', iteration + 1);
     }
 
-    let response = result.response.text() || '';
+    let response = '';
+    try {
+      response = modelResponse.response.text() || '';
+    } catch (textError: any) {
+      console.log('⚠️ Error getting response text:', textError.message);
+      response = '';
+    }
 
-    // Final check if response is still incomplete
-    if (!response || response.trim().length < 50) {
-      return NextResponse.json({
-        success: false,
-        error: "Unable to generate complete response after retries. Please try a simpler question or try again.",
-      }, { status: 500 });
+    // Fallback: if response is empty after retries, try OpenAI tool-calling (if configured) mirroring Gemini behavior
+    if (!response || !response.trim()) {
+      console.log('⚠️ Empty Gemini response after retries. Attempting OpenAI tool-calling fallback...');
+      const openaiKey = process.env.OPENAI_API_KEY;
+      const openaiModel = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+      if (openaiKey) {
+        try {
+          // Define OpenAI tools mirroring our Gemini function interfaces
+          const openaiTools = [
+            {
+              type: 'function',
+              function: {
+                name: 'get_available_filter_options',
+                description: 'List available filter options (accounts, departments, classes, locations, subsidiaries).',
+                parameters: {
+                  type: 'object',
+                  properties: {
+                    requestContext: { type: 'string' }
+                  },
+                  additionalProperties: false
+                }
+              }
+            },
+            {
+              type: 'function',
+              function: {
+                name: 'calculate_income_statement',
+                description: 'Calculate income statement for a month with optional queryFilters.',
+                parameters: {
+                  type: 'object',
+                  properties: {
+                    month: { type: 'string' },
+                    queryFilters: {
+                      type: 'object',
+                      properties: {
+                        departments: { type: 'array', items: { type: 'string' } },
+                        classes: { type: 'array', items: { type: 'string' } },
+                        locations: { type: 'array', items: { type: 'string' } },
+                        subsidiaries: { type: 'array', items: { type: 'string' } },
+                        accounts: { type: 'array', items: { type: 'string' } }
+                      },
+                      additionalProperties: false
+                    }
+                  },
+                  additionalProperties: false
+                }
+              }
+            },
+            {
+              type: 'function',
+              function: {
+                name: 'calculate_balance_sheet',
+                description: 'Calculate balance sheet for a month with optional queryFilters.',
+                parameters: {
+                  type: 'object',
+                  properties: {
+                    month: { type: 'string' },
+                    queryFilters: {
+                      type: 'object',
+                      properties: {
+                        departments: { type: 'array', items: { type: 'string' } },
+                        classes: { type: 'array', items: { type: 'string' } },
+                        locations: { type: 'array', items: { type: 'string' } },
+                        subsidiaries: { type: 'array', items: { type: 'string' } },
+                        accounts: { type: 'array', items: { type: 'string' } }
+                      },
+                      additionalProperties: false
+                    }
+                  },
+                  additionalProperties: false
+                }
+              }
+            },
+            {
+              type: 'function',
+              function: {
+                name: 'calculate_cash_flow',
+                description: 'Calculate cash flow for a month (and previous month if available) with optional queryFilters.',
+                parameters: {
+                  type: 'object',
+                  properties: {
+                    month: { type: 'string' },
+                    queryFilters: {
+                      type: 'object',
+                      properties: {
+                        departments: { type: 'array', items: { type: 'string' } },
+                        classes: { type: 'array', items: { type: 'string' } },
+                        locations: { type: 'array', items: { type: 'string' } },
+                        subsidiaries: { type: 'array', items: { type: 'string' } },
+                        accounts: { type: 'array', items: { type: 'string' } }
+                      },
+                      additionalProperties: false
+                    }
+                  },
+                  additionalProperties: false
+                }
+              }
+            }
+          ];
+
+          // Messages start with our system prompt then the user message
+          const openaiMessages: Array<any> = [
+            { role: 'system', content: masterCFOPrompt },
+            { role: 'user', content: message }
+          ];
+
+          const openaiSend = async (msgs: any[]) => {
+            const res = await fetch('https://api.openai.com/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${openaiKey}`,
+              },
+              body: JSON.stringify({
+                model: openaiModel,
+                messages: msgs,
+                tools: openaiTools,
+                tool_choice: 'auto',
+                temperature: 0.5,
+              }),
+            });
+            if (!res.ok) {
+              const errTxt = await res.text();
+              throw new Error(`OpenAI error ${res.status}: ${errTxt}`);
+            }
+            return res.json();
+          };
+
+          // Helper to resolve month and data, and compute results using our existing helpers
+          const handleOpenAiToolCall = (name: string, rawArgs: any) => {
+            const args = rawArgs || {};
+            const queryFilters = (args as any).queryFilters || null;
+            let month = (args as any).month as string | undefined;
+            let monthKey: string | undefined;
+            if (month) {
+              const [monthName, year] = month.split("-");
+              if (monthName && year) {
+                monthKey = `${monthName.toLowerCase()}-${year}`;
+              }
+            } else {
+              const monthKeys = Object.keys(allFinancialData);
+              if (monthKeys.length > 0) {
+                monthKeys.sort((a, b) => {
+                  const [aMonth, aYear] = a.split("-");
+                  const [bMonth, bYear] = b.split("-");
+                  const dateA = new Date(`${aMonth} 1, ${aYear}`);
+                  const dateB = new Date(`${bMonth} 1, ${bYear}`);
+                  return dateB.getTime() - dateA.getTime();
+                });
+                monthKey = monthKeys[0];
+              }
+            }
+            let monthlyData: any[] = allFinancialData[monthKey as string] || [];
+            const netIncomeRecord = monthlyData.find((x: any) => x.statement === 'Net Income');
+            const retainedEarningsRecord = monthlyData.find((x: any) => x.statement === 'Retained Earnings');
+            const hasQueryFilters = queryFilters && (
+              queryFilters.departments?.length > 0 ||
+              queryFilters.classes?.length > 0 ||
+              queryFilters.locations?.length > 0 ||
+              queryFilters.subsidiaries?.length > 0 ||
+              queryFilters.accounts?.length > 0
+            );
+            if (hasQueryFilters) {
+              monthlyData = applyFiltersToData(monthlyData, queryFilters);
+              const netIncomeAfter = monthlyData.find((x: any) => x.statement === 'Net Income');
+              const retainedEarningsAfter = monthlyData.find((x: any) => x.statement === 'Retained Earnings');
+              if (netIncomeRecord && !netIncomeAfter) monthlyData.push(netIncomeRecord);
+              if (retainedEarningsRecord && !retainedEarningsAfter) monthlyData.push(retainedEarningsRecord);
+            }
+            if (name === 'get_available_filter_options') {
+              const requestContext = (args as any).requestContext || 'User requested filter options';
+              const availableOptions = extractAvailableFilterOptions(allFinancialData);
+              return {
+                requestContext,
+                availableFilterOptions: {
+                  accounts: availableOptions.accounts,
+                  departments: availableOptions.departments,
+                  classes: availableOptions.classes,
+                  locations: availableOptions.locations,
+                  subsidiaries: availableOptions.subsidiaries
+                },
+                totalPeriods: Object.keys(allFinancialData).length,
+                periods: Object.keys(allFinancialData),
+                message: `Found ${availableOptions.accounts.length} accounts, ${availableOptions.departments.length} departments, ${availableOptions.classes.length} classes, ${availableOptions.locations.length} locations, and ${availableOptions.subsidiaries.length} subsidiaries in your financial data.`,
+              };
+            }
+            if (name === 'calculate_income_statement') {
+              const opexDebug = process.env.CFO_DEBUG_OPEX === '1'
+                ? buildOpexDebug(monthlyData)
+                : undefined;
+              return {
+                month: monthKey,
+                incomeStatement: calculateIncomeStatement(monthlyData),
+                appliedFilters: hasQueryFilters ? queryFilters : null,
+                dataMode: hasQueryFilters ? 'filtered_by_query' : 'all_data',
+                debug: opexDebug ? { opexTopContributors: opexDebug } : undefined
+              };
+            }
+            if (name === 'calculate_balance_sheet') {
+              return {
+                month: monthKey,
+                balanceSheet: calculateBalanceSheet(monthlyData),
+                appliedFilters: hasQueryFilters ? queryFilters : null,
+                dataMode: hasQueryFilters ? 'filtered_by_query' : 'all_data'
+              };
+            }
+            if (name === 'calculate_cash_flow') {
+              const [mName, yStr] = (monthKey || '').split('-');
+              const currentMonthDate = new Date(`${mName} 1, ${yStr}`);
+              currentMonthDate.setMonth(currentMonthDate.getMonth() - 1);
+              const prevYear = currentMonthDate.getFullYear();
+              const prevMonthIndex = currentMonthDate.getMonth();
+              const monthNames = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+              const prevMonthName = monthNames[prevMonthIndex];
+              const prevMonthKey = `${prevMonthName}-${prevYear}`;
+              let previousMonthlyData: any[] | undefined = allFinancialData[prevMonthKey];
+              if (previousMonthlyData && hasQueryFilters) {
+                const prevNetIncome = previousMonthlyData.find((x: any) => x.statement === 'Net Income');
+                const prevRetainedEarnings = previousMonthlyData.find((x: any) => x.statement === 'Retained Earnings');
+                previousMonthlyData = applyFiltersToData(previousMonthlyData, queryFilters);
+                const prevNetIncomeAfter = previousMonthlyData.find((x: any) => x.statement === 'Net Income');
+                const prevRetainedEarningsAfter = previousMonthlyData.find((x: any) => x.statement === 'Retained Earnings');
+                if (prevNetIncome && !prevNetIncomeAfter) previousMonthlyData.push(prevNetIncome);
+                if (prevRetainedEarnings && !prevRetainedEarningsAfter) previousMonthlyData.push(prevRetainedEarnings);
+              }
+              if (!previousMonthlyData || previousMonthlyData.length === 0) {
+                return {
+                  month: monthKey,
+                  cashFlow: { error: `Calculation failed: Data for the previous month (${prevMonthKey}) is not available${hasQueryFilters ? ' with the specified filters' : ''}.` },
+                  appliedFilters: hasQueryFilters ? queryFilters : null,
+                  dataMode: hasQueryFilters ? 'filtered_by_query' : 'all_data'
+                };
+              }
+              return {
+                month: monthKey,
+                cashFlow: calculateCashFlow(monthlyData, previousMonthlyData),
+                appliedFilters: hasQueryFilters ? queryFilters : null,
+                dataMode: hasQueryFilters ? 'filtered_by_query' : 'all_data'
+              };
+            }
+            return { error: `Unknown function ${name}` };
+          };
+
+          for (let iteration = 0; iteration < MAX_TOOL_ITERATIONS; iteration++) {
+            const data = await openaiSend(openaiMessages);
+            const msg = data?.choices?.[0]?.message;
+            const toolCalls = msg?.tool_calls || [];
+            if (toolCalls.length === 0) {
+              const txt = msg?.content || '';
+              if (txt && txt.trim()) {
+                response = txt.trim();
+                console.log('✅ OpenAI tool-calling produced final text.');
+              }
+              break;
+            }
+            // Echo assistant message with tool_calls
+            openaiMessages.push({
+              role: 'assistant',
+              content: msg?.content || '',
+              tool_calls: toolCalls
+            });
+            // For each tool call, compute and append tool result
+            for (const tc of toolCalls) {
+              const fnName = tc?.function?.name;
+              const rawArgs = (() => {
+                try { return JSON.parse(tc?.function?.arguments || '{}'); } catch { return {}; }
+              })();
+              console.log(`🛠️ OpenAI tool call: ${fnName}`, rawArgs);
+              const result = handleOpenAiToolCall(fnName, rawArgs);
+              openaiMessages.push({
+                role: 'tool',
+                tool_call_id: tc?.id,
+                content: JSON.stringify(result)
+              });
+            }
+          }
+        } catch (e: any) {
+          console.log('⚠️ OpenAI tool-calling fallback error:', e?.message || e);
+        }
+      }
+
+      // If still empty, return a graceful message instead of raw error
+      if (!response || !response.trim()) {
+        return NextResponse.json({
+          success: false,
+          error: "The AI service is temporarily busy. Please try again in a moment.",
+          code: "PROVIDER_OVERLOADED",
+        }, { status: 503 });
+      }
     }
 
     // Prepare comprehensive cache info
@@ -1532,13 +1808,31 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       response,
+      functionCalls: lastFunctionCallMetadata && lastFunctionCallMetadata.length > 0 ? lastFunctionCallMetadata : undefined,
       cacheInfo,
       dataAccess: 'full_supabase_access',
       analysisLevel: 'elite_cfo'
     });
 
   } catch (error: any) {
-   
+    // Overloaded provider fallback
+    try {
+      const overloaded =
+        error?.status === 503 || (typeof error?.message === 'string' && error.message.includes('503 Service Unavailable'));
+      if (overloaded) {
+        console.log('⚠️ Provider overloaded detected in catch. Returning graceful 503.');
+        return NextResponse.json(
+          {
+            success: false,
+            error: "The AI service is temporarily busy. Please try again in a moment.",
+            code: "PROVIDER_OVERLOADED",
+          },
+          { status: 503 }
+        );
+      }
+    } catch (e) {
+      console.log('⚠️ Error while handling overloaded fallback:', (e as Error).message);
+    }
     // Handle Gemini-specific errors
     if (error?.status === 429 || error?.message?.includes('quota') || error?.message?.includes('rate limit')) {
       return NextResponse.json(
