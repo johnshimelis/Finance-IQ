@@ -224,7 +224,8 @@ export default function MetricsBlockComponent({
             label: "Revenue",
             value: "$0",
             icon: "DollarSign",
-            color: "text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20",
+            color:
+              "text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20",
             isVisible: true,
             rowIndex: 0,
             columnIndex: 0,
@@ -235,7 +236,8 @@ export default function MetricsBlockComponent({
             label: "Profit Margin",
             value: "0%",
             icon: "Calculator",
-            color: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20",
+            color:
+              "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20",
             isVisible: true,
             rowIndex: 0,
             columnIndex: 1,
@@ -276,7 +278,7 @@ export default function MetricsBlockComponent({
       return { ...block, availableCards: migratedCards, layout: "flexible" };
     }
 
-    return { ...block, layout: block.layout || 'flexible' };
+    return { ...block, layout: block.layout || "flexible" };
   }, [block]);
 
   // Get current period data with calculations
@@ -873,7 +875,8 @@ export default function MetricsBlockComponent({
           return (
             <div key={rowKey} className="w-full relative">
               {/* When not dragging OR in PDF mode, render actual cards in a flexible container that fills the row */}
-              {(!draggedCardId && !isDraggingRef.current) || document.querySelector('.pdf-generation') ? (
+              {(!draggedCardId && !isDraggingRef.current) ||
+              document.querySelector(".pdf-generation") ? (
                 <div className="flex gap-4 w-full">
                   {sortedCardsInRow.map((card) => {
                     const IconComponent = getIconComponent(card.icon);

@@ -96,6 +96,7 @@ import TopRevenueAccounts from "@/app/components/analytics/TopRevenueAccounts";
 import TopExpenseAccounts from "@/app/components/analytics/TopExpenseAccounts";
 import TopAccountsBlockComponent from "./TopAccountsBlockComponent";
 import TopAccountsEditDrawer from "./TopAccountsEditDrawer";
+import MetricsSettingsDrawer from "./MetricsSettingsDrawer";
 import {
   processRevenueMix,
   processExpenseMix,
@@ -769,6 +770,9 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
     });
     const [openEditSidebar, setOpenEditSidebar] = useState<string | null>(null);
     const [openColumnConfigDrawer, setOpenColumnConfigDrawer] = useState<
+      string | null
+    >(null);
+    const [openMetricsSettingsDrawer, setOpenMetricsSettingsDrawer] = useState<
       string | null
     >(null);
     const [showResizeTools, setShowResizeTools] = useState(true);
@@ -2742,6 +2746,14 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
       setOpenColumnConfigDrawer(isOpen ? blockId : null);
     };
 
+    // Handle metrics settings drawer
+    const handleMetricsSettingsDrawerChange = (
+      blockId: string,
+      isOpen: boolean
+    ) => {
+      setOpenMetricsSettingsDrawer(isOpen ? blockId : null);
+    };
+
     // Function to render column config drawer
     const renderColumnConfigDrawer = () => {
       if (!openColumnConfigDrawer) return null;
@@ -2794,6 +2806,60 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                 onApply={() => handleColumnConfigDrawerChange(block.id, false)}
                 block={block}
                 onBlockUpdate={(updated) => handleBlockUpdate(updated)}
+                selectedPeriod={selectedPeriod}
+              />
+            </div>
+          </div>
+        </>,
+        document.body
+      );
+    };
+
+    // Function to render metrics settings drawer
+    const renderMetricsSettingsDrawer = () => {
+      if (!openMetricsSettingsDrawer) return null;
+
+      const block = blocks.find((b) => b.id === openMetricsSettingsDrawer);
+      if (!block || block.type !== "metrics") return null;
+
+      return createPortal(
+        <>
+          {/* Backdrop overlay */}
+          <div
+            className="fixed inset-0 bg-black bg-opacity-25 z-40"
+            onClick={() => handleMetricsSettingsDrawerChange(block.id, false)}
+          />
+
+          {/* Right Drawer - Full height of the page */}
+          <div
+            className="fixed top-0 right-0 h-full w-[400px] bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+              <h2 className="text-base font-semibold text-foreground">
+                Metrics Settings
+              </h2>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  handleMetricsSettingsDrawerChange(block.id, false)
+                }
+                className="h-8 w-8 p-0"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto p-6">
+              <MetricsSettingsDrawer
+                block={block as MetricsBlock}
+                onUpdate={(updated) => handleBlockUpdate(updated)}
+                onClose={() =>
+                  handleMetricsSettingsDrawerChange(block.id, false)
+                }
               />
             </div>
           </div>
@@ -3476,9 +3542,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             <TopAccountsBlockComponent
               type="revenue"
               block={block}
-              financialData={
-                (contextFinancialData as any) || (financialData as any)
-              }
+              financialData={contextFinancialData as any}
               title={
                 (block as any).chartTitle ||
                 (block as any).title ||
@@ -3498,9 +3562,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             <TopAccountsBlockComponent
               type="expense"
               block={block}
-              financialData={
-                (contextFinancialData as any) || (financialData as any)
-              }
+              financialData={contextFinancialData as any}
               title={
                 (block as any).chartTitle ||
                 (block as any).title ||
@@ -3817,6 +3879,32 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                           <Settings className="h-3 w-3" />
                         </Button>
                       )}
+
+                      {/* Settings for Metrics Block */}
+                      {block.type === "metrics" && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            e.nativeEvent.stopImmediatePropagation();
+                            handleMetricsSettingsDrawerChange(
+                              block.id,
+                              !openMetricsSettingsDrawer ||
+                                openMetricsSettingsDrawer !== block.id
+                            );
+                          }}
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                          }}
+                          className="h-6 w-6 p-0 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                          title="Metrics Settings"
+                        >
+                          <Settings className="h-3 w-3" />
+                        </Button>
+                      )}
                     </div>
                   </div>
 
@@ -3932,6 +4020,9 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
 
         {/* Column Config Drawer */}
         {renderColumnConfigDrawer()}
+
+        {/* Metrics Settings Drawer */}
+        {renderMetricsSettingsDrawer()}
       </div>
     );
   }

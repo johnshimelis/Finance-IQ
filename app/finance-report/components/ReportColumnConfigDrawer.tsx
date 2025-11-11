@@ -31,6 +31,7 @@ import {
   getCurrentYearToDate,
   formatPeriodDisplay,
 } from "../utils/topAccountsUtils";
+import { type SelectedPeriod } from "../utils/financialDataService";
 
 interface ReportColumnConfigDrawerProps {
   tableType: "incomeStatement" | "balanceSheet";
@@ -39,6 +40,7 @@ interface ReportColumnConfigDrawerProps {
   onApply?: () => void;
   block?: IncomeStatementBlock | BalanceSheetBlock;
   onBlockUpdate?: (block: IncomeStatementBlock | BalanceSheetBlock) => void;
+  selectedPeriod?: SelectedPeriod; // Cover page's selected period
 }
 
 interface DimensionRowProps {
@@ -266,6 +268,7 @@ export default function ReportColumnConfigDrawer({
   onApply,
   block,
   onBlockUpdate,
+  selectedPeriod,
 }: ReportColumnConfigDrawerProps) {
   const {
     columnSelections,
@@ -374,6 +377,41 @@ export default function ReportColumnConfigDrawer({
     return stagedComparisonPeriodKey;
   }, [stagedComparisonPeriodKey, comparisonOptions]);
 
+  // Helper function to convert SelectedPeriod to period key
+  const getCurrentPeriodKey = (period: SelectedPeriod): string => {
+    const monthNames = [
+      "january",
+      "february",
+      "march",
+      "april",
+      "may",
+      "june",
+      "july",
+      "august",
+      "september",
+      "october",
+      "november",
+      "december",
+    ];
+
+    // For quarterly view, use the first month of the quarter
+    let month: string;
+    if (period.viewMode === "quarterly") {
+      const quarterStartMonths = {
+        1: 0, // January (Q1)
+        2: 3, // April (Q2)
+        3: 6, // July (Q3)
+        4: 9, // October (Q4)
+      };
+      month = monthNames[quarterStartMonths[period.activeQuarter]];
+    } else {
+      // For monthly view, use the selected month
+      month = monthNames[parseInt(period.month) - 1];
+    }
+
+    return `${month}-${period.year}`;
+  };
+
   // Initialize staged values when dropdown opens
   useEffect(() => {
     if (isOpen) {
@@ -385,46 +423,67 @@ export default function ReportColumnConfigDrawer({
         const aggregationMode = block.aggregationMode || "month";
         setStagedAggregationMode(aggregationMode);
 
-        // Calculate period key
+        // Calculate period key - prioritize block's periodKey, then selectedPeriod, then most recent
         let periodKey = "";
-        if (aggregationMode === "quarter") {
-          const currentQuarter = getCurrentQuarterToDate();
-          const availablePeriods = getAggregatedPeriodKeys(
-            basePeriodKeys,
-            aggregationMode
-          );
-          periodKey = availablePeriods.includes(currentQuarter)
-            ? currentQuarter
-            : availablePeriods[0] || currentQuarter;
-        } else if (aggregationMode === "year") {
-          const currentYear = getCurrentYearToDate();
-          const availablePeriods = getAggregatedPeriodKeys(
-            basePeriodKeys,
-            aggregationMode
-          );
-          periodKey = availablePeriods.includes(currentYear)
-            ? currentYear
-            : availablePeriods[0] || currentYear;
+
+        // If block has a periodKey, use it (user has overridden)
+        if (block.periodKey) {
+          periodKey = block.periodKey;
+        } else if (selectedPeriod) {
+          // Use cover page's selectedPeriod
+          periodKey = getCurrentPeriodKey(selectedPeriod);
         } else {
-          // Month mode - use most recent period or block's periodKey
+          // Fallback to most recent period
           periodKey = basePeriodKeys[basePeriodKeys.length - 1] || "";
         }
 
-        // Convert existing periodKey to aggregated format if needed
+        // Convert period key to aggregated format if needed
         if (periodKey && aggregationMode !== "month") {
           const converted = convertPeriodToAggregatedFormat(
             periodKey,
             aggregationMode
           );
-          if (converted) periodKey = converted;
+          if (
+            converted &&
+            getAggregatedPeriodKeys(basePeriodKeys, aggregationMode).includes(
+              converted
+            )
+          ) {
+            periodKey = converted;
+          } else {
+            // If conversion doesn't work, calculate from aggregation mode
+            if (aggregationMode === "quarter") {
+              const currentQuarter = getCurrentQuarterToDate();
+              const availablePeriods = getAggregatedPeriodKeys(
+                basePeriodKeys,
+                aggregationMode
+              );
+              periodKey = availablePeriods.includes(currentQuarter)
+                ? currentQuarter
+                : availablePeriods[0] || currentQuarter;
+            } else if (aggregationMode === "year") {
+              const currentYear = getCurrentYearToDate();
+              const availablePeriods = getAggregatedPeriodKeys(
+                basePeriodKeys,
+                aggregationMode
+              );
+              periodKey = availablePeriods.includes(currentYear)
+                ? currentYear
+                : availablePeriods[0] || currentYear;
+            }
+          }
         }
 
         setStagedPeriodKey(periodKey);
         setStagedComparisonPeriodKey(block.comparisonPeriodKey || null);
       } else {
-        // Default values
+        // Default values - use selectedPeriod if available
         setStagedAggregationMode("month");
-        setStagedPeriodKey(basePeriodKeys[basePeriodKeys.length - 1] || "");
+        if (selectedPeriod) {
+          setStagedPeriodKey(getCurrentPeriodKey(selectedPeriod));
+        } else {
+          setStagedPeriodKey(basePeriodKeys[basePeriodKeys.length - 1] || "");
+        }
         setStagedComparisonPeriodKey(null);
       }
     }
@@ -435,6 +494,7 @@ export default function ReportColumnConfigDrawer({
     tableType,
     block,
     basePeriodKeys,
+    selectedPeriod,
   ]);
 
   // Handle clicks outside the dropdown
@@ -499,6 +559,7 @@ export default function ReportColumnConfigDrawer({
     if (block && onBlockUpdate) {
       const updatedBlock = {
         ...block,
+        periodKey: stagedPeriodKey, // Save base period to block
         aggregationMode: stagedAggregationMode,
         comparisonPeriodKey: stagedComparisonPeriodKey,
       };
@@ -519,34 +580,61 @@ export default function ReportColumnConfigDrawer({
       const aggregationMode = block.aggregationMode || "month";
       setStagedAggregationMode(aggregationMode);
 
+      // Reset to block's periodKey, or selectedPeriod, or most recent
       let periodKey = "";
-      if (aggregationMode === "quarter") {
-        const currentQuarter = getCurrentQuarterToDate();
-        const availablePeriods = getAggregatedPeriodKeys(
-          basePeriodKeys,
-          aggregationMode
-        );
-        periodKey = availablePeriods.includes(currentQuarter)
-          ? currentQuarter
-          : availablePeriods[0] || currentQuarter;
-      } else if (aggregationMode === "year") {
-        const currentYear = getCurrentYearToDate();
-        const availablePeriods = getAggregatedPeriodKeys(
-          basePeriodKeys,
-          aggregationMode
-        );
-        periodKey = availablePeriods.includes(currentYear)
-          ? currentYear
-          : availablePeriods[0] || currentYear;
+      if (block.periodKey) {
+        periodKey = block.periodKey;
+      } else if (selectedPeriod) {
+        periodKey = getCurrentPeriodKey(selectedPeriod);
       } else {
         periodKey = basePeriodKeys[basePeriodKeys.length - 1] || "";
+      }
+
+      // Convert to aggregated format if needed
+      if (periodKey && aggregationMode !== "month") {
+        const converted = convertPeriodToAggregatedFormat(
+          periodKey,
+          aggregationMode
+        );
+        if (
+          converted &&
+          getAggregatedPeriodKeys(basePeriodKeys, aggregationMode).includes(
+            converted
+          )
+        ) {
+          periodKey = converted;
+        } else {
+          if (aggregationMode === "quarter") {
+            const currentQuarter = getCurrentQuarterToDate();
+            const availablePeriods = getAggregatedPeriodKeys(
+              basePeriodKeys,
+              aggregationMode
+            );
+            periodKey = availablePeriods.includes(currentQuarter)
+              ? currentQuarter
+              : availablePeriods[0] || currentQuarter;
+          } else if (aggregationMode === "year") {
+            const currentYear = getCurrentYearToDate();
+            const availablePeriods = getAggregatedPeriodKeys(
+              basePeriodKeys,
+              aggregationMode
+            );
+            periodKey = availablePeriods.includes(currentYear)
+              ? currentYear
+              : availablePeriods[0] || currentYear;
+          }
+        }
       }
 
       setStagedPeriodKey(periodKey);
       setStagedComparisonPeriodKey(block.comparisonPeriodKey || null);
     } else {
       setStagedAggregationMode("month");
-      setStagedPeriodKey(basePeriodKeys[basePeriodKeys.length - 1] || "");
+      if (selectedPeriod) {
+        setStagedPeriodKey(getCurrentPeriodKey(selectedPeriod));
+      } else {
+        setStagedPeriodKey(basePeriodKeys[basePeriodKeys.length - 1] || "");
+      }
       setStagedComparisonPeriodKey(null);
     }
 

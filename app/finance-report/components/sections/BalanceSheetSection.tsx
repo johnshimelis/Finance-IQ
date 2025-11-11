@@ -27,6 +27,7 @@ interface BalanceSheetSectionProps {
     value: string
   ) => void;
   selectedPeriod: SelectedPeriod;
+  basePeriodKey?: string | null; // Optional base period key (overrides selectedPeriod)
   loggedIn?: boolean;
   onDataUpdate?: (tableData: any[]) => void;
   savedTableData?: any[];
@@ -222,6 +223,7 @@ export default function BalanceSheetSection({
   reportData,
   onContentChange,
   selectedPeriod,
+  basePeriodKey,
   onDataUpdate,
   savedTableData,
   comparisonPeriodKey,
@@ -285,10 +287,11 @@ export default function BalanceSheetSection({
   const currentPeriodKey = React.useMemo(() => {
     if (!contextFinancialData) return null;
 
-    const basePeriodKey = getCurrentPeriodKey(selectedPeriod);
+    // Use basePeriodKey if provided (from block), otherwise convert selectedPeriod
+    const basePeriod = basePeriodKey || getCurrentPeriodKey(selectedPeriod);
 
     if (aggregationMode === "month") {
-      return basePeriodKey;
+      return basePeriod;
     }
 
     // For quarter/year modes, aggregate the data
@@ -318,14 +321,14 @@ export default function BalanceSheetSection({
 
     const periodKeys = getAggregatedPeriodKeys(basePeriodKeys, aggregationMode);
     const converted = convertPeriodToAggregatedFormat(
-      basePeriodKey,
+      basePeriod,
       aggregationMode
     );
 
     return converted && periodKeys.includes(converted)
       ? converted
       : periodKeys[periodKeys.length - 1];
-  }, [contextFinancialData, selectedPeriod, aggregationMode]);
+  }, [contextFinancialData, selectedPeriod, basePeriodKey, aggregationMode]);
 
   // Calculate comparison period key
   const resolvedComparisonPeriodKey = React.useMemo(() => {
