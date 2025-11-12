@@ -173,6 +173,80 @@ export async function GET(request: NextRequest) {
       .eq("id", oauthSession.id);
 
     // Store NetSuite tokens in the user_netsuite_tokens table
+    console.log("\n" + "=".repeat(80));
+    console.log("💾 [CALLBACK] Starting token storage process...");
+    console.log("=".repeat(80) + "\n");
+
+    // Pre-validation: Check RLS context and required fields
+    console.log("🔍 [CALLBACK] Pre-validation checks:");
+    let { data: { user: authUser }, error: authUserError } = await supabaseClient.auth.getUser();
+    console.log("  - auth.uid() value:", authUser?.id || "NULL");
+    console.log("  - currentUser.id:", currentUser.id);
+    console.log("  - auth.uid() === currentUser.id:", authUser?.id === currentUser.id);
+    console.log("  - company (required):", company || "❌ MISSING");
+    console.log("  - entity (required):", entity || "❌ MISSING");
+    console.log("  - role:", role || "⚠️ NULL (may be allowed)");
+    console.log("  - access_token present:", !!tokenResponse.data.access_token);
+    console.log("  - refresh_token present:", !!tokenResponse.data.refresh_token);
+    console.log("  - token_type:", tokenResponse.data.token_type || "Bearer (default)");
+    console.log("  - expires_in:", tokenResponse.data.expires_in || "⚠️ NULL");
+
+    // Critical: Verify auth.uid() is available for RLS
+    // If authUser is NULL, RLS will block the database operation
+    if (!authUser || authUserError) {
+      console.error("❌ [CALLBACK] auth.uid() is NULL or error occurred - attempting session refresh...");
+      console.error("  - authUserError:", authUserError);
+      
+      // Attempt to refresh the session
+      const { data: { session }, error: refreshError } = await supabaseClient.auth.getSession();
+      
+      if (refreshError || !session) {
+        console.error("❌ [CALLBACK] Session refresh failed:", refreshError);
+        return NextResponse.redirect(
+          new URL(
+            `/dashboard/settings?error=session_expired&details=${encodeURIComponent(
+              "Your session expired during NetSuite connection. Please try again."
+            )}`,
+            request.url
+          )
+        );
+      }
+
+      // Re-fetch user after session refresh
+      const refreshedUserResult = await supabaseClient.auth.getUser();
+      authUser = refreshedUserResult.data.user;
+      authUserError = refreshedUserResult.error;
+
+      if (!authUser || authUserError) {
+        console.error("❌ [CALLBACK] User still not available after session refresh");
+        return NextResponse.redirect(
+          new URL(
+            `/dashboard/settings?error=authentication_required&details=${encodeURIComponent(
+              "Authentication failed. Please sign in again and try connecting NetSuite."
+            )}`,
+            request.url
+          )
+        );
+      }
+
+      console.log("✅ [CALLBACK] Session refreshed successfully, auth.uid() =", authUser.id);
+    }
+
+    // Verify auth.uid() matches currentUser.id (critical for RLS)
+    if (authUser.id !== currentUser.id) {
+      console.error("❌ [CALLBACK] auth.uid() mismatch - RLS will block operation");
+      console.error("  - auth.uid():", authUser.id);
+      console.error("  - currentUser.id:", currentUser.id);
+      return NextResponse.redirect(
+        new URL(
+          `/dashboard/settings?error=authentication_mismatch&details=${encodeURIComponent(
+            "Authentication mismatch detected. Please sign in again."
+          )}`,
+          request.url
+        )
+      );
+    }
+
     let existingToken = null;
     let queryError = null;
 
@@ -240,15 +314,18 @@ export async function GET(request: NextRequest) {
           details: queryError.details,
           hint: queryError.hint,
         });
+      } else if (queryError?.code === "PGRST116") {
+        console.log("✅ [CALLBACK] No existing record found (expected for new connection)");
       }
     }
 
     let dbError;
     if (existingToken) {
       // Update existing record
-      console.log("🔄 [CALLBACK] Existing token found, updating...", {
-        existingTokenId: existingToken.id,
-      });
+      console.log("\n" + "=".repeat(80));
+      console.log("🔄 [CALLBACK] UPDATE OPERATION");
+      console.log("=".repeat(80));
+      console.log("Existing token ID:", existingToken.id);
 
       const updateData = {
         access_token: tokenResponse.data.access_token,
@@ -260,35 +337,62 @@ export async function GET(request: NextRequest) {
         updated_at: new Date().toISOString(),
       };
 
-      console.log("Update data:", {
-        hasAccessToken: !!updateData.access_token,
-        hasRefreshToken: !!updateData.refresh_token,
-        tokenType: updateData.token_type,
-        expiresIn: updateData.expires_in,
-      });
+      console.log("📋 Update data validation:");
+      console.log("  - access_token:", updateData.access_token ? `✅ Present (${updateData.access_token.length} chars)` : "❌ MISSING");
+      console.log("  - refresh_token:", updateData.refresh_token ? `✅ Present (${updateData.refresh_token.length} chars)` : "⚠️ NULL");
+      console.log("  - token_type:", updateData.token_type);
+      console.log("  - expires_in:", updateData.expires_in || "⚠️ NULL");
+      console.log("  - scope:", updateData.scope || "⚠️ NULL");
+      console.log("  - refresh_token_issued_at:", updateData.refresh_token_issued_at);
+      console.log("  - updated_at:", updateData.updated_at);
+      console.log("  - WHERE clause: id =", existingToken.id);
+      console.log("  - RLS check: user_id =", currentUser.id, "must match auth.uid() =", authUser?.id);
 
-      const { error } = await supabaseClient
+      console.log("\n🚀 Executing UPDATE query...");
+      const { error, data: updateResult } = await supabaseClient
         .from("user_netsuite_tokens")
         .update(updateData)
-        .eq("id", existingToken.id);
+        .eq("id", existingToken.id)
+        .select();
+      
       dbError = error;
 
       if (error) {
-        console.error("❌ [CALLBACK] UPDATE failed:", {
-          code: error.code,
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-          full_error: JSON.stringify(error, null, 2),
-        });
+        console.error("\n❌ [CALLBACK] UPDATE FAILED");
+        console.error("Error code:", error.code);
+        console.error("Error message:", error.message);
+        console.error("Error details:", error.details);
+        console.error("Error hint:", error.hint);
+        console.error("Full error object:", JSON.stringify(error, null, 2));
+        
+        // Check for specific error types
+        if (error.code === "23505") {
+          console.error("🔴 CONSTRAINT VIOLATION: Unique constraint violation");
+          console.error("  - This means a unique constraint was violated");
+          console.error("  - Check constraint name in error.details or error.message");
+        } else if (error.code === "23502") {
+          console.error("🔴 CONSTRAINT VIOLATION: NOT NULL constraint violation");
+          console.error("  - A required field is NULL");
+        } else if (error.code === "23503") {
+          console.error("🔴 CONSTRAINT VIOLATION: Foreign key constraint violation");
+          console.error("  - user_id doesn't exist in auth.users");
+        } else if (error.code === "42501") {
+          console.error("🔴 RLS POLICY VIOLATION: Row Level Security blocked the operation");
+          console.error("  - auth.uid() may not match user_id");
+          console.error("  - RLS policy may be misconfigured");
+        } else if (error.code === "PGRST301") {
+          console.error("🔴 RLS POLICY VIOLATION: PostgREST RLS error");
+          console.error("  - Operation blocked by RLS policy");
+        }
       } else {
         console.log("✅ [CALLBACK] UPDATE successful");
+        console.log("Updated record:", updateResult);
       }
     } else {
       // Insert new record
-      console.log(
-        "➕ [CALLBACK] No existing token found, inserting new record..."
-      );
+      console.log("\n" + "=".repeat(80));
+      console.log("➕ [CALLBACK] INSERT OPERATION");
+      console.log("=".repeat(80));
 
       const insertData = {
         user_id: currentUser.id,
@@ -305,61 +409,123 @@ export async function GET(request: NextRequest) {
         updated_at: new Date().toISOString(),
       };
 
-      console.log("Insert data:", {
-        user_id: insertData.user_id,
-        hasAccessToken: !!insertData.access_token,
-        hasRefreshToken: !!insertData.refresh_token,
-        netsuite_company: insertData.netsuite_company,
-        netsuite_entity: insertData.netsuite_entity,
-        netsuite_role: insertData.netsuite_role,
-        tokenType: insertData.token_type,
-        expiresIn: insertData.expires_in,
-      });
+      console.log("📋 Insert data validation:");
+      console.log("  - user_id (NOT NULL, FK):", insertData.user_id ? `✅ ${insertData.user_id}` : "❌ MISSING");
+      console.log("  - access_token (NOT NULL):", insertData.access_token ? `✅ Present (${insertData.access_token.length} chars)` : "❌ MISSING");
+      console.log("  - refresh_token:", insertData.refresh_token ? `✅ Present (${insertData.refresh_token.length} chars)` : "⚠️ NULL");
+      console.log("  - token_type:", insertData.token_type);
+      console.log("  - expires_in:", insertData.expires_in || "⚠️ NULL");
+      console.log("  - scope:", insertData.scope || "⚠️ NULL");
+      console.log("  - netsuite_company (NOT NULL):", insertData.netsuite_company ? `✅ "${insertData.netsuite_company}"` : "❌ MISSING");
+      console.log("  - netsuite_entity (NOT NULL):", insertData.netsuite_entity ? `✅ "${insertData.netsuite_entity}"` : "❌ MISSING");
+      console.log("  - netsuite_role:", insertData.netsuite_role ? `✅ "${insertData.netsuite_role}"` : "⚠️ NULL");
+      console.log("  - refresh_token_issued_at:", insertData.refresh_token_issued_at);
+      console.log("  - created_at:", insertData.created_at);
+      console.log("  - updated_at:", insertData.updated_at);
+      console.log("\n🔍 Constraint checks:");
+      console.log("  - Unique constraint (entity, company, role):", `(${insertData.netsuite_entity}, ${insertData.netsuite_company}, ${insertData.netsuite_role})`);
+      console.log("  - Unique constraint (user_id, entity, company, role):", `(${insertData.user_id}, ${insertData.netsuite_entity}, ${insertData.netsuite_company}, ${insertData.netsuite_role})`);
+      console.log("  - RLS check: user_id =", insertData.user_id, "must match auth.uid() =", authUser?.id);
+      console.log("  - Foreign key: user_id must exist in auth.users");
 
-      const { error } = await supabaseClient
+      console.log("\n🚀 Executing INSERT query...");
+      const { error, data: insertResult } = await supabaseClient
         .from("user_netsuite_tokens")
-        .insert(insertData);
+        .insert(insertData)
+        .select();
+      
       dbError = error;
 
       if (error) {
-        console.error("❌ [CALLBACK] INSERT failed:", {
-          code: error.code,
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-          full_error: JSON.stringify(error, null, 2),
-        });
+        console.error("\n❌ [CALLBACK] INSERT FAILED");
+        console.error("Error code:", error.code);
+        console.error("Error message:", error.message);
+        console.error("Error details:", error.details);
+        console.error("Error hint:", error.hint);
+        console.error("Full error object:", JSON.stringify(error, null, 2));
+        
+        // Check for specific error types
+        if (error.code === "23505") {
+          console.error("🔴 CONSTRAINT VIOLATION: Unique constraint violation");
+          console.error("  - Attempted to insert duplicate (entity, company, role) combination");
+          console.error("  - Check for existing record with same values");
+          console.error("  - Constraint name should be in error.details or error.message");
+          console.error("  - Possible constraints:");
+          console.error("    * user_netsuite_tokens_unique_instance");
+          console.error("    * user_netsuite_tokens_user_instance_unique");
+          console.error("    * user_netsuite_tokens_global_instance_unique");
+          console.error("    * user_netsuite_tokens_user_company_unique");
+          console.error("    * user_netsuite_tokens_user_entity_unique");
+        } else if (error.code === "23502") {
+          console.error("🔴 CONSTRAINT VIOLATION: NOT NULL constraint violation");
+          console.error("  - A required field is NULL");
+          console.error("  - Check: user_id, access_token, netsuite_entity, netsuite_company");
+        } else if (error.code === "23503") {
+          console.error("🔴 CONSTRAINT VIOLATION: Foreign key constraint violation");
+          console.error("  - user_id doesn't exist in auth.users table");
+          console.error("  - User may have been deleted or ID is invalid");
+        } else if (error.code === "42501") {
+          console.error("🔴 RLS POLICY VIOLATION: Row Level Security blocked the operation");
+          console.error("  - auth.uid() may be NULL or doesn't match user_id");
+          console.error("  - RLS policy may be misconfigured");
+          console.error("  - Current auth.uid():", authUser?.id || "NULL");
+          console.error("  - Insert user_id:", insertData.user_id);
+        } else if (error.code === "PGRST301") {
+          console.error("🔴 RLS POLICY VIOLATION: PostgREST RLS error");
+          console.error("  - Operation blocked by RLS policy");
+          console.error("  - Check RLS policies on user_netsuite_tokens table");
+        } else if (error.code === "PGRST116") {
+          console.error("⚠️ No rows returned (this shouldn't happen on INSERT)");
+        } else {
+          console.error("🔴 UNKNOWN ERROR CODE:", error.code);
+          console.error("  - This is an unexpected error type");
+        }
       } else {
         console.log("✅ [CALLBACK] INSERT successful");
+        console.log("Inserted record:", insertResult);
       }
     }
 
     if (dbError) {
-      console.error("❌ [CALLBACK] Database error occurred:", {
-        code: dbError.code,
-        message: dbError.message,
-        details: dbError.details,
-        hint: dbError.hint,
-        operation: existingToken ? "UPDATE" : "INSERT",
-        full_error: JSON.stringify(dbError, null, 2),
-      });
+      console.error("\n" + "=".repeat(80));
+      console.error("❌ [CALLBACK] DATABASE ERROR SUMMARY");
+      console.error("=".repeat(80));
+      console.error("Operation:", existingToken ? "UPDATE" : "INSERT");
+      console.error("Error code:", dbError.code);
+      console.error("Error message:", dbError.message);
+      console.error("Error details:", dbError.details);
+      console.error("Error hint:", dbError.hint);
+      console.error("Full error:", JSON.stringify(dbError, null, 2));
+      console.error("=".repeat(80) + "\n");
 
       // Check if it's a unique constraint violation
       if (dbError.code === "23505") {
-        console.error("🚫 [CALLBACK] Unique constraint violation:", {
-          constraintViolated: dbError.message,
-          isKnownConstraint: dbError.message?.includes(
-            "user_netsuite_tokens_unique_instance"
-          ),
-        });
+        console.error("🚫 [CALLBACK] Unique constraint violation detected");
+        console.error("Constraint message:", dbError.message);
+        console.error("Constraint details:", dbError.details);
+        
+        // Check which specific constraint was violated
+        const constraintName = dbError.message?.match(/constraint "([^"]+)"/)?.[1] || 
+                              dbError.details?.match(/constraint "([^"]+)"/)?.[1] ||
+                              "unknown";
+        console.error("Violated constraint name:", constraintName);
+        console.error("Is user_netsuite_tokens_unique_instance?", 
+          dbError.message?.includes("user_netsuite_tokens_unique_instance") ||
+          constraintName.includes("user_netsuite_tokens_unique_instance"));
 
-        if (dbError.message?.includes("user_netsuite_tokens_unique_instance")) {
+        if (dbError.message?.includes("user_netsuite_tokens_unique_instance") ||
+            constraintName.includes("user_netsuite_tokens_unique_instance")) {
+          console.log("→ Redirecting to duplicate_instance error");
           return NextResponse.redirect(
             new URL(
               "/dashboard/settings?error=duplicate_instance",
               request.url
             )
           );
+        } else {
+          console.error("⚠️ Unique constraint violation but NOT user_netsuite_tokens_unique_instance");
+          console.error("  - This may be a different unique constraint");
+          console.error("  - Will redirect to token_storage_failed");
         }
       }
 
