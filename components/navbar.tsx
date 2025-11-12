@@ -42,10 +42,10 @@ export default function Navbar() {
               >
                 Login
               </Link>
-              <Link href="/sign-up">
+              <Link href="/waitlist">
                 <Button className="bg-[#FFC615] hover:bg-[#FFC615]/90 text-[#081D40] border-none font-semibold">
-                  <span className="hidden sm:inline">Start Free Trial</span>
-                  <span className="sm:hidden">Start Trial</span>
+                  <span className="hidden sm:inline">Join Waiting List</span>
+                  <span className="sm:hidden">Join List</span>
                 </Button>
               </Link>
             </>

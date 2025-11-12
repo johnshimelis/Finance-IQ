@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { login } from "../actions";
 import { useState, useEffect, Suspense } from "react";
-import { Loader2, Linkedin, Twitter, Mail } from "lucide-react";
+import { Loader2, Linkedin, Twitter, Mail, ArrowRight, ArrowLeft } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
 // Separate component for search params logic
@@ -128,20 +128,24 @@ function LoginForm() {
         </button>
       </form>
 
-      <div className="mt-6 text-center">
-        <p className="text-muted-foreground text-sm md:text-base">
-          Don't have an account?{" "}
-          <Link
-            href="/sign-up"
-            className={`text-[#3788d8] ${
-              isSubmitting
-                ? "pointer-events-none opacity-50"
-                : "hover:underline"
-            }`}
-          >
-            Sign up
+      <div className="mt-6 pt-6 border-t">
+        <div className="text-center space-y-3">
+          <p className="text-muted-foreground text-sm">
+            Don't have an account?
+          </p>
+          <p className="text-foreground text-sm">
+            We're onboarding new users gradually. Join our waiting list to get early access!
+          </p>
+          <Link href="/waitlist">
+            <button
+              type="button"
+              className="w-full bg-white border-2 border-[#3788d8] text-[#3788d8] hover:bg-[#3788d8] hover:text-white font-medium py-3 px-4 rounded-md transition-colors flex items-center justify-center gap-2"
+            >
+              Join Waiting List
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </Link>
-        </p>
+        </div>
       </div>
     </>
   );
@@ -150,6 +154,16 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col">
+      {/* Back to Home Link */}
+      <div className="w-full py-4 px-4">
+        <div className="container mx-auto">
+          <Link href="/" className="inline-flex items-center gap-2 bg-white border-2 border-[#3788d8] text-[#3788d8] hover:bg-[#3788d8] hover:text-white font-medium py-3 px-4 rounded-md transition-colors">
+            <ArrowLeft className="h-4 w-4" />
+            Back to Home Page
+          </Link>
+        </div>
+      </div>
+
       {/* White top section */}
       <div className="mb-20" />
       <div className="bg-white pt-10 overflow-y-visible pb-64 flex justify-center">

@@ -92,18 +92,7 @@ export default function PublicBoardPage() {
 
   const handleSignUpClick = (e: React.MouseEvent) => {
     e.preventDefault();
-
-    // Store the transformed URL for post-login redirect
-    const currentPath = window.location.pathname;
-    const transformedPath = currentPath.replace(
-      "/dashboard/board/public/",
-      "/dashboard/board/"
-    );
-    localStorage.setItem("redirectAfterLogin", transformedPath);
-    console.log("Stored redirect path for signup:", transformedPath);
-
-    // Force a full page navigation to ensure providers are properly initialized
-    window.location.href = "/sign-up";
+    window.location.href = "/waitlist";
   };
 
   const handleHomeClick = (e: React.MouseEvent) => {
@@ -407,8 +396,8 @@ export default function PublicBoardPage() {
               onClick={handleSignUpClick}
               className="bg-[#FFC615] hover:bg-[#FFC615]/90 text-[#081D40] border-none font-semibold px-4 py-2 rounded-lg"
             >
-              <span className="hidden sm:inline">Start Free Trial</span>
-              <span className="sm:hidden">Start Trial</span>
+              <span className="hidden sm:inline">Join Waiting List</span>
+              <span className="sm:hidden">Join List</span>
             </button>
           </div>
         </div>

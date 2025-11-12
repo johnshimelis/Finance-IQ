@@ -50,8 +50,8 @@ export default function FinancialAnalysisSection() {
               financial questions, anytime.
             </p>
 
-            <Button className="bg-[#FFC615] hover:bg-[#FFC615]/90 text-foreground px-8 py-6 text-base mb-12 font-semibold">
-              Start Free Trial
+            <Button className="bg-[#FFC615] hover:bg-[#FFC615]/90 text-foreground px-8 py-6 text-base mb-12 font-semibold" asChild>
+              <a href="/waitlist">Join Waiting List</a>
             </Button>
 
             {/* AI Chat Interface Preview - Enhanced */}
