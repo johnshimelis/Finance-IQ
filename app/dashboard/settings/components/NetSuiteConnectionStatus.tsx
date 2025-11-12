@@ -85,10 +85,19 @@ export default function NetSuiteConnectionStatus({
     try {
       const params = new URLSearchParams();
       params.set('returnTo', '/dashboard/settings');
-      if (selectedInstance?.id) params.set('instanceId', selectedInstance.id);
-      if (selectedInstance?.netsuite_company) params.set('instanceCompany', selectedInstance.netsuite_company);
-      if (selectedInstance?.netsuite_entity) params.set('instanceEntity', selectedInstance.netsuite_entity); 
-      if (selectedInstance?.netsuite_role) params.set('instanceRole', selectedInstance.netsuite_role);
+      
+      // Only pass instance parameters if we're reconnecting an existing instance
+      // (not when creating a new connection)
+      if (connection && selectedInstance?.id === connection.id) {
+        // Reconnecting existing instance - pass instance details for targeted reconnection
+        if (selectedInstance?.id) params.set('instanceId', selectedInstance.id);
+        if (selectedInstance?.netsuite_company) params.set('instanceCompany', selectedInstance.netsuite_company);
+        if (selectedInstance?.netsuite_entity) params.set('instanceEntity', selectedInstance.netsuite_entity); 
+        if (selectedInstance?.netsuite_role) params.set('instanceRole', selectedInstance.netsuite_role);
+      }
+      // For new connections, don't pass any instance parameters - this ensures
+      // the authorize route uses system.netsuite.com instead of instance-specific URL
+      
       window.location.href = `/api/auth/netsuite/authorize?${params.toString()}`;
     } catch (err) {
       setError("Failed to initiate NetSuite connection");

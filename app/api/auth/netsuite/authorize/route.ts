@@ -36,16 +36,36 @@ export async function GET(request: NextRequest) {
   try {
     // Verify user is authenticated
     const supabase = await createClient();
-    const {
+    let {
       data: { user },
       error: authError,
     } = await supabase.auth.getUser();
 
+    // If session is invalid or missing, attempt to refresh it
     if (authError || !user) {
-      return NextResponse.json(
-        { error: "Authentication required" },
-        { status: 401 }
-      );
+      console.log("⚠️ [AUTHORIZE] Session invalid, attempting refresh...");
+      const { data: { session }, error: refreshError } = await supabase.auth.getSession();
+      
+      if (refreshError || !session) {
+        console.error("❌ [AUTHORIZE] Session refresh failed:", refreshError);
+        return NextResponse.redirect(
+          new URL("/log-in?error=session_expired&message=Please sign in again to connect NetSuite", request.nextUrl.origin)
+        );
+      }
+
+      // Re-fetch user after session refresh
+      const userResult = await supabase.auth.getUser();
+      user = userResult.data.user;
+      authError = userResult.error;
+
+      if (authError || !user) {
+        console.error("❌ [AUTHORIZE] User still not available after refresh");
+        return NextResponse.redirect(
+          new URL("/log-in?error=authentication_required&message=Please sign in again to connect NetSuite", request.nextUrl.origin)
+        );
+      }
+
+      console.log("✅ [AUTHORIZE] Session refreshed successfully");
     }
 
     // Extract query parameters for instance-specific reconnection
