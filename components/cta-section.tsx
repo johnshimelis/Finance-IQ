@@ -58,7 +58,7 @@ export default function CTASection() {
             <div className="pt-2">
               <Button className="bg-[#FFC615] hover:bg-[#FFC615]/90 text-[#081D40] border-none px-6 py-3 text-base font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
                 <BarChart3 className="w-4 h-4 mr-2" />
-                <a href="/sign-up">Start Free Trial</a>
+                <a href="/waitlist">Join Waiting List</a>
               </Button>
             </div>
           </div>

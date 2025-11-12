@@ -6,7 +6,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { signup } from "../actions";
 import { useState, useEffect, Suspense } from "react";
-import { Loader2, Linkedin, Twitter, Mail } from "lucide-react";
+import { Loader2, Linkedin, Twitter, Mail, ArrowLeft } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
 // Separate component for search params logic
@@ -131,6 +131,16 @@ function SignUpForm() {
 export default function SignUpPage() {
   return (
     <div className="min-h-screen flex flex-col">
+      {/* Back to Home Link */}
+      <div className="w-full py-4 px-4">
+        <div className="container mx-auto">
+          <Link href="/" className="inline-flex items-center gap-2 bg-white border-2 border-[#3788d8] text-[#3788d8] hover:bg-[#3788d8] hover:text-white font-medium py-3 px-4 rounded-md transition-colors">
+            <ArrowLeft className="h-4 w-4" />
+            Back to Home Page
+          </Link>
+        </div>
+      </div>
+
       {/* White top section */}
       <div className="mb-20" />
       <div className="bg-white pt-10 overflow-y-visible pb-64 flex justify-center">
