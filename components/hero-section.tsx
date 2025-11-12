@@ -30,6 +30,25 @@ export default function HeroSection() {
             board-ready reports, and CFO-level insights — in minutes, not days.
           </p>
 
+          <div className="flex flex-col sm:flex-row gap-4">
+            {!isLoggedIn && (
+              <Button
+                asChild
+                className="bg-[#FFC615] hover:bg-[#FFC615]/90 text-foreground border-none px-8 py-6 text-lg font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+              >
+                <a href="/waitlist">Join Waiting List</a>
+              </Button>
+            )}
+            {!isLoggedIn && (
+              <Button
+                asChild
+                variant="outline"
+                className="bg-[#0074C7] text-white hover:bg-[#0074C7]/90 px-8 py-6 text-lg font-semibold border-none rounded-lg transition-all duration-200"
+              >
+                <a href="/log-in">View Demo</a>
+              </Button>
+            )}
+          </div>
 
           {/* Professional FP&A Features */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-8">
