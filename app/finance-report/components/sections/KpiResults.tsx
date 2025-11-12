@@ -145,7 +145,10 @@ export default function KpiResults({
         <div className="mt-3 h-px w-full bg-border" />
       </header>
 
-      <div className="mt-6 grid gap-4 mb-8" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
+      <div
+        className="mt-6 grid gap-4 mb-8"
+        style={{ gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}
+      >
         {items.map((it) => (
           <KpiCard key={it.id} item={it} />
         ))}

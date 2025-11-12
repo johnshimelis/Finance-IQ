@@ -485,16 +485,14 @@ export function processExpenseMix(
     rawData.financialData ||
     [];
 
-  // Start from all income entries, then filter to expense-side accounts by account_type
-  let incomeEntries = getAllIncomeEntries(currentData).filter((e) =>
-    (e.account_type || "").toLowerCase().includes("expense")
-  );
+  // Get expense entries directly
+  let expenseEntries = getExpenseEntries(currentData);
 
   if (dimensionType && dimensionValue) {
     const filterField = dimensionFieldMapping[
       dimensionType
     ] as keyof IncomeEntry;
-    incomeEntries = incomeEntries.filter((entry) => {
+    expenseEntries = expenseEntries.filter((entry) => {
       const entryValue = entry[filterField] as string | undefined;
       if (
         dimensionValue === "-No Class-" ||
@@ -523,7 +521,7 @@ export function processExpenseMix(
     string,
     { value: number; accountName: string; accountType: string }
   >();
-  for (const entry of incomeEntries) {
+  for (const entry of expenseEntries) {
     let key =
       (entry[groupByField] as string | undefined) ||
       entry.account_name ||
