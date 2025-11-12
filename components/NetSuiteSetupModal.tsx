@@ -105,20 +105,11 @@ export default function NetSuiteSetupModal({
                   4
                 </span>
                 <div>
-                  <strong>Manage Authentication:</strong>
-                  <div className="mt-2 space-y-2">
-                    <div className="flex items-center gap-2 text-xs">
-                      <Key className="w-4 h-4" />
-                      <span>Token Based Authentication</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs">
-                      <Shield className="w-4 h-4" />
-                      <span>OAuth 2.0</span>
-                    </div>
-                  </div>
-                  <p className="text-xs text-blue-600 dark:text-blue-300 mt-2">
-                    Configure either Token Based Authentication or OAuth 2.0 (we
-                    recommend OAuth 2.0)
+                  <strong>
+                    Under SuiteTalk (Web Services), look for Manage Authentication &gt; <span className="font-bold">OAuth 2.0</span>
+                  </strong>
+                  <p className="text-xs text-blue-600 dark:text-blue-300 mt-1">
+                    In the same SuiteTalk (Web Services) section, find Manage Authentication and enable OAuth 2.0
                   </p>
                 </div>
               </li>

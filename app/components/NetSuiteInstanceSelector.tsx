@@ -39,10 +39,20 @@ export default function NetSuiteInstanceSelector() {
     router.push('/post-onboarding')
   }
 
-  // Don't render if no instances or loading
-  if (loading || instances.length === 0) {
-    return null
+  // Create demo instance (always available)
+  const demoInstance = {
+    id: "demo-instance",
+    netsuite_company: "Demo View",
+    netsuite_role: "-",
+    netsuite_entity: "demo",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
   }
+
+  // Always show the dropdown, even when loading or no instances
+  // If no instances, show demo instance and create button
+  const displayInstances = instances.length > 0 ? instances : [demoInstance]
+  const showCreateButton = instances.length === 0
 
   // Format display name for instance
   const getInstanceDisplayName = (instance: any) => {
@@ -75,7 +85,7 @@ export default function NetSuiteInstanceSelector() {
         <div className="flex items-center space-x-2">
           <Building2 className="h-4 w-4 text-[#59C1E8]" />
           <span className="text-left">
-            {selectedInstance ? getShortInstanceName(selectedInstance) : 'Select Instance'}
+            {selectedInstance ? getShortInstanceName(selectedInstance) : (loading ? 'Loading...' : 'Select Instance')}
           </span>
         </div>
         <ChevronDown 
@@ -92,52 +102,52 @@ export default function NetSuiteInstanceSelector() {
             NetSuite Instances
           </div>
           
-          {instances.map((instance) => (
-            <button
-              key={instance.id}
-              onClick={() => handleInstanceSelect(instance)}
-              className="w-full px-3 py-2 text-left hover:bg-[#0074C7]/20 focus:bg-[#0074C7]/20 focus:outline-none transition-colors text-sm"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex-1">
-                  <div className="font-medium text-white">
-                    {instance.netsuite_company || 'Unknown Company'}
-                    {instance.id === 'demo-instance' && (
-                      <span className="ml-2 text-xs bg-[#FFC615] text-black px-2 py-1 rounded">DEMO</span>
+          {loading ? (
+            <div className="px-3 py-4 text-sm text-muted-foreground text-center">
+              Loading instances...
+            </div>
+          ) : (
+            <>
+              {displayInstances.map((instance) => (
+                <button
+                  key={instance.id}
+                  onClick={() => handleInstanceSelect(instance)}
+                  className="w-full px-3 py-2 text-left hover:bg-[#0074C7]/20 focus:bg-[#0074C7]/20 focus:outline-none transition-colors text-sm"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="font-medium text-white">
+                        {instance.netsuite_company || 'Unknown Company'}
+                        {instance.id === 'demo-instance' && (
+                          <span className="ml-2 text-xs bg-[#FFC615] text-black px-2 py-1 rounded">DEMO</span>
+                        )}
+                      </div>
+                      <div className="text-xs text-gray-300">
+                        Role: {instance.netsuite_role || 'Unknown Role'}
+                      </div>
+                    </div>
+                    {selectedInstance?.id === instance.id && (
+                      <Check className="h-4 w-4 text-[#FFC615]" />
                     )}
                   </div>
-                  <div className="text-xs text-gray-300">
-                    Role: {instance.netsuite_role || 'Unknown Role'}
+                </button>
+              ))}
+              
+              {/* Always show create/manage button */}
+              <div className="border-t border-gray-600 mt-1 pt-1">
+                <button
+                  onClick={handleCreateNewInstance}
+                  className="w-full px-3 py-2 text-left hover:bg-[#0074C7]/20 focus:bg-[#0074C7]/20 focus:outline-none transition-colors text-sm"
+                >
+                  <div className="flex items-center gap-2">
+                    <Plus className="h-4 w-4 text-[#FFC615]" />
+                    <span className="font-medium text-[#FFC615]">
+                      {showCreateButton ? 'Create NetSuite Instance' : 'Manage NetSuite Instances'}
+                    </span>
                   </div>
-                </div>
-                {selectedInstance?.id === instance.id && (
-                  <Check className="h-4 w-4 text-[#FFC615]" />
-                )}
+                </button>
               </div>
-            </button>
-          ))}
-          
-          {instances.length === 0 && (
-            <div className="px-3 py-2 text-sm text-muted-foreground">
-              No NetSuite instances found
-            </div>
-          )}
-          
-          {/* Create New Instance Option */}
-          {instances.length > 0 && (
-            <div className="border-t border-gray-600 mt-1 pt-1">
-              <button
-                onClick={handleCreateNewInstance}
-                className="w-full px-3 py-2 text-left hover:bg-[#0074C7]/20 focus:bg-[#0074C7]/20 focus:outline-none transition-colors text-sm"
-              >
-                <div className="flex items-center gap-2">
-                  <Plus className="h-4 w-4 text-[#FFC615]" />
-                  <span className="font-medium text-[#FFC615]">
-                    Manage NetSuite Instances
-                  </span>
-                </div>
-              </button>
-            </div>
+            </>
           )}
         </div>
       )}
