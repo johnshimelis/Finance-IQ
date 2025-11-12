@@ -5,6 +5,8 @@ import {
   useContext,
   useEffect,
   useState,
+  useCallback,
+  useRef,
   ReactNode,
 } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -46,11 +48,18 @@ export function NetSuiteInstanceProvider({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hasCheckedInstances, setHasCheckedInstances] = useState(false);
+  const isFetchingRef = useRef(false);
 
   const supabase = createClient();
 
-  const fetchInstances = async () => {
+  const fetchInstances = useCallback(async () => {
+    // Prevent duplicate fetches
+    if (isFetchingRef.current) {
+      return;
+    }
+
     try {
+      isFetchingRef.current = true;
       setLoading(true);
       setError(null);
 
@@ -60,26 +69,13 @@ export function NetSuiteInstanceProvider({
       if (!user) {
         setInstances([]);
         setSelectedInstance(null);
+        setHasCheckedInstances(false);
+        isFetchingRef.current = false;
+        setLoading(false);
         return;
       }
 
-      const { data, error: fetchError } = await supabase
-        .from("user_netsuite_tokens")
-        .select(
-          "id, netsuite_company, netsuite_role, netsuite_entity, created_at, updated_at"
-        )
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
-
-      if (fetchError) {
-        console.error("Error fetching NetSuite instances:", fetchError);
-        setError("Failed to fetch NetSuite instances");
-        return;
-      }
-
-      const instanceList = data || [];
-
-      // Add demo instance to the list
+      // Create demo instance (always available for authenticated users)
       const demoInstance: NetSuiteInstance = {
         id: "demo-instance",
         netsuite_company: "Demo View",
@@ -89,6 +85,32 @@ export function NetSuiteInstanceProvider({
         updated_at: new Date().toISOString(),
       };
 
+      const { data, error: fetchError } = await supabase
+        .from("user_netsuite_tokens")
+        .select(
+          "id, netsuite_company, netsuite_role, netsuite_entity, created_at, updated_at"
+        )
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      // If fetch fails, still show demo instance but log the error
+      if (fetchError) {
+        console.error("Error fetching NetSuite instances:", fetchError);
+        setError("Failed to fetch NetSuite instances");
+        // Still show demo instance even if fetch fails
+        const allInstances = [demoInstance];
+        setInstances(allInstances);
+        
+        // Auto-select demo instance if none is selected
+        if (!selectedInstance) {
+          setSelectedInstance(demoInstance);
+        }
+        
+        setHasCheckedInstances(true);
+        return;
+      }
+
+      const instanceList = data || [];
       const allInstances = [demoInstance, ...instanceList];
       setInstances(allInstances);
 
@@ -110,10 +132,18 @@ export function NetSuiteInstanceProvider({
     } catch (err) {
       console.error("Error in fetchInstances:", err);
       setError("An error occurred while fetching instances");
+      // Even on error, mark as checked if user exists
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (user) {
+        setHasCheckedInstances(true);
+      }
     } finally {
       setLoading(false);
+      isFetchingRef.current = false;
     }
-  };
+  }, [supabase]);
 
   const selectInstance = (instance: NetSuiteInstance) => {
     setSelectedInstance(instance);
@@ -138,13 +168,13 @@ export function NetSuiteInstanceProvider({
     }
   };
 
-  const refreshInstances = async () => {
+  const refreshInstances = useCallback(async () => {
     await fetchInstances();
-  };
+  }, [fetchInstances]);
 
   useEffect(() => {
     fetchInstances();
-  }, []);
+  }, [fetchInstances]);
 
   // Listen to auth state changes
   useEffect(() => {
@@ -157,12 +187,13 @@ export function NetSuiteInstanceProvider({
         setInstances([]);
         setSelectedInstance(null);
         setHasCheckedInstances(false);
+        isFetchingRef.current = false;
         localStorage.removeItem("selectedNetSuiteInstanceId");
       }
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [fetchInstances]);
 
   const value: NetSuiteInstanceContextType = {
     instances,

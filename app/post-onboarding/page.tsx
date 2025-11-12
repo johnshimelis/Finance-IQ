@@ -120,7 +120,7 @@ export default function PostOnboardingPage() {
   useEffect(() => {
     if (isAuthChecking) return; // Don't fetch instances until auth check is complete
     fetchInstances();
-  }, [isAuthChecking]);
+  }, [isAuthChecking, fetchInstances]);
 
   const handleSelectInstance = (instance: any, url: string) => {
     // Store selected instance in localStorage or context if needed
