@@ -36,7 +36,7 @@ export default function NavigationDrawer({
   isMobileOpen = false,
   onMobileClose,
 }: NavigationDrawerProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
   const [hoverTimeout, setHoverTimeout] = useState<NodeJS.Timeout | null>(
     null
   );
@@ -335,23 +335,6 @@ export default function NavigationDrawer({
       className={`${
         isExpanded ? "w-56" : "w-16"
       } flex-shrink-0 border-r border-border bg-white dark:bg-gray-800 transition-all duration-300 ease-in-out relative group hidden lg:block`}
-      onMouseEnter={() => {
-        if (!isMobile) {
-          if (hoverTimeout) {
-            clearTimeout(hoverTimeout);
-            setHoverTimeout(null);
-          }
-          setIsExpanded(true);
-        }
-      }}
-      onMouseLeave={() => {
-        if (!isMobile) {
-          const timeout = setTimeout(() => setIsExpanded(false), 300);
-          setHoverTimeout(timeout);
-        }
-      }}
-      onFocus={() => !isMobile && setIsExpanded(true)}
-      onBlur={() => !isMobile && setIsExpanded(false)}
     >
       <DrawerContent />
     </aside>
