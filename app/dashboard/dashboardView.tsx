@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import Navbar from "@/components/navbar2";
-import Sidebar, { DashboardView } from "@/components/sidebar";
+import { DashboardView } from "@/components/sidebar";
 import Placeholder from "./componenets/placeholder";
 import KPIDashboard from "./componenets/kpi-dashboard";
 import Financials from "./componenets/financials";
@@ -13,21 +12,11 @@ import FinancialDashboard from "@/components/financial-dashboard";
 import CFOChatbot from "./componenets/cfo-chatbot";
 import { useDateContext } from "@/app/context/DateContext";
 import { AnalysisFilterProvider } from "./board/contexts/AnalysisFilterContext";
-import {
-  BarChart3,
-  ClipboardList,
-  LineChart,
-  PieChart,
-  Target,
-  Wallet,
-  Menu,
-} from "lucide-react";
-import NetSuiteExpirationBar from "@/components/netsuite-expiration-bar";
+import { ClipboardList } from "lucide-react";
+import AnalysisTabs from "./components/analysis-tabs";
 
 export default function Dashboard() {
   const [activeView, setActiveView] = useState<DashboardView>("kpi");
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
   const { year, month, viewMode, activeQuarter, isInitialized } =
     useDateContext();
 
@@ -35,18 +24,6 @@ export default function Dashboard() {
   const [componentStates, setComponentStates] = useState<Record<string, any>>(
     {}
   );
-
-  // Detect mobile screen size
-  useEffect(() => {
-    const checkIsMobile = () => {
-      setIsMobile(window.innerWidth < 1024);
-    };
-
-    checkIsMobile();
-    window.addEventListener("resize", checkIsMobile);
-
-    return () => window.removeEventListener("resize", checkIsMobile);
-  }, []);
 
   // Save component state when switching away
   const handleViewChange = (newView: DashboardView) => {
@@ -123,35 +100,14 @@ export default function Dashboard() {
 
   return (
     <AnalysisFilterProvider>
-      <div className="flex h-screen flex-col">
-        {/* <NetSuiteExpirationBar />
-        <Navbar /> */}
-        <div className="flex flex-1 overflow-hidden">
-          <Sidebar
-            onViewChange={handleViewChange}
+      <div className="flex flex-col h-full">
+        <main className="flex-1 overflow-auto bg-muted relative">
+          <AnalysisTabs
             activeView={activeView}
-            isMobileOpen={isMobileSidebarOpen}
-            onMobileClose={() => setIsMobileSidebarOpen(false)}
+            onViewChange={handleViewChange}
           />
-          <main
-            className={`flex-1 overflow-auto bg-muted ${
-              isMobile ? "p-6" : "p-6"
-            } relative`}
-          >
-            {/* Floating menu button for mobile */}
-            {isMobile && (
-              <button
-                onClick={() => setIsMobileSidebarOpen(true)}
-                className="fixed left-4 z-30 p-3 bg-white dark:bg-gray-800 rounded-full shadow-lg border border-border hover:bg-muted transition-colors"
-                style={{ top: "calc(var(--navbar-height, 56px) + 1rem)" }}
-                aria-label="Open navigation menu"
-              >
-                <Menu className="h-5 w-5 text-muted-foreground" />
-              </button>
-            )}
-            {renderActiveComponent}
-          </main>
-        </div>
+          <div className="p-6">{renderActiveComponent}</div>
+        </main>
       </div>
     </AnalysisFilterProvider>
   );
