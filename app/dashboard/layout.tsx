@@ -36,6 +36,29 @@ export default function DashboardLayout({
     return () => window.removeEventListener("resize", checkIsMobile);
   }, []);
 
+  // Helper function to check if current route is a details page
+  const isDetailsPage = () => {
+    if (!pathname) return false;
+    
+    // Check for dashboard details page: /dashboard/board/[id]
+    // But not /dashboard/board itself or /dashboard/board/public/... or /dashboard/board/private/...
+    const dashboardDetailsMatch = pathname.match(/^\/dashboard\/board\/([^\/]+)$/);
+    if (dashboardDetailsMatch && dashboardDetailsMatch[1] !== 'public' && dashboardDetailsMatch[1] !== 'private') {
+      return true;
+    }
+    
+    // Check for report details page: /dashboard/finance-report/[reportId]
+    // But not /dashboard/finance-report itself or /dashboard/finance-report/public/... or /dashboard/finance-report/private/...
+    const reportDetailsMatch = pathname.match(/^\/dashboard\/finance-report\/([^\/]+)$/);
+    if (reportDetailsMatch && reportDetailsMatch[1] !== 'public' && reportDetailsMatch[1] !== 'private') {
+      return true;
+    }
+    
+    return false;
+  };
+
+  const shouldShowDrawer = !isDetailsPage();
+
   // Helper function to extract public key and board type from URL
   const extractBoardInfo = (
     path: string
@@ -182,13 +205,15 @@ export default function DashboardLayout({
       <NetSuiteExpirationBar />
       <TopBar />
       <div className="flex flex-1 overflow-hidden">
-        <NavigationDrawer
-          isMobileOpen={isMobileDrawerOpen}
-          onMobileClose={() => setIsMobileDrawerOpen(false)}
-        />
+        {shouldShowDrawer && (
+          <NavigationDrawer
+            isMobileOpen={isMobileDrawerOpen}
+            onMobileClose={() => setIsMobileDrawerOpen(false)}
+          />
+        )}
         <main className="flex-1 overflow-auto relative">
-          {/* Floating menu button for mobile */}
-          {isMobile && (
+          {/* Floating menu button for mobile - only show when drawer is visible */}
+          {isMobile && shouldShowDrawer && (
             <button
               onClick={() => setIsMobileDrawerOpen(true)}
               className="fixed left-4 z-30 p-3 bg-white dark:bg-gray-800 rounded-full shadow-lg border border-border hover:bg-muted transition-colors"
