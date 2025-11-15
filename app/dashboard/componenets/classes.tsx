@@ -2,11 +2,20 @@ import ClientClassesExample from '@/app/components/ClientClassesExample';
 import React from 'react';
 import { FeedbackButton } from "@/components/ui/feedback-button";
 
-const Classes = () => {
+interface ClassesProps {
+  data?: {
+    items: any[];
+    count: number;
+    hasMore: boolean;
+    links: any[];
+  } | null;
+  loading?: boolean;
+  error?: string | null;
+}
+
+const Classes = ({ data, loading, error }: ClassesProps) => {
   return (
-
     <div className="mx-auto max-w-7xl">
-
       <div className="mb-6">
         <div className="flex items-center gap-2">
           <h1 className="text-3xl font-medium text-foreground">Classes</h1>
@@ -35,7 +44,7 @@ const Classes = () => {
           </div>
         </div>
       </div>
-      <ClientClassesExample />
+      <ClientClassesExample initialData={data} initialLoading={loading} initialError={error} />
     </div>
   );
 };

@@ -154,8 +154,8 @@ export function useTablesData(): UseTablesDataReturn {
           lastSyncedAt: new Date().toISOString(),
         }));
       } else {
-        // If no database data, fetch from NetSuite and store
-        console.log("No cached data found, fetching from NetSuite...");
+        // If no database data, extract from financial_data and store
+        console.log("No cached data found, extracting from financial_data...");
         await syncData();
       }
     } catch (err) {

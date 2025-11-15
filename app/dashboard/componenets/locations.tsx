@@ -2,7 +2,18 @@ import ClientLocationsExample from '@/app/components/ClientLocationsExample';
 import React from 'react';
 import { FeedbackButton } from "@/components/ui/feedback-button";
 
-const Locations = () => {
+interface LocationsProps {
+  data?: {
+    items: any[];
+    count: number;
+    hasMore: boolean;
+    links: any[];
+  } | null;
+  loading?: boolean;
+  error?: string | null;
+}
+
+const Locations = ({ data, loading, error }: LocationsProps) => {
   return (
     <div className="mx-auto max-w-7xl">
       <div className="mb-6">
@@ -33,7 +44,7 @@ const Locations = () => {
           </div>
         </div>
       </div>
-      <ClientLocationsExample />
+      <ClientLocationsExample initialData={data} initialLoading={loading} initialError={error} />
     </div>
   );
 };

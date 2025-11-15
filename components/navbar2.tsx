@@ -108,8 +108,8 @@ export default function Navbar() {
       setActiveTab("FORECAST");
     } else if (path.includes("/budget")) {
       setActiveTab("BUDGET");
-    } else if (path.includes("/tables")) {
-      setActiveTab("TABLES");
+    // } else if (path.includes("/tables")) {
+    //   setActiveTab("TABLES");
     } else if (path.includes("/board")) {
       setActiveTab("DASHBOARD");
     } else if (path.includes("/cfo-chat")) {
@@ -164,8 +164,8 @@ export default function Navbar() {
         return "/dashboard/board";
       case "SETTINGS":
         return "/dashboard/settings";
-      case "TABLES":
-        return "/dashboard/tables";
+      // case "TABLES":
+      //   return "/dashboard/tables";
       case "REPORTS":
         return "/dashboard/finance-report";
       case "FORECAST":
@@ -187,7 +187,7 @@ export default function Navbar() {
   const navItems = [
     "ANALYSIS",
     "DASHBOARD",
-    "TABLES",
+    // "TABLES",
     "SETTINGS",
     "REPORTS",
     "FORECAST",

@@ -6,7 +6,18 @@ import { FeedbackButton } from "@/components/ui/feedback-button";
 
 
 
-const Accounts = () => {
+interface AccountsProps {
+  data?: {
+    items: any[];
+    count: number;
+    hasMore: boolean;
+    links: any[];
+  } | null;
+  loading?: boolean;
+  error?: string | null;
+}
+
+const Accounts = ({ data, loading, error }: AccountsProps) => {
   return (
     <div className="mx-auto max-w-7xl">
     <div className="mb-6">
@@ -39,7 +50,7 @@ const Accounts = () => {
         </div>
       </div>
     </div>
-    <ClientAccountsExample />
+    <ClientAccountsExample initialData={data} initialLoading={loading} initialError={error} />
   </div>
   );
 };

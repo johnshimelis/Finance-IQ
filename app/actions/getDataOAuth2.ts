@@ -36,6 +36,14 @@ export async function getDataOAuth2<T>({
   data: T | null;
   error: string | null;
 }> {
+  console.log("🚀 [GET DATA OAUTH2] getDataOAuth2 called", {
+    url,
+    method,
+    instanceId,
+    body: body ? JSON.stringify(body).substring(0, 200) : null,
+    stackTrace: new Error().stack?.split('\n').slice(1, 6).join('\n'),
+  });
+
   try {
     // Handle demo instance
     if (instanceId === "demo-instance") {

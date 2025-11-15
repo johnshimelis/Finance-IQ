@@ -2,7 +2,18 @@ import ClientDepartmentsExample from '@/app/components/ClientDepartmentsExample'
 import React from 'react';
 import { FeedbackButton } from "@/components/ui/feedback-button";
 
-const Departments = () => {
+interface DepartmentsProps {
+  data?: {
+    items: any[];
+    count: number;
+    hasMore: boolean;
+    links: any[];
+  } | null;
+  loading?: boolean;
+  error?: string | null;
+}
+
+const Departments = ({ data, loading, error }: DepartmentsProps) => {
   return (
     <div className="mx-auto max-w-7xl">
       <div className="mb-6">
@@ -33,7 +44,7 @@ const Departments = () => {
           </div>
         </div>
       </div>
-      <ClientDepartmentsExample />
+      <ClientDepartmentsExample initialData={data} initialLoading={loading} initialError={error} />
     </div>
   );
 };

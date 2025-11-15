@@ -5,27 +5,52 @@ import { useDataFetch } from "../hooks/useDataFetch";
 import DepartmentsTable from "./DepartmentsTable";
 import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
 
-export default function ClientDepartmentsExample() {
+interface ClientDepartmentsExampleProps {
+  initialData?: {
+    items: any[];
+    count: number;
+    hasMore: boolean;
+    links: any[];
+  } | null;
+  initialLoading?: boolean;
+  initialError?: string | null;
+}
+
+export default function ClientDepartmentsExample({
+  initialData,
+  initialLoading = false,
+  initialError = null,
+}: ClientDepartmentsExampleProps = {}) {
   const [searchQuery, setSearchQuery] = useState("");
   const { selectedInstance } = useNetSuiteInstance();
 
   // Stabilize the callbacks to prevent infinite loops
   const onSuccess = useCallback((data: any) => {
-    console.log("Departments data fetched successfully:", data);
+    console.log("✅ [CLIENT DEPARTMENTS] Departments data fetched successfully:", data);
   }, []);
 
   const onError = useCallback((error: string) => {
-    console.error("Error fetching departments data:", error);
+    console.error("❌ [CLIENT DEPARTMENTS] Error fetching departments data:", error);
   }, []);
 
-  const { data, loading, error, fetchData, reset } = useDataFetch<any>({
+  const { data: fetchedData, loading: fetchLoading, error: fetchError, fetchData, reset } = useDataFetch<any>({
     onSuccess,
     onError,
   });
 
-  // Fetch data when selectedInstance changes
+  // Use provided data if available, otherwise use fetched data
+  const data = initialData || fetchedData;
+  const loading = initialLoading || fetchLoading;
+  const error = initialError || fetchError;
+
+  // Only fetch from NetSuite if no initial data provided
   useEffect(() => {
-    if (selectedInstance) {
+    if (selectedInstance && !initialData) {
+      console.log("⚠️ [CLIENT DEPARTMENTS] No initial data provided, making direct NetSuite query", {
+        instanceId: selectedInstance.id,
+        instanceCompany: selectedInstance.netsuite_company,
+        stackTrace: new Error().stack?.split('\n').slice(1, 5).join('\n'),
+      });
       fetchData({
         url: `https://${selectedInstance.netsuite_company}.suitetalk.api.netsuite.com/services/rest/query/v1/suiteql`,
         method: "POST",
@@ -34,8 +59,12 @@ export default function ClientDepartmentsExample() {
         },
         instanceId: selectedInstance.id,
       });
+    } else if (initialData) {
+      console.log("✅ [CLIENT DEPARTMENTS] Using provided initial data from tables_data", {
+        itemCount: initialData.items?.length || 0,
+      });
     }
-  }, [selectedInstance]); // Removed fetchData from dependencies
+  }, [selectedInstance, initialData]); // Removed fetchData from dependencies
 
   const handleRefresh = () => {
     fetchData({

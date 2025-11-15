@@ -2,7 +2,18 @@ import ClientSubsidiariesExample from '@/app/components/ClientSubsidiariesExampl
 import React from 'react';
 import { FeedbackButton } from "@/components/ui/feedback-button";
 
-const Subsidiaries = () => {
+interface SubsidiariesProps {
+  data?: {
+    items: any[];
+    count: number;
+    hasMore: boolean;
+    links: any[];
+  } | null;
+  loading?: boolean;
+  error?: string | null;
+}
+
+const Subsidiaries = ({ data, loading, error }: SubsidiariesProps) => {
   return (
     <div className="mx-auto max-w-7xl">
       <div className="mb-6">
@@ -32,7 +43,7 @@ const Subsidiaries = () => {
           </div>
         </div>
       </div>
-      <ClientSubsidiariesExample />
+      <ClientSubsidiariesExample initialData={data} initialLoading={loading} initialError={error} />
     </div>
   );
 };
