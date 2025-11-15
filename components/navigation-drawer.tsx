@@ -11,6 +11,7 @@ import {
   FileText,
   TrendingUp,
   Wallet,
+  MessageCircle,
   X,
   Menu,
 } from "lucide-react";
@@ -25,7 +26,8 @@ export type NavTab =
   | "SETTINGS"
   | "REPORTS"
   | "FORECAST"
-  | "BUDGET";
+  | "BUDGET"
+  | "CHATBOT";
 
 interface NavigationDrawerProps {
   isMobileOpen?: boolean;
@@ -74,6 +76,8 @@ export default function NavigationDrawer({
       setActiveTab("TABLES");
     } else if (path.includes("/board")) {
       setActiveTab("DASHBOARD");
+    } else if (path.includes("/cfo-chat")) {
+      setActiveTab("CHATBOT");
     } else if (path === "/dashboard" || path === "/") {
       setActiveTab("ANALYSIS");
     }
@@ -96,6 +100,8 @@ export default function NavigationDrawer({
         return "/dashboard/forecast";
       case "BUDGET":
         return "/dashboard/budget";
+      case "CHATBOT":
+        return "/dashboard/cfo-chat";
       default:
         return "/dashboard";
     }
@@ -122,7 +128,7 @@ export default function NavigationDrawer({
     {
       key: "ANALYSIS" as NavTab,
       icon: BarChart3,
-      label: "Analysis",
+      label: "Discovery",
     },
     {
       key: "DASHBOARD" as NavTab,
@@ -154,6 +160,11 @@ export default function NavigationDrawer({
       icon: Wallet,
       label: "Budget",
     },
+    {
+      key: "CHATBOT" as NavTab,
+      icon: MessageCircle,
+      label: "Finley AI CFO",
+    },
   ];
 
   // Sidebar content component
@@ -162,53 +173,73 @@ export default function NavigationDrawer({
       {/* Header */}
       <div
         className={`${
-          isExpanded ? "px-4 py-4" : "px-4 py-4"
-        } border-b border-border flex items-center justify-center`}
+          isExpanded ? "px-4 py-4" : "pl-3 pr-2 py-4"
+        } border-b border-[#0074C7]/20 dark:border-gray-600 flex items-center ${isExpanded ? "justify-between" : "justify-start"} w-full`}
       >
         {isExpanded ? (
-          <div className="flex items-center justify-between w-full">
-            <Link
-              href="/"
-              className="text-sm font-semibold text-[#081D40] dark:text-white truncate"
-            >
-              Finance<span className="text-[#FFC615]">IQ</span>
-            </Link>
+          <>
+            <div className="flex items-center gap-3 flex-1 min-w-0">
+              {/* Yellow FI Logo Box */}
+              <Link
+                href="/"
+                className="flex-shrink-0 h-8 w-8 bg-[#FFC615] rounded-md flex items-center justify-center hover:bg-[#FFC615]/90 transition-colors"
+              >
+                <span className="text-white font-bold text-sm">FI</span>
+              </Link>
+              {/* FinanceIQ Text */}
+              <Link
+                href="/"
+                className="text-sm font-semibold text-white dark:text-white truncate hover:text-[#FFC615] transition-colors"
+              >
+                Finance<span className="text-[#FFC615]">IQ</span>
+              </Link>
+            </div>
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="p-1 rounded-md hover:bg-secondary transition-colors"
+              className="p-1 rounded-md hover:bg-[#0074C7]/20 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
             >
-              <ChevronLeft className="h-4 w-4 text-muted-foreground" />
+              <ChevronLeft className="h-4 w-4 text-gray-300 dark:text-gray-300" />
+            </button>
+          </>
+        ) : (
+          <div className="flex items-center gap-2 w-full">
+            {/* Yellow FI Logo Box - Centered */}
+            <Link
+              href="/"
+              className="flex-shrink-0 h-8 w-8 bg-[#FFC615] rounded-md flex items-center justify-center hover:bg-[#FFC615]/90 transition-colors"
+            >
+              <span className="text-white font-bold text-sm">FI</span>
+            </Link>
+            {/* Chevron Right Button */}
+            <button
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="p-0.5 rounded-md hover:bg-[#0074C7]/20 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+            >
+              <ChevronRight className="h-3.5 w-3.5 text-gray-300 dark:text-gray-300" />
             </button>
           </div>
-        ) : (
-          <button
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1 rounded-md hover:bg-secondary transition-colors"
-          >
-            <ChevronRight className="h-4 w-4 text-muted-foreground" />
-          </button>
         )}
       </div>
 
       {/* Mobile close button */}
       {isMobile && (
-        <div className="px-4 py-4 border-b border-border flex items-center justify-between">
-          <h1 className="text-sm font-semibold text-[#081D40] dark:text-white">
+        <div className="px-4 py-4 border-b border-[#0074C7]/20 dark:border-gray-600 flex items-center justify-between">
+          <h1 className="text-sm font-semibold text-white dark:text-white">
             Navigation
           </h1>
           <button
             onClick={onMobileClose}
-            className="p-1 rounded-md hover:bg-secondary transition-colors"
+            className="p-1 rounded-md hover:bg-[#0074C7]/20 dark:hover:bg-gray-700 transition-colors"
           >
-            <X className="h-4 w-4 text-muted-foreground" />
+            <X className="h-4 w-4 text-gray-300 dark:text-gray-300" />
           </button>
         </div>
       )}
 
       {/* Navigation Progress Bar */}
       {isNavigating && (
-        <div className="h-0.5 bg-[#0074C7]/20 overflow-hidden">
-          <div className="h-full bg-gradient-to-r from-[#0074C7] to-[#59C1E8] animate-pulse"></div>
+        <div className="h-0.5 bg-[#FFC615]/20 overflow-hidden">
+          <div className="h-full bg-gradient-to-r from-[#FFC615] to-[#FFD700] animate-pulse"></div>
         </div>
       )}
 
@@ -237,8 +268,8 @@ export default function NavigationDrawer({
                     }
                     ${
                       isActive
-                        ? "bg-gradient-to-r from-[#0074C7] to-[#0074C7]/90 text-white shadow-lg shadow-[#0074C7]/25"
-                        : "text-muted-foreground hover:bg-muted hover:text-[#081D40] dark:hover:text-white hover:shadow-sm"
+                        ? "bg-gradient-to-r from-[#FFC615] to-[#FFC615]/90 text-[#081D40] shadow-lg shadow-[#FFC615]/25"
+                        : "text-gray-300 dark:text-gray-300 hover:bg-[#0074C7]/20 dark:hover:bg-gray-700 hover:text-white dark:hover:text-white hover:shadow-sm"
                     }
                     ${isNavigating && isActive ? "opacity-70" : ""}
                   `}
@@ -246,7 +277,7 @@ export default function NavigationDrawer({
                 >
                   {/* Background glow for active state */}
                   {isActive && (
-                    <div className="absolute inset-0 bg-gradient-to-r from-[#0074C7]/10 to-transparent rounded-lg blur-sm -z-10" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#FFC615]/10 to-transparent rounded-lg blur-sm -z-10" />
                   )}
 
                   <Icon
@@ -254,8 +285,8 @@ export default function NavigationDrawer({
                       h-5 w-5 flex-shrink-0 transition-all duration-200
                       ${
                         isActive
-                          ? "text-white drop-shadow-sm"
-                          : "text-muted-foreground group-hover/item:text-[#0074C7] dark:group-hover/item:text-blue-400"
+                          ? "text-[#081D40] drop-shadow-sm"
+                          : "text-gray-300 dark:text-gray-300 group-hover/item:text-[#FFC615] dark:group-hover/item:text-[#FFC615]"
                       }
                     `}
                   />
@@ -263,7 +294,7 @@ export default function NavigationDrawer({
                   {(isExpanded || isMobile) && (
                     <span
                       className={`ml-3 text-sm font-medium truncate transition-all duration-200 ${
-                        isActive ? "text-white drop-shadow-sm" : ""
+                        isActive ? "text-[#081D40] drop-shadow-sm" : "text-gray-300 dark:text-gray-300"
                       }`}
                     >
                       {item.label}
@@ -294,9 +325,9 @@ export default function NavigationDrawer({
 
       {/* Tooltip for collapsed state */}
       {!isExpanded && !isMobile && (
-        <div className="px-2 py-3 border-t border-border">
+        <div className="px-2 py-3 border-t border-[#0074C7]/20 dark:border-gray-600">
           <div className="flex justify-center">
-            <div className="w-2 h-2 bg-[#0074C7] rounded-full animate-pulse"></div>
+            <div className="w-2 h-2 bg-[#FFC615] rounded-full animate-pulse"></div>
           </div>
         </div>
       )}
@@ -315,7 +346,7 @@ export default function NavigationDrawer({
         />
         {/* Mobile Drawer */}
         <aside
-          className={`fixed left-0 w-80 bg-white dark:bg-gray-800 border-r border-border z-50 transform transition-transform duration-300 ease-in-out lg:hidden ${
+          className={`fixed left-0 w-80 bg-[#081D40] dark:bg-gray-900 border-r border-[#0074C7]/20 dark:border-gray-600 z-50 transform transition-transform duration-300 ease-in-out lg:hidden ${
             isMobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
           style={{
@@ -334,7 +365,7 @@ export default function NavigationDrawer({
     <aside
       className={`${
         isExpanded ? "w-56" : "w-16"
-      } flex-shrink-0 border-r border-border bg-white dark:bg-gray-800 transition-all duration-300 ease-in-out relative group hidden lg:block`}
+      } flex-shrink-0 border-r border-[#0074C7]/20 dark:border-gray-600 bg-[#081D40] dark:bg-gray-900 transition-all duration-300 ease-in-out relative group hidden lg:block`}
     >
       <DrawerContent />
     </aside>

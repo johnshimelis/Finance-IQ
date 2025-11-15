@@ -203,7 +203,6 @@ export default function DashboardLayout({
   return (
     <div className="flex flex-col min-h-screen">
       <NetSuiteExpirationBar />
-      <TopBar />
       <div className="flex flex-1 overflow-hidden">
         {shouldShowDrawer && (
           <NavigationDrawer
@@ -211,20 +210,23 @@ export default function DashboardLayout({
             onMobileClose={() => setIsMobileDrawerOpen(false)}
           />
         )}
-        <main className="flex-1 overflow-auto relative">
-          {/* Floating menu button for mobile - only show when drawer is visible */}
-          {isMobile && shouldShowDrawer && (
-            <button
-              onClick={() => setIsMobileDrawerOpen(true)}
-              className="fixed left-4 z-30 p-3 bg-white dark:bg-gray-800 rounded-full shadow-lg border border-border hover:bg-muted transition-colors"
-              style={{ top: "calc(var(--navbar-height, 56px) + 1rem)" }}
-              aria-label="Open navigation menu"
-            >
-              <Menu className="h-5 w-5 text-muted-foreground" />
-            </button>
-          )}
-          {children}
-        </main>
+        <div className="flex flex-col flex-1 overflow-hidden">
+          <TopBar />
+          <main className="flex-1 overflow-auto relative">
+            {/* Floating menu button for mobile - only show when drawer is visible */}
+            {isMobile && shouldShowDrawer && (
+              <button
+                onClick={() => setIsMobileDrawerOpen(true)}
+                className="fixed left-4 z-30 p-3 bg-white dark:bg-gray-800 rounded-full shadow-lg border border-border hover:bg-muted transition-colors"
+                style={{ top: "calc(var(--navbar-height, 56px) + 1rem)" }}
+                aria-label="Open navigation menu"
+              >
+                <Menu className="h-5 w-5 text-muted-foreground" />
+              </button>
+            )}
+            {children}
+          </main>
+        </div>
       </div>
       <style jsx global>{`
         :root {

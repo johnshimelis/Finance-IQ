@@ -191,7 +191,7 @@ export function NotificationIcon() {
         variant="outline"
         size="icon"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative h-8 w-8 rounded-full bg-white/10 hover:bg-white/20 border-white/20 text-white hover:text-white transition-colors"
+        className="relative h-8 w-8 rounded-full bg-muted hover:bg-secondary border-border text-[#081D40] dark:text-gray-100 hover:text-[#081D40] dark:hover:text-gray-100 transition-colors"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (

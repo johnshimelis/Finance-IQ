@@ -44,11 +44,11 @@ const tabItems = [
     icon: TrendingUp,
     label: "Trends",
   },
-  {
-    key: "cfo-chat" as DashboardView,
-    icon: MessageCircle,
-    label: "CFO Chat",
-  },
+  // {
+  //   key: "cfo-chat" as DashboardView,
+  //   icon: MessageCircle,
+  //   label: "CFO Chat",
+  // },
   {
     key: "settings" as DashboardView,
     icon: Settings,

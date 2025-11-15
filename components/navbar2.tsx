@@ -4,7 +4,7 @@ import { ChevronDown, LogOut, User, UserCog, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import NetSuiteInstanceSelector from "@/app/components/NetSuiteInstanceSelector";
 import { NotificationIcon } from "@/app/components/NotificationIcon";
 import { useOptimisticNavigation } from "@/app/context/OptimisticNavigationContext";
@@ -18,6 +18,7 @@ export default function Navbar() {
   const [displayName, setDisplayName] = useState("");
   const userMenuRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const pathname = usePathname();
 
   const { optimisticPathname, setOptimisticPathname, isNavigating } =
     useOptimisticNavigation();
@@ -56,6 +57,46 @@ export default function Navbar() {
     fetchUser();
   }, []);
 
+  // Helper function to check if current route is a report detail/editor page
+  const isReportDetailPage = () => {
+    // Use both pathname and optimisticPathname to ensure we catch the current route
+    // pathname takes precedence as it's the actual current path
+    let currentPath = pathname || optimisticPathname || '';
+    
+    // Fallback to window.location if available (client-side only)
+    if (!currentPath && typeof window !== 'undefined') {
+      currentPath = window.location.pathname;
+    }
+    
+    if (!currentPath) return false;
+    
+    // Remove query parameters and normalize
+    currentPath = currentPath.split('?')[0].trim();
+    
+    // Check for report detail/editor page (hide nav tabs on these):
+    // - /finance-report/[reportId] (from app/finance-report folder) - e.g., /finance-report/abc123
+    // - /finance-report/new (new report creation/editor)
+    // - /dashboard/finance-report/[reportId] (from app/dashboard/finance-report folder) - e.g., /dashboard/finance-report/abc123
+    // - /dashboard/finance-report/new (new report creation/editor)
+    // But NOT (show nav tabs on these):
+    // - /finance-report or /dashboard/finance-report (list pages)
+    
+    // Pattern matches both /finance-report/[reportId] and /dashboard/finance-report/[reportId]
+    // Also matches /finance-report/new and /dashboard/finance-report/new
+    // The (?:dashboard\/)? makes "dashboard/" optional in the path
+    const reportDetailMatch = currentPath.match(/^\/(?:dashboard\/)?finance-report\/(.+)$/);
+    if (reportDetailMatch && reportDetailMatch[1]) {
+      // Any path that has something after /finance-report/ or /dashboard/finance-report/
+      // should hide nav tabs (including 'new')
+      const segment = reportDetailMatch[1];
+      if (segment && segment !== '' && segment !== undefined) {
+        return true;
+      }
+    }
+    
+    return false;
+  };
+
   // Set active tab based on current route (using optimistic pathname for instant updates)
   useEffect(() => {
     const path = optimisticPathname;
@@ -71,6 +112,8 @@ export default function Navbar() {
       setActiveTab("TABLES");
     } else if (path.includes("/board")) {
       setActiveTab("DASHBOARD");
+    } else if (path.includes("/cfo-chat")) {
+      setActiveTab("CHATBOT");
     } else if (path.includes("/profile")) {
       setActiveTab("");
     } else if (path === "/dashboard" || path === "/") {
@@ -129,6 +172,8 @@ export default function Navbar() {
         return "/dashboard/forecast";
       case "BUDGET":
         return "/dashboard/budget";
+      case "CHATBOT":
+        return "/dashboard/cfo-chat";
       default:
         return "/dashboard";
     }
@@ -147,6 +192,7 @@ export default function Navbar() {
     "REPORTS",
     "FORECAST",
     "BUDGET",
+    "CHATBOT",
   ];
 
   return (
@@ -169,50 +215,54 @@ export default function Navbar() {
           <NetSuiteInstanceSelector />
         </div>
 
-        {/* Desktop Navigation - Only visible above 1080px (using lg breakpoint which is 1024px) */}
-        <nav className="ml-4 xl:ml-8 hidden lg:block">
-          <ul className="flex space-x-2 2xl:space-x-6">
-            {navItems.map((tab) => (
-              <li key={tab}>
-                <Link
-                  href={getTabHref(tab)}
-                  prefetch={true}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleTabClick(tab);
-                    setOptimisticPathname(getTabHref(tab));
+        {/* Desktop Navigation - Only visible above 1080px (using lg breakpoint which is 1024px) and not on report detail pages */}
+        {!isReportDetailPage() && (
+          <nav className="ml-4 xl:ml-8 hidden lg:block">
+            <ul className="flex space-x-2 2xl:space-x-6">
+              {navItems.map((tab) => (
+                <li key={tab}>
+                  <Link
+                    href={getTabHref(tab)}
+                    prefetch={true}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleTabClick(tab);
+                      setOptimisticPathname(getTabHref(tab));
 
-                    // Dispatch navigation event for unsaved changes check
-                    const event = new CustomEvent("navigate-to-tab", {
-                      detail: { path: getTabHref(tab) },
-                    });
-                    window.dispatchEvent(event);
-                  }}
-                  className={`px-2 2xl:px-3 py-2 rounded-md text-xs 2xl:text-sm font-medium transition-colors ${
-                    activeTab === tab
-                      ? "bg-[#0074C7] dark:bg-blue-600 text-white"
-                      : "text-gray-300 dark:text-gray-300 hover:text-[#FFC615] dark:hover:text-yellow-400 hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20"
-                  } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
-                >
-                  {tab}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+                      // Dispatch navigation event for unsaved changes check
+                      const event = new CustomEvent("navigate-to-tab", {
+                        detail: { path: getTabHref(tab) },
+                      });
+                      window.dispatchEvent(event);
+                    }}
+                    className={`px-2 2xl:px-3 py-2 rounded-md text-xs 2xl:text-sm font-medium transition-colors ${
+                      activeTab === tab
+                        ? "bg-[#0074C7] dark:bg-blue-600 text-white"
+                        : "text-gray-300 dark:text-gray-300 hover:text-[#FFC615] dark:hover:text-yellow-400 hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20"
+                    } ${isNavigating && activeTab === tab ? "opacity-70" : ""}`}
+                  >
+                    {tab}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
-        {/* Mobile Menu Button - Only visible below 1080px (using lg breakpoint which is 1024px) */}
-        <button
-          onClick={toggleMobileMenu}
-          className="ml-4 lg:hidden p-2 rounded-md hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20 transition-colors"
-          aria-label="Toggle mobile menu"
-        >
-          {mobileMenuOpen ? (
-            <X className="h-5 w-5" />
-          ) : (
-            <Menu className="h-5 w-5" />
-          )}
-        </button>
+        {/* Mobile Menu Button - Only visible below 1080px (using lg breakpoint which is 1024px) and not on report detail pages */}
+        {!isReportDetailPage() && (
+          <button
+            onClick={toggleMobileMenu}
+            className="ml-4 lg:hidden p-2 rounded-md hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20 transition-colors"
+            aria-label="Toggle mobile menu"
+          >
+            {mobileMenuOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </button>
+        )}
       </div>
 
       <div className="flex items-center space-x-2 xl:space-x-4 flex-shrink-0">
@@ -267,8 +317,8 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Navigation Menu - Only visible below 1080px (using lg breakpoint which is 1024px) when hamburger is open */}
-      {mobileMenuOpen && (
+      {/* Mobile Navigation Menu - Only visible below 1080px (using lg breakpoint which is 1024px) when hamburger is open and not on report detail pages */}
+      {mobileMenuOpen && !isReportDetailPage() && (
         <div className="absolute top-14 left-0 right-0 bg-[#081D40] dark:bg-gray-800 border-t border-[#0074C7]/20 dark:border-gray-600 lg:hidden z-[999999999]">
           <nav className="px-4 py-2">
             <ul className="space-y-2">

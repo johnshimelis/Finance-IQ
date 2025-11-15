@@ -14,6 +14,7 @@ import {
   Edit2,
   Menu,
   Square,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FeedbackButton } from "@/components/ui/feedback-button";
@@ -1014,6 +1015,10 @@ function FormattedMessage({
           border-bottom-color: #60A5FA;
         }
 
+
+
+
+        
         .recommendation-item {
           padding: 0.75rem 1rem;
           margin: 0.5rem 0;
@@ -1215,11 +1220,7 @@ export default function CFOChatbot() {
         const welcomeMessage: Message = {
           id: `welcome-${Date.now()}`,
           role: "assistant",
-          content: `Hi! I'm your AI CFO advisor for ${
-            financialContext.companyName || "your company"
-          }.
-
-I have access to your synced financial data. Ask me anything about your finances!`,
+          content: `Hi! I'm Finley, your AI-powered CFO assistant. I can help you analyze financial data, create forecasts, and answer questions about your company's performance. What would you like to know?`,
           timestamp: new Date(),
         };
         setMessages([welcomeMessage]);
@@ -1246,7 +1247,46 @@ I have access to your synced financial data. Ask me anything about your finances
       ...message,
       timestamp: new Date(message.timestamp),
     }));
-    setMessages(messagesWithDates);
+    
+    // Filter out old introduction messages that contain instance ID and "synced financial data"
+    const filteredMessages = messagesWithDates.filter((message) => {
+      // Remove messages that match the old introduction pattern
+      if (message.role === "assistant") {
+        const content = message.content.toLowerCase();
+        // Check for old pattern: "AI CFO advisor for" + instance ID + "synced financial data"
+        if (
+          content.includes("ai cfo advisor for") &&
+          content.includes("synced financial data") &&
+          content.includes("ask me anything about your finances")
+        ) {
+          return false; // Filter out this message
+        }
+      }
+      return true; // Keep all other messages
+    });
+    
+    // Ensure the welcome message is always present at the beginning
+    const welcomeMessageText = `Hi! I'm Finley, your AI-powered CFO assistant. I can help you analyze financial data, create forecasts, and answer questions about your company's performance. What would you like to know?`;
+    
+    // Check if welcome message already exists at the start
+    const hasWelcomeMessage = filteredMessages.length > 0 && 
+      filteredMessages[0].role === "assistant" && 
+      filteredMessages[0].content.includes("Finley") &&
+      filteredMessages[0].content.includes("AI-powered CFO assistant");
+    
+    // If welcome message is not present, prepend it
+    if (!hasWelcomeMessage) {
+      const welcomeMessage: Message = {
+        id: `welcome-${Date.now()}`,
+        role: "assistant",
+        content: welcomeMessageText,
+        timestamp: new Date(),
+      };
+      setMessages([welcomeMessage, ...filteredMessages]);
+    } else {
+      setMessages(filteredMessages);
+    }
+    
     setCurrentSessionId(session.id);
     setIsNewSession(false); // This is an existing session
     if (isMobile) {
@@ -1261,26 +1301,13 @@ I have access to your synced financial data. Ask me anything about your finances
     setIsNewSession(true); // Mark as new unsaved session
 
     // Add welcome message for new session - but don't save yet
-    if (financialContext) {
-      const welcomeMessage: Message = {
-        id: `welcome-${Date.now()}`,
-        role: "assistant",
-        content: `Hi! I'm your AI CFO advisor for  FinanceIQ
-
-I have access to your synced financial data. Ask me anything about your finances!`,
-        timestamp: new Date(),
-      };
-      setMessages([welcomeMessage]);
-    } else {
-      const welcomeMessage: Message = {
-        id: `welcome-${Date.now()}`,
-        role: "assistant",
-        content:
-          "Hello! I'm your AI CFO Advisor. I can help you analyze your financial data, create reports, and answer questions about your business finances. What would you like to know?",
-        timestamp: new Date(),
-      };
-      setMessages([welcomeMessage]);
-    }
+    const welcomeMessage: Message = {
+      id: `welcome-${Date.now()}`,
+      role: "assistant",
+      content: `Hi! I'm Finley, your AI-powered CFO assistant. I can help you analyze financial data, create forecasts, and answer questions about your company's performance. What would you like to know?`,
+      timestamp: new Date(),
+    };
+    setMessages([welcomeMessage]);
 
     if (isMobile) {
       setIsMobileSidebarOpen(false);
@@ -1316,7 +1343,7 @@ I have access to your synced financial data. Ask me anything about your finances
     setInput(question);
     // Optionally scroll to input field
     setTimeout(() => {
-      const inputElement = document.querySelector('textarea[placeholder*="Message AI CFO"]') as HTMLTextAreaElement;
+      const inputElement = document.querySelector('textarea[placeholder*="Ask Finley"]') as HTMLTextAreaElement;
       if (inputElement) {
         inputElement.focus();
         inputElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1833,9 +1860,7 @@ I have access to your synced financial data. Ask me anything about your finances
           const welcomeMessage: Message = {
             id: Date.now().toString(),
             role: "assistant",
-            content: `Hi! I'm your AI CFO advisor for ${context.companyName}.
-
-               I have access to your synced financial data. Ask me anything about your finances!`,
+            content: `Hi! I'm Finley, your AI-powered CFO assistant. I can help you analyze financial data, create forecasts, and answer questions about your company's performance. What would you like to know?`,
             timestamp: new Date(),
           };
           setMessages([welcomeMessage]);
@@ -2073,27 +2098,6 @@ I have access to your synced financial data. Ask me anything about your finances
         className={isDemoMode ? "hidden" : ""}
       >
         <div className="h-full flex">
-          {/* Chat Sidebar */}
-          <ChatSidebar
-            currentSessionId={currentSessionId}
-            onSelectSession={handleSelectSession}
-            onNewSession={handleNewSession}
-            isCollapsed={sidebarCollapsed}
-            onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-            onConfirm={showConfirmation}
-            isMobile={isMobile}
-            isOpen={isMobileSidebarOpen}
-            onClose={() => setIsMobileSidebarOpen(false)}
-            refreshTrigger={refreshTrigger}
-            instanceId={(() => {
-              console.log(
-                "🎯 [CFO Chatbot] Passing instanceId to ChatSidebar:",
-                selectedInstance?.id
-              );
-              return selectedInstance?.id;
-            })()}
-          />
-
           {/* Main Chat Area */}
           <div className="flex-1 chat-container flex flex-col h-full overflow-hidden">
             {/* Header */}
@@ -2105,7 +2109,7 @@ I have access to your synced financial data. Ask me anything about your finances
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="text-lg font-medium text-foreground">
-                      AI CFO Advisor
+                    Finley AI CFO
                     </h2>
                     <FeedbackButton
                       feedbackType="component"
@@ -2117,9 +2121,8 @@ I have access to your synced financial data. Ask me anything about your finances
                     />
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-[#0074C7] rounded-full"></div>
                     <div className="text-xs text-muted-foreground">
-                      Online • Financial analysis assistant
+                    Your intelligent financial analytics assistant
                     </div>
                   </div>
                 </div>
@@ -2128,14 +2131,13 @@ I have access to your synced financial data. Ask me anything about your finances
                 {/* Desktop Controls */}
                 <div className="hidden md:flex items-center gap-2">
                   <div className="text-xs text-muted-foreground bg-muted px-2.5 py-1 rounded-full">
-                    {messages.length} messages
                   </div>
-                  {isNewSession && (
+                  {/* {isNewSession && (
                     <div className="text-xs text-[#FFC615] bg-[#FFC615]/10 px-2.5 py-1 rounded-full border border-[#FFC615]/20">
                       Unsaved
                     </div>
-                  )}
-                  {messages.length > 0 && (
+                  )} */}
+                  {/* {messages.length > 0 && (
                     <Button
                       onClick={exportChatToPDF}
                       variant="outline"
@@ -2145,7 +2147,7 @@ I have access to your synced financial data. Ask me anything about your finances
                       <FileText className="h-3 w-3 mr-1" />
                       <span className="text-xs">Export PDF</span>
                     </Button>
-                  )}
+                  )} */}
                 </div>
                 {/* Mobile Menu Button */}
                 {isMobile && (
@@ -2182,16 +2184,22 @@ I have access to your synced financial data. Ask me anything about your finances
                 };
 
                 const userQuery = getUserQuery(index);
+                // Check if this is the welcome message (first message and contains Finley introduction)
+                const isWelcomeMessage = index === 0 && 
+                  message.role === "assistant" && 
+                  message.content.includes("Finley") &&
+                  message.content.includes("AI-powered CFO assistant");
 
                 return (
-                  <div
-                    key={message.id}
-                    className={`group flex ${
-                      message.role === "user" ? "justify-end" : "justify-start"
-                    }`}
-                    onMouseEnter={() => setHoveredMessageId(message.id)}
-                    onMouseLeave={() => setHoveredMessageId(null)}
-                  >
+                  <>
+                    <div
+                      key={message.id}
+                      className={`group flex ${
+                        message.role === "user" ? "justify-end" : "justify-start"
+                      }`}
+                      onMouseEnter={() => setHoveredMessageId(message.id)}
+                      onMouseLeave={() => setHoveredMessageId(null)}
+                    >
                     <div
                       className={`flex items-start gap-2 sm:gap-3 max-w-[95%] sm:max-w-[90%] md:max-w-[85%] w-full ${
                         message.role === "user"
@@ -2226,22 +2234,37 @@ I have access to your synced financial data. Ask me anything about your finances
                               <>
                                 {/* 🔍 TEMPORARY DEBUG: Check message object */}
                                 {console.log("🔍 Message object:", message)}
-                                <FormattedMessage
-                                  content={message.content}
-                                  messageId={message.id}
-                                  // functionCalls={message.functionCalls} // DISABLED - Chart rendering
-                                  isDemoMode={isDemoMode}
-                                  onRecommendationClick={handleRecommendationClick}
-                                  // userQuery={userQuery} // DISABLED - Chart rendering
-                                  // availableMonths={
-                                  //   financialContext?.financialData
-                                  //     ? Object.keys(
-                                  //         financialContext.financialData
-                                  //       )
-                                  //     : []
-                                  // } // DISABLED - Chart rendering
-                                  // financialData={financialContext?.financialData} // DISABLED - Chart rendering
-                                />
+                                {/* Check if this is the welcome message with Finley */}
+                                {index === 0 && message.content.includes("Finley") && message.content.includes("AI-powered CFO assistant") ? (
+                                  <div>
+                                    {/* Finley name with sparkles icon */}
+                                    <div className="flex items-center gap-2 mb-3">
+                                      {/* <Sparkles className="h-4 w-4 text-[#464fa6] fill-[#180fb8]" /> */}
+                                      {/* <span className="font-semibold text-foreground">Finley</span> */}
+                                    </div>
+                                    {/* Message content */}
+                                    <div className="text-foreground">
+                                      {message.content}
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <FormattedMessage
+                                    content={message.content}
+                                    messageId={message.id}
+                                    // functionCalls={message.functionCalls} // DISABLED - Chart rendering
+                                    isDemoMode={isDemoMode}
+                                    onRecommendationClick={handleRecommendationClick}
+                                    // userQuery={userQuery} // DISABLED - Chart rendering
+                                    // availableMonths={
+                                    //   financialContext?.financialData
+                                    //     ? Object.keys(
+                                    //         financialContext.financialData
+                                    //       )
+                                    //     : []
+                                    // } // DISABLED - Chart rendering
+                                    // financialData={financialContext?.financialData} // DISABLED - Chart rendering
+                                  />
+                                )}
                               </>
                             ) : editingMessageId === message.id ? (
                               <div className="bg-white border border-border rounded-lg p-3 shadow-sm">
@@ -2294,23 +2317,26 @@ I have access to your synced financial data. Ask me anything about your finances
                               </div>
                             )}
                           </div>
-                          <div
-                            className={`text-xs mt-2 ${
-                              message.role === "user"
-                                ? "text-white/70"
-                                : "text-muted-foreground"
-                            }`}
-                          >
-                            {message.timestamp instanceof Date
-                              ? message.timestamp.toLocaleTimeString()
-                              : new Date(
-                                  message.timestamp
-                                ).toLocaleTimeString()}
-                          </div>
+                          {/* Hide timestamp for welcome message */}
+                          {!(index === 0 && message.role === "assistant" && message.content.includes("Finley") && message.content.includes("AI-powered CFO assistant")) && (
+                            <div
+                              className={`text-xs mt-2 ${
+                                message.role === "user"
+                                  ? "text-white/70"
+                                  : "text-muted-foreground"
+                              }`}
+                            >
+                              {message.timestamp instanceof Date
+                                ? message.timestamp.toLocaleTimeString()
+                                : new Date(
+                                    message.timestamp
+                                  ).toLocaleTimeString()}
+                            </div>
+                          )}
                         </div>
 
-                        {/* Action buttons */}
-                        {editingMessageId !== message.id && (
+                        {/* Action buttons - Hide for welcome message */}
+                        {editingMessageId !== message.id && !(index === 0 && message.role === "assistant" && message.content.includes("Finley") && message.content.includes("AI-powered CFO assistant")) && (
                           <div className="flex items-center gap-1 ml-2">
                             {message.role === "assistant" ? (
                               <>
@@ -2377,6 +2403,34 @@ I have access to your synced financial data. Ask me anything about your finances
                       </div>
                     </div>
                   </div>
+                  
+                  {/* Try asking suggestions - Show right after Finley welcome message ONLY in new sessions */}
+                  {isWelcomeMessage && isNewSession && (
+                    <div className="w-full px-4 sm:px-6 mt-6 mb-2">
+                      <div className="mx-auto max-w-2xl">
+                        <div className="text-xs sm:text-sm text-muted-foreground mb-3 font-medium">
+                          Try asking:
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {[
+                            "Show me our Q3 profit margin by region",
+                            "Compare YoY revenue growth for each product line",
+                            "What are our top 5 expenses this quarter?",
+                            "Forecast cash runway for next 12 months",
+                          ].map((suggestion, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() => handleRecommendationClick(suggestion)}
+                              className="px-3 sm:px-4 py-2 bg-muted hover:bg-secondary text-foreground text-xs sm:text-sm rounded-lg border border-border hover:border-[#0074C7] transition-all duration-200 break-words sm:whitespace-nowrap max-w-full sm:max-w-none"
+                            >
+                              {suggestion}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  </>
                 );
               })}
 
@@ -2456,7 +2510,7 @@ I have access to your synced financial data. Ask me anything about your finances
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyPress={handleKeyPress}
-                    placeholder="Message AI CFO Advisor..."
+                    placeholder="Ask Finley anything about your finances..."
                     className="flex-1 px-3 sm:px-4 py-2 sm:py-3 border-0 rounded-xl resize-none focus:ring-0 focus:outline-none text-sm placeholder-gray-400 bg-transparent max-h-32 min-h-[40px] sm:min-h-[44px] dark:bg-white mobile-chat-input"
                     rows={1}
                     disabled={isLoading || isStreaming}
@@ -2499,6 +2553,45 @@ I have access to your synced financial data. Ask me anything about your finances
                 </div>
               </div>
             </div>
+
+            {/* Feature Cards - Show only in new sessions */}
+            {isNewSession && (
+              <div className="px-4 pb-4 safe-area-inset-bottom flex-shrink-0">
+                <div className="mx-auto max-w-2xl">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {/* Card 1: Natural Language Queries - Dark Blue */}
+                    <div className="bg-[#081D40] rounded-lg p-4">
+                      <h3 className="font-bold text-white mb-2 text-sm">
+                        Natural Language Queries
+                      </h3>
+                      <p className="text-white text-xs">
+                        Ask questions in plain English and get instant insights
+                      </p>
+                    </div>
+
+                    {/* Card 2: Real-time Analysis - Yellow */}
+                    <div className="bg-[#FFC615] rounded-lg p-4">
+                      <h3 className="font-bold text-gray-900 mb-2 text-sm">
+                        Real-time Analysis
+                      </h3>
+                      <p className="text-gray-900 text-xs">
+                        Connected to your NetSuite data for up-to-date answers
+                      </p>
+                    </div>
+
+                    {/* Card 3: Smart Forecasting - White/Light Gray */}
+                    <div className="bg-gray-100 rounded-lg p-4 border border-gray-200">
+                      <h3 className="font-bold text-gray-900 mb-2 text-sm">
+                        Smart Forecasting
+                      </h3>
+                      <p className="text-gray-900 text-xs">
+                        AI-powered predictions based on historical trends
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Custom Confirmation Dialog */}
@@ -2533,6 +2626,27 @@ I have access to your synced financial data. Ask me anything about your finances
               </div>
             </div>
           )}
+
+          {/* Chat Sidebar - Right Side */}
+          <ChatSidebar
+            currentSessionId={currentSessionId}
+            onSelectSession={handleSelectSession}
+            onNewSession={handleNewSession}
+            isCollapsed={sidebarCollapsed}
+            onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+            onConfirm={showConfirmation}
+            isMobile={isMobile}
+            isOpen={isMobileSidebarOpen}
+            onClose={() => setIsMobileSidebarOpen(false)}
+            refreshTrigger={refreshTrigger}
+            instanceId={(() => {
+              console.log(
+                "🎯 [CFO Chatbot] Passing instanceId to ChatSidebar:",
+                selectedInstance?.id
+              );
+              return selectedInstance?.id;
+            })()}
+          />
         </div>
       </BlurryFeature>
     </div>

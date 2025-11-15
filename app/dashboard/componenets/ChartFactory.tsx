@@ -1564,6 +1564,9 @@ export const extractChartRequests = (functionCalls: any[]): ChartRequest[] => {
     });
 };
 
+
+
+
 // Utility function to extract dashboard requests from function calls
 export const extractDashboardRequests = (functionCalls: any[]): DashboardRequest[] => {
   return functionCalls
