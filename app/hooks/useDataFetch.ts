@@ -43,6 +43,15 @@ export function useDataFetch<T>(options: UseDataFetchOptions<T> = {}) {
     operationId,
     instanceId
   }: FetchParams) => {
+    console.log("🔄 [USE DATA FETCH] fetchData called", {
+      url,
+      method,
+      instanceId,
+      source: options.source || 'unknown',
+      body: body ? JSON.stringify(body).substring(0, 200) : null,
+      stackTrace: new Error().stack?.split('\n').slice(1, 6).join('\n'),
+    });
+
     if (backgroundOperation && operationId) {
       activeBackgroundOperations.current.add(operationId);
     }
@@ -53,6 +62,7 @@ export function useDataFetch<T>(options: UseDataFetchOptions<T> = {}) {
     }
 
     try {
+      console.log("📡 [USE DATA FETCH] Calling getDataOAuth2 server action...");
       const result = await getDataOAuth2<T>({
         url,
         method,
@@ -60,6 +70,11 @@ export function useDataFetch<T>(options: UseDataFetchOptions<T> = {}) {
         revalidatePath,
         headers,
         instanceId,
+      });
+      console.log("📡 [USE DATA FETCH] getDataOAuth2 result", {
+        hasData: !!result.data,
+        hasError: !!result.error,
+        dataType: result.data ? typeof result.data : null,
       });
 
       if (!backgroundOperation) {
