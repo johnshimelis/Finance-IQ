@@ -135,11 +135,11 @@ export default function NavigationDrawer({
       icon: LayoutDashboard,
       label: "Dashboard",
     },
-    {
-      key: "TABLES" as NavTab,
-      icon: Table,
-      label: "Tables",
-    },
+    // {
+    //   key: "TABLES" as NavTab,
+    //   icon: Table,
+    //   label: "Tables",
+    // },
     {
       key: "SETTINGS" as NavTab,
       icon: Settings,
