@@ -525,6 +525,8 @@ function applyFiltersToData(data: any[], queryFilters: any): any[] {
       );
     }
 
+
+    
     // Check locations filter
     if (queryFilters.locations && queryFilters.locations.length > 0) {
       matches = matches && queryFilters.locations.some((loc: string) =>

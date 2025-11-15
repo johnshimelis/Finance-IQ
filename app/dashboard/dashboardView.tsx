@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { DashboardView } from "@/components/sidebar";
 import Placeholder from "./componenets/placeholder";
 import KPIDashboard from "./componenets/kpi-dashboard";
@@ -16,6 +17,7 @@ import { ClipboardList } from "lucide-react";
 import AnalysisTabs from "./components/analysis-tabs";
 
 export default function Dashboard() {
+  const searchParams = useSearchParams();
   const [activeView, setActiveView] = useState<DashboardView>("kpi");
   const { year, month, viewMode, activeQuarter, isInitialized } =
     useDateContext();
@@ -24,6 +26,14 @@ export default function Dashboard() {
   const [componentStates, setComponentStates] = useState<Record<string, any>>(
     {}
   );
+
+  // Initialize view from URL parameter
+  useEffect(() => {
+    const viewParam = searchParams.get("view") as DashboardView | null;
+    if (viewParam && ["kpi", "financials", "profitability", "cashflow", "trend", "tasks", "cfo-chat", "settings"].includes(viewParam)) {
+      setActiveView(viewParam);
+    }
+  }, [searchParams]);
 
   // Save component state when switching away
   const handleViewChange = (newView: DashboardView) => {
@@ -102,6 +112,15 @@ export default function Dashboard() {
     <AnalysisFilterProvider>
       <div className="flex flex-col h-full">
         <main className="flex-1 overflow-auto bg-muted relative">
+          {/* Discovery Header Section */}
+          <div className="bg-muted px-6 pt-6 pb-4">
+            <h1 className="text-3xl font-bold text-[#081D40] dark:text-white mb-2">
+              Discovery
+            </h1>
+            <p className="text-base text-muted-foreground">
+              Comprehensive financial insights and performance metrics
+            </p>
+          </div>
           <AnalysisTabs
             activeView={activeView}
             onViewChange={handleViewChange}

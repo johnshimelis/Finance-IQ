@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import DashboardView from "./dashboardView";
 
 export default function DashboardPage() {
@@ -24,7 +24,9 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <DashboardView />
+      <Suspense fallback={<div className="flex items-center justify-center h-screen">Loading...</div>}>
+        <DashboardView />
+      </Suspense>
     </div>
   );
 }

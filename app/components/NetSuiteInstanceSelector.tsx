@@ -79,17 +79,17 @@ export default function NetSuiteInstanceSelector() {
       {/* Instance Selector Button */}
       <button
         onClick={toggleDropdown}
-        className="flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium text-white hover:bg-[#0074C7]/20 transition-colors border border-gray-600 bg-[#081D40] min-w-[160px] justify-between"
+        className="flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium text-[#081D40] dark:text-gray-100 hover:bg-muted dark:hover:bg-gray-700 transition-colors border border-border dark:border-gray-600 bg-white dark:bg-gray-800 min-w-[160px] justify-between"
         aria-label="Select NetSuite Instance"
       >
         <div className="flex items-center space-x-2">
-          <Building2 className="h-4 w-4 text-[#59C1E8]" />
+          <Building2 className="h-4 w-4 text-[#0074C7] dark:text-blue-400" />
           <span className="text-left">
             {selectedInstance ? getShortInstanceName(selectedInstance) : (loading ? 'Loading...' : 'Select Instance')}
           </span>
         </div>
         <ChevronDown 
-          className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${
+          className={`h-4 w-4 text-[#081D40] dark:text-gray-300 transition-transform duration-200 ${
             isOpen ? 'rotate-180' : ''
           }`} 
         />
@@ -97,13 +97,13 @@ export default function NetSuiteInstanceSelector() {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute top-full left-0 mt-1 w-full min-w-[240px] bg-[#081D40] rounded-md shadow-lg border border-gray-600 z-[999999999] py-1">
-          <div className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wide border-b border-gray-600">
+        <div className="absolute top-full left-0 mt-1 w-full min-w-[240px] bg-white dark:bg-gray-800 rounded-md shadow-lg border border-border dark:border-gray-600 z-[999999999] py-1">
+          <div className="px-3 py-2 text-xs font-semibold text-[#081D40] dark:text-gray-300 uppercase tracking-wide border-b border-border dark:border-gray-600">
             NetSuite Instances
           </div>
           
           {loading ? (
-            <div className="px-3 py-4 text-sm text-muted-foreground text-center">
+            <div className="px-3 py-4 text-sm text-[#081D40] dark:text-gray-300 text-center">
               Loading instances...
             </div>
           ) : (
@@ -112,17 +112,17 @@ export default function NetSuiteInstanceSelector() {
                 <button
                   key={instance.id}
                   onClick={() => handleInstanceSelect(instance)}
-                  className="w-full px-3 py-2 text-left hover:bg-[#0074C7]/20 focus:bg-[#0074C7]/20 focus:outline-none transition-colors text-sm"
+                  className="w-full px-3 py-2 text-left hover:bg-muted dark:hover:bg-gray-700 focus:bg-muted dark:focus:bg-gray-700 focus:outline-none transition-colors text-sm"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
-                      <div className="font-medium text-white">
+                      <div className="font-medium text-[#081D40] dark:text-white">
                         {instance.netsuite_company || 'Unknown Company'}
                         {instance.id === 'demo-instance' && (
                           <span className="ml-2 text-xs bg-[#FFC615] text-black px-2 py-1 rounded">DEMO</span>
                         )}
                       </div>
-                      <div className="text-xs text-gray-300">
+                      <div className="text-xs text-gray-600 dark:text-gray-300">
                         Role: {instance.netsuite_role || 'Unknown Role'}
                       </div>
                     </div>
@@ -134,10 +134,10 @@ export default function NetSuiteInstanceSelector() {
               ))}
               
               {/* Always show create/manage button */}
-              <div className="border-t border-gray-600 mt-1 pt-1">
+              <div className="border-t border-border dark:border-gray-600 mt-1 pt-1">
                 <button
                   onClick={handleCreateNewInstance}
-                  className="w-full px-3 py-2 text-left hover:bg-[#0074C7]/20 focus:bg-[#0074C7]/20 focus:outline-none transition-colors text-sm"
+                  className="w-full px-3 py-2 text-left hover:bg-muted dark:hover:bg-gray-700 focus:bg-muted dark:focus:bg-gray-700 focus:outline-none transition-colors text-sm"
                 >
                   <div className="flex items-center gap-2">
                     <Plus className="h-4 w-4 text-[#FFC615]" />

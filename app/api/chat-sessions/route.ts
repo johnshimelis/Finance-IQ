@@ -105,6 +105,11 @@ export async function PUT(request: NextRequest) {
     }
 
 
+
+
+
+
+    
     // Update existing chat session
     const updateData: any = {}
     if (session_name !== undefined) updateData.session_name = session_name

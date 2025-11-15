@@ -341,6 +341,9 @@ export default function ChatSidebar({
     };
   }, []);
 
+
+
+  
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
       {/* Header */}
@@ -359,7 +362,7 @@ export default function ChatSidebar({
               size="sm"
               className="h-7 w-7 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-muted md:hidden"
             >
-              <ChevronLeft className="h-3 w-3" />
+              <ChevronRight className="h-3 w-3" />
             </Button>
           )}
           <Button
@@ -369,9 +372,9 @@ export default function ChatSidebar({
             className="h-7 w-7 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-muted"
           >
             {isCollapsed ? (
-              <ChevronRight className="h-3 w-3" />
-            ) : (
               <ChevronLeft className="h-3 w-3" />
+            ) : (
+              <ChevronRight className="h-3 w-3" />
             )}
           </Button>
         </div>
@@ -532,8 +535,8 @@ export default function ChatSidebar({
 
         {/* Mobile Sidebar */}
         <div
-          className={`fixed left-0 top-0 h-full bg-white  border-gray-100 z-50 transform transition-transform duration-300 ease-in-out md:hidden ${
-            isOpen ? "translate-x-0" : "-translate-x-full"
+          className={`fixed right-0 top-0 h-full bg-white  border-gray-100 z-50 transform transition-transform duration-300 ease-in-out md:hidden ${
+            isOpen ? "translate-x-0" : "translate-x-full"
           } ${isCollapsed ? "w-12" : "w-80 sm:w-96"}`}
         >
           <SidebarContent />
@@ -545,7 +548,7 @@ export default function ChatSidebar({
   // Desktop version
   return (
     <div
-      className={`bg-white  border-gray-100 transition-all duration-300 ease-in-out hidden md:block ${
+      className={`bg-white border-l border-gray-100 transition-all duration-300 ease-in-out hidden md:block ${
         isCollapsed ? "w-12" : "w-80 lg:w-72"
       }`}
     >

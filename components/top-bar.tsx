@@ -82,7 +82,7 @@ export default function TopBar() {
   };
 
   return (
-    <header className="relative flex h-14 items-center justify-between bg-[#081D40] dark:bg-gray-900 px-4 text-white dark:text-gray-100">
+    <header className="relative flex h-14 items-center justify-between bg-white dark:bg-gray-800 px-4 text-[#081D40] dark:text-gray-100 border-b border-border">
       <div className="flex items-center min-w-0 flex-1">
         {/* NetSuite Instance Selector */}
         <div className="flex-shrink-0">
@@ -98,25 +98,25 @@ export default function TopBar() {
             onClick={toggleUserMenu}
             className={`flex items-center justify-center rounded-full h-8 w-8 bg-[#0074C7] dark:bg-blue-600 hover:bg-[#59C1E8] dark:hover:bg-blue-700 transition-colors ${
               optimisticPathname.includes("/profile")
-                ? "ring-2 ring-[#fff] ring-offset-1 ring-offset-[#081D40] dark:ring-offset-gray-900"
+                ? "ring-2 ring-[#081D40] ring-offset-1 ring-offset-white dark:ring-offset-gray-800"
                 : ""
             }`}
             aria-label="User menu"
           >
-            <User className="h-5 w-5" />
+            <User className="h-5 w-5 text-white" />
           </button>
 
           {userMenuOpen && (
-            <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-[#081D40] dark:bg-gray-800 border border-[#0074C7]/20 dark:border-gray-600 ring-1 ring-black dark:ring-gray-700 ring-opacity-5 z-[999999999]">
+            <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white dark:bg-gray-800 border border-border dark:border-gray-600 ring-1 ring-black dark:ring-gray-700 ring-opacity-5 z-[999999999]">
               <div className="py-1">
                 {user && (
-                  <div className="px-4 py-2 text-sm text-[#59C1E8] dark:text-blue-400 border-b border-[#0074C7]/20 dark:border-gray-600">
+                  <div className="px-4 py-2 text-sm text-[#081D40] dark:text-blue-400 border-b border-border dark:border-gray-600">
                     <p className="font-medium truncate">{displayName}</p>
                   </div>
                 )}
                 <Link
                   href="/profile"
-                  className="flex items-center px-4 py-2 text-sm text-gray-300 dark:text-gray-300 hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20 hover:text-[#FFC615] dark:hover:text-yellow-400 transition-colors"
+                  className="flex items-center px-4 py-2 text-sm text-[#081D40] dark:text-gray-300 hover:bg-muted dark:hover:bg-gray-700 hover:text-[#0074C7] dark:hover:text-blue-400 transition-colors"
                   onClick={() => setUserMenuOpen(false)}
                 >
                   <UserCog className="mr-2 h-4 w-4" />
@@ -124,7 +124,7 @@ export default function TopBar() {
                 </Link>
                 <button
                   onClick={handleSignOut}
-                  className="flex w-full items-center px-4 py-2 text-sm text-gray-300 dark:text-gray-300 hover:bg-[#0074C7]/20 dark:hover:bg-blue-600/20 hover:text-[#FFC615] dark:hover:text-yellow-400 transition-colors"
+                  className="flex w-full items-center px-4 py-2 text-sm text-[#081D40] dark:text-gray-300 hover:bg-muted dark:hover:bg-gray-700 hover:text-[#0074C7] dark:hover:text-blue-400 transition-colors"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Sign Out</span>
