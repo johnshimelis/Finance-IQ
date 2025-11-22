@@ -124,12 +124,20 @@ export interface RevenueChartBlock extends BaseBlock {
     showLegend?: boolean;
     showGrid?: boolean;
     showSummary?: boolean;
+    highlightCurrentPeriod?: boolean;
+    trimPeriodsWithoutResults?: boolean;
+    stackResults?: boolean;
+    alwaysShowZero?: boolean;
+    showDataLabels?: boolean;
     dateRange?: {
       startDate?: string;
       endDate?: string;
       startMonth?: string;
       endMonth?: string;
     };
+    dateRangeType?: "currentFinancialYear" | "calendarYear" | "allTime" | "custom";
+    financialYear?: string;
+    frequency?: "month" | "quarter" | "year";
     metricsToShow?: string[]; // Array of metric IDs to display
     metricsConfig?: Record<
       string,

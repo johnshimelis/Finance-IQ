@@ -303,6 +303,59 @@ export default function ChartComponent({
     return mergedData.slice(startIndex, endIndex);
   }, [mergedData, zoomState.left, zoomState.right, disableInteraction]);
 
+  // Derive axis sizing helpers based on visible data density
+  const computedXAxisFontSize = useMemo(() => {
+    return Math.max(7, Math.min(12, 220 / Math.max(visibleData.length, 1)));
+  }, [visibleData.length]);
+
+  const requiresStackedXAxisTicks = useMemo(() => {
+    return visibleData.some((point) => {
+      const label = point?.shortDate || "";
+      return /^Q\d/.test(label) || label.length > 6;
+    });
+  }, [visibleData]);
+
+  const computedXAxisInterval = useMemo(() => {
+    const maxLabels = requiresStackedXAxisTicks ? 6 : 10;
+    if (visibleData.length <= maxLabels) {
+      return 0;
+    }
+    return Math.max(0, Math.ceil(visibleData.length / maxLabels) - 1);
+  }, [visibleData.length, requiresStackedXAxisTicks]);
+
+  const renderXAxisTick = useCallback(
+    (tickProps: any) => {
+      const { x = 0, y = 0, payload } = tickProps || {};
+      const rawValue = payload?.value ?? "";
+      const value =
+        typeof rawValue === "string" ? rawValue : String(rawValue ?? "");
+
+      if (!value) {
+        return <g />;
+      }
+
+      const segments = value.includes(" ") ? value.split(" ") : [value];
+
+      return (
+        <g transform={`translate(${x}, ${y + 8})`}>
+          {segments.map((segment, index) => (
+            <text
+              key={`${segment}-${index}`}
+              x={0}
+              y={index * (computedXAxisFontSize + 2)}
+              fill="#6b7280"
+              fontSize={computedXAxisFontSize}
+              textAnchor="middle"
+            >
+              {segment}
+            </text>
+          ))}
+        </g>
+      );
+    },
+    [computedXAxisFontSize]
+  );
+
   // Format large numbers with commas
   const formatValue = (value: number, currencyCode = "$") => {
     if (currencyCode === "$") {
@@ -1165,7 +1218,7 @@ export default function ChartComponent({
         <ResponsiveContainer width="100%" height={height}>
           <ComposedChart
             data={visibleData}
-            margin={{ top: 10, right: 10, left: 10, bottom: 5 }}
+            margin={{ top: 20, right: 20, left: 20, bottom: 40 }}
           >
             {/* Robust grid lines with strong visibility */}
             {showGrid && (
@@ -1183,11 +1236,11 @@ export default function ChartComponent({
               dataKey="shortDate"
               tickLine={false}
               axisLine={false}
-              tickMargin={10}
-              interval={Math.max(0, Math.floor(visibleData.length / 15))} // Show ~15 labels evenly distributed for maximum grid coverage
-              allowDataOverflow
-              tick={{ fontSize: 12, fill: "#6b7280" }}
-              className="hidden"
+              tickMargin={requiresStackedXAxisTicks ? 26 : 14}
+              interval={computedXAxisInterval}
+              allowDataOverflow={false}
+              height={requiresStackedXAxisTicks ? 70 : 48}
+              tick={renderXAxisTick}
             />
 
             <YAxis
@@ -1195,11 +1248,11 @@ export default function ChartComponent({
               tickFormatter={(value) => {
                 // Format based on value range
                 if (value >= 1000000) {
-                  return `$ ${(value / 1000000).toFixed(1)}M`;
+                  return `$${(value / 1000000).toFixed(1)}M`;
                 } else if (value >= 1000) {
-                  return `$ ${(value / 1000).toFixed(0)}K`;
+                  return `$${(value / 1000).toFixed(0)}K`;
                 }
-                return `$ ${value}`;
+                return `$${value}`;
               }}
               tickLine={false}
               axisLine={false}

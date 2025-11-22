@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import {
   Card,
   CardContent,
@@ -56,6 +57,7 @@ interface RevenueChartSectionProps {
   selectedPeriod: SelectedPeriod;
   chartConfig?: ChartConfig;
   title?: string;
+  frequencyOverride?: "month" | "quarter" | "year";
 }
 
 // Get color based on metric
@@ -84,7 +86,10 @@ export default function RevenueChartSection({
   selectedPeriod,
   chartConfig,
   title,
+  frequencyOverride,
 }: RevenueChartSectionProps) {
+  const pathname = usePathname();
+  const isNewReportPage = pathname === "/finance-report/new-report" || pathname?.startsWith("/finance-report/new-report");
   const { financialData: contextFinancialData } = useFinanceData();
   // Use chartConfig.metricsToShow if available, otherwise show all metrics by default
   const [selectedMetrics, setSelectedMetrics] = useState<string[]>(
@@ -326,12 +331,17 @@ export default function RevenueChartSection({
 
         // console.log(`Including data point: ${key} -> ${shortMonthNames[monthIndex]} ${yearNumber} = ${value}`)
 
+        // Format year as 2-digit for new-report page (e.g., "Jan 25" instead of "Jan 2025")
+        const yearDisplay = isNewReportPage 
+          ? yearNumber.toString().slice(-2) 
+          : yearNumber.toString();
+
         return {
           date: `${yearNumber}-${monthNumber.toString().padStart(2, "0")}-01`,
           value: value,
           month: monthNumber,
           year: yearNumber,
-          shortDate: `${shortMonthNames[monthIndex]} ${yearNumber}`,
+          shortDate: `${shortMonthNames[monthIndex]} ${yearDisplay}`,
           isYearly: false,
         };
       })
@@ -340,7 +350,100 @@ export default function RevenueChartSection({
         (a, b) => new Date(a!.date).getTime() - new Date(b!.date).getTime()
       );
 
-    // console.log(`Final data points for ${metricId}:`, dataPoints.length)
+    // Aggregate data based on frequency setting (override takes precedence)
+    const frequency =
+      frequencyOverride || chartConfig?.frequency || "month";
+    let aggregatedDataPoints = dataPoints;
+
+    if (frequency === "quarter") {
+      // Group by quarter
+      const quarterMap = new Map<string, { values: number[]; dates: string[]; shortDates: string[]; months: number[]; years: number[] }>();
+      
+      dataPoints.forEach((point) => {
+        if (!point) return;
+        const quarter = Math.floor((point.month - 1) / 3) + 1;
+        const quarterKey = `${point.year}-Q${quarter}`;
+        
+        if (!quarterMap.has(quarterKey)) {
+          quarterMap.set(quarterKey, {
+            values: [],
+            dates: [],
+            shortDates: [],
+            months: [],
+            years: [],
+          });
+        }
+        
+        const quarterData = quarterMap.get(quarterKey)!;
+        quarterData.values.push(point.value);
+        quarterData.dates.push(point.date);
+        quarterData.shortDates.push(point.shortDate);
+        quarterData.months.push(point.month);
+        quarterData.years.push(point.year);
+      });
+
+      aggregatedDataPoints = Array.from(quarterMap.entries()).map(([quarterKey, data]) => {
+        const [year, quarter] = quarterKey.split("-Q");
+        const yearNum = parseInt(year);
+        const quarterNum = parseInt(quarter);
+        // Sum values for quarterly aggregation (revenue should be summed, not averaged)
+        const sumValue = data.values.reduce((sum, val) => sum + val, 0);
+        const firstMonth = (quarterNum - 1) * 3 + 1;
+        
+        const shortMonthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        // For quarterly, always show full year (e.g., "Q4 2021" not "Q4 21")
+        const quarterLabel = `Q${quarterNum} ${yearNum}`;
+
+        return {
+          date: `${yearNum}-${firstMonth.toString().padStart(2, "0")}-01`,
+          value: sumValue,
+          month: firstMonth,
+          year: yearNum,
+          shortDate: quarterLabel,
+          isYearly: false,
+        };
+      }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+    } else if (frequency === "year") {
+      // Group by year
+      const yearMap = new Map<number, { values: number[]; dates: string[]; shortDates: string[]; months: number[] }>();
+      
+      dataPoints.forEach((point) => {
+        if (!point) return;
+        if (!yearMap.has(point.year)) {
+          yearMap.set(point.year, {
+            values: [],
+            dates: [],
+            shortDates: [],
+            months: [],
+          });
+        }
+        
+        const yearData = yearMap.get(point.year)!;
+        yearData.values.push(point.value);
+        yearData.dates.push(point.date);
+        yearData.shortDates.push(point.shortDate);
+        yearData.months.push(point.month);
+      });
+
+      aggregatedDataPoints = Array.from(yearMap.entries()).map(([year, data]) => {
+        // Sum values for yearly aggregation (revenue should be summed, not averaged)
+        const sumValue = data.values.reduce((sum, val) => sum + val, 0);
+        // For yearly, show full year (e.g., "2021" not "21")
+        const yearDisplay = year.toString();
+
+        return {
+          date: `${year}-01-01`,
+          value: sumValue,
+          month: 1,
+          year: year,
+          shortDate: yearDisplay,
+          isYearly: false,
+        };
+      }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    }
+
+    // console.log(`Final data points for ${metricId}:`, aggregatedDataPoints.length)
 
     return {
       id: metricId,
@@ -357,7 +460,7 @@ export default function RevenueChartSection({
           | "area") ||
         chartConfig?.chartType ||
         "line",
-      data: dataPoints as Array<{
+      data: aggregatedDataPoints as Array<{
         date: string;
         value: number;
         month: number;
@@ -402,35 +505,44 @@ export default function RevenueChartSection({
   return (
     <div className="report-section">
       <Card className="border-none shadow-none bg-card dark:bg-card">
-        <CardHeader className="p-0">
-          <CardTitle
-            className="text-xl font-semibold text-foreground outline-none"
-            contentEditable
-            suppressContentEditableWarning
-            onBlur={(e) =>
-              onContentChange(
-                "revenueChartTitle",
-                e.currentTarget.textContent || "Revenue Analysis"
-              )
-            }
-          >
-            {title || "Revenue Analysis"}
-          </CardTitle>
-          <CardDescription
-            className="text-muted-foreground outline-none"
-            contentEditable
-            suppressContentEditableWarning
-            onBlur={(e) =>
-              onContentChange(
-                "revenueChartDescription",
-                e.currentTarget.textContent || "Revenue growth trends over time"
-              )
-            }
-          >
-            Revenue growth trends over time
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
+        {!isNewReportPage && (
+          <CardHeader className="p-0">
+            <CardTitle
+              className="text-xl font-semibold text-foreground outline-none"
+              contentEditable
+              suppressContentEditableWarning
+              onBlur={(e) =>
+                onContentChange(
+                  "revenueChartTitle",
+                  e.currentTarget.textContent || "Revenue Analysis"
+                )
+              }
+            >
+              {title || "Revenue Analysis"}
+            </CardTitle>
+            <CardDescription
+              className="text-muted-foreground outline-none"
+              contentEditable
+              suppressContentEditableWarning
+              onBlur={(e) =>
+                onContentChange(
+                  "revenueChartDescription",
+                  e.currentTarget.textContent || "Revenue growth trends over time"
+                )
+              }
+            >
+              Revenue growth trends over time
+            </CardDescription>
+          </CardHeader>
+        )}
+        <CardContent className="p-0 relative">
+          {isNewReportPage && (
+            <div className="absolute top-4 left-4 z-10 pointer-events-none">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                {title || "Revenue this financial year"}
+              </h3>
+            </div>
+          )}
           {!contextFinancialData ? (
             <div className="flex items-center justify-center h-64 bg-muted rounded-lg mt-4">
               <div className="text-center">
@@ -456,7 +568,7 @@ export default function RevenueChartSection({
                   loggedIn={loggedIn || true}
                   metrics={allMetricsData}
                   yearRange={selectedPeriod.year}
-                  showLegend={chartConfig?.showLegend ?? true}
+                  showLegend={isNewReportPage ? false : (chartConfig?.showLegend ?? true)}
                   showGrid={chartConfig?.showGrid ?? true}
                   disableInteraction={true}
                 />

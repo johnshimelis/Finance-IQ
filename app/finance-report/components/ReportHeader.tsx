@@ -36,6 +36,7 @@ import { report } from "process";
 import DownloadingIndicator from "./DownloadingIndicator";
 import ReportFilterDropdown from "./ReportFilterDropdown";
 import { useFinanceData } from "../contexts/FinanceDataContext";
+import { usePathname } from "next/navigation";
 
 interface ReportHeaderProps {
   onDownload: () => void;
@@ -83,6 +84,8 @@ export default function ReportHeader({
   onRefreshData,
   hasUnsavedChanges = false,
 }: ReportHeaderProps) {
+  const pathname = usePathname();
+  const isNewReportPage = pathname?.startsWith("/finance-report/new-report");
   // Get filter data from context (only need isFilterActive for potential future use)
   const { isFilterActive } = useFinanceData();
 
@@ -573,22 +576,46 @@ export default function ReportHeader({
   return (
     <>
       <DownloadingIndicator isVisible={isGenerating} />
-      <div className="flex justify-between items-center w-full">
+      <div
+        className="flex justify-between items-center w-full"
+      >
         {/* Filter Section */}
-        <div className="flex items-center gap-4">
-          <ReportFilterDropdown />
+        <div className={`flex items-center ${isNewReportPage ? "gap-5 pr-4" : "gap-4"}`}>
+          <ReportFilterDropdown
+            buttonClassName={
+              isNewReportPage
+                ? "h-11 px-5 min-w-[160px] rounded-full border border-[#D6E4F4] bg-white text-sm font-semibold text-[#081D40] shadow-sm hover:bg-[#F5F8FC]"
+                : undefined
+            }
+            activeButtonClassName={
+              isNewReportPage
+                ? "border-[#0B69C8] bg-[#E8F1FD]"
+                : undefined
+            }
+          />
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-3">
+        <div
+          className={`flex items-center ${
+            isNewReportPage ? "gap-4" : "gap-3"
+          }`}
+        >
           {showSaveButton && onSave && canSave && (
             <Button
               onClick={onSave}
               variant="outline"
-              size="lg"
+              size={isNewReportPage ? "default" : "lg"}
               disabled={isSaving || isGenerating}
               className={
-                hasUnsavedChanges
+                isNewReportPage
+                  ? [
+                      "h-11 rounded-full px-5 text-sm font-semibold gap-2 transition-colors",
+                      hasUnsavedChanges
+                        ? "border-[#F2C27A] bg-[#FFF7EA] text-[#7A4B00] shadow-sm"
+                        : "border-[#D6E4F4] bg-white text-[#081D40] shadow-sm hover:bg-[#F5F8FC]",
+                    ].join(" ")
+                  : hasUnsavedChanges
                   ? "border-amber-300 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300"
                   : "bg-card hover:bg-accent text-card-foreground hover:text-accent-foreground border-border"
               }
@@ -624,9 +651,13 @@ export default function ReportHeader({
             <Button
               onClick={onDownload}
               variant="default"
-              size="lg"
+              size={isNewReportPage ? "default" : "lg"}
               disabled={isGenerating || isSaving}
-              className="bg-[#0074C7] hover:bg-[#0056a3] text-white border-2 outline-none border-none"
+              className={
+                isNewReportPage
+                  ? "h-11 rounded-full px-6 text-sm font-semibold bg-[#0B69C8] hover:bg-[#0855A1] text-white shadow-[0_4px_16px_rgba(11,105,200,0.25)] border-0"
+                  : "bg-[#0074C7] hover:bg-[#0056a3] text-white border-2 outline-none border-none"
+              }
             >
               {isGenerating ? (
                 <>

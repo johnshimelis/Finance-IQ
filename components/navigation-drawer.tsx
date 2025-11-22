@@ -14,6 +14,7 @@ import {
   MessageCircle,
   X,
   Menu,
+  Plus,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useOptimisticNavigation } from "@/app/context/OptimisticNavigationContext";
@@ -27,7 +28,8 @@ export type NavTab =
   | "REPORTS"
   | "FORECAST"
   | "BUDGET"
-  | "CHATBOT";
+  | "CHATBOT"
+  | "NewREPORTS"; // Added New Reports tab
 
 interface NavigationDrawerProps {
   isMobileOpen?: boolean;
@@ -45,7 +47,6 @@ export default function NavigationDrawer({
   const [isMobile, setIsMobile] = useState(false);
   const [activeTab, setActiveTab] = useState<NavTab>("ANALYSIS");
   const router = useRouter();
-
   const { optimisticPathname, setOptimisticPathname, isNavigating } =
     useOptimisticNavigation();
 
@@ -57,7 +58,6 @@ export default function NavigationDrawer({
 
     checkIsMobile();
     window.addEventListener("resize", checkIsMobile);
-
     return () => window.removeEventListener("resize", checkIsMobile);
   }, []);
 
@@ -66,6 +66,8 @@ export default function NavigationDrawer({
     const path = optimisticPathname;
     if (path.includes("/settings")) {
       setActiveTab("SETTINGS");
+    } else if (path.includes("/finance-report/new-report")) {
+      setActiveTab("NewREPORTS"); // Set active tab for new report page
     } else if (path.includes("/finance-report")) {
       setActiveTab("REPORTS");
     } else if (path.includes("/forecast")) {
@@ -102,6 +104,8 @@ export default function NavigationDrawer({
         return "/dashboard/budget";
       case "CHATBOT":
         return "/dashboard/cfo-chat";
+      case "NewREPORTS":
+        return "/finance-report/new-report"; // Added route for new reports
       default:
         return "/dashboard";
     }
@@ -122,6 +126,9 @@ export default function NavigationDrawer({
     if (isMobile && onMobileClose) {
       onMobileClose();
     }
+
+    // Navigate to the route
+    router.push(href);
   };
 
   const navItems = [
@@ -149,6 +156,11 @@ export default function NavigationDrawer({
       key: "REPORTS" as NavTab,
       icon: FileText,
       label: "Reports",
+    },
+    {
+      key: "NewREPORTS" as NavTab,
+      icon: Plus, // Using Plus icon for New Reports
+      label: "New Reports",
     },
     {
       key: "FORECAST" as NavTab,
@@ -344,6 +356,7 @@ export default function NavigationDrawer({
           onClick={onMobileClose}
           style={{ top: "var(--navbar-height, 56px)" }}
         />
+
         {/* Mobile Drawer */}
         <aside
           className={`fixed left-0 w-80 bg-[#081D40] dark:bg-gray-900 border-r border-[#0074C7]/20 dark:border-gray-600 z-50 transform transition-transform duration-300 ease-in-out lg:hidden ${
@@ -371,4 +384,3 @@ export default function NavigationDrawer({
     </aside>
   );
 }
-

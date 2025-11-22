@@ -6,7 +6,7 @@ import { Permissions } from "./types/permissions";
 // Hooks
 import { useReportLogic } from "@/app/hooks/useReportLogic";
 import { useFinanceData } from "./contexts/FinanceDataContext";
-import { AnalysisFilterProvider } from "@/app/dashboard/board/contexts/AnalysisFilterContext";
+import { AnalysisFilterProvider } from "../dashboard/board/contexts/AnalysisFilterContext";
 
 // Components
 import ReportHeader from "./components/ReportHeader";

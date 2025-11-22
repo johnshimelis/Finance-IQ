@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 
 interface ReportFilterDropdownProps {
   className?: string;
+  buttonClassName?: string;
+  activeButtonClassName?: string;
 }
 
 interface DimensionRowProps {
@@ -249,6 +251,8 @@ function DimensionRow({
 
 export default function ReportFilterDropdown({
   className,
+  buttonClassName,
+  activeButtonClassName,
 }: ReportFilterDropdownProps) {
   const {
     filters,
@@ -357,8 +361,10 @@ export default function ReportFilterDropdown({
         variant="outline"
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "h-9 px-3 gap-2 border-[#0074C7]/20 hover:border-[#0074C7]/40 transition-all max-w-[200px]",
-          isFilterActive && "border-[#0074C7] bg-[#0074C7]/5"
+          buttonClassName ??
+            "h-9 px-3 gap-2 border-[#0074C7]/20 hover:border-[#0074C7]/40 transition-all max-w-[200px]",
+          isFilterActive &&
+            (activeButtonClassName ?? "border-[#0074C7] bg-[#0074C7]/5")
         )}
       >
         <Filter className="w-4 h-4 flex-shrink-0" />

@@ -456,12 +456,40 @@
 
   /* Make ONLY the cover page box full height - targets the div containing logo, title, date */
   .report-container .rounded-lg.border-2:has(> .p-6.relative.group > .flex.justify-center > .w-50.h-50) {
-    padding: 900px 0px 1100px 0px !important;
+    padding: 400px 0px 1220px 0px !important; /* Reduced top padding to move header to top */
+    
+  }
+
+  /* Increase header size on cover page ONLY - logo and title */
+  .report-container .rounded-lg.border-2:has(> .p-6.relative.group > .flex.justify-center > .w-50.h-50) .w-50.h-50 {
+    width: 600px !important;
+    height: 400px !important;
+    margin-bottom: 80px !important; /* Add spacing below logo */
+    margin-left: 50px !important;
+  }
+
+ .report-container .rounded-lg.border-2:has(> .p-6.relative.group > .flex.justify-center > .w-50.h-50) h1 {
+  font-size: 60pt !important;
+  text-align: center !important;
+  margin-bottom: 50px !important; /* Add spacing below title */
+  margin-top: 0 !important;
+  margin-left: 50px !important;
+  margin-right: auto !important;
+  width: 100% !important;
+  display: block !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+ 
+
+  /* Add spacing above period box */
+  .report-container .rounded-lg.border-2:has(> .p-6.relative.group > .flex.justify-center > .w-50.h-50) .inline-flex.items-center {
+    margin-top:   0px !important;
+        margin-left: 50px !important;
   }
 
 }
 
-/* Add the following styles to ensure title section renders properly in PDF */
 
 /* Title section styling for PDF generation */
 .pdf-generation .report-section {
@@ -469,6 +497,7 @@
   /* Keep title section together */
   break-inside: avoid;
 }
+
 
 /* Custom period text fallback styling */
 .pdf-generation .period-text-for-pdf {

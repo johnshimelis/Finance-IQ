@@ -46,7 +46,7 @@ interface ChartConfig {
     endMonth?: string;
   };
   frequency?: string;
-  metricsConfig?: Record<string, { chartType: string; color: string }>;
+  metricsConfig?: Record<string, { chartType: string; color: string; label?: string }>;
 }
 
 interface RevenueChartSectionProps {
@@ -65,6 +65,7 @@ interface RevenueChartSectionProps {
   chartConfig?: ChartConfig;
   title?: string;
   description?: string;
+  frequencyOverride?: "month" | "quarter" | "year";
 }
 
 
@@ -97,6 +98,7 @@ export default function RevenueChartSection({
   chartConfig,
   title,
   description,
+  frequencyOverride,
 }: RevenueChartSectionProps) {
   const { financialData: contextFinancialData } = useFinanceData();
 
@@ -204,17 +206,68 @@ export default function RevenueChartSection({
     }
   };
 
+  // Determine frequency from override or saved config
+  const appliedFrequency =
+    frequencyOverride || (chartConfig as any)?.frequency || "month";
+  
   // Generate data points for the selected metric
-  const generateMetricData = (metricId: string): MetricData => {
+  // Pass frequency as parameter to ensure it's always current
+  const generateMetricData = React.useCallback((metricId: string, frequencyOverride?: string): MetricData => {
+    // Use frequencyOverride if provided, otherwise use currentFrequency from closure
+    // But prefer the override since it's passed explicitly
+    const frequencyToUse = frequencyOverride !== undefined ? frequencyOverride : appliedFrequency;
     if (!financialData) {
+      // Helper function to get metric label
+      const getMetricLabel = (id: string): string => {
+        // Comprehensive label map - this is the source of truth for correct labels
+        const labelMap: Record<string, string> = {
+          revenue: "Revenue",
+          grossProfit: "Gross Profit",
+          netProfit: "Net Profit",
+          fixedCOGS: "Fixed COGS",
+          variableCOGS: "Variable COGS",
+          depreciation: "Depreciation",
+          costOfGoodsSold: "Cost of Goods Sold",
+          fixedExpenses: "Fixed Expenses",
+          totalRevenue: "Total Revenue",
+          grossProfitMargin: "Gross Profit Margin",
+          operatingProfitMargin: "Operating Profit Margin",
+          profitabilityRatio: "Profitability Ratio",
+          expenseToRevenueRatio: "Expense-to-Revenue Ratio",
+          netProfitAfterTaxMargin: "Net Profit After Tax Margin",
+          cashAndEquivalents: "Cash & Equivalents",
+          accountsReceivable: "Accounts Receivable",
+          inventory: "Inventory",
+          workInProgress: "Work In Progress",
+          otherCurrentAssets: "Other Current Assets",
+          totalCurrentAssets: "Total Current Assets",
+          athleticShoes: "ATHLETIC SHOES",
+          dressCasualShoes: "DRESS/CASUAL SHOES",
+          insertsOthers: "Inserts & Others",
+          generalWasRetail: "General was Retail",
+        };
+        
+        // Always use the labelMap as the source of truth to ensure correct labels
+        // This ensures "Variable COGS" and "Fixed COGS" show correctly, not "Net Profit"
+        if (labelMap[id]) {
+          return labelMap[id];
+        }
+        
+        // If not in labelMap, try metricsConfig (but only if it matches expected format)
+        const metricConfig = chartConfig?.metricsConfig?.[id] as any;
+        if (metricConfig?.label && metricConfig.label.trim() !== "") {
+          // Validate that the saved label is reasonable (not a duplicate of another metric)
+          // For now, we'll trust the labelMap over saved labels to ensure correctness
+          return metricConfig.label;
+        }
+        
+        // Fallback: format the ID
+        return id.charAt(0).toUpperCase() + id.slice(1).replace(/([A-Z])/g, " $1").trim();
+      };
+
       return {
         id: metricId,
-        label:
-          metricId === "revenue"
-            ? "Revenue"
-            : metricId === "grossProfit"
-              ? "Gross Profit"
-              : "Net Profit",
+        label: getMetricLabel(metricId),
         chartType:
           (chartConfig?.metricsConfig?.[metricId]?.chartType as
             | "line"
@@ -267,7 +320,66 @@ export default function RevenueChartSection({
         const date = new Date(yearNumber, monthIndex); // monthIndex is 0-based for Date constructor
 
         // Apply date range filtering if specified
-        if (chartConfig?.dateRange) {
+        // First check dateRangeType to determine the range, then apply dateRange if provided
+        const dateRangeType = (chartConfig as any)?.dateRangeType || "currentFinancialYear";
+        const financialYear = (chartConfig as any)?.financialYear ? parseInt((chartConfig as any).financialYear) : new Date().getFullYear();
+        
+        // Calculate date range based on dateRangeType if dateRange is not explicitly provided
+        let effectiveStartMonth: string | null = null;
+        let effectiveEndMonth: string | null = null;
+        
+        if (chartConfig?.dateRange?.startMonth && chartConfig?.dateRange?.endMonth) {
+          // Use explicit dateRange if provided
+          effectiveStartMonth = chartConfig.dateRange.startMonth;
+          effectiveEndMonth = chartConfig.dateRange.endMonth;
+        } else if (dateRangeType === "currentFinancialYear") {
+          // Financial year typically runs from July to June (adjust if your system uses different months)
+          // For now, assume calendar year (Jan-Dec) - adjust based on your financial year start
+          const startMonthName = "january";
+          const endMonthName = "december";
+          effectiveStartMonth = `${startMonthName}-${financialYear}`;
+          effectiveEndMonth = `${endMonthName}-${financialYear}`;
+        } else if (dateRangeType === "calendarYear") {
+          const startMonthName = "january";
+          const endMonthName = "december";
+          effectiveStartMonth = `${startMonthName}-${financialYear}`;
+          effectiveEndMonth = `${endMonthName}-${financialYear}`;
+        } else if (dateRangeType === "allTime") {
+          // No filtering for all time
+          effectiveStartMonth = null;
+          effectiveEndMonth = null;
+        }
+        
+        // Apply filtering
+        if (effectiveStartMonth || effectiveEndMonth) {
+          const currentKeyDate = new Date(yearNumber, monthIndex);
+
+          if (effectiveStartMonth) {
+            const [startMonthName, startYear] = effectiveStartMonth.split("-");
+            const startMonthIndex = monthNames.indexOf(
+              startMonthName.toLowerCase()
+            );
+            const startKeyDate = new Date(
+              parseInt(startYear),
+              startMonthIndex
+            );
+            if (currentKeyDate < startKeyDate) {
+              return null;
+            }
+          }
+
+          if (effectiveEndMonth) {
+            const [endMonthName, endYear] = effectiveEndMonth.split("-");
+            const endMonthIndex = monthNames.indexOf(
+              endMonthName.toLowerCase()
+            );
+            const endKeyDate = new Date(parseInt(endYear), endMonthIndex);
+            if (currentKeyDate > endKeyDate) {
+              return null;
+            }
+          }
+        } else if (chartConfig?.dateRange) {
+          // Fallback to explicit dateRange if dateRangeType doesn't provide one
           const { startDate, endDate, startMonth, endMonth } =
             chartConfig.dateRange;
 
@@ -343,15 +455,173 @@ export default function RevenueChartSection({
         (a, b) => new Date(a!.date).getTime() - new Date(b!.date).getTime()
       );
 
+    // Aggregate data based on frequency setting - use frequencyToUse parameter
+    const frequency = frequencyToUse;
+    let aggregatedDataPoints = dataPoints as Array<{
+      date: string;
+      value: number;
+      month: number;
+      year: number;
+      shortDate: string;
+      isYearly?: boolean;
+    }>;
+
+    if (frequency === "quarter") {
+      // Group by quarter
+      const quarterMap = new Map<string, { values: number[]; dates: string[]; shortDates: string[]; months: number[]; years: number[] }>();
+      
+      dataPoints.forEach((point) => {
+        if (!point) return;
+        const quarter = Math.floor((point.month - 1) / 3) + 1;
+        const quarterKey = `${point.year}-Q${quarter}`;
+        
+        if (!quarterMap.has(quarterKey)) {
+          quarterMap.set(quarterKey, {
+            values: [],
+            dates: [],
+            shortDates: [],
+            months: [],
+            years: [],
+          });
+        }
+        
+        const quarterData = quarterMap.get(quarterKey)!;
+        quarterData.values.push(point.value);
+        quarterData.dates.push(point.date);
+        quarterData.shortDates.push(point.shortDate);
+        quarterData.months.push(point.month);
+        quarterData.years.push(point.year);
+      });
+
+      aggregatedDataPoints = Array.from(quarterMap.entries()).map(([quarterKey, data]) => {
+        const [year, quarter] = quarterKey.split("-Q");
+        const yearNum = parseInt(year);
+        const quarterNum = parseInt(quarter);
+        // Sum values for quarterly aggregation
+        const sumValue = data.values.reduce((sum, val) => sum + val, 0);
+        const firstMonth = (quarterNum - 1) * 3 + 1;
+        
+        // For quarterly, show full year (e.g., "Q4 2021")
+        const quarterLabel = `Q${quarterNum} ${yearNum}`;
+
+        return {
+          date: `${yearNum}-${firstMonth.toString().padStart(2, "0")}-01`,
+          value: sumValue,
+          month: firstMonth,
+          year: yearNum,
+          shortDate: quarterLabel,
+          isYearly: false,
+        };
+      }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+    } else if (frequency === "year") {
+      // Group by year
+      const yearMap = new Map<number, { values: number[]; dates: string[]; shortDates: string[]; months: number[] }>();
+      
+      dataPoints.forEach((point) => {
+        if (!point) return;
+        if (!yearMap.has(point.year)) {
+          yearMap.set(point.year, {
+            values: [],
+            dates: [],
+            shortDates: [],
+            months: [],
+          });
+        }
+        
+        const yearData = yearMap.get(point.year)!;
+        yearData.values.push(point.value);
+        yearData.dates.push(point.date);
+        yearData.shortDates.push(point.shortDate);
+        yearData.months.push(point.month);
+      });
+
+      aggregatedDataPoints = Array.from(yearMap.entries()).map(([year, data]) => {
+        // Sum values for yearly aggregation
+        const sumValue = data.values.reduce((sum, val) => sum + val, 0);
+        // For yearly, show full year (e.g., "2021")
+        const yearDisplay = year.toString();
+
+        return {
+          date: `${year}-01-01`,
+          value: sumValue,
+          month: 1,
+          year: year,
+          shortDate: yearDisplay,
+          isYearly: false,
+        };
+      }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    } else {
+      // For monthly, format shortDate with 2-digit year (e.g., "Jan 25")
+      aggregatedDataPoints = dataPoints.map((point) => {
+        if (!point) return null;
+        const yearShort = point.year.toString().slice(-2);
+        const shortMonthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return {
+          ...point,
+          shortDate: `${shortMonthNames[point.month - 1]} ${yearShort}`,
+        };
+      }).filter((point) => point !== null) as Array<{
+        date: string;
+        value: number;
+        month: number;
+        year: number;
+        shortDate: string;
+        isYearly?: boolean;
+      }>;
+    }
+
+    // Helper function to get metric label
+    const getMetricLabel = (id: string): string => {
+      // Comprehensive label map - this is the source of truth for correct labels
+      const labelMap: Record<string, string> = {
+        revenue: "Revenue",
+        grossProfit: "Gross Profit",
+        netProfit: "Net Profit",
+        fixedCOGS: "Fixed COGS",
+        variableCOGS: "Variable COGS",
+        depreciation: "Depreciation",
+        costOfGoodsSold: "Cost of Goods Sold",
+        fixedExpenses: "Fixed Expenses",
+        totalRevenue: "Total Revenue",
+        grossProfitMargin: "Gross Profit Margin",
+        operatingProfitMargin: "Operating Profit Margin",
+        profitabilityRatio: "Profitability Ratio",
+        expenseToRevenueRatio: "Expense-to-Revenue Ratio",
+        netProfitAfterTaxMargin: "Net Profit After Tax Margin",
+        cashAndEquivalents: "Cash & Equivalents",
+        accountsReceivable: "Accounts Receivable",
+        inventory: "Inventory",
+        workInProgress: "Work In Progress",
+        otherCurrentAssets: "Other Current Assets",
+        totalCurrentAssets: "Total Current Assets",
+        athleticShoes: "ATHLETIC SHOES",
+        dressCasualShoes: "DRESS/CASUAL SHOES",
+        insertsOthers: "Inserts & Others",
+        generalWasRetail: "General was Retail",
+      };
+      
+      // Always use the labelMap as the source of truth to ensure correct labels
+      // This ensures "Variable COGS" and "Fixed COGS" show correctly, not "Net Profit"
+      if (labelMap[id]) {
+        return labelMap[id];
+      }
+      
+      // If not in labelMap, try metricsConfig (but only if it matches expected format)
+      const metricConfig = chartConfig?.metricsConfig?.[id] as any;
+      if (metricConfig?.label && metricConfig.label.trim() !== "") {
+        // Validate that the saved label is reasonable (not a duplicate of another metric)
+        // For now, we'll trust the labelMap over saved labels to ensure correctness
+        return metricConfig.label;
+      }
+      
+      // Fallback: format the ID
+      return id.charAt(0).toUpperCase() + id.slice(1).replace(/([A-Z])/g, " $1").trim();
+    };
 
     return {
       id: metricId,
-      label:
-        metricId === "revenue"
-          ? "Revenue"
-          : metricId === "grossProfit"
-            ? "Gross Profit"
-            : "Net Profit",
+      label: getMetricLabel(metricId),
       chartType:
         (chartConfig?.metricsConfig?.[metricId]?.chartType as
           | "line"
@@ -359,26 +629,24 @@ export default function RevenueChartSection({
           | "area") ||
         chartConfig?.chartType ||
         "line",
-      data: dataPoints as Array<{
-        date: string;
-        value: number;
-        month: number;
-        year: number;
-        shortDate: string;
-        isYearly?: boolean;
-      }>,
+      data: aggregatedDataPoints,
       color:
         chartConfig?.metricsConfig?.[metricId]?.color ||
         chartConfig?.chartColor ||
         getMetricColor(metricId),
       currencyCode: "USD",
     };
-  };
+  }, [chartConfig, financialData, appliedFrequency]);
 
-  // Generate all metric data points
-  const allMetricsData = selectedMetrics.map((metricId) =>
-    generateMetricData(metricId)
-  );
+  // Generate all metric data points - ensure it updates when frequency changes
+  // Use currentFrequency which is extracted at component level
+  const allMetricsData = React.useMemo(() => {
+    // Force recalculation by including frequency in the computation
+    // Pass frequency explicitly to generateMetricData to ensure it uses the latest value
+    return selectedMetrics.map((metricId) => {
+      return generateMetricData(metricId, appliedFrequency);
+    });
+  }, [selectedMetrics, appliedFrequency, financialData, generateMetricData]);
 
   // Calculate summary values for display
   // For standalone mode, aggregate across all periods; for block mode, use selected period
@@ -442,8 +710,9 @@ export default function RevenueChartSection({
         </div>
       ) : (
         <>
-          <div className="min-h-[300px] h-full flex flex-col">
+          <div className="min-h-[300px] h-full w-full flex flex-col" style={{ overflow: 'visible', padding: '10px', minWidth: '0' }}>
             <ChartComponent
+              key={`chart-freq-${appliedFrequency}-metrics-${allMetricsData.length}-data-${allMetricsData[0]?.data?.length || 0}-first-${allMetricsData[0]?.data?.[0]?.shortDate || 'none'}-last-${allMetricsData[0]?.data?.[allMetricsData[0]?.data?.length - 1]?.shortDate || 'none'}`}
               canEdit={canEdit}
               loggedIn={loggedIn || true}
               metrics={allMetricsData}

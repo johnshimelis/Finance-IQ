@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { usePathname } from "next/navigation";
 import { RevenueChartBlock } from "../../types/blocks";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Trash2,
   GripVertical,
@@ -10,6 +12,12 @@ import {
   TrendingUp,
   BarChart3,
   AreaChart,
+  LineChart,
+  MoreVertical,
+  HelpCircle,
+  Check,
+  ChevronRight,
+  ChevronDown,
 } from "lucide-react";
 import RevenueChartSection from "../sections/RevenueChartSection";
 import { type SelectedPeriod } from "../../utils/financialDataService";
@@ -39,6 +47,7 @@ import {
 import { format } from "date-fns";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
 import { Permissions } from "../../types/permissions";
+import AddMetricsModal from "../AddMetricsModal";
 
 interface RevenueChartBlockComponentProps {
   permissions: Permissions | null;
@@ -85,6 +94,32 @@ const chartColors = [
   { value: "#ea580c", label: "Orange 600", color: "#ea580c" },
 ];
 
+const accentPalette = [
+  "#F15BB5",
+  "#9B5DE5",
+  "#845EF7",
+  "#3A86FF",
+  "#00A5E0",
+  "#00BB72",
+  "#FFBE0B",
+  "#FF8500",
+  "#E07A5F",
+  "#ADB5BD",
+];
+
+const verdantPalette = [
+  "#7EAB51",
+  "#6C9E45",
+  "#5C903A",
+  "#4B8230",
+  "#3B7426",
+  "#94C35E",
+  "#A5CF79",
+  "#B8D995",
+  "#CBE3B2",
+  "#DEEDD0",
+];
+
 // Chart type options with icons
 const chartTypeOptions = [
   { value: "line", label: "Line", icon: TrendingUp },
@@ -111,41 +146,50 @@ export default function RevenueChartBlockComponent({
   onEditSidebarChange,
   loggedIn = true,
 }: RevenueChartBlockComponentProps) {
+  const pathname = usePathname();
+  const isNewReportPage = pathname === "/finance-report/new-report" || pathname?.startsWith("/finance-report/new-report");
+  
   const canEdit = permissions?.canEdit;
   const [localEditSidebarOpen, setLocalEditSidebarOpen] = useState(false);
+  const [showAddMetricsModal, setShowAddMetricsModal] = useState(false);
+  const [selectedMetricIds, setSelectedMetricIds] = useState<string[]>(["revenue"]);
+  const colorPickerRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   // Get financial data context at the top level
   const { financialData: contextFinancialData } = useFinanceData();
 
   // Initialize with default values - all 3 metrics enabled with different yellowish colors and line charts
-  const getDefaultMetrics = () => [
-    {
-      id: "revenue",
-      label: "Revenue + Rolling average",
-      enabled: block.chartConfig?.metricsToShow?.includes("revenue") !== false,
-      chartType: (block.chartConfig?.metricsConfig?.revenue?.chartType ||
-        "line") as "line" | "bar" | "area",
-      color: block.chartConfig?.metricsConfig?.revenue?.color || "#eab308",
-    },
-    {
-      id: "grossProfit",
-      label: "Target Projection",
-      enabled:
-        block.chartConfig?.metricsToShow?.includes("grossProfit") !== false,
-      chartType: (block.chartConfig?.metricsConfig?.grossProfit?.chartType ||
-        "line") as "line" | "bar" | "area",
-      color: block.chartConfig?.metricsConfig?.grossProfit?.color || "#f59e0b",
-    },
-    {
-      id: "netProfit",
-      label: "Last Year",
-      enabled:
-        block.chartConfig?.metricsToShow?.includes("netProfit") !== false,
-      chartType: (block.chartConfig?.metricsConfig?.netProfit?.chartType ||
-        "line") as "line" | "bar" | "area",
-      color: block.chartConfig?.metricsConfig?.netProfit?.color || "#d97706",
-    },
-  ];
+  const getDefaultMetrics = () => {
+    const metricsToShow = block.chartConfig?.metricsToShow || (isNewReportPage ? ["revenue"] : ["revenue", "grossProfit", "netProfit"]);
+    return [
+      {
+        id: "revenue",
+        label: isNewReportPage ? "Revenue" : "Revenue + Rolling average",
+        enabled: metricsToShow.includes("revenue"),
+        chartType: (block.chartConfig?.metricsConfig?.revenue?.chartType ||
+          "line") as "line" | "bar" | "area",
+        color:
+          block.chartConfig?.metricsConfig?.revenue?.color ||
+          (isNewReportPage ? "#7EAB51" : "#3b82f6"),
+      },
+      {
+        id: "grossProfit",
+        label: "Gross Profit",
+        enabled: metricsToShow.includes("grossProfit"),
+        chartType: (block.chartConfig?.metricsConfig?.grossProfit?.chartType ||
+          "line") as "line" | "bar" | "area",
+        color: block.chartConfig?.metricsConfig?.grossProfit?.color || "#10b981",
+      },
+      {
+        id: "netProfit",
+        label: "Net Profit",
+        enabled: metricsToShow.includes("netProfit"),
+        chartType: (block.chartConfig?.metricsConfig?.netProfit?.chartType ||
+          "line") as "line" | "bar" | "area",
+        color: block.chartConfig?.metricsConfig?.netProfit?.color || "#16a34a",
+      },
+    ];
+  };
 
   const [previewData, setPreviewData] = useState(() => {
     // Get chronologically sorted months for proper date range
@@ -190,11 +234,16 @@ export default function RevenueChartBlockComponent({
     const availableMonths = getChronologicalMonths();
 
     return {
-      title: block.title || "Cumulative Revenue",
+      title: block.title || (isNewReportPage ? "Revenue this financial year" : "Cumulative Revenue"),
       description: block.description || "Revenue growth trends over time",
       showLegend: block.chartConfig?.showLegend !== false,
       showGrid: block.chartConfig?.showGrid !== false,
       showSummary: block.chartConfig?.showSummary !== false,
+      highlightCurrentPeriod: block.chartConfig?.highlightCurrentPeriod ?? true,
+      trimPeriodsWithoutResults: block.chartConfig?.trimPeriodsWithoutResults ?? false,
+      stackResults: block.chartConfig?.stackResults ?? false,
+      alwaysShowZero: block.chartConfig?.alwaysShowZero ?? false,
+      showDataLabels: block.chartConfig?.showDataLabels ?? false,
       dateRange: {
         startMonth:
           block.chartConfig?.dateRange?.startMonth ||
@@ -205,7 +254,9 @@ export default function RevenueChartBlockComponent({
             ? availableMonths[availableMonths.length - 1]
             : ""),
       },
-      frequency: "month",
+      dateRangeType: block.chartConfig?.dateRangeType || "currentFinancialYear",
+      financialYear: block.chartConfig?.financialYear || new Date().getFullYear().toString(),
+      frequency: block.chartConfig?.frequency || "month",
       metrics: getDefaultMetrics(),
     };
   });
@@ -263,11 +314,16 @@ export default function RevenueChartBlockComponent({
     const availableMonths = getChronologicalMonths();
 
     setPreviewData({
-      title: block.title || "Cumulative Revenue",
+      title: block.title || (isNewReportPage ? "Revenue this financial year" : "Cumulative Revenue"),
       description: block.description || "Revenue growth trends over time",
       showLegend: block.chartConfig?.showLegend !== false,
       showGrid: block.chartConfig?.showGrid !== false,
       showSummary: block.chartConfig?.showSummary !== false,
+      highlightCurrentPeriod: block.chartConfig?.highlightCurrentPeriod ?? true,
+      trimPeriodsWithoutResults: block.chartConfig?.trimPeriodsWithoutResults ?? false,
+      stackResults: block.chartConfig?.stackResults ?? false,
+      alwaysShowZero: block.chartConfig?.alwaysShowZero ?? false,
+      showDataLabels: block.chartConfig?.showDataLabels ?? false,
       dateRange: {
         startMonth:
           block.chartConfig?.dateRange?.startMonth ||
@@ -278,22 +334,38 @@ export default function RevenueChartBlockComponent({
             ? availableMonths[availableMonths.length - 1]
             : ""),
       },
-      frequency: "month",
+      dateRangeType: block.chartConfig?.dateRangeType || "currentFinancialYear",
+      financialYear: block.chartConfig?.financialYear || new Date().getFullYear().toString(),
+      frequency: block.chartConfig?.frequency || "month",
       metrics: getDefaultMetrics(),
     });
-  }, [block, contextFinancialData, editSidebarOpen]);
+  }, [block, contextFinancialData, editSidebarOpen, isNewReportPage]);
+  
+  // Sync selectedMetricIds with block config when it changes
+  useEffect(() => {
+    if (block.chartConfig?.metricsToShow && block.chartConfig.metricsToShow.length > 0) {
+      setSelectedMetricIds(block.chartConfig.metricsToShow);
+    }
+  }, [block.chartConfig?.metricsToShow]);
 
   const handleSaveEdit = () => {
-    const enabledMetrics = previewData.metrics
-      .filter((m) => m.enabled)
-      .map((m) => m.id);
-    const metricsConfig = previewData.metrics.reduce((acc, metric) => {
-      acc[metric.id] = {
-        chartType: metric.chartType,
-        color: metric.color,
-      };
-      return acc;
-    }, {} as Record<string, { chartType: "line" | "bar" | "area"; color: string }>);
+    // For new-report page, use selectedMetricIds; otherwise use enabled metrics
+    const enabledMetrics = isNewReportPage
+      ? selectedMetricIds
+      : previewData.metrics
+          .filter((m) => m.enabled)
+          .map((m) => m.id);
+    
+    // Build metricsConfig from previewData metrics that are enabled/selected
+    const metricsConfig = previewData.metrics
+      .filter((m) => enabledMetrics.includes(m.id))
+      .reduce((acc, metric) => {
+        acc[metric.id] = {
+          chartType: metric.chartType,
+          color: metric.color,
+        };
+        return acc;
+      }, {} as Record<string, { chartType: "line" | "bar" | "area"; color: string }>);
 
     const updatedBlock: RevenueChartBlock = {
       ...block,
@@ -305,8 +377,16 @@ export default function RevenueChartBlockComponent({
         showLegend: previewData.showLegend,
         showGrid: previewData.showGrid,
         showSummary: previewData.showSummary,
+        highlightCurrentPeriod: previewData.highlightCurrentPeriod,
+        trimPeriodsWithoutResults: previewData.trimPeriodsWithoutResults,
+        stackResults: previewData.stackResults,
+        alwaysShowZero: previewData.alwaysShowZero,
+        showDataLabels: previewData.showDataLabels,
         metricsToShow: enabledMetrics,
         dateRange: previewData.dateRange,
+        dateRangeType: previewData.dateRangeType,
+        financialYear: previewData.financialYear,
+        frequency: previewData.frequency,
         metricsConfig: metricsConfig,
       },
     };
@@ -316,17 +396,48 @@ export default function RevenueChartBlockComponent({
 
   const handleCancelEdit = () => {
     // Reset preview data to current block values
+    const getChronologicalMonths = () => {
+      if (!contextFinancialData) return [];
+      return Object.keys(contextFinancialData)
+        .filter((key) => {
+          const parts = key.split("-");
+          return parts.length === 2 && parts[1] && !isNaN(parseInt(parts[1]));
+        })
+        .map((key) => {
+          const [monthName, year] = key.split("-");
+          const monthNames = [
+            "january", "february", "march", "april", "may", "june",
+            "july", "august", "september", "october", "november", "december",
+          ];
+          const monthIndex = monthNames.indexOf(monthName.toLowerCase());
+          if (monthIndex === -1 || !year || isNaN(parseInt(year))) return null;
+          const date = new Date(parseInt(year), monthIndex);
+          return { key, date };
+        })
+        .filter((item) => item !== null)
+        .sort((a, b) => a!.date.getTime() - b!.date.getTime())
+        .map((item) => item!.key);
+    };
+    const availableMonths = getChronologicalMonths();
+    
     setPreviewData({
-      title: block.title || "Cumulative Revenue",
+      title: block.title || (isNewReportPage ? "Revenue this financial year" : "Cumulative Revenue"),
       description: block.description || "Revenue growth trends over time",
       showLegend: block.chartConfig?.showLegend !== false,
       showGrid: block.chartConfig?.showGrid !== false,
       showSummary: block.chartConfig?.showSummary !== false,
+      highlightCurrentPeriod: block.chartConfig?.highlightCurrentPeriod ?? true,
+      trimPeriodsWithoutResults: block.chartConfig?.trimPeriodsWithoutResults ?? false,
+      stackResults: block.chartConfig?.stackResults ?? false,
+      alwaysShowZero: block.chartConfig?.alwaysShowZero ?? false,
+      showDataLabels: block.chartConfig?.showDataLabels ?? false,
       dateRange: {
-        startMonth: block.chartConfig?.dateRange?.startMonth || "",
-        endMonth: block.chartConfig?.dateRange?.endMonth || "",
+        startMonth: block.chartConfig?.dateRange?.startMonth || (availableMonths.length > 0 ? availableMonths[0] : ""),
+        endMonth: block.chartConfig?.dateRange?.endMonth || (availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : ""),
       },
-      frequency: "month",
+      dateRangeType: block.chartConfig?.dateRangeType || "currentFinancialYear",
+      financialYear: block.chartConfig?.financialYear || new Date().getFullYear().toString(),
+      frequency: block.chartConfig?.frequency || "month",
       metrics: getDefaultMetrics(),
     });
     setEditSidebarOpen(false);
@@ -346,6 +457,12 @@ export default function RevenueChartBlockComponent({
         metric.id === metricId ? { ...metric, ...updates } : metric
       ),
     }));
+  };
+
+  const handleHexInputChange = (metricId: string, rawValue: string) => {
+    const sanitized = rawValue.replace(/[^0-9a-f]/gi, "").slice(0, 6);
+    if (!sanitized) return;
+    updateMetric(metricId, { color: `#${sanitized.toUpperCase()}` });
   };
 
   // Get available months from financial data
@@ -402,6 +519,349 @@ export default function RevenueChartBlockComponent({
   const renderSidebar = () => {
     if (!editSidebarOpen) return null;
 
+    // New design for new-report page
+    if (isNewReportPage) {
+      return createPortal(
+        <>
+          {/* Backdrop overlay */}
+          <div
+            className="fixed inset-0 bg-black/50 z-40"
+            onClick={handleCancelEdit}
+          />
+
+          {/* Modal/Drawer */}
+          <div
+            className="fixed top-0 right-0 h-full w-[420px] bg-white dark:bg-gray-800 shadow-2xl z-50 flex flex-col"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                Edit component
+              </h2>
+              <button
+                type="button"
+                onClick={handleCancelEdit}
+                className="w-8 h-8 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center justify-center transition-colors"
+                aria-label="Close"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto px-6 py-4">
+              <div className="space-y-6">
+                {/* Chart title */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-900 dark:text-white">
+                    Chart title
+                  </Label>
+                  <Input
+                    value={previewData.title}
+                    onChange={(e) => updatePreviewData("title", e.target.value)}
+                    placeholder="Revenue this financial year"
+                    className="h-10 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+                  />
+                </div>
+
+                {/* Series */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-sm font-medium text-gray-900 dark:text-white">
+                      Series
+                    </Label>
+                    <span className="text-xs text-gray-600 dark:text-gray-400">
+                      {selectedMetricIds.length} of 6 selected
+                    </span>
+                  </div>
+
+                  {/* Series items - show selected metrics */}
+                  {selectedMetricIds.map((metricId) => {
+                    const metric = previewData.metrics.find((m) => m.id === metricId) || {
+                      id: metricId,
+                      label: metricId === "revenue" ? "Revenue" : metricId.charAt(0).toUpperCase() + metricId.slice(1),
+                      color: "#7EAB51",
+                      chartType: "line" as const,
+                    };
+                    return (
+                      <div
+                        key={metricId}
+                        className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800"
+                      >
+                        <div className="flex items-center gap-3 flex-1">
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <button
+                                type="button"
+                                className="w-4 h-4 rounded border border-gray-200 dark:border-gray-600 flex items-center justify-center"
+                                style={{
+                                  backgroundColor: metric.color || "#7EAB51",
+                                }}
+                                aria-label="Choose series color"
+                              />
+                            </PopoverTrigger>
+                            <PopoverContent className="w-64 p-4 space-y-4" align="start">
+                              <div className="grid grid-cols-5 gap-2">
+                                {accentPalette.map((color) => (
+                                  <button
+                                    type="button"
+                                    key={color}
+                                    onClick={() => updateMetric(metric.id, { color })}
+                                    className={cn(
+                                      "h-7 w-7 rounded-md border transition-transform hover:scale-105",
+                                      metric.color === color
+                                        ? "border-gray-900 ring-2 ring-green-500"
+                                        : "border-gray-200"
+                                    )}
+                                    style={{ backgroundColor: color }}
+                                  />
+                                ))}
+                              </div>
+                              <div className="grid grid-cols-5 gap-2">
+                                {verdantPalette.map((color) => (
+                                  <button
+                                    type="button"
+                                    key={color}
+                                    onClick={() => updateMetric(metric.id, { color })}
+                                    className={cn(
+                                      "h-7 w-7 rounded-md border transition-transform hover:scale-105",
+                                      metric.color === color
+                                        ? "border-gray-900 ring-2 ring-green-500"
+                                        : "border-gray-200"
+                                    )}
+                                    style={{ backgroundColor: color }}
+                                  />
+                                ))}
+                              </div>
+                              <div className="space-y-2">
+                                <Label className="text-xs font-semibold text-gray-500 uppercase">
+                                  Hex
+                                </Label>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-sm text-gray-500">#</span>
+                                  <Input
+                                    value={(metric.color || "#7EAB51").replace("#", "").toUpperCase()}
+                                    onChange={(e) => handleHexInputChange(metric.id, e.target.value)}
+                                    className="h-10 bg-white border-gray-300"
+                                  />
+                                </div>
+                              </div>
+                              <div className="flex items-center justify-between">
+                                <button
+                                  type="button"
+                                  className="text-sm text-green-600 hover:text-green-700 underline-offset-2"
+                                  onClick={() => colorPickerRefs.current[metric.id]?.click()}
+                                >
+                                  More colors
+                                </button>
+                                <input
+                                  type="color"
+                                  ref={(node) => {
+                                    colorPickerRefs.current[metric.id] = node;
+                                  }}
+                                  className="hidden"
+                                  value={metric.color || "#7EAB51"}
+                                  onChange={(e) => updateMetric(metric.id, { color: e.target.value })}
+                                />
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                          <LineChart className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                          <span className="text-sm font-medium text-gray-900 dark:text-white">
+                            {metric.label}
+                          </span>
+                        </div>
+                        <MoreVertical className="h-4 w-4 text-gray-400" />
+                      </div>
+                    );
+                  })}
+
+                  {/* Add or remove variables link */}
+                  <button
+                    type="button"
+                    onClick={() => setShowAddMetricsModal(true)}
+                    className="text-sm font-medium text-green-600 dark:text-green-500 underline underline-offset-2 border border-dashed border-green-300 dark:border-green-700 rounded-md px-3 py-2 w-full text-left hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
+                  >
+                    Add or remove variables
+                  </button>
+                </div>
+
+                {/* Frequency of results */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-900 dark:text-white">
+                    Frequency of results
+                  </Label>
+                  <Select
+                    value={previewData.frequency}
+                    onValueChange={(value) => updatePreviewData("frequency", value)}
+                  >
+                    <SelectTrigger className="h-10 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600">
+                      <SelectValue>
+                        {previewData.frequency === "month" ? "Month" : 
+                         previewData.frequency === "quarter" ? "Quarter" : 
+                         previewData.frequency === "year" ? "Year" : "Month"}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="month">Month</SelectItem>
+                      <SelectItem value="quarter">Quarter</SelectItem>
+                      <SelectItem value="year">Year</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Date range */}
+                <div className="space-y-2">
+                  <div className="flex items-center gap-1">
+                    <Label className="text-sm font-medium text-gray-900 dark:text-white">
+                      Date range
+                    </Label>
+                    <HelpCircle className="h-4 w-4 text-gray-400" />
+                  </div>
+                  <Select
+                    value={previewData.dateRangeType || "currentFinancialYear"}
+                    onValueChange={(value) => updatePreviewData("dateRangeType", value)}
+                  >
+                    <SelectTrigger className="h-10 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600">
+                      <SelectValue>
+                        {previewData.dateRangeType === "currentFinancialYear"
+                          ? `Current financial year • ${previewData.financialYear}`
+                          : previewData.dateRangeType === "calendarYear"
+                          ? `Calendar Year • ${previewData.financialYear}`
+                          : previewData.dateRangeType === "allTime"
+                          ? "All time"
+                          : "Custom"}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="currentFinancialYear">
+                        <div className="flex items-center justify-between w-full">
+                          <span>Financial Year</span>
+                          <ChevronRight className="h-4 w-4" />
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="calendarYear">
+                        <div className="flex items-center justify-between w-full">
+                          <span>Calendar Year</span>
+                          <ChevronRight className="h-4 w-4" />
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="allTime">All time</SelectItem>
+                      <SelectItem value="custom">Custom</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Options */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-900 dark:text-white">
+                    Options
+                  </Label>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={previewData.highlightCurrentPeriod ?? true}
+                        onChange={(e) => updatePreviewData("highlightCurrentPeriod", e.target.checked)}
+                        className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                      />
+                      <Label className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+                        Highlight the current period
+                      </Label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={previewData.trimPeriodsWithoutResults ?? false}
+                        onChange={(e) => updatePreviewData("trimPeriodsWithoutResults", e.target.checked)}
+                        className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                      />
+                      <Label className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+                        Trim periods without results
+                      </Label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={previewData.stackResults ?? false}
+                        onChange={(e) => updatePreviewData("stackResults", e.target.checked)}
+                        className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                      />
+                      <Label className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+                        Stack results
+                      </Label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={previewData.alwaysShowZero ?? false}
+                        onChange={(e) => updatePreviewData("alwaysShowZero", e.target.checked)}
+                        className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                      />
+                      <Label className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+                        Always show zero on the vertical axes
+                      </Label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="border-t border-gray-200 dark:border-gray-700 px-6 py-4 flex gap-3">
+              <Button
+                onClick={handleSaveEdit}
+                className="flex-1 h-10 bg-green-600 hover:bg-green-700 text-white font-medium"
+              >
+                Save changes
+              </Button>
+              <Button
+                variant="outline"
+                onClick={handleCancelEdit}
+                className="flex-1 h-10 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+
+          {/* Add Metrics Modal */}
+          <AddMetricsModal
+            isOpen={showAddMetricsModal}
+            onClose={() => setShowAddMetricsModal(false)}
+            selectedMetrics={selectedMetricIds}
+            onMetricsChange={(newMetrics) => {
+              setSelectedMetricIds(newMetrics);
+              // Update previewData metrics to match selected metrics
+              const updatedMetrics = previewData.metrics.map((m) => ({
+                ...m,
+                enabled: newMetrics.includes(m.id),
+              }));
+              // Add new metrics that aren't in previewData yet
+              newMetrics.forEach((metricId) => {
+                if (!previewData.metrics.find((m) => m.id === metricId)) {
+                  updatedMetrics.push({
+                    id: metricId,
+                    label: metricId === "revenue" ? "Revenue" : metricId.charAt(0).toUpperCase() + metricId.slice(1),
+                    enabled: true,
+                    chartType: "line" as const,
+                    color: "#7EAB51",
+                  });
+                }
+              });
+              setPreviewData((prev) => ({
+                ...prev,
+                metrics: updatedMetrics,
+              }));
+            }}
+          />
+        </>,
+        document.body
+      );
+    }
+
+    // Original design for other pages
     return createPortal(
       <>
         {/* Backdrop overlay */}
@@ -968,6 +1428,15 @@ export default function RevenueChartBlockComponent({
             reportData={reportData}
             onContentChange={onContentChange}
             selectedPeriod={selectedPeriod}
+            frequencyOverride={
+              editSidebarOpen
+                ? (previewData.frequency as "month" | "quarter" | "year")
+                : ((block.chartConfig?.frequency as
+                    | "month"
+                    | "quarter"
+                    | "year"
+                    | undefined) ?? undefined)
+            }
             chartConfig={
               editSidebarOpen
                 ? getPreviewChartConfig()
@@ -983,6 +1452,7 @@ export default function RevenueChartBlockComponent({
                       "netProfit",
                     ],
                     dateRange: block.chartConfig?.dateRange,
+                    frequency: block.chartConfig?.frequency || "month",
                     metricsConfig: block.chartConfig?.metricsConfig, // Include saved individual metric configurations
                   }
             }

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -384,6 +385,9 @@ export default function ReportSidebar({
   onClose,
   selectedCategory,
 }: ReportSidebarProps) {
+  const pathname = usePathname();
+  const isNewReportPage = pathname === "/finance-report/new-report" || pathname?.startsWith("/finance-report/new-report");
+  
   const [expandedCategories, setExpandedCategories] = useState<string[]>(
     Object.keys(blockCategories)
   );
@@ -417,17 +421,49 @@ export default function ReportSidebar({
 
   // Filter categories and blocks based on search query and selected category
   const filteredCategories = useMemo(() => {
-    let categoriesToFilter: Record<string, any> = blockCategories;
+    let categoriesToFilter: Record<string, any> = { ...blockCategories };
+
+    // For new-report page, show Revenue Chart directly without category wrapper
+    if (isNewReportPage && categoriesToFilter.charts) {
+      const revenueChartBlock = categoriesToFilter.charts.blocks.find(
+        (block: any) => block.type === "revenueChart"
+      );
+      
+      if (revenueChartBlock) {
+        // Create a direct block entry without category
+        categoriesToFilter = {
+          ...categoriesToFilter,
+          revenueChart: {
+            label: "Revenue Chart",
+            icon: revenueChartBlock.icon,
+            color: "text-orange-600",
+            blocks: [revenueChartBlock],
+            isDirectBlock: true, // Flag to render without category wrapper
+          },
+        };
+        // Remove charts category for new-report page
+        delete categoriesToFilter.charts;
+      }
+    } else if (isNewReportPage === false && categoriesToFilter.charts) {
+      // For other pages, keep charts category as normal
+    }
 
     // First filter by selected category if specified
     if (
       selectedCategory &&
-      blockCategories[selectedCategory as keyof typeof blockCategories]
+      categoriesToFilter[selectedCategory as keyof typeof categoriesToFilter]
     ) {
       categoriesToFilter = {
         [selectedCategory]:
-          blockCategories[selectedCategory as keyof typeof blockCategories],
+          categoriesToFilter[selectedCategory as keyof typeof categoriesToFilter],
       };
+    } else if (selectedCategory === "charts" && isNewReportPage) {
+      // If charts category is selected on new-report page, show the revenueChart direct block
+      if (categoriesToFilter.revenueChart) {
+        categoriesToFilter = {
+          revenueChart: categoriesToFilter.revenueChart,
+        };
+      }
     }
 
     // Then filter by search query
@@ -466,7 +502,7 @@ export default function ReportSidebar({
     });
 
     return filtered;
-  }, [searchQuery, selectedCategory]);
+  }, [searchQuery, selectedCategory, isNewReportPage]);
 
   if (!isOpen) return null;
 
@@ -525,7 +561,40 @@ export default function ReportSidebar({
               ([categoryKey, category]) => {
                 const CategoryIcon = category.icon;
                 const isExpanded = expandedCategories.includes(categoryKey);
+                const isDirectBlock = category.isDirectBlock;
 
+                // For direct blocks (like Revenue Chart on new-report page), render without category wrapper
+                if (isDirectBlock) {
+                  return (
+                    <div key={categoryKey} className="space-y-1">
+                      {category.blocks.map((block: any) => {
+                        const BlockIcon = block.icon;
+                        return (
+                          <button
+                            key={block.type}
+                            onClick={() => {
+                              onClose();
+                              onAddBlock(block.type, block.metricType);
+                            }}
+                            className="w-full flex items-center justify-start p-3 hover:bg-muted dark:hover:bg-muted rounded-lg border border-border dark:border-border bg-card dark:bg-card text-left transition-colors"
+                          >
+                            <BlockIcon className="h-4 w-4 mr-3 text-muted-foreground" />
+                            <div className="flex-1 min-w-0">
+                              <div className="text-base font-semibold text-foreground">
+                                {block.label}
+                              </div>
+                              <div className="text-sm text-muted-foreground truncate leading-snug">
+                                {block.description}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  );
+                }
+
+                // Regular category rendering
                 return (
                   <div
                     key={categoryKey}
