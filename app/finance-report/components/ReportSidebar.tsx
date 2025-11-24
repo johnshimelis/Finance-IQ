@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,6 +35,10 @@ import {
   ClipboardList,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useDateContext } from "@/app/context/DateContext";
+import { useNetSuiteInstance } from "@/app/context/NetSuiteInstanceContext";
+import { createClient } from "@/utils/supabase/client";
+import { formatCurrency } from "@/lib/utils";
 
 interface ReportSidebarProps {
   onAddBlock: (blockType: string, metricTypeOrCategory?: string) => void;
@@ -228,13 +232,6 @@ const blockCategories = {
         icon: TrendingUp,
         description: "Revenue vs costs breakeven analysis",
       },
-      {
-        type: "revenueAnalysis",
-        label: "Revenue Analysis",
-        icon: TrendingUp,
-        description:
-          "Revenue analysis with KPIs, charts, and account breakdown",
-      },
     ],
   },
   "gl-accounts": {
@@ -242,18 +239,6 @@ const blockCategories = {
     icon: Folder,
     color: "text-amber-600",
     blocks: [
-      {
-        type: "topRevenueAccounts",
-        label: "Top Revenue Accounts",
-        icon: BarChart3,
-        description: "Ranked list of revenue accounts",
-      },
-      {
-        type: "topExpenseAccounts",
-        label: "Top Expense Accounts",
-        icon: Receipt,
-        description: "Ranked list of expense accounts",
-      },
       {
         type: "glAccountChart",
         label: "GL Account Chart",
@@ -331,18 +316,6 @@ const blockCategories = {
         icon: Table,
         description: "Efficiency metrics data table",
       },
-      {
-        type: "goalAchievement",
-        label: "Goal Achievement",
-        icon: Target,
-        description: "Profitability metrics goal tracking chart",
-      },
-      {
-        type: "kpiScorecard",
-        label: "KPI Scorecard",
-        icon: ClipboardList,
-        description: "Performance metrics scorecard table",
-      },
     ],
   },
 
@@ -395,6 +368,162 @@ export default function ReportSidebar({
     "individualMetric",
   ]);
   const [searchQuery, setSearchQuery] = useState("");
+
+  // FathomHQ Financial Tables State
+  const [financialData, setFinancialData] = useState<{ current: any[]; previous: any[] }>({ current: [], previous: [] });
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [monthlyDropdownOpen, setMonthlyDropdownOpen] = useState(false);
+  const [financialsDropdownOpen, setFinancialsDropdownOpen] = useState(false);
+  const [selectedMonthly, setSelectedMonthly] = useState("Monthly");
+  const [selectedFinancials, setSelectedFinancials] = useState("Financials");
+
+  const { selectedInstance } = useNetSuiteInstance();
+  const {
+    year,
+    month,
+    viewMode,
+  } = useDateContext();
+
+  // Get month abbreviation
+  const getMonthAbbr = (monthNum: string) => {
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return months[parseInt(monthNum) - 1] || "";
+  };
+
+  // Get previous month
+  const getPreviousMonth = (currentMonth: string, currentYear: string) => {
+    const monthNum = parseInt(currentMonth);
+    if (monthNum === 1) {
+      return { month: "12", year: String(parseInt(currentYear) - 1) };
+    }
+    return { month: String(monthNum - 1).padStart(2, "0"), year: currentYear };
+  };
+
+  // Fetch financial data for FathomHQ tables
+  const fetchFinancialData = useCallback(async () => {
+    if (!selectedInstance?.id) {
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const supabase = createClient();
+      const { data: sessionData } = await supabase.auth.getSession();
+
+      if (!sessionData.session) {
+        setError("Authentication required");
+        setIsLoading(false);
+        return;
+      }
+
+      const userId = sessionData.session.user.id;
+      const response = await fetch(
+        `/api/financial-data?userId=${userId}&instanceId=${selectedInstance.id}`
+      );
+      const userData = await response.json();
+
+      if (userData.success && userData.data?.financial_data) {
+        const monthNames = [
+          "january", "february", "march", "april", "may", "june",
+          "july", "august", "september", "october", "november", "december",
+        ];
+        
+        // Get current month data
+        const currentMonthKey = `${monthNames[parseInt(month) - 1]}-${year}`;
+        const currentMonthData = userData.data.financial_data[currentMonthKey] || [];
+        
+        // Get previous month data
+        const prevMonth = getPreviousMonth(month, year);
+        const prevMonthKey = `${monthNames[parseInt(prevMonth.month) - 1]}-${prevMonth.year}`;
+        const prevMonthData = userData.data.financial_data[prevMonthKey] || [];
+        
+        setFinancialData({
+          current: currentMonthData,
+          previous: prevMonthData,
+        });
+      } else {
+        setError("No financial data available");
+      }
+    } catch (err) {
+      console.error("Error fetching financial data:", err);
+      setError("Failed to load financial data");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [selectedInstance, month, year]);
+
+  // Fetch data when tables category is selected
+  useEffect(() => {
+    if (selectedCategory === "tables" && isOpen) {
+      fetchFinancialData();
+    }
+  }, [selectedCategory, isOpen, fetchFinancialData]);
+
+  // Process Income Statement data
+  const incomeStatementData = useMemo(() => {
+    const current = financialData.current || [];
+    const revenue = current
+      .filter((item: any) => item.statement === "Income Statement" && (item.account_type === "Income" || item.account_type === "Other Income"))
+      .reduce((sum: number, item: any) => sum + Math.abs(parseFloat(item.balance || 0)), 0);
+    
+    const cogs = current
+      .filter((item: any) => item.statement === "Income Statement" && (item.account_type === "COGS" || item.account_type === "Cost of Goods Sold"))
+      .reduce((sum: number, item: any) => sum + Math.abs(parseFloat(item.balance || 0)), 0);
+    
+    const expenses = current
+      .filter((item: any) => item.statement === "Income Statement" && (item.account_type === "Expense" || item.account_type === "Other Expense"))
+      .reduce((sum: number, item: any) => sum + Math.abs(parseFloat(item.balance || 0)), 0);
+
+    return { revenue, cogs, expenses };
+  }, [financialData]);
+
+  // Process Balance Sheet data
+  const balanceSheetData = useMemo(() => {
+    const current = financialData.current || [];
+    const previous = financialData.previous || [];
+    
+    const getBalance = (data: any[], accountType: string) => {
+      return data
+        .filter((item: any) => item.statement === "Balance Sheet" && item.account_type === accountType)
+        .reduce((sum: number, item: any) => sum + Math.abs(parseFloat(item.balance || 0)), 0);
+    };
+
+    const cashCurrent = getBalance(current, "Bank");
+    const cashPrevious = getBalance(previous, "Bank");
+    const arCurrent = getBalance(current, "Accounts Receivable");
+    const arPrevious = getBalance(previous, "Accounts Receivable");
+    const inventoryCurrent = getBalance(current, "Other Current Asset");
+    const inventoryPrevious = getBalance(previous, "Other Current Asset");
+
+    return {
+      cash: { current: cashCurrent, previous: cashPrevious },
+      ar: { current: arCurrent, previous: arPrevious },
+      inventory: { current: inventoryCurrent, previous: inventoryPrevious },
+    };
+  }, [financialData]);
+
+  const currentMonthLabel = `${getMonthAbbr(month)} ${year.slice(-2)}`;
+  const prevMonth = getPreviousMonth(month, year);
+  const previousMonthLabel = `${getMonthAbbr(prevMonth.month)} ${prevMonth.year.slice(-2)}`;
+
+  // Close dropdowns when clicking outside (for FathomHQ interface)
+  useEffect(() => {
+    if (selectedCategory === "tables") {
+      const handleClickOutside = (event: MouseEvent) => {
+        const target = event.target as HTMLElement;
+        if (!target.closest('.dropdown-container')) {
+          setMonthlyDropdownOpen(false);
+          setFinancialsDropdownOpen(false);
+        }
+      };
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [selectedCategory]);
 
   // Auto-expand selected category
   React.useEffect(() => {
@@ -506,10 +635,824 @@ export default function ReportSidebar({
 
   if (!isOpen) return null;
 
+  // Show FathomHQ interface when tables category is selected - POSITIONED NEXT TO MINI SIDEBAR
+  if (selectedCategory === "tables") {
   return (
-    <div className="w-full bg-card dark:bg-card h-full flex flex-col">
+      <>
+        {/* Backdrop */}
+        <div 
+          className="fixed inset-0 z-40 bg-black/50" 
+          style={{ top: '64px' }}
+          onClick={onClose} 
+        />
+        
+        {/* Modal positioned next to mini sidebar, below header */}
+        <div 
+          className="fixed left-16 bottom-0 z-50 w-[70vw] max-w-[900px] bg-white shadow-xl flex flex-col" 
+          style={{ top: '64px' }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Fixed Header - Not scrollable */}
+          <div className="flex-shrink-0 border-b border-gray-200 bg-white">
+            {/* Main Header */}
+            <div className="flex items-center justify-between px-6 py-4">
+              <h1 className="text-xl font-bold text-gray-900">
+                Tables & Financials
+              </h1>
+              <div className="flex items-center gap-2">
+                <button
+                  className="p-1.5 rounded hover:bg-gray-100 transition-colors"
+                  aria-label="Search"
+                >
+                  <Search className="h-4 w-4 text-gray-600" />
+                </button>
+                <button
+                  onClick={onClose}
+                  className="p-1.5 rounded hover:bg-gray-100 transition-colors"
+                  aria-label="Close"
+                >
+                  <X className="h-4 w-4 text-gray-600" />
+                </button>
+              </div>
+            </div>
+
+            {/* Sub-navigation - Fixed, not scrollable */}
+            <div className="px-6 pb-4 border-b border-gray-200">
+              <div className="flex items-center gap-2 text-sm text-gray-600">
+                <span>Showing</span>
+                
+                {/* Monthly Dropdown */}
+                <div className="relative dropdown-container">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setMonthlyDropdownOpen(!monthlyDropdownOpen);
+                      setFinancialsDropdownOpen(false);
+                    }}
+                    className="font-semibold text-gray-900 hover:text-gray-700 border-b-2 border-dashed border-gray-900 pb-0.5"
+                    style={{ borderBottomStyle: 'dashed' }}
+                  >
+                    {selectedMonthly}
+                  </button>
+                  {monthlyDropdownOpen && (
+                    <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-[100] min-w-[120px]">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedMonthly("Monthly");
+                          setMonthlyDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
+                          selectedMonthly === "Monthly" ? "bg-green-50 text-green-700" : "text-gray-900"
+                        }`}
+                      >
+                        Monthly
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedMonthly("Quarterly");
+                          setMonthlyDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
+                          selectedMonthly === "Quarterly" ? "bg-green-50 text-green-700" : "text-gray-900"
+                        }`}
+                      >
+                        Quarterly
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedMonthly("Yearly");
+                          setMonthlyDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
+                          selectedMonthly === "Yearly" ? "bg-green-50 text-green-700" : "text-gray-900"
+                        }`}
+                      >
+                        Yearly
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Financials Dropdown */}
+                <div className="relative dropdown-container">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFinancialsDropdownOpen(!financialsDropdownOpen);
+                      setMonthlyDropdownOpen(false);
+                    }}
+                    className="font-semibold text-gray-900 hover:text-gray-700 border-b-2 border-dashed border-gray-900 pb-0.5"
+                    style={{ borderBottomStyle: 'dashed' }}
+                  >
+                    {selectedFinancials}
+                  </button>
+                  {financialsDropdownOpen && (
+                    <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-[100] min-w-[180px]">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedFinancials("All");
+                          setFinancialsDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
+                          selectedFinancials === "All" ? "bg-green-50 text-green-700" : "text-gray-900"
+                        }`}
+                      >
+                        All
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedFinancials("Financials");
+                          setFinancialsDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
+                          selectedFinancials === "Financials" ? "bg-green-50 text-green-700" : "text-gray-900"
+                        }`}
+                      >
+                        Financials
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedFinancials("Financial Snippets");
+                          setFinancialsDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
+                          selectedFinancials === "Financial Snippets" ? "bg-green-50 text-green-700" : "text-gray-900"
+                        }`}
+                      >
+                        Financial Snippets
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedFinancials("Financial Trends");
+                          setFinancialsDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
+                          selectedFinancials === "Financial Trends" ? "bg-green-50 text-green-700" : "text-gray-900"
+                        }`}
+                      >
+                        Financial Trends
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedFinancials("Financials by Company");
+                          setFinancialsDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
+                          selectedFinancials === "Financials by Company" ? "bg-green-50 text-green-700" : "text-gray-900"
+                        }`}
+                      >
+                        Financials by Company
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedFinancials("KPIs");
+                          setFinancialsDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
+                          selectedFinancials === "KPIs" ? "bg-green-50 text-green-700" : "text-gray-900"
+                        }`}
+                      >
+                        KPIs
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedFinancials("KPI Trends");
+                          setFinancialsDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
+                          selectedFinancials === "KPI Trends" ? "bg-green-50 text-green-700" : "text-gray-900"
+                        }`}
+                      >
+                        KPI Trends
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedFinancials("KPIs by Company");
+                          setFinancialsDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
+                          selectedFinancials === "KPIs by Company" ? "bg-green-50 text-green-700" : "text-gray-900"
+                        }`}
+                      >
+                        KPIs by Company
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedFinancials("Forecasting");
+                          setFinancialsDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
+                          selectedFinancials === "Forecasting" ? "bg-green-50 text-green-700" : "text-gray-900"
+                        }`}
+                      >
+                        Forecasting
+                      </button>
+                    </div>
+                  )}
+                </div>
+                
+                <span>tables</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Scrollable Content Area - Only tables scroll */}
+          <div className="flex-1 overflow-y-auto bg-gray-50">
+            <div className="py-6 px-6">
+              {/* Loading State */}
+              {isLoading && (
+                <div className="flex justify-center items-center py-12">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                </div>
+              )}
+
+              {/* Error State */}
+              {error && !isLoading && (
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+                  <p className="font-medium">Error loading financial data</p>
+                  <p className="text-sm">{error}</p>
+                </div>
+              )}
+
+              {/* Financial Tables - ALL TABLES PRESERVED */}
+              {!isLoading && !error && (
+                <div className="space-y-6">
+                  {/* This month - Income Statement */}
+                  <div 
+                    className="bg-white rounded border border-gray-200 overflow-hidden cursor-pointer hover:shadow-md transition-all" 
+                    onClick={() => {
+                      onAddBlock("incomeStatement");
+                      onClose();
+                    }}
+                  >
+                    <div className="px-6 py-4 border-b border-gray-200 bg-white">
+                      <h3 className="text-sm font-semibold text-gray-900">This month</h3>
+                    </div>
+                    
+                    <div className="px-6 py-3 bg-gray-50 border-b border-gray-200">
+                      <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wide">
+                        Income Statement
+                      </h4>
+                    </div>
+
+                    <div className="w-full overflow-x-auto">
+                      <table className="w-full">
+                        <colgroup>
+                          <col style={{ width: '30%' }} />
+                          <col style={{ width: '70%' }} />
+                        </colgroup>
+                        <thead>
+                          <tr className="border-b border-gray-200 bg-gray-50">
+                            <th className="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              Account
+                            </th>
+                            <th className="px-8 py-4 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              {currentMonthLabel}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Revenue
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>
+                              {incomeStatementData.revenue === 0 ? "~" : formatCurrency(incomeStatementData.revenue)}
+                            </td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Cost of Goods Sold
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>
+                              {incomeStatementData.cogs === 0 ? "~" : formatCurrency(incomeStatementData.cogs)}
+                            </td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Expenses
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>
+                              {incomeStatementData.expenses === 0 ? "~" : formatCurrency(incomeStatementData.expenses)}
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* This month vs Last month - Balance Sheet */}
+                  <div 
+                    className="bg-white rounded border border-gray-200 overflow-hidden cursor-pointer hover:shadow-md transition-all" 
+                    onClick={() => {
+                      onAddBlock("balanceSheet");
+                      onClose();
+                    }}
+                  >
+                    <div className="px-6 py-4 border-b border-gray-200 bg-white">
+                      <h3 className="text-sm font-semibold text-gray-900">This month vs Last month</h3>
+                    </div>
+                    
+                    <div className="px-6 py-3 bg-gray-50 border-b border-gray-200">
+                      <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wide">
+                        Balance Sheet
+                      </h4>
+                    </div>
+
+                    <div className="w-full overflow-x-auto">
+                      <table className="w-full">
+                        <colgroup>
+                          <col style={{ width: '12%' }} />
+                          <col style={{ width: '22%' }} />
+                          <col style={{ width: '22%' }} />
+                          <col style={{ width: '22%' }} />
+                          <col style={{ width: '22%' }} />
+                        </colgroup>
+                        <thead>
+                          <tr className="border-b border-gray-200 bg-gray-50">
+                            <th className="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              Account
+                            </th>
+                            <th className="px-8 py-4 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              {currentMonthLabel}
+                            </th>
+                            <th className="px-8 py-4 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              {previousMonthLabel}
+                            </th>
+                            <th className="px-8 py-4 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              Variance ($)
+                            </th>
+                            <th className="px-8 py-4 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              Variance (%)
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Cash & Equivalents
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>
+                              {balanceSheetData.cash.current === 0 ? "~" : formatCurrency(balanceSheetData.cash.current)}
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">
+                              {balanceSheetData.cash.previous === 0 ? "~" : formatCurrency(balanceSheetData.cash.previous)}
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">
+                              {balanceSheetData.cash.current === 0 && balanceSheetData.cash.previous === 0 ? "~" : formatCurrency(balanceSheetData.cash.current - balanceSheetData.cash.previous)}
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">
+                              {(balanceSheetData.cash.current === 0 && balanceSheetData.cash.previous === 0) || balanceSheetData.cash.previous === 0 ? "~" : `${((balanceSheetData.cash.current - balanceSheetData.cash.previous) / balanceSheetData.cash.previous * 100).toFixed(1)}%`}
+                            </td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Accounts Receivable
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>
+                              {balanceSheetData.ar.current === 0 ? "~" : formatCurrency(balanceSheetData.ar.current)}
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">
+                              {balanceSheetData.ar.previous === 0 ? "~" : formatCurrency(balanceSheetData.ar.previous)}
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">
+                              {balanceSheetData.ar.current === 0 && balanceSheetData.ar.previous === 0 ? "~" : formatCurrency(balanceSheetData.ar.current - balanceSheetData.ar.previous)}
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">
+                              {(balanceSheetData.ar.current === 0 && balanceSheetData.ar.previous === 0) || balanceSheetData.ar.previous === 0 ? "~" : `${((balanceSheetData.ar.current - balanceSheetData.ar.previous) / balanceSheetData.ar.previous * 100).toFixed(1)}%`}
+                            </td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Inventory
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>
+                              {balanceSheetData.inventory.current === 0 ? "~" : formatCurrency(balanceSheetData.inventory.current)}
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">
+                              {balanceSheetData.inventory.previous === 0 ? "~" : formatCurrency(balanceSheetData.inventory.previous)}
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">
+                              {balanceSheetData.inventory.current === 0 && balanceSheetData.inventory.previous === 0 ? "~" : formatCurrency(balanceSheetData.inventory.current - balanceSheetData.inventory.previous)}
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">
+                              {(balanceSheetData.inventory.current === 0 && balanceSheetData.inventory.previous === 0) || balanceSheetData.inventory.previous === 0 ? "~" : `${((balanceSheetData.inventory.current - balanceSheetData.inventory.previous) / balanceSheetData.inventory.previous * 100).toFixed(1)}%`}
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* This month - Cash Flow Statement */}
+                  <div 
+                    className="bg-white rounded border border-gray-200 overflow-hidden cursor-pointer hover:shadow-md transition-all" 
+                    onClick={() => {
+                      onAddBlock("cashFlow");
+                      onClose();
+                    }}
+                  >
+                    <div className="px-6 py-4 border-b border-gray-200 bg-white">
+                      <h3 className="text-sm font-semibold text-gray-900">This month</h3>
+                    </div>
+                    
+                    <div className="px-6 py-3 bg-gray-50 border-b border-gray-200">
+                      <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wide">
+                        Cash Flow Statement
+                      </h4>
+                    </div>
+
+                    <div className="w-full overflow-x-auto">
+                      <table className="w-full">
+                        <colgroup>
+                          <col style={{ width: '20%' }} />
+                          <col style={{ width: '80%' }} />
+                        </colgroup>
+                        <thead>
+                          <tr className="border-b border-gray-200 bg-gray-50">
+                            <th className="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              Account
+                            </th>
+                            <th className="px-8 py-4 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              {currentMonthLabel}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Net Income
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>~</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Depreciation and Amortization
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>~</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Change in Accounts Payable
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>~</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* This month + Last 3 months - Income Statement */}
+                  <div 
+                    className="bg-white rounded border border-gray-200 overflow-hidden cursor-pointer hover:shadow-md transition-all" 
+                    onClick={() => {
+                      onAddBlock("incomeStatement");
+                      onClose();
+                    }}
+                  >
+                    <div className="px-6 py-4 border-b border-gray-200 bg-white">
+                      <h3 className="text-sm font-semibold text-gray-900">This month + Last 3 months</h3>
+                    </div>
+                    
+                    <div className="px-6 py-3 bg-gray-50 border-b border-gray-200">
+                      <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wide">
+                        Income Statement
+                      </h4>
+                    </div>
+
+                    <div className="w-full overflow-x-auto">
+                      <table className="w-full">
+                        <colgroup>
+                          <col style={{ width: '14%' }} />
+                          <col style={{ width: '21.5%' }} />
+                          <col style={{ width: '21.5%' }} />
+                          <col style={{ width: '21.5%' }} />
+                          <col style={{ width: '21.5%' }} />
+                        </colgroup>
+                        <thead>
+                          <tr className="border-b border-gray-200 bg-gray-50">
+                            <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              Account
+                            </th>
+                            <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              {currentMonthLabel}
+                            </th>
+                            <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              {(() => {
+                                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                                const match = currentMonthLabel.match(/(\w+)\s+(\d+)/);
+                                if (match) {
+                                  const monthName = match[1];
+                                  const year = parseInt(match[2]);
+                                  const monthIndex = months.findIndex(m => m === monthName);
+                                  if (monthIndex >= 1) {
+                                    return `${months[monthIndex - 1]} ${year}`;
+                                  } else {
+                                    return `${months[11]} ${year - 1}`;
+                                  }
+                                }
+                                return currentMonthLabel;
+                              })()}
+                            </th>
+                            <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              {(() => {
+                                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                                const match = currentMonthLabel.match(/(\w+)\s+(\d+)/);
+                                if (match) {
+                                  const monthName = match[1];
+                                  const year = parseInt(match[2]);
+                                  const monthIndex = months.findIndex(m => m === monthName);
+                                  if (monthIndex >= 2) {
+                                    return `${months[monthIndex - 2]} ${year}`;
+                                  } else {
+                                    return `${months[10 - monthIndex]} ${year - 1}`;
+                                  }
+                                }
+                                return currentMonthLabel;
+                              })()}
+                            </th>
+                            <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              {(() => {
+                                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                                const match = currentMonthLabel.match(/(\w+)\s+(\d+)/);
+                                if (match) {
+                                  const monthName = match[1];
+                                  const year = parseInt(match[2]);
+                                  const monthIndex = months.findIndex(m => m === monthName);
+                                  if (monthIndex >= 3) {
+                                    return `${months[monthIndex - 3]} ${year}`;
+                                  } else {
+                                    return `${months[9 - monthIndex]} ${year - 1}`;
+                                  }
+                                }
+                                return currentMonthLabel;
+                              })()}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Revenue
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Cost of Goods Sold
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Expenses
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* This month + YTD - Income Statement */}
+                  <div 
+                    className="bg-white rounded border border-gray-200 overflow-hidden cursor-pointer hover:shadow-md transition-all" 
+                    onClick={() => {
+                      onAddBlock("incomeStatement");
+                      onClose();
+                    }}
+                  >
+                    <div className="px-6 py-4 border-b border-gray-200 bg-white">
+                      <h3 className="text-sm font-semibold text-gray-900">This month + YTD</h3>
+                    </div>
+                    
+                    <div className="px-6 py-3 bg-gray-50 border-b border-gray-200">
+                      <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wide">
+                        Income Statement
+                      </h4>
+                    </div>
+
+                    <div className="w-full overflow-x-auto">
+                      <table className="w-full">
+                        <colgroup>
+                          <col style={{ width: '14%' }} />
+                          <col style={{ width: '21.5%' }} />
+                          <col style={{ width: '21.5%' }} />
+                          <col style={{ width: '21.5%' }} />
+                          <col style={{ width: '21.5%' }} />
+                        </colgroup>
+                        <thead>
+                          <tr className="border-b border-gray-200 bg-gray-50">
+                            <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              Account
+                            </th>
+                            <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              {currentMonthLabel}
+                            </th>
+                            <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              Sep 24
+                            </th>
+                            <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              YTD
+                            </th>
+                            <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              YTD last year
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Revenue
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Cost of Goods Sold
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Expenses
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* This month vs budget - Income Statement */}
+                  <div 
+                    className="bg-white rounded border border-gray-200 overflow-hidden cursor-pointer hover:shadow-md transition-all" 
+                    onClick={() => {
+                      onAddBlock("incomeStatement");
+                      onClose();
+                    }}
+                  >
+                    <div className="px-6 py-4 border-b border-gray-200 bg-white">
+                      <h3 className="text-sm font-semibold text-gray-900">This month vs budget</h3>
+                    </div>
+                    
+                    <div className="px-6 py-3 bg-gray-50 border-b border-gray-200">
+                      <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wide">
+                        Income Statement
+                      </h4>
+                    </div>
+
+                    <div className="w-full overflow-x-auto">
+                      <table className="w-full">
+                        <colgroup>
+                          <col style={{ width: '14%' }} />
+                          <col style={{ width: '21.5%' }} />
+                          <col style={{ width: '21.5%' }} />
+                          <col style={{ width: '21.5%' }} />
+                          <col style={{ width: '21.5%' }} />
+                        </colgroup>
+                        <thead>
+                          <tr className="border-b border-gray-200 bg-gray-50">
+                            <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              Account
+                            </th>
+                            <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              {currentMonthLabel}
+                            </th>
+                            <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              Budget Variance ($)
+                            </th>
+                            <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              2025 (YTD)
+                            </th>
+                            <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              Budget Variance ($)
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Revenue
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Cost of Goods Sold
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Expenses
+                            </td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-medium" style={{ backgroundColor: '#e6f2ff' }}>~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                            <td className="px-8 py-4 whitespace-nowrap text-sm text-right text-gray-900">~</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Adjustments Section */}
+                  <div 
+                    className="bg-white rounded border border-gray-200 overflow-hidden cursor-pointer hover:shadow-md transition-all" 
+                  >
+                    <div className="px-6 py-4 border-b border-gray-200 bg-white">
+                      <h3 className="text-sm font-semibold text-gray-900">Adjustments</h3>
+                    </div>
+                    
+                    <div className="px-6 py-3 bg-gray-50 border-b border-gray-200">
+                      <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wide">
+                        Adjustment Name
+                      </h4>
+                    </div>
+
+                    <div className="w-full overflow-x-auto">
+                      <table className="w-full">
+                        <colgroup>
+                          <col style={{ width: '100%' }} />
+                        </colgroup>
+                        <thead>
+                          <tr className="border-b border-gray-200 bg-gray-50">
+                            <th className="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">
+                              Adjustment Name
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Account 1
+                            </td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Account 2
+                            </td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-8 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              Account 3
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // Normal sidebar for other categories
+  return (
+    <div className="w-full bg-white h-full flex flex-col">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-border dark:border-border bg-muted dark:bg-muted">
+      <div className="px-4 py-3 border-b border-border bg-muted">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-foreground">Components</h3>
           <Button
@@ -530,7 +1473,7 @@ export default function ReportSidebar({
             placeholder="Search..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 pr-4 h-8 text-sm border-border bg-background dark:bg-background focus:border-blue-500 focus:ring-blue-500"
+            className="pl-10 pr-4 h-8 text-sm border-border bg-white focus:border-blue-500 focus:ring-blue-500"
           />
           {searchQuery && (
             <Button
@@ -561,48 +1504,15 @@ export default function ReportSidebar({
               ([categoryKey, category]) => {
                 const CategoryIcon = category.icon;
                 const isExpanded = expandedCategories.includes(categoryKey);
-                const isDirectBlock = category.isDirectBlock;
 
-                // For direct blocks (like Revenue Chart on new-report page), render without category wrapper
-                if (isDirectBlock) {
-                  return (
-                    <div key={categoryKey} className="space-y-1">
-                      {category.blocks.map((block: any) => {
-                        const BlockIcon = block.icon;
-                        return (
-                          <button
-                            key={block.type}
-                            onClick={() => {
-                              onClose();
-                              onAddBlock(block.type, block.metricType);
-                            }}
-                            className="w-full flex items-center justify-start p-3 hover:bg-muted dark:hover:bg-muted rounded-lg border border-border dark:border-border bg-card dark:bg-card text-left transition-colors"
-                          >
-                            <BlockIcon className="h-4 w-4 mr-3 text-muted-foreground" />
-                            <div className="flex-1 min-w-0">
-                              <div className="text-base font-semibold text-foreground">
-                                {block.label}
-                              </div>
-                              <div className="text-sm text-muted-foreground truncate leading-snug">
-                                {block.description}
-                              </div>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  );
-                }
-
-                // Regular category rendering
                 return (
                   <div
                     key={categoryKey}
-                    className="border border-border dark:border-border rounded-lg overflow-hidden bg-card dark:bg-card"
+                    className="border border-gray-100 rounded-lg overflow-hidden bg-white"
                   >
                     <button
                       onClick={() => toggleCategory(categoryKey)}
-                      className="w-full p-3 flex items-center justify-between hover:bg-muted dark:hover:bg-muted text-left"
+                      className="w-full p-3 flex items-center justify-between hover:bg-muted transition-colors text-left"
                     >
                       <div className="flex items-center gap-3">
                         <CategoryIcon
@@ -644,7 +1554,6 @@ export default function ReportSidebar({
                                           ]);
                                         }
                                       } else {
-                                        onClose();
                                         // Pass metricType if it exists on the block
                                         onAddBlock(
                                           block.type,
@@ -652,7 +1561,7 @@ export default function ReportSidebar({
                                         );
                                       }
                                     }}
-                                    className="flex-1 flex items-center justify-start p-2 hover:bg-background dark:hover:bg-background rounded text-left"
+                                    className="flex-1 flex items-center justify-start p-2 hover:bg-white rounded text-left transition-colors"
                                   >
                                     <BlockIcon className="h-4 w-4 mr-3 text-muted-foreground" />
                                     <div className="flex-1 min-w-0">
@@ -690,7 +1599,7 @@ export default function ReportSidebar({
                                                   subOption.category
                                               )
                                             }
-                                            className="w-full flex items-center justify-between p-2 hover:bg-background dark:hover:bg-background rounded text-left group"
+                                            className="w-full flex items-center justify-between p-2 hover:bg-white rounded text-left transition-colors group"
                                           >
                                             <div className="flex items-center flex-1 min-w-0">
                                               <SubIcon className="h-4 w-4 mr-3 text-muted-foreground" />
@@ -719,8 +1628,8 @@ export default function ReportSidebar({
       </div>
 
       {/* Footer */}
-      <div className="p-3 border-t border-border dark:border-border bg-card dark:bg-card">
-        <div className="text-xs text-muted-foreground dark:text-muted-foreground text-center">
+      <div className="p-3 border-t border-gray-100 bg-white">
+        <div className="text-xs text-muted-foreground text-center">
           Click components to add them to your report
         </div>
       </div>

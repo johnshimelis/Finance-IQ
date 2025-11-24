@@ -17,6 +17,7 @@
   import MiniSidebar from "./components/MiniSidebar";
   import SaveReportDialog from "./components/SaveReportDialog";
   import DownloadingIndicator from "./components/DownloadingIndicator";
+  import TablesAndFinancialsModal from "./components/TablesAndFinancialsModal";
 
   // Sections - keeping only the title section
   import ReportTitleSection from "./components/sections/ReportTitleSection";
@@ -104,6 +105,7 @@
     // Sidebar expansion state
     const [isSidebarVisible, setIsSidebarVisible] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<string>("");
+    const [isTablesModalOpen, setIsTablesModalOpen] = useState(false);
 
     // Cursor position for block insertion
     const [lastClickPosition, setLastClickPosition] = useState<number>(-1);
@@ -587,6 +589,24 @@
     };
 
     const handleCategorySelect = (category: string) => {
+      console.log("[CategorySelect] Category clicked:", category, "Current state - sidebar:", isSidebarVisible, "modal:", isTablesModalOpen);
+      
+      // CRITICAL: ALWAYS open Tables & Financials modal when "tables" category is selected
+      if (category === "tables") {
+        console.log("[TablesModal] Opening FathomHQ modal - FORCING sidebar closed and modal open");
+        // CRITICAL: Close sidebar FIRST, then open modal immediately
+        setIsSidebarVisible(false);
+        setSelectedCategory(""); // Clear category to prevent sidebar from showing
+        setIsTablesModalOpen(true); // Open modal immediately
+        console.log("[TablesModal] Modal state set to true");
+        return;
+      }
+      
+      // For all other categories, close modal if open and show sidebar
+      if (isTablesModalOpen) {
+        setIsTablesModalOpen(false);
+      }
+      
       if (selectedCategory === category && isSidebarVisible) {
         // If clicking the same category and sidebar is open, close it
         setIsSidebarVisible(false);
@@ -1185,11 +1205,39 @@
             </div>
           )}
 
-          {/* Main Sidebar - Dynamic Position Overlay */}
-          {isSidebarVisible && (
+          {/* Tables & Financials Modal - FathomHQ-style interface */}
+          <TablesAndFinancialsModal
+            isOpen={isTablesModalOpen}
+            onClose={() => {
+              console.log("[TablesModal] Closing modal");
+              setIsTablesModalOpen(false);
+              setIsSidebarVisible(false);
+              setSelectedCategory("");
+            }}
+          />
+
+          {/* Main Sidebar - ONLY show if modal is NOT open */}
+          {isSidebarVisible && !isTablesModalOpen && (
             <div
-              className="fixed left-16 bottom-0 z-50 w-80 bg-white border-r border-border shadow-lg transition-all duration-200"
-              style={{ top: isScrolled ? "0px" : "calc(100px + 80px)" }}
+              className={cn(
+                "fixed z-50 bg-white border-r border-gray-200 shadow-lg transition-all duration-200",
+                selectedCategory === "tables" ? "" : "left-16 w-80"
+              )}
+              style={{ 
+                top: 0,
+                bottom: 0,
+                height: '100vh',
+                ...(selectedCategory === "tables" ? { 
+                  width: 'calc(100vw - 64px)',
+                  minWidth: '3000px',
+                  maxWidth: 'none',
+                  right: '0px',
+                  left: '64px',
+                  position: 'fixed',
+                  overflow: 'hidden',
+                  zIndex: 50
+                } : {})
+              }}
             >
               <ReportSidebar
                 onAddBlock={handleAddBlock}
@@ -1200,19 +1248,20 @@
             </div>
           )}
 
-          {/* Content Area */}
-          <div
-            className="flex-1 overflow-auto relative"
-            style={{ marginLeft: "64px" }}
-          >
-            {/* Main Content - Full Width */}
-            <div className="flex-1 bg-secondary relative">
-              {isSidebarVisible && (
-                <div
-                  className="absolute inset-0 bg-black bg-opacity-15 z-40"
-                  onClick={handleCloseSidebar}
-                />
-              )}
+          {/* Content Area - Hide when modal is open */}
+          {!isTablesModalOpen && (
+            <div
+              className="flex-1 overflow-auto relative"
+              style={{ marginLeft: "64px" }}
+            >
+              {/* Main Content - Full Width */}
+              <div className="flex-1 bg-secondary relative">
+                {isSidebarVisible && (
+                  <div
+                    className="absolute inset-0 bg-black bg-opacity-15 z-40"
+                    onClick={handleCloseSidebar}
+                  />
+                )}
 
               {/* Error State for Invalid Dates */}
               {dateError && (
@@ -1292,6 +1341,7 @@
               </div>
             </div>
           </div>
+          )}
 
           {/* Save Report Dialog */}
           <SaveReportDialog
