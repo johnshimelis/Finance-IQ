@@ -7,7 +7,7 @@ interface RichTextEditorProps {
   onChange: (value: string) => void
   className?: string
 }
-
+  
 const RichTextEditor: React.FC<RichTextEditorProps> = ({ value, onChange, className }) => {
   const editorRef = useRef<HTMLDivElement>(null)
 
