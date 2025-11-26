@@ -25,6 +25,7 @@ interface BalanceSheetSectionProps {
   loggedIn?: boolean;
   onDataUpdate?: (tableData: any[]) => void;
   savedTableData?: any[];
+  selectedColor?: string; // Background color for the date column
 }
 
 interface Row {
@@ -207,7 +208,21 @@ export default function BalanceSheetSection({
   selectedPeriod,
   onDataUpdate,
   savedTableData,
+  selectedColor,
 }: BalanceSheetSectionProps) {
+  // Create style object for amount column cells
+  const amountColumnStyle = React.useMemo(() => {
+    if (selectedColor) {
+      console.log("🎨 Dashboard BalanceSheetSection - Creating style with color:", selectedColor);
+      return {
+        backgroundColor: selectedColor,
+        color: '#000',
+        background: selectedColor,
+      };
+    }
+    return {};
+  }, [selectedColor]);
+  
   // Get financial data and column configuration from context
   const {
     financialData: contextFinancialData,
@@ -256,6 +271,58 @@ export default function BalanceSheetSection({
 
     return `${month}-${period.year}`;
   };
+
+  // Helper to format the date for display above Amount column (format: "Oct 25" or "Sep 25" - matching modal format)
+  const getFormattedDate = (period: SelectedPeriod): string => {
+    if (!period) return "";
+
+    const monthNames = [
+      "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+      "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
+    ];
+
+    const quarterNames: Record<number, string> = {
+      1: "Q1", 2: "Q2", 3: "Q3", 4: "Q4",
+    };
+
+    try {
+      // Get 2-digit year (matching modal format)
+      const year = period.year ? period.year.slice(-2) : "";
+
+      switch (period.viewMode) {
+        case "monthly":
+          const monthIndex = parseInt(period.month) - 1;
+          if (monthIndex >= 0 && monthIndex < monthNames.length) {
+            return `${monthNames[monthIndex]} ${year}`;
+          }
+          return year;
+        case "quarterly":
+          return `${quarterNames[period.activeQuarter]} ${year}`;
+        case "yearly":
+          return year;
+        default:
+          const defaultMonthIndex = parseInt(period.month) - 1;
+          if (defaultMonthIndex >= 0 && defaultMonthIndex < monthNames.length) {
+            return `${monthNames[defaultMonthIndex]} ${year}`;
+          }
+          return year;
+      }
+    } catch (error) {
+      console.error("Error formatting date:", error, period);
+      return period.year ? period.year.slice(-2) : "";
+    }
+  };
+  
+  // Format the date for display - always calculate it directly
+  const formattedDate = React.useMemo(() => {
+    if (!selectedPeriod) {
+      console.log("BalanceSheet: No selectedPeriod provided");
+      return "";
+    }
+    const date = getFormattedDate(selectedPeriod);
+    console.log("BalanceSheet: Formatted date:", date, "from period:", selectedPeriod);
+    return date;
+  }, [selectedPeriod]);
 
   // Get current period data from context based on selectedPeriod
   const getCurrentPeriodData = React.useMemo(() => {
@@ -476,7 +543,7 @@ export default function BalanceSheetSection({
     <div className="report-section h-full relative group">
       <div className="flex items-center gap-3 pb-4">
         <FinanceReportColumnConfigDropdown tableType="balanceSheet" />
-        <FeedbackButton feedbackType="general" iconOnly={true} />
+        <FeedbackButton feedbackType="component" iconOnly={true} />
       </div>
 
       <EditableCard
@@ -491,6 +558,7 @@ export default function BalanceSheetSection({
         onDescriptionChange={(value) =>
           onContentChange("balanceSheetDescription", value)
         }
+        headerDate={selectedPeriod ? (formattedDate || getFormattedDate(selectedPeriod) || '') : ''}
       >
         {!contextFinancialData &&
         (!savedTableData || savedTableData.length === 0) ? (
@@ -505,8 +573,34 @@ export default function BalanceSheetSection({
                   <th className="px-4 py-3 text-left font-semibold text-black dark:text-white text-xs uppercase tracking-wide">
                     Account
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-black dark:text-white text-xs uppercase tracking-wide">
-                    Amount
+                  <th 
+                    className="px-4 py-3 text-right font-semibold text-black dark:text-white text-xs uppercase tracking-wide"
+                            style={amountColumnStyle}
+                  >
+                    <div className="flex flex-col items-end justify-center">
+                      {selectedPeriod && (() => {
+                        const dateValue = formattedDate || getFormattedDate(selectedPeriod);
+                        console.log("BalanceSheetSection TABLE HEADER - selectedPeriod:", selectedPeriod, "formattedDate:", formattedDate, "getFormattedDate result:", getFormattedDate(selectedPeriod), "final dateValue:", dateValue);
+                        return (
+                          <div 
+                            className="text-xs font-semibold mb-1 leading-tight whitespace-nowrap text-slate-900 dark:text-white" 
+                            style={{ 
+                              minHeight: '16px', 
+                              height: '16px',
+                              display: 'block', 
+                              visibility: 'visible', 
+                              opacity: dateValue ? 1 : 0,
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              lineHeight: '16px'
+                            }}
+                          >
+                            {dateValue || 'NO DATE'}
+                          </div>
+                        );
+                      })()}
+                      <div className="leading-tight uppercase">Amount</div>
+                    </div>
                   </th>
                   {/* Dynamic dimension columns */}
                   {hasDimensionColumns(dimensionConfig) &&
@@ -673,7 +767,10 @@ export default function BalanceSheetSection({
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-2 text-right font-mono text-sm">
+                      <td 
+                        className="px-4 py-2 text-right font-mono text-sm"
+                            style={amountColumnStyle}
+                      >
                         <span
                           className={
                             r.isTotal || r.isNetTotal ? "font-semibold" : ""

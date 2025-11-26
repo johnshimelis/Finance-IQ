@@ -12,6 +12,7 @@ interface EditableCardProps {
   isInColumn?: boolean
   loggedIn?: boolean
   canEdit?: boolean
+  headerDate?: string
 }
 
 const EditableCard: React.FC<EditableCardProps> = ({
@@ -23,31 +24,41 @@ const EditableCard: React.FC<EditableCardProps> = ({
   children,
   className = "",
   isInColumn = false,
-  loggedIn = true
+  loggedIn = true,
+  headerDate
 }) => {
   return (
     <Card className={`relative ${className}`}>
       <CardHeader className="pb-4">
-        <CardTitle className="card-title text-3xl font-bold rounded px-2 transition-all duration-200">
-          <EditableContent
-            initialValue={title}
-            onSave={onTitleChange}
-            className={isInColumn ? "text-3xl font-bold" : "text-2xl font-bold"}
-            isTitle={true}
-            richText={true}
-            loggedIn={loggedIn}
-          />
-        </CardTitle>
-        {/* <hr  className='border-t-2 border-gray-500'/> */}
-        <div className="mt-2">
-          <EditableContent
-            initialValue={description}
-            onSave={onDescriptionChange}
-            className={isInColumn ? "text-sm text-muted-foreground" : "text-base text-muted-foreground"}
-            isTitle={true}
-            richText={true}
-            loggedIn={loggedIn}
-          />
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <CardTitle className="card-title text-3xl font-bold rounded px-2 transition-all duration-200">
+              <EditableContent
+                initialValue={title}
+                onSave={onTitleChange}
+                className={isInColumn ? "text-3xl font-bold" : "text-2xl font-bold"}
+                isTitle={true}
+                richText={true}
+                loggedIn={loggedIn}
+              />
+            </CardTitle>
+            {/* <hr  className='border-t-2 border-gray-500'/> */}
+            <div className="mt-2">
+              <EditableContent
+                initialValue={description}
+                onSave={onDescriptionChange}
+                className={isInColumn ? "text-sm text-muted-foreground" : "text-base text-muted-foreground"}
+                isTitle={true}
+                richText={true}
+                loggedIn={loggedIn}
+              />
+            </div>
+          </div>
+          {headerDate && (
+            <div className="text-sm font-semibold text-gray-700 dark:text-gray-300 ml-4 mt-1 whitespace-nowrap">
+              {headerDate}
+            </div>
+          )}
         </div>
       </CardHeader>
       <CardContent className="pt-0 p-0">

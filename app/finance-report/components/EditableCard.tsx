@@ -28,16 +28,18 @@ const EditableCard: React.FC<EditableCardProps> = ({
   return (
     <div className={`relative ${className?.includes('h-auto') ? '' : 'h-full flex flex-col'} ${className}`}>
       <CardHeader className={`pb-4 p-0 ${className?.includes('h-auto') ? '' : 'flex-shrink-0'}`}>
-        <CardTitle className="card-title text-3xl font-bold rounded transition-all duration-200">
-          <EditableContent
-            initialValue={title}
-            onSave={onTitleChange}
-            className={isInColumn ? "text-3xl font-bold" : "text-2xl font-bold"}
-            isTitle={true}
-            richText={true}
-            loggedIn={loggedIn}
-          />
-        </CardTitle>
+        {title && (
+          <CardTitle className="card-title text-3xl font-bold rounded transition-all duration-200">
+            <EditableContent
+              initialValue={title}
+              onSave={onTitleChange}
+              className={isInColumn ? "text-3xl font-bold" : "text-2xl font-bold"}
+              isTitle={true}
+              richText={true}
+              loggedIn={loggedIn}
+            />
+          </CardTitle>
+        )}
         {/* <hr  className='border-t-2 border-gray-500'/> */}
         <div className="mt-2">
           <EditableContent

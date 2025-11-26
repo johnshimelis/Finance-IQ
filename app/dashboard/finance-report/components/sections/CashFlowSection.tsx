@@ -80,7 +80,21 @@ export default function CashFlowSection({
   savedTableData,
   savedCashFlowData,
   permissions,
+  selectedColor,
 }: CashFlowSectionProps) {
+  // Create style object for amount column cells
+  const amountColumnStyle = React.useMemo(() => {
+    if (selectedColor) {
+      console.log("🎨 Dashboard CashFlowSection - Creating style with color:", selectedColor);
+      return {
+        backgroundColor: selectedColor,
+        color: '#000',
+        background: selectedColor,
+      };
+    }
+    return {};
+  }, [selectedColor]);
+  
   // Get financial data from context
   const { financialData: contextFinancialData } = useFinanceData();
 
@@ -989,7 +1003,14 @@ export default function CashFlowSection({
                 {transaction.account_name || "Unnamed Account"}
               </span>
             </td>
-            <td className="px-4 py-1.5 text-right font-mono text-xs">
+            <td 
+              className="px-4 py-1.5 text-right font-mono text-xs"
+              style={selectedColor ? { 
+                backgroundColor: selectedColor, 
+                color: '#000',
+                background: selectedColor
+              } : {}}
+            >
               {formatCurrency(parseFloat(transaction.balance || "0"))}
             </td>
           </tr>
@@ -1068,7 +1089,10 @@ export default function CashFlowSection({
                       />
                     </div>
                   </td>
-                  <td className="px-4 py-2 text-right font-mono text-sm">
+                  <td 
+                    className="px-4 py-2 text-right font-mono text-sm"
+                    style={amountColumnStyle}
+                  >
                     {!expandedSections.revenue &&
                       formatCurrency(dataToUse.revenue)}
                   </td>
@@ -1085,7 +1109,14 @@ export default function CashFlowSection({
                           Total Revenue
                         </span>
                       </td>
-                      <td className="px-4 py-1.5 text-right font-mono text-xs font-semibold">
+                      <td 
+                        className="px-4 py-1.5 text-right font-mono text-xs font-semibold"
+                        style={selectedColor ? { 
+                          backgroundColor: selectedColor, 
+                          color: '#000',
+                          background: selectedColor
+                        } : {}}
+                      >
                         {formatCurrency(dataToUse.revenue)}
                       </td>
                     </tr>
@@ -1116,7 +1147,10 @@ export default function CashFlowSection({
                       />
                     </div>
                   </td>
-                  <td className="px-4 py-2 text-right font-mono text-sm">
+                  <td 
+                    className="px-4 py-2 text-right font-mono text-sm"
+                    style={amountColumnStyle}
+                  >
                     {!expandedSections.cogs && formatCurrency(-dataToUse.cogs)}
                   </td>
                 </tr>
@@ -1132,7 +1166,14 @@ export default function CashFlowSection({
                           Total Cost of Goods Sold
                         </span>
                       </td>
-                      <td className="px-4 py-1.5 text-right font-mono text-xs font-semibold">
+                      <td 
+                        className="px-4 py-1.5 text-right font-mono text-xs font-semibold"
+                        style={selectedColor ? { 
+                          backgroundColor: selectedColor, 
+                          color: '#000',
+                          background: selectedColor
+                        } : {}}
+                      >
                         {formatCurrency(-dataToUse.cogs)}
                       </td>
                     </tr>
@@ -1153,7 +1194,10 @@ export default function CashFlowSection({
                       isTitle={true}
                     />
                   </td>
-                  <td className="px-4 py-2 text-right font-mono text-sm font-semibold">
+                  <td 
+                    className="px-4 py-2 text-right font-mono text-sm font-semibold"
+                    style={amountColumnStyle}
+                  >
                     {formatCurrency(dataToUse.grossProfit)}
                   </td>
                 </tr>
@@ -1182,7 +1226,10 @@ export default function CashFlowSection({
                       />
                     </div>
                   </td>
-                  <td className="px-4 py-2 text-right font-mono text-sm">
+                  <td 
+                    className="px-4 py-2 text-right font-mono text-sm"
+                    style={amountColumnStyle}
+                  >
                     {!expandedSections.expenses &&
                       formatCurrency(-dataToUse.operatingExpenses)}
                   </td>
@@ -1199,7 +1246,14 @@ export default function CashFlowSection({
                           Total Operating Expenses
                         </span>
                       </td>
-                      <td className="px-4 py-1.5 text-right font-mono text-xs font-semibold">
+                      <td 
+                        className="px-4 py-1.5 text-right font-mono text-xs font-semibold"
+                        style={selectedColor ? { 
+                          backgroundColor: selectedColor, 
+                          color: '#000',
+                          background: selectedColor
+                        } : {}}
+                      >
                         {formatCurrency(-dataToUse.operatingExpenses)}
                       </td>
                     </tr>
@@ -1220,7 +1274,10 @@ export default function CashFlowSection({
                       isTitle={true}
                     />
                   </td>
-                  <td className="px-4 py-2 text-right font-mono text-sm font-semibold">
+                  <td 
+                    className="px-4 py-2 text-right font-mono text-sm font-semibold"
+                    style={amountColumnStyle}
+                  >
                     {formatCurrency(dataToUse.ebit)}
                   </td>
                 </tr>
@@ -1333,7 +1390,14 @@ export default function CashFlowSection({
                         isTitle={true}
                       />
                     </td>
-                    <td className="px-4 py-2 text-right font-mono text-sm">
+                    <td 
+                      className="px-4 py-2 text-right font-mono text-sm"
+                      style={selectedColor ? { 
+                        backgroundColor: selectedColor, 
+                        color: '#000',
+                        background: selectedColor
+                      } : {}}
+                    >
                       <span
                         className={
                           row.type === "summary" ? "font-semibold" : ""

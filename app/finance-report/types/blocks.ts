@@ -93,6 +93,17 @@ export interface IncomeStatementBlock extends BaseBlock {
   periodKey?: string | null; // Base period key (overrides selectedPeriod from header)
   comparisonPeriodKey?: string | null; // Optional comparison period (can be friendly option or period key)
   aggregationMode?: "month" | "quarter" | "year"; // Time aggregation grouping
+  hideDefaultTitles?: boolean;
+  hideNilBalances?: boolean;
+  showProfitMargins?: boolean;
+  showAccountCodes?: boolean;
+  displayRoundedFigures?: boolean;
+  displayDecimalPlaces?: boolean;
+  showCurrencySymbol?: boolean;
+  allowExcelExport?: boolean;
+  financialsTitle?: string;
+  selectedColor?: string;
+  selectedComparatives?: string[];
 }
 
 export interface BalanceSheetBlock extends BaseBlock {
@@ -103,6 +114,17 @@ export interface BalanceSheetBlock extends BaseBlock {
   periodKey?: string | null; // Base period key (overrides selectedPeriod from header)
   comparisonPeriodKey?: string | null; // Optional comparison period (can be friendly option or period key)
   aggregationMode?: "month" | "quarter" | "year"; // Time aggregation grouping
+  hideDefaultTitles?: boolean;
+  hideNilBalances?: boolean;
+  showProfitMargins?: boolean;
+  showAccountCodes?: boolean;
+  displayRoundedFigures?: boolean;
+  displayDecimalPlaces?: boolean;
+  showCurrencySymbol?: boolean;
+  allowExcelExport?: boolean;
+  financialsTitle?: string;
+  selectedColor?: string;
+  selectedComparatives?: string[];
 }
 
 export interface CashFlowBlock extends BaseBlock {
@@ -111,6 +133,10 @@ export interface CashFlowBlock extends BaseBlock {
   description: string;
   tableData?: any[]; // Store the rendered table data for persistence
   cashFlowData?: any; // Store the complete cash flow data including previous period data
+  hideDefaultTitles?: boolean;
+  financialsTitle?: string;
+  selectedColor?: string; // Background color for the date column
+  selectedComparatives?: string[]; // Array of comparative selections like ["actuals-Last year", "budget-YTD"]
 }
 
 export interface RevenueChartBlock extends BaseBlock {

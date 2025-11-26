@@ -87,6 +87,11 @@ export default function CashFlowBlockComponent({
             savedTableData={block.tableData}
             savedCashFlowData={block.cashFlowData}
             permissions={permissions}
+            aggregationMode={block.aggregationMode || "month"}
+            hideDefaultTitles={block.hideDefaultTitles}
+            financialsTitle={block.financialsTitle}
+            onFinancialsTitleChange={(value) => onUpdate({ ...block, financialsTitle: value })}
+            selectedColor={block.selectedColor}
           />
         </div>
 

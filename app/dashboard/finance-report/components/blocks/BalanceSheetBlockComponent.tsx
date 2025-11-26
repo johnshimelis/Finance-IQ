@@ -149,35 +149,115 @@ export default function BalanceSheetBlockComponent({
             selectedPeriod={selectedPeriod}
             onDataUpdate={handleDataUpdate}
             savedTableData={block.tableData}
+            aggregationMode={block.aggregationMode || "month"}
+            hideDefaultTitles={block.hideDefaultTitles}
+            financialsTitle={block.financialsTitle}
+            onFinancialsTitleChange={(value) => onUpdate({ ...block, financialsTitle: value })}
+            selectedColor={block.selectedColor}
           />
         </div>
 
-        <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={(e) => {
-              e.stopPropagation();
-              setOpenColumnConfigDrawer(true);
-            }}
-            className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
-            title="Column Configuration"
-          >
-            <Settings className="w-4 h-4" />
-          </Button>
-          {loggedIn && canEdit && (
+        <div className="flex-shrink-0 flex flex-col items-end gap-2">
+          <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2">
             <Button
               size="sm"
               variant="ghost"
               onClick={(e) => {
                 e.stopPropagation();
-                onDelete(block.id);
+                setOpenColumnConfigDrawer(true);
               }}
-              className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
+              className="h-8 w-8 p-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20"
+              title="Column Configuration"
             >
-              <Trash2 className="w-4 h-4" />
+              <Settings className="w-4 h-4" />
             </Button>
-          )}
+            {loggedIn && canEdit && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete(block.id);
+                }}
+                className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:bg-red-900/20"
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            )}
+          </div>
+          {(() => {
+            if (!selectedPeriod) {
+              console.log("BalanceSheetBlock: No selectedPeriod for date display");
+              return null;
+            }
+            const aggregationMode = block.aggregationMode || "month";
+            const monthNames = [
+              "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+              "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+            ];
+            const quarterNames: Record<number, string> = {
+              1: "Q1", 2: "Q2", 3: "Q3", 4: "Q4",
+            };
+            const year = selectedPeriod.year || "";
+            let dateText = "";
+            try {
+              switch (aggregationMode) {
+                case "month":
+                  const monthIndex = parseInt(selectedPeriod.month) - 1;
+                  if (monthIndex >= 0 && monthIndex < monthNames.length) {
+                    dateText = `${monthNames[monthIndex]} ${year}`;
+                  } else {
+                    dateText = year || "";
+                  }
+                  break;
+                case "quarter":
+                  dateText = `${quarterNames[selectedPeriod.activeQuarter]} ${year}`;
+                  break;
+                case "year":
+                  // For year mode, show "2025 (YTD)" or "2025 (YTD to Oct 2025)"
+                  const currentMonthIndex = parseInt(selectedPeriod.month) - 1;
+                  if (currentMonthIndex >= 0 && currentMonthIndex < monthNames.length) {
+                    dateText = `${year} (YTD to ${monthNames[currentMonthIndex]} ${year})`;
+                  } else {
+                    dateText = `${year} (YTD)`;
+                  }
+                  break;
+                default:
+                  const defaultMonthIndex = parseInt(selectedPeriod.month) - 1;
+                  if (defaultMonthIndex >= 0 && defaultMonthIndex < monthNames.length) {
+                    dateText = `${monthNames[defaultMonthIndex]} ${year}`;
+                  } else {
+                    dateText = year || "";
+                  }
+              }
+            } catch (error) {
+              console.error("Error formatting date in block:", error, selectedPeriod);
+              dateText = year || "";
+            }
+            console.log("BalanceSheetBlock: Date formatted:", dateText, "from period:", selectedPeriod);
+            if (!dateText) {
+              console.warn("BalanceSheetBlock: Date text is empty!");
+              return null;
+            }
+            return (
+              <div 
+                className="text-xs font-semibold whitespace-nowrap" 
+                style={{ 
+                  minHeight: '20px', 
+                  height: '20px',
+                  display: 'block', 
+                  visibility: 'visible',
+                  opacity: 1,
+                  color: 'rgb(55, 65, 81)',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  lineHeight: '20px'
+                }}
+              >
+                {dateText}
+              </div>
+            );
+          })()}
         </div>
       </div>
 

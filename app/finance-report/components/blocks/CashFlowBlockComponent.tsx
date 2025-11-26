@@ -61,6 +61,14 @@ export default function CashFlowBlockComponent({
     [block, onUpdate]
   );
 
+  // Function to handle financials title changes
+  const handleFinancialsTitleChange = React.useCallback(
+    (value: string) => {
+      onUpdate({ ...block, financialsTitle: value });
+    },
+    [block, onUpdate]
+  );
+
   return (
     <div
       className={`group relative rounded-lg border-2 transition-all h-full ${isSelected
@@ -87,6 +95,11 @@ export default function CashFlowBlockComponent({
             savedTableData={block.tableData}
             savedCashFlowData={block.cashFlowData}
             permissions={permissions}
+            hideDefaultTitles={block.hideDefaultTitles}
+            financialsTitle={block.financialsTitle}
+            onFinancialsTitleChange={handleFinancialsTitleChange}
+            selectedColor={block.selectedColor}
+            selectedComparatives={block.selectedComparatives}
           />
         </div>
       </div>

@@ -303,5 +303,7 @@ export const defaultReportData = {
   industryComparisonTitle: 'Industry Comparison',
   industryComparisonDescription: 'How your business performs relative to industry benchmarks.',
   
+  // Report date for amount column header
+  reportDate: '',
 
 }

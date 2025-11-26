@@ -20,6 +20,7 @@ import {
   getAggregatedPeriodKeys,
   parseComparisonPeriod,
   formatPeriodDisplay,
+  convertComparativeToPeriodKey,
 } from "../../utils/topAccountsUtils";
 
 interface IncomeStatementSectionProps {
@@ -36,6 +37,11 @@ interface IncomeStatementSectionProps {
   savedTableData?: any[];
   comparisonPeriodKey?: string | null;
   aggregationMode?: "month" | "quarter" | "year";
+  hideDefaultTitles?: boolean;
+  financialsTitle?: string;
+  onFinancialsTitleChange?: (value: string) => void;
+  selectedColor?: string; // Background color for the date column
+  selectedComparatives?: string[]; // Array of comparative selections like ["actuals-Last year", "budget-YTD"]
 }
 
 interface Row {
@@ -197,7 +203,34 @@ export default function IncomeStatementSection({
   savedTableData,
   comparisonPeriodKey,
   aggregationMode = "month",
+  hideDefaultTitles = false,
+  financialsTitle,
+  onFinancialsTitleChange,
+  selectedColor,
+  selectedComparatives = [],
 }: IncomeStatementSectionProps) {
+  // Debug: Log selectedColor and selectedComparatives to verify they're being passed
+  React.useEffect(() => {
+    console.log("🎨 IncomeStatementSection - selectedColor received:", selectedColor, "Type:", typeof selectedColor);
+    console.log("🎨 IncomeStatementSection - Will apply style:", selectedColor ? { backgroundColor: selectedColor } : "No color");
+    if (selectedColor) {
+      console.log("🎨 IncomeStatementSection - Color will be applied to amount column with value:", selectedColor);
+    }
+    console.log("📊 IncomeStatementSection - selectedComparatives received:", selectedComparatives, "Length:", selectedComparatives?.length || 0);
+  }, [selectedColor, selectedComparatives]);
+  
+  // Create style object for amount column cells
+  const amountColumnStyle = React.useMemo(() => {
+    if (selectedColor) {
+      return {
+        backgroundColor: selectedColor,
+        color: '#000',
+        background: selectedColor,
+      };
+    }
+    return {};
+  }, [selectedColor]);
+  
   // Get financial data and column configuration from context
   const {
     financialData: contextFinancialData,
@@ -367,7 +400,102 @@ export default function IncomeStatementSection({
     return aggregateFinancialData(contextFinancialData, aggregationMode);
   }, [contextFinancialData, aggregationMode]);
 
-  // Get comparison period data
+  // Convert selectedComparatives to period keys and labels
+  const comparativeColumns = React.useMemo(() => {
+    if (!selectedComparatives || selectedComparatives.length === 0 || !currentPeriodKey || !contextFinancialData) {
+      console.log("📊 comparativeColumns: Returning empty - selectedComparatives:", selectedComparatives, "currentPeriodKey:", currentPeriodKey, "contextFinancialData:", !!contextFinancialData);
+      return [];
+    }
+
+    console.log("📊 comparativeColumns: Processing", selectedComparatives.length, "comparatives:", selectedComparatives);
+
+    const basePeriodKeys = Object.keys(contextFinancialData)
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const months = [
+          "january", "february", "march", "april", "may", "june",
+          "july", "august", "september", "october", "november", "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      });
+
+    const periodKeys = getAggregatedPeriodKeys(basePeriodKeys, aggregationMode);
+
+    const columns = selectedComparatives
+      .map((comparativeKey) => {
+        const result = convertComparativeToPeriodKey(
+          comparativeKey,
+          currentPeriodKey,
+          periodKeys,
+          aggregationMode
+        );
+        if (result && result.periodKey) {
+          console.log("📊 comparativeColumns: Mapped", comparativeKey, "to", result.periodKey, "with label", result.label);
+          return {
+            key: comparativeKey,
+            periodKey: result.periodKey,
+            label: result.label,
+          };
+        }
+        console.log("📊 comparativeColumns: Failed to map", comparativeKey, "result:", result);
+        return null;
+      })
+      .filter((col): col is { key: string; periodKey: string; label: string } => col !== null);
+    
+    console.log("📊 comparativeColumns: Final columns:", columns);
+    return columns;
+  }, [selectedComparatives, currentPeriodKey, contextFinancialData, aggregationMode]);
+
+  // Get comparison period data for each comparative column
+  const getComparativeData = React.useMemo(() => {
+    if (!aggregatedFinancialData || comparativeColumns.length === 0) {
+      console.log("📊 getComparativeData: Returning empty - aggregatedFinancialData:", !!aggregatedFinancialData, "comparativeColumns.length:", comparativeColumns.length);
+      return {};
+    }
+
+    const dataMap: Record<string, any[]> = {};
+
+    console.log("📊 getComparativeData: Processing", comparativeColumns.length, "columns");
+    comparativeColumns.forEach((col) => {
+      console.log("📊 getComparativeData: Looking for periodKey:", col.periodKey, "for column:", col.key);
+      const comparisonData = aggregatedFinancialData[col.periodKey];
+      if (comparisonData && comparisonData.length > 0) {
+        console.log("📊 getComparativeData: Found data for", col.key, "-", comparisonData.length, "items");
+        dataMap[col.key] = comparisonData.map((item: any) => {
+          const accountName =
+            item.account_name || item.account || "Unknown Account";
+          const accountType = item.account_type || "Expense";
+          const balanceValue = item.balance || item.amount;
+          const numericBalance =
+            typeof balanceValue === "string"
+              ? parseFloat(balanceValue) || 0
+              : balanceValue || 0;
+
+          return {
+            ...item,
+            statement:
+              item.statement === "income" ? "Income Statement" : item.statement,
+            account_name: accountName,
+            account_type: accountType,
+            account_id: item.id || item.account_id,
+            balance: numericBalance,
+            amount: numericBalance,
+          };
+        });
+      } else {
+        console.log("📊 getComparativeData: No data found for", col.key, "periodKey:", col.periodKey);
+      }
+    });
+
+    console.log("📊 getComparativeData: Final dataMap keys:", Object.keys(dataMap));
+    return dataMap;
+  }, [aggregatedFinancialData, comparativeColumns]);
+
+  // Get comparison period data (for backward compatibility with single comparison)
   const getComparisonPeriodData = React.useMemo(() => {
     if (!resolvedComparisonPeriodKey || !aggregatedFinancialData) return null;
 
@@ -504,6 +632,57 @@ export default function IncomeStatementSection({
       });
     }
 
+    // If comparative columns are enabled, enrich rows with comparative data
+    if (comparativeColumns.length > 0) {
+      console.log("📊 Enriching rows with comparative data for", comparativeColumns.length, "columns");
+      const comparativeRowsMap: Record<string, Map<string, Row>> = {};
+      
+      // Build rows for each comparative column
+      comparativeColumns.forEach((col) => {
+        const comparativeData = getComparativeData[col.key];
+        if (comparativeData && comparativeData.length > 0) {
+          console.log("📊 Building rows for column", col.key, "with", comparativeData.length, "data items");
+          const comparativeRows = buildCategorizedIncomeStatement(
+            comparativeData,
+            accountsData || undefined,
+            dimensionConfig
+          );
+          const map = new Map<string, Row>();
+          comparativeRows.forEach((row) => {
+            map.set(row.id, row);
+          });
+          comparativeRowsMap[col.key] = map;
+        } else {
+          console.log("📊 No data for column", col.key, "- will show zeros");
+        }
+      });
+
+      // Enrich base rows with comparative data - ensure ALL columns get data, even if empty
+      return baseRows.map((row) => {
+        const enrichedRow: any = { ...row };
+        
+        comparativeColumns.forEach((col) => {
+          const comparativeMap = comparativeRowsMap[col.key];
+          if (comparativeMap) {
+            const comparativeRow = comparativeMap.get(row.id);
+            if (comparativeRow) {
+              enrichedRow[`comparative_${col.key}`] = comparativeRow.amount || 0;
+              enrichedRow[`comparative_${col.key}_formatted`] = formatCurrency(comparativeRow.amount || 0, "USD");
+            } else {
+              enrichedRow[`comparative_${col.key}`] = 0;
+              enrichedRow[`comparative_${col.key}_formatted`] = formatCurrency(0, "USD");
+            }
+          } else {
+            // Ensure all columns have data, even if no comparative data exists
+            enrichedRow[`comparative_${col.key}`] = 0;
+            enrichedRow[`comparative_${col.key}_formatted`] = formatCurrency(0, "USD");
+          }
+        });
+        
+        return enrichedRow;
+      });
+    }
+
     return baseRows;
   }, [
     getCurrentPeriodData,
@@ -511,6 +690,8 @@ export default function IncomeStatementSection({
     dimensionConfig,
     hasComparison,
     getComparisonPeriodData,
+    comparativeColumns,
+    getComparativeData,
   ]);
 
   // Capture the calculated rows and save them to the block
@@ -859,12 +1040,82 @@ export default function IncomeStatementSection({
     [detailLevel, expandedSections]
   );
 
+  // Helper to format date based on aggregationMode
+  const getFormattedDate = (period: SelectedPeriod | null): string => {
+    if (!period) return "";
+    
+    const monthNames = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ];
+    
+    const quarterNames: Record<number, string> = {
+      1: "Q1", 2: "Q2", 3: "Q3", 4: "Q4",
+    };
+    
+    const year = period.year || "";
+    
+    switch (aggregationMode) {
+      case "month":
+        const monthIndex = parseInt(period.month) - 1;
+        if (monthIndex >= 0 && monthIndex < monthNames.length) {
+          return `${monthNames[monthIndex]} ${year}`;
+        }
+        return year;
+      case "quarter":
+        return `${quarterNames[period.activeQuarter]} ${year}`;
+      case "year":
+        // For year mode, show "2025 (YTD)" or "2025 (YTD to Oct 2025)"
+        const currentMonthIndex = parseInt(period.month) - 1;
+        if (currentMonthIndex >= 0 && currentMonthIndex < monthNames.length) {
+          return `${year} (YTD to ${monthNames[currentMonthIndex]} ${year})`;
+        }
+        return `${year} (YTD)`;
+      default:
+        const defaultMonthIndex = parseInt(period.month) - 1;
+        if (defaultMonthIndex >= 0 && defaultMonthIndex < monthNames.length) {
+          return `${monthNames[defaultMonthIndex]} ${year}`;
+        }
+        return year;
+    }
+  };
+
+  const formattedDate = selectedPeriod ? getFormattedDate(selectedPeriod) : "";
+
   return (
     <div className="w-full relative group">
+      {/* Header with date next to icons area - positioned below icons */}
+      {formattedDate && (
+        <div className="flex justify-end items-center pr-4 pt-8 pb-2 mb-2">
+          <div className="text-base font-bold text-foreground dark:text-foreground">
+            {formattedDate}
+          </div>
+        </div>
+      )}
+      {/* Custom financials title - appears above the default title, editable on canvas */}
+      <div className="mb-2">
+        <EditableContent
+          initialValue={financialsTitle || ""}
+          onSave={(value) => {
+            if (onFinancialsTitleChange) {
+              onFinancialsTitleChange(value);
+            }
+          }}
+          className="text-2xl font-bold text-foreground dark:text-foreground"
+          isTitle={true}
+          loggedIn={loggedIn}
+          canEdit={canEdit}
+          showEditButton={!!financialsTitle}
+        />
+      </div>
       <EditableCard
         canEdit={canEdit}
         loggedIn={loggedIn}
-        title={reportData.incomeStatementTitle || "Income Statement"}
+        title={
+          hideDefaultTitles
+            ? ""
+            : reportData.incomeStatementTitle || "Income Statement"
+        }
         description={
           reportData.incomeStatementDescription ||
           "This income statement shows revenue, expenses, and net income for the reporting period."
@@ -885,7 +1136,10 @@ export default function IncomeStatementSection({
                 </th>
                 {hasComparison ? (
                   <>
-                    <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                    <th 
+                      className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
+                      style={amountColumnStyle}
+                    >
                       {currentPeriodKey
                         ? formatPeriodDisplay(currentPeriodKey)
                         : "Current Period"}
@@ -901,11 +1155,23 @@ export default function IncomeStatementSection({
                   </>
                 ) : (
                   <>
-                    <th className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                    <th 
+                      className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
+                      style={amountColumnStyle}
+                    >
                       Amount
                     </th>
-                    {/* Dynamic dimension columns - only show when comparison is NOT enabled */}
-                    {hasDimensionColumns(dimensionConfig) &&
+                    {/* Comparative columns - show when selectedComparatives is not empty */}
+                    {comparativeColumns.map((col) => (
+                      <th
+                        key={col.key}
+                        className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
+                      >
+                        {col.label}
+                      </th>
+                    ))}
+                    {/* Dynamic dimension columns - only show when comparison is NOT enabled and no comparatives */}
+                    {!comparativeColumns.length && hasDimensionColumns(dimensionConfig) &&
                       dimensionConfig.selectedValues.map((dimValue) => (
                         <th
                           key={dimValue.id}
@@ -925,7 +1191,7 @@ export default function IncomeStatementSection({
                   className={`
                   ${getRowStyling(r)}
                   ${index % 2 === 0 ? "" : ""}
-                  hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors
+                  transition-colors
                 `}
                 >
                   <td className={`${getIndentationClass(r.level)} py-2 pr-4`}>
@@ -1012,7 +1278,10 @@ export default function IncomeStatementSection({
                   </td>
                   {hasComparison ? (
                     <>
-                      <td className="px-4 py-2 text-right font-mono text-sm">
+                      <td 
+                        className="px-4 py-2 text-right font-mono text-sm"
+                        style={amountColumnStyle}
+                      >
                         <span
                           className={
                             r.isTotal || r.isNetTotal ? "font-semibold" : ""
@@ -1059,7 +1328,10 @@ export default function IncomeStatementSection({
                       </td>
                     </>
                   ) : (
-                    <td className="px-4 py-2 text-right font-mono text-sm">
+                    <td 
+                      className="px-4 py-2 text-right font-mono text-sm"
+                      style={amountColumnStyle}
+                    >
                       <span
                         className={
                           r.isTotal || r.isNetTotal ? "font-semibold" : ""
@@ -1073,8 +1345,32 @@ export default function IncomeStatementSection({
                       </span>
                     </td>
                   )}
-                  {/* Dynamic dimension columns - only show when comparison is NOT enabled */}
+                  {/* Comparative columns - show when selectedComparatives is not empty */}
+                  {comparativeColumns.length > 0 && comparativeColumns.map((col) => {
+                    const comparativeAmount = (r as any)[`comparative_${col.key}`] || 0;
+                    const comparativeFormatted = (r as any)[`comparative_${col.key}_formatted`] || formatCurrency(0, "USD");
+                    return (
+                      <td
+                        key={col.key}
+                        className="px-4 py-2 text-right font-mono text-sm"
+                      >
+                        <span
+                          className={
+                            r.isTotal || r.isNetTotal ? "font-semibold" : ""
+                          }
+                        >
+                          {r.isSubheader && r.section
+                            ? !expandedSections[r.section]
+                              ? comparativeFormatted
+                              : ""
+                            : comparativeFormatted}
+                        </span>
+                      </td>
+                    );
+                  })}
+                  {/* Dynamic dimension columns - only show when comparison is NOT enabled and no comparatives */}
                   {!hasComparison &&
+                    !comparativeColumns.length &&
                     hasDimensionColumns(dimensionConfig) &&
                     dimensionConfig.selectedValues.map((dimValue) => (
                       <td

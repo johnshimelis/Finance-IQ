@@ -730,6 +730,8 @@ interface BlockEditorProps {
   selectedPeriod: SelectedPeriod;
   onSetClickPosition?: (position: number) => void;
   loggedIn?: boolean;
+  selectedFinancialStatement?: "both" | "income" | "balance" | "cashflow" | "snippet";
+  onFinancialStatementChange?: (value: "both" | "income" | "balance" | "cashflow" | "snippet") => void;
 }
 
 export interface BlockEditorMethods {
@@ -752,6 +754,8 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
       selectedPeriod,
       onSetClickPosition,
       loggedIn = true,
+      selectedFinancialStatement = "both",
+      onFinancialStatementChange,
     } = props;
 
     // React Grid Layout configuration with useMemo to prevent re-rendering issues
@@ -798,7 +802,41 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
 
     // Generate layout directly from blocks prop to ensure sync
 
-    const sortedBlocks = [...blocks].sort((a, b) => {
+    // Filter blocks based on selectedFinancialStatement
+    const filteredBlocks = useMemo(() => {
+      console.log(`🔍 [BlockEditor] Filtering blocks with selectedFinancialStatement: ${selectedFinancialStatement}, total blocks: ${blocks.length}`);
+      
+      if (selectedFinancialStatement === "both") {
+        console.log(`✅ [BlockEditor] Showing all ${blocks.length} blocks`);
+        return blocks;
+      }
+      
+      const filtered = blocks.filter((block) => {
+        if (selectedFinancialStatement === "income") {
+          return block.type === "incomeStatement";
+        }
+        if (selectedFinancialStatement === "balance") {
+          return block.type === "balanceSheet";
+        }
+        if (selectedFinancialStatement === "cashflow") {
+          return block.type === "cashFlow";
+        }
+        if (selectedFinancialStatement === "snippet") {
+          // For snippet, we might want to show a different view or all blocks
+          // For now, show all blocks
+          return true;
+        }
+        return true;
+      });
+      
+      console.log(`✅ [BlockEditor] Filtered to ${filtered.length} blocks (filter: ${selectedFinancialStatement})`);
+      filtered.forEach(block => {
+        console.log(`  - Block: ${block.type} (id: ${block.id})`);
+      });
+      return filtered;
+    }, [blocks, selectedFinancialStatement]);
+
+    const sortedBlocks = [...filteredBlocks].sort((a, b) => {
       const aY = a.y !== undefined ? a.y : 0;
       const bY = b.y !== undefined ? b.y : 0;
       return aY - bY;
@@ -833,15 +871,15 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
 
     // Memoize the check for overlapping blocks to prevent re-calculating on every render
     const hasOverlappingBlocks = useMemo(() => {
-      if (blocks.length <= 1) return false;
+      if (filteredBlocks.length <= 1) return false;
       // Check if multiple blocks have a y-position of 0
       const overlapping =
-        blocks.filter((block) => (block.y || 0) === 0).length > 1;
+        filteredBlocks.filter((block) => (block.y || 0) === 0).length > 1;
       if (overlapping) {
         // Overlapping blocks detected
       }
       return overlapping;
-    }, [blocks]);
+    }, [filteredBlocks]);
 
     // Effect to fix overlapping blocks by redistributing them vertically
     useEffect(() => {
@@ -2684,9 +2722,53 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
 
     // Handle block update
     const handleBlockUpdate = (updatedBlock: Block) => {
-      const updatedBlocks = blocks.map((block) =>
-        block.id === updatedBlock.id ? updatedBlock : block
-      );
+      console.log("[BlockEditor] handleBlockUpdate called:", updatedBlock.id, {
+        financialsTitle: (updatedBlock as any).financialsTitle,
+        hideDefaultTitles: (updatedBlock as any).hideDefaultTitles,
+        aggregationMode: (updatedBlock as any).aggregationMode,
+        selectedColor: (updatedBlock as any).selectedColor,
+        fullBlock: updatedBlock
+      });
+      
+      // If aggregationMode changed on a financial statement block, sync it to all three
+      const isFinancialStatementBlock = 
+        updatedBlock.type === "incomeStatement" || 
+        updatedBlock.type === "balanceSheet" || 
+        updatedBlock.type === "cashFlow";
+      
+      const newAggregationMode = (updatedBlock as any).aggregationMode;
+      const oldBlock = blocks.find(b => b.id === updatedBlock.id);
+      const aggregationModeChanged = isFinancialStatementBlock && 
+        oldBlock && 
+        (oldBlock as any).aggregationMode !== newAggregationMode;
+      
+      // Create a new blocks array with the updated block
+      let updatedBlocks = blocks.map((block) => {
+        if (block.id === updatedBlock.id) {
+          // Create a completely new object to ensure React detects the change
+          return { ...updatedBlock };
+        }
+        // If aggregationMode changed, sync it to all financial statement blocks
+        if (aggregationModeChanged && 
+            (block.type === "incomeStatement" || 
+             block.type === "balanceSheet" || 
+             block.type === "cashFlow")) {
+          return { ...block, aggregationMode: newAggregationMode };
+        }
+        return block;
+      });
+      
+      console.log("[BlockEditor] Updated blocks array, calling onChange with", updatedBlocks.length, "blocks");
+      if (aggregationModeChanged) {
+        console.log("[BlockEditor] Synced aggregationMode to all financial statement blocks:", newAggregationMode);
+      }
+      
+      // Log the selectedColor for the updated block
+      const updatedBlockWithColor = updatedBlocks.find(b => b.id === updatedBlock.id);
+      if (updatedBlockWithColor && (updatedBlockWithColor as any).selectedColor) {
+        console.log("🎨 [BlockEditor] Block updated with selectedColor:", (updatedBlockWithColor as any).selectedColor, "for block:", updatedBlock.id);
+      }
+      
       onChange(updatedBlocks);
     };
 
@@ -2773,37 +2855,24 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
       )
         return null;
 
+      // Log block state for debugging
+      console.log("[BlockEditor] renderColumnConfigDrawer - block:", {
+        id: block.id,
+        financialsTitle: (block as any).financialsTitle,
+        hideDefaultTitles: (block as any).hideDefaultTitles,
+      });
+
       return createPortal(
         <>
-          {/* Backdrop overlay */}
-          <div
-            className="fixed inset-0 bg-black bg-opacity-25 z-40"
-            onClick={() => handleColumnConfigDrawerChange(block.id, false)}
-          />
-
           {/* Right Drawer - Full height of the page */}
           <div
             className="fixed top-0 right-0 h-full w-[400px] bg-card shadow-2xl z-50 flex flex-col border-l border-gray-100"
             onMouseDown={(e) => e.stopPropagation()}
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-              <h2 className="text-base font-semibold text-foreground">
-                Column Configuration
-              </h2>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleColumnConfigDrawerChange(block.id, false)}
-                className="h-8 w-8 p-0"
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-
             {/* Content */}
-            <div className="flex-1 overflow-y-auto p-6">
+            <div className="flex-1 overflow-y-auto">
               <ReportColumnConfigDrawer
+                key={`drawer-${block.id}-${(block as any).financialsTitle || ''}-${(block as any).hideDefaultTitles || false}-${(block as any).selectedColor || ''}`}
                 tableType={
                   block.type === "incomeStatement"
                     ? "incomeStatement"
@@ -2813,8 +2882,13 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                 forceOpen={true}
                 onApply={() => handleColumnConfigDrawerChange(block.id, false)}
                 block={block}
-                onBlockUpdate={(updated) => handleBlockUpdate(updated)}
+                onBlockUpdate={(updated) => {
+                  console.log("[BlockEditor] onBlockUpdate from drawer:", updated);
+                  handleBlockUpdate(updated);
+                }}
                 selectedPeriod={selectedPeriod}
+                selectedFinancialStatement={selectedFinancialStatement}
+                onFinancialStatementChange={onFinancialStatementChange}
               />
             </div>
           </div>
@@ -3104,7 +3178,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
           return (
             <IncomeStatementBlockComponent
               loggedIn={loggedIn}
-              key={block.id}
+              key={`income-${block.id}-${(block as IncomeStatementBlock).selectedColor || ''}`}
               block={block as IncomeStatementBlock}
               onUpdate={handleBlockUpdate}
               reportData={reportData}
@@ -3120,7 +3194,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             <BalanceSheetBlockComponent
               permissions={permissions}
               loggedIn={loggedIn}
-              key={block.id}
+              key={`balance-${block.id}-${(block as BalanceSheetBlock).selectedColor || ''}`}
               block={block as BalanceSheetBlock}
               onUpdate={handleBlockUpdate}
               reportData={reportData}
@@ -3136,7 +3210,7 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
             <CashFlowBlockComponent
               permissions={permissions}
               loggedIn={loggedIn}
-              key={block.id}
+              key={`cashflow-${block.id}-${(block as CashFlowBlock).selectedColor || ''}`}
               block={block as CashFlowBlock}
               onUpdate={handleBlockUpdate}
               reportData={reportData}
@@ -3764,9 +3838,9 @@ const BlockEditor = forwardRef<BlockEditorMethods, BlockEditorProps>(
                 h: 4,
                 w: 6,
               }}
-              key={`grid-${blocks.length}-${gridKey}`}
+              key={`grid-${sortedBlocks.length}-${gridKey}`}
             >
-              {blocks.map((block) => (
+              {sortedBlocks.map((block) => (
                 <div
                   key={block.id}
                   ref={(el) => {

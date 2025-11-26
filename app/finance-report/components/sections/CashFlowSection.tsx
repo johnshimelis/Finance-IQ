@@ -7,6 +7,12 @@ import { formatCurrency } from "@/lib/utils";
 import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { useFinanceData } from "../../contexts/FinanceDataContext";
 import {
+  aggregateFinancialData,
+  getAggregatedPeriodKeys,
+  convertComparativeToPeriodKey,
+  formatPeriodDisplay,
+} from "../../utils/topAccountsUtils";
+import {
   calculateTotalIncomeBalance,
   calculateTotalCOGSBalance,
   calculateTotalExpenseBalance,
@@ -49,6 +55,12 @@ interface CashFlowSectionProps {
   savedTableData?: any[];
   savedCashFlowData?: any;
   permissions?: any;
+  aggregationMode?: "month" | "quarter" | "year";
+  hideDefaultTitles?: boolean;
+  financialsTitle?: string;
+  onFinancialsTitleChange?: (value: string) => void;
+  selectedColor?: string; // Background color for the date column
+  selectedComparatives?: string[]; // Array of comparative selections like ["actuals-Last year", "budget-YTD"]
 }
 
 interface Row {
@@ -80,7 +92,34 @@ export default function CashFlowSection({
   savedTableData,
   savedCashFlowData,
   permissions,
+  aggregationMode = "month",
+  hideDefaultTitles = false,
+  financialsTitle,
+  onFinancialsTitleChange,
+  selectedColor,
+  selectedComparatives = [],
 }: CashFlowSectionProps) {
+  // Debug: Log selectedColor and selectedComparatives to verify they're being passed
+  React.useEffect(() => {
+    console.log("🎨 CashFlowSection - selectedColor received:", selectedColor, "Type:", typeof selectedColor);
+    if (selectedColor) {
+      console.log("🎨 CashFlowSection - Color will be applied to amount column with value:", selectedColor);
+    }
+    console.log("📊 CashFlowSection - selectedComparatives received:", selectedComparatives, "Length:", selectedComparatives?.length || 0);
+  }, [selectedColor, selectedComparatives]);
+  
+  // Create style object for amount column cells
+  const amountColumnStyle = React.useMemo(() => {
+    if (selectedColor) {
+      return {
+        backgroundColor: selectedColor,
+        color: '#000',
+        background: selectedColor,
+      };
+    }
+    return {};
+  }, [selectedColor]);
+  
   // Get financial data from context
   const { financialData: contextFinancialData } = useFinanceData();
 
@@ -263,6 +302,62 @@ export default function CashFlowSection({
     );
     return data;
   }, [contextFinancialData, selectedPeriod]);
+
+  // Get current period key for comparative calculations
+  const currentPeriodKey = React.useMemo(() => {
+    return getCurrentPeriodKey(selectedPeriod);
+  }, [selectedPeriod]);
+
+  // Get aggregated financial data
+  const aggregatedFinancialData = React.useMemo(() => {
+    if (!contextFinancialData) return null;
+    if (aggregationMode === "month") return contextFinancialData;
+    return aggregateFinancialData(contextFinancialData, aggregationMode);
+  }, [contextFinancialData, aggregationMode]);
+
+  // Convert selectedComparatives to period keys and labels
+  const comparativeColumns = React.useMemo(() => {
+    if (!selectedComparatives || selectedComparatives.length === 0 || !currentPeriodKey || !contextFinancialData) {
+      return [];
+    }
+
+    const basePeriodKeys = Object.keys(contextFinancialData)
+      .filter((k) => /-\d{4}$/.test(k))
+      .sort((a, b) => {
+        const months = [
+          "january", "february", "march", "april", "may", "june",
+          "july", "august", "september", "october", "november", "december",
+        ];
+        const toDate = (key: string) => {
+          const [m, y] = key.split("-");
+          return new Date(parseInt(y), months.indexOf(m.toLowerCase()));
+        };
+        return toDate(a).getTime() - toDate(b).getTime();
+      });
+
+    const periodKeys = getAggregatedPeriodKeys(basePeriodKeys, aggregationMode);
+
+    const columns = selectedComparatives
+      .map((comparativeKey) => {
+        const result = convertComparativeToPeriodKey(
+          comparativeKey,
+          currentPeriodKey,
+          periodKeys,
+          aggregationMode
+        );
+        if (result && result.periodKey) {
+          return {
+            key: comparativeKey,
+            periodKey: result.periodKey,
+            label: result.label,
+          };
+        }
+        return null;
+      })
+      .filter((col): col is { key: string; periodKey: string; label: string } => col !== null);
+    
+    return columns;
+  }, [selectedComparatives, currentPeriodKey, contextFinancialData, aggregationMode]);
 
   // Cash flow calculations - exactly matching cash-flow.tsx
   const cashFlowData = React.useMemo(() => {
@@ -990,35 +1085,115 @@ export default function CashFlowSection({
             <td className="px-4 py-1.5 text-right font-mono text-xs text-muted-foreground/80 dark:text-muted-foreground/80">
               {formatCurrency(parseFloat(transaction.balance || '0'))}
             </td>
+            {/* Comparative columns for transaction details */}
+            {comparativeColumns.map((col) => (
+              <td
+                key={col.key}
+                className="px-4 py-1.5 text-right font-mono text-xs text-muted-foreground/80 dark:text-muted-foreground/80"
+              >
+                {formatCurrency(0)}
+              </td>
+            ))}
           </tr>
         ))}
       </>
     );
   };
 
+  // Helper to format date based on aggregationMode
+  const getFormattedDate = (period: SelectedPeriod | null): string => {
+    if (!period) return "";
+    
+    const monthNames = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ];
+    
+    const quarterNames: Record<number, string> = {
+      1: "Q1", 2: "Q2", 3: "Q3", 4: "Q4",
+    };
+    
+    const year = period.year || "";
+    
+    switch (aggregationMode) {
+      case "month":
+        const monthIndex = parseInt(period.month) - 1;
+        if (monthIndex >= 0 && monthIndex < monthNames.length) {
+          return `${monthNames[monthIndex]} ${year}`;
+        }
+        return year;
+      case "quarter":
+        return `${quarterNames[period.activeQuarter]} ${year}`;
+      case "year":
+        // For year mode, show "2025 (YTD)" or "2025 (YTD to Oct 2025)"
+        const currentMonthIndex = parseInt(period.month) - 1;
+        if (currentMonthIndex >= 0 && currentMonthIndex < monthNames.length) {
+          return `${year} (YTD to ${monthNames[currentMonthIndex]} ${year})`;
+        }
+        return `${year} (YTD)`;
+      default:
+        const defaultMonthIndex = parseInt(period.month) - 1;
+        if (defaultMonthIndex >= 0 && defaultMonthIndex < monthNames.length) {
+          return `${monthNames[defaultMonthIndex]} ${year}`;
+        }
+        return year;
+    }
+  };
+
+  const formattedDate = selectedPeriod ? getFormattedDate(selectedPeriod) : "";
+
   return (
-    <EditableCard
-      loggedIn={loggedIn}
-      canEdit={canEdit}
-      title={reportData.cashFlowTitle || "Cash Flow Statement Analysis"}
-      description={
-        reportData.cashFlowDescription || "Cash flow analysis by activity type"
-      }
-      onTitleChange={(value) => onContentChange("cashFlowTitle", value)}
-      onDescriptionChange={(value) =>
-        onContentChange("cashFlowDescription", value)
-      }
-      className="w-full"
-    >
-      {/* Check if we have saved data or can calculate from current data */}
-      {(!savedCashFlowData || Object.keys(savedCashFlowData).length === 0) &&
-        previousPeriodData.length === 0 ? (
-        <div className="p-6 text-center text-yellow-600 dark:text-yellow-400">
-          Cannot calculate cash flow for this period - No previous month data
-          available.
+    <div className="w-full relative group">
+      {/* Header with date next to icons area - positioned below icons */}
+      {formattedDate && (
+        <div className="flex justify-end items-center pr-4 pt-8 pb-2 mb-2">
+          <div className="text-base font-bold text-foreground dark:text-foreground">
+            {formattedDate}
+          </div>
         </div>
-      ) : (
-        <div className="py-6">
+      )}
+      {/* Custom financials title - appears above the default title, editable on canvas */}
+      <div className="mb-2">
+        <EditableContent
+          initialValue={financialsTitle || ""}
+          onSave={(value) => {
+            if (onFinancialsTitleChange) {
+              onFinancialsTitleChange(value);
+            }
+          }}
+          className="text-2xl font-bold text-foreground dark:text-foreground"
+          isTitle={true}
+          loggedIn={loggedIn}
+          canEdit={canEdit}
+          showEditButton={!!financialsTitle}
+        />
+      </div>
+      <EditableCard
+        loggedIn={loggedIn}
+        canEdit={canEdit}
+        title={
+          hideDefaultTitles
+            ? ""
+            : reportData.cashFlowTitle || "Cash Flow Statement Analysis"
+        }
+        description={
+          reportData.cashFlowDescription || "Cash flow analysis by activity type"
+        }
+        onTitleChange={(value) => onContentChange("cashFlowTitle", value)}
+        onDescriptionChange={(value) =>
+          onContentChange("cashFlowDescription", value)
+        }
+        className="w-full"
+      >
+        {/* Check if we have saved data or can calculate from current data */}
+        {(!savedCashFlowData || Object.keys(savedCashFlowData).length === 0) &&
+          previousPeriodData.length === 0 ? (
+          <div className="p-6 text-center text-yellow-600 dark:text-yellow-400">
+            Cannot calculate cash flow for this period - No previous month data
+            available.
+          </div>
+        ) : (
+          <div className="py-6">
           {/* Opening Balance */}
           <div className="border-t-2 border-b-2 border-slate-800 dark:border-white py-3 flex justify-between items-center mb-4">
             <div className="text-foreground dark:text-white font-bold text-lg px-4">
@@ -1039,6 +1214,28 @@ export default function CashFlowSection({
           {/* Cash Movements Table */}
           <div className="mb-4 overflow-x-auto">
             <table className="w-full text-sm">
+              <thead>
+                <tr className="border-t-2 border-b-2 border-border dark:border-border">
+                  <th className="px-4 py-3 text-left font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide">
+                    Account
+                  </th>
+                  <th 
+                    className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
+                    style={amountColumnStyle}
+                  >
+                    Amount
+                  </th>
+                  {/* Comparative columns */}
+                  {comparativeColumns.map((col) => (
+                    <th
+                      key={col.key}
+                      className="px-4 py-3 text-right font-semibold text-foreground dark:text-foreground text-xs uppercase tracking-wide"
+                    >
+                      {col.label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
               <tbody>
                 {/* Revenue Row with Expand/Collapse */}
                 <tr className="cursor-pointer hover:bg-muted/50 dark:hover:bg-muted/50 transition-colors" onClick={(e) => { e.stopPropagation(); toggleSection('revenue'); }} onMouseDown={(e) => e.stopPropagation()}>
@@ -1058,10 +1255,22 @@ export default function CashFlowSection({
                       />
                     </div>
                   </td>
-                  <td className="px-4 py-2 text-right font-mono text-sm">
+                  <td 
+                    className="px-4 py-2 text-right font-mono text-sm"
+                    style={amountColumnStyle}
+                  >
                     {!expandedSections.revenue &&
                       formatCurrency(dataToUse.revenue)}
                   </td>
+                  {/* Comparative columns */}
+                  {comparativeColumns.map((col) => (
+                    <td
+                      key={col.key}
+                      className="px-4 py-2 text-right font-mono text-sm"
+                    >
+                      {!expandedSections.revenue && formatCurrency(0)}
+                    </td>
+                  ))}
                 </tr>
                 {expandedSections.revenue && (
                   <>
@@ -1072,9 +1281,21 @@ export default function CashFlowSection({
                           Total Revenue
                         </span>
                       </td>
-                      <td className="px-4 py-1.5 text-right font-mono text-xs font-semibold">
+                      <td 
+                        className="px-4 py-1.5 text-right font-mono text-xs font-semibold"
+                        style={amountColumnStyle}
+                      >
                         {formatCurrency(dataToUse.revenue)}
                       </td>
+                      {/* Comparative columns */}
+                      {comparativeColumns.map((col) => (
+                        <td
+                          key={col.key}
+                          className="px-4 py-1.5 text-right font-mono text-xs font-semibold"
+                        >
+                          {formatCurrency(0)}
+                        </td>
+                      ))}
                     </tr>
                   </>
                 )}
@@ -1097,9 +1318,21 @@ export default function CashFlowSection({
                       />
                     </div>
                   </td>
-                  <td className="px-4 py-2 text-right font-mono text-sm">
+                  <td 
+                    className="px-4 py-2 text-right font-mono text-sm"
+                    style={amountColumnStyle}
+                  >
                     {!expandedSections.cogs && formatCurrency(-dataToUse.cogs)}
                   </td>
+                  {/* Comparative columns */}
+                  {comparativeColumns.map((col) => (
+                    <td
+                      key={col.key}
+                      className="px-4 py-2 text-right font-mono text-sm"
+                    >
+                      {!expandedSections.cogs && formatCurrency(0)}
+                    </td>
+                  ))}
                 </tr>
                 {expandedSections.cogs && (
                   <>
@@ -1110,9 +1343,21 @@ export default function CashFlowSection({
                           Total Cost of Goods Sold
                         </span>
                       </td>
-                      <td className="px-4 py-1.5 text-right font-mono text-xs font-semibold">
+                      <td 
+                        className="px-4 py-1.5 text-right font-mono text-xs font-semibold"
+                        style={amountColumnStyle}
+                      >
                         {formatCurrency(-dataToUse.cogs)}
                       </td>
+                      {/* Comparative columns */}
+                      {comparativeColumns.map((col) => (
+                        <td
+                          key={col.key}
+                          className="px-4 py-1.5 text-right font-mono text-xs font-semibold"
+                        >
+                          {formatCurrency(0)}
+                        </td>
+                      ))}
                     </tr>
                   </>
                 )}
@@ -1131,9 +1376,21 @@ export default function CashFlowSection({
                       isTitle={true}
                     />
                   </td>
-                  <td className="px-4 py-2 text-right font-mono text-sm font-semibold">
+                  <td 
+                    className="px-4 py-2 text-right font-mono text-sm font-semibold"
+                    style={amountColumnStyle}
+                  >
                     {formatCurrency(dataToUse.grossProfit)}
                   </td>
+                  {/* Comparative columns */}
+                  {comparativeColumns.map((col) => (
+                    <td
+                      key={col.key}
+                      className="px-4 py-2 text-right font-mono text-sm font-semibold"
+                    >
+                      {formatCurrency(0)}
+                    </td>
+                  ))}
                 </tr>
 
                 {/* Operating Expenses Row with Expand/Collapse */}
@@ -1154,10 +1411,22 @@ export default function CashFlowSection({
                       />
                     </div>
                   </td>
-                  <td className="px-4 py-2 text-right font-mono text-sm">
+                  <td 
+                    className="px-4 py-2 text-right font-mono text-sm"
+                    style={amountColumnStyle}
+                  >
                     {!expandedSections.expenses &&
                       formatCurrency(-dataToUse.operatingExpenses)}
                   </td>
+                  {/* Comparative columns */}
+                  {comparativeColumns.map((col) => (
+                    <td
+                      key={col.key}
+                      className="px-4 py-2 text-right font-mono text-sm"
+                    >
+                      {!expandedSections.expenses && formatCurrency(0)}
+                    </td>
+                  ))}
                 </tr>
                 {expandedSections.expenses && (
                   <>
@@ -1168,9 +1437,21 @@ export default function CashFlowSection({
                           Total Operating Expenses
                         </span>
                       </td>
-                      <td className="px-4 py-1.5 text-right font-mono text-xs font-semibold">
+                      <td 
+                        className="px-4 py-1.5 text-right font-mono text-xs font-semibold"
+                        style={amountColumnStyle}
+                      >
                         {formatCurrency(-dataToUse.operatingExpenses)}
                       </td>
+                      {/* Comparative columns */}
+                      {comparativeColumns.map((col) => (
+                        <td
+                          key={col.key}
+                          className="px-4 py-1.5 text-right font-mono text-xs font-semibold"
+                        >
+                          {formatCurrency(0)}
+                        </td>
+                      ))}
                     </tr>
                   </>
                 )}
@@ -1189,9 +1470,21 @@ export default function CashFlowSection({
                       isTitle={true}
                     />
                   </td>
-                  <td className="px-4 py-2 text-right font-mono text-sm font-semibold">
+                  <td 
+                    className="px-4 py-2 text-right font-mono text-sm font-semibold"
+                    style={amountColumnStyle}
+                  >
                     {formatCurrency(dataToUse.ebit)}
                   </td>
+                  {/* Comparative columns */}
+                  {comparativeColumns.map((col) => (
+                    <td
+                      key={col.key}
+                      className="px-4 py-2 text-right font-mono text-sm font-semibold"
+                    >
+                      {formatCurrency(0)}
+                    </td>
+                  ))}
                 </tr>
 
                 {/* Rest of the cash flow items */}
@@ -1262,7 +1555,10 @@ export default function CashFlowSection({
                         isTitle={true}
                       />
                     </td>
-                    <td className="px-4 py-2 text-right font-mono text-sm">
+                    <td 
+                      className="px-4 py-2 text-right font-mono text-sm"
+                      style={amountColumnStyle}
+                    >
                       <span
                         className={
                           row.type === "summary" ? "font-semibold" : ""
@@ -1271,6 +1567,21 @@ export default function CashFlowSection({
                         {formatCurrency(row.value)}
                       </span>
                     </td>
+                    {/* Comparative columns */}
+                    {comparativeColumns.map((col) => (
+                      <td
+                        key={col.key}
+                        className="px-4 py-2 text-right font-mono text-sm"
+                      >
+                        <span
+                          className={
+                            row.type === "summary" ? "font-semibold" : ""
+                          }
+                        >
+                          {formatCurrency(0)}
+                        </span>
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
@@ -1295,6 +1606,7 @@ export default function CashFlowSection({
           </div>
         </div>
       )}
-    </EditableCard>
+      </EditableCard>
+    </div>
   );
 }

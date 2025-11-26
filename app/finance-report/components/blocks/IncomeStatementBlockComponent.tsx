@@ -54,6 +54,15 @@ export default function IncomeStatementBlockComponent({
     [block, onUpdate]
   );
 
+  // Function to handle financials title changes
+  const handleFinancialsTitleChange = React.useCallback(
+    (value: string) => {
+      console.log("[IncomeStatementBlockComponent] handleFinancialsTitleChange:", value);
+      onUpdate({ ...block, financialsTitle: value });
+    },
+    [block, onUpdate]
+  );
+
   return (
     <IncomeStatementSection
       reportData={reportData}
@@ -66,6 +75,11 @@ export default function IncomeStatementBlockComponent({
       loggedIn={loggedIn}
       comparisonPeriodKey={block.comparisonPeriodKey}
       aggregationMode={block.aggregationMode}
+      hideDefaultTitles={block.hideDefaultTitles}
+      financialsTitle={block.financialsTitle}
+      onFinancialsTitleChange={handleFinancialsTitleChange}
+      selectedColor={block.selectedColor}
+      selectedComparatives={block.selectedComparatives}
     />
   );
 }

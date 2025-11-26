@@ -615,6 +615,9 @@ export default function FinanceReportView({
   // Cursor position for block insertion
   const [lastClickPosition, setLastClickPosition] = useState<number>(-1);
 
+  // Financial statement filter state
+  const [selectedFinancialStatement, setSelectedFinancialStatement] = useState<"both" | "income" | "balance" | "cashflow" | "snippet">("both");
+
   // Ref for scrolling to new components
   const reportContainerRef = useRef<HTMLDivElement>(null);
 
@@ -1411,7 +1414,32 @@ export default function FinanceReportView({
   const handleAddBlock = (blockType: string, metricType?: string) => {
     // Always use the BlockEditor's method. Do not fall back to manual creation.
     if (blockEditorRef.current?.handleSelectBlock) {
-      blockEditorRef.current.handleSelectBlock(blockType, metricType);
+      // When Income Statement is clicked, create all three financial statement tables
+      if (blockType === "incomeStatement") {
+        console.log("📊 Creating all three financial statement tables...");
+        // Set filter to "both" to show all three tables
+        setSelectedFinancialStatement("both");
+        
+        // Create all three blocks in sequence with delays to ensure proper positioning
+        blockEditorRef.current.handleSelectBlock("incomeStatement");
+        console.log("✅ Created Income Statement block");
+        // Use setTimeout to ensure blocks are created in sequence and positioned correctly
+        setTimeout(() => {
+          if (blockEditorRef.current?.handleSelectBlock) {
+            blockEditorRef.current.handleSelectBlock("balanceSheet");
+            console.log("✅ Created Balance Sheet block");
+          }
+        }, 300);
+        setTimeout(() => {
+          if (blockEditorRef.current?.handleSelectBlock) {
+            blockEditorRef.current.handleSelectBlock("cashFlow");
+            console.log("✅ Created Cash Flow block");
+          }
+        }, 600);
+      } else {
+        // For other block types, create normally
+        blockEditorRef.current.handleSelectBlock(blockType, metricType);
+      }
     } else {
       // This can happen if the editor isn't fully mounted. Log an error for debugging.
       console.error("BlockEditor ref not available. Block could not be added.");
@@ -1756,6 +1784,7 @@ export default function FinanceReportView({
               isOpen={isSidebarVisible}
               onClose={handleCloseSidebar}
               selectedCategory={selectedCategory}
+              selectedPeriod={selectedPeriod}
             />
           </div>
         )}
@@ -1850,6 +1879,8 @@ export default function FinanceReportView({
                     chartData={chartData}
                     selectedPeriod={selectedPeriod}
                     onSetClickPosition={setLastClickPosition}
+                    selectedFinancialStatement={selectedFinancialStatement}
+                    onFinancialStatementChange={setSelectedFinancialStatement}
                   />
                 </div>
               </div>

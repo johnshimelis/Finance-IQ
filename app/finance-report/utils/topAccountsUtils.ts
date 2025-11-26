@@ -368,6 +368,115 @@ export function parseComparisonPeriod(
   return null;
 }
 
+// Convert comparative selection to period key and label
+// e.g., "actuals-Last year" -> { periodKey: "january-2024", label: "Last year" }
+export function convertComparativeToPeriodKey(
+  comparativeKey: string,
+  currentPeriodKey: string | undefined,
+  periodKeys: string[],
+  aggregationMode: "month" | "quarter" | "year" = "month"
+): { periodKey: string | null; label: string } | null {
+  if (!currentPeriodKey || !periodKeys.length) return null;
+
+  // Extract the type and option from keys like "actuals-Last year" or "budget-YTD"
+  const parts = comparativeKey.split("-");
+  if (parts.length < 2) return null;
+
+  const type = parts[0]; // "actuals" or "budget"
+  const option = parts.slice(1).join("-"); // "Last year" or "YTD"
+
+  let periodKey: string | null = null;
+  let label = option;
+
+  if (aggregationMode === "month") {
+    const current = parsePeriodKey(currentPeriodKey);
+    if (!current) return null;
+
+    if (option === "Last year") {
+      // Same month, previous year
+      periodKey = formatPeriodKey(current.month, current.year - 1);
+      label = "Last year";
+    } else if (option === "2 years prior") {
+      periodKey = formatPeriodKey(current.month, current.year - 2);
+      label = "2 years prior";
+    } else if (option === "3 years prior") {
+      periodKey = formatPeriodKey(current.month, current.year - 3);
+      label = "3 years prior";
+    } else if (option === "Rolling 12 months") {
+      // This would need more complex logic - for now, use previous month
+      let prevMonth = current.month - 1;
+      let prevYear = current.year;
+      if (prevMonth < 0) {
+        prevMonth = 11;
+        prevYear -= 1;
+      }
+      periodKey = formatPeriodKey(prevMonth, prevYear);
+      label = "Rolling 12 months";
+    } else if (option === "Rolling 12 months average") {
+      // Similar to rolling 12 months
+      let prevMonth = current.month - 1;
+      let prevYear = current.year;
+      if (prevMonth < 0) {
+        prevMonth = 11;
+        prevYear -= 1;
+      }
+      periodKey = formatPeriodKey(prevMonth, prevYear);
+      label = "Rolling 12 months average";
+    } else if (option === "Projection (YTD actual + budget)" || option === "Projection (YTD actual budget)") {
+      // Use current period for projection
+      periodKey = currentPeriodKey;
+      label = "Projection";
+    }
+  } else if (aggregationMode === "quarter") {
+    const quarterMatch = currentPeriodKey.match(/^Q(\d)-(\d{4})$/);
+    if (!quarterMatch) return null;
+
+    const currentQuarter = parseInt(quarterMatch[1]);
+    const currentYear = parseInt(quarterMatch[2]);
+
+    if (option === "Last year") {
+      periodKey = `Q${currentQuarter}-${currentYear - 1}`;
+      label = "Last year";
+    } else if (option === "2 years prior") {
+      periodKey = `Q${currentQuarter}-${currentYear - 2}`;
+      label = "2 years prior";
+    } else if (option === "3 years prior") {
+      periodKey = `Q${currentQuarter}-${currentYear - 3}`;
+      label = "3 years prior";
+    } else if (option === "YTD") {
+      periodKey = currentPeriodKey;
+      label = "YTD";
+    } else if (option === "Full FY") {
+      periodKey = currentPeriodKey;
+      label = "Full FY";
+    }
+  } else if (aggregationMode === "year") {
+    const yearMatch = currentPeriodKey.match(/^(\d{4})$/);
+    if (!yearMatch) return null;
+
+    const currentYear = parseInt(yearMatch[1]);
+
+    if (option === "Last year") {
+      periodKey = (currentYear - 1).toString();
+      label = "Last year";
+    } else if (option === "2 years prior") {
+      periodKey = (currentYear - 2).toString();
+      label = "2 years prior";
+    } else if (option === "3 years prior") {
+      periodKey = (currentYear - 3).toString();
+      label = "3 years prior";
+    }
+  }
+
+  // Verify the period key exists in available periods
+  if (periodKey && periodKeys.includes(periodKey)) {
+    return { periodKey, label: `${type === "budget" ? "Budget: " : ""}${label}` };
+  }
+
+  // If we couldn't find a matching period, return null
+  return null;
+}
+
 // Format period key to display text (e.g., "July 2025", "Q1 2024", "2024")
 export function formatPeriodDisplay(periodKey: string | undefined): string {
   if (!periodKey) return "";
