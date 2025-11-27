@@ -1,0 +1,352 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { usePageName } from "@/app/context/PageContext";
+import { LoadingScreen } from "@/components/ui/loading";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AlertTriangle, Eye, Lock, Home, LogIn, UserPlus } from "lucide-react";
+import Board from "../../../dashboard/componenets/board";
+import { BoardFinanceProvider } from "../../../dashboard/componenets/BoardFinanceContext";
+import { AnalysisFilterProvider } from "../../../dashboard/board/contexts/AnalysisFilterContext";
+import { useMemo } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { createClient } from "@/utils/supabase/client";
+import DashboardMetadataSidebar from "../../../dashboard/board/components/DashboardMetadataSidebar";
+
+interface BoardData {
+  id: string;
+  board_name: string;
+  description?: string;
+  category: string;
+  elements: any[];
+  period_config: any;
+  board_config: any;
+  layout_config: any;
+  financial_data: any;
+  accounts: any;
+  user_id: string;
+  is_public: boolean;
+  public_key: string;
+  instance_id?: string;
+  is_template?: boolean;
+  thumbnail_url?: string;
+  tags?: string[];
+  created_at?: string;
+  updated_at?: string;
+  last_accessed_at?: string;
+  user_permission?: {
+    role: "owner" | "editor" | "viewer";
+    can_share: boolean;
+    can_edit: boolean;
+    can_duplicate: boolean;
+  };
+  is_shared?: boolean;
+  financial_data_metadata?: {
+    start_date?: string;
+    end_date?: string;
+    date_range?: string;
+    last_updated?: string;
+  };
+}
+
+export default function PublicBoardPage() {
+  const params = useParams();
+  const publicKey = params.publicKey as string;
+  const router = useRouter();
+  const { setPageName, clearPageName } = usePageName();
+
+  const [boardData, setBoardData] = useState<BoardData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [redirectTo, setRedirectTo] = useState(window.location.pathname);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [shouldLoadBoard, setShouldLoadBoard] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
+  // Check if user is authenticated and redirect to internal board URL
+  useEffect(() => {
+    const checkAuthAndRedirect = async () => {
+      try {
+        const supabase = createClient();
+
+        // Wait a bit for Supabase to initialize
+        await new Promise((resolve) => setTimeout(resolve, 100));
+
+        const {
+          data: { user },
+          error: authError,
+        } = await supabase.auth.getUser();
+
+        if (user) {
+          // User is logged in, fetch board ID and redirect to internal URL
+          try {
+            const response = await fetch(
+              `/api/boards/lookup?publicKey=${publicKey}&isPublic=true`
+            );
+            const result = await response.json();
+
+            if (result.success && result.data) {
+              // Build redirect URL with board owner's instance information
+              const urlParams = new URLSearchParams();
+
+              if (result.data.useDemoInstance) {
+                urlParams.set("demo", "true");
+              } else if (result.data.instanceId) {
+                // Preserve the board owner's instance ID
+                urlParams.set("boardInstanceId", result.data.instanceId);
+              }
+
+              const redirectUrl = `/dashboard/board/${result.data.boardId}${
+                urlParams.toString() ? `?${urlParams.toString()}` : ""
+              }`;
+
+              // Redirect to internal board URL
+              window.location.href = redirectUrl;
+              return;
+            }
+          } catch (error) {
+            console.error("❌ Error fetching board ID for redirect:", error);
+          }
+        }
+
+        // If not authenticated or lookup failed, allow board loading
+        setIsCheckingAuth(false);
+        setShouldLoadBoard(true);
+      } catch (error) {
+        console.error("❌ Error checking authentication:", error);
+        setIsCheckingAuth(false);
+        setShouldLoadBoard(true);
+      }
+    };
+
+    checkAuthAndRedirect();
+  }, [publicKey, router]);
+
+  // Handle navigation to ensure proper provider context
+  const handleLoginClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+
+    // Store the transformed URL for post-login redirect
+    const currentPath = window.location.pathname;
+    const transformedPath = currentPath.replace(
+      "/dashboard/board/public/",
+      "/dashboard/board/"
+    );
+    localStorage.setItem("redirectAfterLogin", redirectTo);
+
+    // Force a full page navigation to ensure providers are properly initialized
+    window.location.href = "/log-in";
+  };
+
+  const handleSignUpClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    window.location.href = "/waitlist";
+  };
+
+  const handleSignUpClickOld = (e: React.MouseEvent) => {
+    e.preventDefault();
+
+    // Store the transformed URL for post-login redirect
+    const currentPath = window.location.pathname;
+    const transformedPath = currentPath.replace(
+      "/dashboard/board/public/",
+      "/dashboard/board/"
+    );
+    localStorage.setItem("redirectAfterLogin", transformedPath);
+
+    // Force a full page navigation to ensure providers are properly initialized
+    window.location.href = "/sign-up";
+  };
+
+  const handleHomeClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    // Force a full page navigation to ensure providers are properly initialized
+    window.location.href = "/";
+  };
+
+  useEffect(() => {
+    if (!shouldLoadBoard) {
+      return; // Don't load board until auth check is complete
+    }
+
+    async function loadPublicBoard() {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        // Get the current origin dynamically
+        const currentOrigin = window.location.origin;
+
+        const apiUrl = `/api/saved-boards/public/${publicKey}?isPublic=true&baseUrl=${encodeURIComponent(
+          currentOrigin
+        )}`;
+
+        const response = await fetch(apiUrl);
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Failed to load board");
+        }
+
+        if (!result.success) {
+          throw new Error(
+            result.error || "Board not found or not publicly accessible"
+          );
+        }
+
+        setBoardData(result.data.board);
+      } catch (error) {
+        console.error("Error loading public board:", error);
+        setError(
+          error instanceof Error ? error.message : "Failed to load board"
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadPublicBoard();
+  }, [publicKey, shouldLoadBoard]);
+
+  // Set page name when board data is loaded
+  useEffect(() => {
+    if (boardData?.board_name) {
+      setPageName(`Public Dashboard Management - ${boardData.board_name}`);
+    }
+  }, [boardData, setPageName]);
+
+  // Clear page name on unmount
+  useEffect(() => {
+    return () => {
+      clearPageName();
+    };
+  }, [clearPageName]);
+
+  if (isLoading || isCheckingAuth) {
+    return <LoadingScreen />;
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-muted flex items-center justify-center">
+        <div className="max-w-md mx-auto text-center">
+          <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+          <h1 className="text-xl font-semibold text-foreground mb-2">
+            Board Not Found
+          </h1>
+          <p className="text-muted-foreground mb-4">{error}</p>
+          <p className="text-sm text-muted-foreground">
+            This link may be invalid or the board is no longer publicly
+            accessible.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!boardData) {
+    return (
+      <div className="min-h-screen bg-muted flex items-center justify-center">
+        <div className="text-center">
+          <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+          <AlertDescription>No board data available</AlertDescription>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-muted">
+      <style jsx global>{`
+        :root {
+          --navbar-height: 80px; /* Public nav bar height */
+        }
+      `}</style>
+      {/* Public Navigation Bar - Matching existing navbar theme */}
+      <nav className="w-full bg-[#081D40] py-4 px-4">
+        <div className="container mx-auto flex items-center">
+          <button onClick={handleHomeClick} className="mr-auto">
+            <div className="flex items-center">
+              <div className="text-2xl font-bold text-white">
+                Finance<span className="text-[#FFC615]">IQ</span>
+              </div>
+            </div>
+          </button>
+
+          <div className="flex items-center space-x-2 md:space-x-4 ml-12 md:ml-24">
+            <ThemeToggle />
+            <button
+              onClick={handleLoginClick}
+              className="px-4 py-2 border-2 border-white/30 rounded-lg text-white hover:border-[#3788d8] hover:text-[#3788d8] transition-all duration-300"
+            >
+              Login
+            </button>
+            <button
+              onClick={handleSignUpClick}
+              className="bg-[#FFC615] hover:bg-[#FFC615]/90 text-[#081D40] border-none font-semibold px-4 py-2 rounded-lg"
+            >
+              <span className="hidden sm:inline">Join Waiting List</span>
+              <span className="sm:hidden">Join List</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Board Header */}
+      <div className="max-w-full px-4 py-6">
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h1 className="text-3xl font-bold text-foreground mb-2">
+                {boardData.board_name}
+              </h1>
+              {boardData.description && (
+                <p className="text-muted-foreground">{boardData.description}</p>
+              )}
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="flex items-center text-sm text-muted-foreground">
+                <Eye className="h-4 w-4 mr-2" />
+                <span>Public View</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Public Board Content */}
+        <div className="bg-card rounded-lg shadow-sm border border-border">
+          <AnalysisFilterProvider>
+            <div className="relative h-full">
+              {/* Board Content - Full Width */}
+              <div className="w-full h-full">
+                <BoardFinanceProvider
+                  isPublicView={true}
+                  publicBoardData={boardData}
+                >
+                  <Board
+                    isPublicView={true}
+                    publicBoardData={boardData}
+                    elements={boardData.elements}
+                    periodConfig={boardData.period_config}
+                    layoutConfig={boardData.layout_config}
+                  />
+                </BoardFinanceProvider>
+              </div>
+
+              {/* Dashboard Metadata Sidebar - Overlay */}
+              <DashboardMetadataSidebar
+                dashboard={boardData}
+                currentUser={null}
+                isCollapsed={isSidebarCollapsed}
+                onToggleCollapse={() =>
+                  setIsSidebarCollapsed(!isSidebarCollapsed)
+                }
+              />
+            </div>
+          </AnalysisFilterProvider>
+        </div>
+      </div>
+    </div>
+  );
+}

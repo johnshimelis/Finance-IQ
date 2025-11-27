@@ -1,0 +1,443 @@
+/* React Grid Layout CSS imports */
+@import "react-grid-layout/css/styles.css";
+@import "react-resizable/css/styles.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --fathom-teal: #4ecdc4;
+  --fathom-navy: #0f1e36;
+  --fathom-navy-light: #152642;
+}
+
+body {
+  @apply antialiased;
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 84% 4.9%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222.2 84% 4.9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 220 13% 18%;
+    --card-foreground: 210 40% 98%;
+    --popover: 220 13% 18%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 84% 4.9%;
+    --secondary: 220 13% 14%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 220 13% 14%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 220 13% 14%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 220 13% 25%;
+    --input: 220 13% 18%;
+    --ring: 224.3 76.3% 94.1%;
+    color-scheme: dark;
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+}
+
+@layer components {
+  .thin-scrollbar::-webkit-scrollbar {
+    width: 2px;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 1px;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--accent-foreground));
+  }
+
+  /* Force light theme for homepage */
+  .homepage-light-theme,
+  .homepage-light-theme * {
+    color-scheme: light !important;
+  }
+
+  .homepage-light-theme {
+    --background: 0 0% 100% !important;
+    --foreground: 222.2 84% 4.9% !important;
+    --card: 0 0% 100% !important;
+    --card-foreground: 222.2 84% 4.9% !important;
+    --popover: 0 0% 100% !important;
+    --popover-foreground: 222.2 84% 4.9% !important;
+    --primary: 221.2 83.2% 53.3% !important;
+    --primary-foreground: 210 40% 98% !important;
+    --secondary: 210 40% 96% !important;
+    --secondary-foreground: 222.2 84% 4.9% !important;
+    --muted: 210 40% 96% !important;
+    --muted-foreground: 215.4 16.3% 46.9% !important;
+    --accent: 210 40% 96% !important;
+    --accent-foreground: 222.2 84% 4.9% !important;
+    --destructive: 0 84.2% 60.2% !important;
+    --destructive-foreground: 210 40% 98% !important;
+    --border: 214.3 31.8% 91.4% !important;
+    --input: 214.3 31.8% 91.4% !important;
+    --ring: 221.2 83.2% 53.3% !important;
+  }
+
+  .nav-link {
+    @apply relative px-3 py-2 text-white hover:text-fathom-teal transition-colors;
+  }
+
+  .nav-link-arrow {
+    @apply ml-1 inline-block;
+  }
+
+  /* Ensure cards have proper dark mode styling */
+  .dark .Card,
+  .dark [data-radix-card],
+  .dark [data-testid="card"],
+  .dark .card,
+  .dark [role="group"],
+  .dark div[class*="rounded-lg"][class*="border"][class*="bg-card"] {
+    background-color: hsl(var(--card)) !important;
+    color: hsl(var(--card-foreground)) !important;
+    border-color: hsl(var(--border)) !important;
+    box-shadow: none !important;
+  }
+
+  /* Remove shadows in dark mode for cleaner look */
+  .dark .shadow-sm {
+    box-shadow: none !important;
+  }
+
+  .dark .shadow {
+    box-shadow: none !important;
+  }
+
+  .dark .shadow-lg {
+    box-shadow: none !important;
+  }
+
+  .dark .shadow-xl {
+    box-shadow: none !important;
+  }
+
+  /* Comprehensive dark mode overrides for any remaining hardcoded colors */
+  .dark .bg-white {
+    background-color: hsl(var(--card)) !important;
+  }
+
+  .dark .text-gray-900,
+  .dark .text-gray-800,
+  .dark .text-gray-700 {
+    color: hsl(var(--foreground)) !important;
+  }
+
+  .dark .text-gray-600,
+  .dark .text-gray-500,
+  .dark .text-gray-400 {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+
+  .dark .bg-gray-50,
+  .dark .bg-gray-100 {
+    background-color: hsl(var(--secondary)) !important;
+  }
+
+  .dark .border-gray-200,
+  .dark .border-gray-300 {
+    border-color: hsl(var(--border)) !important;
+  }
+
+  /* Form inputs */
+  .dark input[type="text"],
+  .dark input[type="email"],
+  .dark input[type="password"],
+  .dark textarea,
+  .dark select {
+    background-color: hsl(var(--background)) !important;
+    color: hsl(var(--foreground)) !important;
+    border-color: hsl(var(--border)) !important;
+  }
+
+  /* Ensure all modals and dialogs use card background */
+  .dark [role="dialog"],
+  .dark [data-radix-dialog-content],
+  .dark .modal,
+  .dark .popover {
+    background-color: hsl(var(--card)) !important;
+    color: hsl(var(--card-foreground)) !important;
+    border-color: hsl(var(--border)) !important;
+  }
+
+  /* Responsive Typography Utilities for Dashboard Elements */
+  .text-responsive-xs {
+    font-size: clamp(0.625rem, 0.5rem + 0.5vw, 0.75rem);
+    line-height: 1.4;
+  }
+
+  .text-responsive-sm {
+    font-size: clamp(0.75rem, 0.625rem + 0.5vw, 0.875rem);
+    line-height: 1.4;
+  }
+
+  .text-responsive-base {
+    font-size: clamp(0.875rem, 0.75rem + 0.5vw, 1rem);
+    line-height: 1.5;
+  }
+
+  .text-responsive-lg {
+    font-size: clamp(1rem, 0.875rem + 0.5vw, 1.125rem);
+    line-height: 1.5;
+  }
+
+  .text-responsive-xl {
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
+    line-height: 1.4;
+  }
+
+  .text-responsive-2xl {
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.5rem);
+    line-height: 1.3;
+  }
+
+  .text-responsive-3xl {
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
+    line-height: 1.2;
+  }
+
+  /* Dashboard Element Text Overflow Handling */
+  .dashboard-text-container {
+    @apply overflow-hidden;
+    min-width: 0;
+    /* Allow flex items to shrink below content size */
+  }
+
+  .dashboard-text-title {
+    @apply text-responsive-xs font-semibold tracking-wider text-muted-foreground uppercase;
+    @apply truncate;
+    /* Single line with ellipsis */
+    min-width: 0;
+  }
+
+  .dashboard-text-value {
+    @apply text-responsive-2xl font-semibold text-foreground;
+    @apply break-words;
+    /* Allow wrapping for long values */
+    word-break: break-word;
+    hyphens: auto;
+  }
+
+  .dashboard-text-secondary {
+    @apply text-responsive-sm text-muted-foreground;
+    @apply break-words;
+    word-break: break-word;
+  }
+
+  .dashboard-text-trend {
+    @apply text-responsive-sm;
+    @apply whitespace-nowrap;
+    /* Keep trend indicators on one line */
+  }
+
+  /* KPI Card Responsive Layout */
+  .kpi-card-container {
+    @apply flex flex-col h-full min-w-0;
+    /* Allow shrinking */
+    min-width: 120px;
+    /* Minimum readable width */
+  }
+
+  .kpi-card-header {
+    @apply flex items-center justify-between mb-2 min-w-0;
+  }
+
+  .kpi-card-content {
+    @apply flex-1 min-h-0 flex flex-col;
+  }
+
+  .kpi-card-value-section {
+    @apply mb-2 min-w-0;
+  }
+
+  .kpi-card-trend-section {
+    @apply flex items-center gap-1 sm:gap-2 mb-3 min-w-0;
+    flex-wrap: wrap;
+    /* Allow wrapping on very small screens */
+  }
+
+  .kpi-card-sparkline {
+    @apply mt-auto flex-1 min-h-0;
+    min-height: 20px;
+    /* Ensure sparkline has minimum height */
+  }
+
+  /* Grid Item Minimum Constraints */
+  .react-grid-item {
+    min-width: 120px !important;
+    /* Prevent elements from becoming too small */
+  }
+
+  /* Show resize handles on chart blocks - make them visible and resizable from all edges */
+  .react-grid-item > .react-resizable-handle {
+    display: block !important;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  
+  .react-grid-item:hover > .react-resizable-handle,
+  .react-grid-item.resizing > .react-resizable-handle {
+    opacity: 1;
+  }
+  
+  /* Style resize handles to be more visible and accessible */
+  .react-grid-item > .react-resizable-handle::after {
+    display: block !important;
+    content: '';
+    position: absolute;
+    background-color: rgba(59, 130, 246, 0.5);
+    border: 1px solid rgba(59, 130, 246, 0.8);
+  }
+  
+  /* Make resize handles larger and easier to grab */
+  .react-grid-item > .react-resizable-handle-se {
+    width: 20px !important;
+    height: 20px !important;
+    right: -10px !important;
+    bottom: -10px !important;
+    cursor: nwse-resize;
+  }
+  
+  .react-grid-item > .react-resizable-handle-sw {
+    width: 20px !important;
+    height: 20px !important;
+    left: -10px !important;
+    bottom: -10px !important;
+    cursor: nesw-resize;
+  }
+  
+  .react-grid-item > .react-resizable-handle-ne {
+    width: 20px !important;
+    height: 20px !important;
+    right: -10px !important;
+    top: -10px !important;
+    cursor: nesw-resize;
+  }
+  
+  .react-grid-item > .react-resizable-handle-nw {
+    width: 20px !important;
+    height: 20px !important;
+    left: -10px !important;
+    top: -10px !important;
+    cursor: nwse-resize;
+  }
+  
+  .react-grid-item > .react-resizable-handle-s {
+    width: 100% !important;
+    height: 10px !important;
+    bottom: -5px !important;
+    left: 0 !important;
+    cursor: ns-resize;
+  }
+  
+  .react-grid-item > .react-resizable-handle-n {
+    width: 100% !important;
+    height: 10px !important;
+    top: -5px !important;
+    left: 0 !important;
+    cursor: ns-resize;
+  }
+  
+  .react-grid-item > .react-resizable-handle-e {
+    width: 10px !important;
+    height: 100% !important;
+    right: -5px !important;
+    top: 0 !important;
+    cursor: ew-resize;
+  }
+  
+  .react-grid-item > .react-resizable-handle-w {
+    width: 10px !important;
+    height: 100% !important;
+    left: -5px !important;
+    top: 0 !important;
+    cursor: ew-resize;
+  }
+
+  /* Text truncation utilities */
+  .text-truncate-multiline {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .text-truncate-multiline-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Shimmer animation for skeleton loaders */
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  .animate-shimmer {
+    animation: shimmer 1.2s ease-in-out infinite;
+  }
+}
+
+/* In app/globals.css */
+.homepage-light-theme {
+  --background: 0 0% 100% !important;
+  --foreground: 222.2 84% 4.9% !important;
+  --card: 0 0% 100% !important;
+  --card-foreground: 222.2 84% 4.9% !important;
+  /* Override all other CSS variables for light theme */
+}
+
+.homepage-light-theme * {
+  color-scheme: light !important;
+}

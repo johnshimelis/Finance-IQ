@@ -1,0 +1,23 @@
+[
+  {
+    "idx": 1,
+    "id": "551a276b-f5da-4eaf-9aaf-5db85f26612f",
+    "user_id": "69b78bfe-69bf-4afb-9ef6-2738965b3b27",
+    "report_name": "Monthly Financial Report after date",
+    "description": "Comprehensive monthly financial overview",
+    "template_id": null,
+    "category": "custom",
+    "report_config": "{\"title\": \"Monthly Financial Report after date\", \"header\": {\"textColor\": \"#1f2937\", \"background\": \"color-fill\", \"selectedLogo\": \"logo1\", \"textAlignment\": \"left\", \"backgroundColor\": \"#a80000\", \"backgroundImage\": null, \"showPublishingData\": true}, \"subtitle\": \"Comprehensive monthly financial overview\", \"description\": \"Our Q4 2024 financial performance demonstrates <strong>strong growth</strong> across key metrics. Revenue increased by <em>15% year-over-year</em>, reaching $2.4M, while maintaining healthy profit margins of 22%. This growth was driven by strategic market expansion and operational efficiency improvements.\"}",
+    "blocks": "[{\"id\": \"block-1755026226077-hsf79vyvp\", \"type\": \"executiveSummary\", \"title\": \"Executive Summary\", \"content\": \"This monthly report provides a comprehensive overview of our financial performance. Key highlights include strong revenue growth, improved operational efficiency, and strategic progress across all business units.\", \"position\": 0, \"description\": \"Key highlights and performance overview\"}, {\"id\": \"block-1755026226077-y5w4ngs0y\", \"type\": \"kpiResults\", \"title\": \"KPI Results\", \"position\": 1, \"description\": \"Comprehensive KPI metrics with sparklines and trends\"}, {\"id\": \"block-1755026226077-y43ng716x\", \"type\": \"metrics\", \"title\": \"Financial Metrics\", \"layout\": \"flexible\", \"metrics\": {\"roi\": \"0.0%\", \"q4Revenue\": \"$0K\", \"yoyGrowth\": \"15%\", \"profitMargin\": \"0.0%\"}, \"cardSize\": \"medium\", \"position\": 2, \"cardsPerRow\": 4, \"description\": \"Key performance indicators\", \"availableCards\": [{\"id\": \"revenue-card\", \"icon\": \"DollarSign\", \"type\": \"revenue\", \"color\": \"text-green-600 bg-green-50\", \"label\": \"Revenue\", \"value\": \"$1.8M\", \"rowIndex\": 0, \"isVisible\": true, \"columnIndex\": 0}, {\"id\": \"profit-margin-card\", \"icon\": \"Calculator\", \"type\": \"profitMargin\", \"color\": \"text-blue-600 bg-blue-50\", \"label\": \"Profit Margin\", \"value\": \"40.0%\", \"rowIndex\": 0, \"isVisible\": true, \"columnIndex\": 1}, {\"id\": \"growth-card\", \"icon\": \"TrendingUp\", \"type\": \"yoyGrowth\", \"color\": \"text-purple-600 bg-purple-50\", \"label\": \"YoY Growth\", \"value\": \"15%\", \"rowIndex\": 0, \"isVisible\": true, \"columnIndex\": 2}, {\"id\": \"roi-card\", \"icon\": \"Target\", \"type\": \"roi\", \"color\": \"text-orange-600 bg-orange-50\", \"label\": \"ROI\", \"value\": \"0.0%\", \"rowIndex\": 0, \"isVisible\": true, \"columnIndex\": 3}]}, {\"id\": \"block-1755026226077-y3hq1s56h\", \"type\": \"incomeStatement\", \"title\": \"Income Statement Analysis\", \"position\": 2, \"description\": \"Detailed breakdown of revenue, expenses, and profitability\"}, {\"id\": \"block-1755026226077-hwr6k1b6f\", \"type\": \"balanceSheet\", \"title\": \"Balance Sheet Overview\", \"position\": 3, \"description\": \"Assets, liabilities, and equity analysis\"}, {\"id\": \"block-1755026226077-ohghvoivc\", \"type\": \"cashFlow\", \"title\": \"Cash Flow Statement\", \"position\": 4, \"description\": \"Operating, investing, and financing activities\"}, {\"id\": \"block-1755026226077-6m4svuzyg\", \"type\": \"futureOutlook\", \"title\": \"Future Outlook & Projections\", \"content\": \"Looking ahead, we anticipate continued growth driven by market expansion, product innovation, and operational excellence initiatives.\", \"position\": 5, \"description\": \"Strategic outlook and growth expectations\"}]",
+    "period_config": "{\"year\": \"2024\", \"month\": \"11\", \"endMonth\": \"11\", \"viewMode\": \"monthly\", \"startMonth\": \"11\", \"activeQuarter\": 4}",
+    "is_public": false,
+    "is_template": false,
+    "thumbnail_url": null,
+    "tags": [],
+    "estimated_time": "5-10 minutes",
+    "created_at": "2025-08-12 19:19:39.376929+00",
+    "updated_at": "2025-08-12 19:19:39.376929+00",
+    "last_accessed_at": "2025-08-12 19:19:39.376929+00",
+    "color": null
+  }
+]
